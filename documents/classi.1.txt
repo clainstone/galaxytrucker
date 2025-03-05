@@ -1,8 +1,8 @@
  -Game(tiene traccia dello stato della partita: round, turni, giocatori, carte avventura attuali) //Ale
     -Player (modella un giocatore con risorse, nave e posizione nella rotta di volo) //Ale
-    -Ship (rappresenta la nave del giocatore, con componenti e configurazione)
-    -ShipDiscart(rappresenta i componenti distrutti/non utilizzati)
-    -SpaceDiscart(rappresenta le merci scartate dagli altri giocatori fluttuanti nello spazio)
+    -Ship (rappresenta la nave del giocatore, con componenti e configurazione) //Pietro
+    -ShipDiscart(rappresenta i componenti distrutti/non utilizzati) //Pietro
+    -SpaceDiscart(rappresenta le merci scartate dagli altri giocatori fluttuanti nello spazio) //Pietro
     -ShipComponent (classe astratta per i componenti della nave, con tipo e connessioni) //Giosia
       -Cabin (cabina di pilotaggio e cabine aggiuntive per l’equipaggio) //Giosia
       -Engine (motore, con consumo di batterie e direzione) //Giosia
@@ -14,9 +14,9 @@
       -AlienModule (modulo per ospitare alieni e fornire bonus) //Giosia
     -Side(che può essere o un connettore oppure un lato liscio) //Giosia
     -Connector (gestisce i connettori tra componenti: singolo, doppio, universale) //Giosia
-    -CrewMember (rappresenta gli umani sulla nave)
-    -Alien (estende CrewMember con abilità speciali)
-    -Goods (rappresenta le merci: normali, pericolose, valore)
+    -CrewMember (rappresenta gli umani sulla nave) //Dani
+    -Alien (estende CrewMember con abilità speciali) //Dani
+    -Goods (rappresenta le merci: normali, pericolose, valore) //Pietro
     -Card (classe astratta per le carte avventura, inserire attributi bonus, malus) //Ale
       -Planet () //Ale
       -AbandonedShip () //Ale
@@ -29,9 +29,9 @@
       -SpecialEvent (eventi particolari(carte in giallo) come sabotaggi, epidemie) //Ale
     -FlightBoard () //Ale
     -FlightRoute (gestisce l’ordine di volo e le posizioni dei giocatori) //Ale
-    -Scoreboard (calcola punteggi e ricompense a fine partita)
+    -Scoreboard (calcola punteggi e ricompense a fine partita) //Dani
     -Timer(gestisce il tempo della fase di assemblaggio navi) //Ale
     -Dice(serve per determinare gli effetti delle carte avventura sulle navi) //Ale
-    -Bank(serve per gestire il rilascio dei vari componenti)
+    -Bank(serve per gestire il rilascio dei vari componenti) //Dani
     -Deck(DeckMaster, SmallDeck, GameDeck) //Ale
-    -ComponentPool
+    -ComponentPool //Dani
