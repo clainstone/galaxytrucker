@@ -3,17 +3,17 @@
     -Ship (rappresenta la nave del giocatore, con componenti e configurazione)
     -ShipDiscart(rappresenta i componenti distrutti/non utilizzati)
     -SpaceDiscart(rappresenta le merci scartate dagli altri giocatori fluttuanti nello spazio)
-    -ShipComponent (classe astratta per i componenti della nave, con tipo e connessioni)
-      -Cabin (cabina di pilotaggio e cabine aggiuntive per l’equipaggio)
-      -Engine (motore, con consumo di batterie e direzione)
-      -Cannon (cannone, con direzione e potenza di fuoco)
-      -Battery (unità di energia con carica disponibile)
-      -Shield (scudo con consumo energetico e direzioni protette)
-      -CargoBay (stiva per trasporto merci, normali e speciali)
-      -StructuralModule (modulo strutturale per connessioni multiple)
-      -AlienModule (modulo per ospitare alieni e fornire bonus)
-    -Side(che può essere o un connettore oppure un lato liscio)
-    -Connector (gestisce i connettori tra componenti: singolo, doppio, universale)
+    -ShipComponent (classe astratta per i componenti della nave, con tipo e connessioni) //Giosia
+      -Cabin (cabina di pilotaggio e cabine aggiuntive per l’equipaggio) //Giosia
+      -Engine (motore, con consumo di batterie e direzione) //Giosia
+      -Cannon (cannone, con direzione e potenza di fuoco) //Giosia
+      -Battery (unità di energia con carica disponibile) //Giosia
+      -Shield (scudo con consumo energetico e direzioni protette) //Giosia
+      -CargoBay (stiva per trasporto merci, normali e speciali) //Giosia
+      -StructuralModule (modulo strutturale per connessioni multiple) //Giosia
+      -AlienModule (modulo per ospitare alieni e fornire bonus) //Giosia
+    -Side(che può essere o un connettore oppure un lato liscio) //Giosia
+    -Connector (gestisce i connettori tra componenti: singolo, doppio, universale) //Giosia
     -CrewMember (rappresenta gli umani sulla nave)
     -Alien (estende CrewMember con abilità speciali)
     -Goods (rappresenta le merci: normali, pericolose, valore)
