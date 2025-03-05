@@ -1,5 +1,5 @@
- -Game(tiene traccia dello stato della partita: round, turni, giocatori, carte avventura attuali)
-    -Player (modella un giocatore con risorse, nave e posizione nella rotta di volo)
+ -Game(tiene traccia dello stato della partita: round, turni, giocatori, carte avventura attuali) //Ale
+    -Player (modella un giocatore con risorse, nave e posizione nella rotta di volo) //Ale
     -Ship (rappresenta la nave del giocatore, con componenti e configurazione)
     -ShipDiscart(rappresenta i componenti distrutti/non utilizzati)
     -SpaceDiscart(rappresenta le merci scartate dagli altri giocatori fluttuanti nello spazio)
@@ -17,20 +17,21 @@
     -CrewMember (rappresenta gli umani sulla nave)
     -Alien (estende CrewMember con abilità speciali)
     -Goods (rappresenta le merci: normali, pericolose, valore)
-    -AdventureCard (classe astratta per le carte avventura, inserire attributi bonus, malus)
-      -Planet ()
-      -AbandonedShip ()
-      -AbandonedStation ()
-      -Smugglers ()
-      -Pirates ()
-      -MeteorShower ()
-      -OpenSpace ()
-      -WarZone ()
-      -SpecialEvent (eventi particolari(carte in giallo) come sabotaggi, epidemie)
-    -FlightRoute (gestisce l’ordine di volo e le posizioni dei giocatori)
+    -Card (classe astratta per le carte avventura, inserire attributi bonus, malus) //Ale
+      -Planet () //Ale
+      -AbandonedShip () //Ale
+      -AbandonedStation () //Ale
+      -Smugglers () //Ale
+      -Pirates () //Ale
+      -MeteorShower () //Ale
+      -OpenSpace () //Ale
+      -WarZone () //Ale
+      -SpecialEvent (eventi particolari(carte in giallo) come sabotaggi, epidemie) //Ale
+    -FlightBoard () //Ale
+    -FlightRoute (gestisce l’ordine di volo e le posizioni dei giocatori) //Ale
     -Scoreboard (calcola punteggi e ricompense a fine partita)
-    -Timer(gestisce il tempo della fase di assemblaggio navi)
-    -Dice(serve per determinare gli effetti delle carte avventura sulle navi)
+    -Timer(gestisce il tempo della fase di assemblaggio navi) //Ale
+    -Dice(serve per determinare gli effetti delle carte avventura sulle navi) //Ale
     -Bank(serve per gestire il rilascio dei vari componenti)
-    -Deck(DeckMaster, SmallDeck, GameDeck)
+    -Deck(DeckMaster, SmallDeck, GameDeck) //Ale
     -ComponentPool
