@@ -2,7 +2,6 @@
     - Player (modella un giocatore con risorse, nave e posizione nella rotta di volo) //Ale
     - Ship (rappresenta la nave del giocatore, con componenti e configurazione) //Pietro
     - ShipDiscart(rappresenta i componenti distrutti/non utilizzati) //Pietro
-    - SpaceDiscart(rappresenta le merci scartate dagli altri giocatori fluttuanti nello spazio) //Pietro
     - ShipComponent (classe astratta per i componenti della nave, con tipo e connessioni) //Giosia
       - Cabin (cabina di pilotaggio e cabine aggiuntive per l’equipaggio) //Giosia
       - Engine (motore, con consumo di batterie e direzione) //Giosia
@@ -29,7 +28,7 @@
       - SpecialEvent (eventi particolari(carte in giallo) come sabotaggi, epidemie) //Ale
     - FlightBoard () //Ale
     - FlightRoute (gestisce l’ordine di volo e le posizioni dei giocatori) //Ale
-    - Scoreboard (calcola punteggi e ricompense a fine partita) //Dani
+    - ScoreBoard (calcola punteggi e ricompense a fine partita) //Dani
     - Timer(gestisce il tempo della fase di assemblaggio navi) //Ale
     - Dice(serve per determinare gli effetti delle carte avventura sulle navi) //Ale
     - Bank(serve per gestire il rilascio dei vari componenti) //Dani
