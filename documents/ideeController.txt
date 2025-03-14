@@ -1,0 +1,34 @@
+STRUTTURA GENERALE:
+public class GameController {
+
+  public begin();
+  public end();
+  //public stato del controller
+  public changeState(nextState)
+  public startBuilding()
+  public endBuiilding()
+  public startFlying()
+  public endFlying()
+  public finalResults()
+  public notEnoughtPlayers()
+  public cardHandler()
+  ...etc
+  
+
+}
+public class CommandMapper{} //mappa l'azione inserita in un messaggio da parte del giocatore in un'azione da intraprendere sul model
+public class Lobby{}
+public class messageBucket{} // ogni view ha un riferimento al message bucket dove scrive messaggi di tipo predefinito (classe astratta messaggio da cui ereditano i tipi di messaggio)
+public class Listener{}
+
+AZIONDI DI BASE CHE DEVE COMPIERE IL CONTROLLER:
+-rispondere alla view appropriata in base alle azioni da essa intraprese(ad esempio gli chiede se vuole ancora pescare una carta,
+o gli notifica che il tempo è scaduto
+-ascolare gli input della view
+-modificare il model
+-cambiare il proprio stato interno
+-mappare gli input della view in output da intraprendere sul model
+
+NOTE
+-è necessario definire playerHand nel model per indicare la carta appena presa in mano dal giocatore(può sceglierre di saldarla, rimetterla apposto, o prenotarla)
+
