@@ -15,20 +15,25 @@ STRUTTURA GENERALE:
 // ascolta i messaggi dei giocatori, ha un riferimento a MessageBucket, se un input arriva da TCP lo converte nel tipo standard messaggio e lo inserisce nel MessageBucket lo stesso vale per RMI: il controller deve essere trasparente rispetto alla rete
 }
 ---public class Lobby{...} //gestisce le varie partite(i vari controller/model)
----public class messageBucket{...} // coda di messaggi in cui la view scrive ed il controller leggee
+---public class messageBucket{...} // coda di messaggi in cui la view scrive ed il controller legge
 ---public class Listener{...} ascolta il message bucket e formatta correttamente gli input arrivati nel messageBucket, ritornandoli poi al controller di turno che andrà poi ad eseguire comandi sul model
 ---public class PromptController{...} // gestisce i prompt da mostrare a schermo agli utenti dopo che essi hanno effettuato una scelta( permette la continuazione della logica di gioco ,mentre invece la notifica dei cambiamenti del model avviene, come detto dopo direttamente tra model e view)
 
 AZIONDI DI BASE CHE DEVE COMPIERE IL CONTROLLER:
 -rispondere alla view appropriata in base alle azioni da essa intraprese(ad esempio gli chiede se vuole ancora pescare una carta,
 o gli notifica che il tempo è scaduto
--ascolare gli input della view
+-ascoltare gli input della view
 -modificare il model
 -cambiare il proprio stato interno
 -mappare gli input della view in output da intraprendere sul model
+-controllare che gli input siano accettabili
 
 NOTE
 -(PLAYERHAND) è necessario definire playerHand nel model per indicare la tessera appena presa in mano dal giocatore(può sceglierre di saldarla, rimetterla apposto, o prenotarla)
 -(PATTERN OBSERVER OBSERVABLE) il model ha riferimenti ad una lista di osservatori ovvero le view, quando viene modificato lo stato del model  esso invia una notify() agli osservatori(le view), ogni view ha un riferimento all'Observable, ovvero un'interfaccia che si interpone tra le view e il model, infatti sarebbe sbagliato concedere accesso diretto ai metodi del model alle varie view. Una volta che le view ricevono la notify() invocano i metodi di Observable per modificare le loro interfacce grafiche; Observable espone dei metodi che permettono di aggiornare le view senza che esse cononscano direttamente la struttura delle classi del model (per questo ho detto che Observable è un'interfaccia tra il model e la view).
--(PATTERN STRATEGY) utile per implementare le diverse logiche di gioco dovute alle partite di livello 2 e volo di prova
+La View è observer di Model, il quale è observable per le modifiche interne al Model.
+Per quanto riguarda invece le modifiche alla view (l'input utente), esse vengono inviate al controller, il quale le riceve sottoforma di coda di "messaggi" (classe astratta, estendibile in specifici messaggi).
+Stesso identico discorso per quanto riguarda eventuali output del controller diretti alla view (in questo caso è la view ad avere una coda per gli input).
+
+-(PATTERN STRATEGY) utile per implementare le diverse logiche di gioco dovute alle partite di livello 2 e volo di prova (pattern applicato dentro il controller)
 
