@@ -11,6 +11,7 @@
 
 ### Classi di Tabellone
 - FlightBoard
+- FlightRoute
 - ScoreBoard
 
 ### Classi di Mazzo
@@ -21,12 +22,18 @@
 ### Classi di Carta
 - Card
 - CardLevel
+- Command
+- AttributeCards
 - PlanetCard
+- Planet
 - AbandonedShipCard
 - AbandonedStationCard
 - SmugglersCard
 - OpenSpaceCard
 - MeteorCard
+- Meteor
+- Size
+- Direction
 - CombatZoneCard
 - Penalty
 - PenaltyType
@@ -34,22 +41,16 @@
 - StardustCard
 - SlaversCard
 - PiratesCard
+- CannonFire
 - EpidemicCard
 - SabotageCard
 
 ### Classi di Componente
 - ShipComponent
 - ComponentPool
-- AssemblyError
-- AssemblyErrorType
 - Side
 - SideType
 - LoadType
-
-### Classi di Nave
-- Ship
-- ShipGrid
-- ShipDiscart
 - StructuralModule
 - Cannon
 - Battery
@@ -58,6 +59,13 @@
 - CargoBay
 - Cabin
 - AlienModule
+
+### Classi di Nave
+- Ship
+- ShipGrid
+- ShipDiscart
+- AssemblyError
+- AssemblyErrorType
 
 ### Altre Classi
 - Dice
@@ -71,4 +79,4 @@
 - RocketColor
 - Coordinates
 - Observable
-- Command
+- Bank
