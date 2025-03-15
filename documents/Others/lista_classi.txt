@@ -4,12 +4,12 @@
 - GameState
 - GameTemplate
 
-### Classi di Giocatore
+### Classi di Giocatore **ALESSANDRO**
 - Player
 - PlayerState
 - PlayerHand
 
-### Classi di Tabellone
+### Classi di Tabellone **ALESSANDRO**
 - FlightBoard
 - FlightRoute
 - ScoreBoard
@@ -19,7 +19,7 @@
 - DeckMaster
 - SmallDeck
 
-### Classi di Carta
+### Classi di Carta **ALESSANDRO**
 - Card
 - CardLevel
 - Command
