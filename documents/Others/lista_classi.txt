@@ -1,25 +1,30 @@
-
-### Classi di Gioco
-- Game
-- GameState
+### Observable
+- Observable
 - GameTemplate
 
-### Classi di Giocatore **ALESSANDRO**
+### Game
+- Game
+- GameState
+- ScoreBoard
+
+### Player **ALESSANDRO**
 - Player
 - PlayerState
 - PlayerHand
+- RocketColor
 
-### Classi di Tabellone **ALESSANDRO**
+### Board **ALESSANDRO**
 - FlightBoard
 - FlightRoute
-- ScoreBoard
+- Dice
+- Timer
 
-### Classi di Mazzo
+### Deck
 - Deck
 - DeckMaster
 - SmallDeck
 
-### Classi di Carta **ALESSANDRO**
+### Card **ALESSANDRO**
 - Card
 - CardLevel
 - Command
@@ -45,8 +50,9 @@
 - EpidemicCard
 - SabotageCard
 
-### Classi di Componente
+### Components
 - ShipComponent
+- Coordinates
 - ComponentPool
 - Side
 - SideType
@@ -57,26 +63,21 @@
 - Engine
 - Shield
 - CargoBay
+- CargoHoldType
 - Cabin
 - AlienModule
 
-### Classi di Nave
+### Ship
 - Ship
 - ShipGrid
 - ShipDiscart
 - AssemblyError
 - AssemblyErrorType
 
-### Altre Classi
-- Dice
-- Timer
+### Others **DANIELE**
 - CrewMember
 - Alien
 - AlienColor
-- CargoHoldType
 - Goods
 - GoodsColor
-- RocketColor
-- Coordinates
-- Observable
 - Bank
