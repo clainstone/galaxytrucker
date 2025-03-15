@@ -2,7 +2,7 @@
 - Observable
 - GameTemplate
 
-### Game
+### Game **PIETRO**
 - Game
 - GameState
 - ScoreBoard
@@ -67,7 +67,7 @@
 - Cabin
 - AlienModule
 
-### Ship
+### Ship **PIETRO**
 - Ship
 - ShipGrid
 - ShipDiscart
