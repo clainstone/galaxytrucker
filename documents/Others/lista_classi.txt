@@ -1,0 +1,74 @@
+
+### Classi di Gioco
+- Game
+- GameState
+- GameTemplate
+
+### Classi di Giocatore
+- Player
+- PlayerState
+- PlayerHand
+
+### Classi di Tabellone
+- FlightBoard
+- ScoreBoard
+
+### Classi di Mazzo
+- Deck
+- DeckMaster
+- SmallDeck
+
+### Classi di Carta
+- Card
+- CardLevel
+- PlanetCard
+- AbandonedShipCard
+- AbandonedStationCard
+- SmugglersCard
+- OpenSpaceCard
+- MeteorCard
+- CombatZoneCard
+- Penalty
+- PenaltyType
+- Criterion
+- StardustCard
+- SlaversCard
+- PiratesCard
+- EpidemicCard
+- SabotageCard
+
+### Classi di Componente
+- ShipComponent
+- ComponentPool
+- AssemblyError
+- AssemblyErrorType
+- Side
+- SideType
+- LoadType
+
+### Classi di Nave
+- Ship
+- ShipGrid
+- ShipDiscart
+- StructuralModule
+- Cannon
+- Battery
+- Engine
+- Shield
+- CargoBay
+- Cabin
+- AlienModule
+
+### Altre Classi
+- Dice
+- Timer
+- CrewMember
+- Alien
+- AlienColor
+- CargoHoldType
+- Goods
+- GoodsColor
+- RocketColor
+- Coordinates
+- Observable
+- Command
