@@ -50,7 +50,7 @@
 - EpidemicCard
 - SabotageCard
 
-### Components
+### Components **GIOSIA**
 - ShipComponent
 - Coordinates
 - ComponentPool
