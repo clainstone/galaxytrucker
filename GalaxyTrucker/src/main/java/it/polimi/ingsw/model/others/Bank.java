@@ -69,7 +69,6 @@ public class Bank {
                 }
         }
     }
-
     public void removeGoods(Goods specificGoods) {
         GoodsColor type = specificGoods.getColor();
         switch(type) {
