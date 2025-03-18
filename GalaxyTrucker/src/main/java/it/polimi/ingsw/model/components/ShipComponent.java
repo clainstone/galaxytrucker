@@ -1,5 +1,9 @@
 package it.polimi.ingsw.model.components;
 
+/**
+ * @author Giosia Pacilli
+ */
+
 abstract class ShipComponent {
 
     private Side north;
@@ -9,6 +13,16 @@ abstract class ShipComponent {
     private Coordinates coordinates;
     private LoadType loadType;
 
+    /**
+     * Constructor of ShipComponent
+     * Set the 4 Side
+     * Set default Coordinates to [0,0]
+     * Set LoadType default to NONE
+     * @param north
+     * @param south
+     * @param east
+     * @param west
+     */
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
         this.south = south;
@@ -19,51 +33,63 @@ abstract class ShipComponent {
     }
 
     /**
-     *
-     * @return
+     * Getter North
+     * @return north
      */
-    public Side getNorth() {
-        return north;
-    }
-
-    public Side getSouth() {
-        return south;
-    }
-
-    public Side getEast() {
-        return east;
-    }
-
-    public Side getWest() {
-        return west;
-    }
-
-    public Coordinates getCoordinates() {
-        return coordinates;
-    }
-
-    public LoadType getLoadType() {
-        return loadType;
-    }
-
-    public void setCoordinates(Coordinates coordinates) {
-        this.coordinates = coordinates;
-    }
-
-    public void setLoadType(LoadType loadType) {
-        this.loadType = loadType;
-    }
+    public Side getNorth() { return north; }
 
     /**
-     *
-     * @param direction
-     *
+     * Getter South
+     * @return south
+     */
+    public Side getSouth() { return south; }
+
+    /**
+     * Getter East
+     * @return east
+     */
+    public Side getEast() { return east; }
+
+    /**
+     * Getter West
+     * @return west
+     */
+    public Side getWest() { return west; }
+
+    /**
+     * Getter Coordinates
+     * @return coordinates
+     */
+    public Coordinates getCoordinates() { return coordinates; }
+
+    /**
+     * Getter LoadType
+     * @return loadtype
+     */
+    public LoadType getLoadType() { return loadType; }
+
+    /**
+     * Setter Cooordinates
+     * @param coordinates
+     * @return cooordinates
+     */
+    public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
+
+    /**
+     * Setter LoadType
+     * @param loadType
+     * @return loadtype
+     */
+    public void setLoadType(LoadType loadType) { this.loadType = loadType; }
+
+    /**
+     * Rotate the component side specified in direction
+     * @param direction could be CLOCKWISE - COUNTERCLOCKWISE
+     * @throws IllegalArgumentException if direction is invalid or null
      */
     public void rotate(RotateDirection direction) {
         try {
-            if(direction == null) {
-                throw new IllegalArgumentException("Direction cannot be null");
-            }
+            if(direction == null) { throw new IllegalArgumentException("Direction cannot be null"); }
             Side temp;
             switch (direction) {
                 case CLOCKWISE:
@@ -83,11 +109,6 @@ abstract class ShipComponent {
                 default:
                     throw new IllegalArgumentException("Invalid direction: " + direction);
             }
-        } catch (IllegalArgumentException e) {
-            System.err.println("Rotation error: " + e.getMessage());
-        }
+        } catch (IllegalArgumentException e) { System.err.println("Rotation error: " + e.getMessage()); }
     }
 }
-/*
- * ANCORA DA REVISIONARE
- */
