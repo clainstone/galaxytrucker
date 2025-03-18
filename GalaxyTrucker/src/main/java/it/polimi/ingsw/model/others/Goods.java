@@ -11,7 +11,7 @@ public class Goods {
      * Class constructor.
      * @param color defines what is the color of the stack of Goods
      */
-    protected Goods(GoodsColor color) {
+    public Goods(GoodsColor color) {
         this.color = color;
     }
 

@@ -11,7 +11,7 @@ public class CrewMember {
      * Class constructor.
      * @param isAlien defines whether the CrewMember to be instantiated is an alien or not
      */
-    protected CrewMember(Boolean isAlien) {
+    public CrewMember(Boolean isAlien) {
         this.alien = isAlien;
     }
 
