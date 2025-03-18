@@ -14,7 +14,7 @@ public class Alien extends CrewMember {
      * @param color defines what is the color of the Alien
      */
     protected Alien(Boolean isAlien, AlienColor color) {
-        super(isAlien);
+        super(isAlien); //potrei controllare prima se sia TRUE, e in caso sia FALSE, lanciare un'eccezione
         this.color = color;
     }
 
