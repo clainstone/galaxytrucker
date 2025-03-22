@@ -5,21 +5,21 @@ package it.polimi.ingsw.model.others;
  * @author Daniele Panza
  */
 public class CrewMember {
-    private final Boolean alien;
+    private final boolean alien;
 
     /**
      * Class constructor.
      * @param isAlien defines whether the CrewMember to be instantiated is an alien or not
      */
-    public CrewMember(Boolean isAlien) {
+    public CrewMember(boolean isAlien) {
         this.alien = isAlien;
     }
 
     /**
      * Gives info on whether the CrewMember is an alien or not.
-     * @return the answer to the question "is this CrewMember an alien?" as a Boolean
+     * @return the answer to the question "is this CrewMember an alien?" as a boolean
      */
-    public Boolean isAlien() {
+    public boolean isAlien() {
         return alien;
     }
 }

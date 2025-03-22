@@ -3,17 +3,19 @@ package it.polimi.ingsw.model.components;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import javax.naming.SizeLimitExceededException;
 
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 
+
 /**
- *
+ * Cabin class. An instance of this class represents a Cabin, a component of the ship which boards CrewMembers.
  * @author Daniele Panza
  */
 public class Cabin extends ShipComponent{
-    private final Boolean isStarter;
+    private final boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private LinkedList<AlienModule> connectedAlienModules;
 
@@ -25,7 +27,7 @@ public class Cabin extends ShipComponent{
      * @param west indicates what Side is on the west side of the ShipComponent
      * @param isStarter indicates whether the Cabin is the starter cabin or not
      */
-    public Cabin(Side north, Side south, Side east, Side west, Boolean isStarter) {
+    public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
         super(north, south, east, west);
         this.isStarter = isStarter;
         this.crewMembers = new LinkedList<>();
@@ -34,7 +36,7 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Connects an AlienModule to this Cabin, by adding it to a List.
+     * Connects an AlienModule to the Cabin.
      * @param module the AlienModule to be connected
      */
     public void connectAlienModule(AlienModule module) {
@@ -42,23 +44,23 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Disconnects an AlienModule if it is attached to this Cabin.
-     * When this method succeeds, it also checks if this Cabin is still habitable by the type of CrewMembers that are on board.
-     * If this Cabin is not habitable anymore, this method also proceeds with removing the CrewMembers on board.
+     * Disconnects an AlienModule if it is attached to the Cabin.
+     * When this method succeeds, it also checks if the Cabin is still habitable by the type of CrewMembers that are on board.
+     * If the Cabin is not habitable anymore, this method also proceeds with removing the CrewMembers on board.
      * If the module is not found, it prints an error line.
      * @param module the AlienModule to be disconnected
      */
     public void disconnectAlienModule(AlienModule module) {
         try{
-            boolean temp = connectedAlienModules.remove(module);
+            boolean moduleRemoved = connectedAlienModules.remove(module);
 
-            if(temp) {
-                Boolean isAbitable = abitability();
-                if(!isAbitable) {
+            if(moduleRemoved) {
+                boolean isHabitable = habitability();
+                if(!isHabitable) {
                     crewMembers.clear();
                 }
             } else {
-                throw new NoSuchElementException("AlienModule not found in this cabin");
+                throw new NoSuchElementException("AlienModule not found connected to this cabin");
             }
         } catch(NoSuchElementException e) {
             System.err.println("AlienModuleDisconnection error: " + e.getMessage());
@@ -66,15 +68,47 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     *
-     * @param member
+     * Adds a specific CrewMember to the Cabin.
+     * If the cabin is already full, it does not add the new CrewMember, and instead prints an error line.
+     * @param member CrewMember to be added
      */
     public void addCrewMember(CrewMember member) {
-        crewMembers.addFirst(member);
+        try{
+            boolean hasFreeSpace = isFull();
+
+            if(hasFreeSpace) {
+                crewMembers.addFirst(member);
+            } else {
+                throw new SizeLimitExceededException("Max number of CrewMembers already present on board");
+            }
+        } catch(SizeLimitExceededException e) {
+            System.err.println("CrewMembers size exceeded: " + e.getMessage());
+        }
     }
 
     /**
-     *
+     * Checks if the cabin can hold any extra CrewMembers.
+     * @return the answer to the question "Is this cabin full?" as a boolean
+     */
+    private boolean isFull() {
+        if(crewMembers.isEmpty()) {
+            return false;
+        }
+
+        if(crewMembers.getFirst().isAlien()) {
+            return true;
+        } else {
+            if(crewMembers.size() == 2) {
+                return true;
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Removes a CrewMember from the Cabin.
+     * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
+     * If there are no CrewMembers on board, it prints an error line.
      */
     public void removeCrewMember() {
         try{
@@ -85,35 +119,60 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     *
-     * @return
+     * Gives access to a copy of the List of CrewMembers that are on board of the Cabin.
+     * If there are no CrewMembers on board, it returns a null pointer.
+     * @return a copy of List of CrewMembers currently on board (or a null pointer, in case of no CrewMembers on board)
      */
     public List<CrewMember> getCrewMembers() {
         try {
-            List<CrewMember> crewMembersCopy = new LinkedList<>(crewMembers);
-            return crewMembersCopy;
+            return new LinkedList<>(crewMembers);
         } catch (NullPointerException e) {
             return null;
         }
     }
 
-    private Boolean abitability() {
+    /**
+     * Checks if the Cabin is habitable by the type of CrewMembers that are on board.
+     * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
+     */
+    private boolean habitability() {
         if(crewMembers.isEmpty()) {
             return true;
         }
 
         if(crewMembers.getFirst().isAlien()) {
-            CrewMember memberToBeChecked = crewMembers.getFirst();
-            AlienColor colorToBeChecked = (Alien)memberToBeChecked.getColor(); //mi sa che va rivista la classe CrewMembers per includere questa funzione anche lì, e poi ridefinirla in Alien. Non ha molto senso però
+            Alien memberToBeChecked = (Alien) crewMembers.getFirst();
+            AlienColor crewColor = memberToBeChecked.getColor();
+            for (AlienModule connectedAlienModule : connectedAlienModules) {
+                if (connectedAlienModule.getColor() == crewColor) {
+                    return true;
+                }
+            }
+            return false;
         } else {
             return true;
         }
-
     }
 
+    /**
+     * This method removes every reference to the Cabin that connected AlienModules may have.
+     */
     public void removeFromModules() {
-        //for each?
+        for(AlienModule connectedAlienModule : connectedAlienModules) {
+            connectedAlienModule.disconnectCabin(this);
+        }
     }
 
-
+    /**
+     * Gives access to a copy of the List of AlienModules connected to the Cabin.
+     * If there are no AlienModules connected, it returns a null pointer.
+     * @return a copy of List of AlienModules connected to the Cabin (or a null pointer, in case of no AlienModules connected)
+     */
+    public List<AlienModule> getModules() {
+        try {
+            return new LinkedList<>(connectedAlienModules);
+        } catch (NullPointerException e) {
+            return null;
+        }
+    }
 }

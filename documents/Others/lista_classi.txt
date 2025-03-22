@@ -80,4 +80,3 @@
 - AlienColor
 - Goods
 - GoodsColor
-- Bank
