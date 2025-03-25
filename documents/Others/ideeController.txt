@@ -36,4 +36,6 @@ Per quanto riguarda invece le modifiche alla view (l'input utente), esse vengono
 Stesso identico discorso per quanto riguarda eventuali output del controller diretti alla view (in questo caso è la view ad avere una coda per gli input).
 
 -(PATTERN STRATEGY) utile per implementare le diverse logiche di gioco dovute alle partite di livello 2 e volo di prova (pattern applicato dentro il controller)
+-(CONTROLLO INPUT UTENTE) Il controllo della correttezza degli input dell'utente si basa sull'osservazione da parte del
+controller dello stato di gioco(GameState): eg, un utente non può raccogliere una tessera dopo che è scaduto l'ultimo timer
 
