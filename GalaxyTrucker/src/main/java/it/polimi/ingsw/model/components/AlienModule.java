@@ -1,17 +1,16 @@
 package it.polimi.ingsw.model.components;
 
-import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
 /**
- *
+ * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens.
  * @author Daniele Panza
  */
 public class AlienModule extends ShipComponent{
-    private AlienColor color;
+    private final AlienColor color;
     private LinkedList<Cabin> connectedCabins;
 
     /**

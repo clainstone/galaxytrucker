@@ -9,7 +9,6 @@ import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 
-
 /**
  * Cabin class. An instance of this class represents a Cabin, a component of the ship which boards CrewMembers.
  * @author Daniele Panza

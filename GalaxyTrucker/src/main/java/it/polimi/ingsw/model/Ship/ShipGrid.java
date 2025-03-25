@@ -1,0 +1,171 @@
+package it.polimi.ingsw.model.Ship;
+
+import it.polimi.ingsw.model.components.*;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+import static javax.lang.model.type.TypeKind.NULL;
+
+/**
+ *
+ *
+ */
+public class ShipGrid {
+    private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
+    //private Ship ship;
+    private int numOfComponents;
+    private final int height;       //the heigh of the grid should be a costant
+    private final int width;        //the width of the grid should also be a costant
+    private final ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
+
+    public ShipGrid(int height, int width, ArrayList<ArrayList<Boolean>> forbiddenCoordinates){
+        this.height = height;
+        this.width = width;
+        this.forbiddenCoordinates = forbiddenCoordinates;
+    }
+
+    public Optional<ShipComponent> getComponentAt(Coordinates coordinates) {
+        // the coordinate x will look at the index of the second iteration,
+        // the coordinate y will look at the index of the first
+        /*
+           array:[ [ ] [ ] [ ],
+                   [ ] [ ] [ ],
+                   [ ] [ ] [ ]]
+        */
+        return configuration.get(coordinates.getY()).get(coordinates.getX());
+    }
+
+    public int getNumOfComponents() {
+        ArrayList<ShipComponent> listOfComponents = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if (!component.get().equals(NULL)) {
+                    listOfComponents.add(component.get());
+                }
+            }
+        }
+        return listOfComponents.size();
+    }
+    /*
+                                 getship e setship inutili
+    public Ship getShip() {
+        return ship;
+    }
+
+    public void setShip(Ship ship){
+        this.ship = ship;
+    }
+    */
+    public void setNumOfComponents(int numOfComponents){
+        this.numOfComponents = numOfComponents;
+    }
+
+    public boolean isCoordinateLegal (Coordinates coordinates){
+        return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
+    }
+
+    public ArrayList<Cabin> getCabins() {
+        ArrayList<Cabin> listOfCabins = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if (component.isPresent()) {
+                    if (component.get().getLoadType() == LoadType.HUMAN) {
+                        listOfCabins.add((Cabin) component.get());
+                    }
+                }
+            }
+        }
+        return listOfCabins;
+    }
+
+    public ArrayList<CargoBay> getCargoBays(){
+        ArrayList<CargoBay> listOfCargoBays = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if(component.isPresent()) {
+                    if (component.get().getLoadType() == LoadType.GOODS) {
+                        listOfCargoBays.add((CargoBay) component.get());
+                    }
+                }
+            }
+        }
+        return listOfCargoBays;
+    }
+
+    public ArrayList<Battery> getBatteriesContainer(){
+        ArrayList<Battery> listOfBatteriesContainer = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if(component.isPresent()) {
+                    if (component.get().getLoadType() == LoadType.BATTERY) {
+                        listOfBatteriesContainer.add((Battery) component.get());
+                    }
+                }
+            }
+        }
+        return listOfBatteriesContainer;
+    }
+
+    public ArrayList<Engine> getEngines(){
+        ArrayList<Engine> listOfEngines = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if (component.isPresent()){
+                    if (component.get().getLoadType() == LoadType.ENGINE) {
+                        listOfEngines.add((Engine) component.get());
+                    }
+                }
+            }
+        }
+        return listOfEngines;
+    }
+
+    public ArrayList<Shield> getShields(){
+        ArrayList<Shield> listOfShields = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if(component.isPresent()) {
+                    if (component.get().getLoadType() == LoadType.SHIELD) {
+                        listOfShields.add((Shield) component.get());
+                    }
+                }
+            }
+        }
+        return listOfShields;
+    }
+    public ArrayList<Cannon> getCannons(){
+        ArrayList<Cannon> listOfCannons = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            ArrayList<Optional<ShipComponent>> list;
+            list = optionals;
+            for (Optional<ShipComponent> component : list) {
+                if(component.isPresent()) {
+                    if (component.get().getLoadType() == LoadType.CANNON) {
+                        listOfCannons.add((Cannon) component.get());
+                    }
+                }
+            }
+        }
+        return listOfCannons;
+    }
+
+    public void setComponentAt(Coordinates coordinates, ShipComponent component){
+        if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) {
+            this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component);
+            numOfComponents++;
+        }
+    }
+}
