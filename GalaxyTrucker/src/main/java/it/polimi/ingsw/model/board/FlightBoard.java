@@ -1,0 +1,149 @@
+package it.polimi.ingsw.model.board;
+
+import it.polimi.ingsw.model.deck.*;
+import it.polimi.ingsw.model.Game.*;
+import it.polimi.ingsw.model.card.*;
+
+import java.util.*;
+
+/**
+ * @author alessandro
+ */
+public class FlightBoard {
+    private SmallDeck firstDeck;
+    private SmallDeck secondDeck;
+    private SmallDeck thirdDeck;
+    private SmallDeck fourthDeck;
+    private SmallDeck gameDeck;
+    private DeckMaster deckMaster;
+    private Timer timer;
+    private int timerPosition;
+    private int timerMaxSlots;
+    private Dice dice;
+    private Optional<Card> currentCard;
+    private boolean isTrialRunFlightBoard;
+    private FlightRoute flightRoute;
+    private Game game;
+
+    /**
+     * FlightBoard constructor
+     * @param flag describes if this is a trial game
+     */
+    public FlightBoard(boolean flag, Game game) {
+        deckMaster = new DeckMaster();
+        isTrialRunFlightBoard = flag;
+        dice = new Dice();
+        currentCard = Optional.empty();
+        flightRoute = new FlightRoute(isTrialRunFlightBoard);
+        this.game=game;//da ricontrollare in base all'implementazione
+        if (flag) {
+            firstDeck = deckMaster.generateSmallDeck();
+            secondDeck = deckMaster.generateSmallDeck();
+            thirdDeck = deckMaster.generateSmallDeck();
+            fourthDeck = deckMaster.generateSmallDeck();
+            gameDeck = firstDeck.mergeWithDeck(secondDeck);
+            gameDeck = gameDeck.mergeWithDeck(thirdDeck);
+            gameDeck = gameDeck.mergeWithDeck(fourthDeck);
+            timer = new Timer(this); //need to be modified in the constructor
+            timerPosition = 1;
+            timerMaxSlots = 3;
+        } else {
+            gameDeck = deckMaster.generateTrialDeck();
+        }
+    }
+
+    /**
+     * Getter of the firstDeck
+     * @return the first deck
+     */
+    public SmallDeck getFirstDeck() {
+        return firstDeck;
+    }
+
+    /**
+     * Getter of the secondDeck
+     * @return the second deck
+     */
+    public SmallDeck getSecondDeck() {
+        return secondDeck;
+    }
+
+    /**
+     * Getter of the thirdDeck
+     * @return the third deck
+     */
+    public SmallDeck getThirdDeck() {
+        return thirdDeck;
+    }
+
+    /**
+     * Getter of the timer object
+     * @return the timer instance of this game
+     */
+    public Timer getTimer(){
+        return timer;
+    }
+
+    /**
+     * @return the position of the timer on the FlightBoard
+     */
+    public int getTimerPosition() {
+        return timerPosition;
+    }
+
+    /**
+     * moves the timer by one box and start it
+     */
+    public void moveTimerToNextPos(){
+        timerPosition++;
+        timer.start();
+    }
+
+    /**
+     *
+     * @return the game's dice, it can be used multiple times as if there were multiple dice
+     */
+    public Dice getDice() {
+        return dice;
+    }
+
+    /**
+     *Setter of the current card
+     * @param card represents the card that has just been drawn
+     */
+     public void setCurrentCard(Card card) {
+        currentCard=Optional.of(card);
+     }
+
+    /**
+     * Getter of the current card
+     * @return the current card
+     */
+     public Card getCurrentCard() {
+         return currentCard.get();
+     }
+
+    /**
+     * Getter of the FlightRoute
+     * @return the game's FlightRoute
+     */
+     public FlightRoute getFlightRoute() {
+         return flightRoute;
+     }
+
+    /**
+     * Getter of the current game
+     * @return the current game
+     */
+    public Game getGame(){
+         return game;
+    }
+
+    /**
+     * Getter of the board's max timer's slots
+     * * @return timer's max slots
+     */
+    public int getTimerMaxSlots() {
+        return timerMaxSlots;
+    }
+}

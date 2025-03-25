@@ -1,0 +1,47 @@
+package it.polimi.ingsw.model.deck;
+
+import it.polimi.ingsw.model.card.*;
+import java.util.ArrayList;
+import java.util.*;
+
+/** Describes a generic deck of cards
+ * @author alessandro
+ */
+public abstract class Deck {
+    ArrayList<Card> cards;
+    int numOfCards;
+
+    /**
+     * Getter of the number of cards
+     * @return the number of cards
+     */
+    public int getNumOfCards(){
+        return numOfCards;
+    }
+
+    /**
+     * Mix the deck for 10 times
+     */
+    public void mix(){
+        for(int i=0; i<10; i++){
+            Collections.shuffle(cards);
+        }
+    }
+
+    /**
+     * Getter of the first card
+     * @return the first card
+     */
+    public Card getFirstCard(){
+        return cards.get(0);
+    }
+
+    /**
+     * Draw a random card from the deck
+     * @return a random card
+     */
+    public Card drawACard(){
+        return cards.get(new Random().nextInt(cards.size()));
+    }
+
+}
