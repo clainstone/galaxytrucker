@@ -1,0 +1,13 @@
+package it.polimi.ingsw.model.Ship;
+
+public enum AssemblyErrorType {
+    CONNECTOR_MISMATCH,
+    SMOOTH_ADJACENT_CONNECTOR,
+    ENGINE_BLOCKED,
+    CANNON_BLOCKED,
+    SHIP_FRAGMENTED,
+    OUT_OF_BOUNDS,
+    INVALID_ALIEN_CABIN,
+    EXCESS_ALIENS,
+    STARTER_CABIN_ALIEN
+}

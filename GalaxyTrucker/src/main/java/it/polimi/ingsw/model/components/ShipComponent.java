@@ -4,7 +4,7 @@ package it.polimi.ingsw.model.components;
  * @author Giosia Pacilli
  */
 
-abstract class ShipComponent {
+public abstract class ShipComponent {
 
     private Side north;
     private Side south;
