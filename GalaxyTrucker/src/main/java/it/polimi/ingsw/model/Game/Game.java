@@ -1,12 +1,15 @@
 package it.polimi.ingsw.model.Game;
 
+import it.polimi.ingsw.model.board.FlightBoard;
+import it.polimi.ingsw.model.player.Player;
+
 import java.util.ArrayList;
 
 public class Game {
         private GameState gameState;
         private int numOfCurrentPlayers;
         private Player playerinTurn;
-        private FlighBoard flighBoard;
+        private FlightBoard flighBoard;
         private ArrayList<Player> playerList;
 
         public Game(){
@@ -20,7 +23,7 @@ public class Game {
 
     }
 
-    public FlighBoard getCurrentFlighBoard() {
+    public FlightBoard getCurrentFlighBoard() {
         return flighBoard;
     }
 
@@ -44,7 +47,7 @@ public class Game {
         this.playerinTurn = playerinTurn;
     }
 
-    public void setCurrentFlighBoard(FlighBoard flighBoard) {
+    public void setCurrentFlighBoard(FlightBoard flighBoard) {
         this.flighBoard = flighBoard;
     }
 

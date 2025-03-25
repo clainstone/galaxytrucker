@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
+import it.polimi.ingsw.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -184,29 +185,29 @@ public class Ship {
 		}
 
 
-	public void setNumOfExsposedConnectors(int numOfExsposedConnectors){
-		/*
-		da completare l'algoritmo per trovare tutti i componenti esposti
-	 	*/
-		this.numOfExsposedConnectors = numOfExsposedConnectors;
-	}
+		public void setNumOfExsposedConnectors(int numOfExsposedConnectors){
+			/*
+			da completare l'algoritmo per trovare tutti i componenti esposti
+			*/
+			this.numOfExsposedConnectors = numOfExsposedConnectors;
+		}
 
 
-	public int getNumOfExsposedConnectors(){
-			return numOfExsposedConnectors;
-	}
+		public int getNumOfExsposedConnectors(){
+				return numOfExsposedConnectors;
+		}
 
 
-	//il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
-	//se il player ha già una ship
-	//il get player invece potrebbe avere senso
-	public void setP1(Player player){
-			p1 = player;
-	}
+		//il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
+		//se il player ha già una ship
+		//il get player invece potrebbe avere senso
+		public void setP1(Player player){
+				p1 = player;
+		}
 
-	public Player getP1(){
-			return p1;
-	}
+		public Player getP1(){
+				return p1;
+		}
 
 }
 
