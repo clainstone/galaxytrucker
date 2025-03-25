@@ -1,16 +1,17 @@
 package it.polimi.ingsw.model.components;
 
 /**
+ * Represents the rotation direction of a ship component.
  * @author Giosia Pacilli
  */
-
-
-/**
- * An enum for the direction of the rotation:
- * CLOCKWISE = +90degree
- * COUNTERCLOCKWISE = -90degree
- */
 public enum RotateDirection {
+    /**
+     * Rotates the component 90 degrees clockwise (right turn).
+     */
     CLOCKWISE,
+
+    /**
+     * Rotates the component 90 degrees counterclockwise (left turn).
+     */
     COUNTERCLOCKWISE
 }

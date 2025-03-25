@@ -1,32 +1,31 @@
 package it.polimi.ingsw.model.components;
 
 /**
+ * Class of Coordinates.
+ * Represents a position on a grid using x (row) and y (column) coordinates.
+ * This is an immutable class to ensure consistency in ship component placement.
+ *
  * @author Giosia Pacilli
  */
-
 public class Coordinates {
     private final int x;
     private final int y;
-
     /**
-     *
-     * @param x
-     * @param y
+     * Constructor of Coordinates.
+     * Construct a coordinate pair for grid positioning.
+     * @param x the row index
+     * @param y the column index
      */
     public Coordinates(int x, int y) {
         this.x = x;
         this.y = y;
     }
-
     /**
-     * Getter X
-     * @return x
+     * Gets the row index (X-coordinates)
      */
     public int getX() { return x; }
-
     /**
-     * Getter Y
-     * @return y
+     * Gets the column index (Y-coordinates)
      */
     public int getY() { return y; }
 }

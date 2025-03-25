@@ -1,39 +1,35 @@
 package it.polimi.ingsw.model.components;
 
 /**
+ * Class Side.
+ * Represents a side of a ship component, managing its type and exposure status.
+ * Exposure is important for calculating penalties and validating connections.
+ *
  * @author Giosia Pacilli
  */
 
-public class Side  {
+public class Side {
     private final SideType type;
     private boolean exposed;
-
     /**
-     * Constructor of Side
-     * Set the type
-     * Set default boolean exposed to false
-     * @param type
+     * Constructor a side with the specified type.
+     * @param type the type of the Side
      */
     public Side(SideType type) {
         this.type = type;
         this.exposed = false;
     }
-
     /**
-     * Getter of the Type of the Side
-     * @return the Type of the Side
+     * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
      */
     public SideType getType() { return type; }
-
     /**
-     * Check if the Side it's exposed or not
-     * @return True if it's exposed, false otherwise
+     * Check if the side is exposed.
      */
     public boolean isExposed() { return exposed; }
-
     /**
-     * Set exposed to true of false if it's Exposed
-     * @param exposed
+     * Update the exposure status.
+     * @param exposed true to mark as exposed, false otherwise.
      */
     public void setExposed(boolean exposed) { this.exposed = exposed; }
 }

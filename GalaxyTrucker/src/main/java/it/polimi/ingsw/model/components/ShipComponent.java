@@ -1,6 +1,10 @@
 package it.polimi.ingsw.model.components;
 
 /**
+ * Abstract class representing a component of a spaceship defining:
+ * <ul>
+ *     <strong>Side</strong><br><strong>Position</strong><br><strong>LoadType</strong>
+ * </ul>
  * @author Giosia Pacilli
  */
 
@@ -14,14 +18,11 @@ public abstract class ShipComponent {
     private LoadType loadType;
 
     /**
-     * Constructor of ShipComponent
-     * Set the 4 Side
-     * Set default Coordinates to [0,0]
-     * Set LoadType default to NONE
-     * @param north
-     * @param south
-     * @param east
-     * @param west
+     * Constructs a ship component with specified sides and default values.
+     * @param north indicates what Side is on the north side of the ShipComponent
+     * @param south indicates what Side is on the south side of the ShipComponent
+     * @param east indicates what Side is on the east side of the ShipComponent
+     * @param west indicates what Side is on the west side of the ShipComponent
      */
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
@@ -33,59 +34,60 @@ public abstract class ShipComponent {
     }
 
     /**
-     * Getter North
-     * @return north
+     * Gets the north side of the component.
+     * @return the {@link Side} north
      */
     public Side getNorth() { return north; }
 
     /**
-     * Getter South
-     * @return south
+     * Gets the south side of the component.
+     * @return the {@link Side} south
      */
     public Side getSouth() { return south; }
 
     /**
-     * Getter East
-     * @return east
+     * Gets the east side of the component.
+     * @return the {@link Side} east
      */
     public Side getEast() { return east; }
 
     /**
-     * Getter West
-     * @return west
+     * Gets the west side of the component.
+     * @return the {@link Side} west
      */
     public Side getWest() { return west; }
 
     /**
-     * Getter Coordinates
-     * @return coordinates
+     * Gets the coordinates of the component.
+     * @return the {@link Coordinates}
      */
     public Coordinates getCoordinates() { return coordinates; }
 
     /**
-     * Getter LoadType
-     * @return loadtype
+     * Gets the load type of this component.
+     * @return the {@link LoadType} associated with this component
      */
     public LoadType getLoadType() { return loadType; }
 
     /**
-     * Setter Cooordinates
-     * @param coordinates
-     * @return cooordinates
+     * Sets the coordinates of this component on the ship grid.
+     * @param coordinates the new coordinates
      */
     public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
 
     /**
-     * Setter LoadType
-     * @param loadType
-     * @return loadtype
+     * Sets the load type of this component.
+     * @param loadType the new {@link LoadType} to assign
      */
     public void setLoadType(LoadType loadType) { this.loadType = loadType; }
 
     /**
-     * Rotate the component side specified in direction
-     * @param direction could be CLOCKWISE - COUNTERCLOCKWISE
-     * @throws IllegalArgumentException if direction is invalid or null
+     * Rotate the component side clockwise or counterclockwise.<br>
+     * <strong>Rotation logic:</strong>
+     *      <br>Clockwise: North → West → South → East → North
+     *      <br>Counterclockwise: North → East → South → West → North
+     * @param direction the rotation direction ({@link RotateDirection#CLOCKWISE} or {@link RotateDirection#COUNTERCLOCKWISE})
+     * @throws IllegalArgumentException if direction is null or invalid
      */
     public void rotate(RotateDirection direction) {
         try {
