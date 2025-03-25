@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 /**
+ * Da rivedere
  * @author Giosia Pacilli
  */
 
@@ -10,13 +11,10 @@ public class Battery extends ShipComponent {
 
     /**
      * Constructor of Battery
-     * Set the 4 Side
-     * Set maxCharge
-     * Set loadType to BATTERY
-     * @param north
-     * @param south
-     * @param east
-     * @param west
+     * @param north indicates what Side is on the north side of the ShipComponent
+     * @param south indicates what Side is on the south side of the ShipComponent
+     * @param east indicates what Side is on the east side of the ShipComponent
+     * @param west indicates what Side is on the west side of the ShipComponent
      * @param maxCharge
      */
     public Battery(Side north, Side south, Side east, Side west, int maxCharge) {

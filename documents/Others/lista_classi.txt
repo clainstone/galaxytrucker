@@ -53,6 +53,7 @@
 ### Components **GIOSIA**
 - ShipComponent
 - Coordinates
+- RotateDirection
 - ComponentPool
 - Side
 - SideType
