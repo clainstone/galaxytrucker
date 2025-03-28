@@ -6,7 +6,8 @@ import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 import it.polimi.ingsw.model.player.Player;
 
-import java.util.ArrayList;
+import java.awt.*;
+import java.util.*;
 import java.util.List;
 
 public class Ship {
@@ -22,6 +23,7 @@ public class Ship {
 		private int numOfGoods;
 		private int	batteryCharges;
 		private int numOfExsposedConnectors;
+		private AssemblyErrorType type;
 
 		public Ship(){
 			this.firePower = 0;
@@ -33,7 +35,7 @@ public class Ship {
 			this.numOfGoods = 0;
 			this.batteryCharges = 0;
 			this.numOfExsposedConnectors = 0;
-			this.shipgrid = new ShipGrid(5, 5, new ArrayList<ArrayList<Boolean>>());
+			this.shipgrid = new ShipGrid(new ArrayList<ArrayList<Boolean>>());
 			this.shipdiscart = new ShipDiscart();
 		}
 
@@ -181,6 +183,22 @@ public class Ship {
 
 
 		public ArrayList<AssemblyError> checkShip(){
+			Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>();
+			Iterator<ArrayList<Optional<ShipComponent>>> iter = shipgrid.getConfiguration().iterator();
+			while(iter.hasNext()){
+				Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
+				while(iter2.hasNext()){
+					Optional<ShipComponent> opt = iter2.next();
+                    if (opt.isPresent()) {
+						ShipComponent componente = opt.get();
+						Coordinates CoordinateComponenete = componente.getCoordinates();
+
+					}
+					else {
+						continue;
+					}
+                }
+			}
 			// DA COMPLETARE
 		}
 

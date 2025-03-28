@@ -19,9 +19,9 @@ public class ShipGrid {
     private final int width;        //the width of the grid should also be a costant
     private final ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
 
-    public ShipGrid(int height, int width, ArrayList<ArrayList<Boolean>> forbiddenCoordinates){
-        this.height = height;
-        this.width = width;
+    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){
+        this.width = 7;
+        this.height = 5;
         this.forbiddenCoordinates = forbiddenCoordinates;
     }
 
@@ -167,5 +167,9 @@ public class ShipGrid {
             this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component);
             numOfComponents++;
         }
+    }
+
+    public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration(){
+        return configuration;
     }
 }
