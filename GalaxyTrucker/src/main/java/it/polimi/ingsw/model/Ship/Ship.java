@@ -6,7 +6,6 @@ import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 import it.polimi.ingsw.model.player.Player;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 
@@ -182,7 +181,7 @@ public class Ship {
 		}
 
 
-		public ArrayList<AssemblyError> checkShip(){
+		public Map<ShipComponent, AssemblyErrorType> checkShip(){
 			Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>();
 			Iterator<ArrayList<Optional<ShipComponent>>> iter = shipgrid.getConfiguration().iterator();
 			while(iter.hasNext()){
@@ -199,6 +198,7 @@ public class Ship {
 					}
                 }
 			}
+			return ErrorMap;
 			// DA COMPLETARE
 		}
 
