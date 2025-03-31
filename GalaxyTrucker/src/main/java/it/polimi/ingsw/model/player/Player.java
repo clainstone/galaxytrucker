@@ -1,7 +1,5 @@
 package it.polimi.ingsw.model.player;
 
-import java.util.*;
-import it.polimi.ingsw.model.player.*;
 import it.polimi.ingsw.model.Ship.*;
 /**
  * Player class

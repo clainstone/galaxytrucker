@@ -78,23 +78,29 @@ public class FlightRoute {
      * @param steps number of forward or backward steps in the FlightRoute
      * @return the index of the next empty box reachable considering other player's position
      */
-    private int nextEmptyPosition(Player player, int steps){
+    protected int nextEmptyPosition(Player player, int steps){
         int offset=0;
         int counter=steps;
-        int startPos=player.getPlayerPos();
+        int startPos=player.getPlayerPos()+1;
+        boolean isSomeonePresent = false;
         if(steps>0) {
             while (counter > 0) {
+                isSomeonePresent = false;
                 for (int i = 0; i < playersOrderList.size(); i++) {
                     if (i != playersOrderList.indexOf(player)) {
-                        if (startPos % maxPos == (playersOrderList.get(i).getPlayerPos()) % maxPos) {
+                        if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                             startPos++;
+                            isSomeonePresent = true;
+                            break;
                         }
                     }
                 }
-                startPos++;
-                counter--;
+                if (isSomeonePresent==false) {
+                    startPos++;
+                    counter--;
+                }
             }
-            return startPos;
+            return startPos-1;
         }
         else{
             counter=-counter;
@@ -115,10 +121,12 @@ public class FlightRoute {
     /**
      * This method is used to check if a player has been doubled
      */
-    private void checkDoubled(){
-        for(int i=1; i<playersOrderList.size(); i++){
-            if(playersOrderList.get(i).getPlayerPos()-playersOrderList.get(i-1).getPlayerPos()>maxPos){
-                playersOrderList.get(i-1).setIfDoubled(true);
+    protected void checkDoubled(){
+        for(int i=0; i<playersOrderList.size(); i++){
+            for(int j=i+1; j<playersOrderList.size(); j++) {
+                if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(j).getPlayerPos() > maxPos) {
+                    playersOrderList.get(j).setIfDoubled(true);
+                }
             }
         }
     }
@@ -155,4 +163,15 @@ public class FlightRoute {
         setFirstPlayer();
         checkDoubled();
     }
+
+    /**
+     * Method used for testing purposes
+     * @return a copy of the Collection containing players references
+     */
+    protected ArrayList<Player> getPlayersOrderList(){
+        return new ArrayList<>(playersOrderList);
+    }
+
+
+
 }
