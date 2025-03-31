@@ -12,7 +12,7 @@ import java.util.List;
 
 public class CargoBay extends ShipComponent {
     private CargoHoldType type;
-    private List<Goods> goods;
+    private ArrayList<Goods> goods;
     private int capacity;
 
     /**
@@ -41,7 +41,7 @@ public class CargoBay extends ShipComponent {
     }
 
     //da rivedere - non completo
-    public Goods unLoadGoods(int index) {
-        return goods.get(index);
+    public ArrayList<Goods> getGoods() {
+        return goods;
     }
 }

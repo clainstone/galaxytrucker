@@ -227,6 +227,13 @@ public class Ship {
 				return p1;
 		}
 
+		public ShipGrid getShipgrid() {
+			return shipgrid;
+		}
+
+		public ShipDiscart getShipdiscart() {
+			return shipdiscart;
+		}
 }
 
 
