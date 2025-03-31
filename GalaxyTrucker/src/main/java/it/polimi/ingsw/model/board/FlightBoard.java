@@ -7,7 +7,7 @@ import it.polimi.ingsw.model.card.*;
 import java.util.*;
 
 /**
- * @author alessandro
+ * @author Alessandro Palliccia
  */
 public class FlightBoard {
     private SmallDeck firstDeck;
@@ -27,7 +27,7 @@ public class FlightBoard {
 
     /**
      * FlightBoard constructor
-     * @param flag describes if this is a trial game
+     * @param flag describes if this is a trial game, it's setted once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
         deckMaster = new DeckMaster();
@@ -36,22 +36,24 @@ public class FlightBoard {
         currentCard = Optional.empty();
         flightRoute = new FlightRoute(isTrialRunFlightBoard);
         this.game=game;//da ricontrollare in base all'implementazione
-        if (flag) {
+        //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
+        if (isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();
             thirdDeck = deckMaster.generateSmallDeck();
             fourthDeck = deckMaster.generateSmallDeck();
             gameDeck = firstDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
-            gameDeck = gameDeck.mergeWithDeck(fourthDeck);
+            gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
             timer = new Timer(this); //need to be modified in the constructor
             timerPosition = 1;
             timerMaxSlots = 3;
         } else {
+            // if the game is a trial game smallDecks and timer are not used
             gameDeck = deckMaster.generateTrialDeck();
         }
     }
-
+    //There is no need to create a getter of the fourth smallDeck because it remains secret
     /**
      * Getter of the firstDeck
      * @return the first deck
@@ -92,9 +94,13 @@ public class FlightBoard {
     }
 
     /**
-     * moves the timer by one box and start it
+     * Moves the timer by one box and start it
+     * @throws IllegalStateException if the timer is positioned on the last slot on the board
      */
-    public void moveTimerToNextPos(){
+    public void moveTimerToNextPosAndStartIt() throws IllegalStateException{
+        if(timerPosition == timerMaxSlots){
+            throw new IllegalStateException("The timer has reached the maximum possible slots");
+        }
         timerPosition++;
         timer.start();
     }

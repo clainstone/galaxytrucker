@@ -5,7 +5,8 @@ import it.polimi.ingsw.model.player.*;
 import it.polimi.ingsw.model.Ship.*;
 /**
  * Player class
- * @author Alessandro Palliccia*/
+ * @author Alessandro Palliccia
+ * */
 public class Player {
     private String nickname;
     private PlayerState playerState;
@@ -18,7 +19,7 @@ public class Player {
     private Ship ship;
     private PlayerHand hand;
     /**
-     * indicate if the player has been doubled during the activation of a card. If this flag is true right after
+     * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
      */
     private boolean potentiallyDead;
@@ -27,7 +28,7 @@ public class Player {
      * @param nickname the nickname of the player
      * @param rocketColor the rocket color assigned to the player in the lobby
      * */
-    public Player(String nickname, RocketColor rocketColor){
+    public Player(String nickname, RocketColor rocketColor){ //nickname is checked in the controller
         this.nickname = nickname;
         playerState=PlayerState.BUILDING;
         playerIsOnline=true;
@@ -62,6 +63,14 @@ public class Player {
     public boolean isFirstPlayer(){
         if(firstPlayer) return true;
         else return false;
+    }
+
+    /**
+     * Setter for setFirstPlayer attribute
+     * @param firstPlayer
+     */
+    public void setFirstPlayer(boolean firstPlayer){
+        this.firstPlayer=firstPlayer;
     }
 
     /**
