@@ -9,11 +9,11 @@ import java.util.*;
 public class AbandonedStationCard  extends AttributeCards{
     private ArrayList<Goods> goodsList;
     private int numOfGoods;
-    public AbandonedStationCard(CardLevel level, boolean trial, Command command, String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
+    public AbandonedStationCard(CardLevel level, boolean trial, String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
                                 Optional<Integer> requiredCannonStrength, Optional<Integer> requireCrewMembers,
-                                Optional<Integer> lostGoods,List<Goods> goodsList) {
-        super(level, trial, command, name,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
+                                Optional<Integer> lostGoods,List<Goods> goodsList, String id) {
+        super(level, trial, name,lostDays, gainedCredits, lostCrewMembers,
+                requiredCannonStrength, requireCrewMembers, lostGoods, id);
         this.goodsList = new ArrayList<>(goodsList);
         numOfGoods = goodsList.size();
     }

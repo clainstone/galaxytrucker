@@ -11,11 +11,11 @@ import java.util.Optional;
 public class PlanetCard extends AttributeCards {
     private ArrayList<Planet> planets;
     private int numOfPlanets;
-    public PlanetCard(CardLevel level, boolean trial, Command command, String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
+    public PlanetCard(CardLevel level, boolean trial,  String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
                       Optional<Integer> requiredCannonStrength, Optional<Integer> requireCrewMembers,
-                      Optional<Integer> lostGoods,ArrayList<Planet> planets) {
-        super(level, trial, command, name,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
+                      Optional<Integer> lostGoods,ArrayList<Planet> planets, String id) {
+        super(level, trial,  name,lostDays, gainedCredits, lostCrewMembers,
+                requiredCannonStrength, requireCrewMembers, lostGoods, id);
         this.planets = new ArrayList<>(planets);
         numOfPlanets = planets.size();
     }

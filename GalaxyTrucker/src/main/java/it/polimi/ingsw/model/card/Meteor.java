@@ -2,7 +2,6 @@ package it.polimi.ingsw.model.card;
 
 /**
  * @author Alessandro Palliccia
- * @date 3/25/25
  */
 public class Meteor {
     private Size meteorSize;

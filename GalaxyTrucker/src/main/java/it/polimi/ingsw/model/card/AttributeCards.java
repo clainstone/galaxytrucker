@@ -11,17 +11,17 @@ import java.util.*;
 
 
 public abstract class AttributeCards extends Card{
-    Optional<Integer> lostDays;
-    Optional<Integer> gainedCredits;
-    Optional<Integer> lostCrewMembers;
-    Optional<Integer> requiredCannonStrength;
-    Optional<Integer> requireCrewMembers;
-    Optional<Integer> lostGoods;
+    private Optional<Integer> lostDays;
+    private Optional<Integer> gainedCredits;
+    private Optional<Integer> lostCrewMembers;
+    private Optional<Integer> requiredCannonStrength;
+    private Optional<Integer> requireCrewMembers;
+    private Optional<Integer> lostGoods;
 
-    public AttributeCards(CardLevel level, boolean trial, Command command, String name,Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
+    public AttributeCards(CardLevel level, boolean trial,  String name,Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
                           Optional<Integer> requiredCannonStrength, Optional<Integer> requireCrewMembers,
-                          Optional<Integer> lostGoods) {
-        super(level, trial, command, name);
+                          Optional<Integer> lostGoods, String id) {
+        super(level, trial, name, id);
         this.lostDays = lostDays;
         this.gainedCredits = gainedCredits;
         this.lostCrewMembers = lostCrewMembers;

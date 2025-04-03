@@ -20,7 +20,7 @@ public abstract class Deck {
     }
 
     /**
-     * Mix the deck for 10 times
+     * Method used to mix the Deck
      */
     public void mix(){
         for(int i=0; i<10; i++){

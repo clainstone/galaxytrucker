@@ -10,10 +10,10 @@ import java.util.Optional;
  * @author Alessandro Palliccia
  */
 public class SlaversCard extends AttributeCards {
-    public SlaversCard(CardLevel level, boolean trial, Command command, String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
+    public SlaversCard(CardLevel level, boolean trial,  String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
                        Optional<Integer> requiredCannonStrength, Optional<Integer> requireCrewMembers,
-                       Optional<Integer> lostGoods) {
-        super(level, trial, command, name,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
+                       Optional<Integer> lostGoods, String id) {
+        super(level, trial,  name,lostDays, gainedCredits, lostCrewMembers,
+                requiredCannonStrength, requireCrewMembers, lostGoods, id);
     }
 }

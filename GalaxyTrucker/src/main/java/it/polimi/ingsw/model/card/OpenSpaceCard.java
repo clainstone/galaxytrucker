@@ -6,7 +6,7 @@ import it.polimi.ingsw.model.command.Command;
  * @author Alessandro Palliccia
  */
 public class OpenSpaceCard extends Card {
-    public OpenSpaceCard(CardLevel level, boolean trial, Command command, String name) {
-        super(level,trial, command, name);
+    public OpenSpaceCard(CardLevel level, boolean trial,  String name, String id) {
+        super(level,trial,  name, id);
     }
 }

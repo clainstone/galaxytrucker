@@ -6,7 +6,7 @@ import it.polimi.ingsw.model.command.Command;
  * @author Alessandro Palliccia
  */
 public class EpidemicCard extends Card {
-    public EpidemicCard(CardLevel level, boolean trial, Command command, String name) {
-        super(level,trial, command, name);
+    public EpidemicCard(CardLevel level, boolean trial,  String name, String id) {
+        super(level,trial,  name, id);
     }
 }

@@ -11,11 +11,11 @@ import java.util.Optional;
 public class PiratesCard extends AttributeCards{
     private int numOfShots;
     private ArrayList<CannonFire> shotsList;
-    public PiratesCard(CardLevel level, boolean trial, Command command, String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
+    public PiratesCard(CardLevel level, boolean trial,  String name, Optional<Integer> lostDays, Optional<Integer> gainedCredits, Optional<Integer> lostCrewMembers,
                        Optional<Integer> requiredCannonStrength, Optional<Integer> requireCrewMembers,
-                       Optional<Integer> lostGoods,ArrayList<CannonFire> shotsList){
-        super(level, trial, command, name,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
+                       Optional<Integer> lostGoods,ArrayList<CannonFire> shotsList, String id){
+        super(level, trial,  name,lostDays, gainedCredits, lostCrewMembers,
+                requiredCannonStrength, requireCrewMembers, lostGoods, id);
         this.shotsList = new ArrayList<CannonFire>(shotsList);
         this.numOfShots = shotsList.size();
     }

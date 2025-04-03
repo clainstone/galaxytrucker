@@ -12,10 +12,10 @@ public class CombatZoneCard extends Card {
     private Penalty firstPenalty;
     private Penalty secondPenalty;
     private Penalty thirdPenalty;
-    public CombatZoneCard(CardLevel level, boolean trial, Command command, String name,
+    public CombatZoneCard(CardLevel level, boolean trial,  String name,
                           Criterion firstCriterion, Criterion secondCriterion, Criterion thirdCriterion,
-                          Penalty firstPenalty, Penalty secondPenalty, Penalty thirdPenalty) {
-        super(level, trial, command, name);
+                          Penalty firstPenalty, Penalty secondPenalty, Penalty thirdPenalty, String id) {
+        super(level, trial, name, id);
         this.firstCriterion = firstCriterion;
         this.secondCriterion = secondCriterion;
         this.thirdCriterion = thirdCriterion;

@@ -11,8 +11,8 @@ public class MeteorCard extends Card {
     private int numOfMeteors;
     private ArrayList<Meteor> meteorsList;
 
-    public MeteorCard(CardLevel level, boolean trial, Command command, String name, ArrayList<Meteor> meteorsList) {
-        super(level, trial, command, name);
+    public MeteorCard(CardLevel level, boolean trial,  String name, ArrayList<Meteor> meteorsList, String id) {
+        super(level, trial, name, id);
         meteorsList = new ArrayList<Meteor>(meteorsList);
         this.numOfMeteors = meteorsList.size();
     }
