@@ -209,53 +209,12 @@ public class Ship {
 						//e il connettore universale??
 						checkSmoothAdjacentConnector(componente);
 						//CONTROLL CONNECTOR MISMATCH
-						//
-						try {
-							if ((componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getNorth().equals(configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth()) || configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
-								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
-							}
-						}
-						catch(Exception e){
-							System.out.println("il componente si trova nella punta della nave");
-						}
-						try {
-							if ((componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getSouth().equals(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth()) || configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).get().getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
-								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
-							}
-						}
-						catch(Exception e){
-							System.out.println("il componente si trova sotto la nave");
-						}
-						try {
-							if ((componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getWest().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
-								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
-							}
-						} catch (Exception e) {
-							System.out.println("il componente non ha nulla alla sua sinistra");
-						}
-						try {
-							if ((componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getEast().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() +1 ).get().getWest()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
-								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
-							}
-						} catch (Exception e) {
-							System.out.println("il componente non ha nulla alla sua destra");
-						}
-
+						connectorMismatch(componente);
 						//CHECK ENGINE ERRORS
-
-						if(componente.getLoadType().equals(LoadType.ENGINE)){
-							if(componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
-								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isPresent()){
-									ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
-								}
-							}
-							else {
-								ErrorMap.put(componente, AssemblyErrorType.ENGINE_WRONG_DIRECTION);
-							}
-						}
+						checkEngineBlocked(componente);
+						//CHECK ENGINE WRONG DIRECTION
 
 						//CHECK CANNON ERRORS
-
 						if(componente.getLoadType().equals(LoadType.CANNON)){
 							if(componente.getNorth().getType().equals(SideType.CANNON_HEAD)){
 								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isPresent()){
@@ -418,7 +377,13 @@ public class Ship {
 		return shipgrid.getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX()-1);
 	}
 
-	public void checkSmoothAdjacentConnector(ShipComponent componente){
+	/**
+	 * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+	private void checkSmoothAdjacentConnector(ShipComponent componente){
+		//NORTH CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
 		if(componente.getCoordinates().getY()>0 && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
 			try{
 				Optional<ShipComponent> adjacent = getNorthComponent(componente);
@@ -429,6 +394,8 @@ public class Ship {
 				System.out.println(e.getMessage());
 			}
 		}
+		//WEST CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
 		if(componente.getCoordinates().getX()>0 && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
 			try{
 				Optional<ShipComponent> adjacent = getWestComponent(componente);
@@ -439,6 +406,8 @@ public class Ship {
 				System.out.println(e.getMessage());
 			}
 		}
+		//EAST CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
 		if(componente.getCoordinates().getX()<shipgrid.getWidth()-1 && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
 			try{
 				Optional<ShipComponent> adjacent = getEastComponent(componente);
@@ -449,6 +418,8 @@ public class Ship {
 				System.out.println(e.getMessage());
 			}
 		}
+		//SOUTH CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
 		if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)|| componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
 			try{
 				Optional<ShipComponent> adjacent = getSouthComponent(componente);
@@ -457,6 +428,97 @@ public class Ship {
 				}
 			}catch (OutOfBoundException e){
 				System.out.println(e.getMessage());
+			}
+		}
+	}
+	/**
+	 * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+	private void connectorMismatch(ShipComponent componente){
+		//NORTH CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
+		if(componente.getCoordinates().getY()>0 && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))){
+			try {
+				Optional<ShipComponent> adjacent = getNorthComponent(componente);
+				if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+				else if(componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)){
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		//WEST CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
+		if(componente.getCoordinates().getX()>0&& (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))){
+			try {
+				Optional<ShipComponent> adjacent = getWestComponent(componente);
+				if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+				else if(componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)){
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		//SOUTH CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
+		if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))){
+			try {
+				Optional<ShipComponent> adjacent = getSouthComponent(componente);
+				if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+				else if(componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)){
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+
+		//EAST CHECK
+		//I check if this side is a connector before entering in the try block : It's more efficient
+		if(componente.getCoordinates().getX()<shipgrid.getWidth()-1 && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))){
+			try {
+				Optional<ShipComponent> adjacent = getEastComponent(componente);
+				if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+				else if(componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)){
+					ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+
+	}
+	/**
+	 * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType .
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+	private void checkEngineBlocked(ShipComponent componente) {
+		if(componente.getLoadType().equals(LoadType.ENGINE)){
+			if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
+				try{
+					Optional<ShipComponent> adjacent = getSouthComponent(componente);
+					if(adjacent.isPresent()){
+						ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+					}
+				}
+				catch (OutOfBoundException e){
+					System.out.println(e.getMessage());
+				}
 			}
 		}
 	}
