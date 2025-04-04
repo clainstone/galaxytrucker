@@ -37,18 +37,21 @@ public class ShipGrid {
     }
 
     public int getNumOfComponents() {
-        ArrayList<ShipComponent> listOfComponents = new ArrayList<>();
+        int counter = 0;
         for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
             ArrayList<Optional<ShipComponent>> list;
             list = optionals;
             for (Optional<ShipComponent> component : list) {
-                if (!component.get().equals(NULL)) {
-                    listOfComponents.add(component.get());
+               // if (!component.get().equals(NULL)) { non va bene perché se il valore non é presente lancia un eccezione ed il metodo di blocca
+                //bisogna usare Optional.ifPresent()
+                if(component.isPresent()) {
+                    counter++;
+                }
                 }
             }
+        return counter;
         }
-        return listOfComponents.size();
-    }
+
     /*
                                  getship e setship inutili
     public Ship getShip() {
