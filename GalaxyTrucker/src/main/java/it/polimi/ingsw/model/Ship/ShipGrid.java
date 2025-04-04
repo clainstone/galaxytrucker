@@ -19,7 +19,7 @@ public class ShipGrid {
     private final int width;        //the width of the grid should also be a costant
     private final ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
 
-    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){
+    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){ // bisogna selezionare in base al tipo di game
         this.width = 7;
         this.height = 5;
         this.forbiddenCoordinates = forbiddenCoordinates;
@@ -164,7 +164,8 @@ public class ShipGrid {
 
     public void setComponentAt(Coordinates coordinates, ShipComponent component){
         if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) {
-            this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component);
+            //this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component); !! non si possono fare assegnamenti con equals(), si usa per confrontare due oggetti
+            this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
             numOfComponents++;
         }
     }
