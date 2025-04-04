@@ -213,7 +213,7 @@ public class Ship {
 						//CHECK ENGINE ERRORS
 						checkEngineBlocked(componente);
 						//CHECK ENGINE WRONG DIRECTION
-
+						checkEngineWrongDirection(componente);
 						//CHECK CANNON ERRORS
 						if(componente.getLoadType().equals(LoadType.CANNON)){
 							if(componente.getNorth().getType().equals(SideType.CANNON_HEAD)){
@@ -508,6 +508,7 @@ public class Ship {
 	 * @param componente is the component on which I want to check the corresponding error
 	 */
 	private void checkEngineBlocked(ShipComponent componente) {
+		//SOUTH CHECK
 		if(componente.getLoadType().equals(LoadType.ENGINE)){
 			if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
 				try{
@@ -522,6 +523,18 @@ public class Ship {
 			}
 		}
 	}
+	/**
+	 * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType .
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+	private void checkEngineWrongDirection(ShipComponent componente) {
+		if(componente.getLoadType().equals(LoadType.ENGINE)){
+			if(!componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
+				ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+			}
+		}
+	}
+
 
 }
 
