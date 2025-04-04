@@ -195,6 +195,7 @@ public class Ship {
 						Coordinates CoordinateComponenete = componente.getCoordinates();
 						//still some work to do
 
+
 						//CONTROL SMOOTH_ADJACENT_CONNECTOR
 						//
 
@@ -319,16 +320,69 @@ public class Ship {
 		}
 
 
-		public void setNumOfExsposedConnectors(int numOfExsposedConnectors){
+		public void setNumOfExsposedConnectors() {
 			/*
 			da completare l'algoritmo per trovare tutti i componenti esposti
 			*/
+			int numOfExsposedConnectors = 0;
+			ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
+			Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
+			while (iter.hasNext()) {
+				Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
+				while (iter2.hasNext()) {
+					Optional<ShipComponent> opt = iter2.next();
+					if (opt.isPresent()) {
+						ShipComponent componente = opt.get();
+						Coordinates CoordinateComponenete = componente.getCoordinates();
+						if(componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isEmpty()){
+								numOfExsposedConnectors++;
+							}
+						}
+						if(componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).isEmpty()){
+								numOfExsposedConnectors++;
+							}
+						}
+						if(componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).isEmpty()){
+								numOfExsposedConnectors++;
+							}
+						}
+						if(componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).isEmpty()){
+								numOfExsposedConnectors++;
+							}
+						}
+						if(componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isEmpty()){
+								numOfExsposedConnectors+=2;
+							}
+						}
+						if(componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).isEmpty()){
+								numOfExsposedConnectors+=2;
+							}
+						}
+						if(componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).isEmpty()){
+								numOfExsposedConnectors+=2;
+							}
+						}
+						if(componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).isEmpty()){
+								numOfExsposedConnectors+=2;
+							}
+						}
+					}
+				}
+			}
 			this.numOfExsposedConnectors = numOfExsposedConnectors;
 		}
 
 
 		public int getNumOfExsposedConnectors(){
-				return numOfExsposedConnectors;
+			return numOfExsposedConnectors;
 		}
 
 
