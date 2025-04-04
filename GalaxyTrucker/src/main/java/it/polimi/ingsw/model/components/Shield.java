@@ -21,6 +21,7 @@ public class Shield extends ShipComponent {
         this.setLoadType(LoadType.SHIELD);
     }
 
+    public Shield(){}
     /**
      * Method for check if the Shield is Active or not
      * @return true if Shield it's active, false otherwise

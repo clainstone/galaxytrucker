@@ -11,16 +11,20 @@ public class MeteorCard extends Card {
     private int numOfMeteors;
     private ArrayList<Meteor> meteorsList;
 
-    public MeteorCard(CardLevel level, boolean trial,  String name, ArrayList<Meteor> meteorsList, String id) {
-        super(level, trial, name, id);
+    /*public MeteorCard(String id, String name,CardLevel level, boolean trial, ArrayList<Meteor> meteorsList) {
+        super(id, name, level, trial);
         meteorsList = new ArrayList<Meteor>(meteorsList);
         this.numOfMeteors = meteorsList.size();
-    }
+    }*/
 
     public ArrayList<Meteor> getMeteorsList() {
         return meteorsList;
     }
+    public void setMeteorsList(ArrayList<Meteor> meteorsList) {
+        this.meteorsList = meteorsList;
+    }
     public int getNumOfMeteors() {
         return numOfMeteors;
     }
+
 }

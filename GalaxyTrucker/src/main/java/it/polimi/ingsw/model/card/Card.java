@@ -1,6 +1,9 @@
 package it.polimi.ingsw.model.card;
 
 import it.polimi.ingsw.controller.Visitor;
+
+import static java.lang.Boolean.parseBoolean;
+
 /**
  * Represents an abstract Card
  * @author Alessandro Palliccia
@@ -10,38 +13,34 @@ public abstract class Card {
      * Represents the name of the card as is indicated on the physic one.
      * This attribute is used for graphical purposes and to indicate the player what card is this.
      */
-    private final String name;
+    private String name;
     /**
      * Represents the level of the card, it can be ONE, TWO or THREE
      */
-    private final CardLevel level;
+    private CardLevel level;
     /**
      * Indicates if this is a trial card
      */
-    private final boolean isTrialRunCard;
+    private boolean isTrialRunCard;
     /**
      * Represents the unique ID o a card between all cards of the game
      */
-    private final String uniqueID;
+    private String uniqueID;
 
     /**
-     * Card constructor
-     * @param level of the card
-     * @param trial specifies if the card is a part of the trial flight
+     * Constructor used from Jackson framework to deserialize JSON messages
      */
-    public Card(CardLevel level, boolean trial,  String name, String id ){
-        this.level = level;
-        isTrialRunCard = trial;
-        this.name = name;
-        uniqueID = id;
-    }
-
+    public Card(){}
     /**
      * Getter of the level of the card
      * @return
      */
     public CardLevel getLevel(){
         return level;
+    }
+
+    public void setLevel(String level){
+        this.level = CardLevel.valueOf(level);
     }
 
     /**
@@ -52,9 +51,13 @@ public abstract class Card {
         return name;
     }
 
+    public void setName(String name){
+        this.name = name;
+    }
+
     /**
      * method used in the Visitor design patter to execute card's logic
-     * @param visitor, the reference to the visito
+     * @param visitor, the reference to the visitor
      */
     public void accept(Visitor visitor){
         visitor.visit(this);
@@ -63,4 +66,17 @@ public abstract class Card {
     public String getUniqueID(){
         return uniqueID;
     }
+
+    public void setUniqueID(String uniqueID){
+        this.uniqueID = uniqueID;
+    }
+
+    public boolean isTrialRunCard(){
+        return isTrialRunCard;
+    }
+
+    public void setisTrialRunCard(String isTrialRunCard){
+        this.isTrialRunCard = parseBoolean(isTrialRunCard);
+    }
+
 }

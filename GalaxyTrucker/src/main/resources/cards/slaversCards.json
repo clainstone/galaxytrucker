@@ -1,0 +1,4 @@
+[
+  {"uniqueID": "1", "name" : "Slavers", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
+  {"uniqueID": "2", "name" : "Slavers", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "2", "gainedCredits": "8", "lostCrewMembers": "4", "requiredCannonStrength": "7"}
+]

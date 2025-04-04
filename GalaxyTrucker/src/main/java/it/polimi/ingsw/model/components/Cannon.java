@@ -7,7 +7,7 @@ package it.polimi.ingsw.model.components;
 
 public class Cannon extends ShipComponent {
 
-    private final boolean isDouble;
+    private  boolean isDouble;
     private boolean active;
 
     /**
@@ -24,7 +24,7 @@ public class Cannon extends ShipComponent {
         this.active = false;
         this.setLoadType(LoadType.CANNON);
     }
-
+    public Cannon(){}
     /**
      * Check if the Cannon is active
      * Check if the Cannon is double
@@ -50,5 +50,9 @@ public class Cannon extends ShipComponent {
      * Check if it's Double
      */
     public boolean isDouble() { return this.isDouble; }
+
+    public void setIsDouble(String value) {
+        this.isDouble = Boolean.parseBoolean(value);
+    }
 
 }

@@ -14,7 +14,7 @@ import it.polimi.ingsw.model.others.CrewMember;
  * @author Daniele Panza
  */
 public class Cabin extends ShipComponent{
-    private final boolean isStarter;
+    private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private LinkedList<AlienModule> connectedAlienModules;
 
@@ -34,6 +34,7 @@ public class Cabin extends ShipComponent{
         super.setLoadType(LoadType.HUMAN);
     }
 
+    public Cabin(){}
     /**
      * Connects an AlienModule to the Cabin.
      * @param module the AlienModule to be connected
@@ -173,5 +174,13 @@ public class Cabin extends ShipComponent{
         } catch (NullPointerException e) {
             return null;
         }
+    }
+
+    public boolean isStarter() {
+        return isStarter;
+    }
+
+    public void setisStarter(String isStarter) {
+        this.isStarter = Boolean.parseBoolean(isStarter);
     }
 }

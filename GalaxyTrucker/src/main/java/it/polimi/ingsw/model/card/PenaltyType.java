@@ -8,4 +8,5 @@ public enum PenaltyType {
     CREW,
     DAYS,
     SHOTS,
+    GOODS,
 }

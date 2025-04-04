@@ -6,8 +6,8 @@ package it.polimi.ingsw.model.components;
  */
 
 public class Battery extends ShipComponent {
-    private final int maxCharge;
-    private int currentCharge;
+    private int maxCharge;
+    private int currentCharge = 0;
 
     /**
      * Constructor of Battery
@@ -23,7 +23,7 @@ public class Battery extends ShipComponent {
         this.currentCharge = maxCharge;
         this.setLoadType(LoadType.BATTERY);
     }
-
+    public Battery(){}
     /**
      * Method for consumeCharges of the Battery
      * @param num, quantity of consume of the Battery
@@ -42,4 +42,8 @@ public class Battery extends ShipComponent {
      * @return the currentCharge
      */
     public int getCurrentCharge() { return currentCharge; }
+
+    public void setmaxCharge(String maxCharge) {
+        this.maxCharge = Integer.parseInt(maxCharge);
+    }
 }

@@ -1,0 +1,5 @@
+[
+  {"uniqueID": "37", "name" : "Smugglers", "level" : "ONE", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrenght": "4", "lostGoods" : "2", "goodsList" :  [{"color" : "YELLOW"},{"color" : "GREEN"}, {"color" : "BLUE"}]},
+  {"uniqueID": "38", "name" : "Smugglers", "level" : "TWO", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrenght": "8", "lostGoods" : "3", "goodsList" :  [{"color" : "RED"},{"color" : "YELLOW"}, {"color" : "YELLOW"}]}
+
+]

@@ -1,0 +1,6 @@
+[
+  {"uniqueID": "9", "name" : "Abandoned Station", "level" : "ONE", "isTrialRunCard": "true", "lostDays": "1", "requiredCrewMembers": "5",  "goodsList" :  [{"color": "YELLOW"},{"color": "GREEN"}]},
+  {"uniqueID": "10", "name" : "Abandoned Station", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "requiredCrewMembers": "6",  "goodsList" :  [{"color": "RED"},{"color": "RED"}]},
+  {"uniqueID": "11", "name" : "Abandoned Station", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "requiredCrewMembers": "7",  "goodsList" :  [{"color": "RED"},{"color": "YELLOW"}]},
+  {"uniqueID": "12", "name" : "Abandoned Station", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "2", "requiredCrewMembers": "8",  "goodsList" :  [{"color": "YELLOW"},{"color": "YELLOW"},{"color": "GREEN"}]}
+]

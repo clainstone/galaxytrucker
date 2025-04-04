@@ -18,4 +18,6 @@ public class StructuralModule extends ShipComponent {
         super(north, south, east, west);
         this.setLoadType(LoadType.NONE);
     }
+
+    public StructuralModule() {}
 }

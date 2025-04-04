@@ -11,6 +11,9 @@ import java.util.List;
 
 
 public class CargoBay extends ShipComponent {
+    /**
+     * This attribute is used to specify if this is the red cargo bay or the normal one
+      */
     private CargoHoldType type;
     private ArrayList<Goods> goods;
     private int capacity;
@@ -29,7 +32,7 @@ public class CargoBay extends ShipComponent {
         this.goods = new ArrayList<>();
         this.setLoadType(LoadType.GOODS);
     }
-
+    public CargoBay(){}
     //da rivedere - non completo
     public int getCapacity() {
         return capacity;
@@ -43,5 +46,17 @@ public class CargoBay extends ShipComponent {
     //da rivedere - non completo
     public ArrayList<Goods> getGoods() {
         return goods;
+    }
+
+    public void setGoods(ArrayList<Goods> goods) {
+        this.goods = goods;
+    }
+
+    public void setType(String type) {
+        this.type = CargoHoldType.valueOf(type);
+    }
+
+    public void setCapacity(String capacity) {
+        this.capacity = Integer.parseInt(capacity);
     }
 }

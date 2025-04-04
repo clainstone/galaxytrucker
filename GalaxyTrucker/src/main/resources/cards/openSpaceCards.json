@@ -1,0 +1,9 @@
+[
+  {"uniqueID": "20", "name" : "Open space", "level" : "ONE", "isTrialRunCard": "true"},
+  {"uniqueID": "21", "name" : "Open space", "level" : "ONE", "isTrialRunCard": "false"},
+  {"uniqueID": "22", "name" : "Open space", "level" : "ONE", "isTrialRunCard": "false"},
+  {"uniqueID": "23", "name" : "Open space", "level" : "ONE", "isTrialRunCard": "false"},
+  {"uniqueID": "24", "name" : "Open space", "level" : "TWO", "isTrialRunCard": "false"},
+  {"uniqueID": "25", "name" : "Open space", "level" : "TWO", "isTrialRunCard": "false"},
+  {"uniqueID": "26", "name" : "Open space", "level" : "TWO", "isTrialRunCard": "false"}
+]

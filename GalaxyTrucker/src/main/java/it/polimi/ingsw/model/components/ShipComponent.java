@@ -9,7 +9,7 @@ package it.polimi.ingsw.model.components;
  */
 
 public abstract class ShipComponent {
-
+    private String id;
     private Side north;
     private Side south;
     private Side east;
@@ -34,41 +34,45 @@ public abstract class ShipComponent {
     }
 
     /**
+     * Void constructor used to deserialize from a json file using Jackson library
+     */
+    public ShipComponent() {}
+
+    /**
      * Gets the north side of the component.
      * @return the {@link Side} north
      */
     public Side getNorth() { return north; }
-
+    public void setNorth(Side north) { this.north = north; }
     /**
      * Gets the south side of the component.
      * @return the {@link Side} south
      */
     public Side getSouth() { return south; }
-
+    public void setSouth(Side south) { this.south = south; }
     /**
      * Gets the east side of the component.
      * @return the {@link Side} east
      */
     public Side getEast() { return east; }
-
+    public void setEast(Side east) { this.east = east; }
     /**
      * Gets the west side of the component.
      * @return the {@link Side} west
      */
     public Side getWest() { return west; }
-
+    public void setWest(Side west) { this.west = west; }
     /**
      * Gets the coordinates of the component.
      * @return the {@link Coordinates}
      */
     public Coordinates getCoordinates() { return coordinates; }
-
     /**
      * Gets the load type of this component.
      * @return the {@link LoadType} associated with this component
      */
     public LoadType getLoadType() { return loadType; }
-
+    public void setLoadType(String loadType) { this.loadType = LoadType.valueOf(loadType); } //this is used to deserialize json files
     /**
      * Sets the coordinates of this component on the ship grid.
      * @param coordinates the new coordinates
@@ -113,4 +117,8 @@ public abstract class ShipComponent {
             }
         } catch (IllegalArgumentException e) { System.err.println("Rotation error: " + e.getMessage()); }
     }
+
+    public String getId() { return id; }
+
+    public void setId(String id) { this.id = id; }
 }

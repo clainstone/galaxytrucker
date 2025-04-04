@@ -6,7 +6,7 @@ import it.polimi.ingsw.model.command.Command;
  * @author Alessandro Palliccia
  */
 public class SabotageCard extends Card {
-    public SabotageCard(CardLevel level, boolean trial,  String name, String id) {
-        super(level,trial, name, id);
-    }
+    /*public SabotageCard(String id, String name,CardLevel level, boolean trial) {
+        super(id,name,level,trial);
+    }*/
 }

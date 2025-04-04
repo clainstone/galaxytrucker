@@ -5,7 +5,7 @@ package it.polimi.ingsw.model.others;
  * @author Daniele Panza
  */
 public class Goods {
-    private final GoodsColor color;
+    private GoodsColor color;
 
     /**
      * Class constructor.
@@ -15,11 +15,17 @@ public class Goods {
         this.color = color;
     }
 
+    public Goods(){}
+
     /**
      * Gives info on what is the color of the stack of Goods.
      * @return the color of the stack of Goods, as a GoodsColor enum
      */
     public GoodsColor getColor() {
         return color;
+    }
+
+    public void setGoodsColor(String color) {
+        this.color = GoodsColor.valueOf(color);
     }
 }

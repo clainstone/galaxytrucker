@@ -6,7 +6,7 @@ import it.polimi.ingsw.model.command.Command;
  * @author Alessandro Palliccia
  */
 public class StardustCard extends Card {
-    public StardustCard(CardLevel level, boolean trial,  String name, String id) {
-        super(level,trial,  name, id);
-    }
+    /*public StardustCard(String id, String name,CardLevel level, boolean trial) {
+        super(id,name,level,trial);
+    }*/
 }

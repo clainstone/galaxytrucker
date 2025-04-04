@@ -10,7 +10,7 @@ import java.util.NoSuchElementException;
  * @author Daniele Panza
  */
 public class AlienModule extends ShipComponent{
-    private final AlienColor color;
+    private AlienColor color;
     private LinkedList<Cabin> connectedCabins;
 
     /**
@@ -29,6 +29,10 @@ public class AlienModule extends ShipComponent{
     }
 
     /**
+     * Void constructor used to deserialize from a json file using Jackson library
+     */
+    public AlienModule(){}
+    /**
      * Connects a Cabin to the AlienModule.
      * @param cabin the Cabin to be connected
      */
@@ -43,7 +47,9 @@ public class AlienModule extends ShipComponent{
     public AlienColor getColor() {
         return color;
     }
-
+    public void setAlienColor(AlienColor color) {
+        this.color = color;
+    }
     /**
      * Disconnects a Cabin if it is connected to the AlienModule.
      * If the Cabin is not found, it prints an error line.
