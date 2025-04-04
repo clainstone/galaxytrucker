@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
@@ -189,7 +190,7 @@ public class Ship {
 			return batteryCharges;
 		}
 
-
+		// é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti
 		public Map<ShipComponent, AssemblyErrorType> checkShip(){
 			Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>();
 			ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
@@ -412,7 +413,52 @@ public class Ship {
 		public ShipDiscart getShipdiscart() {
 			return shipdiscart;
 		}
+
+	/**
+	 * This method is used to retrieve the component at north to the given parameter
+	 * @param component the component whose position I want to know
+	 * @return the component at north
+	 * @throws OutOfBoundException if the given param is in the northernmost row
+	 */
+	public Optional<ShipComponent> getNorthComponent(ShipComponent component) throws OutOfBoundException {
+			if(component.getCoordinates().getY() == 0) throw new OutOfBoundException("North component is out of bounds");
+			return shipgrid.getConfiguration().get(component.getCoordinates().getY()-1).get(component.getCoordinates().getX());
+		}
+	/**
+	 * This method is used to retrieve the component at east to the given parameter
+	 * @param component the component whose position I want to know
+	 * @return the component at east
+	 * @throws OutOfBoundException if the given param is in the easternmost row
+	 */
+	public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
+		if(component.getCoordinates().getX() == shipgrid.getWidth()-1) throw new OutOfBoundException("East component is out of bounds");
+		return shipgrid.getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX()+1);
+	}
+
+	/**
+	 * This method is used to retrieve the component at south to the given parameter
+	 * @param component the component whose position I want to know
+	 * @return the component at south
+	 * @throws OutOfBoundException if the given param is in the southernmost row
+	 */
+	public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
+		if(component.getCoordinates().getY() == shipgrid.getHeight()-1) throw new OutOfBoundException("South component is out of bounds");
+		return shipgrid.getConfiguration().get(component.getCoordinates().getY()+1).get(component.getCoordinates().getX());
+	}
+
+	/**
+	 * This method is used to retrieve the component at west to the given parameter
+	 * @param component the component whose position I want to know
+	 * @return the component at west
+	 * @throws OutOfBoundException if the given param is in the westernmost row
+	 */
+	public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
+		if(component.getCoordinates().getX() == 0) throw new OutOfBoundException("West component is out of bounds");
+		return shipgrid.getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX()-1);
+	}
+
 }
+
 
 
 //CODICE DA FINIRE
