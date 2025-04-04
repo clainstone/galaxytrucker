@@ -240,7 +240,7 @@ public class Ship {
 						//CONTROLL CONNECTOR MISMATCH
 						//
 						try {
-							if ((componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getNorth().equals(configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth()) || configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth().equals(SideType.UNIVERSAL_CONNECTOR)) {
+							if ((componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getNorth().equals(configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth()) || configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
 								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
 							}
 						}
@@ -248,7 +248,7 @@ public class Ship {
 							System.out.println("il componente si trova nella punta della nave");
 						}
 						try {
-							if ((componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getSouth().equals(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth()) || configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).get().getNorth().equals(SideType.UNIVERSAL_CONNECTOR)) {
+							if ((componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getSouth().equals(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth()) || configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).get().getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
 								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
 							}
 						}
@@ -256,14 +256,14 @@ public class Ship {
 							System.out.println("il componente si trova sotto la nave");
 						}
 						try {
-							if ((componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getWest().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast().equals(SideType.UNIVERSAL_CONNECTOR)) {
+							if ((componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getWest().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
 								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
 							}
 						} catch (Exception e) {
 							System.out.println("il componente non ha nulla alla sua sinistra");
 						}
 						try {
-							if ((componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getEast().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() +1 ).get().getWest()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().equals(SideType.UNIVERSAL_CONNECTOR)) {
+							if ((componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getEast().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() +1 ).get().getWest()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
 								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
 							}
 						} catch (Exception e) {
