@@ -203,44 +203,16 @@ public class Ship {
 					Optional<ShipComponent> opt = iter2.next();
                     if (opt.isPresent()) {
 						ShipComponent componente = opt.get();
-						Coordinates CoordinateComponenete = componente.getCoordinates();
-						//still some work to do
-						//CONTROL SMOOTH_ADJACENT_CONNECTOR
-						//e il connettore universale??
+						//CONTROL SMOOTH_ADJACENT_CONNECTOR(mancavano i connettori universali)
 						checkSmoothAdjacentConnector(componente);
-						//CONTROLL CONNECTOR MISMATCH
+						//CONTROL CONNECTOR MISMATCH
 						connectorMismatch(componente);
 						//CHECK ENGINE ERRORS
 						checkEngineBlocked(componente);
 						//CHECK ENGINE WRONG DIRECTION
 						checkEngineWrongDirection(componente);
 						//CHECK CANNON ERRORS
-						if(componente.getLoadType().equals(LoadType.CANNON)){
-							if(componente.getNorth().getType().equals(SideType.CANNON_HEAD)){
-								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isPresent()){
-									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
-								}
-							}
-							if(componente.getSouth().getType().equals(SideType.CANNON_HEAD)){
-								if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).isPresent()){
-									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
-								}
-							}
-							if(componente.getEast().getType().equals(SideType.CANNON_HEAD)){
-								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).isPresent()){
-									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
-								}
-							}
-							if(componente.getWest().getType().equals(SideType.CANNON_HEAD)){
-								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).isPresent()){
-									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
-								}
-							}
-						}
-
-					}
-					else {
-						continue;
+						checkCannonBlocked(componente);
 					}
                 }
 			}
@@ -531,6 +503,60 @@ public class Ship {
 		if(componente.getLoadType().equals(LoadType.ENGINE)){
 			if(!componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
 				ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+			}
+		}
+	}
+	/**
+	 * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType .
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+	private void checkCannonBlocked(ShipComponent componente) {
+		//NORTH CHECK
+		if(componente.getCoordinates().getY()>0 && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))){
+			try {
+				Optional<ShipComponent> adjacent = getNorthComponent(componente);
+				if (adjacent.isPresent()) {
+					ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		//WEST CHECK
+		if(componente.getCoordinates().getX()>0 && (componente.getWest().getType().equals(SideType.CANNON_HEAD))){
+			try {
+				Optional<ShipComponent> adjacent = getWestComponent(componente);
+				if (adjacent.isPresent()) {
+					ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		//SOUTH CHECK
+		if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))){
+			try {
+				Optional<ShipComponent> adjacent = getNorthComponent(componente);
+				if (adjacent.isPresent()) {
+					ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		//EAST CHECK
+		if(componente.getCoordinates().getX()<shipgrid.getWidth()-1 && (componente.getEast().getType().equals(SideType.CANNON_HEAD))){
+			try {
+				Optional<ShipComponent> adjacent = getEastComponent(componente);
+				if (adjacent.isPresent()) {
+					ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+				}
+			}
+			catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
 			}
 		}
 	}
