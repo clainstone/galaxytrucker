@@ -19,7 +19,7 @@ public class Ship {
 		private int crewMembers;
 		private int HumanCrewMembers;
 		private boolean isPurpleAlienPresent;
-		private boolean isOrangeAlienPresent;
+		private boolean isBrownAlienPresent;
 		private int numOfGoods;
 		private int	batteryCharges;
 		private int numOfExsposedConnectors;
@@ -30,7 +30,7 @@ public class Ship {
 			this.enginePower = 0;
 			this.crewMembers = 0;
 			this.HumanCrewMembers = 0;
-			this.isOrangeAlienPresent = false;
+			this.isBrownAlienPresent = false;
 			this.isPurpleAlienPresent = false;
 			this.numOfGoods = 0;
 			this.batteryCharges = 0;
@@ -112,24 +112,28 @@ public class Ship {
 		public boolean isPurplePresent(){
             ArrayList<Cabin> list = shipgrid.getCabins();
 			for(Cabin cabin: list){
-				List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien()==true);
+				List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
 				for(Alien crewMember: listAlien) {
 					if (crewMember.getColor() == AlienColor.PURPLE) {
+						isPurpleAlienPresent = true;
 						return true;
 					}
 				}
 			}
+			isPurpleAlienPresent = false;
 			return false;
         }
 
 
 		public boolean isPurplePresent(Cabin cabin){
-			List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien()==true);
+			List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
 			for(Alien crewMember: list){
 				if(crewMember.getColor()== AlienColor.PURPLE){
+					isPurpleAlienPresent = true;
 					return true;
 				}
 			}
+			isPurpleAlienPresent = false;
 			return false;
 		}
 
@@ -137,24 +141,28 @@ public class Ship {
 		public boolean isBrownPresent(){
 			ArrayList<Cabin> list = shipgrid.getCabins();
 			for(Cabin cabin: list){
-				List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien()==true);
+				List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
 				for(Alien crewMember: listAlien) {
 					if (crewMember.getColor() == AlienColor.BROWN) {
+						isBrownAlienPresent = true;
 						return true;
 					}
 				}
 			}
+			isBrownAlienPresent = false;
 			return false;
 		}
 
 
 		public boolean isBrownPresent(Cabin cabin){
-			List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien()==true);
+			List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
 			for(Alien crewMember: list){
 				if(crewMember.getColor()== AlienColor.BROWN){
+					isBrownAlienPresent = true;
 					return true;
 				}
 			}
+			isBrownAlienPresent = false;
 			return false;
 		}
 
