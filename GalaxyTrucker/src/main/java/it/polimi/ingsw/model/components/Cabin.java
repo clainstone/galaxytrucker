@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -134,7 +135,7 @@ public class Cabin extends ShipComponent{
      * Checks if the Cabin is habitable by the type of CrewMembers that are on board.
      * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
      */
-    private boolean habitability() {
+    public boolean habitability() {
         if(crewMembers.isEmpty()) {
             return true;
         }
@@ -173,5 +174,13 @@ public class Cabin extends ShipComponent{
         } catch (NullPointerException e) {
             return null;
         }
+    }
+
+    /**
+     * Getter of the isStarter attribute
+     * @return true if this is the starter cabin
+     */
+    public boolean getIsStarter() {
+        return isStarter;
     }
 }
