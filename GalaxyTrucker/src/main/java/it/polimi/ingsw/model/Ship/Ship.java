@@ -25,6 +25,7 @@ public class Ship {
 		private int	batteryCharges;
 		private int numOfExsposedConnectors;
 		private AssemblyErrorType type;
+		private Map<ShipComponent, AssemblyErrorType> ErrorMap;
 
 		public Ship(){
 			this.firePower = 0;
@@ -38,6 +39,7 @@ public class Ship {
 			this.numOfExsposedConnectors = 0;
 			this.shipgrid = new ShipGrid(new ArrayList<ArrayList<Boolean>>());
 			this.shipdiscart = new ShipDiscart();
+			ErrorMap = new HashMap<>();
 		}
 
 
@@ -192,7 +194,7 @@ public class Ship {
 
 		// é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti
 		public Map<ShipComponent, AssemblyErrorType> checkShip(){
-			Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>();
+			//Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>(); l'ho spostata fuori cosi la vedono anche i sottometodi
 			ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
 			Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
 			while(iter.hasNext()){
@@ -203,50 +205,9 @@ public class Ship {
 						ShipComponent componente = opt.get();
 						Coordinates CoordinateComponenete = componente.getCoordinates();
 						//still some work to do
-
-
 						//CONTROL SMOOTH_ADJACENT_CONNECTOR
-						//
-
-
-						if(componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)){
-							try{
-								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).get().getSouth().getType().equals(SideType.SMOOTH)){
-									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-								}
-							}catch (Exception e){
-								System.out.println("accanto al componente c'è il vuoto");
-							}
-						}
-						if(componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)){
-							try{
-								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).get().getEast().getType().equals(SideType.SMOOTH)){
-									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-								}
-							}catch (Exception e){
-								System.out.println("accanto al componente c'è il vuoto");
-							}
-						}
-						if(componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)){
-							try{
-								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().getType().equals(SideType.SMOOTH)){
-									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-								}
-							}catch (Exception e){
-								System.out.println("accanto al componente c'è il vuoto");
-							}
-						}
-						if(componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)){
-							try{
-								if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth().getType().equals(SideType.SMOOTH)){
-									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-								}
-							}catch (Exception e){
-								System.out.println("accanto al componente c'è il vuoto");
-							}
-						}
-
-
+						//e il connettore universale??
+						checkSmoothAdjacentConnector(componente);
 						//CONTROLL CONNECTOR MISMATCH
 						//
 						try {
@@ -455,6 +416,49 @@ public class Ship {
 	public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
 		if(component.getCoordinates().getX() == 0) throw new OutOfBoundException("West component is out of bounds");
 		return shipgrid.getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX()-1);
+	}
+
+	public void checkSmoothAdjacentConnector(ShipComponent componente){
+		if(componente.getCoordinates().getY()>0 && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
+			try{
+				Optional<ShipComponent> adjacent = getNorthComponent(componente);
+				if(adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)){ // devi anche verificare che il componente a nord non sia un optional vuoto
+					ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+				}
+			}catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		if(componente.getCoordinates().getX()>0 && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
+			try{
+				Optional<ShipComponent> adjacent = getWestComponent(componente);
+				if(adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)){
+					ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+				}
+			}catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		if(componente.getCoordinates().getX()<shipgrid.getWidth()-1 && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
+			try{
+				Optional<ShipComponent> adjacent = getEastComponent(componente);
+				if(adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)){
+					ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+				}
+			}catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
+		if(componente.getCoordinates().getY()<shipgrid.getHeight()-1 && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)|| componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))){
+			try{
+				Optional<ShipComponent> adjacent = getSouthComponent(componente);
+				if(adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)){
+					ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+				}
+			}catch (OutOfBoundException e){
+				System.out.println(e.getMessage());
+			}
+		}
 	}
 
 }
