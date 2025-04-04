@@ -9,6 +9,7 @@ import it.polimi.ingsw.model.player.Player;
 import java.util.*;
 import java.util.List;
 
+
 public class Ship {
     	private Player p1;
     	private ShipGrid shipgrid;
@@ -183,7 +184,8 @@ public class Ship {
 
 		public Map<ShipComponent, AssemblyErrorType> checkShip(){
 			Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>();
-			Iterator<ArrayList<Optional<ShipComponent>>> iter = shipgrid.getConfiguration().iterator();
+			ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
+			Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
 			while(iter.hasNext()){
 				Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
 				while(iter2.hasNext()){
@@ -191,6 +193,120 @@ public class Ship {
                     if (opt.isPresent()) {
 						ShipComponent componente = opt.get();
 						Coordinates CoordinateComponenete = componente.getCoordinates();
+						//still some work to do
+
+						//CONTROL SMOOTH_ADJACENT_CONNECTOR
+						//
+
+
+						if(componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							try{
+								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).get().getSouth().getType().equals(SideType.SMOOTH)){
+									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+								}
+							}catch (Exception e){
+								System.out.println("accanto al componente c'è il vuoto");
+							}
+						}
+						if(componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							try{
+								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).get().getEast().getType().equals(SideType.SMOOTH)){
+									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+								}
+							}catch (Exception e){
+								System.out.println("accanto al componente c'è il vuoto");
+							}
+						}
+						if(componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							try{
+								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().getType().equals(SideType.SMOOTH)){
+									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+								}
+							}catch (Exception e){
+								System.out.println("accanto al componente c'è il vuoto");
+							}
+						}
+						if(componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)){
+							try{
+								if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth().getType().equals(SideType.SMOOTH)){
+									ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+								}
+							}catch (Exception e){
+								System.out.println("accanto al componente c'è il vuoto");
+							}
+						}
+
+
+						//CONTROLL CONNECTOR MISMATCH
+						//
+						try {
+							if ((componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getNorth().equals(configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth()) || configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).get().getSouth().equals(SideType.UNIVERSAL_CONNECTOR)) {
+								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+							}
+						}
+						catch(Exception e){
+							System.out.println("il componente si trova nella punta della nave");
+						}
+						try {
+							if ((componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getSouth().equals(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).get().getNorth()) || configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).get().getNorth().equals(SideType.UNIVERSAL_CONNECTOR)) {
+								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+							}
+						}
+						catch(Exception e){
+							System.out.println("il componente si trova sotto la nave");
+						}
+						try {
+							if ((componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getWest().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).get().getEast().equals(SideType.UNIVERSAL_CONNECTOR)) {
+								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+							}
+						} catch (Exception e) {
+							System.out.println("il componente non ha nulla alla sua sinistra");
+						}
+						try {
+							if ((componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) && !componente.getEast().equals(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() +1 ).get().getWest()) || configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).get().getWest().equals(SideType.UNIVERSAL_CONNECTOR)) {
+								ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+							}
+						} catch (Exception e) {
+							System.out.println("il componente non ha nulla alla sua destra");
+						}
+
+						//CHECK ENGINE ERRORS
+
+						if(componente.getLoadType().equals(LoadType.ENGINE)){
+							if(componente.getSouth().getType().equals(SideType.ENGINE_BACK)){
+								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isPresent()){
+									ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+								}
+							}
+							else {
+								ErrorMap.put(componente, AssemblyErrorType.ENGINE_WRONG_DIRECTION);
+							}
+						}
+
+						//CHECK CANNON ERRORS
+
+						if(componente.getLoadType().equals(LoadType.CANNON)){
+							if(componente.getNorth().getType().equals(SideType.CANNON_HEAD)){
+								if(configuration.get(CoordinateComponenete.getY()-1).get(CoordinateComponenete.getX()).isPresent()){
+									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+								}
+							}
+							if(componente.getSouth().getType().equals(SideType.CANNON_HEAD)){
+								if(configuration.get(CoordinateComponenete.getY()+1).get(CoordinateComponenete.getX()).isPresent()){
+									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+								}
+							}
+							if(componente.getEast().getType().equals(SideType.CANNON_HEAD)){
+								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()+1).isPresent()){
+									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+								}
+							}
+							if(componente.getWest().getType().equals(SideType.CANNON_HEAD)){
+								if(configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX()-1).isPresent()){
+									ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+								}
+							}
+						}
 
 					}
 					else {
