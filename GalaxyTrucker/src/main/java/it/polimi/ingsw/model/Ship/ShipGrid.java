@@ -188,4 +188,8 @@ public class ShipGrid {
     public int getWidth(){
         return width;
     }
+
+    public ArrayList<ArrayList<Boolean>> getForbiddenCoordinates(){
+        return forbiddenCoordinates;
+    }
 }
