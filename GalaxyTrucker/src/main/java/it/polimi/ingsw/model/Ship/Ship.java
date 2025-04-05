@@ -41,7 +41,7 @@ public class Ship {
 		this.numOfExsposedConnectors = 0;
 		this.shipgrid = new ShipGrid(new ArrayList<ArrayList<Boolean>>());
 		this.shipdiscart = new ShipDiscart();
-		ErrorMap = new HashMap<>();
+		ErrorMap = new ConcurrentHashMap<>();
 	}
 
 
