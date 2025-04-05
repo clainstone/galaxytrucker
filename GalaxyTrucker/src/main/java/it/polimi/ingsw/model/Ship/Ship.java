@@ -210,17 +210,24 @@ public class Ship {
 					checkSmoothAdjacentConnector(componente);
 					//CONTROL CONNECTOR MISMATCH
 					connectorMismatch(componente);
-					//CHECK ENGINE ERRORS
+					//CHECKS ENGINE ERRORS
 					checkEngineBlocked(componente);
-					//CHECK ENGINE WRONG DIRECTION
+					//CHECKS ENGINE WRONG DIRECTION
 					checkEngineWrongDirection(componente);
-					//CHECK CANNON ERRORS
+					//CHECKS CANNON ERRORS
 					checkCannonBlocked(componente);
-					//CHECK IF OUT OF BONDS
+					//CHECKS IF OUT OF BONDS
 					checkOutOfBounds(componente);
-					//CHECK IF THERE ARE TOO MANY ALIENS IN A CABIN, OR IF THE STARTED CABIN IS POPULATED BY ALIENS
+					//CHECKS IF THERE ARE TOO MANY ALIENS IN A CABIN, OR IF THE STARTED CABIN IS POPULATED BY ALIENS
 					checkExcessAlienCabinAndStarterAlienCabin(componente);
-
+					//CHECKS IF THERE IS AN ALIEN IN A CABIN NOT CONNECTED TO ANY MODULE
+					checkAlienInCabinNotConnectedToModule(componente);
+					//CHECKS WHETER THERE ARE TOO MANY OR TOO FEW HUMANS IN A CABIN
+					checkTooManyHumans(componente);
+					//CHECKS IF THERE IS AN ALIEN OF A COLOR THAT DOES NOT CORRISPOND TO ANY OF THE CONNECTED MODULES
+					checkInvalidAlienColor(componente);
+					//CHECKS IF THERE ARE ALIENS MIXED WITH HUMANS
+					checkMixingHumansAndAliens(componente);
 				}
 			}
 		}
@@ -711,9 +718,12 @@ public class Ship {
 	 */
 	private void checkAlienInCabinNotConnectedToModule(ShipComponent componente) {
 		if(componente.getLoadType().equals(LoadType.HUMAN)){
-			Cabin cabin = (Cabin) componente;
+			Cabin cabin = (Cabin) componente; //
 			if(cabin.getModules().isEmpty()){
-				ErrorMap.put(componente, AssemblyErrorType.ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE);
+				for(CrewMember crewMember : cabin.getCrewMembers()){
+					if(crewMember.isAlien()) ErrorMap.put(componente, AssemblyErrorType.ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE);
+				}
+
 			}
 		}
 	}
@@ -725,7 +735,17 @@ public class Ship {
 	private void checkTooManyHumans(ShipComponent componente) {
 		if(componente.getLoadType().equals(LoadType.HUMAN)){
 			Cabin cabin = (Cabin) componente;
-			if(cabin.getCrewMembers().size()!=2) ErrorMap.put(componente, AssemblyErrorType.TOO_MANY_HUMANS);
+			int humanCounter=0;
+			int alienCounter=0;
+			for(CrewMember crewMember : cabin.getCrewMembers()){
+				if(crewMember.isAlien()){
+					alienCounter++;
+				}
+				else humanCounter++;
+			}
+			if(alienCounter==0 && humanCounter!=2){
+				ErrorMap.put(componente, AssemblyErrorType.TOO_MANY_HUMANS);
+			}
 		}
 	}
 
