@@ -16,5 +16,8 @@ public enum AssemblyErrorType {
     INVALID_ALIEN_COLOR,//non puoi mettere un alieno in una cabina che é collegata ad un modulo vitale di colore diverso
     MIXING_HUMANS_AND_ALIENS,//non puoi mettere insieme umani ed alieni
     EMPTY_CABIN, //non ci possono essere cabine vuote
-    INVALID_ALIEN_NUMBERS //non ci possono essere due alieni dello stesso colore, o piú di due alieni
+    INVALID_ALIEN_NUMBERS,//non ci possono essere due alieni dello stesso colore, o piú di due alieni
+    TOO_MANY_ALIENS,//non ci possono essere piu di due alieni
+    GLOBAL_ALIEN_COUNTER//non ci possono due alieni dello stesso colore in tutta la nave
+
 }

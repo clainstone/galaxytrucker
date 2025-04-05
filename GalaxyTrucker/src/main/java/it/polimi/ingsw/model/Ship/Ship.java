@@ -197,8 +197,8 @@ public class Ship {
 		//Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>(); l'ho spostata fuori cosi la vedono anche i sottometodi
 		ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
 		Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-		int yellowAlienCount = 0;
-		int purpleAlienCount = 0;
+		Integer brownAlienCount = 0;//This variable is used to check the amount of brown aliens in this ship
+		Integer purpleAlienCount = 0;//This variable is used to check the amount of brownAlien in this ship
 		while (iter.hasNext()) {
 			Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
 			while (iter2.hasNext()) {
@@ -228,6 +228,13 @@ public class Ship {
 					checkInvalidAlienColor(componente);
 					//CHECKS IF THERE ARE ALIENS MIXED WITH HUMANS
 					checkMixingHumansAndAliens(componente);
+					//CHECKS IF THE CABIN IS EMPTY
+					checkEmptyCabin(componente);
+					//CHECKS IF THERE ARE TWO ALIEN OF DIFFERENT COLORS OR TOO MANY ALIENS IN A CABIN
+					checkInvalidAlienNumber(componente);
+					//ADDER FOR ALIEN COUNTERS
+					globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);
+					//SHIP FRAGMENTEDI
 				}
 			}
 		}
@@ -797,7 +804,67 @@ public class Ship {
 		}
 	}
 
+	/**
+	 * This method is used to check if a component is causing an EMPTY_CABIN AssemblyErrorType.
+	 *
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
 
+	private void checkEmptyCabin(ShipComponent componente) {
+		if(componente.getLoadType().equals(LoadType.HUMAN)){
+			Cabin cabin = (Cabin) componente;
+			if(cabin.getCrewMembers().isEmpty()){
+				ErrorMap.put(componente, AssemblyErrorType.EMPTY_CABIN);
+			}
+		}
+	}
+
+	/**
+	 * This method is used to check if a component is causing an INVALID_ALIEN_NUMBERS, TOO_MANY_ALIENS AssemblyErrorType.
+	 *
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+
+	private void checkInvalidAlienNumber(ShipComponent componente) {
+		if(componente.getLoadType().equals(LoadType.HUMAN)){
+			Cabin cabin = (Cabin) componente;
+			int purpleCounter=0;
+			int brownCounter=0;
+			for(CrewMember member : cabin.getCrewMembers()){
+				if(member.isAlien()){
+					Alien alien = (Alien) member;
+					if(alien.getColor().equals(AlienColor.BROWN)) brownCounter++;
+					else purpleCounter++;
+					if(purpleCounter==1 && brownCounter==1){
+						ErrorMap.put(componente, AssemblyErrorType.INVALID_ALIEN_NUMBERS);
+					}
+					else if(purpleCounter==2 || brownCounter==2){
+						ErrorMap.put(componente, AssemblyErrorType.TOO_MANY_ALIENS);
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * This method is used as an adder
+	 * @param componente the component where I want to check the amount of aliens
+	 * @param brownCounter global counter for brown aliens
+	 * @param purpleCounter global counter for purple aliens
+	 */
+
+	private void globalAlienCounterAdder(ShipComponent componente, Integer brownCounter, Integer purpleCounter) {
+		if(componente.getLoadType().equals(LoadType.HUMAN)){
+			Cabin cabin = (Cabin) componente;
+			for(CrewMember member : cabin.getCrewMembers()){
+				if(member.isAlien()){
+					Alien alien = (Alien) member;
+					if(alien.getColor().equals(AlienColor.BROWN)) brownCounter++;
+					else purpleCounter++;
+				}
+			}
+		}
+	}
 
 
 
