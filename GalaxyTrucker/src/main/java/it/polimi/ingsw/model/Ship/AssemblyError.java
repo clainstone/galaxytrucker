@@ -12,7 +12,8 @@ public class AssemblyError {
 
 
     public AssemblyErrorType getAssemblyErrorType() {
-        return assemblyErrorType;
+        AssemblyErrorType i=null;
+        return i;
     }
 
 

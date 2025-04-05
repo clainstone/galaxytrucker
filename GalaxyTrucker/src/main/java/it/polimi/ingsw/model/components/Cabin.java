@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.components;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -15,7 +14,7 @@ import it.polimi.ingsw.model.others.CrewMember;
  * @author Daniele Panza
  */
 public class Cabin extends ShipComponent{
-    private final boolean isStarter;
+    private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private LinkedList<AlienModule> connectedAlienModules;
 
@@ -35,6 +34,7 @@ public class Cabin extends ShipComponent{
         super.setLoadType(LoadType.HUMAN);
     }
 
+    public Cabin(){}
     /**
      * Connects an AlienModule to the Cabin.
      * @param module the AlienModule to be connected
@@ -135,7 +135,7 @@ public class Cabin extends ShipComponent{
      * Checks if the Cabin is habitable by the type of CrewMembers that are on board.
      * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
      */
-    public boolean habitability() {
+    private boolean habitability() {
         if(crewMembers.isEmpty()) {
             return true;
         }
@@ -176,11 +176,11 @@ public class Cabin extends ShipComponent{
         }
     }
 
-    /**
-     * Getter of the isStarter attribute
-     * @return true if this is the starter cabin
-     */
-    public boolean getIsStarter() {
+    public boolean isStarter() {
         return isStarter;
+    }
+
+    public void setisStarter(String isStarter) {
+        this.isStarter = Boolean.parseBoolean(isStarter);
     }
 }
