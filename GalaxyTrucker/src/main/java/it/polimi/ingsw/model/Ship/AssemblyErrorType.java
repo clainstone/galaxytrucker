@@ -1,5 +1,5 @@
 package it.polimi.ingsw.model.Ship;
-//da commentare per bene
+
 public enum AssemblyErrorType {
     CONNECTOR_MISMATCH,
     SMOOTH_ADJACENT_CONNECTOR,
