@@ -10,6 +10,7 @@ import it.polimi.ingsw.model.player.Player;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 
@@ -199,8 +200,8 @@ public class Ship {
 		//Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>(); l'ho spostata fuori cosi la vedono anche i sottometodi
 		ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
 		Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-		Integer brownAlienCount = 0;//This variable is used to check the amount of brown aliens in this ship
-		Integer purpleAlienCount = 0;//This variable is used to check the amount of brownAlien in this ship
+		AtomicInteger brownAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brown aliens in this ship : ATOMICINTEGER because I want to upload this value inside globalAlienCounterAdder function. In addition AtomicInteger is thread safe.
+		AtomicInteger purpleAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brownAlien in this ship
 		while (iter.hasNext()) {
 			Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
 			while (iter2.hasNext()) {
@@ -395,7 +396,7 @@ public class Ship {
 	}
 
 	/**
-	 * This method is used to know if the component is right under the top side of the ship board
+	 * This method is used to know if the component is right under the top side of the ship board (so if a components got Y=0)
 	 * @param component 
 	 * @return true if the parameter is not right under the top side of the ship board
 	 */
@@ -406,7 +407,7 @@ public class Ship {
 	}
 
 	/**
-	 * This method is used to know if the component is right to the right the left side of the ship board
+	 * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
 	 * @param component
 	 * @return true if the parameter is not right to the right of the left side of the ship board
 	 */
@@ -416,7 +417,7 @@ public class Ship {
 	}
 
 	/**
-	 * This method is used to know if the component is right to top the bottom side of the ship board
+	 * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
 	 * @param component
 	 * @return true if the parameter is not right to the top of the bottom side of the ship board
 	 */
@@ -426,7 +427,7 @@ public class Ship {
 	}
 
 	/**
-	 * This method is used to know if the component is right to left the right side of the ship board
+	 * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
 	 * @param component
 	 * @return true if the parameter is not right to the left of the right side of the ship board
 	 */
@@ -792,6 +793,7 @@ public class Ship {
 					for(AlienModule module : cabin.getModules()){
 						if(alien.getColor().equals(module.getColor())){
 							flag = true;
+							break;
 						}
 					}
 					if(!flag) ErrorMap.put(componente, AssemblyErrorType.INVALID_ALIEN_COLOR);
@@ -871,25 +873,24 @@ public class Ship {
 	 * @param purpleCounter global counter for purple aliens
 	 */
 
-	private void globalAlienCounterAdder(ShipComponent componente, Integer brownCounter, Integer purpleCounter) {
+	private void globalAlienCounterAdder(ShipComponent componente, AtomicInteger brownCounter, AtomicInteger purpleCounter) {
 		if(componente.getLoadType().equals(LoadType.HUMAN)){
 			Cabin cabin = (Cabin) componente;
 			for(CrewMember member : cabin.getCrewMembers()){
 				if(member.isAlien()){
 					Alien alien = (Alien) member;
-					if(alien.getColor().equals(AlienColor.BROWN)) brownCounter++;
-					else purpleCounter++;
+					if(alien.getColor().equals(AlienColor.BROWN)) brownCounter.addAndGet(1);
+					else purpleCounter.addAndGet(1);
 				}
 			}
 		}
 	}
 }
 
-//PROCEDIMENTO PER FRAMMENTAZIONE
-//CREAZIONE DELLA CLASSE NODO CON ATTRIBUTI : COLORE, DISTANZA, PARENTE, RIFERIMENTO AL COMPONENTE
-//CREAZIONE DELLA LISTA DI ADIACENZA : MAP<COMPOENTE, ARRAYLIST<NODI>(SAREBBERO GLI ADIACENTI)>
 
-
+/**
+ * This class represents the abstraction of an agent that controls if the ship has some fragmented branches
+ */
 
 class FragmentationChecker{
 	private Ship ship;
@@ -909,16 +910,21 @@ class FragmentationChecker{
 	 *     Nodo(x=i, y=j) : List(Node(x=i, y=j+1), Node(x=i, y=j-1), Node(x=i+1, y=j),Node(x=i-1, y=j)) generic case
 	 *    </pre>
 	 */
-	Map<Node, LinkedList<Node>> adjacencyMap; //adjacency map to keep track of the adjacent node
+	Map<Node, LinkedList<Node>> adjacencyMap;
+
 	public FragmentationChecker(Ship ship,Map<ShipComponent, AssemblyErrorType> errorMap ) {
 		this.ship = ship;
 		this.errorMap = errorMap;
 	}
-	//Used to create ajacency map
+
+	/**
+	 * This method is used to create the adjacency map that is the place where BFS algorithm is executed.
+	 */
+
 	private void createAdjacencyMap(){
 		ShipGrid shipGrid = ship.getShipgrid(); //takes a reference to the current shipgrid
 		adjacencyMap = new HashMap<>(); //create the new adjacencyMap(explanation above)
-		ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+		ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration(); //get the configuration of the current shipGrid
 		Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
 		while (iter.hasNext()) {
 			Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
@@ -926,11 +932,12 @@ class FragmentationChecker{
 				Optional<ShipComponent> opt = iter2.next();
 				if (opt.isPresent()) {
 					ShipComponent component = opt.get();
-					Node node = new Node(component,  NodeColor.WHITE);//create the new key node that will be inserted
-					radix = node;
-					adjacencyMap.put(node, new LinkedList<>());
+					Node node = new Node(component,  NodeColor.WHITE); //creates a new node that encapsulate the current component in the iteration
+					radix = node; //set this node as radix. Every time that an iteration takes out a not empty optional this value is updated, that's not so smart but it's only useful to have a reference to a single node where to start
+								//with BFS algorithm
+					adjacencyMap.put(node, new LinkedList<>()); //put this node inside the adjacency map as key, the value is the list of all adjacent nodes(north, south, east, west) to that given node
 					Coordinates coordinates = component.getCoordinates();
-					//ADDS NODE AT NORTH IF PRESENT
+					//ADDS NODE AT NORTH IF PRESENT, if the current component got another component a north insert this north component in his adjacency list
 					if(ship.notAdjacentToNorthBorder(component)){ //if the node is node not right to the north border
 						try {
 							Optional<ShipComponent> adjacent = ship.getNorthComponent(component);
@@ -985,7 +992,7 @@ class FragmentationChecker{
 }}
 
 	/**
-	 * Represents the BFS algorithms application to this scenario
+	 * Represents the BFS algorithms application to this scenario, see online documentation.
 	 */
 	private void search(){
 		LinkedList<Node> nodes = new LinkedList<>();
@@ -1003,10 +1010,13 @@ class FragmentationChecker{
 		}
 	}
 
+	/**
+	 * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
+	 */
 	private void confrontation(){
 		ArrayList<ShipComponent> componentsFounded = new ArrayList<>();
 		for(Node node : adjacencyMap.keySet()){
-			if(!node.color.equals(NodeColor.WHITE)){
+			if(!node.color.equals(NodeColor.WHITE)){ //WHITE = not founded, so I'm adding to list only nodes that are not white.
 				ShipComponent component = node.getComponent();
 				componentsFounded.add(component);
 			}
@@ -1014,16 +1024,31 @@ class FragmentationChecker{
 		checkFinalOutcome(componentsFounded);
 	}
 
+	/**
+	 * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
+	 * @param componentsFounded the result of BFS algorithm
+	 */
+
 	private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded){
 		ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
 		if(shipComponents.size()==componentsFounded.size() && shipComponents.containsAll(componentsFounded))return;
 		errorMap.put(radix.getComponent(), AssemblyErrorType.SHIP_FRAGMENTED);
 	}
 
+
+	/**
+	 * This function is used to convert the two-dimensional ArrayList(arrayList of arrayList) into a one dimensional one
+	 * @param toFlatten the arrayList that has to be flattened
+	 * @return the flattened arrayList
+	 */
+
 	private ArrayList<ShipComponent> flatTwoLevelArrayList(ArrayList<ArrayList<Optional<ShipComponent>>> toFlatten){
 		return toFlatten.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
 	}
 
+	/**
+	 * This is the public method that is used to start the logic of this class
+	 */
 	public void start(){
 		createAdjacencyMap();
 		search();

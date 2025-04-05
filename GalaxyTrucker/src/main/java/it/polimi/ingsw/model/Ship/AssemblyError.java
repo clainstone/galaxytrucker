@@ -12,7 +12,7 @@ public class AssemblyError {
 
 
     public AssemblyErrorType getAssemblyErrorType() {
-
+        return assemblyErrorType;
     }
 
 
