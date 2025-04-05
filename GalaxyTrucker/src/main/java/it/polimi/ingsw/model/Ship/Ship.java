@@ -9,6 +9,8 @@ import it.polimi.ingsw.model.player.Player;
 
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 
 public class Ship {
@@ -25,7 +27,7 @@ public class Ship {
 	private int batteryCharges;
 	private int numOfExsposedConnectors;
 	private AssemblyErrorType type;
-	private Map<ShipComponent, AssemblyErrorType> ErrorMap;
+	private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
 
 	public Ship() {
 		this.firePower = 0;
@@ -206,35 +208,51 @@ public class Ship {
 				if (opt.isPresent()) {
 					ShipComponent componente = opt.get();
 					//CONTROL SMOOTH_ADJACENT_CONNECTOR(mancavano i connettori universali)
-					//INIZIANO LE FUNZIONI PER I CONTROLLI
-					checkSmoothAdjacentConnector(componente);
+					//PARTONO I THREAD CHE CONTROLLANO IN PARALLELO TUTTI GLI ERRORI POSSIBLI
+					new Thread(()->{checkSmoothAdjacentConnector(componente);}).start();
+					//checkSmoothAdjacentConnector(componente);
 					//CONTROL CONNECTOR MISMATCH
-					connectorMismatch(componente);
+					new Thread(()->{connectorMismatch(componente);}).start();
+					//connectorMismatch(componente);
 					//CHECKS ENGINE ERRORS
-					checkEngineBlocked(componente);
+					new Thread(()->{checkEngineBlocked(componente);}).start();
+					//checkEngineBlocked(componente);
 					//CHECKS ENGINE WRONG DIRECTION
-					checkEngineWrongDirection(componente);
+					new Thread(()->{checkEngineWrongDirection(componente);}).start();
+					//checkEngineWrongDirection(componente);
 					//CHECKS CANNON ERRORS
-					checkCannonBlocked(componente);
+					new Thread(()->{checkCannonBlocked(componente);}).start();
+					//checkCannonBlocked(componente);
 					//CHECKS IF OUT OF BONDS
-					checkOutOfBounds(componente);
+					new Thread(()->{checkOutOfBounds(componente);}).start();
+					//checkOutOfBounds(componente);
 					//CHECKS IF THERE ARE TOO MANY ALIENS IN A CABIN, OR IF THE STARTED CABIN IS POPULATED BY ALIENS
-					checkExcessAlienCabinAndStarterAlienCabin(componente);
+					new Thread(()->{checkExcessAlienCabinAndStarterAlienCabin(componente);}).start();
+					//checkExcessAlienCabinAndStarterAlienCabin(componente);
 					//CHECKS IF THERE IS AN ALIEN IN A CABIN NOT CONNECTED TO ANY MODULE
-					checkAlienInCabinNotConnectedToModule(componente);
+					new Thread(()->{checkAlienInCabinNotConnectedToModule(componente);}).start();
+					//checkAlienInCabinNotConnectedToModule(componente);
 					//CHECKS WHETER THERE ARE TOO MANY OR TOO FEW HUMANS IN A CABIN
-					checkTooManyHumans(componente);
+					new Thread(()->{checkTooManyHumans(componente);}).start();
+					//checkTooManyHumans(componente);
 					//CHECKS IF THERE IS AN ALIEN OF A COLOR THAT DOES NOT CORRISPOND TO ANY OF THE CONNECTED MODULES
-					checkInvalidAlienColor(componente);
+					new Thread(()->{checkInvalidAlienColor(componente);}).start();
+					//checkInvalidAlienColor(componente);
 					//CHECKS IF THERE ARE ALIENS MIXED WITH HUMANS
-					checkMixingHumansAndAliens(componente);
+					new Thread(()->{checkMixingHumansAndAliens(componente);}).start();
+					//checkMixingHumansAndAliens(componente);
 					//CHECKS IF THE CABIN IS EMPTY
-					checkEmptyCabin(componente);
+					new Thread(()->{checkEmptyCabin(componente);}).start();
+					//checkEmptyCabin(componente);
 					//CHECKS IF THERE ARE TWO ALIEN OF DIFFERENT COLORS OR TOO MANY ALIENS IN A CABIN
-					checkInvalidAlienNumber(componente);
+					new Thread(()->{checkInvalidAlienNumber(componente);}).start();
+					//checkInvalidAlienNumber(componente);
 					//ADDER FOR ALIEN COUNTERS
-					globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);
-					//SHIP FRAGMENTEDI
+					new Thread(()->{globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);}).start();
+					//globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);
+					//SHIP FRAGMENTETION CHECK
+					new Thread(()->{new FragmentationChecker(this, ErrorMap).start();}).start();
+					//new FragmentationChecker(this, ErrorMap).start();
 				}
 			}
 		}
@@ -382,7 +400,7 @@ public class Ship {
 	 * @return true if the parameter is not right under the top side of the ship board
 	 */
 
-	private boolean notAdjacentToNorthBorder(ShipComponent component) {
+	protected boolean notAdjacentToNorthBorder(ShipComponent component) {
 		if(component.getCoordinates().getY()>0) return true;
 		return false;
 	}
@@ -392,7 +410,7 @@ public class Ship {
 	 * @param component
 	 * @return true if the parameter is not right to the right of the left side of the ship board
 	 */
-	private boolean notAdjacentToWestBorder(ShipComponent component) {
+	protected boolean notAdjacentToWestBorder(ShipComponent component) {
 		if(component.getCoordinates().getX()>0) return true;
 		return false;
 	}
@@ -402,7 +420,7 @@ public class Ship {
 	 * @param component
 	 * @return true if the parameter is not right to the top of the bottom side of the ship board
 	 */
-	private boolean notAdjacentToSouthBorder(ShipComponent component) {
+	protected boolean notAdjacentToSouthBorder(ShipComponent component) {
 		if(component.getCoordinates().getY()<shipgrid.getHeight()-1) return true;
 		return false;
 	}
@@ -412,7 +430,7 @@ public class Ship {
 	 * @param component
 	 * @return true if the parameter is not right to the left of the right side of the ship board
 	 */
-	private boolean notAdjacentToEastBorder(ShipComponent component) {
+	protected boolean notAdjacentToEastBorder(ShipComponent component) {
 		if(component.getCoordinates().getY()<shipgrid.getWidth()-1) return true;
 		return false;
 	}
@@ -865,12 +883,179 @@ public class Ship {
 			}
 		}
 	}
-
-
-
-
 }
 
+//PROCEDIMENTO PER FRAMMENTAZIONE
+//CREAZIONE DELLA CLASSE NODO CON ATTRIBUTI : COLORE, DISTANZA, PARENTE, RIFERIMENTO AL COMPONENTE
+//CREAZIONE DELLA LISTA DI ADIACENZA : MAP<COMPOENTE, ARRAYLIST<NODI>(SAREBBERO GLI ADIACENTI)>
 
-//CODICE DA FINIRE
+
+
+class FragmentationChecker{
+	private Ship ship;
+	private Map<ShipComponent, AssemblyErrorType> errorMap;
+	/**
+	 * Represents the radix vertex where BFS algorithms starts
+	 */
+	private Node radix;
+	/**
+	 * <pre>
+	 * Represents the graph used in BFS, every key represents a node, every value is a list of adjacent nodes
+	 *
+	 * EXAMPLE :
+	 *     Node(x=0, y=0) : List(Node(x=0, y=1), Node(x=1, y=0)) this is the base case
+	 *     ...
+	 *     ...
+	 *     Nodo(x=i, y=j) : List(Node(x=i, y=j+1), Node(x=i, y=j-1), Node(x=i+1, y=j),Node(x=i-1, y=j)) generic case
+	 *    </pre>
+	 */
+	Map<Node, LinkedList<Node>> adjacencyMap; //adjacency map to keep track of the adjacent node
+	public FragmentationChecker(Ship ship,Map<ShipComponent, AssemblyErrorType> errorMap ) {
+		this.ship = ship;
+		this.errorMap = errorMap;
+	}
+	//Used to create ajacency map
+	private void createAdjacencyMap(){
+		ShipGrid shipGrid = ship.getShipgrid(); //takes a reference to the current shipgrid
+		adjacencyMap = new HashMap<>(); //create the new adjacencyMap(explanation above)
+		ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+		Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
+		while (iter.hasNext()) {
+			Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
+			while (iter2.hasNext()) {
+				Optional<ShipComponent> opt = iter2.next();
+				if (opt.isPresent()) {
+					ShipComponent component = opt.get();
+					Node node = new Node(component,  NodeColor.WHITE);//create the new key node that will be inserted
+					radix = node;
+					adjacencyMap.put(node, new LinkedList<>());
+					Coordinates coordinates = component.getCoordinates();
+					//ADDS NODE AT NORTH IF PRESENT
+					if(ship.notAdjacentToNorthBorder(component)){ //if the node is node not right to the north border
+						try {
+							Optional<ShipComponent> adjacent = ship.getNorthComponent(component);
+							if(adjacent.isPresent()){ //if the node at north is not null
+								LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
+								adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+							}}
+						catch(OutOfBoundException e){
+							System.out.println(e.getMessage());
+						}
+					}
+					//ADDS NODE AT WEST IF PRESENT
+					if(ship.notAdjacentToWestBorder(component)){
+						try {
+							Optional<ShipComponent> adjacent = ship.getWestComponent(component);
+							if(adjacent.isPresent()){ //if the node at north is not null
+								LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
+								adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+							}}
+						catch(OutOfBoundException e){
+							System.out.println(e.getMessage());
+						}
+					}
+					//ADDS NODE AT SOUTH IF PRESENT
+					if(ship.notAdjacentToSouthBorder(component)){
+						try {
+							Optional<ShipComponent> adjacent = ship.getSouthComponent(component);
+							if(adjacent.isPresent()){ //if the node at north is not null
+								LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
+								adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+							}}
+						catch(OutOfBoundException e){
+							System.out.println(e.getMessage());
+						}
+					}
+					//ADDS NODE AT EAST IF PRESENT
+					if(ship.notAdjacentToEastBorder(component)){
+						try {
+							Optional<ShipComponent> adjacent = ship.getEastComponent(component);
+							if(adjacent.isPresent()){ //if the node at north is not null
+								LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
+								adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+							}}
+						catch(OutOfBoundException e){
+							System.out.println(e.getMessage());
+						}
+					}
+
+			}
+
+	}
+}}
+
+	/**
+	 * Represents the BFS algorithms application to this scenario
+	 */
+	private void search(){
+		LinkedList<Node> nodes = new LinkedList<>();
+		nodes.add(radix);
+		Node currNode;
+		while(!nodes.isEmpty()){
+			currNode = nodes.remove();
+			for(Node adjacent : adjacencyMap.get(currNode)){
+				if(adjacent.color.equals(NodeColor.WHITE)){
+					adjacent.color = NodeColor.GREY;
+					nodes.add(adjacent);
+				}
+			}
+			currNode.color = NodeColor.BLACK;
+		}
+	}
+
+	private void confrontation(){
+		ArrayList<ShipComponent> componentsFounded = new ArrayList<>();
+		for(Node node : adjacencyMap.keySet()){
+			if(!node.color.equals(NodeColor.WHITE)){
+				ShipComponent component = node.getComponent();
+				componentsFounded.add(component);
+			}
+		}
+		checkFinalOutcome(componentsFounded);
+	}
+
+	private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded){
+		ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
+		if(shipComponents.size()==componentsFounded.size() && shipComponents.containsAll(componentsFounded))return;
+		errorMap.put(radix.getComponent(), AssemblyErrorType.SHIP_FRAGMENTED);
+	}
+
+	private ArrayList<ShipComponent> flatTwoLevelArrayList(ArrayList<ArrayList<Optional<ShipComponent>>> toFlatten){
+		return toFlatten.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
+	}
+
+	public void start(){
+		createAdjacencyMap();
+		search();
+		confrontation();
+	}
+}
+	/**
+	 *This class is used to represents a vertex in a graph, to perform BFS.
+	 * Every node contains only one and one ShipComponent
+	 */
+
+class Node{
+		/**
+		 * Reference to the component contained by this node
+		 */
+	private ShipComponent component;
+		/**
+		 * Every node has one color, this can change during his lifetime thanks to BFS algorithm
+		 */
+	protected NodeColor color;
+	public Node(ShipComponent component, NodeColor color) {
+		this.component = component;
+		this.color = color;
+	}
+	public ShipComponent getComponent() {
+		return component;
+	}
+}
+
+enum NodeColor{
+	WHITE,
+	GREY,
+	BLACK
+}
 

@@ -166,7 +166,7 @@ public class ShipGrid {
     }
 
     public void setComponentAt(Coordinates coordinates, ShipComponent component){
-        if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()){
+        if(configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()){
         //if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) { non va bene perché hai fatto un equals tra un optional e NULL
             //this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component); !! non si possono fare assegnamenti con equals(), si usa per confrontare due oggetti
             this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
