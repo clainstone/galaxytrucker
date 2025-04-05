@@ -756,6 +756,27 @@ public class Ship {
 		}
 	}
 
+	/**
+	 * This method is used to check if a component is causing an MIXING_HUMANS_AND_ALIENS AssemblyErrorType.
+	 *
+	 * @param componente is the component on which I want to check the corresponding error
+	 */
+
+	private void checkMixingHumansAndAliens(ShipComponent componente) {
+		if(componente.getLoadType().equals(LoadType.HUMAN)) {
+			boolean humanPresent = false;
+			boolean aliensPresent = false;
+			Cabin cabin = (Cabin) componente;
+			for(CrewMember member : cabin.getCrewMembers()){
+				if(member.isAlien()){
+					aliensPresent = true;
+				}
+				else humanPresent = true;
+				if(aliensPresent && aliensPresent==humanPresent) ErrorMap.put(componente, AssemblyErrorType.MIXING_HUMANS_AND_ALIENS);
+			}
+		}
+	}
+
 
 
 
