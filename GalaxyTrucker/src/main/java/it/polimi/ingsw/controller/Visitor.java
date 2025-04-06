@@ -1,11 +1,17 @@
 package it.polimi.ingsw.controller;
 import it.polimi.ingsw.model.card.*;
 
+/** @author Alessandro Palliccia
+ * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
+ * of card. In particular every implementation of visit change all the current firstLevelStates of players to assign
+ * a new one specific to the card just drawn.
+ */
 public class Visitor {
     private GameController gameController;
     public Visitor(GameController gameController) {
         this.gameController = gameController;
     }
+
     public void visit(AbandonedShipCard card){
 
     }

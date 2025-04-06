@@ -18,7 +18,7 @@ public class GameController implements Controller {
     /**
      * Reference to an ItemGenerator
      */
-    ItemGenerator itemGenerator;
+    //ItemGenerator itemGenerator; meglio fare un metodo apposta
     Game game;
     public GameController(){
 
