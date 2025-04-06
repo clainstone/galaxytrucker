@@ -19,7 +19,7 @@ public class ShipGrid {
     private final int width;        //the width of the grid should also be a costant
     private final ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
 
-    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){
+    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){ // bisogna selezionare in base al tipo di game
         this.width = 7;
         this.height = 5;
         this.forbiddenCoordinates = forbiddenCoordinates;
@@ -37,18 +37,21 @@ public class ShipGrid {
     }
 
     public int getNumOfComponents() {
-        ArrayList<ShipComponent> listOfComponents = new ArrayList<>();
+        int counter = 0;
         for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
             ArrayList<Optional<ShipComponent>> list;
             list = optionals;
             for (Optional<ShipComponent> component : list) {
-                if (!component.get().equals(NULL)) {
-                    listOfComponents.add(component.get());
+               // if (!component.get().equals(NULL)) { non va bene perché se il valore non é presente lancia un eccezione ed il metodo di blocca
+                //bisogna usare Optional.ifPresent()
+                if(component.isPresent()) {
+                    counter++;
+                }
                 }
             }
+        return counter;
         }
-        return listOfComponents.size();
-    }
+
     /*
                                  getship e setship inutili
     public Ship getShip() {
@@ -163,13 +166,30 @@ public class ShipGrid {
     }
 
     public void setComponentAt(Coordinates coordinates, ShipComponent component){
-        if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) {
-            this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component);
+        if(configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()){
+        //if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) { non va bene perché hai fatto un equals tra un optional e NULL
+            //this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component); !! non si possono fare assegnamenti con equals(), si usa per confrontare due oggetti
+            this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
+            component.setCoordinates(coordinates); // é necessario anche impostare le coordinate
             numOfComponents++;
         }
     }
 
+
+
     public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration(){
         return configuration;
+    }
+
+    public int getHeight(){
+        return height;
+    }
+
+    public int getWidth(){
+        return width;
+    }
+
+    public ArrayList<ArrayList<Boolean>> getForbiddenCoordinates(){
+        return forbiddenCoordinates;
     }
 }
