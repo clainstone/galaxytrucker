@@ -50,7 +50,7 @@ public class Visitor {
 
     }
 
-    public void visit(String  card){
+    public void visit(StardustCard  card){
 
     }
 
