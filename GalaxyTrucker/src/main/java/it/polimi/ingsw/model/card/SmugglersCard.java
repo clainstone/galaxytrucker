@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.command.Command;
+
+import it.polimi.ingsw.controller.Visitor;
 import it.polimi.ingsw.model.others.Goods;
 
 import java.util.ArrayList;
@@ -33,4 +34,8 @@ public class SmugglersCard extends AttributeCards{
         this.numOfGoods = numOfGoods;
     }
 
+    @Override
+    public void accept(Visitor visitor){
+        visitor.visit(this);
+    }
 }

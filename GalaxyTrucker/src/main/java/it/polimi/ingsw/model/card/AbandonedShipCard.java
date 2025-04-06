@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.command.Command;
+import it.polimi.ingsw.controller.Visitor;
 
 import java.util.Optional;
 
@@ -14,4 +14,8 @@ public class AbandonedShipCard extends AttributeCards{
         super(id, name, level, trial,lostDays, gainedCredits, lostCrewMembers,
                 requiredCannonStrength, requireCrewMembers, lostGoods);
     }*/
+    @Override
+    public void accept(Visitor visitor){
+        visitor.visit(this);
+    }
 }

@@ -59,9 +59,7 @@ public abstract class Card {
      * method used in the Visitor design patter to execute card's logic
      * @param visitor, the reference to the visitor
      */
-    public void accept(Visitor visitor){
-        visitor.visit(this);
-    }
+    abstract public void accept(Visitor visitor);
 
     public String getUniqueID(){
         return uniqueID;

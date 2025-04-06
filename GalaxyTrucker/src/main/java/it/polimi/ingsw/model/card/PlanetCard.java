@@ -1,6 +1,8 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.command.Command;
+
+
+import it.polimi.ingsw.controller.Visitor;
 
 import java.util.ArrayList;
 import java.util.Optional;
@@ -30,4 +32,8 @@ public class PlanetCard extends AttributeCards {
         return numOfPlanets;
     }
 
+    @Override
+    public void accept(Visitor visitor){
+        visitor.visit(this);
+    }
 }

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.command.Command;
+import it.polimi.ingsw.controller.Visitor;
 
 import java.util.ArrayList;
 
@@ -27,4 +27,8 @@ public class MeteorCard extends Card {
         return numOfMeteors;
     }
 
+    @Override
+    public void accept(Visitor visitor){
+        visitor.visit(this);
+    }
 }

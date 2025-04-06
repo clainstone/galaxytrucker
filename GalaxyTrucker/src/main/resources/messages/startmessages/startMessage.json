@@ -1,0 +1,1 @@
+[{ "Type":"START_GAME","PlayerProvenience":"Player", "Command":"START","AttributesList": { "TypeOfGame" : "TRIAL" , "NumOfPlayers" : "4", "FirstPlayerNIck" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2", "ThirdPlayerNick" : "PLAYER3", "FourthPlayerNick" :  "PLAYER4"}}]

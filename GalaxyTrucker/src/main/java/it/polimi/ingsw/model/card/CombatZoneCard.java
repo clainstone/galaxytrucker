@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.command.Command;
+import it.polimi.ingsw.controller.Visitor;
 
 /**
  * @author Alessandro Palliccia
@@ -58,5 +58,10 @@ public class CombatZoneCard extends Card {
     }
     public void setThirdPenalty(Penalty thirdPenalty) {
         this.thirdPenalty = thirdPenalty;
+    }
+
+    @Override
+    public void accept(Visitor visitor){
+        visitor.visit(this);
     }
 }
