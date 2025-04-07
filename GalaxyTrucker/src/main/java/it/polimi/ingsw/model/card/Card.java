@@ -1,6 +1,8 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.controller.Visitor;
+
+
+import it.polimi.ingsw.model.Visitor;
 
 import static java.lang.Boolean.parseBoolean;
 
@@ -59,7 +61,8 @@ public abstract class Card {
      * method used in the Visitor design patter to execute card's logic
      * @param visitor, the reference to the visitor
      */
-    abstract public void accept(Visitor visitor);
+     public abstract void accept(Visitor visitor);
+
 
     public String getUniqueID(){
         return uniqueID;
