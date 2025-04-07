@@ -9,7 +9,7 @@ import it.polimi.ingsw.model.Game.Game;
 
 public interface Controller {
     /**
-     * Reference to the only one game the controller administrates
+     * Represents an instance of the Game class, serving as the core entity of the application.
      */
     Game game = new Game();
 

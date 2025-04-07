@@ -22,10 +22,10 @@ public class FlightRouteTestTrial{
     @Before
     public void setUp(){
         route = new FlightRoute(true);
-        player1=new Player("1", null);
-        player2=new Player("2", null);
-        player3=new Player("3", null);
-        player4=new Player("4", null);
+        player1=new Player("1", null, null);
+        player2=new Player("2", null, null);
+        player3=new Player("3", null, null);
+        player4=new Player("4", null, null);
         route.setStartingPos(player1);
         route.setStartingPos(player2);
         route.setStartingPos(player3);

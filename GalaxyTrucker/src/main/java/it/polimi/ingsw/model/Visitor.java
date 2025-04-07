@@ -1,4 +1,5 @@
-package it.polimi.ingsw.controller;
+package it.polimi.ingsw.model;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.card.*;
 
 /** @author Alessandro Palliccia
@@ -7,9 +8,9 @@ import it.polimi.ingsw.model.card.*;
  * a new one specific to the card just drawn.
  */
 public class Visitor {
-    private GameController gameController;
-    public Visitor(GameController gameController) {
-        this.gameController = gameController;
+    private Game game;
+    public Visitor(Game game) {
+        this.game = game;
     }
 
     public void visit(AbandonedShipCard card){
@@ -60,9 +61,8 @@ public class Visitor {
 
     }
 
-    public GameController getGameController() {
-        return gameController;
+    public Game getGame(){
+        return game;
     }
-
 
 }

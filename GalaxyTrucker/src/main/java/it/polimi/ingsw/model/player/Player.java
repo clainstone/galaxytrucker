@@ -1,5 +1,8 @@
 package it.polimi.ingsw.model.player;
 
+import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
 /**
  * Player class
@@ -7,7 +10,6 @@ import it.polimi.ingsw.model.Ship.*;
  * */
 public class Player {
     private String nickname;
-    private PlayerState playerState;
     private boolean playerIsOnline;
     private RocketColor rocketColor;
     private int credits;
@@ -16,6 +18,8 @@ public class Player {
     private boolean droppedOut;
     private Ship ship;
     private PlayerHand hand;
+    private PlayerFiniteStateMachine finiteStateMachine;
+    private Game game;
     /**
      * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
@@ -26,16 +30,44 @@ public class Player {
      * @param nickname the nickname of the player
      * @param rocketColor the rocket color assigned to the player in the lobby
      * */
-    public Player(String nickname, RocketColor rocketColor){ //nickname is checked in the controller
+    public Player(String nickname, RocketColor rocketColor, Game game){ //nickname is checked in the controller
         this.nickname = nickname;
-        playerState=PlayerState.BUILDING;
         playerIsOnline=true;
         this.rocketColor=rocketColor;
         firstPlayer=false;
         playerPos=0;
         droppedOut=false;
+        this.game=game;
         ship=new Ship(); //da finire una volta scritto il costruttore di Ship
-        hand = new PlayerHand(); //da finire una volta scritto il costruttore di PlayerHand
+        hand = new PlayerHand();//da finire una volta scritto il costruttore di PlayerHand
+        finiteStateMachine = new PlayerFiniteStateMachine(this, game);
+    }
+
+    /**
+     * Gets the reference to the PlayerFiniteStateMachine associated with the player
+     * @return the instance of the PlayerFiniteStateMachine
+     */
+
+    public PlayerFiniteStateMachine getFiniteStateMachine() {
+        return finiteStateMachine;
+    }
+
+    /**
+     * Sets the game instance associated with the player.
+     *
+     * @param game the game instance to be associated with the player
+     */
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    /**
+     * Retrieves the reference to the game associated with the player.
+     * @return the game instance associated with the player
+     */
+
+    public Game getGame() {
+        return game;
     }
 
     /**
@@ -87,15 +119,6 @@ public class Player {
         this.credits+=credits;
         return;
     }
-
-    /**
-     *
-     * @return the state of the player
-     */
-    public PlayerState getPlayerState(){
-        return playerState;
-    }
-
     /**
      *
      * @param pos the position that I want to assign to the player
@@ -153,6 +176,9 @@ public class Player {
     public void setIfDoubled(boolean flag){
         potentiallyDead=flag;
     }
+
+
+
 
 
 

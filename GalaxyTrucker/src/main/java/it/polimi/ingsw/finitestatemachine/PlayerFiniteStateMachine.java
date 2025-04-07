@@ -1,0 +1,63 @@
+package it.polimi.ingsw.finitestatemachine;
+
+import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.finitestatemachine.playerstate.*;
+
+/**
+ * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
+ * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
+ */
+
+public class PlayerFiniteStateMachine {
+    /**
+     * Reference to the owner of this finite state machine
+     */
+    private Player player;
+    /**
+     * Reference to the current state of this FSM
+     */
+    private PlayerState currentState;
+    /**
+     * Reference to the current game
+     */
+    private Game game;
+    /**
+     * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
+     * @param player the player associated with this finite state machine
+     * @param game the game instance associated with this finite state machine
+     */
+    public PlayerFiniteStateMachine(Player player, Game game) {
+        this.player = player;
+        this.game = game;
+    }
+
+    /**
+     * Retrieves the player associated with this finite state machine
+     * @return the Player instance linked to this finite state machine
+     */
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    /**
+     * Execute the transition from the current state to the new state
+     * @param newState the new state
+     */
+
+    public void transition(PlayerState newState) {
+        currentState.exit();
+        currentState = newState;
+        newState.enter();
+    }
+
+    /**
+     * Reads the command arrived from the player and apply the logic based on message attributes
+     * @param message the message arrived from the player
+     */
+    public void acceptMessage(Message message) {
+        currentState.acceptMessage(message);
+    }
+}
