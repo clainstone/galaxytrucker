@@ -18,40 +18,44 @@ public class Game {
         }
 
 
-    public Player getPlayerinTurn() {
-        return playerinTurn;
+        public Player getPlayerinTurn() {
+            return playerinTurn;
 
-    }
+        }
 
-    public FlightBoard getCurrentFlighBoard() {
-        return flighBoard;
-    }
+        public FlightBoard getCurrentFlighBoard() {
+            return flighBoard;
+        }
 
-    public ArrayList<Player> getPlayerList() {
-        return playerList;
-    }
+        public ArrayList<Player> getPlayerList() {
+            return playerList;
+        }
 
-    public int getNumOfCurrentPlayers() {
-        return numOfCurrentPlayers;
-    }
+        public int getNumOfCurrentPlayers() {
+            return numOfCurrentPlayers;
+        }
 
-    public void removePlayer(Player player){
-            for(Player player1: playerList) {
-                if (player1.equals(player)) {
-                    playerList.remove(player);
+        public void removePlayer(Player player){
+                for(Player player1: playerList) {
+                    if (player1.equals(player)) {
+                        playerList.remove(player);
+                    }
                 }
-            }
-    }
+        }
 
-    public void setPlayerinTurn(Player playerinTurn) {
-        this.playerinTurn = playerinTurn;
-    }
+        public void setPlayerinTurn(Player playerinTurn) {
+            this.playerinTurn = playerinTurn;
+        }
 
-    public void setCurrentFlighBoard(FlightBoard flighBoard) {
-        this.flighBoard = flighBoard;
-    }
+        public void setCurrentFlighBoard(FlightBoard flighBoard) {
+            this.flighBoard = flighBoard;
+        }
 
-    public void addPlater(Player player){
-            playerList.add(player);
-    }
+        public void addPlater(Player player){
+                playerList.add(player);
+        }
+
+        public void setGameState(GameState state){
+            this.gameState = state;
+        }
 }
