@@ -157,6 +157,15 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the position of the timer on the FlightBoard
+     * @param timerPosition the position to set the timer to
+     */
+
+    public void setTimerPosition(int timerPosition) {
+        this.timerPosition = timerPosition;
+    }
+
+    /**
      * Moves the timer by one box and start it
      *
      * @throws IllegalStateException if the timer is positioned on the last slot on the board
@@ -174,6 +183,14 @@ public class FlightBoard {
      */
     public Dice getDice() {
         return dice;
+    }
+
+    /**
+     * Sets the dice for the FlightBoard.
+     * @param dice the Dice instance to set for the FlightBoard
+     */
+    public void setDice(Dice dice) {
+        this.dice = dice;
     }
 
     /**
@@ -204,6 +221,14 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the flight route for the current FlightBoard instance.
+     * @param flightRoute the FlightRoute instance to be set for this FlightBoard
+     */
+    public void setFlightRoute(FlightRoute flightRoute) {
+        this.flightRoute = flightRoute;
+    }
+
+    /**
      * Getter of the current game
      *
      * @return the current game
@@ -213,10 +238,27 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the game instance for the FlightBoard. This method is used to associate a specific
+     * game instance with the current FlightBoard.
+     * @param game the Game instance to be set for the FlightBoard
+     */
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    /**
      * Getter of the board's max timer's slots
      * * @return timer's max slots
      */
     public int getTimerMaxSlots() {
         return timerMaxSlots;
+    }
+
+    /**
+     * Sets the maximum number of slots available for the timer on the FlightBoard.
+     * @param timerMaxSlots the maximum number of slots to be set for the timer
+     */
+    public void setTimerMaxSlots(int timerMaxSlots) {
+        this.timerMaxSlots = timerMaxSlots;
     }
 }
