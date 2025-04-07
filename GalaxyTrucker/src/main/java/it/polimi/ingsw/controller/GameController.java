@@ -12,5 +12,4 @@ public class GameController implements Controller {
      * including game state, players, and flight board operations.
      */
     private Game game;
-
 }

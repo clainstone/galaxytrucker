@@ -1,4 +1,4 @@
-package it.polimi.ingsw.controller.command;
+package it.polimi.ingsw.command;
 
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.messages.Message;

@@ -4,14 +4,23 @@ import java.util.List;
 
 abstract public class Message {
     private String type;
-    private String player;
-    private String command;
-    List<String> attributesList;
+    private String sender;
+
 
     /**
      * Void constructor used by Jackson framework
      */
     public Message() {}
+
+    /**
+     * Constructs a Message instance with the specified type and sender.
+     * @param type the type of the message
+     * @param sender the sender of the message
+     */
+    public Message(String type, String sender) {
+        this.type = type;
+        this.sender = sender;
+    }
 
     public String getType() {
         return type;
@@ -21,27 +30,13 @@ abstract public class Message {
         this.type = type;
     }
     
-    public String getPlayer() {
-        return player;
+    public String getSender() {
+        return sender;
     }
     
-    public void setPlayer(String player) {
-        this.player = player;
+    public void setSender(String s) {
+        this.sender = sender;
     }
-    
-    public String getCommand() {
-        return command;
-    }
-    
-    public void setCommand(String command) {
-        this.command = command;
-    }
-    
-    public List<String> getAttributesList() {
-        return attributesList;
-    }
-    
-    public void setAttributesList(List<String> attributesList) {
-        this.attributesList = attributesList;
-    }
+
+
 }

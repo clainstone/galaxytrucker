@@ -53,6 +53,7 @@ public class FlightBoard {
             gameDeck = deckMaster.generateTrialDeck();
         }
     }
+
     //There is no need to create a getter of the fourth smallDeck because it remains secret
     /**
      * Getter of the firstDeck

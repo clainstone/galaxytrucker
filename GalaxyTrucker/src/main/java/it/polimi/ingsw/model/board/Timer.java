@@ -1,6 +1,4 @@
-package it.polimi.ingsw.controller;
-
-import it.polimi.ingsw.model.board.FlightBoard;
+package it.polimi.ingsw.model.board;
 
 /**Model's representation of the game timer
  * @author alessandro
