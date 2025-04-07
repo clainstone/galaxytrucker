@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.controller.Visitor;
+
+import it.polimi.ingsw.model.Visitor;
 import it.polimi.ingsw.model.others.*;
 import java.util.*;
 /**

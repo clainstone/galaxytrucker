@@ -1,6 +1,8 @@
 package it.polimi.ingsw.model.card;
 
 
+import it.polimi.ingsw.model.Visitor;
+
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -72,4 +74,6 @@ public abstract class AttributeCards extends Card{
                 ", lostGoods=" + lostGoods +
                 '}';
     }
+
+    abstract public void accept(Visitor visitor);
 }
