@@ -27,6 +27,7 @@ public class FlightBoard {
 
     /**
      * FlightBoard constructor
+     *
      * @param flag describes if this is a trial game, it's setted once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
@@ -35,7 +36,7 @@ public class FlightBoard {
         dice = new Dice();
         currentCard = Optional.empty();
         flightRoute = new FlightRoute(isTrialRunFlightBoard);
-        this.game=game;//da ricontrollare in base all'implementazione
+        this.game = game;//da ricontrollare in base all'implementazione
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
         if (isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
@@ -54,9 +55,18 @@ public class FlightBoard {
         }
     }
 
+    /**
+     * Default constructor for the FlightBoard class.
+     * Used by Jackson framework
+     */
+    public FlightBoard() {
+    }
+
     //There is no need to create a getter of the fourth smallDeck because it remains secret
+
     /**
      * Getter of the firstDeck
+     *
      * @return the first deck
      */
     public SmallDeck getFirstDeck() {
@@ -64,7 +74,17 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the first deck used in the flight board.
+     *
+     * @param firstDeck the SmallDeck instance to set as the first deck
+     */
+    public void setFirstDeck(SmallDeck firstDeck) {
+        this.firstDeck = firstDeck;
+    }
+
+    /**
      * Getter of the secondDeck
+     *
      * @return the second deck
      */
     public SmallDeck getSecondDeck() {
@@ -72,7 +92,17 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the second deck used in the flight board.
+     *
+     * @param secondDeck the SmallDeck instance to set as the second deck
+     */
+    public void setSecondDeck(SmallDeck secondDeck) {
+        this.secondDeck = secondDeck;
+    }
+
+    /**
      * Getter of the thirdDeck
+     *
      * @return the third deck
      */
     public SmallDeck getThirdDeck() {
@@ -80,11 +110,43 @@ public class FlightBoard {
     }
 
     /**
+     * Sets the third deck used in the FlightBoard.
+     *
+     * @param thirdDeck the SmallDeck instance to set as the third deck
+     */
+    public void setThirdDeck(SmallDeck thirdDeck) {
+        this.thirdDeck = thirdDeck;
+    }
+
+    /**
+     * Gettter of the fourthDeck
+     *
+     * @return the fourth deck
+     */
+    public SmallDeck getFourthDeck() {
+        return fourthDeck;
+    }
+
+    /**
+     * Sets the fourth deck used in the FlightBoard.
+     *
+     * @param fourthDeck the SmallDeck instance to set as the fourth deck
+     */
+    public void setFourthDeck(SmallDeck fourthDeck) {
+        this.fourthDeck = fourthDeck;
+    }
+
+    /**
      * Getter of the timer object
+     *
      * @return the timer instance of this game
      */
-    public Timer getTimer(){
+    public Timer getTimer() {
         return timer;
+    }
+
+    public void setTimer(Timer timer) {
+        this.timer = timer;
     }
 
     /**
@@ -96,10 +158,11 @@ public class FlightBoard {
 
     /**
      * Moves the timer by one box and start it
+     *
      * @throws IllegalStateException if the timer is positioned on the last slot on the board
      */
-    public void moveTimerToNextPosAndStartIt() throws IllegalStateException{
-        if(timerPosition == timerMaxSlots){
+    public void moveTimerToNextPosAndStartIt() throws IllegalStateException {
+        if (timerPosition == timerMaxSlots) {
             throw new IllegalStateException("The timer has reached the maximum possible slots");
         }
         timerPosition++;
@@ -107,7 +170,6 @@ public class FlightBoard {
     }
 
     /**
-     *
      * @return the game's dice, it can be used multiple times as if there were multiple dice
      */
     public Dice getDice() {
@@ -115,35 +177,39 @@ public class FlightBoard {
     }
 
     /**
-     *Setter of the current card
+     * Setter of the current card
+     *
      * @param card represents the card that has just been drawn
      */
-     public void setCurrentCard(Card card) {
-        currentCard=Optional.of(card);
-     }
+    public void setCurrentCard(Card card) {
+        currentCard = Optional.of(card);
+    }
 
     /**
      * Getter of the current card
+     *
      * @return the current card
      */
-     public Card getCurrentCard() {
-         return currentCard.get();
-     }
+    public Card getCurrentCard() {
+        return currentCard.get();
+    }
 
     /**
      * Getter of the FlightRoute
+     *
      * @return the game's FlightRoute
      */
-     public FlightRoute getFlightRoute() {
-         return flightRoute;
-     }
+    public FlightRoute getFlightRoute() {
+        return flightRoute;
+    }
 
     /**
      * Getter of the current game
+     *
      * @return the current game
      */
-    public Game getGame(){
-         return game;
+    public Game getGame() {
+        return game;
     }
 
     /**
