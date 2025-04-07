@@ -83,10 +83,9 @@ public class FlightRoute {
          * @return the index of the next empty box reachable considering other player's position
          */
         protected int nextEmptyPosition (Player player,int steps){
-            int offset = 0;
-            int counter = steps;
-            int startPos = player.getPlayerPos() + 1;
-            boolean isSomeonePresent = false;
+            int counter = steps; //counter variables represents how many steps are needed to move the player forward according to game's rules
+            int startPos = player.getPlayerPos() + 1; //to start the player is temporary moved forward of one position
+            boolean isSomeonePresent = false; //this is used in the next for loop to indicate if there is another player in startPos position
             if (steps > 0) {
                 while (counter > 0) {
                     isSomeonePresent = false;
@@ -99,7 +98,7 @@ public class FlightRoute {
                             }
                         }
                     }
-                    if (isSomeonePresent == false) {
+                    if (!isSomeonePresent) {
                         startPos++;
                         counter--;
                     }
@@ -108,17 +107,22 @@ public class FlightRoute {
             } else {
                 counter = -counter;
                 while (counter > 0) {
+                    isSomeonePresent = false;
                     for (int i = 0; i < playersOrderList.size(); i++) {
                         if (i != playersOrderList.indexOf(player)) {
-                            if (startPos % maxPos == (playersOrderList.get(i).getPlayerPos()) % maxPos) {
+                            if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                                 startPos--;
+                                isSomeonePresent = true;
+                                break;
                             }
                         }
                     }
-                    counter--;
-                    startPos--;
+                    if (!isSomeonePresent) {
+                        startPos--;
+                        counter--;
+                    }
                 }
-                return startPos;
+                return startPos + 1;
             }
         }
         /**
