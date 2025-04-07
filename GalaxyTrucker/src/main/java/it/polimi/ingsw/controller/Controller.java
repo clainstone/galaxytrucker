@@ -13,4 +13,10 @@ public interface Controller {
      */
     Game game = new Game();
 
+
+
+
+
+    //crea il controller, crea il game con tutto il model comprese le fsm -> inizializza il daemon -> fa partire il daemon
+
 }

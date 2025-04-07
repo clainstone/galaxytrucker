@@ -2,7 +2,7 @@ package it.polimi.ingsw.messages;
 
 import java.util.List;
 
-public class inputMessage extends Message {
+public class InputMessage extends Message {
 
 
     /**
