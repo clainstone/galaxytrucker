@@ -381,6 +381,7 @@ public class Ship {
      * @param component the component whose position I want to know
      * @return the component at north
      * @throws OutOfBoundException if the given param is in the northernmost row
+     * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getNorthComponent(ShipComponent component) throws OutOfBoundException {
         if (component.getCoordinates().getY() == 0) throw new OutOfBoundException("North component is out of bounds");
@@ -393,6 +394,7 @@ public class Ship {
      * @param component the component whose position I want to know
      * @return the component at east
      * @throws OutOfBoundException if the given param is in the easternmost row
+     * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
         if (component.getCoordinates().getX() == shipgrid.getWidth() - 1)
@@ -406,6 +408,7 @@ public class Ship {
      * @param component the component whose position I want to know
      * @return the component at south
      * @throws OutOfBoundException if the given param is in the southernmost row
+     * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
         if (component.getCoordinates().getY() == shipgrid.getHeight() - 1)
@@ -419,6 +422,7 @@ public class Ship {
      * @param component the component whose position I want to know
      * @return the component at west
      * @throws OutOfBoundException if the given param is in the westernmost row
+     * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
         if (component.getCoordinates().getX() == 0) throw new OutOfBoundException("West component is out of bounds");
@@ -430,8 +434,8 @@ public class Ship {
      *
      * @param component
      * @return true if the parameter is not right under the top side of the ship board
+     * @author Alessandro Palliccia
      */
-
     protected boolean notAdjacentToNorthBorder(ShipComponent component) {
         if (component.getCoordinates().getY() > 0) return true;
         return false;
@@ -442,6 +446,7 @@ public class Ship {
      *
      * @param component
      * @return true if the parameter is not right to the right of the left side of the ship board
+     * @author Alessandro Palliccia
      */
     protected boolean notAdjacentToWestBorder(ShipComponent component) {
         if (component.getCoordinates().getX() > 0) return true;
@@ -453,6 +458,7 @@ public class Ship {
      *
      * @param component
      * @return true if the parameter is not right to the top of the bottom side of the ship board
+     * @author Alessandro Palliccia
      */
     protected boolean notAdjacentToSouthBorder(ShipComponent component) {
         if (component.getCoordinates().getY() < shipgrid.getHeight() - 1) return true;
@@ -464,6 +470,7 @@ public class Ship {
      *
      * @param component
      * @return true if the parameter is not right to the left of the right side of the ship board
+     * @author Alessandro Palliccia
      */
     protected boolean notAdjacentToEastBorder(ShipComponent component) {
         if (component.getCoordinates().getY() < shipgrid.getWidth() - 1) return true;
@@ -474,6 +481,7 @@ public class Ship {
      * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
 
     private void checkSmoothAdjacentConnector(ShipComponent componente) {
@@ -529,8 +537,9 @@ public class Ship {
 
     /**
      * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
-     *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
+     * @author Alessandro Palliccia
      */
     private void connectorMismatch(ShipComponent componente) {
         //NORTH CHECK
@@ -597,6 +606,7 @@ public class Ship {
      * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkEngineBlocked(ShipComponent componente) {
         //SOUTH CHECK
@@ -618,6 +628,7 @@ public class Ship {
      * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkEngineWrongDirection(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.ENGINE)) {
@@ -631,6 +642,7 @@ public class Ship {
      * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkCannonBlocked(ShipComponent componente) {
         //NORTH CHECK
@@ -683,6 +695,7 @@ public class Ship {
      * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkOutOfBounds(ShipComponent componente) {
         int x = componente.getCoordinates().getX();
@@ -696,6 +709,7 @@ public class Ship {
      * This method is used to check if a component is causing an INVALID_ALIEN_CABIN AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkInvalidAlienCabin(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.ALIEN)) {
@@ -752,6 +766,7 @@ public class Ship {
      * This method is used to check if a component is causing an EXCESS_ALIENS AssemblyErrorType .
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkExcessAlienCabinAndStarterAlienCabin(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
@@ -778,6 +793,7 @@ public class Ship {
      * This method is used to check if a component is causing an ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE AssemblyErrorType.
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkAlienInCabinNotConnectedToModule(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
@@ -796,6 +812,7 @@ public class Ship {
      * This method is used to check if a component is causing an TOO_MANY_HUMANS AssemblyErrorType.
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     private void checkTooManyHumans(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
@@ -817,6 +834,7 @@ public class Ship {
      * This method is used to check if a component is causing an INVALID_ALIEN_COLOR AssemblyErrorType.
      *
      * @param componente is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
     //Ogni errore deve essere generalizzato nel senso, che quando verifichiamo un errore dobbiamo tenere conto di tutti possibili casi non permessi dagli altri errori
     //ad esempio quando controllo che non ci siano alieni di un colore che non corrisponde a nessuno dei moduli vitali connessi, ipotizzo che ci possano essere
@@ -909,6 +927,7 @@ public class Ship {
      * @param componente    the component where I want to check the amount of aliens
      * @param brownCounter  global counter for brown aliens
      * @param purpleCounter global counter for purple aliens
+     * @author Alessandro Palliccia
      */
 
     private void globalAlienCounterAdder(ShipComponent componente, AtomicInteger brownCounter, AtomicInteger purpleCounter) {
@@ -928,6 +947,7 @@ public class Ship {
 
 /**
  * This class represents the abstraction of an agent that controls if the ship has some fragmented branches
+ * @author Alessandro Palliccia
  */
 
 class FragmentationChecker {
@@ -957,6 +977,7 @@ class FragmentationChecker {
 
     /**
      * This method is used to create the adjacency map that is the place where BFS algorithm is executed.
+     * @author Alessandro Palliccia
      */
 
     private void createAdjacencyMap() {
@@ -1032,6 +1053,8 @@ class FragmentationChecker {
 
     /**
      * Represents the BFS algorithms application to this scenario, see online documentation.
+     *
+     * @author Alessandro Palliccia
      */
     private void search() {
         LinkedList<Node> nodes = new LinkedList<>();
@@ -1051,6 +1074,7 @@ class FragmentationChecker {
 
     /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
+     * @author Alessandro Palliccia
      */
     private void confrontation() {
         ArrayList<ShipComponent> componentsFounded = new ArrayList<>();
@@ -1067,6 +1091,7 @@ class FragmentationChecker {
      * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
      *
      * @param componentsFounded the result of BFS algorithm
+     * @author Alessandro Palliccia
      */
 
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
@@ -1081,6 +1106,7 @@ class FragmentationChecker {
      *
      * @param toFlatten the arrayList that has to be flattened
      * @return the flattened arrayList
+     * @author Alessandro Palliccia
      */
 
     private ArrayList<ShipComponent> flatTwoLevelArrayList(ArrayList<ArrayList<Optional<ShipComponent>>> toFlatten) {
@@ -1089,6 +1115,7 @@ class FragmentationChecker {
 
     /**
      * This is the public method that is used to start the logic of this class
+     * @author Alessandro Palliccia
      */
     public void start() {
         createAdjacencyMap();
@@ -1100,6 +1127,7 @@ class FragmentationChecker {
 /**
  * This class is used to represents a vertex in a graph, to perform BFS.
  * Every node contains only one and one ShipComponent
+ * @author Alessandro Palliccia
  */
 
 class Node {
@@ -1122,6 +1150,13 @@ class Node {
     }
 }
 
+/**
+ * Enum to represent the color of a Node during the BFS algorithm.
+ * WHITE = not visited, GREY = visiting, BLACK = visited.
+ * Used in FragmentationChecker.
+ *
+ * @author Alessandro Palliccia
+ */
 enum NodeColor {
     WHITE,
     GREY,
