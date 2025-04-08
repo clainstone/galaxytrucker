@@ -1,0 +1,15 @@
+-Dire che tutte le cabine hanno come cargo type “HUMAN” , i moduli alieni hanno come cargo type “ALIEN” anche se effettivamente non ci vivono dentro
+-Nel metodo insert component é necessario specificare che se il componente inserito é una cabina aliena, oppure una cabina con accanto una cabina aliena già presente nella grid, é necessario accedere alla cabina per inserire il modulo alieno tra la lista dei moduli, lo stesso vale per la rimozione, sia del modulo alieno, tanto quanto per la cabina
+-Per I thread é meglio usare ExecutorService
+-Inserire Errori relativi al fatto che non ci siano cabine in una nave
+-Sistema di password per accedere al gioco da parte di un giocatore
+-Verificare che in tutte le classi ci siano i selettori per i voli di prova
+-Necessaria fsm anche nella view per controllare i messaggi generabili da un player.
+-Nella  view si controlla se il tipo di messaggio può essere inviato, nel controller il contenuto del messaggio
+-Per aggiornare i players, si aggiorna sia il model che il loro stato nelle view, per il model si serializza utilizzando una classe apposta chiamata ModelStatus che contiene tutti gli oggetti presenti nel model di interesse
+-Se un player si disconnette, la network crea un messaggio con mittente SYSTEM ed esegue tutte le routine.
+-Bisogna controllare lo stato di attività dei player nel model
+-Far aggiungere getter, setter e costruttori di base
+-La partita, il game ed il resto vengono creati subito senza che il player debba per forza chiamare il metodo start()
+-Il controllo dei tipi degli attributi dei messaggi è lato view, lasciare comunque i parseToInt, parseToBool, parseToInt lancia una runtimeException che non può essere cascata
+-Ciò che il player scrive nella riga di comando non deve essere uguale ai messaggi che viaggiano tra view e server : in ogni stato del player è necessario tradurre il comando che inserisce il player con un messaggio di rete che viaggia tra il client ed il server, inoltre la stessa classe che traduce il comando del player in comando di rete deve controllare che i valori dei campi degli attributi del messaggio siano corretti (se devo selezionare il numero del pianeta su cui atterrare non posso
