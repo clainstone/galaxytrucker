@@ -1,6 +1,6 @@
-<mxfile host="drawio-plugin" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" modified="2025-04-07T21:52:38.352Z" version="22.1.22" etag="5T8Qzs5yCDIakbxjin-Q" type="embed">
+<mxfile host="drawio-plugin" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36" modified="2025-04-08T20:12:57.983Z" etag="ytq4T8GaUDwgCeuaTup5" version="22.1.22" type="embed">
   <diagram name="Page-1" id="I55qOEz15O2RLek84Lch">
-    <mxGraphModel dx="3068" dy="2472" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="10000" pageHeight="10000" math="0" shadow="0">
+    <mxGraphModel dx="2832" dy="2098" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="10000" pageHeight="10000" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -40,7 +40,7 @@
         <mxCell id="MtaaV80-uqhgVS7DU8_Z-4" value="+ Game()&lt;br&gt;+ getPlayerInTurn (): Player&lt;br&gt;+ setPlayerInTurn (player: Player): void&lt;div&gt;+ getCurrentFlightBoard(): FlightBoard&lt;/div&gt;&lt;div&gt;+ setCurrentFlightBoard(): void&lt;/div&gt;&lt;div&gt;+ getPlayerList(): List&amp;lt;Player&amp;gt;&lt;/div&gt;&lt;div&gt;+ addPlayer(newPlayer: Player): void&lt;/div&gt;&lt;div&gt;+ getNumPlayers(): int&lt;/div&gt;&lt;div&gt;+ removePlayer(index: int): void&lt;/div&gt;&lt;div&gt;+setGameState(state:GameState):void&lt;/div&gt;&lt;div&gt;+getGameState():GameState112&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" parent="MtaaV80-uqhgVS7DU8_Z-1" vertex="1">
           <mxGeometry y="118" width="240" height="172" as="geometry" />
         </mxCell>
-        <mxCell id="x5Knssy_H2Oq7J-ZtZX2-34" style="edgeStyle=none;curved=0;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fontSize=12;startSize=8;endSize=8;" parent="1" source="0pKOCr191SWO58_HyeM8-11" target="x5Knssy_H2Oq7J-ZtZX2-22" edge="1">
+        <mxCell id="x5Knssy_H2Oq7J-ZtZX2-34" style="edgeStyle=none;curved=0;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;fontSize=12;startSize=8;endSize=8;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="0pKOCr191SWO58_HyeM8-11" target="x5Knssy_H2Oq7J-ZtZX2-1" edge="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="2480" y="4370" />
