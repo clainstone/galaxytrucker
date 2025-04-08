@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.board;
 
-import it.polimi.ingsw.exceptions.AlreadyTakenPosition;
+import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.model.player.Player;
 import java.util.*;
 /**Represents the flightRoute, the place where rockets fly.
@@ -60,9 +60,9 @@ public class FlightRoute {
      * each player.
      * @param player the player that is choosing his position
      * @param positionChoosen the position that the player wants to occupy in the flightRoute, this value can go from 1 to 4
-     * @throws AlreadyTakenPosition if the player has chosen an occupied position in the flightRoute
+     * @throws AlreadyTakenPositionException if the player has chosen an occupied position in the flightRoute
      */
-    public void setStartingPos(Player player, int positionChoosen) throws AlreadyTakenPosition { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
+    public void setStartingPos(Player player, int positionChoosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
         // the first player that has finished to build can either choose to be in the last position
         int effectivePositionChoosen;
         if (positionChoosen == 1)
@@ -71,7 +71,7 @@ public class FlightRoute {
         else if (positionChoosen == 3) effectivePositionChoosen = thirdStartingPos;
         else effectivePositionChoosen = fourthStartingPos;
         if (playersOrderList.get(positionChoosen - 1) == null) {
-            throw new AlreadyTakenPosition("You cant start from this position, its occupied");
+            throw new AlreadyTakenPositionException("You cant start from this position, its occupied");
         }
         playersOrderList.add(positionChoosen - 1, player);
         player.setPlayerPos(effectivePositionChoosen);
