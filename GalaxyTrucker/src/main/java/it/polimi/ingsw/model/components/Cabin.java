@@ -180,7 +180,5 @@ public class Cabin extends ShipComponent{
      * Getter of the isStarter attribute
      * @return true if this is the starter cabin
      */
-    public boolean getIsStarter() {
-        return isStarter;
-    }
+    public boolean getIsStarter() {return isStarter;}
 }

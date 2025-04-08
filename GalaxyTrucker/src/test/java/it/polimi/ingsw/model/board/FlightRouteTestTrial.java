@@ -26,10 +26,10 @@ public class FlightRouteTestTrial{
         player2=new Player("2", null, null);
         player3=new Player("3", null, null);
         player4=new Player("4", null, null);
-        route.setStartingPos(player1);
-        route.setStartingPos(player2);
-        route.setStartingPos(player3);
-        route.setStartingPos(player4);
+        //route.setStartingPos(player1);
+        //route.setStartingPos(player2);
+        //route.setStartingPos(player3);
+        //route.setStartingPos(player4);
         rand = new Random();
     }
 

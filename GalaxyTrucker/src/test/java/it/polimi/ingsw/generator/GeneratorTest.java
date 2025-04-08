@@ -1,6 +1,8 @@
 package it.polimi.ingsw.generator;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.model.card.Card;
+import it.polimi.ingsw.model.card.SlaversCard;
 import it.polimi.ingsw.model.components.*;
 import org.junit.Test;
 
@@ -20,12 +22,13 @@ public class GeneratorTest {
         /*mapper.activateDefaultTyping(ptv, ObjectMapper.DefaultTyping.NON_FINAL);*/
 
         try(
-                FileReader reader = new FileReader("src/main/resources/components/shields.json");
+                FileReader reader = new FileReader("src/main/resources/cards/slaversCards.json");
                 BufferedReader bufferedReader = new BufferedReader(reader);
         ) {
-                ArrayList<Shield> cars = mapper.readValue(bufferedReader, new TypeReference<ArrayList<Shield>>() {
+                ArrayList<SlaversCard> cars = mapper.readValue(bufferedReader, new TypeReference<ArrayList<SlaversCard>>() {
             });
-            ArrayList<ShipComponent> tiles = new ArrayList<>(cars);
+                System.out.println(cars.get(0).getLostCrewMembers().get());
+            ArrayList<Card> tiles = new ArrayList<>(cars);
             //System.out.println(tiles.get(0).getWest().getType());
 
         }

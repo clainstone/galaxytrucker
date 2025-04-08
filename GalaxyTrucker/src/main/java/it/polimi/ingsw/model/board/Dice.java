@@ -5,18 +5,15 @@ import java.util.Random;
  * @author alessandro
  */
 public class Dice {
-    private Random random;
     /**
      * Class constructor
      */
-    public Dice(){
-        random = new Random();
-    }
+    public Dice(){}
     /**
      * Used to roll the dice
      * @return the random value resulting from the roll of the dice
      */
     public int rollDice(){
-        return random.nextInt(6) + 1;
+        return  new Random().nextInt(6) + 1;
     }
 }
