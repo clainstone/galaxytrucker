@@ -36,7 +36,9 @@ public class Game {
         }
 
         public void setPlayerList(ArrayList<Player> playerList) {
-            this.playerList = new ArrayList<>(playerList);
+            if(!playerList.isEmpty()){
+                this.playerList = new ArrayList<>(playerList);
+            }
         }
 
         public int getNumOfCurrentPlayers() {
