@@ -261,4 +261,14 @@ public class FlightBoard {
     public void setTimerMaxSlots(int timerMaxSlots) {
         this.timerMaxSlots = timerMaxSlots;
     }
+
+
+    /**
+     * Getter of isTrialRunFlightBoard attribute
+     */
+    public boolean getIsTrialRunFlightBoard() {
+        return isTrialRunFlightBoard;
+    }
 }
+
+

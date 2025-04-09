@@ -56,6 +56,12 @@ public class FlightRoute {
     }
 
     /**
+     * Default constructor used by Jackson
+     */
+    public FlightRoute(){}
+
+
+    /**
      * Sets the starting position of a player right after he ended building his ship; it is invoked once for
      * each player.
      * @param player the player that is choosing his position
@@ -178,6 +184,60 @@ public class FlightRoute {
         protected ArrayList<Player> getPlayersOrderList () {
             return new ArrayList<>(playersOrderList);
         }
+
+    /**
+     * Gets the first starting position in the flight route.
+     * @return the value of the first starting position
+     */
+    public int getFirstStartingPos(){
+            return firstStartingPos;
+        }
+
+
+    /**
+     * Gets the second starting position for the flight route.
+     * @return the value of the second starting position
+     */
+    public int getSecondStartingPos(){
+        return secondStartingPos;
+        }
+
+
+    /**
+     * Gets the value of the third starting position in the flight route.
+     * @return the value of the third starting position
+     */
+    public int getThirdStartingPos(){
+        return thirdStartingPos;
+        }
+
+
+    /**
+     * Gets the value of the fourth starting position in the flight route.
+     * @return the value of the fourth starting position
+     */
+    public int getFourthStartingPos(){
+        return fourthStartingPos;
+        }
+
+
+    /**
+     * Gets the list of players' order in the flight route.
+     * @return an ArrayList of Player objects representing the players' order.
+     */
+    public ArrayList<Player> getplayersOrderList () {
+        return playersOrderList;
+    }
+
+
+    /**
+     * Gets the maximum number of steps in the flightroute
+     * @return the value of maxPos
+     */
+    public int getMaxPos() {
+        return maxPos;
+    }
+
 
 
 

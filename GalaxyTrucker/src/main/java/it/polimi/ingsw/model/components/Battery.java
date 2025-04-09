@@ -43,7 +43,10 @@ public class Battery extends ShipComponent {
      */
     public int getCurrentCharge() { return currentCharge; }
 
-    public void setmaxCharge(String maxCharge) {
-        this.maxCharge = Integer.parseInt(maxCharge);
-    }
+    /**
+     * Gets maximum charge capability of this component
+     * @return the value of maxCharge attribute
+     */
+    public int getMaxCharge() { return maxCharge; }
+
 }

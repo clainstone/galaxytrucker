@@ -75,4 +75,5 @@ public class AlienModule extends ShipComponent{
             connectedCabin.disconnectAlienModule(this);
         }
     }
+
 }

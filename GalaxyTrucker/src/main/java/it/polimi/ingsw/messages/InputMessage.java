@@ -1,6 +1,7 @@
 package it.polimi.ingsw.messages;
 
 import java.util.List;
+import java.util.Map;
 
 public class InputMessage extends Message {
 
@@ -15,7 +16,7 @@ public class InputMessage extends Message {
      * This variable is used to store additional details or properties
      * that complement the primary action or intent specified by the message.
      */
-    List<String> attributesList;
+    Map<String, ?> attributesMap;
 
     public String getCommand() {
         return command;
@@ -25,11 +26,11 @@ public class InputMessage extends Message {
         this.command = command;
     }
 
-    public List<String> getAttributesList() {
-        return attributesList;
+    public Map<String, ?> getAttributesMap() {
+        return attributesMap;
     }
 
-    public void setAttributesList(List<String> attributesList) {
-        this.attributesList = attributesList;
+    public void setAttributesList(Map<String, ?> attributesMap) { //la conversione di tipo viene fatta in automatico, la mappa diventa : <Stringa, ?>, in seguito nel playerstate é necessario controllare che i valori di cui si fa la get abbiano tipo corretto
+        this.attributesMap = attributesMap;
     }
 }

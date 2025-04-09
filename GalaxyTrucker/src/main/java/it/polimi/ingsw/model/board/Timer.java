@@ -15,6 +15,11 @@ public class Timer {
         this.flightBoard = flightBoard;
         maxTime = 100000;
     }
+
+    /**
+     * Default constructor used by Jackson
+     */
+    public Timer(){}
     /**
      * Starts the timer with maxTime capacity
      */
@@ -40,6 +45,33 @@ public class Timer {
     public long getRemainingTime() {
     return maxTime - (System.currentTimeMillis() - startTime);
     }
+
+    /**
+     * Gets the maximum time set for the timer.
+     * @return the maximum time in milliseconds as a long value
+     */
+    public long getMaxTime() {
+        return maxTime;
+    }
+
+    /**
+     * Gets the global time when the timer has been started
+     * @return the value of startTime variable
+     */
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    /**
+     * Gets the FlightBoard instance associated with the timer.
+     * @return the FlightBoard object linked to this timer
+     */
+    public FlightBoard getFlightBoard() {
+        return flightBoard;
+    }
+
+
 
     /**
      * Change Game's state after the end of the last timer
