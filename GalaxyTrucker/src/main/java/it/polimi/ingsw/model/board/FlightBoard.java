@@ -40,6 +40,7 @@ public class FlightBoard {
         flightRoute = new FlightRoute(isTrialRunFlightBoard);
         this.game = game;//da ricontrollare in base all'implementazione
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
+        componentPool = new ComponentPool();
         if (isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();

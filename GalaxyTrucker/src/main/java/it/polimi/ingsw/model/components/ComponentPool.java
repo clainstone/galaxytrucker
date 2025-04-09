@@ -1,11 +1,17 @@
 package it.polimi.ingsw.model.components;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.IncorrectIndexException;
+import it.polimi.ingsw.model.card.Card;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Random;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 /**
@@ -18,15 +24,21 @@ public class ComponentPool {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
 
+
     /**
-     * Constructor of a ComponentPool with initial covered components.
-     * Initially the covered components are shuffled to ensure randomness.
-     * @param coveredTiles initial components covered
+     * This constructor is used to create an instance of the model, in particular it allocates all components
+     * @param coveredTiles
+     * @param uncoveredTiles
      */
-    public ComponentPool(ArrayList<ShipComponent> coveredTiles) {
-        this.coveredTiles = new ArrayList<>(coveredTiles);
-        this.uncoveredTiles = new ArrayList<>();
-        Collections.shuffle(this.coveredTiles);
+    public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
+        createComponents();
+    }
+
+    /**
+     * Default constructor
+     */
+    public ComponentPool() {
+
     }
 
     /**
@@ -122,6 +134,33 @@ public class ComponentPool {
         } catch (NullPointerException e) {
             return null;
         }
+    }
+
+
+    private void createComponents(){
+        String stdPath = "src/main/resources/components";
+        Set<String> fileSet = listFilesUsingJavaIO(stdPath);
+        ArrayList<ShipComponent> tmp = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+        for(String file : fileSet){
+            try(
+                    FileReader reader = new FileReader(stdPath + "/" + file);
+                    BufferedReader bufferedReader = new BufferedReader(reader);
+            ){
+                tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>(){}));
+            }
+            catch (Exception e){
+                e.printStackTrace();
+            }
+        }
+        coveredTiles = new ArrayList<>(tmp);
+    }
+
+    public Set<String> listFilesUsingJavaIO(String dir) {
+        return Stream.of(Objects.requireNonNull(new File(dir).listFiles()))
+                .filter(file -> !file.isDirectory())
+                .map(File::getName)
+                .collect(Collectors.toSet());
     }
 
 

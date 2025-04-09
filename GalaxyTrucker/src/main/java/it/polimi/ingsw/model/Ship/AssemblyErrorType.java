@@ -8,7 +8,7 @@ public enum AssemblyErrorType {
     CANNON_BLOCKED,
     SHIP_FRAGMENTED,
     OUT_OF_BOUNDS,
-    INVALID_ALIEN_CABIN, //se la cabina aliena non é connessa a nessuna cabina umana
+    INVALID_ALIEN_CABIN, //se la cabina aliena non é connessa a nessuna cabina umana (non é un errore)
     EXCESS_ALIENS, //non ci possono essere piú alieni in una cabina
     STARTER_CABIN_ALIEN, // non ci puó essere una cabina di partenza con un alieno
     ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE,//non posso mettere un alieno in una cabina per umani non connessa
