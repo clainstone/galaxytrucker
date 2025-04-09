@@ -1,0 +1,8 @@
+[{ "Type":"START_GAME","Sender":"Player", "Command":"START","AttributesList": { "TypeOfGame" : "TRIAL" , "NumOfPlayers" : "4", "FirstPlayerNIck" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2", "ThirdPlayerNick" : "PLAYER3", "FourthPlayerNick" :  "PLAYER4"}}]
+
+
+ La lobby con i giocatori in attesa continua ad esistere fino a quando tutti i giocatori non dicono via(timeout).
+ Quando i giocatori concordano la partenza del gioco allora la lobby esegue la commutazione di contesto :
+    -crea il controller passando al costruttore le due code ed il messaggio di start
+    -si distrugge
+    -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori

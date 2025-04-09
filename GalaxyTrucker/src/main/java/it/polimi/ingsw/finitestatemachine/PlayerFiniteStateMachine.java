@@ -60,4 +60,21 @@ public class PlayerFiniteStateMachine {
     public void acceptMessage(Message message) {
         currentState.acceptMessage(message);
     }
+
+    /**
+     * Gets the current state of the player in the game
+     * @return the reference to playerState
+     */
+    public PlayerState getCurrentState() {
+        return currentState;
+    }
+
+    /**
+     * Gets the game where this FSM machine has been instantiated
+     * @return the reference to current game
+     */
+    public Game getGame() {
+        return game;
+    }
+
 }
