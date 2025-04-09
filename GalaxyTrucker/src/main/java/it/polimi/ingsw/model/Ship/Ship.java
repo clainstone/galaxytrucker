@@ -114,7 +114,7 @@ public class Ship {
         ArrayList<Cabin> listOfCabin = shipgrid.getCabins();
         for (Cabin cabin : listOfCabin) {
             for (CrewMember crewMember : cabin.getCrewMembers()) {
-                if (!crewMember.isAlien()) {
+                if (!crewMember.getAlien()) {
                     HumanCrewMembers++;
                 }
             }
@@ -128,7 +128,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public void setHumanCrewMembers(Cabin cabin, CrewMember crewMember) {
-        if (!crewMember.isAlien()) {
+        if (!crewMember.getAlien()) {
             cabin.addCrewMember(crewMember);
         }
     }
@@ -150,7 +150,7 @@ public class Ship {
     public boolean getisPurplePresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
-            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
+            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.getAlien());
             for (Alien crewMember : listAlien) {
                 if (crewMember.getColor() == AlienColor.PURPLE) {
                     isPurpleAlienPresent = true;
@@ -168,7 +168,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public boolean getisPurplePresent(Cabin cabin) {
-        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
+        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.getAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.PURPLE) {
                 isPurpleAlienPresent = true;
@@ -187,7 +187,7 @@ public class Ship {
     public boolean getisBrownPresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
-            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
+            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.getAlien());
             for (Alien crewMember : listAlien) {
                 if (crewMember.getColor() == AlienColor.BROWN) {
                     isBrownAlienPresent = true;
@@ -205,7 +205,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public boolean getisBrownPresent(Cabin cabin) {
-        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
+        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.getAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.BROWN) {
                 isBrownAlienPresent = true;
@@ -834,14 +834,14 @@ public class Ship {
             List<CrewMember> crewMembers = cabin.getCrewMembers();
             int counter = 0;
             for (CrewMember crewMember : crewMembers) {
-                if (crewMember.isAlien()) counter++;
+                if (crewMember.getAlien()) counter++;
                 if (counter == 2) {
                     ErrorMap.put(componente, AssemblyErrorType.EXCESS_ALIENS);
                 }
             }
             if (cabin.getIsStarter()) {
                 for (CrewMember crewMember : crewMembers) {
-                    if (crewMember.isAlien()) ErrorMap.put(componente, AssemblyErrorType.STARTER_CABIN_ALIEN);
+                    if (crewMember.getAlien()) ErrorMap.put(componente, AssemblyErrorType.STARTER_CABIN_ALIEN);
                     return;
                 }
             }
@@ -860,7 +860,7 @@ public class Ship {
             Cabin cabin = (Cabin) componente; //
             if (cabin.getModules().isEmpty()) {
                 for (CrewMember crewMember : cabin.getCrewMembers()) {
-                    if (crewMember.isAlien())
+                    if (crewMember.getAlien())
                         ErrorMap.put(componente, AssemblyErrorType.ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE);
                 }
 
@@ -880,7 +880,7 @@ public class Ship {
             int humanCounter = 0;
             int alienCounter = 0;
             for (CrewMember crewMember : cabin.getCrewMembers()) {
-                if (crewMember.isAlien()) {
+                if (crewMember.getAlien()) {
                     alienCounter++;
                 } else humanCounter++;
             }
@@ -903,7 +903,7 @@ public class Ship {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
             Cabin cabin = (Cabin) componente;
             for (CrewMember crewMember : cabin.getCrewMembers()) {
-                if (crewMember.isAlien()) {
+                if (crewMember.getAlien()) {
                     Alien alien = (Alien) crewMember;
                     boolean flag = false;
                     for (AlienModule module : cabin.getModules()) {
@@ -931,7 +931,7 @@ public class Ship {
             boolean aliensPresent = false;
             Cabin cabin = (Cabin) componente;
             for (CrewMember member : cabin.getCrewMembers()) {
-                if (member.isAlien()) {
+                if (member.getAlien()) {
                     aliensPresent = true;
                 } else humanPresent = true;
                 if (aliensPresent && aliensPresent == humanPresent)
@@ -967,7 +967,7 @@ public class Ship {
             int purpleCounter = 0;
             int brownCounter = 0;
             for (CrewMember member : cabin.getCrewMembers()) {
-                if (member.isAlien()) {
+                if (member.getAlien()) {
                     Alien alien = (Alien) member;
                     if (alien.getColor().equals(AlienColor.BROWN)) brownCounter++;
                     else purpleCounter++;
@@ -994,7 +994,7 @@ public class Ship {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
             Cabin cabin = (Cabin) componente;
             for (CrewMember member : cabin.getCrewMembers()) {
-                if (member.isAlien()) {
+                if (member.getAlien()) {
                     Alien alien = (Alien) member;
                     if (alien.getColor().equals(AlienColor.BROWN)) brownCounter.addAndGet(1);
                     else purpleCounter.addAndGet(1);

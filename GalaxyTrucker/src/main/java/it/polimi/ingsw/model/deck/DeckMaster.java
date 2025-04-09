@@ -1,10 +1,19 @@
 package it.polimi.ingsw.model.deck;
 
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.model.card.*;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.Random;
-//This class need to be tested right after we instantiate all components
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 /**Represents all the card of the game with level less than two.
  * @author Alessandro Palliccia
  */
@@ -18,7 +27,7 @@ public class DeckMaster extends Deck {
         numOfCards=40;
         currentNumOfCards=numOfCards;
         cards = new ArrayList<>();
-        //crea tutte le carte
+        createCards();
     }
 
 
@@ -68,5 +77,31 @@ public class DeckMaster extends Deck {
      */
     public int getCurrentNumOfCards(){
         return currentNumOfCards;
+    }
+
+    private void createCards(){
+        String stdPath = "src/main/resources/cards";
+        Set<String> fileSet = listFilesUsingJavaIO(stdPath);
+        ArrayList<Card> tmp = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+        for(String file : fileSet){
+            try(
+                    FileReader reader = new FileReader(stdPath + "/" + file);
+                    BufferedReader bufferedReader = new BufferedReader(reader);
+            ){
+               tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>(){}));
+            }
+            catch (Exception e){
+                e.printStackTrace();
+            }
+        }
+        cards = new ArrayList<>(tmp);
+    }
+
+    public Set<String> listFilesUsingJavaIO(String dir) {
+        return Stream.of(new File(dir).listFiles())
+                .filter(file -> !file.isDirectory())
+                .map(File::getName)
+                .collect(Collectors.toSet());
     }
 }

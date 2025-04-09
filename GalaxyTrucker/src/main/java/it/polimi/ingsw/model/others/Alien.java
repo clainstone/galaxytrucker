@@ -5,7 +5,7 @@ package it.polimi.ingsw.model.others;
  * @author Daniele Panza
  */
 public class Alien extends CrewMember {
-    private final AlienColor color;
+    private AlienColor color;
 
     /**
      * Class constructor.
@@ -15,6 +15,11 @@ public class Alien extends CrewMember {
         super(true);
         this.color = color;
     }
+
+    /**
+     * Class constructor.
+     */
+    public Alien() {}
 
     /**
      * Gives info on what is the color of the Alien.
