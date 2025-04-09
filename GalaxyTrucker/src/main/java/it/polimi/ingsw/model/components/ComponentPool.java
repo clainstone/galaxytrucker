@@ -103,7 +103,11 @@ public class ComponentPool {
      * @return an  ArrayList  ShipComponent objects representing the covered tiles.
      */
     public ArrayList<ShipComponent> getCoveredTiles() {
-        return coveredTiles;
+        try {
+            return new ArrayList<>(coveredTiles);
+        } catch (NullPointerException e) {
+            return null;
+        }
     }
 
 
@@ -113,7 +117,11 @@ public class ComponentPool {
      * @return an ArrayList of {@link ShipComponent} objects representing the currently uncovered tiles.
      */
     public ArrayList<ShipComponent> getUncoveredTiles() {
-        return uncoveredTiles;
+        try {
+            return new ArrayList<>(uncoveredTiles);
+        } catch (NullPointerException e) {
+            return null;
+        }
     }
 
 
