@@ -1,5 +1,6 @@
 package it.polimi.ingsw.generator;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.model.card.Card;
 import it.polimi.ingsw.model.card.SlaversCard;
@@ -31,6 +32,9 @@ public class GeneratorTest {
             ArrayList<Card> tiles = new ArrayList<>(cars);
             //System.out.println(tiles.get(0).getWest().getType());
 
+        }
+        catch(JsonMappingException e){
+            System.out.println("hai sbagliato ad inserire l'input");
         }
         catch (Exception e){
             e.printStackTrace();
