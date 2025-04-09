@@ -5,7 +5,7 @@ package it.polimi.ingsw.model.others;
  * @author Daniele Panza
  */
 public class CrewMember {
-    private final boolean alien;
+    private boolean alien;
 
     /**
      * Class constructor.
@@ -16,10 +16,15 @@ public class CrewMember {
     }
 
     /**
+     * Class constructor.
+     */
+    public CrewMember() {}
+
+    /**
      * Gives info on whether the CrewMember is an alien or not.
      * @return the answer to the question "is this CrewMember an alien?" as a boolean
      */
-    public boolean isAlien() {
+    public boolean getAlien() {
         return alien;
     }
 }

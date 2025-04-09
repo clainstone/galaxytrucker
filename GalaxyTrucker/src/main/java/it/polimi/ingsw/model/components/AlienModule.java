@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import it.polimi.ingsw.model.others.AlienColor;
 
 import java.util.LinkedList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
@@ -29,9 +30,10 @@ public class AlienModule extends ShipComponent{
     }
 
     /**
-     * Void constructor used to deserialize from a json file using Jackson library
+     * Class constructor.
      */
     public AlienModule(){}
+
     /**
      * Connects a Cabin to the AlienModule.
      * @param cabin the Cabin to be connected
@@ -47,9 +49,7 @@ public class AlienModule extends ShipComponent{
     public AlienColor getColor() {
         return color;
     }
-    public void setAlienColor(AlienColor color) {
-        this.color = color;
-    }
+
     /**
      * Disconnects a Cabin if it is connected to the AlienModule.
      * If the Cabin is not found, it prints an error line.
@@ -76,4 +76,16 @@ public class AlienModule extends ShipComponent{
         }
     }
 
+    /**
+     * Gives access to a copy of the List of Cabins connected to the AlienModule.
+     * If there are no Cabins connected, it returns a null pointer.
+     * @return a copy of List of Cabins connected to the AlienModule (or a null pointer, in case of no Cabins connected)
+     */
+    public List<Cabin> getConnectedCabins() {
+        try {
+            return new LinkedList<>(connectedCabins);
+        } catch (NullPointerException e) {
+            return null;
+        }
+    }
 }
