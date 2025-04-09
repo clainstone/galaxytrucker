@@ -1,11 +1,11 @@
 package it.polimi.ingsw.model.components;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import javax.naming.SizeLimitExceededException;
 
+import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
@@ -15,7 +15,7 @@ import it.polimi.ingsw.model.others.CrewMember;
  * @author Daniele Panza
  */
 public class Cabin extends ShipComponent{
-    private final boolean isStarter;
+    private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private LinkedList<AlienModule> connectedAlienModules;
 
@@ -36,6 +36,16 @@ public class Cabin extends ShipComponent{
     }
 
     /**
+     * Class constructor.
+     */
+    public Cabin() {}
+
+    //NUOVO METODO DA FARE: Visita i 4 lati e connette eventuali moduli alieni già presenti sulla griglia (e viceversa).
+    //Questo metodo si chiama quando la cabina viene connessa sulla griglia in fase di costruzione.
+    //ANALOGO PER I MODULI ALIENI
+    //NOTA: Questo metodo va chiamato in setComponentAt (shipGrid), nel caso i loadtype siano coerenti
+
+    /**
      * Connects an AlienModule to the Cabin.
      * @param module the AlienModule to be connected
      */
@@ -49,21 +59,18 @@ public class Cabin extends ShipComponent{
      * If the Cabin is not habitable anymore, this method also proceeds with removing the CrewMembers on board.
      * If the module is not found, it prints an error line.
      * @param module the AlienModule to be disconnected
+     * @throws NoSuchElementException if the AlienModule to be disconnected is not found in the Cabin
      */
-    public void disconnectAlienModule(AlienModule module) {
-        try{
-            boolean moduleRemoved = connectedAlienModules.remove(module);
+    public void disconnectAlienModule(AlienModule module) throws NoSuchElementException {
+        boolean moduleRemoved = connectedAlienModules.remove(module);
 
-            if(moduleRemoved) {
-                boolean isHabitable = habitability();
-                if(!isHabitable) {
-                    crewMembers.clear();
-                }
-            } else {
-                throw new NoSuchElementException("AlienModule not found connected to this cabin");
+        if(moduleRemoved) {
+            boolean isHabitable = habitability();
+            if(!isHabitable) {
+                crewMembers.clear();
             }
-        } catch(NoSuchElementException e) {
-            System.err.println("AlienModuleDisconnection error: " + e.getMessage());
+        } else {
+            throw new NoSuchElementException("AlienModule 'module' was not found connected to this cabin");
         }
     }
 
@@ -71,18 +78,19 @@ public class Cabin extends ShipComponent{
      * Adds a specific CrewMember to the Cabin.
      * If the cabin is already full, it does not add the new CrewMember, and instead prints an error line.
      * @param member CrewMember to be added
+     * @throws CrewMembersLimitExceeded if the Cabin is already full
      */
-    public void addCrewMember(CrewMember member) {
-        try{
-            boolean hasFreeSpace = isFull();
+    public void addCrewMember(CrewMember member) throws CrewMembersLimitExceeded {
+        boolean hasFreeSpace = isFull();
 
-            if(hasFreeSpace) {
-                crewMembers.addFirst(member);
+        if(hasFreeSpace) {
+            crewMembers.addFirst(member);
+        } else {
+            if(crewMembers.getFirst().getAlien()) {
+                throw new CrewMembersLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
             } else {
-                throw new SizeLimitExceededException("Max number of CrewMembers already present on board");
+                throw new CrewMembersLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
             }
-        } catch(SizeLimitExceededException e) {
-            System.err.println("CrewMembers size exceeded: " + e.getMessage());
         }
     }
 
@@ -95,7 +103,7 @@ public class Cabin extends ShipComponent{
             return false;
         }
 
-        if(crewMembers.getFirst().isAlien()) {
+        if(crewMembers.getFirst().getAlien()) {
             return true;
         } else {
             if(crewMembers.size() == 2) {
@@ -109,12 +117,13 @@ public class Cabin extends ShipComponent{
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
      * If there are no CrewMembers on board, it prints an error line.
+     * @throws NoSuchElementException if there are no CrewMembers to be removed
      */
-    public void removeCrewMember() {
+    public void removeCrewMember() throws NoSuchElementException {
         try{
             crewMembers.removeFirst();
         } catch(NoSuchElementException e) {
-            System.err.println("No CrewMembers found in this cabin");
+            throw new NoSuchElementException("No CrewMembers found in this cabin");
         }
     }
 
@@ -140,7 +149,7 @@ public class Cabin extends ShipComponent{
             return true;
         }
 
-        if(crewMembers.getFirst().isAlien()) {
+        if(crewMembers.getFirst().getAlien()) {
             Alien memberToBeChecked = (Alien) crewMembers.getFirst();
             AlienColor crewColor = memberToBeChecked.getColor();
             for (AlienModule connectedAlienModule : connectedAlienModules) {
@@ -177,8 +186,8 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Getter of the isStarter attribute
-     * @return true if this is the starter cabin
+     * Gives info on whether the Cabin is the starter Cabin.
+     * @return the answer to the question "is this the starter cabin?" as a boolean
      */
     public boolean getIsStarter() {return isStarter;}
 }

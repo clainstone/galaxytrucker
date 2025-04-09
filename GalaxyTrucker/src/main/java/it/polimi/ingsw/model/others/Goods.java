@@ -15,6 +15,9 @@ public class Goods {
         this.color = color;
     }
 
+    /**
+     * Class constructor.
+     */
     public Goods(){}
 
     /**
@@ -23,9 +26,5 @@ public class Goods {
      */
     public GoodsColor getColor() {
         return color;
-    }
-
-    public void setGoodsColor(String color) {
-        this.color = GoodsColor.valueOf(color);
     }
 }
