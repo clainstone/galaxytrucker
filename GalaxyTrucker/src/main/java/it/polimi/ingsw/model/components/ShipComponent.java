@@ -95,7 +95,7 @@ public abstract class ShipComponent {
      */
     public void rotate(RotateDirection direction) throws IllegalArgumentException {
         Side temp;
-        if (direction == null) { throw new IllegalArgumentException(); }
+        if (direction == null) { throw new IllegalArgumentException("Direction cannot be null"); }
         switch (direction) {
             case CLOCKWISE:
                 temp = north;
@@ -112,7 +112,7 @@ public abstract class ShipComponent {
                 west = temp;
                 break;
             default:
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("Rotation direction invalid");
         }
     }
 
