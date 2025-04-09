@@ -48,4 +48,6 @@ public class Engine extends ShipComponent {
         this.isDouble = Boolean.parseBoolean(value);
     }
 
+    public boolean getisDouble() { return isDouble; }
+
 }

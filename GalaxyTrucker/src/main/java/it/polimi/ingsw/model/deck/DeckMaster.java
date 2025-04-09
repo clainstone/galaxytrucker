@@ -18,17 +18,15 @@ public class DeckMaster extends Deck {
         numOfCards=40;
         currentNumOfCards=numOfCards;
         cards = new ArrayList<>();
-        trialDeck = new ArrayList<>();
-        //crea tutte le carte non di prova
-        //crea tutte le carte di prova
+        //crea tutte le carte
     }
+
 
     /**
      * Generates small decks used in the building phase of the game
      * @return a SmallDeck
      */
     public SmallDeck generateSmallDeck(){
-        cards.addAll(trialDeck);
         int count1=0;
         int count2=0;
         ArrayList<Card> tmp = new ArrayList<>();
@@ -54,9 +52,21 @@ public class DeckMaster extends Deck {
 
     /**
      * Generates the only one small deck used in trial games
-     * @return
+     * @return the newly generated small deck of only trial cards
      */
     public SmallDeck generateTrialDeck(){
-        return new SmallDeck(trialDeck);
+        ArrayList<Card> tmp = new ArrayList<>();
+        for(Card card : cards){
+            if(card.isTrialRunCard()) tmp.add(card);
+        }
+        return new SmallDeck(tmp);
+    }
+
+    /**
+     * Getter of attribute CurrentNumOfCards
+     * @return the value of currentNumOfCards
+     */
+    public int getCurrentNumOfCards(){
+        return currentNumOfCards;
     }
 }

@@ -12,6 +12,10 @@ public abstract class Deck {
     int numOfCards;
 
     /**
+     * Default constructor
+     */
+    public Deck() {}
+    /**
      * Getter of the number of cards
      * @return the number of cards
      */
@@ -43,5 +47,15 @@ public abstract class Deck {
     public Card drawACard(){
         return cards.get(new Random().nextInt(cards.size()));
     }
+
+    /**
+     * Getters of cards list
+     * @return a copy of cards list
+     */
+    public ArrayList<Card> getCards(){
+        return new ArrayList<>(cards);
+    }
+
+
 
 }

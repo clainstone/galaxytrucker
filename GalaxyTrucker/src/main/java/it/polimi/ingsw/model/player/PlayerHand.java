@@ -13,11 +13,9 @@ public class PlayerHand {
     private Optional<ShipComponent> currentTile;
 
     /**
-     * Constructor
+     * Default constructor
      */
-    public PlayerHand(){
-        currentTile=Optional.empty();
-    }
+    public PlayerHand(){}
 
     /**
      * Method used to remove the current tile from the player's hand

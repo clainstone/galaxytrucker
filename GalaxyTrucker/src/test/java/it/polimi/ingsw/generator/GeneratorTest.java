@@ -16,7 +16,7 @@ import java.util.ArrayList;
 public class GeneratorTest {
 
     @Test
-    public void generatorNoSubType(){
+    public void CardGeneratorNoSubType(){
         /*PolymorphicTypeValidator ptv = BasicPolymorphicTypeValidator.builder()
                 .allowIfSubType("com.baeldung.jackson.inheritance")
                 .allowIfSubType("java.util.ArrayList")
@@ -45,7 +45,7 @@ public class GeneratorTest {
     }
     }
     @Test
-    public void generatorSubType(){
+    public void CardGeneratorSubType(){
         /*PolymorphicTypeValidator ptv = BasicPolymorphicTypeValidator.builder()
                 .allowIfSubType("com.baeldung.jackson.inheritance")
                 .allowIfSubType("java.util.ArrayList")
@@ -54,10 +54,33 @@ public class GeneratorTest {
         /*mapper.activateDefaultTyping(ptv, ObjectMapper.DefaultTyping.NON_FINAL);*/
 
         try(
-                FileReader reader = new FileReader("src/main/resources/cards/slaversCards.json");
+                FileReader reader = new FileReader("src/main/resources/cards/abandonedShipCards.json");
                 BufferedReader bufferedReader = new BufferedReader(reader);
         ) {
             ArrayList<Card> cards = mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>(){});
+            String s = new String();
+            s = mapper.registerModule(new Jdk8Module()).writeValueAsString(cards);
+            System.out.println(s);
+
+
+
+        }
+
+        catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+@Test
+    public void ComponentGeneratorSubType(){
+        ObjectMapper mapper = new ObjectMapper();
+        try(
+                FileReader reader = new FileReader("src/main/resources/components/structuralmodules.json");
+                BufferedReader bufferedReader = new BufferedReader(reader);
+        ) {
+            ArrayList<ShipComponent> cards = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>(){});
+
+
+
             String s = new String();
             s = mapper.registerModule(new Jdk8Module()).writeValueAsString(cards);
             System.out.println(s);

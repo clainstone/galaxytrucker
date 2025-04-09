@@ -1,5 +1,9 @@
 package it.polimi.ingsw.model.components;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.model.card.*;
+
 /**
  * Abstract class representing a component of a spaceship defining:
  * <ul>
@@ -8,6 +12,17 @@ package it.polimi.ingsw.model.components;
  * @author Giosia Pacilli
  */
 
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = AlienModule.class, name = "ALIEN_MODULE"),
+        @JsonSubTypes.Type(value = Battery.class, name = "BATTERY"),
+        @JsonSubTypes.Type(value = Cabin.class, name = "CABIN"),
+        @JsonSubTypes.Type(value = Cannon.class, name = "CANNON"),
+        @JsonSubTypes.Type(value = CargoBay.class, name = "CARGO_BAY"),
+        @JsonSubTypes.Type(value = Engine.class, name = "ENGINE"),
+        @JsonSubTypes.Type(value = Shield.class, name = "SHIELD"),
+        @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
+})
 public abstract class ShipComponent {
     private String id;
     private Side north;
@@ -16,6 +31,7 @@ public abstract class ShipComponent {
     private Side west;
     private Coordinates coordinates;
     private LoadType loadType;
+    private String name;
 
     /**
      * Constructs a ship component with specified sides and default values.
@@ -119,4 +135,12 @@ public abstract class ShipComponent {
     public String getId() { return id; }
 
     public void setId(String id) { this.id = id; }
+
+    /**
+     * Gets the name of the ship component.
+     * @return the name of the component
+     */
+    public String getName(){
+        return name;
+    }
 }

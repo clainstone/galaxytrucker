@@ -55,4 +55,10 @@ public class Cannon extends ShipComponent {
         this.isDouble = Boolean.parseBoolean(value);
     }
 
+    public boolean getIsActive(){
+        return this.active;
+    }
+
+
+
 }

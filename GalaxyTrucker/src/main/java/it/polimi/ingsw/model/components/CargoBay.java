@@ -32,6 +32,10 @@ public class CargoBay extends ShipComponent {
         this.goods = new ArrayList<>();
         this.setLoadType(LoadType.GOODS);
     }
+
+    /**
+     * Default constructor
+     */
     public CargoBay(){}
     //da rivedere - non completo
     public int getCapacity() {
@@ -45,18 +49,34 @@ public class CargoBay extends ShipComponent {
 
     //da rivedere - non completo
     public ArrayList<Goods> getGoods() {
-        return goods;
+        try{
+            return new ArrayList<>(goods);
+        }
+        catch(NullPointerException e){
+            return null;
+        }
     }
 
     public void setGoods(ArrayList<Goods> goods) {
-        this.goods = goods;
+        this.goods = new ArrayList<>(goods);
     }
 
     public void setType(String type) {
         this.type = CargoHoldType.valueOf(type);
     }
-
+/*
     public void setCapacity(String capacity) {
         this.capacity = Integer.parseInt(capacity);
+    }*/
+
+
+
+
+    /**
+     * Retrieves the cargo hold type of the CargoBay.
+     * @return the CargoHoldType representing the type of the cargo hold
+     */
+    public CargoHoldType getCargoHoldType() {
+        return type;
     }
 }
