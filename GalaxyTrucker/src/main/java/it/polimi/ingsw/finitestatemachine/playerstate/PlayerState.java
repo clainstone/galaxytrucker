@@ -8,6 +8,7 @@ import it.polimi.ingsw.messages.Message;
  */
 
 public interface PlayerState {
+    String name = new String();
     /**
      * Executes actions required when entering a new state in the finite state machine.
      * This method handles the initialization or setup tasks specific to the state being entered.
@@ -37,4 +38,8 @@ public interface PlayerState {
      * @param message the message containing details or commands to be handled by the player's current state
      */
     public void acceptMessage(Message message);
+
+    public String getName();
+
+
 }

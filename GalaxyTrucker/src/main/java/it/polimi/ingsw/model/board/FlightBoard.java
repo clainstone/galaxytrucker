@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.board;
 
+import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.card.*;
@@ -24,6 +25,7 @@ public class FlightBoard {
     private boolean isTrialRunFlightBoard;
     private FlightRoute flightRoute;
     private Game game;
+    private ComponentPool componentPool;
 
     /**
      * FlightBoard constructor
@@ -268,6 +270,14 @@ public class FlightBoard {
      */
     public boolean getIsTrialRunFlightBoard() {
         return isTrialRunFlightBoard;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public ComponentPool getComponentPool() {
+        return componentPool;
     }
 }
 
