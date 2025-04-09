@@ -17,15 +17,14 @@ public class Game {
 
         }
 
-    public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
-        this.numOfCurrentPlayers = numOfCurrentPlayers;
-    }
+        public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
+            this.numOfCurrentPlayers = numOfCurrentPlayers;
+        }
 
 
-    public Player getPlayerinTurn() {
-                return playerinTurn;
-
-            }
+        public Player getPlayerinTurn() {
+                    return playerinTurn;
+        }
 
         public FlightBoard getFlighBoard() {
             return flighBoard;
@@ -70,6 +69,5 @@ public class Game {
         }
 
         public GameState getGameState() {
-            return gameState;
-        }
+            return gameState;}
 }

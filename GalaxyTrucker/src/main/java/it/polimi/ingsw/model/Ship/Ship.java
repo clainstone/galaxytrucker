@@ -228,10 +228,10 @@ public class Ship {
 
     /**
      * this method allows you to book a component from the component pool
-     * @param component
      * @author Pietro Pallotta
      */
-    public void bookComponent(ShipComponent component) {
+    public void bookComponent() {
+        ShipComponent component = p1.getGame().getFlighBoard().getComponentPool().uncoverCoveredComponent();
         p1.getPlayerHand().setCurrentTile(component);//suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
     }
 
