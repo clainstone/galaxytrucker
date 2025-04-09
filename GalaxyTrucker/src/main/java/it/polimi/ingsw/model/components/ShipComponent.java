@@ -93,29 +93,27 @@ public abstract class ShipComponent {
      * @param direction the rotation direction ({@link RotateDirection#CLOCKWISE} or {@link RotateDirection#COUNTERCLOCKWISE})
      * @throws IllegalArgumentException if direction is null or invalid
      */
-    public void rotate(RotateDirection direction) {
-        try {
-            if(direction == null) { throw new IllegalArgumentException("Direction cannot be null"); }
-            Side temp;
-            switch (direction) {
-                case CLOCKWISE:
-                    temp = north;
-                    north = west;
-                    west = south;
-                    south = east;
-                    east = temp;
-                    break;
-                case COUNTERCLOCKWISE:
-                    temp = north;
-                    north = east;
-                    east = south;
-                    south = west;
-                    west = temp;
-                    break;
-                default:
-                    throw new IllegalArgumentException("Invalid direction: " + direction);
-            }
-        } catch (IllegalArgumentException e) { System.err.println("Rotation error: " + e.getMessage()); }
+    public void rotate(RotateDirection direction) throws IllegalArgumentException {
+        Side temp;
+        if (direction == null) { throw new IllegalArgumentException(); }
+        switch (direction) {
+            case CLOCKWISE:
+                temp = north;
+                north = west;
+                west = south;
+                south = east;
+                east = temp;
+                break;
+            case COUNTERCLOCKWISE:
+                temp = north;
+                north = east;
+                east = south;
+                south = west;
+                west = temp;
+                break;
+            default:
+                throw new IllegalArgumentException();
+        }
     }
 
     public String getId() { return id; }
