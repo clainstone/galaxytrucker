@@ -59,4 +59,8 @@ public class ScoreBoard {
         int loss = 0; //da finire
         return loss;
     }
+
+    public Game getGame() {
+        return game;
+    }
 }

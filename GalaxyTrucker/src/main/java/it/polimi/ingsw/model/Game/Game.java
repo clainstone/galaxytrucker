@@ -17,13 +17,17 @@ public class Game {
 
         }
 
+    public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
+        this.numOfCurrentPlayers = numOfCurrentPlayers;
+    }
 
-        public Player getPlayerinTurn() {
-            return playerinTurn;
 
-        }
+    public Player getPlayerinTurn() {
+                return playerinTurn;
 
-        public FlightBoard getCurrentFlighBoard() {
+            }
+
+        public FlightBoard getFlighBoard() {
             return flighBoard;
         }
 
@@ -31,8 +35,12 @@ public class Game {
             return playerList;
         }
 
+        public void setPlayerList(ArrayList<Player> playerList) {
+            this.playerList = new ArrayList<>(playerList);
+        }
+
         public int getNumOfCurrentPlayers() {
-            return numOfCurrentPlayers;
+                return numOfCurrentPlayers;
         }
 
         public void removePlayer(Player player){

@@ -36,6 +36,7 @@ public class ShipGrid {
         return configuration.get(coordinates.getY()).get(coordinates.getX());
     }
 
+
     public int getNumOfComponents() {
         int counter = 0;
         for (ArrayList<Optional<ShipComponent>> optionals : configuration) {

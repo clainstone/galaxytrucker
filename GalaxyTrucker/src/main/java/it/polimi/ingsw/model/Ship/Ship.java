@@ -27,7 +27,7 @@ public class Ship {
     private int numOfGoods;
     private int batteryCharges;
     private int numOfExsposedConnectors;
-    private AssemblyErrorType type;
+    //private AssemblyErrorType type;
     private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
 
     public Ship() {
@@ -46,7 +46,7 @@ public class Ship {
     }
 
 
-    public void setFire(int firePower) {
+    public void setFirePower(int firePower) {
 
         this.firePower = firePower;
     }
@@ -115,7 +115,7 @@ public class Ship {
     }
 
 
-    public boolean isPurplePresent() {
+    public boolean getisPurplePresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
@@ -131,7 +131,7 @@ public class Ship {
     }
 
 
-    public boolean isPurplePresent(Cabin cabin) {
+    public boolean getisPurplePresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.PURPLE) {
@@ -144,7 +144,7 @@ public class Ship {
     }
 
 
-    public boolean isBrownPresent() {
+    public boolean getisBrownPresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
@@ -160,7 +160,7 @@ public class Ship {
     }
 
 
-    public boolean isBrownPresent(Cabin cabin) {
+    public boolean getisBrownPresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.BROWN) {
@@ -182,7 +182,7 @@ public class Ship {
     }
 
 
-    public int sumBatteryCharges() {
+    public int getSumBatteryCharges() {
         batteryCharges = 0;
         ArrayList<Battery> list = shipgrid.getBatteriesContainer();
         for (Battery battery : list) {
@@ -942,6 +942,16 @@ public class Ship {
             }
         }
     }
+
+    /**
+     * this method returns the ErrorMap, the ErrorMap links an ErrorType to a component
+     *
+     * @return ErrorMap
+     * @author Pietro Pallotta
+     */
+    public ConcurrentHashMap<ShipComponent, AssemblyErrorType> getErrorMap() {
+        return ErrorMap;
+    }
 }
 
 
@@ -1122,6 +1132,29 @@ class FragmentationChecker {
         search();
         confrontation();
     }
+
+    /**
+     * this method returns the object ship that was searched for fragmentation
+     * @return ship
+     * @author Pietro Pallotta
+     */
+    public Ship getShip() {
+        return ship;
+    }
+
+    public Node getRadix() {
+        return radix;
+    }
+
+    /**
+     * this method return the ErrorMap of the fragmented part of the ship, it will tell to the user which fragmentation of the ship is an Error and it cannot be used
+     *
+     * @return ErrorMap
+     * @author Pietro Pallotta
+     */
+    public Map<ShipComponent, AssemblyErrorType> getErrorMap() {
+        return errorMap;
+    }
 }
 
 /**
@@ -1147,6 +1180,10 @@ class Node {
 
     public ShipComponent getComponent() {
         return component;
+    }
+
+    public NodeColor getColor() {
+        return color;
     }
 }
 

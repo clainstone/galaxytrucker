@@ -17,7 +17,7 @@ public class ShipDiscart {
         return components;
     }
 
-    public void addComponent(ShipComponent component){
+    public void setAddComponent(ShipComponent component){
         components.add(component);
         numOfComponents++;
     }
