@@ -231,7 +231,8 @@ public class Ship {
      * @param component
      * @author Pietro Pallotta
      */
-    public void bookComponent(ShipComponent component) {  //suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
+    public void bookComponent(ShipComponent component) {
+        p1.getPlayerHand().setCurrentTile(component);//suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
     }
 
     /**
