@@ -1,11 +1,27 @@
 package it.polimi.ingsw.model.card;
 
 
-
+import it.polimi.ingsw.model.card.*;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.model.Visitor;
 
 import static java.lang.Boolean.parseBoolean;
-
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = AbandonedShipCard.class, name = "ABANDONED_SHIP_CARD"),
+        @JsonSubTypes.Type(value = AbandonedStationCard.class, name = "ABANDONED_STATION_CARD"),
+        @JsonSubTypes.Type(value = CombatZoneCard.class, name = "COMBAT_ZONE_CARD"),
+        @JsonSubTypes.Type(value = EpidemicCard.class, name = "EPIDEMIC_CARD"),
+        @JsonSubTypes.Type(value = MeteorCard.class, name = "METEOR_CARD"),
+        @JsonSubTypes.Type(value = OpenSpaceCard.class, name = "OPENSPACE_CARD"),
+        @JsonSubTypes.Type(value = PiratesCard.class, name = "PIRATES_CARD"),
+        @JsonSubTypes.Type(value = PlanetCard.class, name = "PLANET_CARD"),
+        @JsonSubTypes.Type(value = SabotageCard.class, name = "SABOTAGE_CARD"),
+        @JsonSubTypes.Type(value = SlaversCard.class, name = "SLAVERS_CARD"),
+        @JsonSubTypes.Type(value = SmugglersCard.class, name = "SMUGGLERS_CARD"),
+        @JsonSubTypes.Type(value = StardustCard.class, name = "STARDUST_CARD")
+})
 /**
  * Represents an abstract Card
  * @author Alessandro Palliccia

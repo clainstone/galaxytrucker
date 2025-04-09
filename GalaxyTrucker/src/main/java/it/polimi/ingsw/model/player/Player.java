@@ -44,6 +44,11 @@ public class Player {
     }
 
     /**
+     * Default constructor
+     */
+    public Player(){}
+
+    /**
      * Gets the reference to the PlayerFiniteStateMachine associated with the player
      * @return the instance of the PlayerFiniteStateMachine
      */
@@ -176,6 +181,23 @@ public class Player {
     public void setIfDoubled(boolean flag){
         potentiallyDead=flag;
     }
+
+    /**
+     * Gets if the player is online
+     * @return the boolean value of the status of the player
+     */
+    public boolean getPlayerIsOnline(){
+        return playerIsOnline;
+    }
+
+    /**
+     * Gets the color of the rocket assigned to the player.
+     * @return the rocket color associated with the player
+     */
+    public RocketColor getRocketColor(){
+        return rocketColor;
+    }
+
 
 
 

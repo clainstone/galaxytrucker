@@ -8,8 +8,8 @@ package it.polimi.ingsw.model.components;
  * @author Giosia Pacilli
  */
 public class Coordinates {
-    private final int x;
-    private final int y;
+    private int x;
+    private int y;
     /**
      * Constructor of Coordinates.
      * Construct a coordinate pair for grid positioning.
@@ -20,6 +20,11 @@ public class Coordinates {
         this.x = x;
         this.y = y;
     }
+
+    /**
+     *Default constructor
+     */
+    public Coordinates(){}
     /**
      * Gets the row index (X-coordinates)
      */

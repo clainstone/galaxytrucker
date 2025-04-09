@@ -3,33 +3,36 @@ package it.polimi.ingsw.model.card;
 
 import it.polimi.ingsw.model.Visitor;
 import it.polimi.ingsw.model.others.*;
+
 import java.util.*;
+
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedStationCard  extends AttributeCards{
+public class AbandonedStationCard extends AttributeCards {
     private ArrayList<Goods> goodsList;
     private int numOfGoods;
-    /*public AbandonedStationCard(String id, String name, CardLevel level, boolean trial,  Integer lostDays, Integer gainedCredits, Integer lostCrewMembers,
-                                Integer requiredCannonStrength, Integer requireCrewMembers,
-                                Integer lostGoods,List<Goods> goodsList) {
-        super(id, name,level, trial, lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
-        this.goodsList = new ArrayList<>(goodsList);
-        numOfGoods = goodsList.size();
-    }*/
+
+    /**
+     * Default constructor
+     */
+    public AbandonedStationCard() {
+    }
+
     public ArrayList<Goods> getGoodsList() {
-        return goodsList;
+        return new ArrayList<>(goodsList);
     }
+
     public void setGoodsList(ArrayList<Goods> goodsList) {
-        this.goodsList = goodsList;
+        this.goodsList = new ArrayList<>(goodsList);
     }
+
     public int getNumOfGoods() {
         return numOfGoods;
     }
 
     @Override
-    public void accept(Visitor visitor){
+    public void accept(Visitor visitor) {
         visitor.visit(this);
     }
 

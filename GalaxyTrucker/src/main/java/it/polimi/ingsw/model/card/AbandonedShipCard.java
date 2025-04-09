@@ -7,15 +7,15 @@ import java.util.Optional;
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedShipCard extends AttributeCards{
-    /*public AbandonedShipCard(String id, String name, CardLevel level, boolean trial, Integer lostDays, Integer gainedCredits, Integer lostCrewMembers,
-                             Integer requiredCannonStrength, Integer requireCrewMembers,
-                             Integer lostGoods) {
-        super(id, name, level, trial,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
-    }*/
+public class AbandonedShipCard extends AttributeCards {
+    /**
+     * Default constructor
+     */
+    public AbandonedShipCard() {
+    }
+
     @Override
-    public void accept(Visitor visitor){
+    public void accept(Visitor visitor) {
         visitor.visit(this);
     }
 }
