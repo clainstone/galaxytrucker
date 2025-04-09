@@ -34,7 +34,9 @@ public class GeneratorTest {
 
         }
         catch(JsonMappingException e){
-            System.out.println("hai sbagliato ad inserire l'input");
+            System.out.println(e.getMessage());
+
+            //Cannot deserialize value of type `it.polimi.ingsw.model.card.CardLevel` from String "8": not one of the values accepted for Enum class: [TWO, ONE, THREE]
         }
         catch (Exception e){
             e.printStackTrace();
