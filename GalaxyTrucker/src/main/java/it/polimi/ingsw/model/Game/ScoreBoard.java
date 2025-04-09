@@ -29,6 +29,7 @@ public class ScoreBoard {
             case 3 -> currentPlayer.addCredits(2);
             case 4 -> currentPlayer.addCredits(1);
         }
+
         return currentPlayer.getCredits();
         //+1 if getNumOfExposedConnectors is the lowest
         //- paylosses
@@ -57,5 +58,9 @@ public class ScoreBoard {
     public int paylosses(Player player){
         int loss = 0; //da finire
         return loss;
+    }
+
+    public Game getGame() {
+        return game;
     }
 }

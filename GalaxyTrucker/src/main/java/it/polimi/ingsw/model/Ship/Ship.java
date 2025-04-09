@@ -27,7 +27,7 @@ public class Ship {
     private int numOfGoods;
     private int batteryCharges;
     private int numOfExsposedConnectors;
-    private AssemblyErrorType type;
+    //private AssemblyErrorType type;
     private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
 
     public Ship() {
@@ -45,8 +45,7 @@ public class Ship {
         ErrorMap = new ConcurrentHashMap<>();
     }
 
-
-    public void setFire(int firePower) {
+    public void setFirePower(int firePower) {
 
         this.firePower = firePower;
     }
@@ -57,7 +56,11 @@ public class Ship {
         this.enginePower = enginePower;
     }
 
-
+    /**
+     * this method returns the total firepower of the ship
+     * @return firepower
+     * @author Pietro Pallotta
+     */
     public float getFirePower() {
         ArrayList<Cannon> listofcannons = shipgrid.getCannons();
         for (Cannon cannon : listofcannons) {
@@ -66,7 +69,11 @@ public class Ship {
         return firePower;
     }
 
-
+    /**
+     * this method returns the total engine power of the sbip
+     * @return enginepower
+     * @author Pietro Pallotta
+     */
     public int getEnginePower() {
         ArrayList<Engine> listOfEngines = shipgrid.getEngines();
         for (Engine engine : listOfEngines) {
@@ -75,12 +82,21 @@ public class Ship {
         return enginePower;
     }
 
-
+    /**
+     * this method add a crewMember to a cabin
+     * @param cabin
+     * @param crewMember
+     * @author Pietro Pallotta
+     */
     public void setCrewMembers(Cabin cabin, CrewMember crewMember) {
         cabin.addCrewMember(crewMember);
     }
 
-
+    /**
+     * this method get the total number of the crewMembers inside the ship
+     * @return crewMembers
+     * @author Pietro Pallotta
+     */
     public int getCrewMembers() {
         ArrayList<Cabin> listOfCabin = shipgrid.getCabins();
         for (Cabin cabin : listOfCabin) {
@@ -89,7 +105,10 @@ public class Ship {
         return crewMembers;
     }
 
-
+    /**
+     * this method sum up all the HumanCrewMembers inside the ship
+     * @author Pietro Pallotta
+     */
     public void sumHumanCrewMembers() {
         HumanCrewMembers = 0;
         ArrayList<Cabin> listOfCabin = shipgrid.getCabins();
@@ -102,20 +121,33 @@ public class Ship {
         }
     }
 
-
+    /**
+     * this method add a HumancrewMember to a cabin
+     * @param cabin
+     * @param crewMember
+     * @author Pietro Pallotta
+     */
     public void setHumanCrewMembers(Cabin cabin, CrewMember crewMember) {
         if (!crewMember.isAlien()) {
             cabin.addCrewMember(crewMember);
         }
     }
 
-
+    /**
+     * this method returns the number of HumanCrewMembers
+     * @return HumanCrewMembers
+     * @author Pietro Pallotta
+     */
     public int getHumanCrewMembers() {
         return HumanCrewMembers;
     }
 
-
-    public boolean isPurplePresent() {
+    /**
+     * this method check if a Purple Alien is present
+     * @return true or false
+     * @author Pietro Pallotta
+     */
+    public boolean getisPurplePresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
@@ -130,8 +162,12 @@ public class Ship {
         return false;
     }
 
-
-    public boolean isPurplePresent(Cabin cabin) {
+    /**
+     * this method check if a Purple Alien is present in a cabin
+     * @return true or false
+     * @author Pietro Pallotta
+     */
+    public boolean getisPurplePresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.PURPLE) {
@@ -143,8 +179,12 @@ public class Ship {
         return false;
     }
 
-
-    public boolean isBrownPresent() {
+    /**
+     * this method check if a brown Alien is present
+     * @return true or false
+     * @author Pietro Pallotta
+     */
+    public boolean getisBrownPresent() {
         ArrayList<Cabin> list = shipgrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
@@ -159,8 +199,12 @@ public class Ship {
         return false;
     }
 
-
-    public boolean isBrownPresent(Cabin cabin) {
+    /**
+     * this method check if a brown Alien is present in a cabin
+     * @return true or false
+     * @author Pietro Pallotta
+     */
+    public boolean getisBrownPresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.BROWN) {
@@ -172,17 +216,30 @@ public class Ship {
         return false;
     }
 
+
+    /**
+     * this method returns the num of total goods inside the ship
+     * @return numOfGoods
+     * @author Pietro Pallotta
+     */
     public int getNumOfGoods() {
         return numOfGoods;
     }
 
-
+    /**
+     * this method allows you to book a component from the component pool
+     * @param component
+     * @author Pietro Pallotta
+     */
     public void bookComponent(ShipComponent component) {  //suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
-
     }
 
-
-    public int sumBatteryCharges() {
+    /**
+     * this method gives the total charge of the ship
+     * @return batteryCharges
+     * @author Pietro Pallotta
+     */
+    public int getBatteryCharges() {
         batteryCharges = 0;
         ArrayList<Battery> list = shipgrid.getBatteriesContainer();
         for (Battery battery : list) {
@@ -191,11 +248,12 @@ public class Ship {
         return batteryCharges;
     }
 
-    public int getBatteryCharges() {
-        return batteryCharges;
-    }
-
     // é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti, e quando accedi a tessere fuori la griglia 7x5
+
+    /**
+     * this method checks for Errors inside the ship by using multiples threads and uses a Map ErrorMap to take track of them
+     * @author Pietro Pallotta and Alessandro Palliccia
+     */
     public void checkShip() {
         //Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>(); l'ho spostata fuori cosi la vedono anche i sottometodi
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
@@ -289,8 +347,12 @@ public class Ship {
         }
     }
 
-
-    public void setNumOfExsposedConnectors() {
+    /**
+     * this method Calculate the number of Exposed connectors on the ship
+     * @return NumOfExsposedConnectors
+     * @author Pietro Pallotta
+     */
+    public int getNumOfExsposedConnectors() {
 			/*
 			da completare l'algoritmo per trovare tutti i componenti esposti
 			*/
@@ -348,12 +410,9 @@ public class Ship {
             }
         }
         this.numOfExsposedConnectors = numOfExsposedConnectors;
-    }
-
-
-    public int getNumOfExsposedConnectors() {
         return numOfExsposedConnectors;
     }
+
 
 
     //il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
@@ -942,6 +1001,16 @@ public class Ship {
             }
         }
     }
+
+    /**
+     * this method returns the ErrorMap, the ErrorMap links an ErrorType to a component
+     *
+     * @return ErrorMap
+     * @author Pietro Pallotta
+     */
+    public ConcurrentHashMap<ShipComponent, AssemblyErrorType> getErrorMap() {
+        return ErrorMap;
+    }
 }
 
 
@@ -1122,6 +1191,29 @@ class FragmentationChecker {
         search();
         confrontation();
     }
+
+    /**
+     * this method returns the object ship that was searched for fragmentation
+     * @return ship
+     * @author Pietro Pallotta
+     */
+    public Ship getShip() {
+        return ship;
+    }
+
+    public Node getRadix() {
+        return radix;
+    }
+
+    /**
+     * this method return the ErrorMap of the fragmented part of the ship, it will tell to the user which fragmentation of the ship is an Error and it cannot be used
+     *
+     * @return ErrorMap
+     * @author Pietro Pallotta
+     */
+    public Map<ShipComponent, AssemblyErrorType> getErrorMap() {
+        return errorMap;
+    }
 }
 
 /**
@@ -1147,6 +1239,10 @@ class Node {
 
     public ShipComponent getComponent() {
         return component;
+    }
+
+    public NodeColor getColor() {
+        return color;
     }
 }
 
