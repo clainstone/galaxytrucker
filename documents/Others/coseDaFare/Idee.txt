@@ -21,3 +21,4 @@
 -/la conversione di tipo viene fatta in automatico, la mappa diventa : <Stringa, ?>, in seguito nel playerstate é necessario controllare che i valori di cui si fa la get abbiano tipo corretto
 -Restituendo direttamente il riferimento alla variabile privata ship, se l'oggetto Ship è mutabile, si espone lo stato interno dell'istanza della classe. Questo significa che, da fuori, qualcuno potrebbe modificare direttamente l'oggetto Ship senza passare attraverso i metodi controllati della classe Player, violando potenzialmente gli invarianti o la logica di controllo.
 
+-
