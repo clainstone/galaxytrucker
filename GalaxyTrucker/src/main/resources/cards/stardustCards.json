@@ -1,4 +1,4 @@
 [
-  {"uniqueID": "39", "name" : "Stardust", "level" : "ONE", "isTrialRunCard": "true"},
-  {"uniqueID": "40", "name" : "Stardust", "level" : "TWO", "isTrialRunCard": "false"}
+  {"uniqueID": "39", "name" : "STARDUST_CARD", "level" : "ONE", "isTrialRunCard": "true"},
+  {"uniqueID": "40", "name" : "STARDUST_CARD", "level" : "TWO", "isTrialRunCard": "false"}
 ]

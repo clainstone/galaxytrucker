@@ -1,5 +1,5 @@
 [
-  {"uniqueID": "27", "name" : "Pirates", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "4","requiredCannonStrenght": "5", "shotsList": [{"direction": "TOP", "size":  "SMALL"},{"direction": "TOP", "size":  "BIG"},{"direction": "TOP", "size":  "SMALL"}]},
-  {"uniqueID": "28", "name" : "Pirates", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "2", "gainedCredits": "7","requiredCannonStrenght": "6", "shotsList": [{"direction": "TOP", "size":  "BIG"},{"direction": "TOP", "size":  "SMALL"},{"direction": "TOP", "size":  "BIG"}]}
+  {"uniqueID": "27", "name" : "PIRATES_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "4","requiredCannonStrenght": "5", "shotsList": [{"direction": "TOP", "size":  "SMALL"},{"direction": "TOP", "size":  "BIG"},{"direction": "TOP", "size":  "SMALL"}]},
+  {"uniqueID": "28", "name" : "PIRATES_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "2", "gainedCredits": "7","requiredCannonStrenght": "6", "shotsList": [{"direction": "TOP", "size":  "BIG"},{"direction": "TOP", "size":  "SMALL"},{"direction": "TOP", "size":  "BIG"}]}
 
 ]
