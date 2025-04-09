@@ -17,3 +17,4 @@
 -raccolgoRisorse 3 blu//raccolgoRisorse 3. la view riesce a notare (e segnalare al giocatore) questo tipo di errori(raccolgoRisorse blu 3)
 -se decidi di ritirarti diventi uno spettatore
 -un player non puó mandare piú messaggi senza aver ricevuto un feedback
+-A quanto pare non servono setter, Jackson può effettuare la conversione di tipo ma noi non la utilizziamo perché il messaggio (stringa json) viene deserializzato nella classe messaggio che ha tutti campi stringa (o mappe di stringhe), il controllo sui tipi é fatto nei metodi di playerState che racchiudono parseInt, parseBool all’interno di un blocco try catch. Trovare un modo per notificare all’utente il tipo di errore senza mandargli lo stacktrace.
