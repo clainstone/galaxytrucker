@@ -1,6 +1,7 @@
 package it.polimi.ingsw.finitestatemachine;
 
-import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
+import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.finitestatemachine.playerstate.*;
@@ -19,22 +20,27 @@ public class PlayerFiniteStateMachine {
      * Reference to the current state of this FSM
      */
     private PlayerState currentState;
+
     /**
      * Reference to the current game
      */
     private Game game;
+
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
+     *
      * @param player the player associated with this finite state machine
-     * @param game the game instance associated with this finite state machine
+     * @param game   the game instance associated with this finite state machine
      */
     public PlayerFiniteStateMachine(Player player, Game game) {
         this.player = player;
         this.game = game;
+        currentState = new StartPlayerState(game);
     }
 
     /**
      * Retrieves the player associated with this finite state machine
+     *
      * @return the Player instance linked to this finite state machine
      */
 
@@ -44,6 +50,7 @@ public class PlayerFiniteStateMachine {
 
     /**
      * Execute the transition from the current state to the new state
+     *
      * @param newState the new state
      */
 
@@ -55,14 +62,16 @@ public class PlayerFiniteStateMachine {
 
     /**
      * Reads the command arrived from the player and apply the logic based on message attributes
+     *
      * @param message the message arrived from the player
      */
-    public void acceptMessage(Message message) {
+    public void acceptMessage(InputMessage message) {
         currentState.acceptMessage(message);
     }
 
     /**
      * Gets the current state of the player in the game
+     *
      * @return the reference to playerState
      */
     public PlayerState getCurrentState() {
@@ -71,10 +80,12 @@ public class PlayerFiniteStateMachine {
 
     /**
      * Gets the game where this FSM machine has been instantiated
+     *
      * @return the reference to current game
      */
     public Game getGame() {
         return game;
     }
+
 
 }

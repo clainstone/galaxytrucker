@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Game;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.ModelStateMessage;
 import it.polimi.ingsw.model.Visitor;
@@ -9,7 +10,9 @@ import it.polimi.ingsw.model.player.Player;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
+@JsonIgnoreProperties(value = {"outboundQueue" })
 public class Game {
     private GameState gameState;
     private int numOfCurrentPlayers;
@@ -33,9 +36,6 @@ public class Game {
         flightBoard = new FlightBoard(isTrial, this); //crea anche tutte le carte
         //Visitor got reference to this game, is crucial to change states
         visitor = new Visitor(this);
-
-
-
 
 
     }
@@ -101,19 +101,24 @@ public class Game {
 
     /**
      * Retrieves the player names from the given message and return the list of such names to the caller
+     *
      * @param inputMessage the message from which retrieves name
      * @return list of players names
      */
     private ArrayList<String> getPlayerNames(InputMessage inputMessage) {
         playerNickList = new ArrayList<String>();
         HashMap<String, ?> attributesMap = new HashMap<>();
-               attributesMap = inputMessage.getAttributesMap();
+        attributesMap = inputMessage.getAttributesMap();
         this.numOfPlayers = (int) attributesMap.get("NumOfPlayers");
         playerList = new ArrayList<>(numOfPlayers);
-        if(attributesMap.containsKey("FirstPlayerNick")) playerNickList.add((String)attributesMap.get("FirstPlayerNick"));
-        if(attributesMap.containsKey("SecondPlayerNick")) playerNickList.add((String)attributesMap.get("SecondPlayerNick"));
-        if(attributesMap.containsKey("ThirdPlayerNick")) playerNickList.add((String)attributesMap.get("ThirdPlayerNick"));
-        if(attributesMap.containsKey("FourthPlayerNick")) playerNickList.add((String)attributesMap.get("FourthPlayerNick"));
+        if (attributesMap.containsKey("FirstPlayerNick"))
+            playerNickList.add((String) attributesMap.get("FirstPlayerNick"));
+        if (attributesMap.containsKey("SecondPlayerNick"))
+            playerNickList.add((String) attributesMap.get("SecondPlayerNick"));
+        if (attributesMap.containsKey("ThirdPlayerNick"))
+            playerNickList.add((String) attributesMap.get("ThirdPlayerNick"));
+        if (attributesMap.containsKey("FourthPlayerNick"))
+            playerNickList.add((String) attributesMap.get("FourthPlayerNick"));
         return playerNickList;
     }
 
@@ -122,7 +127,7 @@ public class Game {
      */
     private void createPlayers() {
         playerList = new ArrayList<>();
-        for(String playerNick : playerNickList){ //bisogna scegliere i colori dei razzi in seguito
+        for (String playerNick : playerNickList) { //bisogna scegliere i colori dei razzi in seguito
             playerList.add(new Player(playerNick, this));
         }
         numOfPlayers = playerList.size();
@@ -130,16 +135,31 @@ public class Game {
 
     /**
      * Gets the visitor associated with this game
+     *
      * @return the reference to the visito
      */
-    public Visitor getVisitor(){
+    public Visitor getVisitor() {
         return visitor;
     }
+
 
     /**
      * @return if this is a trial game
      */
     public boolean isTrial() {
         return isTrial;
+    }
+
+
+    public void sendMessage(ModelStateMessage message) {
+        synchronized (outboundQueue) {
+            try {
+                System.out.println("Tutto ha funzionato");
+                outboundQueue.offer(message, 1, TimeUnit.DAYS);
+            } catch (InterruptedException e) {
+                System.out.println("ERRORE : sendMessage interruptedexception");
+            }
+        }
+
     }
 }

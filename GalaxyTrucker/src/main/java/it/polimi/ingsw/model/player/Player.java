@@ -4,10 +4,12 @@ import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
+
 /**
  * Player class
+ *
  * @author Alessandro Palliccia
- * */
+ */
 public class Player {
     private String nickname;
     private boolean playerIsOnline;
@@ -26,54 +28,58 @@ public class Player {
      * the end of the activation of a card, the player is eliminated
      */
     private boolean potentiallyDead;
+
     /**
      * Class constructor
-     * @param nickname the nickname of the player
+     *
+     * @param nickname    the nickname of the player
      * @param rocketColor the rocket color assigned to the player in the lobby
      * @deprecated
-     * */
-    public Player(String nickname, RocketColor rocketColor, Game game){ //nickname is checked in the controller
+     */
+    public Player(String nickname, RocketColor rocketColor, Game game) { //nickname is checked in the controller
         this.nickname = nickname;
-        playerIsOnline=true;
-        this.rocketColor=rocketColor;
-        firstPlayer=false;
-        playerPos=0;
-        droppedOut=false;
-        this.game=game;
-        ship=new Ship(); //da finire una volta scritto il costruttore di Ship
+        playerIsOnline = true;
+        this.rocketColor = rocketColor;
+        firstPlayer = false;
+        playerPos = 0;
+        droppedOut = false;
+        this.game = game;
+        ship = new Ship(); //da finire una volta scritto il costruttore di Ship
         hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
         finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
 
     /**
      * Class constructor
+     *
      * @param nickname the name of the player
-     * @param game reference to current game
+     * @param game     reference to current game
      */
-    public Player(String nickname, Game game){ //nickname is checked in the controller
+    public Player(String nickname, Game game) { //nickname is checked in the controller
         this.nickname = nickname;
-        playerIsOnline=true;
-        potentiallyDead=false;
-        credits=0;
-        firstPlayer=false;
-        playerPos=0;
-        droppedOut=false;
-        this.game=game;
-        isSpectator=false;
-        ship=new Ship(this);
+        playerIsOnline = true;
+        potentiallyDead = false;
+        credits = 0;
+        firstPlayer = false;
+        playerPos = 0;
+        droppedOut = false;
+        this.game = game;
+        isSpectator = false;
+        ship = new Ship(this);
         hand = new PlayerHand();//da finire una volta scritto il costruttore di PlayerHand
         finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
 
 
-
     /**
      * Default constructor
      */
-    public Player(){}
+    public Player() {
+    }
 
     /**
      * Gets the reference to the PlayerFiniteStateMachine associated with the player
+     *
      * @return the instance of the PlayerFiniteStateMachine
      */
 
@@ -92,6 +98,7 @@ public class Player {
 
     /**
      * Retrieves the reference to the game associated with the player.
+     *
      * @return the game instance associated with the player
      */
 
@@ -100,141 +107,138 @@ public class Player {
     }
 
     /**
-     *
      * @return if a player is online
      */
-    public boolean isOnline(){
-        if(playerIsOnline) return true;
+    public boolean isOnline() {
+        if (playerIsOnline) return true;
         else return false;
     }
 
     /**
      * Getter of the player's name
-     * @return a copy of the player's nickname*/
-    public String getNickname(){
+     *
+     * @return a copy of the player's nickname
+     */
+    public String getNickname() {
         return new String(nickname);
     }
 
     /**
-     *
      * @return if this is the first player on the flight track
      */
-    public boolean isFirstPlayer(){
-        if(firstPlayer) return true;
+    public boolean isFirstPlayer() {
+        if (firstPlayer) return true;
         else return false;
     }
 
     /**
      * Setter for setFirstPlayer attribute
+     *
      * @param firstPlayer
      */
-    public void setFirstPlayer(boolean firstPlayer){
-        this.firstPlayer=firstPlayer;
+    public void setFirstPlayer(boolean firstPlayer) {
+        this.firstPlayer = firstPlayer;
     }
 
     /**
-     *
      * @return the amount of credits of the player
      */
-    public int getCredits(){
+    public int getCredits() {
         return credits;
     }
 
     /**
-     *Add credits passed in input to the current amount of credits
+     * Add credits passed in input to the current amount of credits
+     *
      * @param credits the amount of credits to sum to the current amount
      */
-    public void addCredits(int credits){
-        this.credits+=credits;
+    public void addCredits(int credits) {
+        this.credits += credits;
         return;
     }
+
     /**
-     *
      * @param pos the position that I want to assign to the player
      */
-    public void setPlayerPos(int pos){
-        playerPos=pos;
+    public void setPlayerPos(int pos) {
+        playerPos = pos;
         return;
     }
 
     /**
-     *
      * @return the current position of the player in the flight track
      */
-     public int getPlayerPos(){
+    public int getPlayerPos() {
         return playerPos;
-     }
+    }
 
     /**
-     *
      * @return the reference to the ship of the player
      */
-     public Ship getShip(){
-         return ship;
-     }
+    public Ship getShip() {
+        return ship;
+    }
 
     /**
-     *
      * @return if the player is not connected to the game right now
      */
-     public boolean isDroppedOut(){
-         if(droppedOut) return true;
-         else return false;
-     }
+    public boolean isDroppedOut() {
+        if (droppedOut) return true;
+        else return false;
+    }
 
     /**
      * @return the hand of the player
      */
-    public PlayerHand getPlayerHand()
-    {
-         return hand;
+    public PlayerHand getPlayerHand() {
+        return hand;
     }
 
     /**
      * Getter of doubled attribute
+     *
      * @return if the player has been doubled
      */
-    public boolean getIfDoubled(){
+    public boolean getIfDoubled() {
         return potentiallyDead;
     }
 
     /**
      * Setter of doubled attribute
+     *
      * @param flag is true if the player has been doubled
      */
-    public void setIfDoubled(boolean flag){
-        potentiallyDead=flag;
+    public void setIfDoubled(boolean flag) {
+        potentiallyDead = flag;
     }
 
     /**
      * Gets if the player is online
+     *
      * @return the boolean value of the status of the player
      */
-    public boolean getPlayerIsOnline(){
+    public boolean getPlayerIsOnline() {
         return playerIsOnline;
     }
 
     /**
      * Gets the color of the rocket assigned to the player.
+     *
      * @return the rocket color associated with the player
      */
-    public RocketColor getRocketColor(){
+    public RocketColor getRocketColor() {
         return rocketColor;
     }
 
 
     /**
      * Retrieves if this player is a spectator
+     *
      * @return the value of isSpectator attribute
      */
-    public boolean isSpectator(){
+    public boolean isSpectator() {
         return isSpectator;
     }
-
-
-
-
-
 
 
 }
