@@ -1,73 +1,145 @@
 package it.polimi.ingsw.model.Game;
 
+import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.ModelStateMessage;
+import it.polimi.ingsw.model.Visitor;
 import it.polimi.ingsw.model.board.FlightBoard;
 import it.polimi.ingsw.model.player.Player;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class Game {
-        private GameState gameState;
-        private int numOfCurrentPlayers;
-        private Player playerinTurn;
-        private FlightBoard flighBoard;
-        private ArrayList<Player> playerList;
+    private GameState gameState;
+    private int numOfCurrentPlayers;
+    private Player playerinTurn;
+    private FlightBoard flightBoard;
+    private ArrayList<Player> playerList;
+    private ArrayList<String> playerNickList;
+    private LinkedBlockingQueue<ModelStateMessage> outboundQueue = new LinkedBlockingQueue<>();
+    private int numOfPlayers;
+    private boolean isTrial;
+    private Visitor visitor;
 
-        public Game(){
-            this.gameState = GameState.LOBBY;
+    public Game(InputMessage startMessage, LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
+        this.outboundQueue = outboundQueue;
+        isTrial = (boolean) startMessage.getAttributesMap().get("TypeOfGame");
+        getPlayerNames(startMessage);
+        //ora è necessario creare ogni giocatore in base alla lista dei nomi dei giocatori
+        //quando tale costruttore termina notifica ai giocatori la creazione del gioco, il controller mette in ascolto l'inbound queue
+        createPlayers();
+        //ora è necessario costruire la FlightBoard
+        flightBoard = new FlightBoard(isTrial, this); //crea anche tutte le carte
+        //Visitor got reference to this game, is crucial to change states
+        visitor = new Visitor(this);
 
+
+
+
+
+    }
+
+    public Game() {
+    }
+
+
+    public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
+        this.numOfCurrentPlayers = numOfCurrentPlayers;
+    }
+
+
+    public Player getPlayerInTurn() {
+        return playerinTurn;
+    }
+
+    public FlightBoard getFlightBoard() {
+        return flightBoard;
+    }
+
+    public ArrayList<Player> getPlayerList() {
+        return playerList;
+    }
+
+    public void setPlayerList(ArrayList<Player> playerList) {
+        if (!playerList.isEmpty()) {
+            this.playerList = new ArrayList<>(playerList);
         }
+    }
 
-        public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
-            this.numOfCurrentPlayers = numOfCurrentPlayers;
-        }
+    public int getNumOfCurrentPlayers() {
+        return numOfCurrentPlayers;
+    }
 
-
-        public Player getPlayerinTurn() {
-                    return playerinTurn;
-        }
-
-        public FlightBoard getFlighBoard() {
-            return flighBoard;
-        }
-
-        public ArrayList<Player> getPlayerList() {
-            return playerList;
-        }
-
-        public void setPlayerList(ArrayList<Player> playerList) {
-            if(!playerList.isEmpty()){
-                this.playerList = new ArrayList<>(playerList);
+    public void removePlayer(Player player) {
+        for (Player player1 : playerList) {
+            if (player1.equals(player)) {
+                playerList.remove(player);
             }
         }
+    }
 
-        public int getNumOfCurrentPlayers() {
-                return numOfCurrentPlayers;
+    public void setPlayerinTurn(Player playerinTurn) {
+        this.playerinTurn = playerinTurn;
+    }
+
+    public void setCurrentFlighBoard(FlightBoard flightBoard) {
+        this.flightBoard = flightBoard;
+    }
+
+    public void addPlater(Player player) {
+        playerList.add(player);
+    }
+
+    public void setGameState(GameState state) {
+        this.gameState = state;
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    /**
+     * Retrieves the player names from the given message and return the list of such names to the caller
+     * @param inputMessage the message from which retrieves name
+     * @return list of players names
+     */
+    private ArrayList<String> getPlayerNames(InputMessage inputMessage) {
+        playerNickList = new ArrayList<String>();
+        HashMap<String, ?> attributesMap = new HashMap<>();
+               attributesMap = inputMessage.getAttributesMap();
+        this.numOfPlayers = (int) attributesMap.get("NumOfPlayers");
+        playerList = new ArrayList<>(numOfPlayers);
+        if(attributesMap.containsKey("FirstPlayerNick")) playerNickList.add((String)attributesMap.get("FirstPlayerNick"));
+        if(attributesMap.containsKey("SecondPlayerNick")) playerNickList.add((String)attributesMap.get("SecondPlayerNick"));
+        if(attributesMap.containsKey("ThirdPlayerNick")) playerNickList.add((String)attributesMap.get("ThirdPlayerNick"));
+        if(attributesMap.containsKey("FourthPlayerNick")) playerNickList.add((String)attributesMap.get("FourthPlayerNick"));
+        return playerNickList;
+    }
+
+    /**
+     * Creates player objects used in this game.
+     */
+    private void createPlayers() {
+        playerList = new ArrayList<>();
+        for(String playerNick : playerNickList){ //bisogna scegliere i colori dei razzi in seguito
+            playerList.add(new Player(playerNick, this));
         }
+        numOfPlayers = playerList.size();
+    }
 
-        public void removePlayer(Player player){
-                for(Player player1: playerList) {
-                    if (player1.equals(player)) {
-                        playerList.remove(player);
-                    }
-                }
-        }
+    /**
+     * Gets the visitor associated with this game
+     * @return the reference to the visito
+     */
+    public Visitor getVisitor(){
+        return visitor;
+    }
 
-        public void setPlayerinTurn(Player playerinTurn) {
-            this.playerinTurn = playerinTurn;
-        }
-
-        public void setCurrentFlighBoard(FlightBoard flighBoard) {
-            this.flighBoard = flighBoard;
-        }
-
-        public void addPlater(Player player){
-                playerList.add(player);
-        }
-
-        public void setGameState(GameState state){
-            this.gameState = state;
-        }
-
-        public GameState getGameState() {
-            return gameState;}
+    /**
+     * @return if this is a trial game
+     */
+    public boolean isTrial() {
+        return isTrial;
+    }
 }

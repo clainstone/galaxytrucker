@@ -1,10 +1,14 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.AlienColor;
 
 import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 /**
  * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens.
@@ -35,11 +39,73 @@ public class AlienModule extends ShipComponent{
     public AlienModule(){}
 
     /**
-     * Connects a Cabin to the AlienModule.
-     * @param cabin the Cabin to be connected
+     * connects eventual nearby Cabins to the AlienModule
+     * @param grid the grid in which the AlienModule is located
      */
-    public void connectCabin(Cabin cabin) {
-        connectedCabins.addFirst(cabin);
+    public void connectToNearbyCabins(ShipGrid grid) {
+        //NORTH CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) adjacent.get();
+                connectCabin(cabin);
+                cabin.connectAlienModule(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //WEST CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getWestComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) adjacent.get();
+                connectCabin(cabin);
+                cabin.connectAlienModule(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //EAST CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getEastComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) adjacent.get();
+                connectCabin(cabin);
+                cabin.connectAlienModule(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //SOUTH CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) adjacent.get();
+                connectCabin(cabin);
+                cabin.connectAlienModule(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    //NOTA: il metodo qua sopra è stato scritto e pensato come se ci fossero i metodi getNorthComponent, ... nella classe ShipGrid
+    // nel caso si decida diversamente va modificato il metodo
+
+    /**
+     * Connects a Cabin to the AlienModule.
+     * If the Cabin is already connected, it throws an error line.
+     * @param cabin the Cabin to be connected
+     * @throws AlreadyPresentException if the Cabin is already connected to the AlienModule
+     */
+    public void connectCabin(Cabin cabin) throws AlreadyPresentException {
+        if(connectedCabins.contains(cabin)) {
+            connectedCabins.addFirst(cabin);
+        } else {
+            throw new AlreadyPresentException("the cabin is already connected");
+        }
     }
 
     /**
@@ -52,18 +118,15 @@ public class AlienModule extends ShipComponent{
 
     /**
      * Disconnects a Cabin if it is connected to the AlienModule.
-     * If the Cabin is not found, it prints an error line.
+     * If the Cabin is not found, it throws an error line.
      * @param cabin the Cabin to be disconnected
+     * @throws NoSuchElementException if the Cabin to be disconnected is not found connected to the AlienModule
      */
-    public void disconnectCabin(Cabin cabin) {
-        try{
-            boolean cabinRemoved = connectedCabins.remove(cabin);
+    public void disconnectCabin(Cabin cabin) throws NoSuchElementException {
+        boolean cabinRemoved = connectedCabins.remove(cabin);
 
-            if(!cabinRemoved) {
-                throw new NoSuchElementException("Cabin not found connected to this AlienModule");
-            }
-        } catch(NoSuchElementException e) {
-            System.err.println("CabinDisconnection error: " + e.getMessage());
+        if(!cabinRemoved) {
+            throw new NoSuchElementException("The cabin not found connected to this AlienModule");
         }
     }
 

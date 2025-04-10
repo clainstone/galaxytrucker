@@ -11,12 +11,19 @@ import java.util.Optional;
  */
 public class PlayerHand {
     private Optional<ShipComponent> currentTile;
-
+    private Player player;
     /**
-     * Default constructor
+     * Used by jackson framework
      */
     public PlayerHand(){}
 
+    /**
+     * Class constructor
+     * @param player reference to the player to be initialized
+     */
+    public PlayerHand(Player player){
+        this.player = player;
+    }
     /**
      * Method used to remove the current tile from the player's hand
      */
@@ -34,9 +41,9 @@ public class PlayerHand {
 
     /**
      *
-     * @return the tile that the player is holding
+     * @return the option of the tile that the player is holding
      */
-    public ShipComponent getCurrentTile(){
-        return currentTile.get();
+    public Optional<ShipComponent> getCurrentTile(){
+        return currentTile;
     }
 }

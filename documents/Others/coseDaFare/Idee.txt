@@ -31,3 +31,5 @@
     3- Quando si arriva all'ultima Cabin della List, occorre andare a controllare il valore di "HumanCrewMembers" in Ship. Se è == 0, allora si rimuovono eventuali opzioni di inserimento alieno prima di passarle al giocatore (in quanto vanno per forza inseriti degli umani in quest'ultima cabina, altrimenti si perderebbe a tavolino).
     NOTA: E nel caso non ci siano Cabin nella ship? (magari le ha eliminate il giocatore durante checkship). Non credo abbia senso considerarlo un errore (AssemblyErrorType) in quanto il giocatore può fixare questi errori (durante checkship) solo rimuovendo dei componenti dalla nave, e quindi non può far "risorgere" una cabina.
         Piuttosto, non lo si considera un errore, ma quando si procede a fare i passaggi numerati qua sopra, e si arriva al numero 1, se la List creata è vuota, si controlla il valore di "HumanCrewMembers" in Ship. Se è == 0, il giocatore perde.
+
+- nel controller la coda in entrata viene letta da un thread (in loop) quando vede un nuovo messaggio, crea un nuovo thread e continua ad ascoaltare
