@@ -13,5 +13,4 @@ public class ShipTest {
     public void shipTest() throws Exception{
         Ship ship = new Ship();
     }
-
 }
