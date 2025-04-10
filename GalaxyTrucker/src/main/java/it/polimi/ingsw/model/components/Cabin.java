@@ -41,7 +41,7 @@ public class Cabin extends ShipComponent{
     public Cabin() {}
 
     /**
-     * connects eventual nearby AlienModules to the Cabin
+     * Connects eventual nearby AlienModules to the Cabin.
      * @param grid the grid in which the Cabin is located
      */
     public void connectToNearbyModules(ShipGrid grid) {
@@ -98,6 +98,7 @@ public class Cabin extends ShipComponent{
 
     /**
      * Connects an AlienModule to the Cabin.
+     * If the AlienModule is already connected, it throws an error line.
      * @param module the AlienModule to be connected
      * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
      */
@@ -113,9 +114,9 @@ public class Cabin extends ShipComponent{
      * Disconnects an AlienModule if it is attached to the Cabin.
      * When this method succeeds, it also checks if the Cabin is still habitable by the type of CrewMembers that are on board.
      * If the Cabin is not habitable anymore, this method also proceeds with removing the CrewMembers on board.
-     * If the module is not found, it prints an error line.
+     * If the module is not found, it throws an error line.
      * @param module the AlienModule to be disconnected
-     * @throws NoSuchElementException if the AlienModule to be disconnected is not found in the Cabin
+     * @throws NoSuchElementException if the AlienModule to be disconnected is not found connected to the Cabin
      */
     public void disconnectAlienModule(AlienModule module) throws NoSuchElementException {
         boolean moduleRemoved = connectedAlienModules.remove(module);
@@ -126,13 +127,13 @@ public class Cabin extends ShipComponent{
                 crewMembers.clear();
             }
         } else {
-            throw new NoSuchElementException("the alien module was not found connected to this cabin");
+            throw new NoSuchElementException("The alien module was not found connected to this cabin");
         }
     }
 
     /**
      * Adds a specific CrewMember to the Cabin.
-     * If the cabin is already full, it does not add the new CrewMember, and instead prints an error line.
+     * If the cabin is already full, it does not add the new CrewMember, and instead throws an error line.
      * @param member CrewMember to be added
      * @throws CrewMembersLimitExceeded if the Cabin is already full
      */
@@ -172,7 +173,7 @@ public class Cabin extends ShipComponent{
     /**
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
-     * If there are no CrewMembers on board, it prints an error line.
+     * If there are no CrewMembers on board, it throws an error line.
      * @throws NoSuchElementException if there are no CrewMembers to be removed
      */
     public void removeCrewMember() throws NoSuchElementException {
