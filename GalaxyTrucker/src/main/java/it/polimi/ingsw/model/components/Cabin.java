@@ -1,11 +1,11 @@
 package it.polimi.ingsw.model.components;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import javax.naming.SizeLimitExceededException;
+import java.util.*;
 
+import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
+import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
@@ -40,17 +40,73 @@ public class Cabin extends ShipComponent{
      */
     public Cabin() {}
 
-    //NUOVO METODO DA FARE: Visita i 4 lati e connette eventuali moduli alieni già presenti sulla griglia (e viceversa).
-    //Questo metodo si chiama quando la cabina viene connessa sulla griglia in fase di costruzione.
-    //ANALOGO PER I MODULI ALIENI
-    //NOTA: Questo metodo va chiamato in setComponentAt (shipGrid), nel caso i loadtype siano coerenti
+    /**
+     * connects eventual nearby AlienModules to the Cabin
+     * @param grid the grid in which the Cabin is located
+     */
+    public void connectToNearbyModules(ShipGrid grid) {
+        //NORTH CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //WEST CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getWestComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //EAST CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getEastComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+
+        //SOUTH CHECK
+        try {
+            Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    //NOTA: il metodo qua sopra è stato scritto e pensato come se ci fossero i metodi getNorthComponent, ... nella classe ShipGrid
+    // nel caso si decida diversamente va modificato il metodo
 
     /**
      * Connects an AlienModule to the Cabin.
      * @param module the AlienModule to be connected
+     * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
      */
-    public void connectAlienModule(AlienModule module) {
-        connectedAlienModules.addFirst(module);
+    public void connectAlienModule(AlienModule module) throws AlreadyPresentException {
+        if(!connectedAlienModules.contains(module)) {
+            connectedAlienModules.addFirst(module);
+        } else {
+            throw new AlreadyPresentException("The alien module is already connected");
+        }
     }
 
     /**
@@ -70,7 +126,7 @@ public class Cabin extends ShipComponent{
                 crewMembers.clear();
             }
         } else {
-            throw new NoSuchElementException("AlienModule 'module' was not found connected to this cabin");
+            throw new NoSuchElementException("the alien module was not found connected to this cabin");
         }
     }
 
@@ -144,7 +200,7 @@ public class Cabin extends ShipComponent{
      * Checks if the Cabin is habitable by the type of CrewMembers that are on board.
      * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
      */
-    public boolean habitability() {
+    private boolean habitability() {
         if(crewMembers.isEmpty()) {
             return true;
         }

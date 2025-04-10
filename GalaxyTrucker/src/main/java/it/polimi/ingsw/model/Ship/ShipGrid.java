@@ -173,6 +173,14 @@ public class ShipGrid {
             this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
             component.setCoordinates(coordinates); // é necessario anche impostare le coordinate
             numOfComponents++;
+            if(component.getLoadType() == LoadType.HUMAN) {
+                Cabin cabin = (Cabin) component;
+                cabin.connectToNearbyModules(this);
+            }
+            if(component.getLoadType() == LoadType.ALIEN) {
+                AlienModule module = (AlienModule) component;
+                module.connectToNearbyCabins(this);
+            }
         }
     }
 
