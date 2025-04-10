@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.IncorrectIndexException;
-import it.polimi.ingsw.model.card.Card;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -13,20 +12,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-
 /**
- * Manage the pool of the available ship component during the assembly phase.
- * Component are initially "covered" and "uncovered" when selected.
+ * ComponentPool class. An instance of this class represents the pool of ShipComponents that are available during the assembly phase to build the ships.
+ * The ShipComponents, also called tiles, are initially "covered" and become "uncovered" when the players do not use them and instead return them to the pool.
  * @author Giosia Pacilli
  */
-
 public class ComponentPool {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
 
 
     /**
-     * This constructor is used to create an instance of the model, in particular it allocates all components
+     * Class constructor.
      * @param coveredTiles
      * @param uncoveredTiles
      */
@@ -42,12 +39,9 @@ public class ComponentPool {
     }
 
     /**
-     * Uncovers a randomly selected component from the pool of covered tiles and moves it
-     * to the pool of uncovered tiles.
-     * @return the uncovered {@link ShipComponent} that was moved from the covered pool
-     *         to the uncovered pool.
-     * @throws EmptyComponentPoolException if there are no components available in
-     *         the covered tiles pool.
+     * Uncovers a randomly selected component from the pool of covered tiles.
+     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
+     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
      */
     public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException{ // meglio lanciare un'eccezione se il componente non c'é
         if (coveredTiles.isEmpty()) {
@@ -58,8 +52,8 @@ public class ComponentPool {
     }
 
     /**
-     * Internal auxiliary method to remove a component caught from the UncoveredTiles.
-     * @param index the position in the coveredTiles.
+     * Removes a specific ShipComponent from the pool of uncovered tiles.
+     * @param index the position of the ShipComponent in the pool of uncovered tiles.
      */
     //si puó mettere un'eccezione che rende il tutto piú semplice
     //rimuove la tessera e poi che ci fa???
@@ -71,48 +65,34 @@ public class ComponentPool {
     }
 
     /**
-     * Non coerente:
-     * Quando si utilizza un componente ci sono tre alternative:
-     * Si posiziona nella griglia
-     * Si lascia nella griglia dei prenotati
-     * Si rimette nella component pool scoperta
-     *
+     * Adds a specific ShipComponent to the pool of uncovered tiles.
+     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
      */
-   // public void addUncoveredTile(ShipComponent tile) {
-      //  uncoveredTiles.add(tile);
-    //}
-
+    public void addUncoveredTile(ShipComponent tile) {
+        uncoveredTiles.add(tile);
+    }
 
     /**
      * This method is used by Jackson framework to reconstruct this class in the view
      * @param coveredTiles parameter to be set
+     * @author Alessandro Palliccia
      */
     public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
         this.coveredTiles = coveredTiles;
     }
 
-
     /**
      * This method is used by Jackson framework to deserialize the state message used to display the view
      * @param uncoveredTiles parameter to be set
+     * @author Alessandro Palliccia
      */
     public void setUncoveredTiles(ArrayList<ShipComponent> uncoveredTiles) {
         this.uncoveredTiles = uncoveredTiles;
     }
 
     /**
-     * This method is used by Jackson framework to deserialize the state message used to display the view
-     * @param uncoveredComponent the {@link ShipComponent} to be added to the uncovered tiles pool
-     */
-    public void putUncoveredComponent(ShipComponent uncoveredComponent) {
-        uncoveredTiles.add(uncoveredComponent);
-    }
-
-
-    /**
-     * Retrieves the list of ship components currently covered in the tile pool.
-     * Used by Jackson framework to serialize into a json
-     * @return an  ArrayList  ShipComponent objects representing the covered tiles.
+     * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
+     * @return an ArrayList of ShipComponents representing the currently covered tiles
      */
     public ArrayList<ShipComponent> getCoveredTiles() {
         try {
@@ -122,11 +102,10 @@ public class ComponentPool {
         }
     }
 
-
     /**
-     * Retrieves the list of ship components that have been uncovered from the pool.
-     * Used by Jackson framework to serialize into a json
-     * @return an ArrayList of {@link ShipComponent} objects representing the currently uncovered tiles.
+     * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
+     * @return an ArrayList of ShipComponents representing the currently uncovered tiles
+     * @author Alessandro Palliccia
      */
     public ArrayList<ShipComponent> getUncoveredTiles() {
         try {
@@ -136,7 +115,10 @@ public class ComponentPool {
         }
     }
 
-
+    /**
+     * Instantiates all the starting ShipComponents and places them in the pool of covered tiles.
+     * @author Alessandro Palliccia
+     */
     private void createComponents(){
         String stdPath = "src/main/resources/components";
         Set<String> fileSet = listFilesUsingJavaIO(stdPath);
@@ -156,14 +138,17 @@ public class ComponentPool {
         coveredTiles = new ArrayList<>(tmp);
     }
 
-    public Set<String> listFilesUsingJavaIO(String dir) {
+    /**
+     * Turns a directory in a Set of Strings of the names of the files in such directory.
+     * In doing so, it filters out the eventual other directory present inside the one being turned into a collection.
+     * @param dir the directory to be turned into a collection of the names of the files in it
+     * @return the Set of Strings of the names of the files in the directory
+     * @author Alessandro Palliccia
+     */
+    private Set<String> listFilesUsingJavaIO(String dir) {
         return Stream.of(Objects.requireNonNull(new File(dir).listFiles()))
                 .filter(file -> !file.isDirectory())
                 .map(File::getName)
                 .collect(Collectors.toSet());
     }
-
-
-
-
 }

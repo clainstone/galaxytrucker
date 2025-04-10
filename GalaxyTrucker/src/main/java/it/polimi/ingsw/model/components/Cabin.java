@@ -93,11 +93,9 @@ public class Cabin extends ShipComponent{
             System.out.println(e.getMessage());
         }
     }
-    //NOTA: il metodo qua sopra è stato scritto e pensato come se ci fossero i metodi getNorthComponent, ... nella classe ShipGrid
-    // nel caso si decida diversamente va modificato il metodo
 
     /**
-     * Connects an AlienModule to the Cabin.
+     * Connects a specific AlienModule to the Cabin.
      * If the AlienModule is already connected, it throws an error line.
      * @param module the AlienModule to be connected
      * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
@@ -111,7 +109,7 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Disconnects an AlienModule if it is attached to the Cabin.
+     * Disconnects a specific AlienModule if it is attached to the Cabin.
      * When this method succeeds, it also checks if the Cabin is still habitable by the type of CrewMembers that are on board.
      * If the Cabin is not habitable anymore, this method also proceeds with removing the CrewMembers on board.
      * If the module is not found, it throws an error line.
@@ -185,11 +183,11 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the List of CrewMembers that are on board of the Cabin.
+     * Gives access to a copy of the LinkedList of CrewMembers that are on board of the Cabin.
      * If there are no CrewMembers on board, it returns a null pointer.
-     * @return a copy of List of CrewMembers currently on board (or a null pointer, in case of no CrewMembers on board)
+     * @return a copy of LinkedList of CrewMembers currently on board (or a null pointer, in case of no CrewMembers on board)
      */
-    public List<CrewMember> getCrewMembers() {
+    public LinkedList<CrewMember> getCrewMembers() {
         try {
             return new LinkedList<>(crewMembers);
         } catch (NullPointerException e) {
@@ -230,11 +228,11 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the List of AlienModules connected to the Cabin.
+     * Gives access to a copy of the LinkedList of AlienModules connected to the Cabin.
      * If there are no AlienModules connected, it returns a null pointer.
-     * @return a copy of List of AlienModules connected to the Cabin (or a null pointer, in case of no AlienModules connected)
+     * @return a copy of LinkedList of AlienModules connected to the Cabin (or a null pointer, in case of no AlienModules connected)
      */
-    public List<AlienModule> getModules() {
+    public LinkedList<AlienModule> getModules() {
         try {
             return new LinkedList<>(connectedAlienModules);
         } catch (NullPointerException e) {
