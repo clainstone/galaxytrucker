@@ -8,29 +8,17 @@ import it.polimi.ingsw.messages.Message;
  */
 
 public interface PlayerState {
+
     String name = new String();
     /**
-     * Executes actions required when entering a new state in the finite state machine.
-     * This method handles the initialization or setup tasks specific to the state being entered.
+     * Handles the actions required when entering a new player state with a specific message in the finite state machine.
      */
     public void enter();
 
     /**
-     * Handles the actions required when entering a new player state with a specific message in the finite state machine.
-     * @param message the message containing details to handle during entry into the state
-     */
-    public void enter(Message message);
-
-    /**
-     * Performs some ending operation before changing state
+     * Processes the provided message to perform cleanup or finalization tasks specific to the state being exited.
      */
     public void exit();
-
-    /**
-     * Processes the provided message to perform cleanup or finalization tasks specific to the state being exited.
-     * @param message the message containing details to handle during exit from the state
-     */
-    public void exit(Message message);
 
     /**
      * Processes the provided message and performs the corresponding actions in the player's current state

@@ -1,4 +1,5 @@
-[{ "Type":"START_GAME","Sender":"Player", "Command":"START","AttributesList": { "TypeOfGame" : "TRIAL" , "NumOfPlayers" : "4", "FirstPlayerNIck" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2", "ThirdPlayerNick" : "PLAYER3", "FourthPlayerNick" :  "PLAYER4"}}]
+[
+{ "Type":"START_GAME","Sender":"Player", "Command":"START","AttributesList": { "TypeOfGame" : "TRIAL" , "NumOfPlayers" : "4", "FirstPlayerNIck" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2", "ThirdPlayerNick" : "PLAYER3", "FourthPlayerNick" :  "PLAYER4"}}]
 
 
  La lobby con i giocatori in attesa continua ad esistere fino a quando tutti i giocatori non dicono via(timeout).

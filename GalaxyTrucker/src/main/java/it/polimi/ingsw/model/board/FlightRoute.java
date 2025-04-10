@@ -57,6 +57,7 @@ public class FlightRoute {
             fourthStartingPos = -6;
             maxPos = 24;
         }
+        //è inizializzata nella fase di volo quando un giocatore finisce di costruire la nave
         playersOrderList = new ArrayList<>();
     }
 

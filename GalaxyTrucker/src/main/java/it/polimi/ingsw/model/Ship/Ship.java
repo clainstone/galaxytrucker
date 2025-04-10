@@ -30,7 +30,16 @@ public class Ship {
     //private AssemblyErrorType type;
     private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
 
+
+    /**
+     * @deprecated
+     */
     public Ship() {
+
+    }
+
+    public Ship(Player player){
+        p1 = player;
         this.firePower = 0;
         this.enginePower = 0;
         this.crewMembers = 0;
@@ -40,7 +49,7 @@ public class Ship {
         this.numOfGoods = 0;
         this.batteryCharges = 0;
         this.numOfExsposedConnectors = 0;
-        this.shipgrid = new ShipGrid(new ArrayList<ArrayList<Boolean>>());
+        this.shipgrid = new ShipGrid(this,p1.getGame().isTrial());
         this.shipdiscart = new ShipDiscart();
         ErrorMap = new ConcurrentHashMap<>();
     }
@@ -231,7 +240,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public void bookComponent() {
-        ShipComponent component = p1.getGame().getFlighBoard().getComponentPool().uncoverCoveredComponent();
+        ShipComponent component = p1.getGame().getFlightBoard().getComponentPool().uncoverCoveredComponent();
         p1.getPlayerHand().setCurrentTile(component);//suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
     }
 

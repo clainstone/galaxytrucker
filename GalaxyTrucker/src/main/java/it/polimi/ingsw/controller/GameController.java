@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.ModelStateMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 
@@ -17,7 +18,7 @@ public class GameController implements Controller {
     private GameState gameState;
     private LinkedBlockingQueue<InputMessage> inboundQueue = new LinkedBlockingQueue<>();
     public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
-    ,LinkedBlockingQueue<InputMessage> outboundQueue) {
+    ,LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
 
 
     }

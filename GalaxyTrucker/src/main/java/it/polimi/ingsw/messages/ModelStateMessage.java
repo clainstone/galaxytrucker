@@ -7,8 +7,11 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 
+import java.util.Map;
+
 public class ModelStateMessage extends Message {
     private Game game;
+    private Map<String, OutPutMessage> playersPrompts;
     /**
      * No-args constructor
      */
