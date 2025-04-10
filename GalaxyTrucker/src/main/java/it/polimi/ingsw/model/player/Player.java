@@ -66,7 +66,7 @@ public class Player {
         this.game = game;
         isSpectator = false;
         ship = new Ship(this);
-        hand = new PlayerHand();//da finire una volta scritto il costruttore di PlayerHand
+        hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
         finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
 
