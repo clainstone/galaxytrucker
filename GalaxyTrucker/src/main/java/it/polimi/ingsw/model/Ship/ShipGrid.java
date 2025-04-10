@@ -44,6 +44,7 @@ public class ShipGrid {
         numOfComponents = 0;
         this.width = 7;
         this.height = 5;
+        configuration = new ArrayList<>();
     }
 
     public ShipGrid(){}
@@ -76,11 +77,12 @@ public class ShipGrid {
         return counter;
         }
 
-    /*
-                                 getship e setship inutili
     public Ship getShip() {
         return ship;
     }
+
+    /*
+                                 getship e setship inutili
 
     public void setShip(Ship ship){
         this.ship = ship;
@@ -230,7 +232,7 @@ public class ShipGrid {
      * @param isTrialGame specify if this is a trial game
      */
     public void initializeForbiddenCoordinates(boolean isTrialGame){
-        ArrayList<ArrayList<Boolean>> res = new ArrayList<>();
+        ArrayList<ArrayList<Boolean>> res;
         if(isTrialGame) {
             Boolean[][] startvalues = {{true, true, true, false, true, true, true },
                                       {true, true, false, false, false, true, true },
