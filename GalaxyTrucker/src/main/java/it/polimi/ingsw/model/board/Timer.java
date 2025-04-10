@@ -11,9 +11,9 @@ public class Timer {
     private long maxTime;
     private int remainingTime;
     private FlightBoard flightBoard;
-    public Timer(FlightBoard flightBoard) {
+    public Timer(FlightBoard flightBoard, int maxTime) {
         this.flightBoard = flightBoard;
-        maxTime = 100000;
+        this.maxTime = maxTime;
     }
 
     /**

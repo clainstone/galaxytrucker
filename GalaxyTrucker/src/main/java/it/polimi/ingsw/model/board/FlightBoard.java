@@ -33,13 +33,15 @@ public class FlightBoard {
      * @param flag describes if this is a trial game, it's setted once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
+        //it creates all game's cards
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
         dice = new Dice();
         currentCard = Optional.empty();
-        flightRoute = new FlightRoute(isTrialRunFlightBoard);
-        this.game = game;//da ricontrollare in base all'implementazione
+        flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
+        this.game = game;
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
+        //it creates all components
         componentPool = new ComponentPool();
         if (isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
@@ -49,7 +51,7 @@ public class FlightBoard {
             gameDeck = firstDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
-            timer = new Timer(this); //need to be modified in the constructor
+            timer = new Timer(this, 20000); //need to be modified in the constructor,timer duration is set here
             timerPosition = 1;
             timerMaxSlots = 3;
         } else {

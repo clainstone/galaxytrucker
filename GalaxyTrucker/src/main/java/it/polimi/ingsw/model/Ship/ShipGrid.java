@@ -3,6 +3,8 @@ package it.polimi.ingsw.model.Ship;
 import it.polimi.ingsw.model.components.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
 import java.util.Optional;
 
 import static javax.lang.model.type.TypeKind.NULL;
@@ -13,17 +15,32 @@ import static javax.lang.model.type.TypeKind.NULL;
  */
 public class ShipGrid {
     private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
-    //private Ship ship;
+    private Ship ship;
     private int numOfComponents;
-    private final int height;       //the heigh of the grid should be a costant
-    private final int width;        //the width of the grid should also be a costant
-    private final ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
+    private int height;       //the height of the grid should be a constant
+    private int width;        //the width of the grid should also be a constant
+    private ArrayList<ArrayList<Boolean>> forbiddenCoordinates; //viene creata dentro il costruttore in base al tipo di gioco
 
+    /**
+     * Game constructor
+     * @param forbiddenCoordinates
+     * @deprecated
+     */
     public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){ // bisogna selezionare in base al tipo di game
         this.width = 7;
         this.height = 5;
         this.forbiddenCoordinates = forbiddenCoordinates;
     }
+
+    public ShipGrid(Ship ship, boolean isTrialGame){
+        this.ship = ship;
+        initializeForbiddenCoordinates(isTrialGame);
+        numOfComponents = 0;
+        this.width = 7;
+        this.height = 5;
+    }
+
+    public ShipGrid(){}
 
     public Optional<ShipComponent> getComponentAt(Coordinates coordinates) {
         // the coordinate x will look at the index of the second iteration,
@@ -192,5 +209,38 @@ public class ShipGrid {
 
     public ArrayList<ArrayList<Boolean>> getForbiddenCoordinates(){
         return forbiddenCoordinates;
+    }
+
+    /**
+     * This method is used to create the grid associated with player's ship
+     * @param isTrialGame specify if this is a trial game
+     */
+    public void initializeForbiddenCoordinates(boolean isTrialGame){
+        ArrayList<ArrayList<Boolean>> res = new ArrayList<>();
+        if(isTrialGame) {
+            Boolean[][] startvalues = {{true, true, true, false, true, true, true },
+                                      {true, true, false, false, false, true, true },
+                                        {true, false, false, false, false, false, true },
+                                        {true, false, false, false, false, false, true },
+                                        {true, false, false, true, false, false, true }};
+            res = new ArrayList<>();
+            for (Boolean[] level1: startvalues) {
+                ArrayList<Boolean> list =new ArrayList<>(Arrays.asList(level1));
+                res.add(list);
+            }
+        }
+        else{
+            Boolean[][] startvalues = {{true, true, false, true, false, true, true },
+                                        {true, false, false, false, false, false, true },
+                                        {false, false, false, false, false, false, false },
+                                         {false, false, false, false, false, false, false },
+                                        {false, false, false, true, false, false, false }};
+             res = new ArrayList<>();
+            for (Boolean[] level1: startvalues) {
+                ArrayList<Boolean> list =new ArrayList<>(Arrays.asList(level1));
+                res.add(list);
+            }
+        }
+        forbiddenCoordinates = res;
     }
 }

@@ -20,6 +20,7 @@ public class Player {
     private PlayerHand hand;
     private PlayerFiniteStateMachine finiteStateMachine;
     private Game game;
+    private boolean isSpectator;
     /**
      * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
@@ -29,6 +30,7 @@ public class Player {
      * Class constructor
      * @param nickname the nickname of the player
      * @param rocketColor the rocket color assigned to the player in the lobby
+     * @deprecated
      * */
     public Player(String nickname, RocketColor rocketColor, Game game){ //nickname is checked in the controller
         this.nickname = nickname;
@@ -39,9 +41,31 @@ public class Player {
         droppedOut=false;
         this.game=game;
         ship=new Ship(); //da finire una volta scritto il costruttore di Ship
+        hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
+        finiteStateMachine = new PlayerFiniteStateMachine(this, game);
+    }
+
+    /**
+     * Class constructor
+     * @param nickname the name of the player
+     * @param game reference to current game
+     */
+    public Player(String nickname, Game game){ //nickname is checked in the controller
+        this.nickname = nickname;
+        playerIsOnline=true;
+        potentiallyDead=false;
+        credits=0;
+        firstPlayer=false;
+        playerPos=0;
+        droppedOut=false;
+        this.game=game;
+        isSpectator=false;
+        ship=new Ship(this);
         hand = new PlayerHand();//da finire una volta scritto il costruttore di PlayerHand
         finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
+
+
 
     /**
      * Default constructor
@@ -196,6 +220,15 @@ public class Player {
      */
     public RocketColor getRocketColor(){
         return rocketColor;
+    }
+
+
+    /**
+     * Retrieves if this player is a spectator
+     * @return the value of isSpectator attribute
+     */
+    public boolean isSpectator(){
+        return isSpectator;
     }
 
 
