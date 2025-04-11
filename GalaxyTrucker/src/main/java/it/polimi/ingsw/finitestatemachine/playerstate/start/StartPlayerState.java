@@ -26,10 +26,11 @@ public class StartPlayerState implements PlayerState {
     // FUNCTIONAL INTERFACE
     private final Command startCommand = (message) -> {
         //fa cose
-        boolean bool = false; //server solo per questo esempio per distinguere i due casi in cui (return code = 0 / return code = 1)
+        boolean bool = true; //server solo per questo esempio per distinguere i due casi in cui (return code = 0 / return code = 1)
         modelStateMessage = new ModelStateMessage(game);
         if (bool) {
             modelStateMessage.registerAll("Il model del gioco é stato creato!");
+            System.out.println("Il model del gioco é stato creato!"); //debugging
             //esiste anche la chiamata register(player)
             return 0;
         } else {
