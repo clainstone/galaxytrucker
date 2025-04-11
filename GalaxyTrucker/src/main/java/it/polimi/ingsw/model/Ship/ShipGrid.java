@@ -65,7 +65,18 @@ public class ShipGrid {
         */
     }
 
-    public ShipGrid(){}
+    public ShipGrid(){
+        this.width = 7;
+        this.height = 5;
+        configuration = new ArrayList<>(5);
+        for(int i=0; i<this.width; i++){
+            ArrayList<Optional<ShipComponent>> components = new ArrayList<Optional<ShipComponent>>(7);
+            for(int j=0; j<this.height; j++){
+                components.add(Optional.empty());
+            }
+            configuration.add(components);
+        }
+    }
 
     public Optional<ShipComponent> getComponentAt(Coordinates coordinates) {
         // the coordinate x will look at the index of the second iteration,

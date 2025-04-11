@@ -37,7 +37,6 @@ public class Ship {
      * @deprecated
      */
     public Ship() {
-
     }
 
     public Ship(Player player){
