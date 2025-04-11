@@ -121,7 +121,7 @@ public class ComponentPool {
      * Instantiates all the starting ShipComponents and places them in the pool of covered tiles.
      * @author Alessandro Palliccia
      */
-    private void createComponents(){
+    public void createComponents(){
         String stdPath = "src/main/resources/components";
         Set<String> fileSet = listFilesUsingJavaIO(stdPath);
         ArrayList<ShipComponent> tmp = new ArrayList<>();
@@ -153,4 +153,6 @@ public class ComponentPool {
                 .map(File::getName)
                 .collect(Collectors.toSet());
     }
+
+
 }

@@ -20,6 +20,7 @@ public class ModelStateMessage extends Message {
     private Game game;
     private String gameState;
     private Map<String, OutPutMessage> playersPrompts;
+    private String modelStateString;
 
     /**
      * No-args constructor
@@ -68,7 +69,8 @@ public class ModelStateMessage extends Message {
      */
     public void serialize() throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new Jdk8Module()).writeValueAsString(game);
+        modelStateString = mapper.registerModule(new Jdk8Module()).writeValueAsString(game);
+        System.out.println(modelStateString); //debug
     }
 
     public Map<String, OutPutMessage> getPlayersPrompts() {

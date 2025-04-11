@@ -30,7 +30,7 @@ public class StartPlayerState implements PlayerState {
         modelStateMessage = new ModelStateMessage(game);
         if (bool) {
             modelStateMessage.registerAll("Il model del gioco é stato creato!");
-            System.out.println("Il model del gioco é stato creato!"); //debugging
+            System.out.println("Il model del gioco é stato creato!" + "\n"); //debugging
             //esiste anche la chiamata register(player)
             return 0;
         } else {
