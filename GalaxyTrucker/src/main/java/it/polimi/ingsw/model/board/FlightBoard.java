@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.board;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.deck.*;
 import it.polimi.ingsw.model.Game.*;
@@ -10,6 +11,7 @@ import java.util.*;
 /**
  * @author Alessandro Palliccia
  */
+@JsonIgnoreProperties(value = {"game", "deckMaster"})
 public class FlightBoard {
     private SmallDeck firstDeck;
     private SmallDeck secondDeck;
@@ -30,7 +32,7 @@ public class FlightBoard {
     /**
      * FlightBoard constructor
      *
-     * @param flag describes if this is a trial game, it's setted once at the start of the game.
+     * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
         //it creates all game's cards
@@ -210,10 +212,10 @@ public class FlightBoard {
     /**
      * Getter of the current card
      *
-     * @return the current card
+     * @return the optional of the current card
      */
-    public Card getCurrentCard() {
-        return currentCard.get();
+    public Optional<Card> getCurrentCard() {
+        return currentCard;
     }
 
     /**

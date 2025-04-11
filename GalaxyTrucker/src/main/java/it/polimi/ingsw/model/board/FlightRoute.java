@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.board;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.model.player.Player;
 
@@ -10,6 +11,7 @@ import java.util.*;
  *
  * @author alessandro
  */
+
 public class FlightRoute {
     /**
      * Represents the first starting position on this level game

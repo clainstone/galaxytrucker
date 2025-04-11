@@ -1,6 +1,8 @@
 package it.polimi.ingsw.finitestatemachine.playerstate;
 
+import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.model.Game.Game;
 
 /**
  * Interface representing the state of a player in a finite state machine (FSM) during the game.
@@ -9,7 +11,7 @@ import it.polimi.ingsw.messages.Message;
 
 public interface PlayerState {
 
-    String name = new String();
+
     /**
      * Handles the actions required when entering a new player state with a specific message in the finite state machine.
      */
@@ -25,7 +27,7 @@ public interface PlayerState {
      * in the finite state machine.
      * @param message the message containing details or commands to be handled by the player's current state
      */
-    public void acceptMessage(Message message);
+    public void acceptMessage(InputMessage message);
 
     public String getName();
 

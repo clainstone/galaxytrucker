@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.others;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * Goods class. An instance of this class represents a stack of Goods of a specific color.
  * @author Daniele Panza
  */

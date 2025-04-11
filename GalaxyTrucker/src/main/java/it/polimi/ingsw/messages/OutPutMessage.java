@@ -6,9 +6,10 @@ package it.polimi.ingsw.messages;
 public class OutPutMessage extends Message {
     String prompt;
     String receiver;
-    public OutPutMessage(String type, String sender, String prompt) {
+    public OutPutMessage(String type, String sender, String prompt, String receiver) {
         super(type, sender);
         this.prompt = prompt;
+        this.receiver = receiver;
     }
 
     /**

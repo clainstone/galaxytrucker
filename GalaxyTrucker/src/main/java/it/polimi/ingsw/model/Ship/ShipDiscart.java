@@ -1,9 +1,11 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.util.ArrayList;
 
+@JsonIgnoreProperties(value = {"ship"})
 public class ShipDiscart {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;

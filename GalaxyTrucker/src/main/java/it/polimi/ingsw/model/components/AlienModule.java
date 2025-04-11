@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens.
  * @author Daniele Panza
  */
@@ -91,11 +92,9 @@ public class AlienModule extends ShipComponent{
             System.out.println(e.getMessage());
         }
     }
-    //NOTA: il metodo qua sopra è stato scritto e pensato come se ci fossero i metodi getNorthComponent, ... nella classe ShipGrid
-    // nel caso si decida diversamente va modificato il metodo
 
     /**
-     * Connects a Cabin to the AlienModule.
+     * Connects a specific Cabin to the AlienModule.
      * If the Cabin is already connected, it throws an error line.
      * @param cabin the Cabin to be connected
      * @throws AlreadyPresentException if the Cabin is already connected to the AlienModule
@@ -104,7 +103,7 @@ public class AlienModule extends ShipComponent{
         if(connectedCabins.contains(cabin)) {
             connectedCabins.addFirst(cabin);
         } else {
-            throw new AlreadyPresentException("the cabin is already connected");
+            throw new AlreadyPresentException("The cabin is already connected");
         }
     }
 
@@ -117,7 +116,7 @@ public class AlienModule extends ShipComponent{
     }
 
     /**
-     * Disconnects a Cabin if it is connected to the AlienModule.
+     * Disconnects a specific Cabin if it is connected to the AlienModule.
      * If the Cabin is not found, it throws an error line.
      * @param cabin the Cabin to be disconnected
      * @throws NoSuchElementException if the Cabin to be disconnected is not found connected to the AlienModule
@@ -140,11 +139,11 @@ public class AlienModule extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the List of Cabins connected to the AlienModule.
+     * Gives access to a copy of the LinkedList of Cabins connected to the AlienModule.
      * If there are no Cabins connected, it returns a null pointer.
-     * @return a copy of List of Cabins connected to the AlienModule (or a null pointer, in case of no Cabins connected)
+     * @return a copy of LinkedList of Cabins connected to the AlienModule (or a null pointer, in case of no Cabins connected)
      */
-    public List<Cabin> getConnectedCabins() {
+    public LinkedList<Cabin> getConnectedCabins() {
         try {
             return new LinkedList<>(connectedCabins);
         } catch (NullPointerException e) {

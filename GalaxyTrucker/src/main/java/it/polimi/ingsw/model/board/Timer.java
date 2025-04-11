@@ -1,8 +1,11 @@
 package it.polimi.ingsw.model.board;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 /**Model's representation of the game timer
  * @author alessandro
  */
+@JsonIgnoreProperties(value = {"flightBoard"})
 public class Timer {
     /**
      * it represents the Time since the timer has been started

@@ -1,19 +1,16 @@
 package it.polimi.ingsw.finitestatemachine.playerstate.start;
 
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
-import it.polimi.ingsw.messages.Message;
-import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.messages.InputMessage;
 
-public class startPlayerState implements PlayerState {
+public class ChoosingRocketState implements PlayerState {
 
-    public startPlayerState() {}
+   public ChoosingRocketState() {
+
+   }
 
     @Override
     public void enter() {
-
-    }
-    @Override
-    public void acceptMessage(Message message) {
 
     }
 
@@ -23,7 +20,12 @@ public class startPlayerState implements PlayerState {
     }
 
     @Override
+    public void acceptMessage(InputMessage message) {
+
+    }
+
+    @Override
     public String getName() {
-        return name;
+        return "";
     }
 }

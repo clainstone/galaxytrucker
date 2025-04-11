@@ -2,7 +2,6 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.model.card.*;
 
 /**
  * Abstract class representing a component of a spaceship defining:

@@ -1,0 +1,10 @@
+Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
+-il costruttore non vuoto di ComponentPool ha dei parametri nella sua signature che in realtà sono inutili.
+    Va fixato in qualche modo. Il problema è che rimuovendoli si avrebbe la stessa signature del costruttore vuoto
+    e questo non va bene. Una soluzione sarebbe aggiungere un qualche attributo potenzialmente utile alla classe, così
+    si potrebbe passarlo in input al costruttore e si avrebbe una signature differente.
+    Magari si potrebbe passare in input il path da usare in createComponent, al posto di averlo già segnato lì dentro.
+-i setter "setCoveredTiles" e "setUncoveredTiles" in ComponentPool si possono rimuovere in quanto superflui.
+    Sono usati solo da Jackson, ma in realtà Jackson non necessita dei setter.
+-la classe IncorrectIndexException è inutile, in quanto l'eccezione di default IndexOutOfBoundsException viene lanciata
+    in quei casi. Va tolta la classe e sistemati i suoi utilizzi
