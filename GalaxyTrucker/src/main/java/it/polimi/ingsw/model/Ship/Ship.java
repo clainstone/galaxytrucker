@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.others.Alien;
@@ -13,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-
+@JsonIgnoreProperties(value = {"p1"})
 public class Ship {
     private Player p1;
     private ShipGrid shipgrid;
@@ -975,6 +977,7 @@ public class Ship {
  * @author Alessandro Palliccia
  */
 
+@JsonIgnoreType
 class FragmentationChecker {
     private Ship ship;
     private Map<ShipComponent, AssemblyErrorType> errorMap;
@@ -1177,7 +1180,7 @@ class FragmentationChecker {
  * Every node contains only one and one ShipComponent
  * @author Alessandro Palliccia
  */
-
+@JsonIgnoreType
 class Node {
     /**
      * Reference to the component contained by this node
@@ -1209,6 +1212,8 @@ class Node {
  *
  * @author Alessandro Palliccia
  */
+
+@JsonIgnoreType
 enum NodeColor {
     WHITE,
     GREY,

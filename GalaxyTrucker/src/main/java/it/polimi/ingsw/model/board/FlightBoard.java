@@ -45,7 +45,7 @@ public class FlightBoard {
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
         //it creates all components
         componentPool = new ComponentPool();
-        if (isTrialRunFlightBoard) {
+        if (!isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();
             thirdDeck = deckMaster.generateSmallDeck();
@@ -283,6 +283,14 @@ public class FlightBoard {
      */
     public ComponentPool getComponentPool() {
         return componentPool;
+    }
+
+    /**
+     * Getter for the deckMaster attribute.
+     * @return the DeckMaster instance associated with the FlightBoard
+     */
+    public DeckMaster getDeckMaster() {
+        return deckMaster;
     }
 }
 

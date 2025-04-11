@@ -11,6 +11,9 @@ import it.polimi.ingsw.model.Game.Game;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Represents the first state that is assigned to PlayerFiniteStateMachine
+ */
 @JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateMessage" })
 public class StartPlayerState implements PlayerState {
 
@@ -23,10 +26,11 @@ public class StartPlayerState implements PlayerState {
     // FUNCTIONAL INTERFACE
     private final Command startCommand = (message) -> {
         //fa cose
-        boolean bool = false; //server solo per questo esempio per distinguere i due casi in cui (return code = 0 / return code = 1)
+        boolean bool = true; //server solo per questo esempio per distinguere i due casi in cui (return code = 0 / return code = 1)
         modelStateMessage = new ModelStateMessage(game);
         if (bool) {
             modelStateMessage.registerAll("Il model del gioco é stato creato!");
+            System.out.println("Il model del gioco é stato creato!" + "\n"); //debugging
             //esiste anche la chiamata register(player)
             return 0;
         } else {
@@ -39,6 +43,11 @@ public class StartPlayerState implements PlayerState {
     public StartPlayerState() {
     }
 
+    /**
+     * Class constructor
+     * @param game reference to current game
+     * @param playerFiniteStateMachine reference to playerFiniteStateMachine
+     */
     public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         this.game = game;
         name = "START_STATE";
@@ -47,6 +56,7 @@ public class StartPlayerState implements PlayerState {
         commandMap.put("START", startCommand);
     }
 
+
     @Override
     public void enter() {
 
@@ -54,6 +64,7 @@ public class StartPlayerState implements PlayerState {
 
     @Override
     public void acceptMessage(InputMessage message) {
+        //gli status code possono essere utilizzati per selezionare gli stati futuri
         int statusCode = 0;
         statusCode = commandMap.get(message.getCommand()).execute(message);
         if (statusCode == 0)

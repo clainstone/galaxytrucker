@@ -1,5 +1,6 @@
 package it.polimi.ingsw.finitestatemachine;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
@@ -13,6 +14,7 @@ import it.polimi.ingsw.finitestatemachine.playerstate.*;
  * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
  */
 
+@JsonIgnoreProperties(value = {"player", "game"})
 public class PlayerFiniteStateMachine {
     /**
      * Reference to the owner of this finite state machine
@@ -22,6 +24,8 @@ public class PlayerFiniteStateMachine {
      * Reference to the current state of this FSM
      */
     private PlayerState currentState;
+
+    private String playerName;
 
     /**
      * Reference to the current game
@@ -38,6 +42,7 @@ public class PlayerFiniteStateMachine {
         this.player = player;
         this.game = game;
         currentState = new StartPlayerState(game, this);
+        this.playerName = player.getNickname();
     }
 
     /**
@@ -94,6 +99,14 @@ public class PlayerFiniteStateMachine {
      */
     public Game getGame() {
         return game;
+    }
+
+    /**
+     * Retrieves the name of the player
+     * @return the name of the player
+     */
+    public String getPlayerName() {
+        return playerName;
     }
 
 

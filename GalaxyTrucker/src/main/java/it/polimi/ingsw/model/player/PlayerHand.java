@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.player;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.util.Optional;
@@ -9,6 +10,8 @@ import java.util.Optional;
  * @author alessandro
  *
  */
+@JsonIgnoreProperties(value = {"player"})
+
 public class PlayerHand {
     private Optional<ShipComponent> currentTile;
     private Player player;

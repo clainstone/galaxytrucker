@@ -19,7 +19,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = Shield.class, name = "SHIELD"),
         @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
 })
-public abstract class ShipComponent {
+public abstract class   ShipComponent {
     private String id;
     private Side north;
     private Side south;
