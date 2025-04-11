@@ -11,7 +11,7 @@ import java.util.*;
 /**
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = {"game"})
+@JsonIgnoreProperties(value = {"game", "deckMaster"})
 public class FlightBoard {
     private SmallDeck firstDeck;
     private SmallDeck secondDeck;
@@ -283,6 +283,14 @@ public class FlightBoard {
      */
     public ComponentPool getComponentPool() {
         return componentPool;
+    }
+
+    /**
+     * Getter for the deckMaster attribute.
+     * @return the DeckMaster instance associated with the FlightBoard
+     */
+    public DeckMaster getDeckMaster() {
+        return deckMaster;
     }
 }
 

@@ -45,6 +45,7 @@ public class DeckMaster extends Deck {
             if(tmpCard.getLevel().equals(CardLevel.ONE)){
                 count1++;
                 currentNumOfCards--;
+                cards.remove(tmpCard);
                 tmp.add(tmpCard);
             }
         }
@@ -53,6 +54,7 @@ public class DeckMaster extends Deck {
             if(tmpCard.getLevel().equals(CardLevel.TWO)){
                 count2++;
                 currentNumOfCards--;
+                cards.remove(tmpCard);
                 tmp.add(tmpCard);
             }
         }
