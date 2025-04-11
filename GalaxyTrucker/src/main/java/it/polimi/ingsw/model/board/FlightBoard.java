@@ -11,7 +11,7 @@ import java.util.*;
 /**
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = {"game", "deckMaster"})
+@JsonIgnoreProperties(value = {"game"})
 public class FlightBoard {
     private SmallDeck firstDeck;
     private SmallDeck secondDeck;
@@ -45,7 +45,7 @@ public class FlightBoard {
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
         //it creates all components
         componentPool = new ComponentPool();
-        if (isTrialRunFlightBoard) {
+        if (!isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();
             thirdDeck = deckMaster.generateSmallDeck();
