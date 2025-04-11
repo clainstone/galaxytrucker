@@ -1,6 +1,8 @@
 package it.polimi.ingsw.finitestatemachine.playerstate.start;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.finitestatemachine.Command;
+import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.ModelStateMessage;
@@ -9,33 +11,38 @@ import it.polimi.ingsw.model.Game.Game;
 import java.util.HashMap;
 import java.util.Map;
 
+@JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateMessage" })
 public class StartPlayerState implements PlayerState {
 
     private Game game;
     private String name;
     private Map<String, Command> commandMap;
+    private PlayerFiniteStateMachine playerFiniteStateMachine;
+    private ModelStateMessage modelStateMessage;
 
-    // FUNCTIONAL INTERFACE : STARTCOMMAND
+    // FUNCTIONAL INTERFACE
     private final Command startCommand = (message) -> {
         //fa cose
-        ModelStateMessage modelStateMessage = new ModelStateMessage(game);
-        try {
-            modelStateMessage.serialize();
+        boolean bool = false; //server solo per questo esempio per distinguere i due casi in cui (return code = 0 / return code = 1)
+        modelStateMessage = new ModelStateMessage(game);
+        if (bool) {
             modelStateMessage.registerAll("Il model del gioco é stato creato!");
-            modelStateMessage.sendMessage();
-            //bisogna invocare la prossima transizione
-        } catch (Exception e) {
-            System.out.println("error serializing ModelStateMessage");
+            //esiste anche la chiamata register(player)
+            return 0;
+        } else {
+            modelStateMessage.registerAll("Non andato a buon fine, non verrá eseguita la transizione al prossimo stato");
+            //esiste anche la chiamata register(player)
+            return 1;
         }
-
     };
 
     public StartPlayerState() {
     }
 
-    public StartPlayerState(Game game) {
+    public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         this.game = game;
         name = "START_STATE";
+        this.playerFiniteStateMachine = playerFiniteStateMachine;
         commandMap = new HashMap<>();
         commandMap.put("START", startCommand);
     }
@@ -47,7 +54,10 @@ public class StartPlayerState implements PlayerState {
 
     @Override
     public void acceptMessage(InputMessage message) {
-        commandMap.get(message.getCommand()).execute(message);
+        int statusCode = 0;
+        statusCode = commandMap.get(message.getCommand()).execute(message);
+        if (statusCode == 0)
+            playerFiniteStateMachine.transition(new ChoosingRocketState(), modelStateMessage);
     }
 
     @Override

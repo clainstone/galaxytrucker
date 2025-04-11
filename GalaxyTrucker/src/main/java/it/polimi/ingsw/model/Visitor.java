@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.card.*;
 
@@ -7,6 +8,7 @@ import it.polimi.ingsw.model.card.*;
  * of card. In particular every implementation of visit change all the current firstLevelStates of players to assign
  * a new one specific to the card just drawn.
  */
+@JsonIgnoreProperties(value = { "game" })
 public class Visitor {
     private Game game;
     public Visitor(Game game) {

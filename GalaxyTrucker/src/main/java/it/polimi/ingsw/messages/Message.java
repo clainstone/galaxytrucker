@@ -43,7 +43,7 @@ abstract public class Message {
         return sender;
     }
     
-    public void setSender(String s) {
+    public void setSender(String sender) {
         this.sender = sender;
     }
 

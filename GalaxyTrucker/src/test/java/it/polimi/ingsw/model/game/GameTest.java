@@ -22,12 +22,12 @@ public class GameTest {
     private static InputMessage inputMessage;
     private static   LinkedBlockingQueue<ModelStateMessage> queue;
     @BeforeClass
-    public static void setUpBeforeClass() throws Exception {
+    public static void setUpBeforeClass()  {
         queue = new LinkedBlockingQueue<>();
         ObjectMapper mapper = new ObjectMapper();
         try(
                 FileReader reader = new FileReader("src/main/resources/messages/startmessages/startMessage.json");
-                BufferedReader bufferedReader = new BufferedReader(reader);
+                BufferedReader bufferedReader = new BufferedReader(reader)
         ){
             inputMessage = mapper.readValue(bufferedReader, InputMessage.class);
             System.out.println(inputMessage.getAttributesMap().get("FourthPlayerNick"));

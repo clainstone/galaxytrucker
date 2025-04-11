@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.player;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
@@ -11,6 +12,7 @@ import it.polimi.ingsw.model.Ship.*;
  *
  * @author Alessandro Palliccia
  */
+@JsonIgnoreProperties(value = { "game" })
 public class Player {
     private String nickname;
     private boolean playerIsOnline;

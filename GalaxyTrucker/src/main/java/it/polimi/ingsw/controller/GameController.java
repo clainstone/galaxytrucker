@@ -16,8 +16,8 @@ public class GameController implements Controller {
      */
     private Game game;
     private GameState gameState;
-    private LinkedBlockingQueue<InputMessage> inboundQueue;
-    private LinkedBlockingQueue<ModelStateMessage> outboundQueue;
+    private final LinkedBlockingQueue<InputMessage> inboundQueue;
+    private final LinkedBlockingQueue<ModelStateMessage> outboundQueue;
 
     public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
             , LinkedBlockingQueue<ModelStateMessage> outboundQueue) {

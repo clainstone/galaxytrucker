@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-@JsonIgnoreProperties(value = {"outboundQueue" })
+@JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
 public class Game {
     private GameState gameState;
     private int numOfCurrentPlayers;
@@ -171,7 +171,7 @@ public class Game {
 
     public void acceptMessage(InputMessage message) {
         boolean found = false;
-        String sender = message.getAttributesMap().get("sender");
+        String sender = message.getSender();
         if(sender.equals("SYSTEM")){
             //GESTIONE DISCONNESSIONI
         }

@@ -1,7 +1,9 @@
 package it.polimi.ingsw.finitestatemachine;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.ModelStateMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.finitestatemachine.playerstate.*;
@@ -35,7 +37,7 @@ public class PlayerFiniteStateMachine {
     public PlayerFiniteStateMachine(Player player, Game game) {
         this.player = player;
         this.game = game;
-        currentState = new StartPlayerState(game);
+        currentState = new StartPlayerState(game, this);
     }
 
     /**
@@ -54,10 +56,17 @@ public class PlayerFiniteStateMachine {
      * @param newState the new state
      */
 
-    public void transition(PlayerState newState) {
+    public void transition(PlayerState newState, ModelStateMessage modelStateMessage){
         currentState.exit();
         currentState = newState;
         newState.enter();
+        try {
+            modelStateMessage.serialize();
+            modelStateMessage.sendMessage();
+        }
+        catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
     }
 
     /**
