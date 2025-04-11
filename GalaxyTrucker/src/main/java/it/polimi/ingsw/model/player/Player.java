@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.player;
 
 import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
 
@@ -66,7 +67,7 @@ public class Player {
         this.game = game;
         isSpectator = false;
         ship = new Ship(this);
-        hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
+        hand = new PlayerHand(this);
         finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
 
@@ -238,6 +239,14 @@ public class Player {
      */
     public boolean isSpectator() {
         return isSpectator;
+    }
+
+    /**
+     * Triggers player's finite state machine input
+     * @param message the input message to be used as input
+     */
+    public void acceptMessage(InputMessage message) {
+        finiteStateMachine.acceptMessage(message);
     }
 
 

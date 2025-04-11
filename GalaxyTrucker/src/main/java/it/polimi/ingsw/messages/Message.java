@@ -1,11 +1,20 @@
 package it.polimi.ingsw.messages;
 
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.model.components.*;
 
+import java.util.List;
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "type", visible = true)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = InputMessage.class, name = "INPUT_MESSAGE"),
+        @JsonSubTypes.Type(value = ModelStateMessage.class, name = "MODEL_STATE_MESSAGE"),
+        @JsonSubTypes.Type(value = OutPutMessage.class, name = "OUTPUT_STATE_MESSAGE"),
+
+})
 abstract public class Message {
     private String type;
     private String sender;
-
 
     /**
      * Void constructor used by Jackson framework

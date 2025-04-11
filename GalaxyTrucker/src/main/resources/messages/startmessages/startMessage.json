@@ -1,0 +1,5 @@
+
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"START","attributesMap": { "isTrial" : "false" , "FirstPlayerNick" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2", "ThirdPlayerNick" : "PLAYER3", "FourthPlayerNick" :  "PLAYER4"}}
+
+
+

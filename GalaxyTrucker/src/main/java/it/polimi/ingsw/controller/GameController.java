@@ -16,16 +16,35 @@ public class GameController implements Controller {
      */
     private Game game;
     private GameState gameState;
-    private LinkedBlockingQueue<InputMessage> inboundQueue = new LinkedBlockingQueue<>();
+    private LinkedBlockingQueue<InputMessage> inboundQueue;
+    private LinkedBlockingQueue<ModelStateMessage> outboundQueue;
+
     public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
-    ,LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
-
-
+            , LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
+        this.inboundQueue = inboundQueue;
+        this.outboundQueue = outboundQueue;
+        this.game = new Game(startMessage, outboundQueue);
     }
 
+    /**
+     * Used to listen messages coming from network module
+     */
+    public void listen() {
+        while (true) {
+            try {
+                InputMessage message = inboundQueue.take();
+                if (message.getCommand().equals("POISON")) break;
+                new Thread(() -> {
+                    game.acceptMessage(message);
+                }).start();
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug
+                e.printStackTrace();
+            }
 
-
-
+        }
+    }
 
 
 }

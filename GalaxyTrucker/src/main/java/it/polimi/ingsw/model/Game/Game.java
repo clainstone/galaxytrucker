@@ -6,6 +6,7 @@ import it.polimi.ingsw.messages.ModelStateMessage;
 import it.polimi.ingsw.model.Visitor;
 import it.polimi.ingsw.model.board.FlightBoard;
 import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.utils.Parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -22,12 +23,12 @@ public class Game {
     private ArrayList<String> playerNickList;
     private LinkedBlockingQueue<ModelStateMessage> outboundQueue = new LinkedBlockingQueue<>();
     private int numOfPlayers;
-    private boolean isTrial;
+    private Boolean isTrial;
     private Visitor visitor;
 
     public Game(InputMessage startMessage, LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
         this.outboundQueue = outboundQueue;
-        isTrial = (boolean) startMessage.getAttributesMap().get("TypeOfGame");
+        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
         //ora è necessario creare ogni giocatore in base alla lista dei nomi dei giocatori
         //quando tale costruttore termina notifica ai giocatori la creazione del gioco, il controller mette in ascolto l'inbound queue
@@ -36,8 +37,7 @@ public class Game {
         flightBoard = new FlightBoard(isTrial, this); //crea anche tutte le carte
         //Visitor got reference to this game, is crucial to change states
         visitor = new Visitor(this);
-
-
+        acceptMessage(startMessage);
     }
 
     public Game() {
@@ -107,18 +107,21 @@ public class Game {
      */
     private ArrayList<String> getPlayerNames(InputMessage inputMessage) {
         playerNickList = new ArrayList<String>();
-        HashMap<String, ?> attributesMap = new HashMap<>();
+        HashMap<String, String> attributesMap = new HashMap<>();
         attributesMap = inputMessage.getAttributesMap();
-        this.numOfPlayers = (int) attributesMap.get("NumOfPlayers");
         playerList = new ArrayList<>(numOfPlayers);
-        if (attributesMap.containsKey("FirstPlayerNick"))
-            playerNickList.add((String) attributesMap.get("FirstPlayerNick"));
-        if (attributesMap.containsKey("SecondPlayerNick"))
-            playerNickList.add((String) attributesMap.get("SecondPlayerNick"));
-        if (attributesMap.containsKey("ThirdPlayerNick"))
-            playerNickList.add((String) attributesMap.get("ThirdPlayerNick"));
-        if (attributesMap.containsKey("FourthPlayerNick"))
-            playerNickList.add((String) attributesMap.get("FourthPlayerNick"));
+        if (attributesMap.containsKey("FirstPlayerNick")) {
+            playerNickList.add( attributesMap.get("FirstPlayerNick"));
+        }
+        if (attributesMap.containsKey("SecondPlayerNick")) {
+            playerNickList.add(attributesMap.get("SecondPlayerNick"));
+        }
+        if (attributesMap.containsKey("ThirdPlayerNick")) {
+            playerNickList.add(attributesMap.get("ThirdPlayerNick"));
+        }
+        if (attributesMap.containsKey("FourthPlayerNick")) {
+            playerNickList.add(attributesMap.get("FourthPlayerNick"));
+        }
         return playerNickList;
     }
 
@@ -131,6 +134,9 @@ public class Game {
             playerList.add(new Player(playerNick, this));
         }
         numOfPlayers = playerList.size();
+        if(numOfPlayers == 0) {
+            throw new IllegalArgumentException("ERROR : This game can't start with zero players");
+        }
     }
 
     /**
@@ -154,7 +160,7 @@ public class Game {
     public void sendMessage(ModelStateMessage message) {
         synchronized (outboundQueue) {
             try {
-                System.out.println("Tutto ha funzionato");
+                System.out.println("Tutto ha funzionato"); //debug
                 outboundQueue.offer(message, 1, TimeUnit.DAYS);
             } catch (InterruptedException e) {
                 System.out.println("ERRORE : sendMessage interruptedexception");
@@ -162,4 +168,24 @@ public class Game {
         }
 
     }
+
+    public void acceptMessage(InputMessage message) {
+        boolean found = false;
+        String sender = message.getAttributesMap().get("sender");
+        if(sender.equals("SYSTEM")){
+            //GESTIONE DISCONNESSIONI
+        }
+        else{
+            for (Player player : playerList) {
+                if(sender.equals(player.getNickname())){
+                    found = true;
+                    player.acceptMessage(message);
+                }
+            }
+            if(!found){
+                throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
+            }
+        }
+    }
+
 }

@@ -33,3 +33,8 @@
         Piuttosto, non lo si considera un errore, ma quando si procede a fare i passaggi numerati qua sopra, e si arriva al numero 1, se la List creata è vuota, si controlla il valore di "HumanCrewMembers" in Ship. Se è == 0, il giocatore perde.
 
 - nel controller la coda in entrata viene letta da un thread (in loop) quando vede un nuovo messaggio, crea un nuovo thread e continua ad ascoaltare
+-La lobby con i giocatori in attesa continua ad esistere fino a quando tutti i giocatori non dicono via(timeout).
+  Quando i giocatori concordano la partenza del gioco allora la lobby esegue la commutazione di contesto :
+     -crea il controller passando al costruttore le due code ed il messaggio di start
+     -si distrugge
+     -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori

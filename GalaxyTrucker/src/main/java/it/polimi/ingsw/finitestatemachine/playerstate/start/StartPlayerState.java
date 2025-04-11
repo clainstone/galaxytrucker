@@ -17,6 +17,7 @@ public class StartPlayerState implements PlayerState {
 
     // FUNCTIONAL INTERFACE : STARTCOMMAND
     private final Command startCommand = (message) -> {
+        //fa cose
         ModelStateMessage modelStateMessage = new ModelStateMessage(game);
         try {
             modelStateMessage.serialize();
