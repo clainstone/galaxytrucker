@@ -9,3 +9,7 @@ import it.polimi.ingsw.messages.InputMessage;
 public interface Command {
     int execute(InputMessage message);
 }
+
+
+
+

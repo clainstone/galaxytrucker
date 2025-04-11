@@ -37,7 +37,7 @@ public class GameController implements Controller {
                 new Thread(() -> {
                     game.acceptMessage(message);
                 }).start();
-                Thread.sleep(10);
+                Thread.sleep(1);
             } catch (InterruptedException e) {
                 System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug
                 e.printStackTrace();

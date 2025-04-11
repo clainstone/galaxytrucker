@@ -17,6 +17,8 @@ public class Timer {
     public Timer(FlightBoard flightBoard, int maxTime) {
         this.flightBoard = flightBoard;
         this.maxTime = maxTime;
+        remainingTime = 0;
+        startTime = System.currentTimeMillis();
     }
 
     /**
@@ -26,6 +28,7 @@ public class Timer {
     /**
      * Starts the timer with maxTime capacity
      */
+
     public void start() {
         while (true) {
             if (System.currentTimeMillis() - startTime < maxTime)

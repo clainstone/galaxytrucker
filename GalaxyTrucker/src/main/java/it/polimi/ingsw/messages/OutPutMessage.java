@@ -5,7 +5,7 @@ package it.polimi.ingsw.messages;
  */
 public class OutPutMessage extends Message {
     String prompt;
-    String receiver;
+    String receiver;//di troppo, da togliere
     public OutPutMessage(String type, String sender, String prompt, String receiver) {
         super(type, sender);
         this.prompt = prompt;

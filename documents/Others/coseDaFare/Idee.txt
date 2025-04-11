@@ -40,3 +40,5 @@
      -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori
 
 - vanno poi rimossi tutti i commenti (e le parti di codice trasformate in commenti) che risultano superflui
+
+-il player é in ascolto come un macchina a stati finiti, prende il tipo di messaggio di output ed ha un comando associato
