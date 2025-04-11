@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.components.*;
 
@@ -14,6 +15,7 @@ import static javax.lang.model.type.TypeKind.NULL;
  *
  *
  */
+@JsonIgnoreProperties(value = {"ship"})
 public class ShipGrid {
     private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private Ship ship;

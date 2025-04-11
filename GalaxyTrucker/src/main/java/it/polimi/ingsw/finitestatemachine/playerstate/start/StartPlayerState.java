@@ -11,6 +11,9 @@ import it.polimi.ingsw.model.Game.Game;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Represents the first state that is assigned to PlayerFiniteStateMachine
+ */
 @JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateMessage" })
 public class StartPlayerState implements PlayerState {
 
@@ -39,6 +42,11 @@ public class StartPlayerState implements PlayerState {
     public StartPlayerState() {
     }
 
+    /**
+     * Class constructor
+     * @param game reference to current game
+     * @param playerFiniteStateMachine reference to playerFiniteStateMachine
+     */
     public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         this.game = game;
         name = "START_STATE";
@@ -47,6 +55,7 @@ public class StartPlayerState implements PlayerState {
         commandMap.put("START", startCommand);
     }
 
+
     @Override
     public void enter() {
 
@@ -54,6 +63,7 @@ public class StartPlayerState implements PlayerState {
 
     @Override
     public void acceptMessage(InputMessage message) {
+        //gli status code possono essere utilizzati per selezionare gli stati futuri
         int statusCode = 0;
         statusCode = commandMap.get(message.getCommand()).execute(message);
         if (statusCode == 0)
