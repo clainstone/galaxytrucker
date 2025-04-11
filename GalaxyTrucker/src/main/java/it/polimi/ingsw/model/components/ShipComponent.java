@@ -4,10 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 /**
- * Abstract class representing a component of a spaceship defining:
- * <ul>
- *     <strong>Side</strong><br><strong>Position</strong><br><strong>LoadType</strong>
- * </ul>
+ * ShipComponent abstract class. A concrete instance of this class represents a component of a spaceship.
  * @author Giosia Pacilli
  */
 
