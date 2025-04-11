@@ -14,7 +14,7 @@
 -Il controllo dei tipi degli attributi dei messaggi è lato model, lasciare comunque i parseToInt, parseToBool, parseToInt lancia una runtimeException che non può essere cascata
 -Ciò che il player scrive nella riga di comando non deve essere uguale ai messaggi che viaggiano tra view e server : in ogni stato del player è necessario tradurre il comando che inserisce il player con un messaggio di rete che viaggia tra il client ed il server.
 -In caso di disconnessione il player diventa passivo ( in caso di disconnessione nella fase di costruzione (livello 2))
--raccolgoRisorse 3 blu//raccolgoRisorse 3. la view riesce a notare (e segnalare al giocatore) questo tipo di errori(raccolgoRisorse blu 3)
+-raccolgoRisorse 3 blu//raccolgoRisorse 3. la view riesce a notare (e segnalare al giocatore) questo tipo di errori, ma non riesce a segnalare questi (li nota il server quando prova ad eseguire il comando): (raccolgoRisorse blu 3)
 -se decidi di ritirarti diventi uno spettatore
 -un player non puó mandare piú messaggi senza aver ricevuto un feedback
 -A quanto pare non servono setter, Jackson può effettuare la conversione di tipo ma noi non la utilizziamo perché il messaggio (stringa json) viene deserializzato nella classe messaggio che ha tutti campi stringa (o mappe di stringhe), il controllo sui tipi é fatto nei metodi di playerState che racchiudono parseInt, parseBool all’interno di un blocco try catch. Trovare un modo per notificare all’utente il tipo di errore senza mandargli lo stacktrace.
@@ -32,7 +32,7 @@
     NOTA: E nel caso non ci siano Cabin nella ship? (magari le ha eliminate il giocatore durante checkship). Non credo abbia senso considerarlo un errore (AssemblyErrorType) in quanto il giocatore può fixare questi errori (durante checkship) solo rimuovendo dei componenti dalla nave, e quindi non può far "risorgere" una cabina.
         Piuttosto, non lo si considera un errore, ma quando si procede a fare i passaggi numerati qua sopra, e si arriva al numero 1, se la List creata è vuota, si controlla il valore di "HumanCrewMembers" in Ship. Se è == 0, il giocatore perde.
 
-- nel controller la coda in entrata viene letta da un thread (in loop) quando vede un nuovo messaggio, crea un nuovo thread e continua ad ascoaltare
+- nel controller la coda in entrata viene letta da un thread (in loop): quando vede un nuovo messaggio, crea un nuovo thread e continua ad ascoltare
 -La lobby con i giocatori in attesa continua ad esistere fino a quando tutti i giocatori non dicono via(timeout).
   Quando i giocatori concordano la partenza del gioco allora la lobby esegue la commutazione di contesto :
      -crea il controller passando al costruttore le due code ed il messaggio di start
