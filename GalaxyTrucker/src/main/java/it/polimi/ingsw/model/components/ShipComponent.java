@@ -35,6 +35,7 @@ public abstract class ShipComponent {
      * @param south indicates what Side is on the south side of the ShipComponent
      * @param east indicates what Side is on the east side of the ShipComponent
      * @param west indicates what Side is on the west side of the ShipComponent
+     * @deprecated
      */
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
