@@ -44,7 +44,23 @@ public class ShipGrid {
         numOfComponents = 0;
         this.width = 7;
         this.height = 5;
-        configuration = new ArrayList<>();
+        configuration = new ArrayList<>(5);
+        for(int i=0; i<this.width; i++){
+            ArrayList<Optional<ShipComponent>> components = new ArrayList<Optional<ShipComponent>>(7);
+            for(int j=0; j<this.height; j++){
+                components.add(Optional.empty());
+            }
+            configuration.add(components);
+        }
+        /*
+        forbiddenCoordinates = new ArrayList<>(5);
+        for(int i=0; i<this.width; i++){
+
+            for(int j=0; j<this.height; j++){
+
+            }
+        }
+        */
     }
 
     public ShipGrid(){}
