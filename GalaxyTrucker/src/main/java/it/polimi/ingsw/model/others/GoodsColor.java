@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.others;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * List of possible goods colors
  * @author Daniele Panza
  */

@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * ComponentPool class. An instance of this class represents the pool of ShipComponents that are available during the assembly phase to build the ships.
  * The ShipComponents, also called tiles, are initially "covered" and become "uncovered" when the players do not use them and instead return them to the pool.
  * @author Giosia Pacilli
@@ -53,7 +54,8 @@ public class ComponentPool {
 
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
-     * @param index the position of the ShipComponent in the pool of uncovered tiles.
+     * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
+     * @throws IncorrectIndexException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
      */
     //si puó mettere un'eccezione che rende il tutto piú semplice
     //rimuove la tessera e poi che ci fa???

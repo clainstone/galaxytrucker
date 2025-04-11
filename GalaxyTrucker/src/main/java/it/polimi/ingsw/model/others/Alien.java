@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.others;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * Alien class. An instance of this class represents an Alien CrewMember of a ship.
  * @author Daniele Panza
  */

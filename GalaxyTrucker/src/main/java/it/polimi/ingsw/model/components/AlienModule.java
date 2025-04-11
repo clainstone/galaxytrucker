@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens.
  * @author Daniele Panza
  */

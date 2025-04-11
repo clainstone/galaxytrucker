@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.others;
 
 /**
+ * JAVADOC CHECKED(temp note)
  * CrewMember class. An instance of this class represents a CrewMember of a ship.
  * @author Daniele Panza
  */
