@@ -38,3 +38,5 @@
      -crea il controller passando al costruttore le due code ed il messaggio di start
      -si distrugge
      -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori
+
+- vanno poi rimossi tutti i commenti (e le parti di codice trasformate in commenti) che risultano superflui
