@@ -35,9 +35,7 @@ public class GameController implements Controller {
             try {
                 InputMessage message = inboundQueue.take();
                 if (message.getCommand().equals("POISON")) break;
-                new Thread(() -> {
-                    game.acceptMessage(message);
-                }).start();
+                new Thread(() -> game.acceptMessage(message)).start();
                 Thread.sleep(1);
             } catch (InterruptedException e) {
                 System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug

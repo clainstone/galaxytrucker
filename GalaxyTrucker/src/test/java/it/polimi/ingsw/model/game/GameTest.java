@@ -58,7 +58,7 @@ public class GameTest {
 @Test
     public void testCardCreation(){
         DeckMaster deckMaster = new DeckMaster();
-        ;
+
         for(Card card : deckMaster.getCards()){
             System.out.println(card.toString() + "   "+ card.getUniqueID());
         }
