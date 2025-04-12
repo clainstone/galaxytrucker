@@ -8,20 +8,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Game.GameContextBean;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.board.Dice;
 import it.polimi.ingsw.model.card.Card;
 import it.polimi.ingsw.model.card.CardsLivePropertiesBean;
+import it.polimi.ingsw.model.card.Planet;
+import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.deck.SmallDeck;
 import it.polimi.ingsw.model.player.PlayerHand;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,7 +54,7 @@ public class MessageBean extends Message {
     private ArrayList<ArrayList<Optional<ShipComponent>>> ShipGridConfiguration;
     private Boolean potentiallyDead;//specifico per il player
     private Boolean playerIsOnline;
-    private Boolean credits;
+    private Integer credits;
     private Boolean firstPlayer;
     private Boolean playerPos;//specifico per il player
     private Boolean droppedOut;
@@ -70,6 +71,7 @@ public class MessageBean extends Message {
     private Integer numOfExsposedConnectors;
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
     private String serializedString;
+    private GameContextBean gameContextBean;
 
     /**
      No-args constructor
@@ -232,11 +234,11 @@ public class MessageBean extends Message {
         this.playerIsOnline = playerIsOnline;
     }
 
-    public Boolean isCredits() {
+    public Integer isCredits() {
         return credits;
     }
 
-    public void setCredits(Boolean credits) {
+    public void setCredits(int credits) {
         this.credits = credits;
     }
 
@@ -368,19 +370,47 @@ public class MessageBean extends Message {
         return game;
     }
 
+    /**
+     * Serialize this class attributes. This needs to be used right before <code>sendMessage</code> in order to send
+     * this class to network module
+     * @throws JsonMappingException if the serialization didn't end as expected
+     * @throws JsonProcessingException if the serialization didn't end as expected
+     */
     public void serialize()throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
+        long startTime = System.nanoTime();
         serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
+        long endTime = System.nanoTime();
+        System.out.println("Tempo di serializzazione effettivo");
+        System.out.println(endTime - startTime);
     }
 
+    //Debug
     public void serializeAndPrint()throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         System.out.println(mapper.registerModule(new Jdk8Module()).writeValueAsString(this) + "\n\n");
     }
 
-
+    /**
+     *Sends the message contained in this class to network.
+     */
     public void sendMessage(){
-        game.sendMessage(this);
+        MessageWrapper messageWrapper = new MessageWrapper(serializedString);
+        game.sendMessage(messageWrapper);
+    }
+
+    /**
+     * Gets the current GameContextBean used to memorize temporary variables like cards processing status
+     */
+    public GameContextBean getGameContextBean() {
+        return gameContextBean;
+    }
+
+    /**
+     * Sets the GameContextBean that is used to store temporary game variables, such as card processing status.
+     */
+    public void setGameContextBean(GameContextBean gameContextBean) {
+        this.gameContextBean = gameContextBean;
     }
 
 

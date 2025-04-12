@@ -20,9 +20,9 @@ public class FlightBoard {
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
     private Timer timer;
-    private int timerPosition;
     private int timerMaxSlots;
     private Dice dice;
+    private int timerPosition;
     private Optional<Card> currentCard;
     private boolean isTrialRunFlightBoard;
     private FlightRoute flightRoute;

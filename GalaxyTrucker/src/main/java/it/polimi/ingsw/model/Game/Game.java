@@ -27,6 +27,7 @@ public class Game {
     private int numOfPlayers;
     private Boolean isTrial;
     private Visitor visitor;
+    private GameContextBean gameContextBean;
 
     public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
         this.outboundQueue = outboundQueue;
@@ -40,6 +41,7 @@ public class Game {
         //Visitor got reference to this game, is crucial to change states
         visitor = new Visitor(this);
         acceptMessage(startMessage);
+        gameContextBean = new GameContextBean();
     }
 
     public Game() {
@@ -158,7 +160,10 @@ public class Game {
         return isTrial;
     }
 
-
+    /**
+     * Send the message to the network module
+     * @param message the message to be sent
+     */
     public void sendMessage(Message message) {
         synchronized (outboundQueue) {
             try {
@@ -170,6 +175,7 @@ public class Game {
         }
 
     }
+
 
     public void acceptMessage(InputMessage message) {
         boolean found = false;
@@ -190,13 +196,37 @@ public class Game {
         }
     }
 
-
+    /**
+     * Retrieves the map of player positions
+     * @return
+     */
     public Map<String, Integer> getPlayerPositions() {
         Map<String, Integer> playerPositions = new HashMap<>();
         for (Player player : playerList) {
             playerPositions.put(player.getNickname(), player.getPlayerPos());
         }
         return playerPositions;
+    }
+
+    /**
+     * Retrieves the current GameContextBean instance associated with this game.
+     * The GameContextBean serves as a temporary cache initialized with null
+     * values for transition purposes during game phases.
+     * @return the current GameContextBean instance
+     */
+    public GameContextBean getGameContextBean() {
+        return gameContextBean;
+    }
+
+
+    /**
+     * Sets the GameContextBean instance for the current game.
+     * The GameContextBean serves as a temporary data cache that is typically re-initialized
+     * with null values upon transitioning to a new card or game phase.
+     * @param gameContextBean the GameContextBean instance to be associated with the game
+     */
+    public void setGameContextBean(GameContextBean gameContextBean) {
+        this.gameContextBean = gameContextBean;
     }
 
 }

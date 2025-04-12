@@ -44,7 +44,7 @@ public class GameTest {
 
     @Test
     public void testGame() throws InterruptedException {
-        Game game = new Game(inputMessage, queue); //non crea alcune tessere
+        Game game = new Game(inputMessage, queue);
     }
     @Test
     public void testComponentsCreation(){
