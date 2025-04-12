@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.messages.ModelStateMessage;
 import it.polimi.ingsw.model.Visitor;
 import it.polimi.ingsw.model.board.FlightBoard;
@@ -22,12 +23,12 @@ public class Game {
     private FlightBoard flightBoard;
     private ArrayList<Player> playerList;
     private ArrayList<String> playerNickList;
-    private LinkedBlockingQueue<ModelStateMessage> outboundQueue = new LinkedBlockingQueue<>();
+    private LinkedBlockingQueue<Message> outboundQueue = new LinkedBlockingQueue<>();
     private int numOfPlayers;
     private Boolean isTrial;
     private Visitor visitor;
 
-    public Game(InputMessage startMessage, LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
+    public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
         this.outboundQueue = outboundQueue;
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
@@ -158,7 +159,7 @@ public class Game {
     }
 
 
-    public void sendMessage(ModelStateMessage message) {
+    public void sendMessage(Message message) {
         synchronized (outboundQueue) {
             try {
                 System.out.println("Tutto ha funzionato"); //debug

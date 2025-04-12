@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GameTest {
     private static InputMessage inputMessage;
-    private static   LinkedBlockingQueue<ModelStateMessage> queue;
+    private static   LinkedBlockingQueue<Message> queue;
     @BeforeClass
     public static void setUpBeforeClass()  {
         queue = new LinkedBlockingQueue<>();

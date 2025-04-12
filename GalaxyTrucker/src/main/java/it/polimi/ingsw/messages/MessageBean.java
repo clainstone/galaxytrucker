@@ -1,6 +1,13 @@
 package it.polimi.ingsw.messages;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.Ship.Ship;
@@ -19,14 +26,21 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+/**
+ * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(value = {"game", "serializedString"})
 public class MessageBean extends Message {
+    private Game game;
     private String receiver;
     private String outPutMessage;
     private PlayerHand playerHand;
     private Map<String, PlayerState> playerStateMap;
     private Dice dice;
-    private int timerRemainingTime;
-    private int timerPosition;
+    private Integer timerRemainingTime;
+    private Integer timerPosition;
     private Card currentCard;
     private ArrayList<String> orderOfPlayers;
     private Map<String, Integer> playersPosition;
@@ -37,24 +51,25 @@ public class MessageBean extends Message {
     private ShipComponent drawnUncoveredTile;
     private ShipComponent drawnCoveredTile;
     private ArrayList<ArrayList<Optional<ShipComponent>>> ShipGridConfiguration;
-    private boolean potentiallyDead;//specifico per il player
-    private boolean playerIsOnline;
-    private boolean credits;
-    private boolean firstPlayer;
-    private boolean playerPos;//specifico per il player
-    private boolean droppedOut;
-    private boolean isSpectator;
+    private Boolean potentiallyDead;//specifico per il player
+    private Boolean playerIsOnline;
+    private Boolean credits;
+    private Boolean firstPlayer;
+    private Boolean playerPos;//specifico per il player
+    private Boolean droppedOut;
+    private Boolean isSpectator;
     private ShipDiscart shipDiscart;
-    private float firepower;
-    private int enginePower;
-    private int crewMembers;
-    private int HumanCrewMembers;
-    private boolean isPurpleAlienPresent;
-    private boolean isBrownAlienPresent;
-    private int numOfGoods;
-    private int batteryCharges;
-    private int numOfExsposedConnectors;
+    private Float firepower;
+    private Integer enginePower;
+    private Integer crewMembers;
+    private Integer HumanCrewMembers;
+    private Boolean isPurpleAlienPresent;
+    private Boolean isBrownAlienPresent;
+    private Integer numOfGoods;
+    private Integer batteryCharges;
+    private Integer numOfExsposedConnectors;
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
+    private String serializedString;
 
     /**
      No-args constructor
@@ -62,18 +77,16 @@ public class MessageBean extends Message {
     public MessageBean() {
     }
 
-    public MessageBean(String type, String sender, String receiver) {
+    public MessageBean(String receiver, Game game) {
         super("MESSAGE_BEAN", "SERVER");
         this.receiver = receiver;
+        this.game = game;
     }
 
     public String getReceiver() {
         return receiver;
     }
 
-    public void setReceiver(String receiver) {
-        this.receiver = receiver;
-    }
 
     public String getOutPutMessage() {
         return outPutMessage;
@@ -107,19 +120,19 @@ public class MessageBean extends Message {
         this.dice = dice;
     }
 
-    public int getTimerRemainingTime() {
+    public Integer getTimerRemainingTime() {
         return timerRemainingTime;
     }
 
-    public void setTimerRemainingTime(int timerRemainingTime) {
+    public void setTimerRemainingTime(Integer timerRemainingTime) {
         this.timerRemainingTime = timerRemainingTime;
     }
 
-    public int getTimerPosition() {
+    public Integer getTimerPosition() {
         return timerPosition;
     }
 
-    public void setTimerPosition(int timerPosition) {
+    public void setTimerPosition(Integer timerPosition) {
         this.timerPosition = timerPosition;
     }
 
@@ -203,59 +216,59 @@ public class MessageBean extends Message {
         ShipGridConfiguration = shipGridConfiguration;
     }
 
-    public boolean isPotentiallyDead() {
+    public Boolean isPotentiallyDead() {
         return potentiallyDead;
     }
 
-    public void setPotentiallyDead(boolean potentiallyDead) {
+    public void setPotentiallyDead(Boolean potentiallyDead) {
         this.potentiallyDead = potentiallyDead;
     }
 
-    public boolean isPlayerIsOnline() {
+    public Boolean isPlayerIsOnline() {
         return playerIsOnline;
     }
 
-    public void setPlayerIsOnline(boolean playerIsOnline) {
+    public void setPlayerIsOnline(Boolean playerIsOnline) {
         this.playerIsOnline = playerIsOnline;
     }
 
-    public boolean isCredits() {
+    public Boolean isCredits() {
         return credits;
     }
 
-    public void setCredits(boolean credits) {
+    public void setCredits(Boolean credits) {
         this.credits = credits;
     }
 
-    public boolean isFirstPlayer() {
+    public Boolean isFirstPlayer() {
         return firstPlayer;
     }
 
-    public void setFirstPlayer(boolean firstPlayer) {
+    public void setFirstPlayer(Boolean firstPlayer) {
         this.firstPlayer = firstPlayer;
     }
 
-    public boolean isPlayerPos() {
+    public Boolean isPlayerPos() {
         return playerPos;
     }
 
-    public void setPlayerPos(boolean playerPos) {
+    public void setPlayerPos(Boolean playerPos) {
         this.playerPos = playerPos;
     }
 
-    public boolean isDroppedOut() {
+    public Boolean isDroppedOut() {
         return droppedOut;
     }
 
-    public void setDroppedOut(boolean droppedOut) {
+    public void setDroppedOut(Boolean droppedOut) {
         this.droppedOut = droppedOut;
     }
 
-    public boolean isSpectator() {
+    public Boolean isSpectator() {
         return isSpectator;
     }
 
-    public void setSpectator(boolean spectator) {
+    public void setSpectator(Boolean spectator) {
         isSpectator = spectator;
     }
 
@@ -267,75 +280,75 @@ public class MessageBean extends Message {
         this.shipDiscart = shipDiscart;
     }
 
-    public float getFirepower() {
+    public Float getFirepower() {
         return firepower;
     }
 
-    public void setFirepower(float firepower) {
+    public void setFirepower(Float firepower) {
         this.firepower = firepower;
     }
 
-    public int getEnginePower() {
+    public Integer getEnginePower() {
         return enginePower;
     }
 
-    public void setEnginePower(int enginePower) {
+    public void setEnginePower(Integer enginePower) {
         this.enginePower = enginePower;
     }
 
-    public int getCrewMembers() {
+    public Integer getCrewMembers() {
         return crewMembers;
     }
 
-    public void setCrewMembers(int crewMembers) {
+    public void setCrewMembers(Integer crewMembers) {
         this.crewMembers = crewMembers;
     }
 
-    public int getHumanCrewMembers() {
+    public Integer getHumanCrewMembers() {
         return HumanCrewMembers;
     }
 
-    public void setHumanCrewMembers(int humanCrewMembers) {
+    public void setHumanCrewMembers(Integer humanCrewMembers) {
         HumanCrewMembers = humanCrewMembers;
     }
 
-    public boolean isPurpleAlienPresent() {
+    public Boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
     }
 
-    public void setPurpleAlienPresent(boolean purpleAlienPresent) {
+    public void setPurpleAlienPresent(Boolean purpleAlienPresent) {
         isPurpleAlienPresent = purpleAlienPresent;
     }
 
-    public boolean isBrownAlienPresent() {
+    public Boolean isBrownAlienPresent() {
         return isBrownAlienPresent;
     }
 
-    public void setBrownAlienPresent(boolean brownAlienPresent) {
+    public void setBrownAlienPresent(Boolean brownAlienPresent) {
         isBrownAlienPresent = brownAlienPresent;
     }
 
-    public int getNumOfGoods() {
+    public Integer getNumOfGoods() {
         return numOfGoods;
     }
 
-    public void setNumOfGoods(int numOfGoods) {
+    public void setNumOfGoods(Integer numOfGoods) {
         this.numOfGoods = numOfGoods;
     }
 
-    public int getBatteryCharges() {
+    public Integer getBatteryCharges() {
         return batteryCharges;
     }
 
-    public void setBatteryCharges(int batteryCharges) {
+    public void setBatteryCharges(Integer batteryCharges) {
         this.batteryCharges = batteryCharges;
     }
 
-    public int getNumOfExsposedConnectors() {
+    public Integer getNumOfExsposedConnectors() {
         return numOfExsposedConnectors;
     }
 
-    public void setNumOfExsposedConnectors(int numOfExsposedConnectors) {
+    public void setNumOfExsposedConnectors(Integer numOfExsposedConnectors) {
         this.numOfExsposedConnectors = numOfExsposedConnectors;
     }
 
@@ -346,6 +359,32 @@ public class MessageBean extends Message {
     public void setErrorMap(ConcurrentHashMap<Coordinates, AssemblyErrorType> errorMap) {
         ErrorMap = errorMap;
     }
+
+    public String getSerializedString() {
+        return serializedString;
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public void serialize()throws JsonMappingException, JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
+    }
+
+    public void serializeAndPrint()throws JsonMappingException, JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        System.out.println(mapper.registerModule(new Jdk8Module()).writeValueAsString(this) + "\n\n");
+    }
+
+
+    public void sendMessage(){
+        game.sendMessage(this);
+    }
+
+
+
 
 
 
