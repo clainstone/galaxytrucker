@@ -19,7 +19,6 @@ import java.util.stream.Stream;
  */
 public class DeckMaster extends Deck {
     private int currentNumOfCards;
-    private ArrayList<Card> trialDeck;
     /**
      * DeckMaster constructor, it creates all cards instances
      */

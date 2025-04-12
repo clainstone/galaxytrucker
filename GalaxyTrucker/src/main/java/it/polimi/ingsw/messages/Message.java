@@ -10,6 +10,7 @@ import java.util.List;
         @JsonSubTypes.Type(value = InputMessage.class, name = "INPUT_MESSAGE"),
         @JsonSubTypes.Type(value = ModelStateMessage.class, name = "MODEL_STATE_MESSAGE"),
         @JsonSubTypes.Type(value = OutPutMessage.class, name = "OUTPUT_STATE_MESSAGE"),
+        @JsonSubTypes.Type(value = MessageBean.class, name = "MESSAGE_BEAN"),
 
 })
 abstract public class Message {

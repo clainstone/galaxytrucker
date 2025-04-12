@@ -2,6 +2,9 @@ package it.polimi.ingsw.model.Ship;
 
 import it.polimi.ingsw.model.components.ShipComponent;
 
+/**
+ * @deprecated
+ */
 public class AssemblyError {
     private AssemblyErrorType assemblyErrorType;
     private ShipComponent component;

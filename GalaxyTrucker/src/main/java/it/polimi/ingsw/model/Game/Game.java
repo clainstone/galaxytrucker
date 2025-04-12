@@ -10,6 +10,7 @@ import it.polimi.ingsw.utils.Parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -186,6 +187,15 @@ public class Game {
                 throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
             }
         }
+    }
+
+
+    public Map<String, Integer> getPlayerPositions() {
+        Map<String, Integer> playerPositions = new HashMap<>();
+        for (Player player : playerList) {
+            playerPositions.put(player.getNickname(), player.getPlayerPos());
+        }
+        return playerPositions;
     }
 
 }
