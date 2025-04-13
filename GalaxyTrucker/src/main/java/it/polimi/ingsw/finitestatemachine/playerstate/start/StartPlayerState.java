@@ -3,6 +3,7 @@ package it.polimi.ingsw.finitestatemachine.playerstate.start;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.finitestatemachine.Command;
 import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
@@ -17,32 +18,7 @@ import java.util.Map;
  * Represents the first state that is assigned to PlayerFiniteStateMachine
  */
 @JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateBean"})
-public class StartPlayerState implements PlayerState {
-
-    private Game game;
-    private String name;
-    private Map<String, Command> commandMap;
-    private PlayerFiniteStateMachine playerFiniteStateMachine;
-    private ModelStateBean modelStateBean;
-
-
-    //LAMBDAS AREA
-
-
-    private final Command startCommand = (message) -> {
-        modelStateBean = new ModelStateBean(game, playerFiniteStateMachine.getPlayer());
-        modelStateBean.setPrompt("The game has started");
-        try {
-            modelStateBean.serialize();
-            return 0;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return 1;
-        }
-    };
-    private final Command otherCommand = (message)->{
-        return 1;
-    };
+public class StartPlayerState extends PlayerState {
 
     public StartPlayerState() {
     }
@@ -54,48 +30,69 @@ public class StartPlayerState implements PlayerState {
      * @param playerFiniteStateMachine reference to playerFiniteStateMachine
      */
     public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        this.game = game;
-        name = "START_STATE";
-        this.playerFiniteStateMachine = playerFiniteStateMachine;
-        commandMap = new HashMap<>();
-        commandMap.put("START", startCommand);
-        commandMap.put("OTHER", otherCommand);
+        super(game, playerFiniteStateMachine);
+        setName("START_STATE");
+        waitBeforeStart();
+        if (isSuperUser()) prepareContext();
     }
 
+    @Override
+    public void prepareContext() {
+        getPlayerFiniteStateMachine().getCommonLock().notifyAll();
+    }
 
     @Override
-    public void enter() {
+    public void changeContext() {
+        getPlayerFiniteStateMachine().getCommonLock().notify();
+    }
 
+    public void waitBeforeStart() {
+        new Thread(() -> {
+            try {
+                getPlayerFiniteStateMachine().getCommonLock().wait();
+            } catch (InterruptedException e) {
+                System.out.println("Interrupted while waiting for common lock");
+            }
+            Map<String, Command> commandMap = getCommandMap();
+            commandMap.put("INITIALIZE", new InitializeCommand());
+        }).start();
+    }
+
+    public void waitBeforeTransition() {
+        new Thread(() -> {
+            try {
+                getPlayerFiniteStateMachine().getCommonLock().wait();
+            } catch (InterruptedException e) {
+                System.out.println("Interrupted while waiting for common lock");
+            }
+            getPlayerFiniteStateMachine().transition(new ChoosingRocketState(getGame(), getPlayerFiniteStateMachine()));
+        }).start();
     }
 
     @Override
     public void acceptMessage(InputMessage message) {
-        int statusCode;
-        statusCode = commandMap.get(message.getCommand()).execute(message);
-        if (statusCode == 0) {
-            ChoosingRocketState chooseRocketState = new ChoosingRocketState(game, playerFiniteStateMachine);
-            playerFiniteStateMachine.setCurrentState(chooseRocketState);
-            exit();
-            chooseRocketState.enter();
-            //eventuale logica da parte del amministratore per eseguire azioni
-        } else {
-            throw new IllegalStateException("ERROR: Game cannot be created");
-        }
-
-    }
-
-    @Override
-    public void exit() {
-        try {
-            modelStateBean.serialize();
-            modelStateBean.sendMessage();
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
+        synchronized (getStatelock()) {
+            try {
+                Map<String, Command> commandMap = getCommandMap();
+                commandMap.get(message.getCommand()).execute(message);
+            } catch (NullPointerException e) {
+                throw new IllegalStateException("ERROR : Impossible state");
+            }
         }
     }
 
-    @Override
-    public String getName() {
-        return name;
+    public class InitializeCommand implements Command {
+        public void execute(InputMessage message) {
+            ModelStateBean modelStateBean = getModelStateBean();
+            modelStateBean = new ModelStateBean(getGame(), getPlayerFiniteStateMachine().getPlayer());
+            modelStateBean.setPrompt("The game has been initialized");
+            getCommandMap().remove("INITIALIZE"); //questo pattern puó essere utile se non vogliamo far eseguire ad un player lo stesso comando di seguito
+            if(isSuperUser()) send(); //only the superUser can send the first ModelStateMessage
+            waitBeforeTransition();
+            //se é il superuser cambia il contesto per fare la transizione
+            //questo tipo di architettura del comando é usato solo in fase di transizione tra stati, sennó non serve
+            if (isSuperUser()) changeContext();
+        }
     }
+
 }

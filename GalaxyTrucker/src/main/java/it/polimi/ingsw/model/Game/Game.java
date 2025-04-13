@@ -2,6 +2,9 @@ package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.finitestatemachine.Command;
+import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.model.Visitor;
@@ -134,8 +137,9 @@ public class Game {
      */
     private void createPlayers() {
         playerList = new ArrayList<>();
+        Object commonLock = new Object();
         for (String playerNick : playerNickList) { //bisogna scegliere i colori dei razzi in seguito
-            Player createdPlayer = new Player(playerNick, this);
+            Player createdPlayer = new Player(playerNick, this, commonLock);
             playerList.add(createdPlayer);
         }
         numOfPlayers = playerList.size();
@@ -263,6 +267,17 @@ public class Game {
      */
     public void setGameContextBean(GameContextBean gameContextBean) {
         this.gameContextBean = gameContextBean;
+    }
+
+    public ArrayList<String> getPlayerNickList() {
+        return playerNickList;
+    }
+
+
+    public HashMap<String, Command> getPlayerCommandMap(Player player) {
+        PlayerFiniteStateMachine playerFiniteStateMachine = player.getFiniteStateMachine();
+        PlayerState playerState = playerFiniteStateMachine.getCurrentState();
+        return playerState.getCommandMap();
     }
 
 }

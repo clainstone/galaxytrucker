@@ -3,6 +3,7 @@ package it.polimi.ingsw.beans;
 import it.polimi.ingsw.model.card.CannonFire;
 import it.polimi.ingsw.model.card.Meteor;
 import it.polimi.ingsw.model.card.Planet;
+import it.polimi.ingsw.model.player.RocketColor;
 
 import java.util.ArrayList;
 /*
@@ -26,6 +27,8 @@ public class GameContextBean {
     private Integer currentCombatZonePenalty;
     private String currentAttackedPlayer;
     private CannonFire currentCannonFire;
+    private ArrayList<RocketColor> remainingRocketColor;
+    private Boolean someoneSaidStart;
 
     public GameContextBean() {
     }
@@ -171,5 +174,22 @@ public class GameContextBean {
      */
     public void setCurrentCannonFire(CannonFire currentCannonFire) {
         this.currentCannonFire = currentCannonFire;
+    }
+
+
+    public ArrayList<RocketColor> getRemainingRocketColor() {
+        return remainingRocketColor;
+    }
+
+    public void setRemainingRocketColor(ArrayList<RocketColor> remainingRocketColor) {
+        this.remainingRocketColor = remainingRocketColor;
+    }
+
+    public Boolean getSomeoneSaidStart() {
+        return someoneSaidStart;
+    }
+
+    public void setSomeoneSaidStart(Boolean someoneSaidStart) {
+        this.someoneSaidStart = someoneSaidStart;
     }
 }

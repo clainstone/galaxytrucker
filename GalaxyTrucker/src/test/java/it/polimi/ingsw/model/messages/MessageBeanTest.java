@@ -25,7 +25,7 @@ public class MessageBeanTest {
     @Test
     public void SerializationAndDeserializationTest(){
 
-        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null), null);
+        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null, null), null);
         messageBean.setNumOfGoods(5);
         try {
             messageBean.serializeAndPrint();

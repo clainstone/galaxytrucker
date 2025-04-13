@@ -14,23 +14,39 @@ import it.polimi.ingsw.finitestatemachine.playerstate.*;
  * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
  */
 
-@JsonIgnoreProperties(value = {"player", "game"})
+@JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
     private Player player;
     private PlayerState currentState;
     private String playerName;
     private Game game;
+    private Object commonLock;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
+    public PlayerFiniteStateMachine(Player player, Game game, Object commonLock) {
+        this.player = player;
+        this.game = game;
+        currentState = new StartPlayerState(game, this);
+        this.playerName = player.getNickname();
+        this.commonLock = commonLock;
+    }
+
+    /**
+     *
+     * @param player
+     * @param game
+     * @deprecated
+     */
     public PlayerFiniteStateMachine(Player player, Game game) {
         this.player = player;
         this.game = game;
         currentState = new StartPlayerState(game, this);
         this.playerName = player.getNickname();
+
     }
 
     /**
@@ -43,29 +59,12 @@ public class PlayerFiniteStateMachine {
         return player;
     }
 
+
     /**
-     * Execute the transition from the current state to the new state
-     *
-     * @param newState the new state
-     * @deprecated
+     * Sets the state passed as parameter as the current state
      */
-
-    public void transition(PlayerState newState, ModelStateBean modelStateBean){
-        currentState.exit();
-        currentState = newState;
-        newState.enter();
-        try {
-            modelStateBean.serialize();
-            modelStateBean.sendMessage();
-        }
-        catch (JsonProcessingException e) {
-            e.printStackTrace();
-        }
-    }
-
     public void transition(PlayerState newState) {
         currentState = newState;
-        currentState.enter();
     }
 
     /**
@@ -108,5 +107,20 @@ public class PlayerFiniteStateMachine {
         return playerName;
     }
 
+    /**
+     * Retrieves the lock used by players to manage game turns. It is used as a semaphore to stop other playerState threads
+     * when the super user is doing system routines.
+     * @return
+     */
+    public Object getCommonLock() {
+        return commonLock;
+    }
+
+    /**
+     * Sets the common lock
+     */
+    public void setCommonLock(Object commonLock) {
+        this.commonLock = commonLock;
+    }
 
 }

@@ -36,21 +36,22 @@ public class Player {
     /**
      * Class constructor
      *
-     * @param nickname    the nickname of the player
-     * @param rocketColor the rocket color assigned to the player in the lobby
-     * @deprecated
+     * @param nickname the name of the player
+     * @param game     reference to current game
      */
-    public Player(String nickname, RocketColor rocketColor, Game game) { //nickname is checked in the controller
+    public Player(String nickname, Game game, Object commonLock) { //nickname is checked in the controller
         this.nickname = nickname;
         playerIsOnline = true;
-        this.rocketColor = rocketColor;
+        potentiallyDead = false;
+        credits = 0;
         firstPlayer = false;
         playerPos = 0;
         droppedOut = false;
         this.game = game;
-        ship = new Ship(); //da finire una volta scritto il costruttore di Ship
-        hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
-        finiteStateMachine = new PlayerFiniteStateMachine(this, game);
+        isSpectator = false;
+        ship = new Ship(this);
+        hand = new PlayerHand(this);
+        finiteStateMachine = new PlayerFiniteStateMachine(this, game, commonLock);
     }
 
     /**
@@ -58,6 +59,7 @@ public class Player {
      *
      * @param nickname the name of the player
      * @param game     reference to current game
+     * @deprecated
      */
     public Player(String nickname, Game game) { //nickname is checked in the controller
         this.nickname = nickname;

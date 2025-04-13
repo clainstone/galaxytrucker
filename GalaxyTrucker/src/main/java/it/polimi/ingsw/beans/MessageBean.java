@@ -26,15 +26,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-
+//Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
+//La lista di Promptreceivers serve per indicare coloro che devono vedere il prompt
 /**
- * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
+* This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(value = {"game", "serializedString", "receiver"})
 public class MessageBean{
     private Game game;
     private Player receiver;
+    private ArrayList<String> promptReceivers;
     private String prompt;
     private PlayerHand playerHand;
     private Map<String, PlayerState> playerStateMap;
@@ -80,6 +82,8 @@ public class MessageBean{
 
     public MessageBean(Player receiver, Game game) {
         this.receiver = receiver;
+        promptReceivers = new ArrayList<>();
+        promptReceivers.add(receiver.getNickname()); //to change promptReceivers it's necessary to call setPromptReceivers
         this.game = game;
     }
 
@@ -409,6 +413,20 @@ public class MessageBean{
      */
     public void setGameContextBean(GameContextBean gameContextBean) {
         this.gameContextBean = gameContextBean;
+    }
+
+    /**
+     * Gets the list of players that will receive the prompt indicated in this message
+     */
+    public ArrayList<String> getPromptReceivers(){
+        return promptReceivers;
+    }
+
+    /**
+     * Sets the list of player that will receive the prompt indicated in this message
+     */
+    public void setPromptReceivers(ArrayList<String> promptReceivers){
+        this.promptReceivers = promptReceivers;
     }
 
 
