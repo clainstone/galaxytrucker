@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.ModelStateMessage;
+import it.polimi.ingsw.beans.ModelStateBean;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.finitestatemachine.playerstate.*;
@@ -16,22 +16,10 @@ import it.polimi.ingsw.finitestatemachine.playerstate.*;
 
 @JsonIgnoreProperties(value = {"player", "game"})
 public class PlayerFiniteStateMachine {
-    /**
-     * Reference to the owner of this finite state machine
-     */
     private Player player;
-    /**
-     * Reference to the current state of this FSM
-     */
     private PlayerState currentState;
-
     private String playerName;
-
-    /**
-     * Reference to the current game
-     */
     private Game game;
-
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
@@ -59,19 +47,25 @@ public class PlayerFiniteStateMachine {
      * Execute the transition from the current state to the new state
      *
      * @param newState the new state
+     * @deprecated
      */
 
-    public void transition(PlayerState newState, ModelStateMessage modelStateMessage){
+    public void transition(PlayerState newState, ModelStateBean modelStateBean){
         currentState.exit();
         currentState = newState;
         newState.enter();
         try {
-            modelStateMessage.serialize();
-            modelStateMessage.sendMessage();
+            modelStateBean.serialize();
+            modelStateBean.sendMessage();
         }
         catch (JsonProcessingException e) {
             e.printStackTrace();
         }
+    }
+
+    public void transition(PlayerState newState) {
+        currentState = newState;
+        currentState.enter();
     }
 
     /**
@@ -90,6 +84,11 @@ public class PlayerFiniteStateMachine {
      */
     public PlayerState getCurrentState() {
         return currentState;
+    }
+
+
+    public void setCurrentState(PlayerState currentState) {
+        this.currentState = currentState;
     }
 
     /**

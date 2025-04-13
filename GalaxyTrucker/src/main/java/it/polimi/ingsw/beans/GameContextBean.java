@@ -1,9 +1,8 @@
-package it.polimi.ingsw.model.Game;
+package it.polimi.ingsw.beans;
 
 import it.polimi.ingsw.model.card.CannonFire;
 import it.polimi.ingsw.model.card.Meteor;
 import it.polimi.ingsw.model.card.Planet;
-import it.polimi.ingsw.model.deck.Deck;
 
 import java.util.ArrayList;
 /*

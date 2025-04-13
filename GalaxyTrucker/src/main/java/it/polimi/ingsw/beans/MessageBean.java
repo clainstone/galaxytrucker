@@ -1,4 +1,4 @@
-package it.polimi.ingsw.messages;
+package it.polimi.ingsw.beans;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -7,19 +7,18 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Game.GameContextBean;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.board.Dice;
 import it.polimi.ingsw.model.card.Card;
 import it.polimi.ingsw.model.card.CardsLivePropertiesBean;
-import it.polimi.ingsw.model.card.Planet;
-import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.deck.SmallDeck;
+import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.model.player.PlayerHand;
 
 import java.util.ArrayList;
@@ -32,11 +31,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(value = {"game", "serializedString"})
-public class MessageBean extends Message {
+@JsonIgnoreProperties(value = {"game", "serializedString", "receiver"})
+public class MessageBean{
     private Game game;
-    private String receiver;
-    private String outPutMessage;
+    private Player receiver;
+    private String prompt;
     private PlayerHand playerHand;
     private Map<String, PlayerState> playerStateMap;
     private Dice dice;
@@ -79,23 +78,26 @@ public class MessageBean extends Message {
     public MessageBean() {
     }
 
-    public MessageBean(String receiver, Game game) {
-        super("MESSAGE_BEAN", "SERVER");
+    public MessageBean(Player receiver, Game game) {
         this.receiver = receiver;
         this.game = game;
     }
 
-    public String getReceiver() {
+    public Player getReceiver() {
         return receiver;
     }
 
 
-    public String getOutPutMessage() {
-        return outPutMessage;
+    public String getPrompt() {
+        return prompt;
     }
 
-    public void setOutPutMessage(String outPutMessage) {
-        this.outPutMessage = outPutMessage;
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
+    }
+
+    public void setOutPutMessage(String prompt) {
+        this.prompt = prompt;
     }
 
     public PlayerHand getPlayerHand() {
@@ -378,11 +380,7 @@ public class MessageBean extends Message {
      */
     public void serialize()throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
-        long startTime = System.nanoTime();
         serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
-        long endTime = System.nanoTime();
-        System.out.println("Tempo di serializzazione effettivo");
-        System.out.println(endTime - startTime);
     }
 
     //Debug
@@ -395,7 +393,7 @@ public class MessageBean extends Message {
      *Sends the message contained in this class to network.
      */
     public void sendMessage(){
-        MessageWrapper messageWrapper = new MessageWrapper(serializedString);
+        MessageWrapper messageWrapper = new MessageWrapper(serializedString, receiver.getNickname());
         game.sendMessage(messageWrapper);
     }
 

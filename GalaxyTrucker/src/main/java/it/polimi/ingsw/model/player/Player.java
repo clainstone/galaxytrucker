@@ -12,7 +12,7 @@ import it.polimi.ingsw.model.Ship.*;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = { "game" })
+@JsonIgnoreProperties(value = { "game" , "isSuperUser" })
 public class Player {
     private String nickname;
     private boolean playerIsOnline;
@@ -26,6 +26,7 @@ public class Player {
     private PlayerFiniteStateMachine finiteStateMachine;
     private Game game;
     private boolean isSpectator;
+    private boolean isSuperUser;
     /**
      * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
@@ -242,6 +243,22 @@ public class Player {
     public boolean isSpectator() {
         return isSpectator;
     }
+
+    /**
+     * Sets if this player is a super user, a super user has the power to invoke routine systems in order to make game's flow
+     * correct, and to prevent wrong and early updates to players in this session
+     */
+    public void setIsSuperUser(boolean isSuperUser) {
+        this.isSuperUser = isSuperUser;
+    }
+
+    /**
+     * Retrieves if the current player is the super user
+     */
+    public boolean isSuperUser() {
+        return isSuperUser;
+    }
+
 
     /**
      * Triggers player's finite state machine input
