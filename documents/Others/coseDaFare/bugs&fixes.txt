@@ -12,4 +12,5 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
 -il receiver nella classe outPutMessage è di troppo. Va rimosso anche dove viene usato il costruttore.
 -il metodo listen() del controller lo si potrebbe chiamare alla fine del costruttore del GameController
 -in starterCommand va rimosso il bool=true e la logica collegata (questo specifico comando dovrebbe sempre avere
-    successo, e quindi può solo ritornare true).
+    successo, e quindi può solo ritornare 0). (comunque era solo un codice di esempio quello dello starterCommand)
+-il field Game in GameController si può (ed è meglio) mettere final
