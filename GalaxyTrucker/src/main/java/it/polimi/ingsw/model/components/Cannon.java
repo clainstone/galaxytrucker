@@ -21,7 +21,7 @@ public class Cannon extends ShipComponent {
     public Cannon(Side north, Side south, Side east, Side west, boolean isDouble) {
         super(north, south, east, west);
         this.isDouble = isDouble;
-        this.active = false;
+        this.active = true;
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}

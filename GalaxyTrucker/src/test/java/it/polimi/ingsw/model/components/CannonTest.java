@@ -20,6 +20,8 @@ public class CannonTest {
         float ExpectedValue = 1.0f;
         float actualValue = cannon.calculateFirepower();
         Assert.assertEquals(ExpectedValue, actualValue, 0.0f);
+        cannon.deactivate();
+        Assert.assertEquals(0, cannon.calculateFirepower(), 0.0f);
     }
 
     @Test

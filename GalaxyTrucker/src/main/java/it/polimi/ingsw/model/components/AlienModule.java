@@ -100,7 +100,7 @@ public class AlienModule extends ShipComponent{
      * @throws AlreadyPresentException if the Cabin is already connected to the AlienModule
      */
     public void connectCabin(Cabin cabin) throws AlreadyPresentException {
-        if(connectedCabins.contains(cabin)) {
+        if(!connectedCabins.contains(cabin)) {
             connectedCabins.addFirst(cabin);
         } else {
             throw new AlreadyPresentException("The cabin is already connected");
