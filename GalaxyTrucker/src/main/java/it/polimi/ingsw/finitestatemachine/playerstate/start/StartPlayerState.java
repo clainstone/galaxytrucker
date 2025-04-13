@@ -54,7 +54,7 @@ public class StartPlayerState extends PlayerState {
                 System.out.println("Interrupted while waiting for common lock");
             }
             Map<String, Command> commandMap = getCommandMap();
-            commandMap.put("INITIALIZE", new InitializeCommand());
+            commandMap.put("INITIALIZE", this::InitializeCommand);
         }).start();
     }
 
@@ -81,18 +81,16 @@ public class StartPlayerState extends PlayerState {
         }
     }
 
-    public class InitializeCommand implements Command {
-        public void execute(InputMessage message) {
-            ModelStateBean modelStateBean = getModelStateBean();
-            modelStateBean = new ModelStateBean(getGame(), getPlayerFiniteStateMachine().getPlayer());
-            modelStateBean.setPrompt("The game has been initialized");
-            getCommandMap().remove("INITIALIZE"); //questo pattern puó essere utile se non vogliamo far eseguire ad un player lo stesso comando di seguito
-            if(isSuperUser()) send(); //only the superUser can send the first ModelStateMessage
-            waitBeforeTransition();
-            //se é il superuser cambia il contesto per fare la transizione
-            //questo tipo di architettura del comando é usato solo in fase di transizione tra stati, sennó non serve
-            if (isSuperUser()) changeContext();
-        }
+    private void InitializeCommand(InputMessage inputMessage) {
+        ModelStateBean modelStateBean = getModelStateBean();
+        modelStateBean = new ModelStateBean(getGame(), getPlayerFiniteStateMachine().getPlayer());
+        modelStateBean.setPrompt("The game has been initialized");
+        clearCommandMap(); //questo pattern puó essere utile se non vogliamo far eseguire ad un player lo stesso comando di seguito
+        if(isSuperUser()) send(); //only the superUser can send the first ModelStateMessage
+        waitBeforeTransition();
+        //se é il superuser cambia il contesto per fare la transizione
+        //questo tipo di architettura del comando é usato solo in fase di transizione tra stati, sennó non serve
+        if (isSuperUser()) changeContext();
     }
 
 }

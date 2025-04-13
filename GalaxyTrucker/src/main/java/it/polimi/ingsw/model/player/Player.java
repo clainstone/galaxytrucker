@@ -271,4 +271,8 @@ public class Player {
     }
 
 
+    public void setRocketColor(RocketColor rocketColor) {
+        this.rocketColor = rocketColor;
+    }
+
 }

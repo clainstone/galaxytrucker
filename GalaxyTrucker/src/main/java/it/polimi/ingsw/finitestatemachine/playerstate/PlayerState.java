@@ -105,13 +105,12 @@ public abstract class PlayerState {
 
     public void acceptMessage(InputMessage message) {
         synchronized (Statelock) {
-            try {
-                commandMap.get(message.getCommand()).execute(message);
-            } catch (NullPointerException e) {
+                if(commandMap.containsKey(message.getCommand())) {
+                    commandMap.get(message.getCommand()).execute(message);
+                }
                 MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer(), game);
                 messageBean.setPrompt("Invalid command");
                 send(messageBean);
-            }
         }
     }
 
@@ -128,6 +127,10 @@ public abstract class PlayerState {
         }
     }
 
+    public void grantCommand(String commandName, Command command) {
+        commandMap.put(commandName, command);
+    }
+
     /**
      * Clears all players command map
      */
@@ -137,6 +140,10 @@ public abstract class PlayerState {
             HashMap<String, Command> playerCommandMap = game.getPlayerCommandMap(player);
             playerCommandMap.clear();
         }
+    }
+
+    public void clearCommandMap(){
+        commandMap.clear();
     }
 
 

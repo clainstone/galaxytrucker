@@ -20,6 +20,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.deck.SmallDeck;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.model.player.PlayerHand;
+import it.polimi.ingsw.model.player.RocketColor;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -73,6 +74,7 @@ public class MessageBean{
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
     private String serializedString;
     private GameContextBean gameContextBean;
+    private RocketColor choosenRocketColor;
 
     /**
      No-args constructor
@@ -427,6 +429,14 @@ public class MessageBean{
      */
     public void setPromptReceivers(ArrayList<String> promptReceivers){
         this.promptReceivers = promptReceivers;
+    }
+
+    public RocketColor getChoosenRocketColor() {
+        return choosenRocketColor;
+    }
+
+    public void setChoosenRocketColor(RocketColor choosenRocketColor) {
+        this.choosenRocketColor = choosenRocketColor;
     }
 
 
