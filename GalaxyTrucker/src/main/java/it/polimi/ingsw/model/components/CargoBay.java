@@ -46,7 +46,7 @@ public class CargoBay extends ShipComponent {
     }
 
     public ArrayList<Goods> getGoods() {
-        return new ArrayList<>(this.goods);
+        return this.goods;
     }
 
     public void setGoods(ArrayList<Goods> goods) {
