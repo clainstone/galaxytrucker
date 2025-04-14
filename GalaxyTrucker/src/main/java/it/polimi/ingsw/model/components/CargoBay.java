@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.components;
 
 /**
- * Da rivedere
  * @author Giosia Pacilli
  */
 
@@ -37,24 +36,17 @@ public class CargoBay extends ShipComponent {
      * Default constructor
      */
     public CargoBay(){}
-    //da rivedere - non completo
+
     public int getCapacity() {
-        return capacity;
+        return this.capacity;
     }
 
-    //da rivedere - non completo
     public boolean hasFreeSpace() {
-        return false;
+        return this.goods.size() < this.capacity;
     }
 
-    //da rivedere - non completo
     public ArrayList<Goods> getGoods() {
-        try{
-            return new ArrayList<>(goods);
-        }
-        catch(NullPointerException e){
-            return null;
-        }
+        return new ArrayList<>(this.goods);
     }
 
     public void setGoods(ArrayList<Goods> goods) {
@@ -64,13 +56,10 @@ public class CargoBay extends ShipComponent {
     public void setType(String type) {
         this.type = CargoHoldType.valueOf(type);
     }
-/*
+
     public void setCapacity(String capacity) {
         this.capacity = Integer.parseInt(capacity);
-    }*/
-
-
-
+    }
 
     /**
      * Retrieves the cargo hold type of the CargoBay.
