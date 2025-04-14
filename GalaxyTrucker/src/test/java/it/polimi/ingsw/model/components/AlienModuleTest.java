@@ -41,7 +41,12 @@ public class AlienModuleTest {
 
     @Test
     public void testRemoveFromCabin() {
-
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        AlienModule alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
+        alienModule.connectCabin(cabin);
+        cabin.connectAlienModule(alienModule);
+        alienModule.removeFromCabins();
+        Assert.assertEquals(false, cabin.getModules().contains(alienModule));
     }
 
 

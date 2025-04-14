@@ -30,7 +30,7 @@ public class Battery extends ShipComponent {
      * @return true if can consumeCharges, false otherwise
      */
     public boolean consumeCharges(int num) {
-        if (maxCharge >= num) {
+        if (currentCharge >= num) {
             currentCharge -= num;
             return true;
         }
