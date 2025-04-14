@@ -11,6 +11,7 @@ import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.board.Dice;
 import it.polimi.ingsw.model.card.Card;
@@ -75,6 +76,8 @@ public class MessageBean{
     private String serializedString;
     private GameContextBean gameContextBean;
     private RocketColor choosenRocketColor;
+    private ArrayList<String> commandList;
+    private Ship ship;
 
     /**
      No-args constructor
@@ -377,6 +380,39 @@ public class MessageBean{
     public Game getGame() {
         return game;
     }
+
+    /**
+     * Gets the list of commands available for the specified player in this state.
+     */
+    public ArrayList<String> getCommandList(){
+        return commandList;
+    }
+
+    /**
+     * Sets the updated commandList to send to the specified player client
+     * @param commandList
+     */
+    public void setCommandList(ArrayList<String> commandList){
+        this.commandList = commandList;
+    }
+
+    /**
+     * Sets the updated ship to send to the specified player client
+     * @param ship
+     */
+    public void setShip(Ship ship){
+        this.ship = ship;
+    }
+
+    /**
+     * Gets the ship available for the specified player in this state.
+     * @return
+     */
+    public Ship getShip(){
+        return ship;
+    }
+
+
 
     /**
      * Serialize this class attributes. This needs to be used right before <code>sendMessage</code> in order to send
