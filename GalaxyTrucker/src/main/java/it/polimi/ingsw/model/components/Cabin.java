@@ -189,11 +189,7 @@ public class Cabin extends ShipComponent{
      * @return a copy of LinkedList of CrewMembers currently on board (or a null pointer, in case of no CrewMembers on board)
      */
     public LinkedList<CrewMember> getCrewMembers() {
-        try {
-            return new LinkedList<>(crewMembers);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return crewMembers;
     }
 
     /**
@@ -234,11 +230,7 @@ public class Cabin extends ShipComponent{
      * @return a copy of LinkedList of AlienModules connected to the Cabin (or a null pointer, in case of no AlienModules connected)
      */
     public LinkedList<AlienModule> getModules() {
-        try {
-            return new LinkedList<>(connectedAlienModules);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return connectedAlienModules;
     }
 
     /**

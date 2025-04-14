@@ -18,7 +18,6 @@ public class AlienModuleTest {
         alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
         LoadType ExpectedLoadType = LoadType.ALIEN;
         Assert.assertEquals(ExpectedLoadType, alienModule.getLoadType());
-
     }
 
     @Test
@@ -44,5 +43,6 @@ public class AlienModuleTest {
     public void testRemoveFromCabin() {
 
     }
+
 
 }
