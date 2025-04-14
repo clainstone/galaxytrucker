@@ -137,7 +137,7 @@ public class Cabin extends ShipComponent{
      * @throws CrewMembersLimitExceeded if the Cabin is already full
      */
     public void addCrewMember(CrewMember member) throws CrewMembersLimitExceeded {
-        boolean hasFreeSpace = isFull();
+        boolean hasFreeSpace = !this.isFull();
 
         if(hasFreeSpace) {
             crewMembers.addFirst(member);

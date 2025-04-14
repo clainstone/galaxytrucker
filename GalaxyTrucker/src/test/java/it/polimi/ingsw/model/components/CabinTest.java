@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 import org.junit.Assert;
@@ -8,6 +9,7 @@ import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.util.LinkedList;
+import java.util.NoSuchElementException;
 
 public class CabinTest {
     Cabin cabin;
@@ -26,22 +28,73 @@ public class CabinTest {
         Assert.assertSame(true, cabin.getModules().contains(alienModule));
         Assert.assertThrows("The alien module is already connected", AlreadyPresentException.class, () -> cabin.connectAlienModule(alienModule) );
     }
-
-    @Test
-    public void TestgetCrewMembers() {
+    /*
+    @Test public void TestisFull() {
         Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
-        LinkedList<CrewMember> result = cabin.getCrewMembers();
-        result.add(new CrewMember(true));
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.size());
-        result.remove(0);
-        Assert.assertNull(result);
+        Assert.assertArrayEquals(false, cabin.isFull());
     }
-
+    
+    
     @Test
     public void Testhabitability() {
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        Assert.assertArrayEquals(true, cabin.habitability());
 
     }
+
+
+     */
+    @Test
+    public void removeCrewMember() {
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        cabin.addCrewMember(new CrewMember(true));
+        cabin.removeCrewMember();
+        Assert.assertFalse(cabin.getCrewMembers().contains(new CrewMember(true)));
+        Assert.assertThrows("No crew member found", NoSuchElementException.class, () -> cabin.removeCrewMember());
+
+    }
+
+    @Test
+    public void TestaddCrewMember() {
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        CrewMember crewMember = new CrewMember(true);
+        cabin.addCrewMember(crewMember);
+        Assert.assertEquals(crewMember, cabin.getCrewMembers().get(0));
+        Assert.assertThrows("Max number of CrewMembers (1 Alien) already present on board", CrewMembersLimitExceeded.class, ()->cabin.addCrewMember(new CrewMember(true)));
+        cabin.removeCrewMember();
+        cabin.addCrewMember(new CrewMember(false));
+        cabin.addCrewMember(new CrewMember(false));
+        Assert.assertThrows("Max number of CrewMembers (2 Humans) already present on board", CrewMembersLimitExceeded.class, ()->cabin.addCrewMember(new CrewMember(false)));
+
+    }
+
+    @Test
+    public void TestdisconnectAlienModule() {
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        AlienModule alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
+        cabin.connectAlienModule(alienModule);
+        cabin.disconnectAlienModule(alienModule);
+        Assert.assertSame(false, cabin.getModules().contains(alienModule));
+        Assert.assertEquals(new LinkedList<CrewMember>(), cabin.getCrewMembers());
+        cabin.connectAlienModule(alienModule);
+        cabin.addCrewMember(new CrewMember());
+        cabin.disconnectAlienModule(alienModule);
+        Assert.assertSame(false, cabin.getModules().contains(alienModule));
+        Assert.assertEquals(1, cabin.getCrewMembers().size());
+        Assert.assertThrows("The alien module was not found connected to this cabin", NoSuchElementException.class, ()->cabin.disconnectAlienModule(alienModule));
+    }
+
+    @Test
+    public void TestremoveFromModules(){
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        AlienModule alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
+        alienModule.connectCabin(cabin);
+        cabin.connectAlienModule(alienModule);
+        cabin.removeFromModules();
+        Assert.assertEquals(false, alienModule.getConnectedCabins().contains(cabin));
+    }
+
+
 
 /*
     @Test
