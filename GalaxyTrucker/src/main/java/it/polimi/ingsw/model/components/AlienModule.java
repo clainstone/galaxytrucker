@@ -6,7 +6,6 @@ import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.AlienColor;
 
 import java.util.LinkedList;
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 

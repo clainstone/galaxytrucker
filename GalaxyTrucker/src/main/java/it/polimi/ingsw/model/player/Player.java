@@ -12,7 +12,7 @@ import it.polimi.ingsw.model.Ship.*;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = { "game" })
+@JsonIgnoreProperties(value = { "game" , "isSuperUser" })
 public class Player {
     private String nickname;
     private boolean playerIsOnline;
@@ -26,6 +26,7 @@ public class Player {
     private PlayerFiniteStateMachine finiteStateMachine;
     private Game game;
     private boolean isSpectator;
+    private boolean isSuperUser;
     /**
      * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
@@ -35,21 +36,22 @@ public class Player {
     /**
      * Class constructor
      *
-     * @param nickname    the nickname of the player
-     * @param rocketColor the rocket color assigned to the player in the lobby
-     * @deprecated
+     * @param nickname the name of the player
+     * @param game     reference to current game
      */
-    public Player(String nickname, RocketColor rocketColor, Game game) { //nickname is checked in the controller
+    public Player(String nickname, Game game, Object commonLock) { //nickname is checked in the controller
         this.nickname = nickname;
         playerIsOnline = true;
-        this.rocketColor = rocketColor;
+        potentiallyDead = false;
+        credits = 0;
         firstPlayer = false;
         playerPos = 0;
         droppedOut = false;
         this.game = game;
-        ship = new Ship(); //da finire una volta scritto il costruttore di Ship
-        hand = new PlayerHand(this);//da finire una volta scritto il costruttore di PlayerHand
-        finiteStateMachine = new PlayerFiniteStateMachine(this, game);
+        isSpectator = false;
+        ship = new Ship(this);
+        hand = new PlayerHand(this);
+        finiteStateMachine = new PlayerFiniteStateMachine(this, game, commonLock);
     }
 
     /**
@@ -57,6 +59,7 @@ public class Player {
      *
      * @param nickname the name of the player
      * @param game     reference to current game
+     * @deprecated
      */
     public Player(String nickname, Game game) { //nickname is checked in the controller
         this.nickname = nickname;
@@ -244,6 +247,22 @@ public class Player {
     }
 
     /**
+     * Sets if this player is a super user, a super user has the power to invoke routine systems in order to make game's flow
+     * correct, and to prevent wrong and early updates to players in this session
+     */
+    public void setIsSuperUser(boolean isSuperUser) {
+        this.isSuperUser = isSuperUser;
+    }
+
+    /**
+     * Retrieves if the current player is the super user
+     */
+    public boolean isSuperUser() {
+        return isSuperUser;
+    }
+
+
+    /**
      * Triggers player's finite state machine input
      * @param message the input message to be used as input
      */
@@ -251,5 +270,9 @@ public class Player {
         finiteStateMachine.acceptMessage(message);
     }
 
+
+    public void setRocketColor(RocketColor rocketColor) {
+        this.rocketColor = rocketColor;
+    }
 
 }

@@ -1,7 +1,9 @@
 package it.polimi.ingsw.model.player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.deck.SmallDeck;
 
 import java.util.Optional;
 
@@ -15,6 +17,8 @@ import java.util.Optional;
 public class PlayerHand {
     private Optional<ShipComponent> currentTile;
     private Player player;
+    private String playerName;
+    private Optional<SmallDeck> watchedSmalldeck;
     /**
      * Used by jackson framework
      */
@@ -48,5 +52,18 @@ public class PlayerHand {
      */
     public Optional<ShipComponent> getCurrentTile(){
         return currentTile;
+    }
+
+
+    public String getPlayerName() {
+        return playerName;
+    }
+
+    public Optional<SmallDeck> getWatchedSmallDeck(){
+        return watchedSmalldeck;
+    }
+
+    public void setWatchedSmallDeck(SmallDeck smalldeck){
+        watchedSmalldeck=Optional.of(smalldeck);
     }
 }
