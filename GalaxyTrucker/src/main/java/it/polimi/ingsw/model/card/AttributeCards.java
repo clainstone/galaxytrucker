@@ -21,14 +21,14 @@ public abstract class AttributeCards extends Card{
     private Optional<Integer> lostGoods;
 
     public AttributeCards(){}
-    public void setLostDays(String lostDays) {
-        this.lostDays = Optional.of(parseInt(lostDays));
+    public void setLostDays(Integer lostDays) {
+        this.lostDays = Optional.of(parseInt(String.valueOf(lostDays)));
     }
     public Optional<Integer> getGainedCredits() {
         return gainedCredits;
     }
-    public void setGainedCredits(String gainedCredits) {
-        this.gainedCredits = Optional.of(parseInt(gainedCredits));
+    public void setGainedCredits(Integer gainedCredits) {
+        this.gainedCredits = Optional.of(parseInt(String.valueOf(gainedCredits)));
     }
     public Optional<Integer> getLostCrewMembers() {
         return lostCrewMembers;
@@ -39,8 +39,8 @@ public abstract class AttributeCards extends Card{
     public Optional<Integer> getrequiredCannonStrength() {
         return requiredCannonStrenght;
     }
-    public void setrequiredCannonStrenght(String requiredCannonStrength) {
-        this.requiredCannonStrenght = Optional.of(parseInt(requiredCannonStrength));
+    public void setrequiredCannonStrenght(Integer requiredCannonStrength) {
+        this.requiredCannonStrenght = Optional.of(parseInt(String.valueOf(requiredCannonStrength)));
     }
     public Optional<Integer> getRequireCrewMembers() {
         return requiredCrewMembers;
