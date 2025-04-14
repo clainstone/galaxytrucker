@@ -11,7 +11,6 @@ import java.util.*;
  */
 public class AbandonedStationCard extends AttributeCards {
     private ArrayList<Goods> goodsList;
-    private int numOfGoods;
 
     /**
      * Default constructor
@@ -22,13 +21,12 @@ public class AbandonedStationCard extends AttributeCards {
     public ArrayList<Goods> getGoodsList() {
         return new ArrayList<>(goodsList);
     }
-
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = new ArrayList<>(goodsList);
     }
 
     public int getNumOfGoods() {
-        return numOfGoods;
+        return goodsList.size();
     }
 
     @Override

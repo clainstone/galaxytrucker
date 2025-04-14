@@ -11,36 +11,36 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 
 public class AbandonedShipCardTest {
-    private AbandonedShipCard card;
+    private AbandonedShipCard abandonedShipCard;
 
     @BeforeEach
     public void setUp() {
-        card = new AbandonedShipCard();
+        abandonedShipCard = new AbandonedShipCard();
     }
 
     @Test
     public void testSetterGetter() {
-        card.setLostDays(2);
-        assertTrue(card.getLostDays().isPresent());
-        assertEquals(2, card.getLostDays().get());
+        abandonedShipCard.setLostDays(2);
+        assertTrue(abandonedShipCard.getLostDays().isPresent());
+        assertEquals(2, abandonedShipCard.getLostDays().get());
 
-        card.setGainedCredits(3);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(3, card.getGainedCredits().get());
+        abandonedShipCard.setGainedCredits(3);
+        assertTrue(abandonedShipCard.getGainedCredits().isPresent());
+        assertEquals(3, abandonedShipCard.getGainedCredits().get());
 
-        card.setRequiredCrewMembers(1);
-        assertTrue(card.getRequiredCrewMembers().isPresent());
-        assertEquals(1, card.getRequiredCrewMembers().get());
+        abandonedShipCard.setRequiredCrewMembers(1);
+        assertTrue(abandonedShipCard.getRequiredCrewMembers().isPresent());
+        assertEquals(1, abandonedShipCard.getRequiredCrewMembers().get());
 
-        card.setLostCrewMembers(2);
-        assertTrue(card.getLostCrewMembers().isPresent());
-        assertEquals(2, card.getLostCrewMembers().get());
+        abandonedShipCard.setLostCrewMembers(2);
+        assertTrue(abandonedShipCard.getLostCrewMembers().isPresent());
+        assertEquals(2, abandonedShipCard.getLostCrewMembers().get());
     }
 
     @Test
     public void testAcceptVisitor() {
         TestVisitor visitor = new TestVisitor();
-        card.accept(visitor);
+        abandonedShipCard.accept(visitor);
         assertTrue(visitor.visited);
     }
 
