@@ -15,7 +15,7 @@ public class Engine extends ShipComponent {
      * @param south indicates what Side is on the south side of the ShipComponent
      * @param east indicates what Side is on the east side of the ShipComponent
      * @param west indicates what Side is on the west side of the ShipComponent
-     * @param isDouble
+     * @param isDouble indicate if the cannon is Double
      */
     public Engine(Side north, Side south, Side east, Side west, boolean isDouble) {
         super(north, south, east, west);
@@ -23,6 +23,7 @@ public class Engine extends ShipComponent {
         this.setLoadType(LoadType.ENGINE);
     }
     public Engine(){}
+
     /**
      * Method for calculate the Power of the Engine
      * Check if the Engine is Double and if it's active and
@@ -42,12 +43,6 @@ public class Engine extends ShipComponent {
      */
     public void deactivate() { isActive = false; }
 
-    public boolean getisActive() { return isActive; }
-
-    public void setisDouble(String value) {
-        this.isDouble = Boolean.parseBoolean(value);
-    }
-
-    public boolean getisDouble() { return isDouble; }
+    public boolean isActive() { return isActive; }
 
 }
