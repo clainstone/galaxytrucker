@@ -20,22 +20,28 @@ public class AbandonedShipCardTest {
 
     @Test
     public void testSetterGetter() {
-        card.setGainedCredits(2);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(2, card.getGainedCredits().get());
+        card.setLostDays(2);
+        assertTrue(card.getLostDays().isPresent());
+        assertEquals(2, card.getLostDays().get());
 
         card.setGainedCredits(3);
         assertTrue(card.getGainedCredits().isPresent());
         assertEquals(3, card.getGainedCredits().get());
 
-        card.setGainedCredits(1);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(1, card.getGainedCredits().get());
+        card.setRequiredCrewMembers(1);
+        assertTrue(card.getRequiredCrewMembers().isPresent());
+        assertEquals(1, card.getRequiredCrewMembers().get());
 
         card.setLostCrewMembers(2);
         assertTrue(card.getLostCrewMembers().isPresent());
         assertEquals(2, card.getLostCrewMembers().get());
+    }
 
+    @Test
+    public void testAcceptVisitor() {
+        TestVisitor visitor = new TestVisitor();
+        card.accept(visitor);
+        assertTrue(visitor.visited);
     }
 
     //Temp Visitor for Testing
