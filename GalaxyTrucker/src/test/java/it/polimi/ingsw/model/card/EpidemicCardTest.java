@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * @author Giosia Pacilli
+ */
+
 public class EpidemicCardTest {
     EpidemicCard epidemicCard;
 
