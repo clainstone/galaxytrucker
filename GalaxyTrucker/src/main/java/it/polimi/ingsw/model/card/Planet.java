@@ -7,21 +7,9 @@ import java.util.ArrayList;
  * @author Alessandro Palliccia
  */
 public class Planet {
-    private PlanetColor planetColor;
     private ArrayList<Goods> goodsList;
 
     public Planet() {}
-    public Planet(PlanetColor planetColor, ArrayList<Goods> goodsList) {
-        this.planetColor = planetColor;
-        this.goodsList = goodsList;
-    }
-
-    public PlanetColor getPlanetColor() {
-        return planetColor;
-    }
-    public void setPlanetColor(PlanetColor color) {
-        this.planetColor = color;
-    }
 
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
