@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.model.card.*;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.model.Visitor;
@@ -37,53 +36,45 @@ public abstract class Card {
      */
     private CardLevel level;
     /**
-     * Indicates if this is a trial card
+     *  Indicates if this is a trial card
      */
     private boolean isTrialRunCard;
     /**
-     * Represents the unique ID o a card between all cards of the game
+     *  Represents the unique ID o a card between all cards of the game
      */
     private String uniqueID;
-
     /**
-     * Constructor used from Jackson framework to deserialize JSON messages
+     *  Constructor used from Jackson framework to deserialize JSON messages
      */
     public Card(){}
     /**
-     * Getter of the level of the card
+     *  Getter of the level of the card
      * @return
      */
     public CardLevel getLevel(){
         return level;
     }
-
     public void setLevel(String level){
         this.level = CardLevel.valueOf(level);
     }
-
     /**
-     * Getter of the name of the card.
+     *  Getter of the name of the card.
      * @return
      */
     public String getName(){
         return name;
     }
-
     public void setName(String name){
         this.name = name;
     }
-
     /**
-     * method used in the Visitor design patter to execute card's logic
+     *  Method used in the Visitor design patter to execute card's logic
      * @param visitor, the reference to the visitor
      */
-     public abstract void accept(Visitor visitor);
-
-
+    public abstract void accept(Visitor visitor);
     public String getUniqueID(){
         return uniqueID;
     }
-
     public void setUniqueID(String uniqueID){
         this.uniqueID = uniqueID;
     }
@@ -91,8 +82,7 @@ public abstract class Card {
     public boolean isTrialRunCard(){
         return isTrialRunCard;
     }
-
-    public void setisTrialRunCard(String isTrialRunCard){
+    public void setIsTrialRunCard(String isTrialRunCard){
         this.isTrialRunCard = parseBoolean(isTrialRunCard);
     }
 
