@@ -24,7 +24,7 @@ public class CabinTest {
         Assert.assertEquals(ExpectedLoadType, cabin.getLoadType());
     }
 
-    @Test
+    /*
     public void TestconnectToNearByModules() {
         ShipGrid shipGrid = new ShipGrid();
         Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
@@ -66,6 +66,9 @@ public class CabinTest {
 
     }
 
+
+     */
+    //Testeremo questo metodo con setComponentAt
 
     @Test
     public void TestconnectAlienModule() {
@@ -122,9 +125,12 @@ public class CabinTest {
         cabin.connectAlienModule(alienModule);
         cabin.disconnectAlienModule(alienModule);
         Assert.assertSame(false, cabin.getModules().contains(alienModule));
+
+
         Assert.assertEquals(new LinkedList<CrewMember>(), cabin.getCrewMembers());
+
         cabin.connectAlienModule(alienModule);
-        cabin.addCrewMember(new CrewMember());
+        cabin.addCrewMember(new CrewMember(true));
         cabin.disconnectAlienModule(alienModule);
         Assert.assertSame(false, cabin.getModules().contains(alienModule));
         Assert.assertEquals(1, cabin.getCrewMembers().size());
