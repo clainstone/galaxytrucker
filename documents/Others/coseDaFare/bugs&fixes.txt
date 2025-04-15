@@ -16,3 +16,5 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
 -chiedere a cosa serve il parametro GameState in GameController
 -chiedere perché outboundQueue è inizializzato sia nel costruttore che nei fields in Game
 -il valore di return di offer nel metodo sendMessage di Game non andrebbe controllato?
+-occorre far lanciare un'eccezione di tipo CollectionSizeLimitExceeded da connectCabins in AlienModule e
+    connectAlienModules in Cabin se ci sono già 4 cabine/moduli connessi

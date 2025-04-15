@@ -300,7 +300,7 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getX() == getWidth() - 1)
+        if (component.getCoordinates().getX() == width - 1)
             throw new OutOfBoundException("East component is out of bounds");
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() + 1);
     }
@@ -314,7 +314,7 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getY() == getHeight() - 1)
+        if (component.getCoordinates().getY() == height - 1)
             throw new OutOfBoundException("South component is out of bounds");
         return getConfiguration().get(component.getCoordinates().getY() + 1).get(component.getCoordinates().getX());
     }
@@ -332,4 +332,51 @@ public class ShipGrid {
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() - 1);
     }
 
+    /**
+     * This method is used to know if the component is right under the top side of the ship board (so if a components got Y=0)
+     *
+     * @param component the component to be checked
+     * @return true if the parameter is not right under the top side of the ship board
+     * @author Alessandro Palliccia
+     */
+    public boolean notAdjacentToNorthBorder(ShipComponent component) {
+        if (component.getCoordinates().getY() > 0) return true;
+        return false;
+    }
+
+    /**
+     * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
+     *
+     * @param component the component to be checked
+     * @return true if the parameter is not right to the right of the left side of the ship board
+     * @author Alessandro Palliccia
+     */
+    public boolean notAdjacentToWestBorder(ShipComponent component) {
+        if (component.getCoordinates().getX() > 0) return true;
+        return false;
+    }
+
+    /**
+     * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
+     *
+     * @param component the component to be checked
+     * @return true if the parameter is not right to the top of the bottom side of the ship board
+     * @author Alessandro Palliccia
+     */
+    public boolean notAdjacentToSouthBorder(ShipComponent component) {
+        if (component.getCoordinates().getY() < height - 1) return true;
+        return false;
+    }
+
+    /**
+     * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
+     *
+     * @param component the component to be checked
+     * @return true if the parameter is not right to the left of the right side of the ship board
+     * @author Alessandro Palliccia
+     */
+    public boolean notAdjacentToEastBorder(ShipComponent component) {
+        if (component.getCoordinates().getY() < width - 1) return true;
+        return false;
+    }
 }

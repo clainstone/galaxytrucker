@@ -48,11 +48,13 @@ public class Cabin extends ShipComponent{
     public void connectToNearbyModules(ShipGrid grid) {
         //NORTH CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module = (AlienModule) adjacent.get();
-                connectAlienModule(module);
-                module.connectCabin(this);
+            if(grid.notAdjacentToNorthBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule module = (AlienModule) adjacent.get();
+                    connectAlienModule(module);
+                    module.connectCabin(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -60,11 +62,13 @@ public class Cabin extends ShipComponent{
 
         //WEST CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getWestComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module = (AlienModule) adjacent.get();
-                connectAlienModule(module);
-                module.connectCabin(this);
+            if(grid.notAdjacentToWestBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getWestComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule module = (AlienModule) adjacent.get();
+                    connectAlienModule(module);
+                    module.connectCabin(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -72,11 +76,13 @@ public class Cabin extends ShipComponent{
 
         //EAST CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getEastComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module = (AlienModule) adjacent.get();
-                connectAlienModule(module);
-                module.connectCabin(this);
+            if(grid.notAdjacentToEastBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getEastComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule module = (AlienModule) adjacent.get();
+                    connectAlienModule(module);
+                    module.connectCabin(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -84,11 +90,13 @@ public class Cabin extends ShipComponent{
 
         //SOUTH CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module = (AlienModule) adjacent.get();
-                connectAlienModule(module);
-                module.connectCabin(this);
+            if(grid.notAdjacentToSouthBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule module = (AlienModule) adjacent.get();
+                    connectAlienModule(module);
+                    module.connectCabin(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -100,12 +108,17 @@ public class Cabin extends ShipComponent{
      * If the AlienModule is already connected, it throws an error line.
      * @param module the AlienModule to be connected
      * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
+     * @throws CollectionSizeLimitExceeded if there are already 4 AlienModules connected
      */
-    public void connectAlienModule(AlienModule module) throws AlreadyPresentException {
-        if(!connectedAlienModules.contains(module)) {
-            connectedAlienModules.addFirst(module);
+    public void connectAlienModule(AlienModule module) throws AlreadyPresentException, CollectionSizeLimitExceeded {
+        if(connectedAlienModules.size() < 4) {
+            if (!connectedAlienModules.contains(module)) {
+                connectedAlienModules.addFirst(module);
+            } else {
+                throw new AlreadyPresentException("The alien module is already connected");
+            }
         } else {
-            throw new AlreadyPresentException("The alien module is already connected");
+            throw new CollectionSizeLimitExceeded("Max number of modules (4) already connected");
         }
     }
 
@@ -137,16 +150,16 @@ public class Cabin extends ShipComponent{
      * @throws CollectionSizeLimitExceeded if the Cabin is already full
      */
     public void addCrewMember(CrewMember member) throws CollectionSizeLimitExceeded {
-        boolean hasNoFreeSpace = isFull();
+        boolean hasFreeSpace = !isFull();
 
-        if(hasNoFreeSpace) {
+        if(hasFreeSpace) {
+            crewMembers.addFirst(member);
+        } else {
             if(crewMembers.getFirst().getAlien()) {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
             } else {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
             }
-        } else {
-            crewMembers.addFirst(member);
         }
     }
 
@@ -162,7 +175,7 @@ public class Cabin extends ShipComponent{
         if(crewMembers.getFirst().getAlien()) {
             return true;
         } else {
-            if(crewMembers.size() == 2) {
+            if(crewMembers.size() >= 2) {
                 return true;
             }
             return false;

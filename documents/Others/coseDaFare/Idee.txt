@@ -44,5 +44,5 @@
 -il player é in ascolto come un macchina a stati finiti, prende il tipo di messaggio di output ed ha un comando associato
 
 -vanno sistemati i getter delle collections per far sì che restituiscano per riferimento e non shallow copies
--andrebbe segnato @override per ogni metodo che fa override. Incluso quando si implementano metodi astratti "derivati"
-    da classi astratte o da interfacce
+-andrebbe segnato @override per ogni metodo che fa override. Incluso quando si implementano metodi astratti "derivati" da classi astratte o da interfacce
+-mi sa che andrà anche guardato (mooolto poi) i vari messaggi di errore quali vanno passati a schermo ai giocatori e quali invece no

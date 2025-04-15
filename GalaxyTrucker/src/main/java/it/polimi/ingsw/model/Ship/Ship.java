@@ -447,54 +447,6 @@ public class Ship {
     }
 
     /**
-     * This method is used to know if the component is right under the top side of the ship board (so if a components got Y=0)
-     *
-     * @param component
-     * @return true if the parameter is not right under the top side of the ship board
-     * @author Alessandro Palliccia
-     */
-    protected boolean notAdjacentToNorthBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() > 0) return true;
-        return false;
-    }
-
-    /**
-     * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
-     *
-     * @param component
-     * @return true if the parameter is not right to the right of the left side of the ship board
-     * @author Alessandro Palliccia
-     */
-    protected boolean notAdjacentToWestBorder(ShipComponent component) {
-        if (component.getCoordinates().getX() > 0) return true;
-        return false;
-    }
-
-    /**
-     * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
-     *
-     * @param component
-     * @return true if the parameter is not right to the top of the bottom side of the ship board
-     * @author Alessandro Palliccia
-     */
-    protected boolean notAdjacentToSouthBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() < shipgrid.getHeight() - 1) return true;
-        return false;
-    }
-
-    /**
-     * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
-     *
-     * @param component
-     * @return true if the parameter is not right to the left of the right side of the ship board
-     * @author Alessandro Palliccia
-     */
-    protected boolean notAdjacentToEastBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() < shipgrid.getWidth() - 1) return true;
-        return false;
-    }
-
-    /**
      * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
      *
      * @param componente is the component on which I want to check the corresponding error
@@ -504,7 +456,7 @@ public class Ship {
     private void checkSmoothAdjacentConnector(ShipComponent componente) {
         //NORTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) { // devi anche verificare che il componente a nord non sia un optional vuoto
@@ -516,7 +468,7 @@ public class Ship {
         }
         //WEST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
@@ -528,7 +480,7 @@ public class Ship {
         }
         //EAST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
@@ -540,7 +492,7 @@ public class Ship {
         }
         //SOUTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
@@ -561,7 +513,7 @@ public class Ship {
     private void connectorMismatch(ShipComponent componente) {
         //NORTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
@@ -575,7 +527,7 @@ public class Ship {
         }
         //WEST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
@@ -589,7 +541,7 @@ public class Ship {
         }
         //SOUTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
@@ -604,7 +556,7 @@ public class Ship {
 
         //EAST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
@@ -628,7 +580,7 @@ public class Ship {
     private void checkEngineBlocked(ShipComponent componente) {
         //SOUTH CHECK
         if (componente.getLoadType().equals(LoadType.ENGINE)) {
-            if (notAdjacentToSouthBorder(componente) && componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+            if (shipgrid.notAdjacentToSouthBorder(componente) && componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                     if (adjacent.isPresent()) {
@@ -663,7 +615,7 @@ public class Ship {
      */
     private void checkCannonBlocked(ShipComponent componente) {
         //NORTH CHECK
-        if (notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (adjacent.isPresent()) {
@@ -674,7 +626,7 @@ public class Ship {
             }
         }
         //WEST CHECK
-        if (notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.CANNON_HEAD))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (adjacent.isPresent()) {
@@ -685,9 +637,9 @@ public class Ship {
             }
         }
         //SOUTH CHECK
-        if (notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (adjacent.isPresent()) {
                     ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
                 }
@@ -696,7 +648,7 @@ public class Ship {
             }
         }
         //EAST CHECK
-        if (notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.CANNON_HEAD))) {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (adjacent.isPresent()) {
@@ -731,7 +683,7 @@ public class Ship {
     private void checkInvalidAlienCabin(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.ALIEN)) {
             //NORTH CHECK
-            if (notAdjacentToNorthBorder(componente)) {
+            if (shipgrid.notAdjacentToNorthBorder(componente)) {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                     if (adjacent.isPresent()) {
@@ -742,7 +694,7 @@ public class Ship {
                 }
             }
             //WEST CHECK
-            if (notAdjacentToWestBorder(componente)) {
+            if (shipgrid.notAdjacentToWestBorder(componente)) {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                     if (adjacent.isPresent()) {
@@ -753,7 +705,7 @@ public class Ship {
                 }
             }
             //SOUTH CHECK
-            if (notAdjacentToSouthBorder(componente)) {
+            if (shipgrid.notAdjacentToSouthBorder(componente)) {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                     if (adjacent.isPresent()) {
@@ -764,7 +716,7 @@ public class Ship {
                 }
             }
             //EAST CHECK
-            if (notAdjacentToEastBorder(componente)) {
+            if (shipgrid.notAdjacentToEastBorder(componente)) {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                     if (adjacent.isPresent()) {
@@ -1025,7 +977,7 @@ class FragmentationChecker {
                     adjacencyMap.put(node, new LinkedList<>()); //put this node inside the adjacency map as key, the value is the list of all adjacent nodes(north, south, east, west) to that given node
                     Coordinates coordinates = component.getCoordinates();
                     //ADDS NODE AT NORTH IF PRESENT, if the current component got another component a north insert this north component in his adjacency list
-                    if (ship.notAdjacentToNorthBorder(component)) { //if the node is node not right to the north border
+                    if (shipGrid.notAdjacentToNorthBorder(component)) { //if the node is node not right to the north border
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
                             if (adjacent.isPresent()) { //if the node at north is not null
@@ -1037,7 +989,7 @@ class FragmentationChecker {
                         }
                     }
                     //ADDS NODE AT WEST IF PRESENT
-                    if (ship.notAdjacentToWestBorder(component)) {
+                    if (shipGrid.notAdjacentToWestBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
                             if (adjacent.isPresent()) { //if the node at north is not null
@@ -1049,7 +1001,7 @@ class FragmentationChecker {
                         }
                     }
                     //ADDS NODE AT SOUTH IF PRESENT
-                    if (ship.notAdjacentToSouthBorder(component)) {
+                    if (shipGrid.notAdjacentToSouthBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
                             if (adjacent.isPresent()) { //if the node at north is not null
@@ -1061,7 +1013,7 @@ class FragmentationChecker {
                         }
                     }
                     //ADDS NODE AT EAST IF PRESENT
-                    if (ship.notAdjacentToEastBorder(component)) {
+                    if (shipGrid.notAdjacentToEastBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
                             if (adjacent.isPresent()) { //if the node at north is not null

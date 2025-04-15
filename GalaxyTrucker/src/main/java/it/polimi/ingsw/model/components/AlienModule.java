@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.AlienColor;
@@ -45,11 +46,13 @@ public class AlienModule extends ShipComponent{
     public void connectToNearbyCabins(ShipGrid grid) {
         //NORTH CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
-                Cabin cabin = (Cabin) adjacent.get();
-                connectCabin(cabin);
-                cabin.connectAlienModule(this);
+            if(grid.notAdjacentToNorthBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                    Cabin cabin = (Cabin) adjacent.get();
+                    connectCabin(cabin);
+                    cabin.connectAlienModule(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -57,11 +60,13 @@ public class AlienModule extends ShipComponent{
 
         //WEST CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getWestComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
-                Cabin cabin = (Cabin) adjacent.get();
-                connectCabin(cabin);
-                cabin.connectAlienModule(this);
+            if(grid.notAdjacentToWestBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getWestComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                    Cabin cabin = (Cabin) adjacent.get();
+                    connectCabin(cabin);
+                    cabin.connectAlienModule(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -69,11 +74,13 @@ public class AlienModule extends ShipComponent{
 
         //EAST CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getEastComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
-                Cabin cabin = (Cabin) adjacent.get();
-                connectCabin(cabin);
-                cabin.connectAlienModule(this);
+            if(grid.notAdjacentToEastBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getEastComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                    Cabin cabin = (Cabin) adjacent.get();
+                    connectCabin(cabin);
+                    cabin.connectAlienModule(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -81,11 +88,13 @@ public class AlienModule extends ShipComponent{
 
         //SOUTH CHECK
         try {
-            Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
-            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
-                Cabin cabin = (Cabin) adjacent.get();
-                connectCabin(cabin);
-                cabin.connectAlienModule(this);
+            if(grid.notAdjacentToSouthBorder(this)) {
+                Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
+                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
+                    Cabin cabin = (Cabin) adjacent.get();
+                    connectCabin(cabin);
+                    cabin.connectAlienModule(this);
+                }
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -97,12 +106,17 @@ public class AlienModule extends ShipComponent{
      * If the Cabin is already connected, it throws an error line.
      * @param cabin the Cabin to be connected
      * @throws AlreadyPresentException if the Cabin is already connected to the AlienModule
+     * @throws CollectionSizeLimitExceeded if there are already 4 Cabins connected
      */
-    public void connectCabin(Cabin cabin) throws AlreadyPresentException {
-        if(connectedCabins.contains(cabin)) {
-            connectedCabins.addFirst(cabin);
+    public void connectCabin(Cabin cabin) throws AlreadyPresentException, CollectionSizeLimitExceeded {
+        if(connectedCabins.size() < 4) {
+            if (connectedCabins.contains(cabin)) {
+                connectedCabins.addFirst(cabin);
+            } else {
+                throw new AlreadyPresentException("The cabin is already connected");
+            }
         } else {
-            throw new AlreadyPresentException("The cabin is already connected");
+            throw new CollectionSizeLimitExceeded("Max number of cabins (4) already connected");
         }
     }
 
