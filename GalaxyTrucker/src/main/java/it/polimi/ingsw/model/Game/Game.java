@@ -45,7 +45,7 @@ public class Game {
         createPlayers(cyclicBarrier);
         flightBoard = new FlightBoard(isTrial, this);
         visitor = new Visitor(this);
-        acceptMessageForAll(startMessage);
+        //acceptMessageForAll(startMessage);
         gameContextBean = new GameContextBean();
     }
 

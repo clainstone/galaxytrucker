@@ -21,11 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GameTest {
     private static InputMessage inputMessage;
-    private static   LinkedBlockingQueue<Message> queue;
+    private static LinkedBlockingQueue<Message> queue;
     @BeforeClass
     public static void setUpBeforeClass()  {
         queue = new LinkedBlockingQueue<>();
         ObjectMapper mapper = new ObjectMapper();
+
         try(
                 FileReader reader = new FileReader("src/main/resources/messages/startmessages/startMessage.json");
                 BufferedReader bufferedReader = new BufferedReader(reader)

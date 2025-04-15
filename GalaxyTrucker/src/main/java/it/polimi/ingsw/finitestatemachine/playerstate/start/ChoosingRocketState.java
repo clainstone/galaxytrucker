@@ -24,7 +24,6 @@ public class ChoosingRocketState extends PlayerState {
         setName("CHOOSING_ROCKET_STATE");
         if (isSuperUser()) prepareContext();
         waitBeforeStart();
-
     }
 
     @Override

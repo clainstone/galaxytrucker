@@ -11,14 +11,6 @@ package it.polimi.ingsw.model.components;
 public class Side {
     private SideType type;
     private boolean exposed;
-    /**
-     * Constructor a side with the specified type.
-     * @param type the type of the Side
-     */
-    public Side(SideType type) {
-        this.type = type;
-        this.exposed = false;
-    }
 
     public Side(){}
 

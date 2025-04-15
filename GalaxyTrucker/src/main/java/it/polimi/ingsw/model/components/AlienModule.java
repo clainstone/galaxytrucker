@@ -21,21 +21,6 @@ public class AlienModule extends ShipComponent{
 
     /**
      * Class constructor.
-     * @param north indicates what Side is on the north side of the ShipComponent
-     * @param south indicates what Side is on the south side of the ShipComponent
-     * @param east indicates what Side is on the east side of the ShipComponent
-     * @param west indicates what Side is on the west side of the ShipComponent
-     * @param color indicates what is the color of this AlienModule.
-     */
-    public AlienModule(Side north, Side south, Side east, Side west, AlienColor color) {
-        super(north, south, east, west);
-        this.color = color;
-        this.connectedCabins = new LinkedList<>();
-        super.setLoadType(LoadType.ALIEN);
-    }
-
-    /**
-     * Class constructor.
      */
     public AlienModule(){}
 

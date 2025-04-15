@@ -22,22 +22,6 @@ public class Cabin extends ShipComponent{
 
     /**
      * Class constructor.
-     * @param north indicates what Side is on the north side of the ShipComponent
-     * @param south indicates what Side is on the south side of the ShipComponent
-     * @param east indicates what Side is on the east side of the ShipComponent
-     * @param west indicates what Side is on the west side of the ShipComponent
-     * @param isStarter indicates whether the Cabin is the starter cabin or not
-     */
-    public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
-        super(north, south, east, west);
-        this.isStarter = isStarter;
-        this.crewMembers = new LinkedList<>();
-        this.connectedAlienModules = new LinkedList<>();
-        super.setLoadType(LoadType.HUMAN);
-    }
-
-    /**
-     * Class constructor.
      */
     public Cabin() {}
 

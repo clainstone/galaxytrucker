@@ -20,7 +20,6 @@ public class MessageWrapper extends Message {
     public MessageWrapper(String jsonMessage) {
         super("MESSAGE_WRAPPER", "SERVER");
         this.jsonMessage = jsonMessage;
-
     }
 
     /**

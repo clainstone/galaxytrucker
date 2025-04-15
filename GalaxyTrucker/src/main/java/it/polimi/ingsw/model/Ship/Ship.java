@@ -33,9 +33,7 @@ public class Ship {
     private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
 
 
-    /**
-     * @deprecated
-     */
+
     public Ship() {
 
     }

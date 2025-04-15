@@ -126,8 +126,7 @@ public abstract class PlayerState {
 
     /**
      * Clears all players command map
-     *
-     * @deprecated not thread safe
+     * not thread safe
      */
     public void clearCommandMapToAll() {
         Game game = getGame();

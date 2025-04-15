@@ -10,20 +10,7 @@ public class Cannon extends ShipComponent {
     private  boolean isDouble;
     private boolean active;
 
-    /**
-     * Constructor of Cannon
-     * @param north indicates what Side is on the north side of the ShipComponent
-     * @param south indicates what Side is on the south side of the ShipComponent
-     * @param east indicates what Side is on the east side of the ShipComponent
-     * @param west indicates what Side is on the west side of the ShipComponent
-     * @param isDouble is a boolean type
-     */
-    public Cannon(Side north, Side south, Side east, Side west, boolean isDouble) {
-        super(north, south, east, west);
-        this.isDouble = isDouble;
-        this.active = false;
-        this.setLoadType(LoadType.CANNON);
-    }
+
     public Cannon(){}
     /**
      * Check if the Cannon is active

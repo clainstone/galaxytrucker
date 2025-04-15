@@ -29,23 +29,6 @@ public abstract class ShipComponent {
     private String name;
 
     /**
-     * Constructs a ship component with specified sides and default values.
-     * @param north indicates what Side is on the north side of the ShipComponent
-     * @param south indicates what Side is on the south side of the ShipComponent
-     * @param east indicates what Side is on the east side of the ShipComponent
-     * @param west indicates what Side is on the west side of the ShipComponent
-     * @deprecated
-     */
-    public ShipComponent(Side north, Side south, Side east, Side west) {
-        this.north = north;
-        this.south = south;
-        this.east = east;
-        this.west = west;
-        this.coordinates = new Coordinates(0, 0);
-        this.loadType = LoadType.NONE;
-    }
-
-    /**
      * Void constructor used to deserialize from a json file using Jackson library
      */
     public ShipComponent() {}
