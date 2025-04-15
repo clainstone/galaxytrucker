@@ -48,11 +48,11 @@ public class Cabin extends ShipComponent{
     public void connectToNearbyModules(ShipGrid grid) {
         //NORTH CHECK
         try {
-            Optional<ShipComponent> adjacent1 = grid.getNorthComponent(this);
-            if(adjacent1.isPresent() && adjacent1.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module1 = (AlienModule) adjacent1.get();
-                connectAlienModule(module1);
-                module1.connectCabin(this);
+            Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -60,11 +60,11 @@ public class Cabin extends ShipComponent{
 
         //WEST CHECK
         try {
-            Optional<ShipComponent> adjacent2 = grid.getWestComponent(this);
-            if(adjacent2.isPresent() && adjacent2.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module2 = (AlienModule) adjacent2.get();
-                connectAlienModule(module2);
-                module2.connectCabin(this);
+            Optional<ShipComponent> adjacent = grid.getWestComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -72,11 +72,11 @@ public class Cabin extends ShipComponent{
 
         //EAST CHECK
         try {
-            Optional<ShipComponent> adjacent3 = grid.getEastComponent(this);
-            if(adjacent3.isPresent() && adjacent3.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module3 = (AlienModule) adjacent3.get();
-                connectAlienModule(module3);
-                module3.connectCabin(this);
+            Optional<ShipComponent> adjacent = grid.getEastComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
@@ -84,11 +84,11 @@ public class Cabin extends ShipComponent{
 
         //SOUTH CHECK
         try {
-            Optional<ShipComponent> adjacent4 = grid.getSouthComponent(this);
-            if(adjacent4.isPresent() && adjacent4.get().getLoadType().equals(LoadType.ALIEN)) {
-                AlienModule module4 = (AlienModule) adjacent4.get();
-                connectAlienModule(module4);
-                module4.connectCabin(this);
+            Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
+            if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
             }
         } catch (OutOfBoundException e) {
             System.out.println(e.getMessage());
