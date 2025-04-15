@@ -39,6 +39,7 @@ public abstract class AttributeCards extends Card{
         return lostCrewMembers;
     }
 
+    //Quale classi utilizza queste funzioni?
     public void setRequiredCannonStrength(Integer requiredCannonStrength) {
         this.requiredCannonStrength = Optional.of(parseInt(String.valueOf(requiredCannonStrength)));
     }
@@ -53,6 +54,7 @@ public abstract class AttributeCards extends Card{
         return requiredCrewMembers;
     }
 
+    //Quale classe utilizza queste funzioni?
     public void setLostGoods(String lostGoods) {
         this.lostGoods = Optional.of(parseInt(lostGoods));
     }

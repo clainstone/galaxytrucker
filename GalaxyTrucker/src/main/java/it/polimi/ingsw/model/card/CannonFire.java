@@ -7,6 +7,8 @@ public class CannonFire {
     Direction direction;
     Size size;
 
+    public CannonFire() {}
+
     public void setDirection(Direction direction) {
         this.direction = direction;
     }
