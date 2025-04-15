@@ -63,7 +63,6 @@ public class AbandonedStationCardTest {
     }
 
     //Temp Visitor for Testing
-
     public static class TestVisitor extends Visitor {
         boolean visited = false;
 
