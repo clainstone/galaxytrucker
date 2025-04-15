@@ -22,7 +22,6 @@ public class EpidemicCardTest {
     }
 
     //Temp Visitor for Testing
-
     public static class TestVisitor extends Visitor {
         boolean visited = false;
 
@@ -35,5 +34,4 @@ public class EpidemicCardTest {
             visited = true;
         }
     }
-
 }
