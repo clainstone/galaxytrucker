@@ -1,13 +1,13 @@
 package it.polimi.ingsw.finitestatemachine;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.beans.ModelStateBean;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.finitestatemachine.playerstate.*;
+
+import java.util.concurrent.CyclicBarrier;
 
 /**
  * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
@@ -20,19 +20,20 @@ public class PlayerFiniteStateMachine {
     private PlayerState currentState;
     private String playerName;
     private Game game;
-    private Object commonLock;
+    private CyclicBarrier cyclicBarrier;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
-    public PlayerFiniteStateMachine(Player player, Game game, Object commonLock) {
+    public PlayerFiniteStateMachine(Player player, Game game, CyclicBarrier cyclicBarrier) {
         this.player = player;
         this.game = game;
+        this.cyclicBarrier = cyclicBarrier;
         currentState = new StartPlayerState(game, this);
         this.playerName = player.getNickname();
-        this.commonLock = commonLock;
+
     }
 
     /**
@@ -108,19 +109,18 @@ public class PlayerFiniteStateMachine {
     }
 
     /**
-     * Retrieves the lock used by players to manage game turns. It is used as a semaphore to stop other playerState threads
+     * Retrieves the cyclic barrier used by players to manage game turns. It is used as a semaphore to stop other playerState threads
      * when the super user is doing system routines.
-     * @return
      */
-    public Object getCommonLock() {
-        return commonLock;
+    public CyclicBarrier getCyclicBarrier() {
+        return cyclicBarrier;
     }
 
     /**
-     * Sets the common lock
+     * Sets the cyclic barrier
      */
-    public void setCommonLock(Object commonLock) {
-        this.commonLock = commonLock;
+    public void setCyclicBarrier(CyclicBarrier cyclicBarrier) {
+        this.cyclicBarrier = cyclicBarrier;
     }
 
 }
