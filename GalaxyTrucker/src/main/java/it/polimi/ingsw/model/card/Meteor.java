@@ -6,20 +6,21 @@ package it.polimi.ingsw.model.card;
 public class Meteor {
     private Size meteorSize;
     private Direction meteorDirection;
-    /*public Meteor(Size meteorSize, Direction meteorDirection) {
+
+    public Meteor() {
+    }
+
+    public void setMeteorSize(Size meteorSize) {
         this.meteorSize = meteorSize;
-        this.meteorDirection = meteorDirection;
-    }*/
+    }
     public Size getMeteorSize() {
         return meteorSize;
     }
-    public void setMeteorSize(String meteorSize) {
-        this.meteorSize = Size.valueOf(meteorSize);
+
+    public void setMeteorDirection(Direction meteorDirection) {
+        this.meteorDirection = meteorDirection;
     }
     public Direction getMeteorDirection() {
         return meteorDirection;
-    }
-    public void setmeteorDirection(String meteorDirection) {
-        this.meteorDirection = Direction.valueOf(meteorDirection);
     }
 }
