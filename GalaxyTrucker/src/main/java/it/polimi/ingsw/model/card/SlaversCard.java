@@ -1,12 +1,6 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.model.Visitor;
-import it.polimi.ingsw.model.others.Goods;
-
-import java.util.List;
-import java.util.Optional;
-
 /**Represents the slavers Card
  * @author Alessandro Palliccia
  */

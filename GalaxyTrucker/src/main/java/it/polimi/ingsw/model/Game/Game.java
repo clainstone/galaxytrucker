@@ -7,7 +7,7 @@ import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.model.card.Visitor;
 import it.polimi.ingsw.model.board.FlightBoard;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.utils.Parser;
