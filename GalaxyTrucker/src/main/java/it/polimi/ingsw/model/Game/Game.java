@@ -1,15 +1,21 @@
 package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.finitestatemachine.Command;
+import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.ModelStateMessage;
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.model.card.Visitor;
 import it.polimi.ingsw.model.board.FlightBoard;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.utils.Parser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -21,23 +27,26 @@ public class Game {
     private FlightBoard flightBoard;
     private ArrayList<Player> playerList;
     private ArrayList<String> playerNickList;
-    private LinkedBlockingQueue<ModelStateMessage> outboundQueue = new LinkedBlockingQueue<>();
+    private LinkedBlockingQueue<Message> outboundQueue = new LinkedBlockingQueue<>();
     private int numOfPlayers;
     private Boolean isTrial;
     private Visitor visitor;
+    private GameContextBean gameContextBean;
 
-    public Game(InputMessage startMessage, LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
+    public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
         this.outboundQueue = outboundQueue;
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
         //ora è necessario creare ogni giocatore in base alla lista dei nomi dei giocatori
         //quando tale costruttore termina notifica ai giocatori la creazione del gioco, il controller mette in ascolto l'inbound queue
         createPlayers();
+        randomlySetSuperUser();
         //ora è necessario costruire la FlightBoard
         flightBoard = new FlightBoard(isTrial, this); //crea anche tutte le carte
         //Visitor got reference to this game, is crucial to change states
         visitor = new Visitor(this);
-        acceptMessage(startMessage);
+        acceptMessageForAll(startMessage); //necessario acceptMessageForAll
+        gameContextBean = new GameContextBean();
     }
 
     public Game() {
@@ -103,15 +112,14 @@ public class Game {
      * Retrieves the player names from the given message and return the list of such names to the caller
      *
      * @param inputMessage the message from which retrieves name
-     * @return list of players names
      */
-    private ArrayList<String> getPlayerNames(InputMessage inputMessage) {
+    private void getPlayerNames(InputMessage inputMessage) {
         playerNickList = new ArrayList<String>();
-        HashMap<String, String> attributesMap = new HashMap<>();
+        HashMap<String, String> attributesMap;
         attributesMap = inputMessage.getAttributesMap();
-        playerList = new ArrayList<>(numOfPlayers);
+        playerList = new ArrayList<>();
         if (attributesMap.containsKey("FirstPlayerNick")) {
-            playerNickList.add( attributesMap.get("FirstPlayerNick"));
+            playerNickList.add(attributesMap.get("FirstPlayerNick"));
         }
         if (attributesMap.containsKey("SecondPlayerNick")) {
             playerNickList.add(attributesMap.get("SecondPlayerNick"));
@@ -122,7 +130,6 @@ public class Game {
         if (attributesMap.containsKey("FourthPlayerNick")) {
             playerNickList.add(attributesMap.get("FourthPlayerNick"));
         }
-        return playerNickList;
     }
 
     /**
@@ -130,13 +137,33 @@ public class Game {
      */
     private void createPlayers() {
         playerList = new ArrayList<>();
+        Object commonLock = new Object();
         for (String playerNick : playerNickList) { //bisogna scegliere i colori dei razzi in seguito
-            playerList.add(new Player(playerNick, this));
+            Player createdPlayer = new Player(playerNick, this, commonLock);
+            playerList.add(createdPlayer);
         }
         numOfPlayers = playerList.size();
-        if(numOfPlayers == 0) {
+        numOfCurrentPlayers = numOfPlayers;
+        if (numOfPlayers == 0) {
             throw new IllegalArgumentException("ERROR : This game can't start with zero players");
         }
+    }
+
+    /**
+     * Sets a random super user in order to be fair with players, the first player don't need to be necessarily the
+     * super user
+     */
+    private void randomlySetSuperUser() {
+        Random rand = new Random();
+        int randomNum = rand.nextInt(numOfPlayers);
+        for (int i = 0; i < numOfCurrentPlayers; i++) {
+            if (i == randomNum) {
+                playerList.get(i).setIsSuperUser(true);
+            } else {
+                playerList.get(i).setIsSuperUser(false);
+            }
+        }
+
     }
 
     /**
@@ -156,8 +183,12 @@ public class Game {
         return isTrial;
     }
 
-
-    public void sendMessage(ModelStateMessage message) {
+    /**
+     * Send the message to the network module
+     *
+     * @param message the message to be sent
+     */
+    public void sendMessage(Message message) {
         synchronized (outboundQueue) {
             try {
                 System.out.println("Tutto ha funzionato"); //debug
@@ -169,23 +200,84 @@ public class Game {
 
     }
 
+    /**
+     * Sends the message to the player who is the sender of this message
+     *
+     * @param message the messaged sent
+     */
     public void acceptMessage(InputMessage message) {
         boolean found = false;
         String sender = message.getSender();
-        if(sender.equals("SYSTEM")){
-            //GESTIONE DISCONNESSIONI
-        }
-        else{
-            for (Player player : playerList) {
-                if(sender.equals(player.getNickname())){
-                    found = true;
-                    player.acceptMessage(message);
-                }
-            }
-            if(!found){
-                throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
+        for (Player player : playerList) {
+            if (sender.equals(player.getNickname())) {
+                found = true;
+                player.acceptMessage(message);
+                break;
             }
         }
+        if (!found) {
+            throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
+        }
+
+    }
+
+    //non ci dovrebbero ancora essere conflitti di accesso in modifica
+
+    /**
+     * Sends the message to all players registered in this game
+     *
+     * @param message the message sent
+     */
+    public void acceptMessageForAll(InputMessage message) {
+        for (Player player : playerList) {
+            new Thread(() -> player.acceptMessage(message)).start();
+        }
+    }
+
+
+    /**
+     * Retrieves the map of player positions
+     */
+    public Map<String, Integer> getPlayerPositions() {
+        Map<String, Integer> playerPositions = new HashMap<>();
+        for (Player player : playerList) {
+            playerPositions.put(player.getNickname(), player.getPlayerPos());
+        }
+        return playerPositions;
+    }
+
+    /**
+     * Retrieves the current GameContextBean instance associated with this game.
+     * The GameContextBean serves as a temporary cache initialized with null
+     * values for transition purposes during game phases.
+     *
+     * @return the current GameContextBean instance
+     */
+    public GameContextBean getGameContextBean() {
+        return gameContextBean;
+    }
+
+
+    /**
+     * Sets the GameContextBean instance for the current game.
+     * The GameContextBean serves as a temporary data cache that is typically re-initialized
+     * with null values upon transitioning to a new card or game phase.
+     *
+     * @param gameContextBean the GameContextBean instance to be associated with the game
+     */
+    public void setGameContextBean(GameContextBean gameContextBean) {
+        this.gameContextBean = gameContextBean;
+    }
+
+    public ArrayList<String> getPlayerNickList() {
+        return playerNickList;
+    }
+
+
+    public HashMap<String, Command> getPlayerCommandMap(Player player) {
+        PlayerFiniteStateMachine playerFiniteStateMachine = player.getFiniteStateMachine();
+        PlayerState playerState = playerFiniteStateMachine.getCurrentState();
+        return playerState.getCommandMap();
     }
 
 }

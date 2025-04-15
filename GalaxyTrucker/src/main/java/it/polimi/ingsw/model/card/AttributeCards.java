@@ -1,8 +1,6 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.model.Visitor;
-
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -16,43 +14,50 @@ public abstract class AttributeCards extends Card{
     private Optional<Integer> lostDays;
     private Optional<Integer> gainedCredits;
     private Optional<Integer> lostCrewMembers;
-    private Optional<Integer> requiredCannonStrenght;
+    private Optional<Integer> requiredCannonStrength;
     private Optional<Integer> requiredCrewMembers;
     private Optional<Integer> lostGoods;
 
     public AttributeCards(){}
+
     public void setLostDays(Integer lostDays) {
         this.lostDays = Optional.of(parseInt(String.valueOf(lostDays)));
+    }
+    public Optional<Integer> getLostDays() { return lostDays; }
+
+    public void setGainedCredits(Integer gainedCredits) {
+        this.gainedCredits = Optional.of(parseInt(String.valueOf(gainedCredits)));
     }
     public Optional<Integer> getGainedCredits() {
         return gainedCredits;
     }
-    public void setGainedCredits(Integer gainedCredits) {
-        this.gainedCredits = Optional.of(parseInt(String.valueOf(gainedCredits)));
+
+    public void setLostCrewMembers(Integer lostCrewMembers) {
+        this.lostCrewMembers = Optional.of(lostCrewMembers);
     }
     public Optional<Integer> getLostCrewMembers() {
         return lostCrewMembers;
     }
-    public void setLostCrewMembers(Integer lostCrewMembers) {
-        this.lostCrewMembers = Optional.of(lostCrewMembers);
+
+    public void setRequiredCannonStrength(Integer requiredCannonStrength) {
+        this.requiredCannonStrength = Optional.of(parseInt(String.valueOf(requiredCannonStrength)));
     }
-    public Optional<Integer> getrequiredCannonStrength() {
-        return requiredCannonStrenght;
+    public Optional<Integer> getRequiredCannonStrength() {
+        return requiredCannonStrength;
     }
-    public void setrequiredCannonStrenght(Integer requiredCannonStrength) {
-        this.requiredCannonStrenght = Optional.of(parseInt(String.valueOf(requiredCannonStrength)));
+
+    public void setRequiredCrewMembers(Integer requiredCrewMembers) {
+        this.requiredCrewMembers = Optional.of(parseInt(String.valueOf(requiredCrewMembers)));
     }
-    public Optional<Integer> getRequireCrewMembers() {
+    public Optional<Integer> getRequiredCrewMembers() {
         return requiredCrewMembers;
     }
-    public void setRequiredCrewMembers(String requiredCrewMembers) {
-        this.requiredCrewMembers = Optional.of(parseInt(requiredCrewMembers));
+
+    public void setLostGoods(String lostGoods) {
+        this.lostGoods = Optional.of(parseInt(lostGoods));
     }
     public Optional<Integer> getLostGoods() {
         return lostGoods;
-    }
-    public void setLostGoods(String lostGoods) {
-        this.lostGoods = Optional.of(parseInt(lostGoods));
     }
 
     /**
@@ -69,7 +74,7 @@ public abstract class AttributeCards extends Card{
                 ", lostDays=" + lostDays +
                 ", gainedCredits=" + gainedCredits +
                 ", lostCrewMembers=" + lostCrewMembers +
-                ", requiredCannonStrength=" + requiredCannonStrenght +
+                ", requiredCannonStrength=" + requiredCannonStrength +
                 ", requireCrewMembers=" + requiredCrewMembers +
                 ", lostGoods=" + lostGoods +
                 '}';

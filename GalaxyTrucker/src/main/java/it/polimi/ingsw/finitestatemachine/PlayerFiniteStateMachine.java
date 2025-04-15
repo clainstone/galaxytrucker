@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.ModelStateMessage;
+import it.polimi.ingsw.beans.ModelStateBean;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.finitestatemachine.playerstate.*;
@@ -14,35 +14,39 @@ import it.polimi.ingsw.finitestatemachine.playerstate.*;
  * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
  */
 
-@JsonIgnoreProperties(value = {"player", "game"})
+@JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
-    /**
-     * Reference to the owner of this finite state machine
-     */
     private Player player;
-    /**
-     * Reference to the current state of this FSM
-     */
     private PlayerState currentState;
-
     private String playerName;
-
-    /**
-     * Reference to the current game
-     */
     private Game game;
-
+    private Object commonLock;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
+    public PlayerFiniteStateMachine(Player player, Game game, Object commonLock) {
+        this.player = player;
+        this.game = game;
+        currentState = new StartPlayerState(game, this);
+        this.playerName = player.getNickname();
+        this.commonLock = commonLock;
+    }
+
+    /**
+     *
+     * @param player
+     * @param game
+     * @deprecated
+     */
     public PlayerFiniteStateMachine(Player player, Game game) {
         this.player = player;
         this.game = game;
         currentState = new StartPlayerState(game, this);
         this.playerName = player.getNickname();
+
     }
 
     /**
@@ -55,23 +59,12 @@ public class PlayerFiniteStateMachine {
         return player;
     }
 
-    /**
-     * Execute the transition from the current state to the new state
-     *
-     * @param newState the new state
-     */
 
-    public void transition(PlayerState newState, ModelStateMessage modelStateMessage){
-        currentState.exit();
+    /**
+     * Sets the state passed as parameter as the current state
+     */
+    public void transition(PlayerState newState) {
         currentState = newState;
-        newState.enter();
-        try {
-            modelStateMessage.serialize();
-            modelStateMessage.sendMessage();
-        }
-        catch (JsonProcessingException e) {
-            e.printStackTrace();
-        }
     }
 
     /**
@@ -92,6 +85,11 @@ public class PlayerFiniteStateMachine {
         return currentState;
     }
 
+
+    public void setCurrentState(PlayerState currentState) {
+        this.currentState = currentState;
+    }
+
     /**
      * Gets the game where this FSM machine has been instantiated
      *
@@ -109,5 +107,20 @@ public class PlayerFiniteStateMachine {
         return playerName;
     }
 
+    /**
+     * Retrieves the lock used by players to manage game turns. It is used as a semaphore to stop other playerState threads
+     * when the super user is doing system routines.
+     * @return
+     */
+    public Object getCommonLock() {
+        return commonLock;
+    }
+
+    /**
+     * Sets the common lock
+     */
+    public void setCommonLock(Object commonLock) {
+        this.commonLock = commonLock;
+    }
 
 }

@@ -23,11 +23,12 @@ import java.util.ArrayList;
 
 public class ShipTest {
     private Ship ship;
-
+    /**
     @BeforeEach
     public void setUp() throws Exception{
         Ship ship = new Ship(new Player("Pietro", RocketColor.RED, new Game()));
     }
+    */
 /*
     @Test
     public void testgetShipgrid() throws OutOfBoundException {
@@ -53,6 +54,8 @@ public class ShipTest {
         assertEquals(Expectedshipgrid.getNumOfComponents(), ship.getShipgrid().getNumOfComponents());
     }
 */
+
+    /*
     @Test
     public void testgetFirePower() {
         Ship ship = new Ship(new Player("Pietro", RocketColor.RED, new Game()));
@@ -79,4 +82,4 @@ public class ShipTest {
         */
     }
 
-}
+

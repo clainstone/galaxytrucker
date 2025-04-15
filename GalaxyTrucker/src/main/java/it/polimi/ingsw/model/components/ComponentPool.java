@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
-import it.polimi.ingsw.exceptions.IncorrectIndexException;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -55,15 +54,16 @@ public class ComponentPool {
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
      * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
-     * @throws IncorrectIndexException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
+     * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
      */
     //si puó mettere un'eccezione che rende il tutto piú semplice
     //rimuove la tessera e poi che ci fa???
-    public ShipComponent removeUncoveredComponent(int index) throws IncorrectIndexException {
-        if(index >= coveredTiles.size()) {
-            throw new IncorrectIndexException("Incorrect index : there is no such number of uncovered tiles");
+    public ShipComponent removeUncoveredComponent(int index) throws IndexOutOfBoundsException {
+        try {
+            return uncoveredTiles.remove(index);
+        } catch (IndexOutOfBoundsException e) {
+            throw new IndexOutOfBoundsException("Incorrect index : there is no such number of uncovered tiles");
         }
-        return coveredTiles.remove(index);
     }
 
     /**

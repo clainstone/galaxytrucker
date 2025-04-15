@@ -40,3 +40,9 @@
      -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori
 
 - vanno poi rimossi tutti i commenti (e le parti di codice trasformate in commenti) che risultano superflui
+
+-il player é in ascolto come un macchina a stati finiti, prende il tipo di messaggio di output ed ha un comando associato
+
+-vanno sistemati i getter delle collections per far sì che restituiscano per riferimento e non shallow copies
+-andrebbe segnato @override per ogni metodo che fa override. Incluso quando si implementano metodi astratti "derivati"
+    da classi astratte o da interfacce

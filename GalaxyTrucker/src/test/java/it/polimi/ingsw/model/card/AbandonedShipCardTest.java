@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.Visitor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,31 +10,37 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 
 public class AbandonedShipCardTest {
-    private AbandonedShipCard card;
+    private AbandonedShipCard abandonedShipCard;
 
     @BeforeEach
     public void setUp() {
-        card = new AbandonedShipCard();
+        abandonedShipCard = new AbandonedShipCard();
     }
 
     @Test
     public void testSetterGetter() {
-        card.setGainedCredits(2);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(2, card.getGainedCredits().get());
+        abandonedShipCard.setLostDays(2);
+        assertTrue(abandonedShipCard.getLostDays().isPresent());
+        assertEquals(2, abandonedShipCard.getLostDays().get());
 
-        card.setGainedCredits(3);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(3, card.getGainedCredits().get());
+        abandonedShipCard.setGainedCredits(3);
+        assertTrue(abandonedShipCard.getGainedCredits().isPresent());
+        assertEquals(3, abandonedShipCard.getGainedCredits().get());
 
-        card.setGainedCredits(1);
-        assertTrue(card.getGainedCredits().isPresent());
-        assertEquals(1, card.getGainedCredits().get());
+        abandonedShipCard.setRequiredCrewMembers(1);
+        assertTrue(abandonedShipCard.getRequiredCrewMembers().isPresent());
+        assertEquals(1, abandonedShipCard.getRequiredCrewMembers().get());
 
-        card.setLostCrewMembers(2);
-        assertTrue(card.getLostCrewMembers().isPresent());
-        assertEquals(2, card.getLostCrewMembers().get());
+        abandonedShipCard.setLostCrewMembers(2);
+        assertTrue(abandonedShipCard.getLostCrewMembers().isPresent());
+        assertEquals(2, abandonedShipCard.getLostCrewMembers().get());
+    }
 
+    @Test
+    public void testAcceptVisitor() {
+        TestVisitor visitor = new TestVisitor();
+        abandonedShipCard.accept(visitor);
+        assertTrue(visitor.visited);
     }
 
     //Temp Visitor for Testing

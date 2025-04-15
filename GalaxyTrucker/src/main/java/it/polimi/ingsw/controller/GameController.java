@@ -1,11 +1,10 @@
 package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.ModelStateMessage;
+import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 
-import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class GameController implements Controller {
@@ -17,10 +16,10 @@ public class GameController implements Controller {
     private Game game;
     private GameState gameState;
     private final LinkedBlockingQueue<InputMessage> inboundQueue;
-    private final LinkedBlockingQueue<ModelStateMessage> outboundQueue;
+    private final LinkedBlockingQueue<Message> outboundQueue;
 
     public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
-            , LinkedBlockingQueue<ModelStateMessage> outboundQueue) {
+            , LinkedBlockingQueue<Message> outboundQueue) {
         this.inboundQueue = inboundQueue;
         this.outboundQueue = outboundQueue;
         this.game = new Game(startMessage, outboundQueue);
@@ -34,10 +33,8 @@ public class GameController implements Controller {
             try {
                 InputMessage message = inboundQueue.take();
                 if (message.getCommand().equals("POISON")) break;
-                new Thread(() -> {
-                    game.acceptMessage(message);
-                }).start();
-                Thread.sleep(10);
+                new Thread(() -> game.acceptMessage(message)).start();
+                Thread.sleep(1);
             } catch (InterruptedException e) {
                 System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug
                 e.printStackTrace();

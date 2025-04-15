@@ -2,10 +2,7 @@ package it.polimi.ingsw.model.card;
 
 
 
-import it.polimi.ingsw.model.Visitor;
-
 import java.util.ArrayList;
-import java.util.Optional;
 
 /**
  * @author Alessandro Palliccia

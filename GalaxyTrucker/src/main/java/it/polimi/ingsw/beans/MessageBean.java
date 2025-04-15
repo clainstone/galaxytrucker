@@ -1,0 +1,447 @@
+package it.polimi.ingsw.beans;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.messages.MessageWrapper;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Game.GameState;
+import it.polimi.ingsw.model.Ship.AssemblyErrorType;
+import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.board.Dice;
+import it.polimi.ingsw.model.card.Card;
+import it.polimi.ingsw.model.card.CardsLivePropertiesBean;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.deck.SmallDeck;
+import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.model.player.PlayerHand;
+import it.polimi.ingsw.model.player.RocketColor;
+
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+//Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
+//La lista di Promptreceivers serve per indicare coloro che devono vedere il prompt
+/**
+* This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(value = {"game", "serializedString", "receiver"})
+public class MessageBean{
+    private Game game;
+    private Player receiver;
+    private ArrayList<String> promptReceivers;
+    private String prompt;
+    private PlayerHand playerHand;
+    private Map<String, PlayerState> playerStateMap;
+    private Dice dice;
+    private Integer timerRemainingTime;
+    private Integer timerPosition;
+    private Card currentCard;
+    private ArrayList<String> orderOfPlayers;
+    private Map<String, Integer> playersPosition;
+    private SmallDeck gameDeck;
+    private GameState gameState;
+    private PlayerState playerState;
+    private CardsLivePropertiesBean cardsLivePropertiesBean;
+    private ShipComponent drawnUncoveredTile;
+    private ShipComponent drawnCoveredTile;
+    private ArrayList<ArrayList<Optional<ShipComponent>>> ShipGridConfiguration;
+    private Boolean potentiallyDead;//specifico per il player
+    private Boolean playerIsOnline;
+    private Integer credits;
+    private Boolean firstPlayer;
+    private Boolean playerPos;//specifico per il player
+    private Boolean droppedOut;
+    private Boolean isSpectator;
+    private ShipDiscart shipDiscart;
+    private Float firepower;
+    private Integer enginePower;
+    private Integer crewMembers;
+    private Integer HumanCrewMembers;
+    private Boolean isPurpleAlienPresent;
+    private Boolean isBrownAlienPresent;
+    private Integer numOfGoods;
+    private Integer batteryCharges;
+    private Integer numOfExsposedConnectors;
+    private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
+    private String serializedString;
+    private GameContextBean gameContextBean;
+    private RocketColor choosenRocketColor;
+
+    /**
+     No-args constructor
+     */
+    public MessageBean() {
+    }
+
+    public MessageBean(Player receiver, Game game) {
+        this.receiver = receiver;
+        promptReceivers = new ArrayList<>();
+        promptReceivers.add(receiver.getNickname()); //to change promptReceivers it's necessary to call setPromptReceivers
+        this.game = game;
+    }
+
+    public Player getReceiver() {
+        return receiver;
+    }
+
+
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
+    }
+
+    public void setOutPutMessage(String prompt) {
+        this.prompt = prompt;
+    }
+
+    public PlayerHand getPlayerHand() {
+        return playerHand;
+    }
+
+    public void setPlayerHand(PlayerHand playerHand) {
+        this.playerHand = playerHand;
+    }
+
+    public Map<String, PlayerState> getPlayerStateMap() {
+        return playerStateMap;
+    }
+
+    public void setPlayerStateMap(Map<String, PlayerState> playerStateMap) {
+        this.playerStateMap = playerStateMap;
+    }
+
+    public Dice getDice() {
+        return dice;
+    }
+
+    public void setDice(Dice dice) {
+        this.dice = dice;
+    }
+
+    public Integer getTimerRemainingTime() {
+        return timerRemainingTime;
+    }
+
+    public void setTimerRemainingTime(Integer timerRemainingTime) {
+        this.timerRemainingTime = timerRemainingTime;
+    }
+
+    public Integer getTimerPosition() {
+        return timerPosition;
+    }
+
+    public void setTimerPosition(Integer timerPosition) {
+        this.timerPosition = timerPosition;
+    }
+
+    public Card getCurrentCard() {
+        return currentCard;
+    }
+
+    public void setCurrentCard(Card currentCard) {
+        this.currentCard = currentCard;
+    }
+
+    public ArrayList<String> getOrderOfPlayers() {
+        return orderOfPlayers;
+    }
+
+    public void setOrderOfPlayers(ArrayList<String> orderOfPlayers) {
+        this.orderOfPlayers = orderOfPlayers;
+    }
+
+    public Map<String, Integer> getPlayersPosition() {
+        return playersPosition;
+    }
+
+    public void setPlayersPosition(Map<String, Integer> playersPosition) {
+        this.playersPosition = playersPosition;
+    }
+
+    public SmallDeck getGameDeck() {
+        return gameDeck;
+    }
+
+    public void setGameDeck(SmallDeck gameDeck) {
+        this.gameDeck = gameDeck;
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+    public void setGameState(GameState gameState) {
+        this.gameState = gameState;
+    }
+
+    public PlayerState getPlayerState() {
+        return playerState;
+    }
+
+    public void setPlayerState(PlayerState playerState) {
+        this.playerState = playerState;
+    }
+
+    public CardsLivePropertiesBean getCardsLivePropertiesBean() {
+        return cardsLivePropertiesBean;
+    }
+
+    public void setCardsLivePropertiesBean(CardsLivePropertiesBean cardsLivePropertiesBean) {
+        this.cardsLivePropertiesBean = cardsLivePropertiesBean;
+    }
+
+    public ShipComponent getDrawnUncoveredTile() {
+        return drawnUncoveredTile;
+    }
+
+    public void setDrawnUncoveredTile(ShipComponent drawnUncoveredTile) {
+        this.drawnUncoveredTile = drawnUncoveredTile;
+    }
+
+    public ShipComponent getDrawnCoveredTile() {
+        return drawnCoveredTile;
+    }
+
+    public void setDrawnCoveredTile(ShipComponent drawnCoveredTile) {
+        this.drawnCoveredTile = drawnCoveredTile;
+    }
+
+    public ArrayList<ArrayList<Optional<ShipComponent>>> getShipGridConfiguration() {
+        return ShipGridConfiguration;
+    }
+
+    public void setShipGridConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> shipGridConfiguration) {
+        ShipGridConfiguration = shipGridConfiguration;
+    }
+
+    public Boolean isPotentiallyDead() {
+        return potentiallyDead;
+    }
+
+    public void setPotentiallyDead(Boolean potentiallyDead) {
+        this.potentiallyDead = potentiallyDead;
+    }
+
+    public Boolean isPlayerIsOnline() {
+        return playerIsOnline;
+    }
+
+    public void setPlayerIsOnline(Boolean playerIsOnline) {
+        this.playerIsOnline = playerIsOnline;
+    }
+
+    public Integer isCredits() {
+        return credits;
+    }
+
+    public void setCredits(int credits) {
+        this.credits = credits;
+    }
+
+    public Boolean isFirstPlayer() {
+        return firstPlayer;
+    }
+
+    public void setFirstPlayer(Boolean firstPlayer) {
+        this.firstPlayer = firstPlayer;
+    }
+
+    public Boolean isPlayerPos() {
+        return playerPos;
+    }
+
+    public void setPlayerPos(Boolean playerPos) {
+        this.playerPos = playerPos;
+    }
+
+    public Boolean isDroppedOut() {
+        return droppedOut;
+    }
+
+    public void setDroppedOut(Boolean droppedOut) {
+        this.droppedOut = droppedOut;
+    }
+
+    public Boolean isSpectator() {
+        return isSpectator;
+    }
+
+    public void setSpectator(Boolean spectator) {
+        isSpectator = spectator;
+    }
+
+    public ShipDiscart getShipDiscart() {
+        return shipDiscart;
+    }
+
+    public void setShipDiscart(ShipDiscart shipDiscart) {
+        this.shipDiscart = shipDiscart;
+    }
+
+    public Float getFirepower() {
+        return firepower;
+    }
+
+    public void setFirepower(Float firepower) {
+        this.firepower = firepower;
+    }
+
+    public Integer getEnginePower() {
+        return enginePower;
+    }
+
+    public void setEnginePower(Integer enginePower) {
+        this.enginePower = enginePower;
+    }
+
+    public Integer getCrewMembers() {
+        return crewMembers;
+    }
+
+    public void setCrewMembers(Integer crewMembers) {
+        this.crewMembers = crewMembers;
+    }
+
+    public Integer getHumanCrewMembers() {
+        return HumanCrewMembers;
+    }
+
+    public void setHumanCrewMembers(Integer humanCrewMembers) {
+        HumanCrewMembers = humanCrewMembers;
+    }
+
+    public Boolean isPurpleAlienPresent() {
+        return isPurpleAlienPresent;
+    }
+
+    public void setPurpleAlienPresent(Boolean purpleAlienPresent) {
+        isPurpleAlienPresent = purpleAlienPresent;
+    }
+
+    public Boolean isBrownAlienPresent() {
+        return isBrownAlienPresent;
+    }
+
+    public void setBrownAlienPresent(Boolean brownAlienPresent) {
+        isBrownAlienPresent = brownAlienPresent;
+    }
+
+    public Integer getNumOfGoods() {
+        return numOfGoods;
+    }
+
+    public void setNumOfGoods(Integer numOfGoods) {
+        this.numOfGoods = numOfGoods;
+    }
+
+    public Integer getBatteryCharges() {
+        return batteryCharges;
+    }
+
+    public void setBatteryCharges(Integer batteryCharges) {
+        this.batteryCharges = batteryCharges;
+    }
+
+    public Integer getNumOfExsposedConnectors() {
+        return numOfExsposedConnectors;
+    }
+
+    public void setNumOfExsposedConnectors(Integer numOfExsposedConnectors) {
+        this.numOfExsposedConnectors = numOfExsposedConnectors;
+    }
+
+    public ConcurrentHashMap<Coordinates, AssemblyErrorType> getErrorMap() {
+        return ErrorMap;
+    }
+
+    public void setErrorMap(ConcurrentHashMap<Coordinates, AssemblyErrorType> errorMap) {
+        ErrorMap = errorMap;
+    }
+
+    public String getSerializedString() {
+        return serializedString;
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    /**
+     * Serialize this class attributes. This needs to be used right before <code>sendMessage</code> in order to send
+     * this class to network module
+     * @throws JsonMappingException if the serialization didn't end as expected
+     * @throws JsonProcessingException if the serialization didn't end as expected
+     */
+    public void serialize()throws JsonMappingException, JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
+    }
+
+    //Debug
+    public void serializeAndPrint()throws JsonMappingException, JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper();
+        System.out.println(mapper.registerModule(new Jdk8Module()).writeValueAsString(this) + "\n\n");
+    }
+
+    /**
+     *Sends the message contained in this class to network.
+     */
+    public void sendMessage(){
+        MessageWrapper messageWrapper = new MessageWrapper(serializedString, receiver.getNickname());
+        game.sendMessage(messageWrapper);
+    }
+
+    /**
+     * Gets the current GameContextBean used to memorize temporary variables like cards processing status
+     */
+    public GameContextBean getGameContextBean() {
+        return gameContextBean;
+    }
+
+    /**
+     * Sets the GameContextBean that is used to store temporary game variables, such as card processing status.
+     */
+    public void setGameContextBean(GameContextBean gameContextBean) {
+        this.gameContextBean = gameContextBean;
+    }
+
+    /**
+     * Gets the list of players that will receive the prompt indicated in this message
+     */
+    public ArrayList<String> getPromptReceivers(){
+        return promptReceivers;
+    }
+
+    /**
+     * Sets the list of player that will receive the prompt indicated in this message
+     */
+    public void setPromptReceivers(ArrayList<String> promptReceivers){
+        this.promptReceivers = promptReceivers;
+    }
+
+    public RocketColor getChoosenRocketColor() {
+        return choosenRocketColor;
+    }
+
+    public void setChoosenRocketColor(RocketColor choosenRocketColor) {
+        this.choosenRocketColor = choosenRocketColor;
+    }
+
+
+
+
+
+
+}

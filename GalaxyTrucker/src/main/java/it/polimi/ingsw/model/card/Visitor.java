@@ -1,7 +1,6 @@
-package it.polimi.ingsw.model;
+package it.polimi.ingsw.model.card;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.card.*;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
@@ -10,7 +9,7 @@ import it.polimi.ingsw.model.card.*;
  */
 @JsonIgnoreProperties(value = { "game" })
 public class Visitor {
-    private Game game;
+    private final Game game;
     public Visitor(Game game) {
         this.game = game;
     }
