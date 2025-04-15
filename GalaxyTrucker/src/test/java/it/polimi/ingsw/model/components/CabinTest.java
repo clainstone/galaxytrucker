@@ -1,15 +1,19 @@
 package it.polimi.ingsw.model.components;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
+import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 public class CabinTest {
     Cabin cabin;
@@ -19,6 +23,49 @@ public class CabinTest {
         LoadType ExpectedLoadType = LoadType.HUMAN;
         Assert.assertEquals(ExpectedLoadType, cabin.getLoadType());
     }
+
+    @Test
+    public void TestconnectToNearByModules() {
+        ShipGrid shipGrid = new ShipGrid();
+        Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+
+
+        shipGrid.setConfiguration(shipGrid.getConfiguration(), new Coordinates(3, 1), Optional.of(new AlienModule(new Side(SideType.SINGLE_CONNECTOR),
+                new Side(SideType.SINGLE_CONNECTOR),
+                new Side(SideType.SMOOTH),
+                new Side(SideType.SINGLE_CONNECTOR),
+                AlienColor.BROWN)));
+
+        //shipGrid.setComponentAt(new Coordinates(4, 2), new AlienModule(new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), AlienColor.BROWN));
+
+        shipGrid.setConfiguration(shipGrid.getConfiguration(), new Coordinates(2, 2), Optional.of(new AlienModule(new Side(SideType.DOUBLE_CONNECTOR),
+                new Side(SideType.SINGLE_CONNECTOR),
+                new Side(SideType.SMOOTH),
+                new Side(SideType.SINGLE_CONNECTOR),
+                AlienColor.BROWN)));
+        shipGrid.setConfiguration(shipGrid.getConfiguration(), new Coordinates(3, 3), Optional.of(new AlienModule(new Side(SideType.SMOOTH),
+                new Side(SideType.DOUBLE_CONNECTOR),
+                new Side(SideType.SMOOTH),
+                new Side(SideType.UNIVERSAL_CONNECTOR),
+                AlienColor.BROWN)));
+
+
+        shipGrid.setConfiguration(shipGrid.getConfiguration(), new Coordinates(3, 2), Optional.of(cabin));
+
+
+        cabin.connectToNearbyModules(shipGrid);
+        int sum = 0;
+        for (ArrayList<Optional<ShipComponent>> list : shipGrid.getConfiguration()){
+            for (Optional<ShipComponent> optionalShipComponent : list) {
+                if (optionalShipComponent.isPresent())
+                    sum += 1;
+            }
+        }
+        System.out.println(sum);
+        Assert.assertTrue(sum == 4);
+
+    }
+
 
     @Test
     public void TestconnectAlienModule() {
