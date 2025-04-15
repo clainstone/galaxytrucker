@@ -114,7 +114,8 @@ public abstract class PlayerState {
     }
 
     /**
-     * Grants the specified Command associated with his name to the player that owns this finite state machine
+     * Grants the specified Command associated with his name to the player that owns this finite state machine,
+     * and notify it to the player.
      */
     public void grantCommand(String commandName, Command command) {
         commandMap.put(commandName, command);
@@ -142,7 +143,6 @@ public abstract class PlayerState {
     public void clearCommandMap() {
         commandMap.clear();
     }
-
 
     public String getName() {
         return name;

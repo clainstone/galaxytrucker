@@ -223,7 +223,6 @@ public class Game {
         }
     }
 
-
     /**
      * Retrieves the map of player positions
      */

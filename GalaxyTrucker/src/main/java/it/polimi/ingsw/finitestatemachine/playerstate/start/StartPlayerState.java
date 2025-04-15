@@ -27,7 +27,6 @@ public class StartPlayerState extends PlayerState {
         super(game, playerFiniteStateMachine);
         setName("START_STATE");
         waitBeforeTransition();
-
     }
 
     public void prepareContext() {

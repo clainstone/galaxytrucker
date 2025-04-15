@@ -473,7 +473,6 @@ public class MessageBean {
 
     /**
      * If the given param is true, deactivate player possibility to send other commands to server, he has lost this game
-     *
      */
     public void setDeactivatedPlayerSetCommands(boolean deactivatedPlayerSetCommands) {
         this.deactivatedPlayerSetCommands = deactivatedPlayerSetCommands;
@@ -490,7 +489,7 @@ public class MessageBean {
      * Adds the command to the list of possible command for the specified player
      */
     public void addCommand(String command) {
-        if(commandList == null){
+        if (commandList == null) {
             commandList = new ArrayList<>();
             commandList.add(command);
             return;
