@@ -9,6 +9,8 @@ import java.util.ArrayList;
 public class PlanetCard extends AttributeCards {
     private ArrayList<Planet> planets;
 
+    public PlanetCard() {}
+
     public void setPlanets(ArrayList<Planet> planets) {
         this.planets = planets;
     }
