@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 
 /**
  * JAVADOC CHECKED(temp note)
+ *
  * ComponentPool class. An instance of this class represents the pool of ShipComponents that are available during the assembly phase to build the ships.
  * The ShipComponents, also called tiles, are initially "covered" and become "uncovered" when the players do not use them and instead return them to the pool.
  * @author Giosia Pacilli

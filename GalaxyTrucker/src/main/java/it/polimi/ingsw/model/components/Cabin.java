@@ -3,7 +3,7 @@ package it.polimi.ingsw.model.components;
 import java.util.*;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
+import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.others.Alien;
@@ -134,19 +134,19 @@ public class Cabin extends ShipComponent{
      * Adds a specific CrewMember to the Cabin.
      * If the cabin is already full, it does not add the new CrewMember, and instead throws an error line.
      * @param member CrewMember to be added
-     * @throws CrewMembersLimitExceeded if the Cabin is already full
+     * @throws CollectionSizeLimitExceeded if the Cabin is already full
      */
-    public void addCrewMember(CrewMember member) throws CrewMembersLimitExceeded {
-        boolean hasFreeSpace = isFull();
+    public void addCrewMember(CrewMember member) throws CollectionSizeLimitExceeded {
+        boolean hasNoFreeSpace = isFull();
 
-        if(hasFreeSpace) {
-            crewMembers.addFirst(member);
-        } else {
+        if(hasNoFreeSpace) {
             if(crewMembers.getFirst().getAlien()) {
-                throw new CrewMembersLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
+                throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
             } else {
-                throw new CrewMembersLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
+                throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
             }
+        } else {
+            crewMembers.addFirst(member);
         }
     }
 

@@ -9,8 +9,10 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
 -la outbound queue nel GameController va rimossa (va solo passata al Model, non tenuta nel controller)
 -ParseToBoolean in Parser va modificato il lancio dell'errore (non deve avere un messaggio. Per mandare il messaggio
     occorre fare catch + re-throw nel chiamante)
--il receiver nella classe outPutMessage è di troppo. Va rimosso anche dove viene usato il costruttore.
 -il metodo listen() del controller lo si potrebbe chiamare alla fine del costruttore del GameController
 -in starterCommand va rimosso il bool=true e la logica collegata (questo specifico comando dovrebbe sempre avere
     successo, e quindi può solo ritornare 0). (comunque era solo un codice di esempio quello dello starterCommand)
 -il field Game in GameController si può (ed è meglio) mettere final
+-chiedere a cosa serve il parametro GameState in GameController
+-chiedere perché outboundQueue è inizializzato sia nel costruttore che nei fields in Game
+-il valore di return di offer nel metodo sendMessage di Game non andrebbe controllato?

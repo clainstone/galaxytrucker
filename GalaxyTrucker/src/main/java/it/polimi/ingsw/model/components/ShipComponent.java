@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
  * ShipComponent abstract class. A concrete instance of this class represents a component of a spaceship.
  * @author Giosia Pacilli
  */
-
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)
 @JsonSubTypes({
         @JsonSubTypes.Type(value = AlienModule.class, name = "ALIEN_MODULE"),
@@ -85,6 +84,7 @@ public abstract class ShipComponent {
      * @return the {@link LoadType} associated with this component
      */
     public LoadType getLoadType() { return loadType; }
+
     public void setLoadType(String loadType) { this.loadType = LoadType.valueOf(loadType); } //this is used to deserialize json files
     /**
      * Sets the coordinates of this component on the ship grid.
