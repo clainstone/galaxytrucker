@@ -11,6 +11,7 @@ import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.board.Dice;
 import it.polimi.ingsw.model.card.Card;
@@ -29,14 +30,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 //Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
 //La lista di Promptreceivers serve per indicare coloro che devono vedere il prompt
+
 /**
-* This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
+ * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(value = {"game", "serializedString", "receiver"})
-public class MessageBean{
+@JsonIgnoreProperties(value = {"serializedString", "receiver"})
+public class MessageBean {
     private Game game;
-    private Player receiver;
     private ArrayList<String> promptReceivers;
     private String prompt;
     private PlayerHand playerHand;
@@ -75,22 +76,20 @@ public class MessageBean{
     private String serializedString;
     private GameContextBean gameContextBean;
     private RocketColor choosenRocketColor;
+    private ArrayList<String> commandList;
+    private Ship ship;
+    private Boolean deactivatedPlayerSetCommands;
+
 
     /**
-     No-args constructor
+     * No-args constructor
      */
     public MessageBean() {
     }
 
-    public MessageBean(Player receiver, Game game) {
-        this.receiver = receiver;
+    public MessageBean(Player receiver) {
         promptReceivers = new ArrayList<>();
         promptReceivers.add(receiver.getNickname()); //to change promptReceivers it's necessary to call setPromptReceivers
-        this.game = game;
-    }
-
-    public Player getReceiver() {
-        return receiver;
     }
 
 
@@ -378,30 +377,63 @@ public class MessageBean{
         return game;
     }
 
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    /**
+     * Gets the list of commands available to the specified player in this state.
+     */
+    public ArrayList<String> getCommandList() {
+        return commandList;
+    }
+
+    /**
+     * Sets the updated commandList to send to the specified player client
+     *
+     * @param commandList
+     */
+    public void setCommandList(ArrayList<String> commandList) {
+        this.commandList = commandList;
+    }
+
+    /**
+     * Sets the updated ship to send to the specified player client
+     *
+     * @param ship
+     */
+    public void setShip(Ship ship) {
+        this.ship = ship;
+    }
+
+    /**
+     * Gets the ship available to the specified player in this state.
+     *
+     * @return
+     */
+    public Ship getShip() {
+        return ship;
+    }
+
+
     /**
      * Serialize this class attributes. This needs to be used right before <code>sendMessage</code> in order to send
      * this class to network module
-     * @throws JsonMappingException if the serialization didn't end as expected
+     *
+     * @throws JsonMappingException    if the serialization didn't end as expected
      * @throws JsonProcessingException if the serialization didn't end as expected
      */
-    public void serialize()throws JsonMappingException, JsonProcessingException {
+    public void serialize() throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
     }
 
     //Debug
-    public void serializeAndPrint()throws JsonMappingException, JsonProcessingException {
+    public void serializeAndPrint() throws JsonMappingException, JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
         System.out.println(mapper.registerModule(new Jdk8Module()).writeValueAsString(this) + "\n\n");
     }
 
-    /**
-     *Sends the message contained in this class to network.
-     */
-    public void sendMessage(){
-        MessageWrapper messageWrapper = new MessageWrapper(serializedString, receiver.getNickname());
-        game.sendMessage(messageWrapper);
-    }
 
     /**
      * Gets the current GameContextBean used to memorize temporary variables like cards processing status
@@ -420,14 +452,14 @@ public class MessageBean{
     /**
      * Gets the list of players that will receive the prompt indicated in this message
      */
-    public ArrayList<String> getPromptReceivers(){
+    public ArrayList<String> getPromptReceivers() {
         return promptReceivers;
     }
 
     /**
      * Sets the list of player that will receive the prompt indicated in this message
      */
-    public void setPromptReceivers(ArrayList<String> promptReceivers){
+    public void setPromptReceivers(ArrayList<String> promptReceivers) {
         this.promptReceivers = promptReceivers;
     }
 
@@ -439,9 +471,37 @@ public class MessageBean{
         this.choosenRocketColor = choosenRocketColor;
     }
 
+    /**
+     * If the given param is true, deactivate player possibility to send other commands to server, he has lost this game
+     *
+     */
+    public void setDeactivatedPlayerSetCommands(boolean deactivatedPlayerSetCommands) {
+        this.deactivatedPlayerSetCommands = deactivatedPlayerSetCommands;
+    }
+
+    /**
+     * Gets if the player possibility to send messages to the server has been deactivated
+     */
+    public Boolean getDeactivatedPlayerSetCommands() {
+        return deactivatedPlayerSetCommands;
+    }
+
+    /**
+     * Adds the command to the list of possible command for the specified player
+     */
+    public void addCommand(String command) {
+        if(commandList == null){
+            commandList = new ArrayList<>();
+            commandList.add(command);
+            return;
+        }
+        commandList.add(command);
+    }
 
 
+    public void addReceiver(String receiver) {
 
+    }
 
 
 }

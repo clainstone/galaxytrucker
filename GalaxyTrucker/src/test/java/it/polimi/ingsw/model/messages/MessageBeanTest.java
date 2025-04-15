@@ -25,7 +25,7 @@ public class MessageBeanTest {
     @Test
     public void SerializationAndDeserializationTest(){
 
-        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null, null), null);
+        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null, null));
         messageBean.setNumOfGoods(5);
         try {
             messageBean.serializeAndPrint();
@@ -48,7 +48,7 @@ public class MessageBeanTest {
         try {
             messageBean.serialize();
             String jsonString = messageBean.getSerializedString();
-            MessageWrapper messageWrapper = new MessageWrapper(jsonString, "PLAYER1"); //only an example
+            MessageWrapper messageWrapper = new MessageWrapper(jsonString); //only an example
             String serializedMessageWrapper = messageWrapper.serialize();
             System.out.println(serializedMessageWrapper);
             ObjectMapper objectMapper = new ObjectMapper();
@@ -66,7 +66,7 @@ public class MessageBeanTest {
     }
     @Test
     public void SerializationTimeTest(){
-        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null), null);
+        MessageBean messageBean = new MessageBean(new Player("PLAYER1", null));
         DeckMaster deck = new DeckMaster();
         //messageBean.setGameDeck(deck.generateSmallDeck());
         messageBean.setCredits(5);
