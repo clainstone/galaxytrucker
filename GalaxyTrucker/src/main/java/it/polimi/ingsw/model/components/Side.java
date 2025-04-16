@@ -14,6 +14,11 @@ public class Side {
 
     public Side(){}
 
+    public Side(SideType type) {
+        this.type = type;
+        this.exposed = false;
+    }
+
     /**
      * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
      */

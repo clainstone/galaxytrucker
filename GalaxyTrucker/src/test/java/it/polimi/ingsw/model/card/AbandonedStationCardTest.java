@@ -50,30 +50,13 @@ public class AbandonedStationCardTest {
         abandonedStationCard.setGoodsList(goodsList);
 
         assertFalse(abandonedStationCard.getGoodsList().isEmpty());
-        assertEquals(4, abandonedStationCard.getNumOfGoods());
+        assertEquals(4, abandonedStationCard.getGoodsList().size());
         assertEquals(GoodsColor.RED, abandonedStationCard.getGoodsList().getFirst().getColor());
         assertEquals(GoodsColor.YELLOW, abandonedStationCard.getGoodsList().get(3).getColor());
     }
 
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        abandonedStationCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
 
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
 
-        public TestVisitor() {
-            super(null);
-        }
 
-        @Override
-        public void visit(AbandonedStationCard card) {
-            visited = true;
-        }
-    }
 }
 

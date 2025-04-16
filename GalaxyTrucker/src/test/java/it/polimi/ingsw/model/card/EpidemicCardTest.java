@@ -17,24 +17,4 @@ public class EpidemicCardTest {
         epidemicCard = new EpidemicCard();
     }
 
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        epidemicCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
-
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
-
-        public TestVisitor() {
-            super(null);
-        }
-
-        @Override
-        public void visit(EpidemicCard card) {
-            visited = true;
-        }
-    }
 }

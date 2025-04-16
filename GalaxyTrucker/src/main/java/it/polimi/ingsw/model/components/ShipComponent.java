@@ -33,6 +33,14 @@ public abstract class ShipComponent {
      */
     public ShipComponent() {}
 
+    public ShipComponent(Side north, Side south, Side east, Side west) {
+        this.north = north;
+        this.south = south;
+        this.east = east;
+        this.west = west;
+        this.coordinates = new Coordinates(0, 0);
+        this.loadType = LoadType.NONE;
+    }
     /**
      * Gets the north side of the component.
      * @return the {@link Side} north

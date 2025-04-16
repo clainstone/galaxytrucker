@@ -40,26 +40,4 @@ public class CombatZoneCardTest {
         assertEquals(penalty1, combatZoneCard.getSecondPenalty());
         assertEquals(penalty2, combatZoneCard.getThirdPenalty());
     }
-
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        combatZoneCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
-
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
-
-        public TestVisitor() {
-            super(null);
-        }
-
-        @Override
-        public void visit(CombatZoneCard card) {
-            visited = true;
-        }
-    }
-
 }

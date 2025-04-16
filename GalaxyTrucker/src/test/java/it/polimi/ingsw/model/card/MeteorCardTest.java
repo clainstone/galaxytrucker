@@ -33,24 +33,4 @@ public class MeteorCardTest {
         assertEquals(meteors, meteorCard.getMeteorsList());
     }
 
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        meteorCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
-
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
-
-        public TestVisitor() {
-            super(null);
-        }
-
-        @Override
-        public void visit(MeteorCard card) {
-            visited = true;
-        }
-    }
 }

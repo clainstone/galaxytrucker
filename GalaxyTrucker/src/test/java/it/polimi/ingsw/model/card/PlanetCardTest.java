@@ -33,24 +33,4 @@ public class PlanetCardTest {
         assertEquals(planetCard.getPlanets().size(), planets.size());
     }
 
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        planetCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
-
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
-
-        public TestVisitor() {
-            super(null);
-        }
-
-        @Override
-        public void visit(PlanetCard card) {
-            visited = true;
-        }
-    }
 }

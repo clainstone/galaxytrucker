@@ -23,6 +23,14 @@ public class CargoBay extends ShipComponent {
      */
     public CargoBay(){}
 
+    public CargoBay(Side north, Side south, Side east, Side west, CargoHoldType type, int capacity) {
+        super(north, south, east, west);
+        this.type = type;
+        this.capacity = capacity;
+        this.goods = new ArrayList<>();
+        this.setLoadType(LoadType.GOODS);
+    }
+
     public int getCapacity() {
         return this.capacity;
     }

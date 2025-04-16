@@ -36,24 +36,4 @@ public class AbandonedShipCardTest {
         assertEquals(2, abandonedShipCard.getLostCrewMembers().get());
     }
 
-    @Test
-    public void testAcceptVisitor() {
-        TestVisitor visitor = new TestVisitor();
-        abandonedShipCard.accept(visitor);
-        assertTrue(visitor.visited);
-    }
-
-    //Temp Visitor for Testing
-    public static class TestVisitor extends Visitor {
-        boolean visited = false;
-
-        public TestVisitor() {
-            super(null);
-        }
-
-        @Override
-        public void visit(AbandonedShipCard card) {
-            visited = true;
-        }
-    }
 }

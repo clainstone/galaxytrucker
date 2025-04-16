@@ -1,6 +1,8 @@
 package it.polimi.ingsw.model.card;
 
 
+import it.polimi.ingsw.visitor.CardVisitor;
+
 /**Represents the slavers Card
  * @author Alessandro Palliccia
  */
@@ -11,7 +13,8 @@ public class SlaversCard extends AttributeCards {
     public SlaversCard() {}
 
     @Override
-    public void accept(Visitor visitor){
-        visitor.visit(this);
+    public void accept(CardVisitor cardVisitor) {
+        cardVisitor.visit(this);
     }
+
 }
