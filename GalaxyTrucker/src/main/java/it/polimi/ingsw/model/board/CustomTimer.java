@@ -1,8 +1,8 @@
 package it.polimi.ingsw.model.board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.visitor.TimerVisitor;

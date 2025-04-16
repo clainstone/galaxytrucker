@@ -1,11 +1,11 @@
-package it.polimi.ingsw.finitestatemachine.playerstate.start;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
-import it.polimi.ingsw.finitestatemachine.playerstate.building.BuildingEmptyHandState;
-import it.polimi.ingsw.finitestatemachine.playerstate.building.BuildingEmptyHandStateTrial;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.BuildingEmptyHandState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.BuildingEmptyHandStateTrial;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;

@@ -1,9 +1,9 @@
-package it.polimi.ingsw.finitestatemachine.playerstate;
+package it.polimi.ingsw.model.finitestatemachine.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.Command;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.Command;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
@@ -12,7 +12,6 @@ import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Timer;
 
 /**
  * Interface representing the state of a player in a finite state machine (FSM) during the game.
@@ -20,10 +19,10 @@ import java.util.Timer;
  */
 
 public abstract class PlayerState {
-    private Game game;
+    protected Game game;
     private String name;
     private HashMap<String, Command> commandMap;
-    private PlayerFiniteStateMachine playerFiniteStateMachine;
+    protected PlayerFiniteStateMachine playerFiniteStateMachine;
     private Boolean isSuperUser;
 
     public PlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
@@ -114,11 +113,15 @@ public abstract class PlayerState {
         }
     }
 
-public void acceptTimerVisitor(TimerVisitor timerVisitor) {
+    public void acceptTimerVisitor(TimerVisitor timerVisitor) {
         MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
         messageBean.setPrompt("Timer has elapsed");
         send(messageBean); //è necessario effettuare la transizione solo nel caso in cui il giocatore sta ancora costruendo la nave sennò non server
-}
+    }
+
+    public void TimerCallBack() {
+        //da completare insieme agli altri
+    }
 
     /**
      * This is used to clear player's command map

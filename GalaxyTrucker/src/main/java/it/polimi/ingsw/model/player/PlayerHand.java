@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.deck.SmallDeck;
 

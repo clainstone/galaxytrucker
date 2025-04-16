@@ -1,4 +1,4 @@
-package it.polimi.ingsw.finitestatemachine;
+package it.polimi.ingsw.model.finitestatemachine;
 
 import it.polimi.ingsw.messages.InputMessage;
 

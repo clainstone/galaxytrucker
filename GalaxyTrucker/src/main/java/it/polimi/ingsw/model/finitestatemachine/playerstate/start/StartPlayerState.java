@@ -1,9 +1,9 @@
-package it.polimi.ingsw.finitestatemachine.playerstate.start;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.util.concurrent.BrokenBarrierException;

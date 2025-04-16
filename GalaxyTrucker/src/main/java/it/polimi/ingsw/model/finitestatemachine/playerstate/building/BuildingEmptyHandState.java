@@ -1,9 +1,9 @@
-package it.polimi.ingsw.finitestatemachine.playerstate.building;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.board.FlightBoard;
@@ -14,6 +14,7 @@ import it.polimi.ingsw.model.player.PlayerHand;
 import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Random;
 import java.util.concurrent.BrokenBarrierException;
 
@@ -41,8 +42,6 @@ public class BuildingEmptyHandState extends PlayerState {
         messageBean.addCommand("stop");
         grantCommand("p", this :: PeekPileOfCardsCommand);
         messageBean.addCommand("lp");
-        grantCommand("t", this::GetRemainingTime);
-        messageBean.addCommand("t");
         messageBean.setPrompt("You can start building your ship");
         if(isSuperUser()){
             gameContextBean.setCurrentTimerPosition(1);
@@ -64,14 +63,19 @@ public class BuildingEmptyHandState extends PlayerState {
         Player player = getPlayerFiniteStateMachine().getPlayer();
         MessageBean messageBean = new MessageBean(player);
         synchronized (componentPool) {
-            ArrayList<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
-            if(!coveredTiles.isEmpty()){
-                messageBean.setPrompt("There are no covered tiles anymore");
+            ArrayList<ShipComponent> coveredTiles = componentPool.getUncoveredTiles();
+            if(coveredTiles.isEmpty()){
+                messageBean.setPrompt("There are no uncovered tiles");
                 send(messageBean);
             }
             else{
-                Random random = new Random();
-                int randomInteger = random.nextInt(coveredTiles.size());
+                HashMap<String,String> attributesMap = inputMessage.getAttributesMap();
+                try{
+                    int index = attributesMap.get("attribute1");
+                }
+                catch(Exception e){
+
+                }
                 ShipComponent shipComponent = coveredTiles.remove(randomInteger);
                 PlayerHand playerHand = player.getPlayerHand();
                 playerHand.setCurrentTile(shipComponent);
@@ -80,8 +84,8 @@ public class BuildingEmptyHandState extends PlayerState {
                 messageBean.setDrawnCoveredTile(shipComponent);
                 send(messageBean);
             }
+            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
         }
-
     }
 
     private void DrawUncoveredCardCommand(InputMessage inputMessage) {

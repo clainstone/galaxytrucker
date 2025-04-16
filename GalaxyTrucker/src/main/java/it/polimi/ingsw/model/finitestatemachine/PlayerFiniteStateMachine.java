@@ -1,11 +1,12 @@
-package it.polimi.ingsw.finitestatemachine;
+package it.polimi.ingsw.model.finitestatemachine;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.finitestatemachine.playerstate.start.StartPlayerState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
-import it.polimi.ingsw.finitestatemachine.playerstate.*;
+
 
 import java.util.concurrent.CyclicBarrier;
 
