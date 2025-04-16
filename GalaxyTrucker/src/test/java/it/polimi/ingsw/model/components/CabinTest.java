@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
 import it.polimi.ingsw.model.Ship.ShipGrid;
+import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
 import it.polimi.ingsw.model.others.CrewMember;
 import org.junit.Assert;
@@ -128,13 +129,21 @@ public class CabinTest {
 
 
         Assert.assertEquals(new LinkedList<CrewMember>(), cabin.getCrewMembers());
-
+        AlienModule alienModule1 = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
         cabin.connectAlienModule(alienModule);
-        cabin.addCrewMember(new CrewMember(true));
+        cabin.connectAlienModule(alienModule1);
+        cabin.addCrewMember(new Alien(AlienColor.BROWN));
         cabin.disconnectAlienModule(alienModule);
         Assert.assertSame(false, cabin.getModules().contains(alienModule));
         Assert.assertEquals(1, cabin.getCrewMembers().size());
+        cabin.disconnectAlienModule(alienModule1);
+        Assert.assertEquals(0, cabin.getCrewMembers().size());
         Assert.assertThrows("The alien module was not found connected to this cabin", NoSuchElementException.class, ()->cabin.disconnectAlienModule(alienModule));
+        cabin.connectAlienModule(alienModule1);
+        cabin.addCrewMember(new CrewMember(false));
+        cabin.disconnectAlienModule(alienModule1);
+        Assert.assertSame(false, cabin.getModules().contains(alienModule));
+
     }
 
     @Test
