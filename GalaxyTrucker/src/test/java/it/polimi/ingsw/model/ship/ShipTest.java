@@ -59,7 +59,11 @@ public class ShipTest {
     @Test
     public void testgetFirePower() {
         Ship ship = new Ship(new Player("Pietro", RocketColor.RED, new Game()));
-        ShipGrid shipgrid = new ShipGrid(ship, ship.getP1().getGame().isTrial());
+        //boolean isTrial = ship.getP1().getGame().isTrial();
+
+        //isTrial = false;
+        //ShipGrid shipgrid = new ShipGrid(ship, false);
+        ShipGrid shipgrid = new ShipGrid();
 
         Cannon cannon1 = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), false);
 

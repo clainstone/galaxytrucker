@@ -35,7 +35,6 @@ public class Ship {
 
 
     public Ship() {
-
     }
 
     public Ship(Player player){

@@ -1,7 +1,10 @@
+<<<<<<<< HEAD:GalaxyTrucker/src/main/java/it/polimi/ingsw/visitor/CardVisitor.java
 package it.polimi.ingsw.visitor;
+========
+package it.polimi.ingsw.model.card;
+>>>>>>>> newbranchPietro:GalaxyTrucker/src/main/java/it/polimi/ingsw/model/card/Visitor.java
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.card.*;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
@@ -9,9 +12,15 @@ import it.polimi.ingsw.model.card.*;
  * a new one specific to the card just drawn.
  */
 @JsonIgnoreProperties(value = { "game" })
+<<<<<<<< HEAD:GalaxyTrucker/src/main/java/it/polimi/ingsw/visitor/CardVisitor.java
 public class CardVisitor {
     private Game game;
     public CardVisitor(Game game) {
+========
+public class Visitor {
+    private final Game game;
+    public Visitor(Game game) {
+>>>>>>>> newbranchPietro:GalaxyTrucker/src/main/java/it/polimi/ingsw/model/card/Visitor.java
         this.game = game;
     }
 
