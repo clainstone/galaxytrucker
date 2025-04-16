@@ -16,47 +16,41 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
 public class Game {
     private GameState gameState;
-    private int numOfCurrentPlayers;
     private Player playerinTurn;
     private FlightBoard flightBoard;
-    private ArrayList<Player> playerList;
+    private ArrayList<Player> playerList; //current players
+    private ArrayList<Player> startingPlayersList; //players joined to this game at the beginning
+    private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
     private LinkedBlockingQueue<Message> outboundQueue = new LinkedBlockingQueue<>();
-    private int numOfPlayers;
     private Boolean isTrial;
     private Visitor visitor;
     private GameContextBean gameContextBean;
+    CyclicBarrier cyclicBarrier;
 
     public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
         this.outboundQueue = outboundQueue;
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
-        //ora è necessario creare ogni giocatore in base alla lista dei nomi dei giocatori
-        //quando tale costruttore termina notifica ai giocatori la creazione del gioco, il controller mette in ascolto l'inbound queue
-        createPlayers();
         randomlySetSuperUser();
-        //ora è necessario costruire la FlightBoard
-        flightBoard = new FlightBoard(isTrial, this); //crea anche tutte le carte
-        //Visitor got reference to this game, is crucial to change states
+        cyclicBarrier = new CyclicBarrier(playerNickList.size());
+        createPlayers(cyclicBarrier);
+        flightBoard = new FlightBoard(isTrial, this);
         visitor = new Visitor(this);
-        acceptMessageForAll(startMessage); //necessario acceptMessageForAll
+        acceptMessageForAll(startMessage);
         gameContextBean = new GameContextBean();
     }
 
     public Game() {
     }
-
-
-    public void setNumOfCurrentPlayers(int numOfCurrentPlayers) {
-        this.numOfCurrentPlayers = numOfCurrentPlayers;
-    }
-
 
     public Player getPlayerInTurn() {
         return playerinTurn;
@@ -74,10 +68,6 @@ public class Game {
         if (!playerList.isEmpty()) {
             this.playerList = new ArrayList<>(playerList);
         }
-    }
-
-    public int getNumOfCurrentPlayers() {
-        return numOfCurrentPlayers;
     }
 
     public void removePlayer(Player player) {
@@ -135,18 +125,16 @@ public class Game {
     /**
      * Creates player objects used in this game.
      */
-    private void createPlayers() {
+    private void createPlayers(CyclicBarrier cyclicBarrier) {
         playerList = new ArrayList<>();
-        Object commonLock = new Object();
-        for (String playerNick : playerNickList) { //bisogna scegliere i colori dei razzi in seguito
-            Player createdPlayer = new Player(playerNick, this, commonLock);
-            playerList.add(createdPlayer);
+        for (String playerNick : playerNickList) {
+            new Thread(() -> {
+                Player createdPlayer = new Player(playerNick, this, cyclicBarrier);
+                playerList.add(createdPlayer);
+            }).start();
+
         }
-        numOfPlayers = playerList.size();
-        numOfCurrentPlayers = numOfPlayers;
-        if (numOfPlayers == 0) {
-            throw new IllegalArgumentException("ERROR : This game can't start with zero players");
-        }
+        startingPlayersList = new ArrayList<>(playerList);
     }
 
     /**
@@ -155,8 +143,8 @@ public class Game {
      */
     private void randomlySetSuperUser() {
         Random rand = new Random();
-        int randomNum = rand.nextInt(numOfPlayers);
-        for (int i = 0; i < numOfCurrentPlayers; i++) {
+        int randomNum = rand.nextInt(playerNickList.size());
+        for (int i = 0; i < playerList.size(); i++) {
             if (i == randomNum) {
                 playerList.get(i).setIsSuperUser(true);
             } else {
@@ -206,19 +194,20 @@ public class Game {
      * @param message the messaged sent
      */
     public void acceptMessage(InputMessage message) {
-        boolean found = false;
-        String sender = message.getSender();
-        for (Player player : playerList) {
-            if (sender.equals(player.getNickname())) {
-                found = true;
-                player.acceptMessage(message);
-                break;
+        synchronized (getPlayerByNickname(message.getSender())) {
+            boolean found = false;
+            String sender = message.getSender();
+            for (Player player : playerList) {
+                if (sender.equals(player.getNickname())) {
+                    found = true;
+                    player.acceptMessage(message);
+                    break;
+                }
+            }
+            if (!found) {
+                throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
             }
         }
-        if (!found) {
-            throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
-        }
-
     }
 
     //non ci dovrebbero ancora essere conflitti di accesso in modifica
@@ -280,4 +269,34 @@ public class Game {
         return playerState.getCommandMap();
     }
 
+    /**
+     * Gets the reference to the list of staring players registered to this game
+     */
+    public ArrayList<Player> getStartingPlayersList() {
+        return startingPlayersList;
+    }
+
+    /**
+     * Sets the list of defeated players
+     */
+    public void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
+        this.defeatedPlayersList = defeatedPlayersList;
+    }
+
+    /**
+     * Gets the reference to the list of defeated players
+     */
+    public ArrayList<Player> getDefeatedPlayersList() {
+        return defeatedPlayersList;
+    }
+
+
+    public Player getPlayerByNickname(String nickname) {
+        for (Player player : playerList) {
+            if (player.getNickname().equals(nickname)) {
+                return player;
+            }
+        }
+        throw new IllegalArgumentException("ERROR : Player not found");
+    }
 }

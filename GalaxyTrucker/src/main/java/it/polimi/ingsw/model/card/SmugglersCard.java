@@ -8,13 +8,13 @@ import java.util.ArrayList;
  * @author Alessandro Palliccia
  */
 public class SmugglersCard extends AttributeCards{
-    private ArrayList<Goods> rewardGoodsList;
+    private ArrayList<Goods> goodsList;
 
     public void setRewardGoodsList(ArrayList<Goods> goodsList) {
-        this.rewardGoodsList = goodsList;
+        this.goodsList = goodsList;
     }
     public ArrayList<Goods> getRewardGoodsList() {
-        return rewardGoodsList;
+        return goodsList;
     }
 
     @Override

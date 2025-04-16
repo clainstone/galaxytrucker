@@ -7,6 +7,9 @@ import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
 
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Semaphore;
+
 /**
  * Player class
  *
@@ -39,7 +42,7 @@ public class Player {
      * @param nickname the name of the player
      * @param game     reference to current game
      */
-    public Player(String nickname, Game game, Object commonLock) { //nickname is checked in the controller
+    public Player(String nickname, Game game, CyclicBarrier cyclicBarrier) { //nickname is checked in the controller
         this.nickname = nickname;
         playerIsOnline = true;
         potentiallyDead = false;
@@ -51,7 +54,7 @@ public class Player {
         isSpectator = false;
         ship = new Ship(this);
         hand = new PlayerHand(this);
-        finiteStateMachine = new PlayerFiniteStateMachine(this, game, commonLock);
+        finiteStateMachine = new PlayerFiniteStateMachine(this, game, cyclicBarrier);
     }
 
     /**
@@ -73,7 +76,6 @@ public class Player {
         isSpectator = false;
         ship = new Ship(this);
         hand = new PlayerHand(this);
-        finiteStateMachine = new PlayerFiniteStateMachine(this, game);
     }
 
 
@@ -91,6 +93,11 @@ public class Player {
 
     public PlayerFiniteStateMachine getFiniteStateMachine() {
         return finiteStateMachine;
+    }
+
+
+    public void setFiniteStateMachine(PlayerFiniteStateMachine finiteStateMachine) {
+        this.finiteStateMachine = finiteStateMachine;
     }
 
     /**

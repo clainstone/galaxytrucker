@@ -45,4 +45,10 @@ public class Engine extends ShipComponent {
 
     public boolean isActive() { return isActive; }
 
+    public void setIsDouble(boolean value) {
+        this.isDouble = value;
+    }
+
+    public boolean getiIsDouble() { return isDouble; }
+
 }

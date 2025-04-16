@@ -4,8 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-
 import java.util.ArrayList;
+
+/**
+ * @author Giosia Pacilli
+ */
 
 public class PlanetCardTest {
     private PlanetCard planetCard;
@@ -38,7 +41,6 @@ public class PlanetCardTest {
     }
 
     //Temp Visitor for Testing
-
     public static class TestVisitor extends Visitor {
         boolean visited = false;
 

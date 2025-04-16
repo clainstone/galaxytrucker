@@ -15,13 +15,12 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 
 public class MessageWrapper extends Message {
     String jsonMessage;
-    String receiver;
     public MessageWrapper() {}
 
-    public MessageWrapper(String jsonMessage, String receiver) {
+    public MessageWrapper(String jsonMessage) {
         super("MESSAGE_WRAPPER", "SERVER");
         this.jsonMessage = jsonMessage;
-        this.receiver = receiver;
+
     }
 
     /**

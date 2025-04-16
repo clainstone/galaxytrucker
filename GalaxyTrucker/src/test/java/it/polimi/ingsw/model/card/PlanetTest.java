@@ -4,10 +4,13 @@ import it.polimi.ingsw.model.others.Goods;
 import it.polimi.ingsw.model.others.GoodsColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
+
+/**
+ * @author Giosia Pacilli
+ */
 
 public class PlanetTest {
     private Planet planet;
@@ -31,5 +34,4 @@ public class PlanetTest {
         assertEquals(planet.getGoodsList(), goodsList);
         assertEquals(4, planet.getNumOfGoods());
     }
-
 }

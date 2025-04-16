@@ -6,13 +6,24 @@ package it.polimi.ingsw.model.card;
 public class CannonFire {
     Direction direction;
     Size size;
-    public void setDirection(String direction) {
-        this.direction = Direction.valueOf(direction);
+
+    public CannonFire() {}
+    public CannonFire(Direction direction, Size size) {
+        this.direction = direction;
+        this.size = size;
     }
+
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+    }
+    public Direction getDirection() {
+        return direction;
+    }
+
     public Size getSize() {
         return size;
     }
-    public void setSize(String size) {
-        this.size = Size.valueOf(size);
+    public void setSize(Size size) {
+        this.size = size;
     }
 }
