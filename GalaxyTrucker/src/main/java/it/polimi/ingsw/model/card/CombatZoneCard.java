@@ -12,47 +12,44 @@ public class CombatZoneCard extends Card {
     private Penalty firstPenalty;
     private Penalty secondPenalty;
     private Penalty thirdPenalty;
-    /*public CombatZoneCard(String id, String name, CardLevel level, boolean trial,
-                          Criterion firstCriterion, Criterion secondCriterion, Criterion thirdCriterion,
-                          Penalty firstPenalty, Penalty secondPenalty, Penalty thirdPenalty) {
-        super(id, name, level, trial);
-        this.firstCriterion = firstCriterion;
-        this.secondCriterion = secondCriterion;
-        this.thirdCriterion = thirdCriterion;
-        this.firstPenalty = firstPenalty;
-        this.secondPenalty = secondPenalty;
-        this.thirdPenalty = thirdPenalty;
-    }*/
+
+    public CombatZoneCard() {}
+
     public Criterion getFirstCriterion() {
         return firstCriterion;
     }
-    public void setFirstCriterion(String firstCriterion) {
-        this.firstCriterion = Criterion.valueOf(firstCriterion);
+    public void setFirstCriterion(Criterion firstCriterion) {
+        this.firstCriterion = firstCriterion;
     }
+
     public Criterion getSecondCriterion() {
         return secondCriterion;
     }
-    public void setSecondCriterion(String secondCriterion) {
-        this.secondCriterion = Criterion.valueOf(secondCriterion);
+    public void setSecondCriterion(Criterion secondCriterion) {
+        this.secondCriterion = secondCriterion;
     }
+
     public Criterion getThirdCriterion() {
         return thirdCriterion;
     }
-    public void setThirdCriterion(String thirdCriterion) {
-        this.thirdCriterion = Criterion.valueOf(thirdCriterion);
+    public void setThirdCriterion(Criterion thirdCriterion) {
+        this.thirdCriterion = thirdCriterion;
     }
+
     public Penalty getFirstPenalty() {
         return firstPenalty;
     }
     public void setFirstPenalty(Penalty firstPenalty) {
         this.firstPenalty = firstPenalty;
     }
+
     public Penalty getSecondPenalty() {
         return secondPenalty;
     }
     public void setSecondPenalty(Penalty secondPenalty) {
         this.secondPenalty = secondPenalty;
     }
+
     public Penalty getThirdPenalty() {
         return thirdPenalty;
     }
@@ -61,7 +58,8 @@ public class CombatZoneCard extends Card {
     }
 
     @Override
-    public void accept(CardVisitor cardVisitor){
+    public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
 }
+

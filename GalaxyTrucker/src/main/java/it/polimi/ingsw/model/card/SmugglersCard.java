@@ -1,8 +1,8 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.visitor.CardVisitor;
 import it.polimi.ingsw.model.others.Goods;
+import it.polimi.ingsw.visitor.CardVisitor;
 
 import java.util.ArrayList;
 
@@ -11,30 +11,17 @@ import java.util.ArrayList;
  */
 public class SmugglersCard extends AttributeCards{
     private ArrayList<Goods> goodsList;
-    private int numOfGoods;
-    /*public SmugglersCard(String id, String name,CardLevel level, boolean trial,  Integer lostDays, Integer gainedCredits, Integer lostCrewMembers,
-                         Integer requiredCannonStrength, Integer requireCrewMembers,
-                         Integer lostGoods,ArrayList<Goods> goodsList){
-        super(id,name,level, trial,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
-        this.goodsList = new ArrayList<>(goodsList);
-        this.numOfGoods = goodsList.size();
-    }*/
-    public ArrayList<Goods> getGoodsList() {
-        return goodsList;
-    }
-    public void setGoodsList(ArrayList<Goods> goodsList) {
+
+    public void setRewardGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
-    public int getNumOfGoods() {
-        return numOfGoods;
-    }
-    public void setNumOfGoods(int numOfGoods) {
-        this.numOfGoods = numOfGoods;
+    public ArrayList<Goods> getRewardGoodsList() {
+        return goodsList;
     }
 
     @Override
-    public void accept(CardVisitor cardVisitor){
+    public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
+
 }

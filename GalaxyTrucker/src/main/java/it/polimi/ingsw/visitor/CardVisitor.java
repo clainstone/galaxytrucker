@@ -1,4 +1,8 @@
+
 package it.polimi.ingsw.visitor;
+
+
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.card.*;
@@ -9,62 +13,63 @@ import it.polimi.ingsw.model.card.*;
  * a new one specific to the card just drawn.
  */
 @JsonIgnoreProperties(value = { "game" })
+
 public class CardVisitor {
     private Game game;
     public CardVisitor(Game game) {
-        this.game = game;
     }
 
-    public void visit(AbandonedShipCard card){
-
-    }
-
-    public void visit(AbandonedStationCard card){
+    public void visit(AbandonedShipCard card) {
 
     }
 
-    public void visit(CombatZoneCard card){
+    public void visit(AbandonedStationCard card) {
 
     }
 
-    public void visit(EpidemicCard card){
+    public void visit(CombatZoneCard card) {
 
     }
 
-    public void visit(MeteorCard card){
+    public void visit(EpidemicCard card) {
 
     }
 
-    public void visit(OpenSpaceCard card){
+    public void visit(MeteorCard card) {
 
     }
 
-    public void visit(PiratesCard card){
+    public void visit(OpenSpaceCard card) {
 
     }
 
-    public void visit(PlanetCard card){
+    public void visit(PiratesCard card) {
 
     }
 
-    public void visit(SabotageCard card){
+    public void visit(PlanetCard card) {
 
     }
 
-    public void visit(SlaversCard card){
+    public void visit(SlaversCard card) {
 
     }
 
-    public void visit(SmugglersCard card){
+    public void visit(SmugglersCard card) {
+
+    }
+    public void visit(StardustCard card) {
 
     }
 
-    public void visit(StardustCard  card){
+    public void visit(SabotageCard card) {
 
     }
 
-    public Game getGame(){
-        return game;
-    }
+
+
+
+
+
 
 }

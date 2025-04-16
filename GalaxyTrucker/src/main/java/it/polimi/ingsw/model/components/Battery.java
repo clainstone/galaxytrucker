@@ -9,6 +9,12 @@ public class Battery extends ShipComponent {
     private int maxCharge;
     private int currentCharge = 0;
 
+    public Battery(Side north, Side south, Side east, Side west, int maxCharge) {
+        super(north, south, east, west);
+        this.maxCharge = maxCharge;
+        this.currentCharge = maxCharge;
+        this.setLoadType(LoadType.BATTERY);
+    }
 
     public Battery(){}
     /**
@@ -17,7 +23,7 @@ public class Battery extends ShipComponent {
      * @return true if can consumeCharges, false otherwise
      */
     public boolean consumeCharges(int num) {
-        if (maxCharge >= num) {
+        if (currentCharge >= num) {
             currentCharge -= num;
             return true;
         }

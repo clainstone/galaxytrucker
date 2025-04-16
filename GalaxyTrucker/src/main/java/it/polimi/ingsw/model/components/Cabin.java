@@ -25,6 +25,14 @@ public class Cabin extends ShipComponent{
      */
     public Cabin() {}
 
+    public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
+        super(north, south, east, west);
+        this.isStarter = isStarter;
+        this.crewMembers = new LinkedList<>();
+        this.connectedAlienModules = new LinkedList<>();
+        super.setLoadType(LoadType.HUMAN);
+    }
+
     /**
      * Connects eventual nearby AlienModules to the Cabin.
      * @param grid the grid in which the Cabin is located

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.components.*;
 
+import javax.swing.text.html.Option;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -65,7 +66,18 @@ public class ShipGrid {
         */
     }
 
-    public ShipGrid(){}
+    public ShipGrid(){
+        this.width = 7;
+        this.height = 5;
+        configuration = new ArrayList<>(5);
+        for(int i=0; i<this.width; i++){
+            ArrayList<Optional<ShipComponent>> components = new ArrayList<Optional<ShipComponent>>(7);
+            for(int j=0; j<this.height; j++){
+                components.add(Optional.empty());
+            }
+            configuration.add(components);
+        }
+    }
 
     public Optional<ShipComponent> getComponentAt(Coordinates coordinates) {
         // the coordinate x will look at the index of the second iteration,
@@ -112,6 +124,12 @@ public class ShipGrid {
 
     public boolean isCoordinateLegal (Coordinates coordinates){
         return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
+    }
+    public void setConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> configuration, Coordinates coordinates, Optional<ShipComponent> shipComponent) {
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration1 = configuration;
+        configuration1.get(coordinates.getY()).set(coordinates.getX(), shipComponent);
+        this.configuration = configuration1;
+
     }
 
     public ArrayList<Cabin> getCabins() {

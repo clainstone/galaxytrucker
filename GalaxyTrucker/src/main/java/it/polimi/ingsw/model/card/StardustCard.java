@@ -1,18 +1,17 @@
 package it.polimi.ingsw.model.card;
 
-
 import it.polimi.ingsw.visitor.CardVisitor;
 
 /**
  * @author Alessandro Palliccia
  */
 public class StardustCard extends Card {
-    /*public StardustCard(String id, String name,CardLevel level, boolean trial) {
-        super(id,name,level,trial);
-    }*/
+
+    public StardustCard() {}
 
     @Override
-    public void accept(CardVisitor cardVisitor){
+    public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
+
 }

@@ -24,6 +24,12 @@ public class AlienModule extends ShipComponent{
      */
     public AlienModule(){}
 
+    public AlienModule(Side north, Side south, Side east, Side west, AlienColor color) {
+        super(north, south, east, west);
+        this.color = color;
+        this.connectedCabins = new LinkedList<>();
+        super.setLoadType(LoadType.ALIEN);
+    }
     /**
      * connects eventual nearby Cabins to the AlienModule
      * @param grid the grid in which the AlienModule is located

@@ -7,16 +7,14 @@ import it.polimi.ingsw.visitor.CardVisitor;
  * @author Alessandro Palliccia
  */
 public class SlaversCard extends AttributeCards {
-    /*public SlaversCard(String id, String name,CardLevel level, boolean trial, Integer lostDays, Integer gainedCredits, Integer lostCrewMembers,
-                       Integer requiredCannonStrength, Integer requireCrewMembers,
-                       Integer lostGoods) {
-        super(id, name,level, trial,lostDays, gainedCredits, lostCrewMembers,
-                requiredCannonStrength, requireCrewMembers, lostGoods);
-    }*/
+    /**
+     * Default constructor
+     */
     public SlaversCard() {}
 
     @Override
-    public void accept(CardVisitor cardVisitor){
+    public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
+
 }
