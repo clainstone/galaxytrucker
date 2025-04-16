@@ -154,7 +154,9 @@ public class CabinTest {
         cabin.connectAlienModule(alienModule);
         cabin.removeFromModules();
         Assert.assertEquals(false, alienModule.getConnectedCabins().contains(cabin));
+
     }
+
 
 
 
