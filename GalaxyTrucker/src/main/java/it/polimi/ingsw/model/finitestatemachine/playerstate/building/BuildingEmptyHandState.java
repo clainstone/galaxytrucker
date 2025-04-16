@@ -38,12 +38,12 @@ public class BuildingEmptyHandState extends PlayerState {
         messageBean.addCommand("dc");
         grantCommand("du", this::DrawUncoveredCardCommand);
         messageBean.addCommand("du");
-        grantCommand("stop", this ::StopBuildingCommand);
+        grantCommand("stop", this::StopBuildingCommand);
         messageBean.addCommand("stop");
-        grantCommand("p", this :: PeekPileOfCardsCommand);
+        grantCommand("p", this::PeekPileOfCardsCommand);
         messageBean.addCommand("lp");
         messageBean.setPrompt("You can start building your ship");
-        if(isSuperUser()){
+        if (isSuperUser()) {
             gameContextBean.setCurrentTimerPosition(1);
             gameContextBean.setFirstDeckHolder("null");
             gameContextBean.setSecondDeckHolder("null");
@@ -64,19 +64,13 @@ public class BuildingEmptyHandState extends PlayerState {
         MessageBean messageBean = new MessageBean(player);
         synchronized (componentPool) {
             ArrayList<ShipComponent> coveredTiles = componentPool.getUncoveredTiles();
-            if(coveredTiles.isEmpty()){
+            if (coveredTiles.isEmpty()) {
                 messageBean.setPrompt("There are no uncovered tiles");
                 send(messageBean);
-            }
-            else{
-                HashMap<String,String> attributesMap = inputMessage.getAttributesMap();
-                try{
-                    int index = attributesMap.get("attribute1");
-                }
-                catch(Exception e){
-
-                }
-                ShipComponent shipComponent = coveredTiles.remove(randomInteger);
+            } else {
+                Random random = new Random();
+                int index = random.nextInt(coveredTiles.size());
+                ShipComponent shipComponent = coveredTiles.remove(index);
                 PlayerHand playerHand = player.getPlayerHand();
                 playerHand.setCurrentTile(shipComponent);
                 messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
@@ -89,7 +83,28 @@ public class BuildingEmptyHandState extends PlayerState {
     }
 
     private void DrawUncoveredCardCommand(InputMessage inputMessage) {
-
+        FlightBoard flightBoard = getGame().getFlightBoard();
+        ComponentPool componentPool = flightBoard.getComponentPool();
+        Player player = getPlayerFiniteStateMachine().getPlayer();
+        MessageBean messageBean = new MessageBean(player);
+        synchronized (componentPool) {
+            ArrayList<ShipComponent> coveredTiles = componentPool.getUncoveredTiles();
+            if (coveredTiles.isEmpty()) {
+                messageBean.setPrompt("There are no uncovered tiles");
+                send(messageBean);
+            } else {
+                Random random = new Random();
+                int index = random.nextInt(coveredTiles.size());
+                ShipComponent shipComponent = coveredTiles.remove(index);
+                PlayerHand playerHand = player.getPlayerHand();
+                playerHand.setCurrentTile(shipComponent);
+                messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
+                messageBean.setPlayerHand(playerHand);
+                messageBean.setDrawnCoveredTile(shipComponent);
+                send(messageBean);
+            }
+            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
+        }
     }
 
     private void StopBuildingCommand(InputMessage inputMessage) {
@@ -99,11 +114,13 @@ public class BuildingEmptyHandState extends PlayerState {
     private void PeekPileOfCardsCommand(InputMessage inputMessage) {
 
     }
+
     //é una callback non un comando
-    private void TimerElapsed() {}
+    private void TimerElapsed() {
+    }
 
     //se scade il timer nell'ultima posizione viene chiamato in timerElapsed
-    private void StopAssemblingCommand(){
+    private void StopAssemblingCommand() {
 
     }
 
@@ -118,22 +135,27 @@ public class BuildingEmptyHandState extends PlayerState {
 
     }
 
-    private void PlaceComponentCommand(InputMessage inputMessage) {}
+    private void PlaceComponentCommand(InputMessage inputMessage) {
+    }
 
-    private void WeldComponentCommand(InputMessage inputMessage) {}
+    private void WeldComponentCommand(InputMessage inputMessage) {
+    }
 
-    private void RotateCardCommand(InputMessage inputMessage) {}
+    private void RotateCardCommand(InputMessage inputMessage) {
+    }
 
-    private void GetRemainingTime(InputMessage inputMessage) {}
+    private void GetRemainingTime(InputMessage inputMessage) {
+    }
 
-    private void StartNewTimer(InputMessage inputMessage) {}
+    private void StartNewTimer(InputMessage inputMessage) {
+    }
 
 
     public void TimerCallBack() {
     }
 
 
-    public void transition(){
+    public void transition() {
 
     }
 
