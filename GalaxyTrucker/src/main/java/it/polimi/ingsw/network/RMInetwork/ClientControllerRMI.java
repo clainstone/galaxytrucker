@@ -7,6 +7,7 @@ import java.rmi.server.UnicastRemoteObject;
 /**
  * @author Daniele Panza
  */
+/*
 public class ClientControllerRMI extends UnicastRemoteObject implements VirtualClientControllerRMI, VirtualClientController {
     //field mappa dei comandi (string, command)
     //field server RMI
@@ -36,3 +37,5 @@ public class ClientControllerRMI extends UnicastRemoteObject implements VirtualC
 
     //getNicknamePlayer serve al server per poter controllare di star chiamando i metodi sul Client giusto
 }
+*
+ */
