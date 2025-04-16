@@ -1,10 +1,9 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.model.card.*;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.visitor.CardVisitor;
 
 import static java.lang.Boolean.parseBoolean;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)
@@ -75,9 +74,9 @@ public abstract class Card {
 
     /**
      * method used in the Visitor design patter to execute card's logic
-     * @param visitor, the reference to the visitor
+     * @param cardVisitor, the reference to the visitor
      */
-     public abstract void accept(Visitor visitor);
+     public abstract void accept(CardVisitor cardVisitor);
 
 
     public String getUniqueID(){

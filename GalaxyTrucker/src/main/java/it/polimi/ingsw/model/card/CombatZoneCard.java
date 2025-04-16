@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.visitor.CardVisitor;
 
 /**
  * @author Alessandro Palliccia
@@ -61,7 +61,7 @@ public class CombatZoneCard extends Card {
     }
 
     @Override
-    public void accept(Visitor visitor){
-        visitor.visit(this);
+    public void accept(CardVisitor cardVisitor){
+        cardVisitor.visit(this);
     }
 }

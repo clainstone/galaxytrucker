@@ -8,9 +8,11 @@ import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Timer;
 
 /**
  * Interface representing the state of a player in a finite state machine (FSM) during the game.
@@ -37,24 +39,6 @@ public abstract class PlayerState {
     /*
      ROUTINE DI SISTEMA FATTE DAL SUPERUSER ALL'INIZIO DI UNO STATO (anche niente)
      */
-    abstract public void prepareContext();
-
-    /*ROUTINE DI SISTEMA FATTE DAL SUPERUSER ALLA FINE DELLO STATO (anche niente), viene invocato alla fine di un comando
-    che fa da frontiera tra uno stato e l'altro. Quando questo metodo termina risveglia tutti i thread dormienti con una notifyAll
-    sul lock CommonLock */
-    abstract public void changeContext();
-
-    /*
-     * Aspetta che il super user ha effettuato la commutazione di contesto nel sistema, poi esegue la transizione al prossimo stato
-     * La transizione al prossimo stato é determinata o dalle azioni del super user (ha pescato una carta) oppure é deterministico
-     */
-    abstract public void waitBeforeTransition();
-
-    /*
-     * Aspetta che il superuser abbia preparato il contesto per questo stato(context bean) dopodiché imposta la mappa
-     * comandi e notifica al player la possiblitá di poter inserire un comando nel nuovo stato
-     */
-    abstract public void waitBeforeStart();
 
 
     /**
@@ -104,13 +88,10 @@ public abstract class PlayerState {
      * @param command     the command to be granted
      */
     public void grantCommandToAllPlayers(String commandName, Command command) {
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         for (Player player : game.getPlayerList()) {
             HashMap<String, Command> playerCommandMap = game.getPlayerCommandMap(player);
             playerCommandMap.put(commandName, command);
-            messageBean.addCommand(commandName);
         }
-        sendToAll(messageBean);
     }
 
     /**
@@ -119,9 +100,6 @@ public abstract class PlayerState {
      */
     public void grantCommand(String commandName, Command command) {
         commandMap.put(commandName, command);
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-        messageBean.addCommand(commandName);
-        send(messageBean);
     }
 
     /**
@@ -135,6 +113,12 @@ public abstract class PlayerState {
             playerCommandMap.clear();
         }
     }
+
+public void acceptTimerVisitor(TimerVisitor timerVisitor) {
+        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        messageBean.setPrompt("Timer has elapsed");
+        send(messageBean); //è necessario effettuare la transizione solo nel caso in cui il giocatore sta ancora costruendo la nave sennò non server
+}
 
     /**
      * This is used to clear player's command map

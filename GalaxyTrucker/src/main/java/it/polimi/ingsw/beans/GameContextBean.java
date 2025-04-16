@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.card.Meteor;
 import it.polimi.ingsw.model.card.Planet;
 import it.polimi.ingsw.model.player.RocketColor;
 
+
 import java.util.ArrayList;
 /*
 Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzione a quella delle carte),
@@ -29,6 +30,9 @@ public class GameContextBean {
     private CannonFire currentCannonFire;
     private ArrayList<RocketColor> remainingRocketColor;
     private Boolean someoneSaidStart;
+    private Boolean triggerTimer;
+    private Integer currentTimerPosition;
+
 
     public GameContextBean() {
     }
@@ -191,5 +195,21 @@ public class GameContextBean {
 
     public void setSomeoneSaidStart(Boolean someoneSaidStart) {
         this.someoneSaidStart = someoneSaidStart;
+    }
+
+    public void setTriggerTimer(Boolean triggerTimer) {
+        this.triggerTimer = triggerTimer;
+    }
+
+    public Boolean getTriggerTimer() {
+        return triggerTimer;
+    }
+
+    public Integer getCurrentTimerPosition() {
+        return currentTimerPosition;
+    }
+
+    public void setCurrentTimerPosition(Integer currentTimerPosition) {
+        this.currentTimerPosition = currentTimerPosition;
     }
 }

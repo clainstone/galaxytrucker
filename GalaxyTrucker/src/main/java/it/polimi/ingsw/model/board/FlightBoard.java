@@ -19,7 +19,7 @@ public class FlightBoard {
     private SmallDeck fourthDeck;
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
-    private Timer timer;
+    private CustomTimer customTimer;
     private int timerMaxSlots;
     private Dice dice;
     private int timerPosition;
@@ -53,7 +53,7 @@ public class FlightBoard {
             gameDeck = firstDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
-            timer = new Timer(this, 20000); //need to be modified in the constructor,timer duration is set here
+            customTimer = new CustomTimer(this, 20000); //need to be modified in the constructor,timer duration is set here
             timerPosition = 1;
             timerMaxSlots = 3;
         } else {
@@ -148,12 +148,12 @@ public class FlightBoard {
      *
      * @return the timer instance of this game
      */
-    public Timer getTimer() {
-        return timer;
+    public CustomTimer getTimer() {
+        return customTimer;
     }
 
-    public void setTimer(Timer timer) {
-        this.timer = timer;
+    public void setTimer(CustomTimer customTimer) {
+        this.customTimer = customTimer;
     }
 
     /**
@@ -182,7 +182,7 @@ public class FlightBoard {
             throw new IllegalStateException("The timer has reached the maximum possible slots");
         }
         timerPosition++;
-        timer.start();
+        customTimer.start();
     }
 
     /**

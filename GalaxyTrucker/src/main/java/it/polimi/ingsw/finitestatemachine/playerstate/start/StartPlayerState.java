@@ -26,34 +26,19 @@ public class StartPlayerState extends PlayerState {
     public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         setName("START_STATE");
-        waitBeforeTransition();
-    }
-
-    public void prepareContext() {
-    }
-
-    @Override
-    public void changeContext() {
-
-    }
-
-    public void waitBeforeTransition() {
         try {
             getPlayerFiniteStateMachine().getCyclicBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e ) {
+        } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
         MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
         messageBean.setPrompt("The game has been initialized");
         messageBean.setGame(getGame());
         send(messageBean);
+        transition();
+    }
+
+    public void transition() {
         getPlayerFiniteStateMachine().transition(new ChoosingRocketState(getGame(), getPlayerFiniteStateMachine()));
-
     }
-
-    @Override
-    public void waitBeforeStart() {
-    }
-
-
 }

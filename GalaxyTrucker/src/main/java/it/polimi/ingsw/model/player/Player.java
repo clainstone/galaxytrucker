@@ -9,6 +9,8 @@ import it.polimi.ingsw.model.Ship.*;
 
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Player class
@@ -30,6 +32,7 @@ public class Player {
     private Game game;
     private boolean isSpectator;
     private boolean isSuperUser;
+    private Lock lock;
     /**
      * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
      * the end of the activation of a card, the player is eliminated
@@ -44,6 +47,7 @@ public class Player {
      */
     public Player(String nickname, Game game, CyclicBarrier cyclicBarrier) { //nickname is checked in the controller
         this.nickname = nickname;
+        lock = new ReentrantLock();
         playerIsOnline = true;
         potentiallyDead = false;
         credits = 0;
@@ -281,5 +285,14 @@ public class Player {
     public void setRocketColor(RocketColor rocketColor) {
         this.rocketColor = rocketColor;
     }
+
+    /**
+     * Returns the necessary lock to allow ACID properties consistency of player actions
+     */
+    public Lock getLock() {
+        return lock;
+    }
+
+
 
 }

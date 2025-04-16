@@ -1,8 +1,6 @@
 package it.polimi.ingsw.model.card;
 
-import it.polimi.ingsw.model.Visitor;
-
-import java.util.Optional;
+import it.polimi.ingsw.visitor.CardVisitor;
 
 /**
  * @author Alessandro Palliccia
@@ -15,7 +13,7 @@ public class AbandonedShipCard extends AttributeCards {
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
+    public void accept(CardVisitor cardVisitor) {
+        cardVisitor.visit(this);
     }
 }

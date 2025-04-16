@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.card;
 
 
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.visitor.CardVisitor;
 import it.polimi.ingsw.model.others.*;
 
 import java.util.*;
@@ -32,8 +32,8 @@ public class AbandonedStationCard extends AttributeCards {
     }
 
     @Override
-    public void accept(Visitor visitor) {
-        visitor.visit(this);
+    public void accept(CardVisitor cardVisitor) {
+        cardVisitor.visit(this);
     }
 
 }

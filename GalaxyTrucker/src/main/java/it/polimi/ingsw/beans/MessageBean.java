@@ -51,7 +51,6 @@ public class MessageBean {
     private SmallDeck gameDeck;
     private GameState gameState;
     private PlayerState playerState;
-    private CardsLivePropertiesBean cardsLivePropertiesBean;
     private ShipComponent drawnUncoveredTile;
     private ShipComponent drawnCoveredTile;
     private ArrayList<ArrayList<Optional<ShipComponent>>> ShipGridConfiguration;
@@ -193,13 +192,6 @@ public class MessageBean {
         this.playerState = playerState;
     }
 
-    public CardsLivePropertiesBean getCardsLivePropertiesBean() {
-        return cardsLivePropertiesBean;
-    }
-
-    public void setCardsLivePropertiesBean(CardsLivePropertiesBean cardsLivePropertiesBean) {
-        this.cardsLivePropertiesBean = cardsLivePropertiesBean;
-    }
 
     public ShipComponent getDrawnUncoveredTile() {
         return drawnUncoveredTile;

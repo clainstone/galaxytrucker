@@ -1,13 +1,16 @@
 package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.finitestatemachine.Command;
 import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
-import it.polimi.ingsw.model.Visitor;
+import it.polimi.ingsw.messages.MessageWrapper;
+import it.polimi.ingsw.visitor.CardVisitor;
 import it.polimi.ingsw.model.board.FlightBoard;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.utils.Parser;
@@ -18,7 +21,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
@@ -32,7 +34,7 @@ public class Game {
     private ArrayList<String> playerNickList;
     private LinkedBlockingQueue<Message> outboundQueue = new LinkedBlockingQueue<>();
     private Boolean isTrial;
-    private Visitor visitor;
+    private CardVisitor cardVisitor;
     private GameContextBean gameContextBean;
     CyclicBarrier cyclicBarrier;
 
@@ -44,7 +46,7 @@ public class Game {
         cyclicBarrier = new CyclicBarrier(playerNickList.size());
         createPlayers(cyclicBarrier);
         flightBoard = new FlightBoard(isTrial, this);
-        visitor = new Visitor(this);
+        cardVisitor = new CardVisitor(this);
         //acceptMessageForAll(startMessage);
         gameContextBean = new GameContextBean();
     }
@@ -159,8 +161,8 @@ public class Game {
      *
      * @return the reference to the visito
      */
-    public Visitor getVisitor() {
-        return visitor;
+    public CardVisitor getVisitor() {
+        return cardVisitor;
     }
 
 
@@ -190,23 +192,22 @@ public class Game {
 
     /**
      * Sends the message to the player who is the sender of this message
-     *
      * @param message the messaged sent
      */
     public void acceptMessage(InputMessage message) {
-        synchronized (getPlayerByNickname(message.getSender())) {
-            boolean found = false;
-            String sender = message.getSender();
-            for (Player player : playerList) {
-                if (sender.equals(player.getNickname())) {
-                    found = true;
-                    player.acceptMessage(message);
-                    break;
-                }
+        Player player = getPlayerByNickname(message.getSender());
+        if(player.getLock().tryLock()){
+            player.acceptMessage(message);
+        }
+        else{
+            MessageBean messageBean = new MessageBean(player);
+            messageBean.setPrompt("Wait, try again later your command is being processed");
+            try {
+                messageBean.serialize();
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
             }
-            if (!found) {
-                throw new IllegalArgumentException("ERROR : Player not found"); //non deve andare al player é di debug
-            }
+            sendMessage(new MessageWrapper(messageBean.getSerializedString()));
         }
     }
 

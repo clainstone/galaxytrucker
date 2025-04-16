@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class LobbyController implements Controller {
-    private final LinkedBlockingQueue<Message> outboundQueue;
-    private final LinkedBlockingQueue<Message> inboundQueue;
+    //private final LinkedBlockingQueue<Message> outboundQueue;
+    //private final LinkedBlockingQueue<Message> inboundQueue;
     private VirtualServer server;
     private HashMap<Integer, Lobby> activeLobbies;
 

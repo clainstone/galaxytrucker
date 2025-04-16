@@ -28,7 +28,7 @@ public class GameTest {
         ObjectMapper mapper = new ObjectMapper();
 
         try(
-                FileReader reader = new FileReader("src/main/resources/messages/startmessages/startMessage.json");
+                FileReader reader = new FileReader("src/main/resources/messages/startmessages/initializeMessage.json");
                 BufferedReader bufferedReader = new BufferedReader(reader)
         ){
             inputMessage = mapper.readValue(bufferedReader, InputMessage.class);
