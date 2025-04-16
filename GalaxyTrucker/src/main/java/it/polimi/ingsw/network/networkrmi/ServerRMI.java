@@ -1,6 +1,4 @@
-package it.polimi.ingsw.network.RMInetwork;
-
-import it.polimi.ingsw.network.VirtualServer;
+package it.polimi.ingsw.network.networkrmi;
 
 public class ServerRMI implements VirtualServerRMI {
     //field List<VirtualClientControllerRMI> clients (NOTA: mi sa che si può ottimizzare per le molteplici partite)

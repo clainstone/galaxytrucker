@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.others;
+package it.polimi.ingsw.model.others.crew;
 
 /**
  * JAVADOC CHECKED(temp note)
@@ -13,7 +13,7 @@ public class Alien extends CrewMember {
      * @param color defines what is the color of the Alien
      */
     public Alien(AlienColor color) {
-        super(true);
+        alien = true;
         this.color = color;
     }
 

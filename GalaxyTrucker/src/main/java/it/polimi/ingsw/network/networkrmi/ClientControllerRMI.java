@@ -1,8 +1,4 @@
-package it.polimi.ingsw.network.RMInetwork;
-
-import it.polimi.ingsw.network.VirtualClientController;
-
-import java.rmi.server.UnicastRemoteObject;
+package it.polimi.ingsw.network.networkrmi;
 
 /**
  * @author Daniele Panza

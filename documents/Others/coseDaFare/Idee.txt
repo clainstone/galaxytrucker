@@ -46,3 +46,5 @@
 -vanno sistemati i getter delle collections per far sì che restituiscano per riferimento e non shallow copies
 -andrebbe segnato @override per ogni metodo che fa override. Incluso quando si implementano metodi astratti "derivati" da classi astratte o da interfacce
 -mi sa che andrà anche guardato (mooolto poi) i vari messaggi di errore quali vanno passati a schermo ai giocatori e quali invece no
+-ho letto che è convenzione scrivere solitamente "public abstract class" al posto di "abstract public class", come ho visto in alcune classi nel nostro codice
+-le convenzioni Oracle dicono che i package vanno scritti in lowercase, quindi va cambiato il nome di package come "Game" a "game" e le rispettive reference nelle varie classi (se non ci riesce da solo Intellij)

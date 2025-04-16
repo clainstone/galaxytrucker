@@ -4,7 +4,7 @@ import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.AlienColor;
+import it.polimi.ingsw.model.others.crew.AlienColor;
 
 import java.util.LinkedList;
 import java.util.NoSuchElementException;

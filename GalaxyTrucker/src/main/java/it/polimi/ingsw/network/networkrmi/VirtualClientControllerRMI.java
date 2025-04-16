@@ -1,6 +1,4 @@
-package it.polimi.ingsw.network.RMInetwork;
-
-import it.polimi.ingsw.network.VirtualClientController;
+package it.polimi.ingsw.network.networkrmi;
 
 /**
  * contiene i metodi chiamabili dal server. In base a quale scelta facciamo cambio i contenuti
