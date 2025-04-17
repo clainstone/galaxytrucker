@@ -28,4 +28,5 @@ public class Goods {
     public GoodsColor getColor() {
         return color;
     }
+    public void setColor(GoodsColor color) { this.color = color; }
 }
