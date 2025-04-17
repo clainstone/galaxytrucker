@@ -5,6 +5,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * @author Giosia Pacilli, Pietro Pallotta
+ */
+
 public class BatteryTest {
     Battery battery;
 

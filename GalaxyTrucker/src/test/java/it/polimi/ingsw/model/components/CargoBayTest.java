@@ -9,6 +9,10 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * @author Giosia Pacilli
+ */
+
 public class CargoBayTest {
     CargoBay cargoBay;
 
