@@ -12,21 +12,21 @@ public class Shield extends ShipComponent {
         this.active = false;
         this.setLoadType(LoadType.SHIELD);
     }
+    public Shield(){
+        this.setLoadType(LoadType.SHIELD);
+    }
 
-    public Shield(){}
-
+    /**
+     * Activate the Shield
+     */
+    public void activate() { this.active = true; }
+    /**
+     * Deactivate the Shield
+     */
+    public void deactivate() { this.active = false; }
     /**
      * Method for check if the Shield is Active or not
      * @return true if Shield it's active, false otherwise
      */
     public boolean isActive() { return active; }
-
-    /**
-     * Activate the Shield
-     */
-    public void activate(boolean active) { this.active = active; }
-    /**
-     * Deactivate the Shield
-     */
-    public void deactivate() { this.active = false; }
 }
