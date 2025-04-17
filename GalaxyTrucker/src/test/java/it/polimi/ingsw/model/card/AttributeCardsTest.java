@@ -1,22 +1,38 @@
 package it.polimi.ingsw.model.card;
 
+import it.polimi.ingsw.visitor.CardVisitor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class AttributeCardsTest {
-    AttributeCards attributeCards;
-    /*
-    //Va fatta come classe test? Tutte le sue funzioni sono state gia testate nelle sotto classi
-    @BeforeEach
-    public void setUp() {
-        attributeCards = new AttributeCards() {
-            @Override
-            public void accept(Visitor visitor) {
-                // Altrimenti per poterla Testare dovrei creare nella classe Visitor il Visitor alla classe AttributeCard
-            }
+
+    public static class FakeClass extends AttributeCards{
+
+        @Override
+        public void accept(CardVisitor visitor) {
+            //Non serve
         }
     }
-    */
+
+    AttributeCards attributeCards = new FakeClass();
+
+    @Test
+    public void testGetSet() {
+        attributeCards.setLostDays(1);
+        attributeCards.setGainedCredits(2);
+        attributeCards.setLostCrewMembers(3);
+        attributeCards.setRequiredCannonStrength(4);
+        attributeCards.setRequiredCrewMembers(5);
+        attributeCards.setLostGoods(6);
+        assertEquals(Optional.of(1), attributeCards.getLostDays());
+        assertEquals(Optional.of(2), attributeCards.getGainedCredits());
+        assertEquals(Optional.of(3), attributeCards.getLostCrewMembers());
+        assertEquals(Optional.of(4), attributeCards.getRequiredCannonStrength());
+        assertEquals(Optional.of(5), attributeCards.getRequiredCrewMembers());
+        assertEquals(Optional.of(6), attributeCards.getLostGoods());
+    }
 }
