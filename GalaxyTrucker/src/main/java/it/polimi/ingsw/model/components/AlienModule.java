@@ -101,7 +101,7 @@ public class AlienModule extends ShipComponent{
      */
     public void connectCabin(Cabin cabin) throws AlreadyPresentException, CollectionSizeLimitExceeded {
         if(connectedCabins.size() < 4) {
-            if (connectedCabins.contains(cabin)) {
+            if (!connectedCabins.contains(cabin)) {
                 connectedCabins.addFirst(cabin);
             } else {
                 throw new AlreadyPresentException("The cabin is already connected");
@@ -148,10 +148,6 @@ public class AlienModule extends ShipComponent{
      * @return a copy of LinkedList of Cabins connected to the AlienModule (or a null pointer, in case of no Cabins connected)
      */
     public LinkedList<Cabin> getConnectedCabins() {
-        try {
-            return new LinkedList<>(connectedCabins);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return connectedCabins;
     }
 }
