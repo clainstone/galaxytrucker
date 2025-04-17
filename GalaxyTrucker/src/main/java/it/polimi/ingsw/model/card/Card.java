@@ -1,11 +1,16 @@
 package it.polimi.ingsw.model.card;
 
-
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.visitor.CardVisitor;
+import javafx.beans.binding.BooleanExpression;
 
 import static java.lang.Boolean.parseBoolean;
+/**
+ * Represents an abstract Card
+ * @author Alessandro Palliccia
+ */
+
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)
 @JsonSubTypes({
         @JsonSubTypes.Type(value = AbandonedShipCard.class, name = "ABANDONED_SHIP_CARD"),
@@ -21,10 +26,7 @@ import static java.lang.Boolean.parseBoolean;
         @JsonSubTypes.Type(value = SmugglersCard.class, name = "SMUGGLERS_CARD"),
         @JsonSubTypes.Type(value = StardustCard.class, name = "STARDUST_CARD")
 })
-/**
- * Represents an abstract Card
- * @author Alessandro Palliccia
- */
+
 public abstract class Card {
     /**
      * Represents the name of the card as is indicated on the physic one.
@@ -54,8 +56,8 @@ public abstract class Card {
     public CardLevel getLevel(){
         return level;
     }
-    public void setLevel(String level){
-        this.level = CardLevel.valueOf(level);
+    public void setLevel(CardLevel level){
+        this.level = level;
     }
     /**
      *  Getter of the name of the card.
@@ -67,23 +69,17 @@ public abstract class Card {
     public void setName(String name){
         this.name = name;
     }
-    /**
-     *  Method used in the Visitor design patter to execute card's logic
-     * @param visitor, the reference to the visitor
-     */
-    public abstract void accept(CardVisitor visitor);
     public String getUniqueID(){
         return uniqueID;
     }
     public void setUniqueID(String uniqueID){
         this.uniqueID = uniqueID;
     }
-
     public boolean isTrialRunCard(){
         return isTrialRunCard;
     }
-    public void setIsTrialRunCard(String isTrialRunCard){
-        this.isTrialRunCard = parseBoolean(isTrialRunCard);
+    public void setIsTrialRunCard(Boolean isTrialRunCard){
+        this.isTrialRunCard = isTrialRunCard;
     }
-
+    public abstract void accept(CardVisitor visitor);
 }
