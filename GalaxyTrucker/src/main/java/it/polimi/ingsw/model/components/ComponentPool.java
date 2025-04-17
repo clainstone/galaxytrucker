@@ -127,8 +127,8 @@ public class ComponentPool {
         ObjectMapper mapper = new ObjectMapper();
         for(String file : fileSet){
             try(
-                    FileReader reader = new FileReader(stdPath + "/" + file);
-                    BufferedReader bufferedReader = new BufferedReader(reader);
+                FileReader reader = new FileReader(stdPath + "/" + file);
+                BufferedReader bufferedReader = new BufferedReader(reader);
             ){
                 tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>(){}));
             }
