@@ -25,8 +25,6 @@ public class ComponentPool {
 
     /**
      * Class constructor.
-     * @param coveredTiles
-     * @param uncoveredTiles
      */
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
         createComponents();

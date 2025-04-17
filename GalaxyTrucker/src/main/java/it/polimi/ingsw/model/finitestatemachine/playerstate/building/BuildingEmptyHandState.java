@@ -38,6 +38,7 @@ public class BuildingEmptyHandState extends PlayerState {
         messageBean.addCommand("dc");
         grantCommand("du", this::DrawUncoveredCardCommand);
         messageBean.addCommand("du");
+        //il timer quando si stoppa deve prendere il lock sul player sennò si rischia di fare due volte la stessa cosa
         grantCommand("stop", this::StopBuildingCommand);
         messageBean.addCommand("stop");
         grantCommand("p", this::PeekPileOfCardsCommand);
@@ -49,7 +50,6 @@ public class BuildingEmptyHandState extends PlayerState {
             gameContextBean.setSecondDeckHolder("null");
             gameContextBean.setThirdDeckHolder("null");
         }
-
     }
 
     @Override
@@ -63,14 +63,12 @@ public class BuildingEmptyHandState extends PlayerState {
         Player player = getPlayerFiniteStateMachine().getPlayer();
         MessageBean messageBean = new MessageBean(player);
         synchronized (componentPool) {
-            ArrayList<ShipComponent> coveredTiles = componentPool.getUncoveredTiles();
+            ArrayList<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
             if (coveredTiles.isEmpty()) {
-                messageBean.setPrompt("There are no uncovered tiles");
+                messageBean.setPrompt("There are no covered tiles");
                 send(messageBean);
             } else {
-                Random random = new Random();
-                int index = random.nextInt(coveredTiles.size());
-                ShipComponent shipComponent = coveredTiles.remove(index);
+                ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
                 PlayerHand playerHand = player.getPlayerHand();
                 playerHand.setCurrentTile(shipComponent);
                 messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
@@ -87,32 +85,77 @@ public class BuildingEmptyHandState extends PlayerState {
         ComponentPool componentPool = flightBoard.getComponentPool();
         Player player = getPlayerFiniteStateMachine().getPlayer();
         MessageBean messageBean = new MessageBean(player);
+        int index;
         synchronized (componentPool) {
-            ArrayList<ShipComponent> coveredTiles = componentPool.getUncoveredTiles();
-            if (coveredTiles.isEmpty()) {
+            ArrayList<ShipComponent> uncoveredTiles = componentPool.getUncoveredTiles();
+            if (uncoveredTiles.isEmpty()) {
                 messageBean.setPrompt("There are no uncovered tiles");
                 send(messageBean);
             } else {
-                Random random = new Random();
-                int index = random.nextInt(coveredTiles.size());
-                ShipComponent shipComponent = coveredTiles.remove(index);
-                PlayerHand playerHand = player.getPlayerHand();
-                playerHand.setCurrentTile(shipComponent);
-                messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
-                messageBean.setPlayerHand(playerHand);
-                messageBean.setDrawnCoveredTile(shipComponent);
-                send(messageBean);
+                try {
+                    HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+                    index = Integer.parseInt(attributesMap.get("attribute1"));
+                    try {
+                        ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
+                        PlayerHand playerHand = player.getPlayerHand();
+                        playerHand.setCurrentTile(shipComponent);
+                        messageBean.setPrompt("You catch " + shipComponent.getName() + " tile");
+                        messageBean.setPlayerHand(playerHand);
+                        messageBean.setDrawnUncoveredTile(shipComponent);
+                        send(messageBean);
+                    } catch (IndexOutOfBoundsException e) {
+                        messageBean.setPrompt(e.getMessage());
+                        send(messageBean);
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    messageBean.setPrompt("Invalid index");
+                    send(messageBean);
+                    return;
+                }
+
             }
             playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
         }
     }
 
     private void StopBuildingCommand(InputMessage inputMessage) {
-
+        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
+        messageBean.setPrompt("You have stopped building your ship");
+        send(messageBean);
+        getPlayerFiniteStateMachine().transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
     }
 
     private void PeekPileOfCardsCommand(InputMessage inputMessage) {
+        HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+        int whichDeck = Integer.parseInt(attributesMap.get("attribute1"));
+        GameContextBean gameContextBean = getGame().getGameContextBean();
+        String playerNick = getPlayerFiniteStateMachine().getPlayerName();
+        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        synchronized (gameContextBean) {
+            if (whichDeck == 1) {
+                if (gameContextBean.getFirstDeckHolder().equals("null")) {
+                    gameContextBean.setFirstDeckHolder(playerNick);
+                    // da continuare
+                    //inserisci il comando json per stoppare la partita
+                }
+            }
+            else if (whichDeck == 2) {
+                if (gameContextBean.getSecondDeckHolder().equals("null")) {
+                    gameContextBean.setSecondDeckHolder(playerNick);
+                    //da continuare
+                }
+            }
+            else if (whichDeck == 3) {
+                if (gameContextBean.getThirdDeckHolder().equals("null")) {
+                    gameContextBean.setThirdDeckHolder(playerNick);
+                }
+                //da continuare
+            }
+            else if (whichDeck == 4) {
 
+            }
+        }
     }
 
     //é una callback non un comando
