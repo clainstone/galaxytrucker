@@ -173,19 +173,6 @@ public class FlightBoard {
     }
 
     /**
-     * Moves the timer by one box and start it
-     *
-     * @throws IllegalStateException if the timer is positioned on the last slot on the board
-     */
-    public void moveTimerToNextPosAndStartIt() throws IllegalStateException {
-        if (timerPosition == timerMaxSlots) {
-            throw new IllegalStateException("The timer has reached the maximum possible slots");
-        }
-        timerPosition++;
-        customTimer.start();
-    }
-
-    /**
      * @return the game's dice, it can be used multiple times as if there were multiple dice
      */
     public Dice getDice() {

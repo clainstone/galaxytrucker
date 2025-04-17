@@ -1,1 +1,1 @@
-{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"du", "attributesMap": { "attribute1" : "2"}}
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"DRAW_UNCOVERED", "attributesMap": { "attribute1" : "2"}}

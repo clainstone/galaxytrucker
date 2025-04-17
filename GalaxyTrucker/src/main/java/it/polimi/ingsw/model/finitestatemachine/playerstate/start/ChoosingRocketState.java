@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.finitestatemachine.playerstate.building.BuildingEmptyHandState;
@@ -38,7 +39,7 @@ public class ChoosingRocketState extends PlayerState {
         messageBean.addCommand("ch");
         send(messageBean);
     }
-
+    //devi prendere il lock sennò ci sono conflitti
     public void transitionAllPlayers() {
         for (Player player : getGame().getPlayerList()) {
             PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
@@ -73,12 +74,22 @@ public class ChoosingRocketState extends PlayerState {
                 messageBean.setPrompt("Someone said Start, game has started.");
                 sendToAll(messageBean);
                 getGame().getGameContextBean().setSomeoneSaidStart(true);
+                if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
+                gameContextBean.setFirstDeckHolder("null");
+                gameContextBean.setSecondDeckHolder("null");
+                gameContextBean.setThirdDeckHolder("null");
+                try {
+                    game.getFlightBoard().getTimer().start();
+                } catch (StillRunningTimerException e) {
+                    throw new IllegalStateException("Forbidden state");
+                }
             } else {
-                messageBean.setPrompt("Someone already said 'Start'"); //non lo levo il comando start
+                messageBean.setPrompt("Someone already said 'Start'");
                 send(messageBean);
+                return;
             }
         }
-        transitionAllPlayers();
+        transitionAllPlayers(); //da modificare opportunamente
     }
 
     private void ChooseRocketCommand(InputMessage inputMessage) {

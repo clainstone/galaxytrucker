@@ -23,7 +23,7 @@
   {"name":"ENGINE","id": "92","loadType": "ENGINE", "north": {"type" :  "SINGLE_CONNECTOR"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SMOOTH"}, "isDouble": "true"},
   {"name":"ENGINE","id": "93","loadType": "ENGINE", "north": {"type" :  "SINGLE_CONNECTOR"},"east": {"type" :  "UNIVERSAL_CONNECTOR"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SMOOTH"}, "isDouble": "true"},
   {"name":"ENGINE","id": "94","loadType": "ENGINE", "north": {"type" :  "DOUBLE_CONNECTOR"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SMOOTH"}, "isDouble": "true"},
-  {"name":"ENGINE","id": "95","loadType": "ENGINE", "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "SINGLE_CONNECTOR"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SMOOTH"}, "isDouble": "ture"},
+  {"name":"ENGINE","id": "95","loadType": "ENGINE", "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "SINGLE_CONNECTOR"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SMOOTH"}, "isDouble": "true"},
   {"name":"ENGINE","id": "96","loadType": "ENGINE", "north": {"type" :  "SINGLE_CONNECTOR"},"east": {"type" :  "SINGLE_CONNECTOR"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "SINGLE_CONNECTOR"}, "isDouble": "true"},
   {"name":"ENGINE","id": "97","loadType": "ENGINE", "north": {"type" :  "DOUBLE_CONNECTOR"},"east": {"type" :  "DOUBLE_CONNECTOR"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "DOUBLE_CONNECTOR"}, "isDouble": "true"},
   {"name":"ENGINE","id": "98","loadType": "ENGINE", "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "ENGINE_BACK"},"west": {"type" :  "DOUBLE_CONNECTOR"}, "isDouble": "true"},

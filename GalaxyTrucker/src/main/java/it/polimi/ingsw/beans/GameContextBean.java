@@ -18,20 +18,20 @@ Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzio
  * and a new one need to be initialized.
  */
 public class GameContextBean {
-    private String firstDeckHolder;
-    private String secondDeckHolder;
-    private String thirdDeckHolder;
-    private ArrayList<Planet> remainingPlanet;
-    private Boolean isAbandonedShipTaken;
-    private Boolean isAbandonedStationTaken;
-    private Meteor currentMeteor;
-    private Integer currentCombatZonePenalty;
-    private String currentAttackedPlayer;
-    private CannonFire currentCannonFire;
-    private ArrayList<RocketColor> remainingRocketColor;
-    private Boolean someoneSaidStart;
-    private Boolean triggerTimer;
-    private Integer currentTimerPosition;
+    private volatile String firstDeckHolder;
+    private volatile String secondDeckHolder;
+    private volatile String thirdDeckHolder;
+    private volatile ArrayList<Planet> remainingPlanet;
+    private volatile Boolean isAbandonedShipTaken;
+    private volatile Boolean isAbandonedStationTaken;
+    private volatile Meteor currentMeteor;
+    private volatile Integer currentCombatZonePenalty;
+    private volatile String currentAttackedPlayer;
+    private volatile CannonFire currentCannonFire;
+    private volatile ArrayList<RocketColor> remainingRocketColor;
+    private volatile Boolean someoneSaidStart;
+    private volatile Boolean triggerTimer;
+    private volatile Integer currentTimerPosition;
 
 
     public GameContextBean() {

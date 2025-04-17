@@ -198,6 +198,7 @@ public class Game {
         Player player = getPlayerByNickname(message.getSender());
         if(player.getLock().tryLock()){
             player.acceptMessage(message);
+            player.getLock().unlock();
         }
         else{
             MessageBean messageBean = new MessageBean(player);
