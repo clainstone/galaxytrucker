@@ -11,4 +11,19 @@ public class Parser {
         }
         throw new IllegalArgumentException("Invalid type of game, the game cannot start");
     }
+
+    public static Integer parseToInteger(String input) throws IllegalArgumentException {
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid integer value");
+        }
+    }
+
+    public static String parseToString(String input) {
+        if (input == null || input.isBlank()) {
+            return null;
+        }
+        return input;
+    }
 }
