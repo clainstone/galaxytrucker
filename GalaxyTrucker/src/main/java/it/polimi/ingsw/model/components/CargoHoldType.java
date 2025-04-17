@@ -6,11 +6,11 @@ package it.polimi.ingsw.model.components;
  */
 public enum CargoHoldType {
     /**
-     * A red cargo hold. Can store any type of goods except red cubes.
+     * Cargo hold with 2/3 cabin, but cannot hold RED goods
      */
-    RED,
+    NORMAL,
     /**
-     * A white cargo hold. Can store red cubes and any other goods.
+     * Cargo hold with 1/2 cabin, but can hold RED goods
      */
-    WHITE
+    SPECIAL
 }
