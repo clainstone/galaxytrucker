@@ -58,34 +58,33 @@ public class BuildingBusyHandState extends PlayerState {
             send(messageBean);
             return;
         }
-        if (validCoordinates(x,y)) {
-            Ship ship = game.getShipByPlayer(playerFiniteStateMachine.getPlayer());
-            Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-            if (heldTile.isPresent()) {
-                try { //success
-                    Coordinates coordinates = new Coordinates(x, y);
-                    ship.setComponentAt(coordinates, heldTile.get());
-                    messageBean.setPrompt("Placed component at " + x + "," + y);
-                    messageBean.setNewlyPlacedComponent(heldTile.get());
-                    messageBean.setCoordinatesOfNewlyPlacedComponent(coordinates);
-                    synchronized (gameContextBean) {
-                        gameContextBean.addLastPlacedComponent(getPlayer(), heldTile.get());
-                    }
-                    playerHand.setCurrentTile(null);
-                    messageBean.setPlayerHand(playerHand); //ricordati di impostarlo anche negli altri stati
-                    send(messageBean);
-                    playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
-                } catch (BusyCoordinatesException e) {
-                    messageBean.setPrompt("Busy coordinates, try again with other values");
-                    send(messageBean);
-                    return;
-                } catch (InvalidCoordinatesException e) {
-                    throw new RuntimeException(e);
+        Ship ship = game.getShipByPlayer(playerFiniteStateMachine.getPlayer());
+        Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
+        if (heldTile.isPresent()) {
+            try { //success
+                Coordinates coordinates = new Coordinates(x, y);
+                ship.setComponentAt(coordinates, heldTile.get());
+                messageBean.setPrompt("Placed component at " + x + "," + y);
+                messageBean.setNewlyPlacedComponent(heldTile.get());
+                heldTile.get().setCoordinates(coordinates);
+                synchronized (gameContextBean) {
+                    gameContextBean.addLastPlacedComponent(getPlayer(), heldTile.get());
                 }
-            } else {
-                throw new IllegalStateException("Illegal state, a player should held a tile now");
+                playerHand.setCurrentTile(null);
+                messageBean.setPlayerHand(playerHand); //ricordati di impostarlo anche negli altri stati
+                send(messageBean);
+                playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+            } catch (BusyCoordinatesException e) {
+                messageBean.setPrompt("Busy coordinates, try again with other values");
+                send(messageBean);
+                return;
+            } catch (InvalidCoordinatesException e) {
+                throw new RuntimeException(e);
             }
+        } else {
+            throw new IllegalStateException("Illegal state, a player should held a tile now");
         }
+
 
     }
 
@@ -121,7 +120,7 @@ public class BuildingBusyHandState extends PlayerState {
         ComponentPool componentPool = game.getComponentPool();
         GameContextBean gameContextBean = game.getGameContextBean();
         Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-        if(heldTile.isPresent()) {
+        if (heldTile.isPresent()) {
             ShipComponent leftComponent = heldTile.get();
             playerHand.setCurrentTile(null);
             messageBean.setPlayerHand(playerHand);
@@ -132,11 +131,11 @@ public class BuildingBusyHandState extends PlayerState {
             messageBean.setPrompt("You left a component");
             send(messageBean);
             playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
-        }
-        else{
+        } else {
             throw new IllegalStateException("Illegal state, a player should held a tile now");
         }
     }
+
     //volendo si puó mettere protected
     private void StartNewTimerCommand(InputMessage inputMessage) {
         Game game = getGame();
@@ -179,8 +178,7 @@ public class BuildingBusyHandState extends PlayerState {
             messageBean.setShipDiscart(shipDiscart);
             playerHand.setCurrentTile(null);
             messageBean.setPlayerHand(playerHand);
-        }
-        else{
+        } else {
             throw new IllegalStateException("Illegal state, a player should held a tile now");
         }
         send(messageBean);
@@ -188,5 +186,5 @@ public class BuildingBusyHandState extends PlayerState {
     }
 
 
-    }
+}
 
