@@ -2,12 +2,14 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.finitestatemachine.Command;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.model.player.PlayerHand;
 import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
@@ -123,6 +125,16 @@ public abstract class PlayerState {
         //da completare insieme agli altri
     }
 
+    public Boolean validCoordinates(int x, int y) {
+        int height = game.getShipHeight();
+        int width = game.getShipWidth();
+        return (x > 0 && x <= width && y > 0 && y <= height);
+    }
+
+    public Player getPlayer(){
+        return playerFiniteStateMachine.getPlayer();
+    }
+
     /**
      * This is used to clear player's command map
      */
@@ -160,6 +172,14 @@ public abstract class PlayerState {
 
     public void setGame(Game game) {
         this.game = game;
+    }
+
+    public PlayerHand getPlayerHand() {
+        return getPlayer().getPlayerHand();
+    }
+
+    public ShipDiscart getShipDiscart() {
+        return game.getShipByPlayer(getPlayer()).getShipdiscart();
     }
 
 

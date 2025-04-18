@@ -31,7 +31,7 @@ public class StartPlayerState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setPrompt("The game has been initialized");
         messageBean.setGame(getGame());
         send(messageBean);

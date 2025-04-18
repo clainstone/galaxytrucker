@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
+import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.others.Alien;
@@ -918,7 +920,17 @@ public class Ship {
     public ConcurrentHashMap<ShipComponent, AssemblyErrorType> getErrorMap() {
         return ErrorMap;
     }
+
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException {
+        shipgrid.setComponentAt(coordinates, component);
+    }
+
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException {
+       return shipgrid.removeComponentAt(coordinates);
+    }
 }
+
+
 
 
 /**
@@ -1056,7 +1068,7 @@ class FragmentationChecker {
     private void confrontation() {
         ArrayList<ShipComponent> componentsFounded = new ArrayList<>();
         for (Node node : adjacencyMap.keySet()) {
-            if (!node.color.equals(NodeColor.WHITE)) { //WHITE = not founded, so I'm adding to list only nodes that are not white.
+            if (!node.color.equals(NodeColor.WHITE)) { //WHITE = not found, so I'm adding to list only nodes that are not white.
                 ShipComponent component = node.getComponent();
                 componentsFounded.add(component);
             }

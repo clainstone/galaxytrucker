@@ -33,7 +33,7 @@ public class ChoosingRocketState extends PlayerState {
             throw new RuntimeException(e);
         }
         grantCommand("ch", this::ChooseRocketCommand);
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setPrompt("Choose a rocket");
         messageBean.setGameContextBean(getGame().getGameContextBean());
         messageBean.addCommand("ch");
@@ -69,15 +69,16 @@ public class ChoosingRocketState extends PlayerState {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         synchronized (gameContextBean) {
             Boolean someoneSaidStart = getGame().getGameContextBean().getSomeoneSaidStart();
-            MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+            MessageBean messageBean = new MessageBean(getPlayer());
             if (!someoneSaidStart) {
                 messageBean.setPrompt("Someone said Start, game has started.");
                 sendToAll(messageBean);
-                getGame().getGameContextBean().setSomeoneSaidStart(true);
+                gameContextBean.setSomeoneSaidStart(true);
                 if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
                 gameContextBean.setFirstDeckHolder("null");
                 gameContextBean.setSecondDeckHolder("null");
                 gameContextBean.setThirdDeckHolder("null");
+                initializeLastPlacedComponents(gameContextBean);
                 try {
                     game.getFlightBoard().getTimer().start();
                 } catch (StillRunningTimerException e) {
@@ -97,7 +98,7 @@ public class ChoosingRocketState extends PlayerState {
         try {
             rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("attribute1"));
         } catch (IllegalArgumentException e) {
-            MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+            MessageBean messageBean = new MessageBean(getPlayer());
             messageBean.setPrompt("This rocket color does not exist, try again");
             send(messageBean);
             return;
@@ -106,16 +107,16 @@ public class ChoosingRocketState extends PlayerState {
         synchronized (gameContextBean) {
             if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
                 gameContextBean.getRemainingRocketColor().remove(rocketColor);
-                Player player = getPlayerFiniteStateMachine().getPlayer();
+                Player player = getPlayer();
                 player.setRocketColor(rocketColor);
-                MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("You have selected rocket color :" + rocketColor.toString());
                 messageBean.setChoosenRocketColor(rocketColor);
                 messageBean.setGameContextBean(gameContextBean);
                 send(messageBean);
                 clearCommandMap();
             } else {
-                MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("This rocket has already been taken, try again");
                 send(messageBean);
                 return;
@@ -126,11 +127,17 @@ public class ChoosingRocketState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
         grantCommand("s", this::StartGameCommand);
         messageBean.setPrompt("Say 'start' to start the game");
         messageBean.addCommand("s");
         send(messageBean);
+    }
+
+    private void initializeLastPlacedComponents(GameContextBean gameContextBean) {
+        for(Player player : game.getPlayerList()){
+            gameContextBean.addLastPlacedComponent(player, null);
+        }
     }
 
 

@@ -51,6 +51,8 @@ public class MessageBean {
     private PlayerState playerState;
     private ShipComponent drawnUncoveredTile;
     private ShipComponent drawnCoveredTile;
+    private ShipComponent leftComponent;
+    private ShipComponent removedComponentFromShip;
     private ArrayList<ArrayList<Optional<ShipComponent>>> ShipGridConfiguration;
     private Boolean potentiallyDead;//specifico per il player
     private Boolean playerIsOnline;
@@ -76,6 +78,9 @@ public class MessageBean {
     private ArrayList<String> commandList;
     private Ship ship;
     private Boolean deactivatedPlayerSetCommands;
+    private Boolean triggerTimer;
+    private ShipComponent newlyPlacedComponent;
+    private Coordinates coordinatesOfNewlyPlacedComponent;
 
 
     /**
@@ -487,10 +492,44 @@ public class MessageBean {
         commandList.add(command);
     }
 
-
-    public void addReceiver(String receiver) {
-
+    public void setTriggerTimer(Boolean triggerTimer) {
+        this.triggerTimer = triggerTimer;
     }
 
+    public Boolean getTriggerTimer() {
+        return triggerTimer;
+    }
+
+    public void setNewlyPlacedComponent(ShipComponent newlyPlacedComponent) {
+        this.newlyPlacedComponent = newlyPlacedComponent;
+    }
+
+    public ShipComponent getNewlyPlacedComponent() {
+        return newlyPlacedComponent;
+    }
+
+    public void setCoordinatesOfNewlyPlacedComponent(Coordinates coordinatesOfNewlyPlacedComponent) {
+        this.coordinatesOfNewlyPlacedComponent = coordinatesOfNewlyPlacedComponent;
+    }
+
+    public Coordinates getCoordinatesOfNewlyPlacedComponent() {
+        return coordinatesOfNewlyPlacedComponent;
+    }
+
+    public ShipComponent getLeftComponent() {
+        return leftComponent;
+    }
+
+    public void setLeftComponent(ShipComponent leaveComponent) {
+        this.leftComponent = leaveComponent;
+    }
+
+    public ShipComponent getRemovedComponentFromShip(){
+        return removedComponentFromShip;
+    }
+
+    public void setRemovedComponentFromShip(ShipComponent removedComponentFromShip) {
+        this.removedComponentFromShip = removedComponentFromShip;
+    }
 
 }

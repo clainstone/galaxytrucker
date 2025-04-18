@@ -1,0 +1,1 @@
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"WELD_COMPONENT_AT", "attributesMap": { "attribute1" : "2", "attribute2" : "3"}}

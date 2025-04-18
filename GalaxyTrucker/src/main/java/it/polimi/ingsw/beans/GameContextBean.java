@@ -3,10 +3,14 @@ package it.polimi.ingsw.beans;
 import it.polimi.ingsw.model.card.CannonFire;
 import it.polimi.ingsw.model.card.Meteor;
 import it.polimi.ingsw.model.card.Planet;
+import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.model.player.RocketColor;
 
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 /*
 Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzione a quella delle carte),
  il gameContexBean viene inizializzato con tutti valori null, é tipo una cache
@@ -30,8 +34,8 @@ public class GameContextBean {
     private volatile CannonFire currentCannonFire;
     private volatile ArrayList<RocketColor> remainingRocketColor;
     private volatile Boolean someoneSaidStart;
-    private volatile Boolean triggerTimer;
     private volatile Integer currentTimerPosition;
+    private volatile Map<Player, ShipComponent> lastPlacedComponentsByPlayers;
 
 
     public GameContextBean() {
@@ -197,14 +201,6 @@ public class GameContextBean {
         this.someoneSaidStart = someoneSaidStart;
     }
 
-    public void setTriggerTimer(Boolean triggerTimer) {
-        this.triggerTimer = triggerTimer;
-    }
-
-    public Boolean getTriggerTimer() {
-        return triggerTimer;
-    }
-
     public Integer getCurrentTimerPosition() {
         return currentTimerPosition;
     }
@@ -212,4 +208,19 @@ public class GameContextBean {
     public void setCurrentTimerPosition(Integer currentTimerPosition) {
         this.currentTimerPosition = currentTimerPosition;
     }
+
+    public void addLastPlacedComponent(Player player, ShipComponent component) {
+        if(lastPlacedComponentsByPlayers == null){
+            lastPlacedComponentsByPlayers = new HashMap<>();
+            lastPlacedComponentsByPlayers.put(player, component);
+            return;
+        }
+        lastPlacedComponentsByPlayers.put(player, component);
+    }
+
+
+    public ShipComponent getLastPlacedComponentByAPlayer(Player player) {
+        return lastPlacedComponentsByPlayers.get(player);
+    }
+
 }

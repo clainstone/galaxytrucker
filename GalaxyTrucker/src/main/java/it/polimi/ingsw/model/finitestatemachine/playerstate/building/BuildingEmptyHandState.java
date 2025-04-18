@@ -2,7 +2,13 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.deck.SmallDeck;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
@@ -26,13 +32,8 @@ public class BuildingEmptyHandState extends PlayerState {
         super(game, playerFiniteStateMachine);
         setName("BUILDING_EMPTY_HAND_STATE");
         GameContextBean gameContextBean = game.getGameContextBean();
-        try {
-            getPlayerFiniteStateMachine().getCyclicBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-        gameContextBean.setTriggerTimer(true); //triggera il timer nelle gui/tui locali player: il timer remoto non invia continuamente aggiornamenti a quelli locali
+        messageBean.setTriggerTimer(true); //triggera il timer nelle gui/tui locali player: il timer remoto non invia continuamente aggiornamenti a quelli locali
         messageBean.setGameContextBean(gameContextBean);
         grantCommand("DRAW_COVERED", this::DrawCoveredCardCommand);
         messageBean.addCommand("DRAW_COVERED");
@@ -45,8 +46,15 @@ public class BuildingEmptyHandState extends PlayerState {
         messageBean.addCommand("PEEK_PILE");
         grantCommand("START_TIMER", this::StartNewTimerCommand);
         messageBean.addCommand("START_TIMER");
+        grantCommand("PLACE_BOOKED_COMPONENT", this::PlaceBookedComponentCommand);
+        messageBean.addCommand("PLACE_BOOKED_COMPONENT");
+        grantCommand("REMOVE_COMPONENT", this::RemoveComponentCommand);
+        messageBean.addCommand("REMOVE_COMPONENT");
+        grantCommand("ROTATE_COMPONENT", this::RotateComponentCommand);
+        messageBean.addCommand("ROTATE_COMPONENT");
         messageBean.setPrompt("You can start building your ship");
 
+        send(messageBean);
     }
 
     @Override
@@ -57,15 +65,19 @@ public class BuildingEmptyHandState extends PlayerState {
     private void DrawCoveredCardCommand(InputMessage inputMessage) {
         FlightBoard flightBoard = getGame().getFlightBoard();
         ComponentPool componentPool = flightBoard.getComponentPool();
-        Player player = getPlayerFiniteStateMachine().getPlayer();
+        Player player = getPlayer();
+        GameContextBean gameContextBean = game.getGameContextBean();
         MessageBean messageBean = new MessageBean(player);
         synchronized (componentPool) {
             ArrayList<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
             if (coveredTiles.isEmpty()) {
                 messageBean.setPrompt("There are no covered tiles");
                 send(messageBean);
+                return;
             } else {
                 ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
+                ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player);
+                if (lastComponentTaken != null) lastComponentTaken.setIsSoldered(true);
                 PlayerHand playerHand = player.getPlayerHand();
                 playerHand.setCurrentTile(shipComponent);
                 messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
@@ -80,14 +92,16 @@ public class BuildingEmptyHandState extends PlayerState {
     private void DrawUncoveredCardCommand(InputMessage inputMessage) {
         FlightBoard flightBoard = getGame().getFlightBoard();
         ComponentPool componentPool = flightBoard.getComponentPool();
-        Player player = getPlayerFiniteStateMachine().getPlayer();
+        Player player = getPlayer();
         MessageBean messageBean = new MessageBean(player);
+        GameContextBean gameContextBean = game.getGameContextBean();
         int index;
         synchronized (componentPool) {
             ArrayList<ShipComponent> uncoveredTiles = componentPool.getUncoveredTiles();
             if (uncoveredTiles.isEmpty()) {
                 messageBean.setPrompt("There are no uncovered tiles");
                 send(messageBean);
+                return;
             } else {
                 try {
                     HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
@@ -99,6 +113,8 @@ public class BuildingEmptyHandState extends PlayerState {
                         messageBean.setPrompt("You catch " + shipComponent.getName() + " tile");
                         messageBean.setPlayerHand(playerHand);
                         messageBean.setDrawnUncoveredTile(shipComponent);
+                        ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player);
+                        if (lastComponentTaken != null) lastComponentTaken.setIsSoldered(true);
                         send(messageBean);
                     } catch (IndexOutOfBoundsException e) {
                         messageBean.setPrompt(e.getMessage());
@@ -119,90 +135,97 @@ public class BuildingEmptyHandState extends PlayerState {
     private void StopBuildingCommand(InputMessage inputMessage) {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         messageBean.setPrompt("You have stopped building your ship");
-        send(messageBean);
+        send(messageBean); //se hai una carta, mazzo in mano non puoi decidere di fermare la costruzione della nave, devi prima posarlo
         getPlayerFiniteStateMachine().transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
     }
 
     private void PeekPileOfCardsCommand(InputMessage inputMessage) {
-        HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
-        FlightBoard flightBoard = getGame().getFlightBoard();
-        int whichDeck;
-        try {
-            whichDeck = Integer.parseInt(attributesMap.get("attribute1"));
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid attribute type");
-            send(messageBean);
-            return;
-        }
-        //ogni volta che prende un qualcosa di nuovo la mano del giocatore va inizializzata
-        //la visione delle carte nel mazzetto appena preso viene gestita in locale
-        GameContextBean gameContextBean = getGame().getGameContextBean();
-        String playerNick = getPlayerFiniteStateMachine().getPlayerName();
-        synchronized (gameContextBean) {
-            if (whichDeck == 1) {
-                if (gameContextBean.getFirstDeckHolder().equals("null")) {
-                    gameContextBean.setFirstDeckHolder(playerNick);
-                    SmallDeck smallDeck = flightBoard.getFirstDeck();
-                    PlayerHand playerHand = getPlayerFiniteStateMachine().getPlayer().getPlayerHand();
-                    playerHand.setWatchedSmallDeck(smallDeck);
-                    messageBean.setPlayerHand(playerHand);
-                    messageBean.setPrompt("You are now watching the first deck");
-                    send(messageBean);
-                } else {
-                    messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                    send(messageBean);
-                    return;
-                }
-            } else if (whichDeck == 2) {
-                if (gameContextBean.getSecondDeckHolder().equals("null")) {
-                    gameContextBean.setSecondDeckHolder(playerNick);
-                    SmallDeck smallDeck = flightBoard.getSecondDeck();
-                    PlayerHand playerHand = getPlayerFiniteStateMachine().getPlayer().getPlayerHand();
-                    playerHand.setWatchedSmallDeck(smallDeck);
-                    messageBean.setPlayerHand(playerHand);
-                    messageBean.setPrompt("You are now watching the second deck");
-                    send(messageBean);
-                } else {
-                    messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                    send(messageBean);
-                    return;
-                }
-            } else if (whichDeck == 3) {
-                if (gameContextBean.getThirdDeckHolder().equals("null")) {
-                    gameContextBean.setThirdDeckHolder(playerNick);
-                    SmallDeck smallDeck = flightBoard.getThirdDeck();
-                    PlayerHand playerHand = getPlayerFiniteStateMachine().getPlayer().getPlayerHand();
-                    playerHand.setWatchedSmallDeck(smallDeck);
-                    messageBean.setPlayerHand(playerHand);
-                    messageBean.setPrompt("You are now watching the third deck");
-                    send(messageBean);
-                } else {
-                    messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                    send(messageBean);
-                    return;
-                }
-            } else if (whichDeck == 4) {
-                messageBean.setPrompt("You can't watch the fourth deck, is not permitted");
-                send(messageBean);
-                return;
-            } else {
-                messageBean.setPrompt("Invalid parameter value, there are only 4 decks on the board");
+        Ship ship = game.getShipByPlayer(getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
+        if (ship.getShipgrid().getNumOfComponents() > 0) {
+            HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+
+            FlightBoard flightBoard = getGame().getFlightBoard();
+            int whichDeck;
+            try {
+                whichDeck = Integer.parseInt(attributesMap.get("attribute1"));
+            } catch (NumberFormatException e) {
+                messageBean.setPrompt("Invalid attribute type");
                 send(messageBean);
                 return;
             }
+            //ogni volta che prende un qualcosa di nuovo la mano del giocatore va inizializzata
+            //la visione delle carte nel mazzetto appena preso viene gestita in locale
+            GameContextBean gameContextBean = getGame().getGameContextBean();
+            String playerNick = getPlayerFiniteStateMachine().getPlayerName();
+            synchronized (gameContextBean) {
+                if (whichDeck == 1) {
+                    if (gameContextBean.getFirstDeckHolder().equals("null")) {
+                        gameContextBean.setFirstDeckHolder(playerNick);
+                        SmallDeck smallDeck = flightBoard.getFirstDeck();
+                        PlayerHand playerHand = getPlayer().getPlayerHand();
+                        playerHand.setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayerHand(playerHand);
+                        messageBean.setPrompt("You are now watching the first deck");
+                        send(messageBean);
+                    } else {
+                        messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
+                        send(messageBean);
+                        return;
+                    }
+                } else if (whichDeck == 2) {
+                    if (gameContextBean.getSecondDeckHolder().equals("null")) {
+                        gameContextBean.setSecondDeckHolder(playerNick);
+                        SmallDeck smallDeck = flightBoard.getSecondDeck();
+                        PlayerHand playerHand = getPlayer().getPlayerHand();
+                        playerHand.setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayerHand(playerHand);
+                        messageBean.setPrompt("You are now watching the second deck");
+                        send(messageBean);
+                    } else {
+                        messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
+                        send(messageBean);
+                        return;
+                    }
+                } else if (whichDeck == 3) {
+                    if (gameContextBean.getThirdDeckHolder().equals("null")) {
+                        gameContextBean.setThirdDeckHolder(playerNick);
+                        SmallDeck smallDeck = flightBoard.getThirdDeck();
+                        PlayerHand playerHand = getPlayer().getPlayerHand();
+                        playerHand.setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayerHand(playerHand);
+                        messageBean.setPrompt("You are now watching the third deck");
+                        send(messageBean);
+                    } else {
+                        messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
+                        send(messageBean);
+                        return;
+                    }
+                } else if (whichDeck == 4) {
+                    messageBean.setPrompt("You can't watch the fourth deck, is not permitted");
+                    send(messageBean);
+                    return;
+                } else {
+                    messageBean.setPrompt("Invalid parameter value, there are only 4 decks on the board");
+                    send(messageBean);
+                    return;
+                }
+            }
+            getPlayerFiniteStateMachine().transition(new BuildingHoldingDeckState(getGame(), getPlayerFiniteStateMachine()));
+        } else {
+            messageBean.setPrompt("You cant hold a deck, you didn't place any component on your ship");
+            send(messageBean);
         }
-        getPlayerFiniteStateMachine().transition(new BuildingHoldingDeckState(getGame(), getPlayerFiniteStateMachine()));
     }
 
     private void StartNewTimerCommand(InputMessage inputMessage) {
         Game game = getGame();
         GameContextBean gameContextBean = getGame().getGameContextBean();
+        MessageBean messageBean = new MessageBean(getPlayer());
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                throw new IllegalStateException("Illegal state");
+                messageBean.setPrompt("The timer is on the last slot, you can't start it again");
             }
-            MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
             try {
                 game.getFlightBoard().getTimer().start();
                 int oldValue = gameContextBean.getCurrentTimerPosition();
@@ -215,20 +238,106 @@ public class BuildingEmptyHandState extends PlayerState {
         }
     }
 
-    public void TimerCallBack() {
+    private void PlaceBookedComponentCommand(InputMessage inputMessage) {
+        int whichComponent;
+        int x;
+        int y;
+        ShipDiscart shipDiscart = getShipDiscart();
+        MessageBean messageBean = new MessageBean(getPlayer());
         GameContextBean gameContextBean = getGame().getGameContextBean();
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
-        PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();
-        synchronized (gameContextBean) {
-            if(gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                messageBean.setPrompt("Timer elapsed, your building phase has ended");
+        Ship ship = getPlayer().getShip();
+        if(shipDiscart.isEmpty()){
+            messageBean.setPrompt("You don't have any component on your shipDiscart");
+            send(messageBean);
+            return;
+        }
+        else{
+            try{
+                whichComponent = Integer.parseInt(inputMessage.getAttributesMap().get("index")); //
+                x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
+                y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+                Coordinates coordinates = new Coordinates(x, y);
+                ShipComponent component = shipDiscart.removeComponent(whichComponent);
+                messageBean.setShipDiscart(shipDiscart);
+                ship.setComponentAt(coordinates, component);
+                messageBean.setNewlyPlacedComponent(component);
+                messageBean.setCoordinatesOfNewlyPlacedComponent(coordinates);
+                synchronized (gameContextBean) {
+                    gameContextBean.addLastPlacedComponent(getPlayer(), component);
+                }
                 send(messageBean);
-                playerFiniteStateMachine.transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
+            }
+            catch(NumberFormatException e){
+                messageBean.setPrompt("Invalid input");
+                send(messageBean);
+            }
+            catch(IndexOutOfBoundsException e){
+                messageBean.setPrompt("Invalid index");
+                send(messageBean);
+            }
+            catch(BusyCoordinatesException e){
+                messageBean.setPrompt("Busy coordinates");
+                send(messageBean);
+            }
+        }
+    }
+    //quando un player rimuove un componente non saldato gli ritorna in mano
+    private void RemoveComponentCommand(InputMessage inputMessage) {
+        int x;
+        int y;
+        MessageBean messageBean = new MessageBean(getPlayer());
+        GameContextBean gameContextBean = getGame().getGameContextBean();
+        Ship ship = getPlayer().getShip();
+        ShipComponent shipComponent;
+        PlayerHand playerHand = getPlayerHand();
+        try{
+            x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
+            y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+            Coordinates coordinates = new Coordinates(x, y);
+            if(validCoordinates(x, y)){
+                shipComponent = ship.removeComponentAt(coordinates);
+                messageBean.setRemovedComponentFromShip(shipComponent);
+                playerHand.setCurrentTile(shipComponent);
+                messageBean.setPlayerHand(playerHand); //non é necessario rimuovere anche le coordinate
+                messageBean.setPrompt("You removed the component, now is back in your hand");
+                send(messageBean);
+                playerFiniteStateMachine.transition(new BuildingBusyHandState(game, playerFiniteStateMachine));
             }
             else{
+                messageBean.setPrompt("Invalid coordinates");
+                send(messageBean);
+                return;
+            }
+
+        }
+        catch(NumberFormatException e){
+            messageBean.setPrompt("Invalid input");
+            send(messageBean);
+        } catch (EmptyCoordinatesException | SolderedComponentException e) {
+            messageBean.setPrompt(e.getMessage());
+            send(messageBean);
+        }
+    }
+
+    private void RotateComponentCommand(InputMessage inputMessage) {
+        
+    }
+
+
+    public void TimerCallBack() {
+        GameContextBean gameContextBean = getGame().getGameContextBean();
+        MessageBean messageBean = new MessageBean(getPlayer());
+        PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();
+        synchronized (gameContextBean) {
+            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+                messageBean.setPrompt("Timer elapsed, your building phase has ended");
+
+            } else {
                 messageBean.setPrompt("Timer elapsed, but you can continue building your ship");
                 send(messageBean);
             }
         }
+        send(messageBean);
+        playerFiniteStateMachine.transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
     }
 }

@@ -1,7 +1,11 @@
 package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.exceptions.*;
+
 import it.polimi.ingsw.model.components.*;
 
 import javax.swing.text.html.Option;
@@ -66,6 +70,10 @@ public class ShipGrid {
         */
     }
 
+
+    /**
+     * @deprecated
+     */
     public ShipGrid(){
         this.width = 7;
         this.height = 5;
@@ -227,13 +235,12 @@ public class ShipGrid {
         return listOfCannons;
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component){
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException{
         if(configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()){
-        //if(isCoordinateLegal(coordinates) && configuration.get(coordinates.getY()).get(coordinates.getX()).equals(NULL)) { non va bene perché hai fatto un equals tra un optional e NULL
-            //this.configuration.get(coordinates.getY()).get(coordinates.getX()).equals(component); !! non si possono fare assegnamenti con equals(), si usa per confrontare due oggetti
             this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
             component.setCoordinates(coordinates); // é necessario anche impostare le coordinate
             numOfComponents++;
+            component.setIsSoldered(false);
             if(component.getLoadType() == LoadType.HUMAN) {
                 Cabin cabin = (Cabin) component;
                 cabin.connectToNearbyModules(this);
@@ -243,6 +250,20 @@ public class ShipGrid {
                 module.connectToNearbyCabins(this);
             }
         }
+        else{
+            throw new BusyCoordinatesException("Busy coordinates not available");
+        }
+
+    }
+
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException {
+        if(configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()){
+            throw new EmptyCoordinatesException("Empty coordinates, not available");
+        }
+        else if(configuration.get(coordinates.getY()).get(coordinates.getX()).get().getIsSoldered()){
+            throw new SolderedComponentException("Soldered components cannot be removed");
+        }
+        return configuration.get(coordinates.getY()).get(coordinates.getX()).get();
     }
 
 

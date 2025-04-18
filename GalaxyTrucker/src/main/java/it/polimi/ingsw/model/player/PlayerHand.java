@@ -42,7 +42,7 @@ public class PlayerHand {
      * @param tile used to put the tile that the player has just collected in his hand
      */
     public void setCurrentTile(ShipComponent tile){
-        currentTile=Optional.of(tile);
+        currentTile=Optional.ofNullable(tile);
     }
 
     /**
@@ -63,6 +63,6 @@ public class PlayerHand {
     }
 
     public void setWatchedSmallDeck(SmallDeck smalldeck){
-        watchedSmalldeck=Optional.of(smalldeck);
+        watchedSmalldeck=Optional.ofNullable(smalldeck);
     }
 }
