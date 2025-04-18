@@ -2,9 +2,7 @@ package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.others.Alien;
 import it.polimi.ingsw.model.others.AlienColor;
@@ -921,13 +919,27 @@ public class Ship {
         return ErrorMap;
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidCoordinatesException {
         shipgrid.setComponentAt(coordinates, component);
     }
 
-    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException {
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidCoordinatesException {
        return shipgrid.removeComponentAt(coordinates);
     }
+
+    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidCoordinatesException {
+        shipgrid.rotateComponentAt(coordinates, direction, angle);
+    }
+
+    public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidCoordinatesException {
+        Optional<ShipComponent> shipComponent = shipgrid.getComponentAt(coordinates);
+        if(shipComponent.isPresent()) {
+            return shipComponent.get();
+        }
+        throw new EmptyCoordinatesException("Empty coordinates");
+    }
+
+
 }
 
 

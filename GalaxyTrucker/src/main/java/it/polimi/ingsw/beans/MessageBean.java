@@ -81,6 +81,7 @@ public class MessageBean {
     private Boolean triggerTimer;
     private ShipComponent newlyPlacedComponent;
     private Coordinates coordinatesOfNewlyPlacedComponent;
+    private ShipComponent rotatedComponent;
 
 
     /**
@@ -532,4 +533,11 @@ public class MessageBean {
         this.removedComponentFromShip = removedComponentFromShip;
     }
 
+    public ShipComponent getRotatedComponentFromShip(){
+        return rotatedComponent;
+    }
+
+    public void setRotatedComponentFromShip(ShipComponent rotatedComponentFromShip) {
+        this.rotatedComponent = rotatedComponentFromShip;
+    }
 }

@@ -2,13 +2,11 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.SolderedComponentException;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.deck.SmallDeck;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
@@ -85,7 +83,7 @@ public class BuildingEmptyHandState extends PlayerState {
                 messageBean.setDrawnCoveredTile(shipComponent);
                 send(messageBean);
             }
-            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
+            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine())); //attento a non riprendere il lock
         }
     }
 
@@ -246,41 +244,38 @@ public class BuildingEmptyHandState extends PlayerState {
         MessageBean messageBean = new MessageBean(getPlayer());
         GameContextBean gameContextBean = getGame().getGameContextBean();
         Ship ship = getPlayer().getShip();
-        if(shipDiscart.isEmpty()){
+        if (shipDiscart.isEmpty()) {
             messageBean.setPrompt("You don't have any component on your shipDiscart");
             send(messageBean);
             return;
-        }
-        else{
-            try{
+        } else {
+            try {
                 whichComponent = Integer.parseInt(inputMessage.getAttributesMap().get("index")); //
                 x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
                 y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
                 Coordinates coordinates = new Coordinates(x, y);
                 ShipComponent component = shipDiscart.removeComponent(whichComponent);
+                component.setCoordinates(coordinates);
                 messageBean.setShipDiscart(shipDiscart);
                 ship.setComponentAt(coordinates, component);
                 messageBean.setNewlyPlacedComponent(component);
-                messageBean.setCoordinatesOfNewlyPlacedComponent(coordinates);
                 synchronized (gameContextBean) {
                     gameContextBean.addLastPlacedComponent(getPlayer(), component);
                 }
                 send(messageBean);
-            }
-            catch(NumberFormatException e){
+            } catch (NumberFormatException e) {
                 messageBean.setPrompt("Invalid input");
                 send(messageBean);
-            }
-            catch(IndexOutOfBoundsException e){
+            } catch (IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Invalid index");
                 send(messageBean);
-            }
-            catch(BusyCoordinatesException e){
-                messageBean.setPrompt("Busy coordinates");
+            } catch (BusyCoordinatesException | InvalidCoordinatesException e) {
+                messageBean.setPrompt(e.getMessage());
                 send(messageBean);
             }
         }
     }
+
     //quando un player rimuove un componente non saldato gli ritorna in mano
     private void RemoveComponentCommand(InputMessage inputMessage) {
         int x;
@@ -290,37 +285,54 @@ public class BuildingEmptyHandState extends PlayerState {
         Ship ship = getPlayer().getShip();
         ShipComponent shipComponent;
         PlayerHand playerHand = getPlayerHand();
-        try{
+        try {
             x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
             y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
             Coordinates coordinates = new Coordinates(x, y);
-            if(validCoordinates(x, y)){
-                shipComponent = ship.removeComponentAt(coordinates);
-                messageBean.setRemovedComponentFromShip(shipComponent);
-                playerHand.setCurrentTile(shipComponent);
-                messageBean.setPlayerHand(playerHand); //non é necessario rimuovere anche le coordinate
-                messageBean.setPrompt("You removed the component, now is back in your hand");
-                send(messageBean);
-                playerFiniteStateMachine.transition(new BuildingBusyHandState(game, playerFiniteStateMachine));
-            }
-            else{
-                messageBean.setPrompt("Invalid coordinates");
-                send(messageBean);
-                return;
-            }
-
-        }
-        catch(NumberFormatException e){
+            shipComponent = ship.removeComponentAt(coordinates);
+            messageBean.setRemovedComponentFromShip(shipComponent);
+            playerHand.setCurrentTile(shipComponent);
+            messageBean.setPlayerHand(playerHand); //non é necessario rimuovere anche le coordinate
+            messageBean.setPrompt("You removed the component, now is back in your hand");
+            send(messageBean);
+            playerFiniteStateMachine.transition(new BuildingBusyHandState(game, playerFiniteStateMachine));
+        } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input");
             send(messageBean);
-        } catch (EmptyCoordinatesException | SolderedComponentException e) {
+        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidCoordinatesException e) {
             messageBean.setPrompt(e.getMessage());
             send(messageBean);
         }
     }
 
     private void RotateComponentCommand(InputMessage inputMessage) {
-        
+        MessageBean messageBean = new MessageBean(getPlayer());
+        Ship ship = getPlayer().getShip();
+        int x;
+        int y;
+        RotateDirection direction;
+        int angle;
+        try {
+            x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
+            y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+            direction = RotateDirection.valueOf(inputMessage.getAttributesMap().get("direction"));
+            angle = Integer.parseInt(inputMessage.getAttributesMap().get("angle"));
+            if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
+                messageBean.setPrompt("Invalid angle");
+                send(messageBean);
+                return;
+            }
+            Coordinates coordinates = new Coordinates(x, y);
+            ship.rotateComponentAt(coordinates, direction, angle);
+            messageBean.setRotatedComponentFromShip(ship.getComponentAt(coordinates));
+            messageBean.setPrompt("You rotated the component");
+        } catch (NumberFormatException e) {
+            messageBean.setPrompt("Invalid input");
+            send(messageBean);
+        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidCoordinatesException e) {
+            messageBean.setPrompt(e.getMessage());
+            send(messageBean);
+        }
     }
 
 

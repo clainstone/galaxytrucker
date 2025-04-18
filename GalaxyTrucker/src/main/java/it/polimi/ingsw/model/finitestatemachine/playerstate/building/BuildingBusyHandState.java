@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidCoordinatesException;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Ship.Ship;
@@ -78,6 +79,8 @@ public class BuildingBusyHandState extends PlayerState {
                     messageBean.setPrompt("Busy coordinates, try again with other values");
                     send(messageBean);
                     return;
+                } catch (InvalidCoordinatesException e) {
+                    throw new RuntimeException(e);
                 }
             } else {
                 throw new IllegalStateException("Illegal state, a player should held a tile now");
