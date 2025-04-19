@@ -248,7 +248,7 @@ public class BuildingEmptyHandState extends PlayerState {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         Ship ship = getPlayer().getShip();
         if (shipDiscart.isEmpty()) {
-            messageBean.setPrompt("You don't have any component on your shipDiscart");
+            messageBean.setPrompt("You don't have any component on your shipDiscard");
             send(messageBean);
             return;
         } else {
@@ -338,7 +338,7 @@ public class BuildingEmptyHandState extends PlayerState {
         }
     }
 
-
+    @Override
     public void TimerCallBack() {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean(getPlayer());

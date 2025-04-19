@@ -28,11 +28,15 @@ public abstract class ShipComponent {
     private LoadType loadType;
     private String name;
     private Boolean isSoldered;
+    private Boolean canBePutBack;
 
     /**
      * Void constructor used to deserialize from a json file using Jackson library
      */
-    public ShipComponent() {}
+    public ShipComponent() {
+        this.canBePutBack = true;
+        this.isSoldered = false;
+    }
 
 
     public ShipComponent(Side north, Side south, Side east, Side west) {
@@ -140,5 +144,13 @@ public abstract class ShipComponent {
 
     public void setIsSoldered(Boolean isSoldered){
         this.isSoldered = isSoldered;
+    }
+
+    public Boolean getCanBePutBack(){
+        return canBePutBack;
+    }
+
+    public void setCanBePutBack(Boolean canBePutBack){
+        this.canBePutBack = canBePutBack;
     }
 }

@@ -99,13 +99,14 @@ public class BuildingBusyHandState extends PlayerState {
         PlayerHand playerHand = getPlayerHand();
         GameContextBean gameContextBean = game.getGameContextBean();
         if (shipDiscart.isFull()) {
-            messageBean.setPrompt("Your ship discart is full, you can't book any component");
+            messageBean.setPrompt("Your ship discard is full, you can't book any component");
             send(messageBean);
             return;
         } else {
             Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
             if (heldTile.isPresent()) {
                 shipDiscart.AddComponent(heldTile.get());
+                heldTile.get().setCanBePutBack(false);
                 messageBean.setShipDiscart(shipDiscart);
                 playerHand.setCurrentTile(null);
                 messageBean.setPlayerHand(playerHand);
@@ -124,7 +125,7 @@ public class BuildingBusyHandState extends PlayerState {
         ComponentPool componentPool = game.getComponentPool();
         GameContextBean gameContextBean = game.getGameContextBean();
         Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-        if (heldTile.isPresent()) {
+        if (heldTile.isPresent() && heldTile.get().getCanBePutBack()) {
             ShipComponent leftComponent = heldTile.get();
             playerHand.setCurrentTile(null);
             messageBean.setPlayerHand(playerHand);
@@ -135,8 +136,12 @@ public class BuildingBusyHandState extends PlayerState {
             messageBean.setPrompt("You left a component");
             send(messageBean);
             playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
-        } else {
+        } else if(heldTile.isEmpty()) {
             messageBean.setPrompt("You have no tile in your hand");
+            send(messageBean);
+        }
+        else{
+            messageBean.setPrompt("A booked component can't be placed back");
             send(messageBean);
         }
     }

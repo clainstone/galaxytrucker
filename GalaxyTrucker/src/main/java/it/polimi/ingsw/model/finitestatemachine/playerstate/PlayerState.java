@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.finitestatemachine.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.finitestatemachine.Command;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
@@ -125,10 +126,8 @@ public abstract class PlayerState {
         //non viene mai chiamata
     }
 
-    public Boolean validCoordinates(int x, int y) {
-        int height = game.getShipHeight();
-        int width = game.getShipWidth();
-        return (x > 0 && x <= width && y > 0 && y <= height);
+    public Ship getShip(){
+        return getPlayer().getShip();
     }
 
     public Player getPlayer(){
