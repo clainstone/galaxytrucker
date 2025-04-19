@@ -270,13 +270,9 @@ public class Ship {
         AtomicInteger brownAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brown aliens in this ship : ATOMICINTEGER because I want to upload this value inside globalAlienCounterAdder function. In addition AtomicInteger is thread safe.
         AtomicInteger purpleAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brownAlien in this ship
         while (iter.hasNext()) {
-            Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
-            while (iter2.hasNext()) {
-                Optional<ShipComponent> opt = iter2.next();
+            for (Optional<ShipComponent> opt : iter.next()) {
                 if (opt.isPresent()) {
                     ShipComponent componente = opt.get();
-                    //CONTROL SMOOTH_ADJACENT_CONNECTOR(mancavano i connettori universali)
-                    //PARTONO I THREAD CHE CONTROLLANO IN PARALLELO TUTTI GLI ERRORI POSSIBLI
                     new Thread(() -> {
                         checkSmoothAdjacentConnector(componente);
                     }).start();
@@ -307,46 +303,6 @@ public class Ship {
                     }).start();
                     //checkOutOfBounds(componente);
                     //CHECKS IF THERE ARE TOO MANY ALIENS IN A CABIN, OR IF THE STARTED CABIN IS POPULATED BY ALIENS
-                    new Thread(() -> {
-                        checkExcessAlienCabinAndStarterAlienCabin(componente);
-                    }).start();
-                    //checkExcessAlienCabinAndStarterAlienCabin(componente);
-                    //CHECKS IF THERE IS AN ALIEN IN A CABIN NOT CONNECTED TO ANY MODULE
-                    new Thread(() -> {
-                        checkAlienInCabinNotConnectedToModule(componente);
-                    }).start();
-                    //checkAlienInCabinNotConnectedToModule(componente);
-                    //CHECKS WHETER THERE ARE TOO MANY OR TOO FEW HUMANS IN A CABIN
-                    new Thread(() -> {
-                        checkTooManyHumans(componente);
-                    }).start();
-                    //checkTooManyHumans(componente);
-                    //CHECKS IF THERE IS AN ALIEN OF A COLOR THAT DOES NOT CORRISPOND TO ANY OF THE CONNECTED MODULES
-                    new Thread(() -> {
-                        checkInvalidAlienColor(componente);
-                    }).start();
-                    //checkInvalidAlienColor(componente);
-                    //CHECKS IF THERE ARE ALIENS MIXED WITH HUMANS
-                    new Thread(() -> {
-                        checkMixingHumansAndAliens(componente);
-                    }).start();
-                    //checkMixingHumansAndAliens(componente);
-                    //CHECKS IF THE CABIN IS EMPTY
-                    new Thread(() -> {
-                        checkEmptyCabin(componente);
-                    }).start();
-                    //checkEmptyCabin(componente);
-                    //CHECKS IF THERE ARE TWO ALIEN OF DIFFERENT COLORS OR TOO MANY ALIENS IN A CABIN
-                    new Thread(() -> {
-                        checkInvalidAlienNumber(componente);
-                    }).start();
-                    //checkInvalidAlienNumber(componente);
-                    //ADDER FOR ALIEN COUNTERS
-                    new Thread(() -> {
-                        globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);
-                    }).start();
-                    //globalAlienCounterAdder(componente, purpleAlienCount, brownAlienCount);
-                    //SHIP FRAGMENTETION CHECK
                     new Thread(() -> {
                         new FragmentationChecker(this, ErrorMap).start();
                     }).start();
