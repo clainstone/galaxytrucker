@@ -30,7 +30,7 @@ public class Ship {
     private int batteryCharges;
     private int numOfExsposedConnectors;
     //private AssemblyErrorType type;
-    private ConcurrentHashMap<ShipComponent, AssemblyErrorType> ErrorMap;
+    private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
 
 
 
@@ -413,7 +413,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) { // devi anche verificare che il componente a nord non sia un optional vuoto
-                    ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -425,7 +425,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -437,7 +437,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -449,7 +449,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente, AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -469,9 +469,9 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -483,9 +483,9 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -497,9 +497,9 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -512,9 +512,9 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente, AssemblyErrorType.CONNECTOR_MISMATCH);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -536,7 +536,7 @@ public class Ship {
                 try {
                     Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                     if (adjacent.isPresent()) {
-                        ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+                        ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED);
                     }
                 } catch (OutOfBoundException e) {
                     System.out.println(e.getMessage());
@@ -554,7 +554,7 @@ public class Ship {
     private void checkEngineWrongDirection(ShipComponent componente) {
         if (componente.getLoadType().equals(LoadType.ENGINE)) {
             if (!componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
-                ErrorMap.put(componente, AssemblyErrorType.ENGINE_BLOCKED);
+                ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED);
             }
         }
     }
@@ -571,7 +571,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
                 if (adjacent.isPresent()) {
-                    ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -582,7 +582,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
                 if (adjacent.isPresent()) {
-                    ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -593,7 +593,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
                 if (adjacent.isPresent()) {
-                    ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -604,7 +604,7 @@ public class Ship {
             try {
                 Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
                 if (adjacent.isPresent()) {
-                    ErrorMap.put(componente, AssemblyErrorType.CANNON_BLOCKED);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
             } catch (OutOfBoundException e) {
                 System.out.println(e.getMessage());
@@ -622,7 +622,7 @@ public class Ship {
         int x = componente.getCoordinates().getX();
         int y = componente.getCoordinates().getY();
         if (!shipgrid.getForbiddenCoordinates().get(y).get(x)) {
-            ErrorMap.put(componente, AssemblyErrorType.OUT_OF_BOUNDS);
+            ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS);
         }
     }
 
@@ -678,7 +678,7 @@ public class Ship {
                     System.out.println(e.getMessage());
                 }
             }
-            ErrorMap.put(componente, AssemblyErrorType.INVALID_ALIEN_CABIN);
+            ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.INVALID_ALIEN_CABIN);
             return;
         }
     }
@@ -697,12 +697,12 @@ public class Ship {
             for (CrewMember crewMember : crewMembers) {
                 if (crewMember.getAlien()) counter++;
                 if (counter == 2) {
-                    ErrorMap.put(componente, AssemblyErrorType.EXCESS_ALIENS);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.EXCESS_ALIENS);
                 }
             }
             if (cabin.getIsStarter()) {
                 for (CrewMember crewMember : crewMembers) {
-                    if (crewMember.getAlien()) ErrorMap.put(componente, AssemblyErrorType.STARTER_CABIN_ALIEN);
+                    if (crewMember.getAlien()) ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.STARTER_CABIN_ALIEN);
                     return;
                 }
             }
@@ -722,7 +722,7 @@ public class Ship {
             if (cabin.getModules().isEmpty()) {
                 for (CrewMember crewMember : cabin.getCrewMembers()) {
                     if (crewMember.getAlien())
-                        ErrorMap.put(componente, AssemblyErrorType.ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE);
+                        ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ALIEN_IN_CABIN_NOT_CONNECTED_TO_MODULE);
                 }
 
             }
@@ -746,7 +746,7 @@ public class Ship {
                 } else humanCounter++;
             }
             if (alienCounter == 0 && humanCounter != 2) {
-                ErrorMap.put(componente, AssemblyErrorType.TOO_MANY_HUMANS);
+                ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.TOO_MANY_HUMANS);
             }
         }
     }
@@ -773,7 +773,7 @@ public class Ship {
                             break;
                         }
                     }
-                    if (!flag) ErrorMap.put(componente, AssemblyErrorType.INVALID_ALIEN_COLOR);
+                    if (!flag) ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.INVALID_ALIEN_COLOR);
                     return;
                 }
             }
@@ -796,7 +796,7 @@ public class Ship {
                     aliensPresent = true;
                 } else humanPresent = true;
                 if (aliensPresent && aliensPresent == humanPresent)
-                    ErrorMap.put(componente, AssemblyErrorType.MIXING_HUMANS_AND_ALIENS);
+                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.MIXING_HUMANS_AND_ALIENS);
             }
         }
     }
@@ -811,7 +811,7 @@ public class Ship {
         if (componente.getLoadType().equals(LoadType.HUMAN)) {
             Cabin cabin = (Cabin) componente;
             if (cabin.getCrewMembers().isEmpty()) {
-                ErrorMap.put(componente, AssemblyErrorType.EMPTY_CABIN);
+                ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.EMPTY_CABIN);
             }
         }
     }
@@ -833,9 +833,9 @@ public class Ship {
                     if (alien.getColor().equals(AlienColor.BROWN)) brownCounter++;
                     else purpleCounter++;
                     if (purpleCounter == 1 && brownCounter == 1) {
-                        ErrorMap.put(componente, AssemblyErrorType.INVALID_ALIEN_NUMBERS);
+                        ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.INVALID_ALIEN_NUMBERS);
                     } else if (purpleCounter == 2 || brownCounter == 2) {
-                        ErrorMap.put(componente, AssemblyErrorType.TOO_MANY_ALIENS);
+                        ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.TOO_MANY_ALIENS);
                     }
                 }
             }
@@ -870,7 +870,7 @@ public class Ship {
      * @return ErrorMap
      * @author Pietro Pallotta
      */
-    public ConcurrentHashMap<ShipComponent, AssemblyErrorType> getErrorMap() {
+    public ConcurrentHashMap<Coordinates, AssemblyErrorType> getErrorMap() {
         return ErrorMap;
     }
 
@@ -908,7 +908,7 @@ public class Ship {
 @JsonIgnoreType
 class FragmentationChecker {
     private Ship ship;
-    private Map<ShipComponent, AssemblyErrorType> errorMap;
+    private Map<Coordinates, AssemblyErrorType> errorMap;
     /**
      * Represents the radix vertex where BFS algorithms starts
      */
@@ -926,7 +926,7 @@ class FragmentationChecker {
      */
     Map<Node, LinkedList<Node>> adjacencyMap;
 
-    public FragmentationChecker(Ship ship, Map<ShipComponent, AssemblyErrorType> errorMap) {
+    public FragmentationChecker(Ship ship, Map<Coordinates, AssemblyErrorType> errorMap) {
         this.ship = ship;
         this.errorMap = errorMap;
     }
@@ -1053,7 +1053,7 @@ class FragmentationChecker {
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
         ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
         if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) return;
-        errorMap.put(radix.getComponent(), AssemblyErrorType.SHIP_FRAGMENTED);
+        errorMap.put(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED);
     }
 
 
@@ -1098,7 +1098,7 @@ class FragmentationChecker {
      * @return ErrorMap
      * @author Pietro Pallotta
      */
-    public Map<ShipComponent, AssemblyErrorType> getErrorMap() {
+    public Map<Coordinates, AssemblyErrorType> getErrorMap() {
         return errorMap;
     }
 }
