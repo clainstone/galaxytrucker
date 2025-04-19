@@ -21,8 +21,6 @@ import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Random;
-import java.util.concurrent.BrokenBarrierException;
 
 public class BuildingEmptyHandState extends PlayerState {
 
@@ -51,7 +49,6 @@ public class BuildingEmptyHandState extends PlayerState {
         grantCommand("ROTATE_COMPONENT", this::RotateComponentCommand);
         messageBean.addCommand("ROTATE_COMPONENT");
         messageBean.setPrompt("You can start building your ship");
-
         send(messageBean);
     }
 
@@ -275,7 +272,7 @@ public class BuildingEmptyHandState extends PlayerState {
             } catch (IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Invalid index");
                 send(messageBean);
-            } catch (BusyCoordinatesException | InvalidCoordinatesException e) {
+            } catch (BusyCoordinatesException | InvalidIndexException e) {
                 messageBean.setPrompt(e.getMessage());
                 send(messageBean);
             }
@@ -305,7 +302,7 @@ public class BuildingEmptyHandState extends PlayerState {
         } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input");
             send(messageBean);
-        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidCoordinatesException e) {
+        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             messageBean.setPrompt(e.getMessage());
             send(messageBean);
         }
@@ -335,7 +332,7 @@ public class BuildingEmptyHandState extends PlayerState {
         } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input");
             send(messageBean);
-        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidCoordinatesException e) {
+        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             messageBean.setPrompt(e.getMessage());
             send(messageBean);
         }

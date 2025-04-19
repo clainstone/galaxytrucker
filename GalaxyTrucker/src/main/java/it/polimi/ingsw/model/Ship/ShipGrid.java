@@ -8,13 +8,9 @@ import it.polimi.ingsw.exceptions.*;
 
 import it.polimi.ingsw.model.components.*;
 
-import javax.swing.text.html.Option;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.Optional;
-
-import static javax.lang.model.type.TypeKind.NULL;
 
 /**
  *
@@ -232,21 +228,21 @@ public class ShipGrid {
         return listOfCannons;
     }
 
-    public Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidCoordinatesException {
+    public Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (x > 0 && x <= width && y > 0 && y <= height) {
             return configuration.get(coordinates.getY()).get(coordinates.getX());
         } else {
-            throw new InvalidCoordinatesException("Invalid coordinates");
+            throw new InvalidIndexException("Invalid coordinates");
         }
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidCoordinatesException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (!(x > 0 && x <= width && y > 0 && y <= height)) {
-            throw new InvalidCoordinatesException("Invalid coordinates");
+            throw new InvalidIndexException("Invalid coordinates");
         } else if (configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()) {
             this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
             component.setCoordinates(coordinates); // é necessario anche impostare le coordinate
@@ -266,11 +262,11 @@ public class ShipGrid {
 
     }
 
-    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidCoordinatesException {
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (!(x > 0 && x <= width && y > 0 && y <= height)) {
-            throw new InvalidCoordinatesException("Invalid coordinates");
+            throw new InvalidIndexException("Invalid coordinates");
         }
         if (configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()) {
             throw new EmptyCoordinatesException("Empty coordinates, not available");
@@ -280,7 +276,7 @@ public class ShipGrid {
         return configuration.get(coordinates.getY()).get(coordinates.getX()).get();
     }
 
-    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidCoordinatesException {
+    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (getComponentAt(coordinates).isEmpty()) {

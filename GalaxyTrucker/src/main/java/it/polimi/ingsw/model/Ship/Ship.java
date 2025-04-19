@@ -919,19 +919,19 @@ public class Ship {
         return ErrorMap;
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidCoordinatesException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
         shipgrid.setComponentAt(coordinates, component);
     }
 
-    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidCoordinatesException {
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
        return shipgrid.removeComponentAt(coordinates);
     }
 
-    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidCoordinatesException {
+    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
         shipgrid.rotateComponentAt(coordinates, direction, angle);
     }
 
-    public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidCoordinatesException {
+    public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> shipComponent = shipgrid.getComponentAt(coordinates);
         if(shipComponent.isPresent()) {
             return shipComponent.get();

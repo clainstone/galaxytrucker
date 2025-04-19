@@ -1,10 +1,13 @@
 package it.polimi.ingsw.model.board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.card.*;
+import it.polimi.ingsw.model.player.Player;
 
 import java.util.*;
 
@@ -278,6 +281,13 @@ public class FlightBoard {
      */
     public DeckMaster getDeckMaster() {
         return deckMaster;
+    }
+
+    public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
+        if(!(positionChosen>0 && positionChosen<=game.getPlayerNickList().size())){
+            throw new InvalidIndexException("Invalid parameter");
+        }
+        flightRoute.setStartingPos(player,positionChosen);
     }
 }
 
