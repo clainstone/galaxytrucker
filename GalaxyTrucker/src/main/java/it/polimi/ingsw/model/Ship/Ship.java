@@ -264,7 +264,7 @@ public class Ship {
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
-        //Map<ShipComponent, AssemblyErrorType> ErrorMap = new HashMap<>(); l'ho spostata fuori cosi la vedono anche i sottometodi
+        ErrorMap = new ConcurrentHashMap<>();
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
         Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
         AtomicInteger brownAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brown aliens in this ship : ATOMICINTEGER because I want to upload this value inside globalAlienCounterAdder function. In addition AtomicInteger is thread safe.
@@ -460,7 +460,6 @@ public class Ship {
     /**
      * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
      * @param componente is the component on which I want to check the corresponding error
-     * @author Alessandro Palliccia
      * @author Alessandro Palliccia
      */
     private void connectorMismatch(ShipComponent componente) {
@@ -894,9 +893,9 @@ public class Ship {
         }
         throw new EmptyCoordinatesException("Empty coordinates");
     }
-
-
 }
+
+
 
 
 

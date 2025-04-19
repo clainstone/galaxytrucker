@@ -22,6 +22,6 @@ public class BuildingShipCheckState extends PlayerState {
     private void CheckShipCommand(InputMessage inputMessage) {
         Ship ship = getShip();
         ship.checkShip();
-
+        //if(ship)
     }
 }
