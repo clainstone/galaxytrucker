@@ -74,7 +74,7 @@ public class BuildingEmptyHandState extends PlayerState {
                 return;
             } else {
                 ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
-                ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player);
+                ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player.getNickname());
                 if (lastComponentTaken != null) lastComponentTaken.setIsSoldered(true);
                 PlayerHand playerHand = player.getPlayerHand();
                 playerHand.setCurrentTile(shipComponent);
@@ -103,7 +103,7 @@ public class BuildingEmptyHandState extends PlayerState {
             } else {
                 try {
                     HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
-                    index = Integer.parseInt(attributesMap.get("attribute1"));
+                    index = Integer.parseInt(attributesMap.get("index"));
                     try {
                         ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
                         PlayerHand playerHand = player.getPlayerHand();
@@ -111,7 +111,7 @@ public class BuildingEmptyHandState extends PlayerState {
                         messageBean.setPrompt("You catch " + shipComponent.getName() + " tile");
                         messageBean.setPlayerHand(playerHand);
                         messageBean.setDrawnUncoveredTile(shipComponent);
-                        ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player);
+                        ShipComponent lastComponentTaken = gameContextBean.getLastPlacedComponentByAPlayer(player.getNickname());
                         if (lastComponentTaken != null) lastComponentTaken.setIsSoldered(true);
                         send(messageBean);
                     } catch (IndexOutOfBoundsException e) {
@@ -146,7 +146,7 @@ public class BuildingEmptyHandState extends PlayerState {
             FlightBoard flightBoard = getGame().getFlightBoard();
             int whichDeck;
             try {
-                whichDeck = Integer.parseInt(attributesMap.get("attribute1"));
+                whichDeck = Integer.parseInt(attributesMap.get("index"));
             } catch (NumberFormatException e) {
                 messageBean.setPrompt("Invalid attribute type");
                 send(messageBean);
@@ -160,6 +160,8 @@ public class BuildingEmptyHandState extends PlayerState {
                 if (whichDeck == 1) {
                     if (gameContextBean.getFirstDeckHolder().equals("null")) {
                         gameContextBean.setFirstDeckHolder(playerNick);
+                        ShipComponent lastPlacedShipComponent = gameContextBean.getLastPlacedComponentByAPlayer(getPlayerNick());
+                        lastPlacedShipComponent.setIsSoldered(true);
                         SmallDeck smallDeck = flightBoard.getFirstDeck();
                         PlayerHand playerHand = getPlayer().getPlayerHand();
                         playerHand.setWatchedSmallDeck(smallDeck);
@@ -174,6 +176,8 @@ public class BuildingEmptyHandState extends PlayerState {
                 } else if (whichDeck == 2) {
                     if (gameContextBean.getSecondDeckHolder().equals("null")) {
                         gameContextBean.setSecondDeckHolder(playerNick);
+                        ShipComponent lastPlacedShipComponent = gameContextBean.getLastPlacedComponentByAPlayer(getPlayerNick());
+                        lastPlacedShipComponent.setIsSoldered(true);
                         SmallDeck smallDeck = flightBoard.getSecondDeck();
                         PlayerHand playerHand = getPlayer().getPlayerHand();
                         playerHand.setWatchedSmallDeck(smallDeck);
@@ -188,6 +192,8 @@ public class BuildingEmptyHandState extends PlayerState {
                 } else if (whichDeck == 3) {
                     if (gameContextBean.getThirdDeckHolder().equals("null")) {
                         gameContextBean.setThirdDeckHolder(playerNick);
+                        ShipComponent lastPlacedShipComponent = gameContextBean.getLastPlacedComponentByAPlayer(getPlayerNick());
+                        lastPlacedShipComponent.setIsSoldered(true);
                         SmallDeck smallDeck = flightBoard.getThirdDeck();
                         PlayerHand playerHand = getPlayer().getPlayerHand();
                         playerHand.setWatchedSmallDeck(smallDeck);
@@ -209,7 +215,7 @@ public class BuildingEmptyHandState extends PlayerState {
                     return;
                 }
             }
-            getPlayerFiniteStateMachine().transition(new BuildingHoldingDeckState(getGame(), getPlayerFiniteStateMachine()));
+            getPlayerFiniteStateMachine().transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
         } else {
             messageBean.setPrompt("You cant hold a deck, you didn't place any component on your ship");
             send(messageBean);
@@ -260,7 +266,7 @@ public class BuildingEmptyHandState extends PlayerState {
                 ship.setComponentAt(coordinates, component);
                 messageBean.setNewlyPlacedComponent(component);
                 synchronized (gameContextBean) {
-                    gameContextBean.addLastPlacedComponent(getPlayer(), component);
+                    gameContextBean.addLastPlacedComponent(getPlayer().getNickname(), component);
                 }
                 send(messageBean);
             } catch (NumberFormatException e) {

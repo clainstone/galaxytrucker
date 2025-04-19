@@ -22,6 +22,7 @@ public class ChoosingRocketState extends PlayerState {
 
     public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
+        MessageBean messageBean = new MessageBean(getPlayer());
         setName("BUILDING_STATE");
         if (isSuperUser()) {
             setSomeoneSaidStart();
@@ -32,11 +33,10 @@ public class ChoosingRocketState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        grantCommand("ch", this::ChooseRocketCommand);
-        MessageBean messageBean = new MessageBean(getPlayer());
+        grantCommand("CHOOSE_ROCKET_COMMAND", this::ChooseRocketCommand);
+        messageBean.addCommand("CHOOSE_ROCKET_COMMAND");
         messageBean.setPrompt("Choose a rocket");
         messageBean.setGameContextBean(getGame().getGameContextBean());
-        messageBean.addCommand("ch");
         send(messageBean);
     }
     //devi prendere il lock sennò ci sono conflitti
@@ -96,7 +96,7 @@ public class ChoosingRocketState extends PlayerState {
     private void ChooseRocketCommand(InputMessage inputMessage) {
         RocketColor rocketColor = null;
         try {
-            rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("attribute1"));
+            rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
             MessageBean messageBean = new MessageBean(getPlayer());
             messageBean.setPrompt("This rocket color does not exist, try again");
@@ -128,14 +128,14 @@ public class ChoosingRocketState extends PlayerState {
             throw new RuntimeException(e);
         }
         MessageBean messageBean = new MessageBean(getPlayer());
-        grantCommand("s", this::StartGameCommand);
-        messageBean.setPrompt("Say 'start' to start the game");
-        messageBean.addCommand("s");
+        grantCommand("START", this::StartGameCommand);
+        messageBean.addCommand("START");
+        messageBean.setPrompt("Say 'START' to start the game");
         send(messageBean);
     }
 
     private void initializeLastPlacedComponents(GameContextBean gameContextBean) {
-        for(Player player : game.getPlayerList()){
+        for(String player : game.getPlayerNickList()){
             gameContextBean.addLastPlacedComponent(player, null);
         }
     }

@@ -122,7 +122,7 @@ public abstract class PlayerState {
     }
 
     public void TimerCallBack() {
-        //da completare insieme agli altri
+        //non viene mai chiamata
     }
 
     public Boolean validCoordinates(int x, int y) {
@@ -133,6 +133,10 @@ public abstract class PlayerState {
 
     public Player getPlayer(){
         return playerFiniteStateMachine.getPlayer();
+    }
+
+    public String getPlayerNick(){
+        return getPlayer().getNickname();
     }
 
     /**

@@ -11,6 +11,7 @@ import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.deck.SmallDeck;
 import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
@@ -27,13 +28,17 @@ public class BuildingBusyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         grantCommand("PLACE_COMPONENT_AT", this::PlaceComponentAtCommand);
-        messageBean.addCommand("WELD_COMPONENT_AT");
+        messageBean.addCommand("PLACE_COMPONENT_AT");
         grantCommand("BOOK_COMPONENT", this::BookComponentCommand);
         messageBean.addCommand("BOOK_COMPONENT");
         grantCommand("LEAVE_COMPONENT", this::LeaveComponentCommand);
         messageBean.addCommand("LEAVE_COMPONENT");
         grantCommand("START_TIMER", this::StartNewTimerCommand);
         messageBean.addCommand("START_TIMER");
+        grantCommand("LEAVE_DECK_COMMAND", this::LeaveDeckCommand);
+        messageBean.addCommand("LEAVE_DECK_COMMAND");
+        messageBean.setPrompt("Now your hand is busy");
+        send(messageBean);
     }
 
 
@@ -51,8 +56,8 @@ public class BuildingBusyHandState extends PlayerState {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         GameContextBean gameContextBean = game.getGameContextBean();
         try {
-            x = Integer.parseInt(attributesMap.get("attribute1"));
-            y = Integer.parseInt(attributesMap.get("attribute2"));
+            x = Integer.parseInt(attributesMap.get("x"));
+            y = Integer.parseInt(attributesMap.get("y"));
         } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input parameter format");
             send(messageBean);
@@ -68,7 +73,7 @@ public class BuildingBusyHandState extends PlayerState {
                 messageBean.setNewlyPlacedComponent(heldTile.get());
                 heldTile.get().setCoordinates(coordinates);
                 synchronized (gameContextBean) {
-                    gameContextBean.addLastPlacedComponent(getPlayer(), heldTile.get());
+                    gameContextBean.addLastPlacedComponent(getPlayer().getNickname(), heldTile.get());
                 }
                 playerHand.setCurrentTile(null);
                 messageBean.setPlayerHand(playerHand); //ricordati di impostarlo anche negli altri stati
@@ -114,7 +119,6 @@ public class BuildingBusyHandState extends PlayerState {
     }
 
     private void LeaveComponentCommand(InputMessage inputMessage) {
-        ShipDiscart shipDiscart = getShipDiscart();
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         PlayerHand playerHand = getPlayerHand();
         ComponentPool componentPool = game.getComponentPool();
@@ -132,7 +136,8 @@ public class BuildingBusyHandState extends PlayerState {
             send(messageBean);
             playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
         } else {
-            throw new IllegalStateException("Illegal state, a player should held a tile now");
+            messageBean.setPrompt("You have no tile in your hand");
+            send(messageBean);
         }
     }
 
@@ -154,6 +159,46 @@ public class BuildingBusyHandState extends PlayerState {
             } catch (StillRunningTimerException e) {
                 messageBean.setPrompt(e.getMessage());
             }
+        }
+    }
+
+    private void LeaveDeckCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
+        PlayerHand playerHand = getPlayerHand();
+        ComponentPool componentPool = game.getComponentPool();
+        GameContextBean gameContextBean = game.getGameContextBean();
+        Optional<SmallDeck> heldDeck = playerHand.getWatchedSmallDeck();
+        int count = 0;
+        if (heldDeck.isPresent()) {
+            synchronized (gameContextBean) {
+                if (gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
+                    playerHand.setWatchedSmallDeck(null);
+                    messageBean.setPlayerHand(playerHand);
+                    gameContextBean.setFirstDeckHolder("null");
+                    messageBean.setPrompt("You left the first deck");
+                    send(messageBean);
+                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                } else if (gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                    playerHand.setWatchedSmallDeck(null);
+                    messageBean.setPlayerHand(playerHand);
+                    gameContextBean.setSecondDeckHolder("null");
+                    messageBean.setPrompt("You left the second deck");
+                    send(messageBean);
+                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                } else if (gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                    playerHand.setWatchedSmallDeck(null);
+                    messageBean.setPlayerHand(playerHand);
+                    gameContextBean.setThirdDeckHolder("null");
+                    messageBean.setPrompt("You left the third deck");
+                    send(messageBean);
+                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                } else {
+                    throw new IllegalStateException("Illegal state, a player should held a deck now");
+                }
+            }
+        } else {
+            messageBean.setPrompt("You have no deck");
+            send(messageBean);
         }
     }
 
