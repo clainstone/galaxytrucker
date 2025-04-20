@@ -27,7 +27,7 @@ public class AlienModule extends ShipComponent{
     public AlienModule(Side north, Side south, Side east, Side west, AlienColor color) {
         super(north, south, east, west);
         this.color = color;
-        this.connectedCabins = new LinkedList<>();
+        connectedCabins = new LinkedList<>();
         super.setLoadType(LoadType.ALIEN);
     }
     /**
@@ -100,7 +100,9 @@ public class AlienModule extends ShipComponent{
      * @throws CollectionSizeLimitExceeded if there are already 4 Cabins connected
      */
     public void connectCabin(Cabin cabin) throws AlreadyPresentException, CollectionSizeLimitExceeded {
-        if(connectedCabins.size() < 4) {
+        int numMaxConnectedCabins = 4;
+    
+        if(connectedCabins.size() < numMaxConnectedCabins) {
             if (connectedCabins.contains(cabin)) {
                 connectedCabins.addFirst(cabin);
             } else {
@@ -143,15 +145,10 @@ public class AlienModule extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the LinkedList of Cabins connected to the AlienModule.
-     * If there are no Cabins connected, it returns a null pointer.
-     * @return a copy of LinkedList of Cabins connected to the AlienModule (or a null pointer, in case of no Cabins connected)
+     * Gives access to the LinkedList of Cabins connected to the AlienModule.
+     * @return a LinkedList of Cabins connected to the AlienModule
      */
     public LinkedList<Cabin> getConnectedCabins() {
-        try {
-            return new LinkedList<>(connectedCabins);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return connectedCabins;
     }
 }

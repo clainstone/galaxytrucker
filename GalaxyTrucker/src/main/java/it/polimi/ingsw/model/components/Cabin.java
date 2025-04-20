@@ -28,8 +28,8 @@ public class Cabin extends ShipComponent{
     public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
         super(north, south, east, west);
         this.isStarter = isStarter;
-        this.crewMembers = new LinkedList<>();
-        this.connectedAlienModules = new LinkedList<>();
+        crewMembers = new LinkedList<>();
+        connectedAlienModules = new LinkedList<>();
         super.setLoadType(LoadType.HUMAN);
     }
 
@@ -103,7 +103,9 @@ public class Cabin extends ShipComponent{
      * @throws CollectionSizeLimitExceeded if there are already 4 AlienModules connected
      */
     public void connectAlienModule(AlienModule module) throws AlreadyPresentException, CollectionSizeLimitExceeded {
-        if(connectedAlienModules.size() < 4) {
+        int numMaxConnectedAlienModules = 4;
+
+        if(connectedAlienModules.size() < numMaxConnectedAlienModules) {
             if (!connectedAlienModules.contains(module)) {
                 connectedAlienModules.addFirst(module);
             } else {
@@ -189,16 +191,11 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the LinkedList of CrewMembers that are on board of the Cabin.
-     * If there are no CrewMembers on board, it returns a null pointer.
-     * @return a copy of LinkedList of CrewMembers currently on board (or a null pointer, in case of no CrewMembers on board)
+     * Gives access to the LinkedList of CrewMembers that are on board of the Cabin.
+     * @return a LinkedList of CrewMembers currently on board
      */
     public LinkedList<CrewMember> getCrewMembers() {
-        try {
-            return new LinkedList<>(crewMembers);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return crewMembers;
     }
 
     /**
@@ -234,16 +231,11 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to a copy of the LinkedList of AlienModules connected to the Cabin.
-     * If there are no AlienModules connected, it returns a null pointer.
-     * @return a copy of LinkedList of AlienModules connected to the Cabin (or a null pointer, in case of no AlienModules connected)
+     * Gives access to the LinkedList of AlienModules connected to the Cabin.
+     * @return a LinkedList of AlienModules connected to the Cabin
      */
     public LinkedList<AlienModule> getModules() {
-        try {
-            return new LinkedList<>(connectedAlienModules);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return connectedAlienModules;
     }
 
     /**

@@ -48,3 +48,10 @@
 -mi sa che andrà anche guardato (mooolto poi) i vari messaggi di errore quali vanno passati a schermo ai giocatori e quali invece no
 -ho letto che è convenzione scrivere solitamente "public abstract class" al posto di "abstract public class", come ho visto in alcune classi nel nostro codice
 -le convenzioni Oracle dicono che i package vanno scritti in lowercase, quindi va cambiato il nome di package come "Game" a "game" e le rispettive reference nelle varie classi (se non ci riesce da solo Intellij)
+-andrebbero sistemate le eccezioni per renderle quanto più generiche possibili (e non limitate a una singola situazione) (ad es: "EmptyComponentPoolException" si potrebbe cambiare in un "EmptyCollectionException")
+-getGame() alla riga 36 del file StartPlayerState.java non sono sicuro funzioni correttamente (su chi è eseguito questo metodo?)
+-i commenti (non javadoc) che decidiamo di lasciare vanno tradotti in inglese (se già non lo sono)
+-leggendo il codice di choosingRocketState, non credo sia stato effettivamente implementato il pattern command (o, almeno, non vedo fare uso di execute(), metodo che viene invece chiamato da acceptMessage() di PlayerState)
+    credo ci dovrebbe essere una classe (ad es.) ChooseRocketCommand che estende Command. Quando viene fatto Grant, viene anche istanziata questa classe (e viene collegata con il Grant alla mappa dei comandi presente nel PlayerState)
+    poi, execute() viene chiamato su ChooseRocketCommand, che ha un riferimento a ChooseRocketState, e che va a chiamare il metodo ChooseRocket (attualmente chiamato ChooseRocketCommand).
+    Da quello che ho letto dovrebbe funzionare circa così.

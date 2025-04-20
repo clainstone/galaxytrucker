@@ -15,6 +15,8 @@ public class ClientControllerRMI extends UnicastRemoteObject implements VirtualC
     //costruttore
 
     //run (connette al server)
+    //bisogna anche controllare che non ci sia già un giocatore col tuo stesso nickname, perché in tal caso va modificato
+    //(dentro la stessa lobby stiamo parlando)
 
     //metodo mostraPrompt per passare alla view la stringa da mostrare al giocatore
     //per ora immagino sia una stringa (anche perché lo è in caso di errori o prompt), ma molto probabilmente potrebbe

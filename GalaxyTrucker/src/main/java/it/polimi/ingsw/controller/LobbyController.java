@@ -1,27 +1,66 @@
 package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.lobby.Lobby;
+import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.network.VirtualServer;
 
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class LobbyController implements Controller {
-    //private final LinkedBlockingQueue<Message> outboundQueue;
-    //private final LinkedBlockingQueue<Message> inboundQueue;
+    private final LinkedBlockingQueue<Message> outboundQueue;
+    private final LinkedBlockingQueue<InputMessage> inboundQueue;
     private VirtualServer server;
-    private HashMap<Integer, Lobby> activeLobbies;
 
+    //Mappa con i nickname (String) e le corrispettive lobbies (Lobby)
+    private HashMap<String, Lobby> playerToLobby;
+    private LinkedList<Lobby> activeLobbies;
 
-    //costruttore
+    /**
+     * Class constructor.
+     * @param server the Server with that LobbyController uses to communicates with the clients
+     */
+    public LobbyController(VirtualServer server) {
+        this.server = server;
+        outboundQueue = new LinkedBlockingQueue<>();
+        inboundQueue = new LinkedBlockingQueue<>();
+        playerToLobby = new HashMap<>();
+        activeLobbies = new LinkedList<>();
+    }
+
+    /**
+     * Used to Listen incoming messages from the network
+     */
+    public void listen() {
+        while(true) {
+            try {
+                InputMessage message = inboundQueue.take();
+                if (message.getCommand().equals("POISON")) break;
+                new Thread(() -> this.acceptMessage(message)).start();
+                Thread.sleep(1);
+            } catch (InterruptedException e) {
+                System.out.println("ERROR : InterruptedException has been thrown in LobbyController listener"); //non deve andare al player é di debug
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * handles the InputMessage correctly
+     * @param message the InputMessage to be handled
+     */
+    public void acceptMessage(InputMessage message) {}
+    //VA MESSO NELLA SPECIFICA LOBBY, tramite utilizzo
 
     //createNewLobby
     //crea ed aggiunge la Lobby tra quelle disponibili
 
-    //listen() che chiama acceptMessage
 
     //acceptMessage
+    //nota: l'eventuale join bisogna che controlli che la lobby esista ancora. Magari l'ultimo player ha quittato
+    //ed è stata eliminata la lobby, e quello dopo ha già mandato il comando di join, che va rifiutato.
 
     //startGame?
     //più corretto fare un getReady. Segna come true (ready) il giocatore nella Lobby (magari la lista di Player si può

@@ -18,3 +18,5 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
 -il valore di return di offer nel metodo sendMessage di Game non andrebbe controllato?
 -occorre far lanciare un'eccezione di tipo CollectionSizeLimitExceeded da connectCabins in AlienModule e
     connectAlienModules in Cabin se ci sono già 4 cabine/moduli connessi
+-chiedere a cosa serve la riga "Game game = new Game();" nell'interfaccia Controller. Inoltre, a che cosa serve in
+    generale questa interfaccia?

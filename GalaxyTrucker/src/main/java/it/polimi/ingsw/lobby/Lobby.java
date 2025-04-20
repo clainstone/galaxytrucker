@@ -2,8 +2,9 @@ package it.polimi.ingsw.lobby;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
-import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.exceptions.EmptyLobbyException;
 
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
@@ -14,66 +15,60 @@ import java.util.NoSuchElementException;
  */
 public class Lobby {
     private int numOfCurrentPlayers;
-    private LinkedList<Player> players;
-    //forse non va bene Player perché non esiste ancora come classe. Più probabile sia semplicemente una stringa come
-    //nickname.
-    //forse si può fare come mappa HashMap<String, Boolean> dove il booleano rappresenta l'essere pronti per iniziare la
-    //partita
+    private int numOfMaxPlayers;
+    private LinkedList<String> players;
+
+    //Mappa con i nickname (String) dei player e le loro corrispettive fsm ()
+    private HashMap<String, lobbyFiniteMachine> machines;
 
     /**
      * Class constructor.
      * It is called when a player wants to create and connect to a new Lobby.
-     * @param player the player that created this Lobby
+     * @param playerNickName the nickname of the player that created this Lobby
      */
-    public Lobby(Player player) {
-        players = new LinkedList<Player>();
-        join(player);
+    public Lobby(String playerNickName) {
+        players = new LinkedList<>();
+        join(playerNickName);
     }
-
-    /**
-     * Empty Class Constructor for Jackson.
-     */
-    public Lobby() {}
 
     /**
      * Allows for a player to join this Lobby.
-     * @param player the player joining this Lobby
+     * @param playerNickName the nickname of the player joining this Lobby
      * @throws AlreadyPresentException if the player is already in this Lobby
-     * @throws CollectionSizeLimitExceeded if there are already 4 players connected to this Lobby
+     * @throws CollectionSizeLimitExceeded if this Lobby is already full
      */
-    public void join(Player player) throws AlreadyPresentException, CollectionSizeLimitExceeded {
-        int numMaxPlayers = 4;
-
-        if(numOfCurrentPlayers >= numMaxPlayers) {
+    public void join(String playerNickName) throws AlreadyPresentException, CollectionSizeLimitExceeded {
+        if(numOfCurrentPlayers < numOfMaxPlayers) {
+            if(!players.contains(playerNickName)) {
+                players.put(playerNickName, false);
+                numOfCurrentPlayers++;
+            } else {
+                throw new AlreadyPresentException("Player already joined"); //messaggio "di debug"
+            }
+        } else {
             throw new CollectionSizeLimitExceeded("This Lobby is full"); //messaggio da mostrare all'utente
         }
 
-        if(!players.contains(player)) {
-            players.addFirst(player);
-            numOfCurrentPlayers++;
-        } else {
-            throw new AlreadyPresentException("Player already joined"); //messaggio "di debug"
-        }
     }
-    //bisogna anche controllare che non ci sia già un giocatore col tuo stesso nickname, perché in tal caso va modificato
-    //(dentro la stessa lobby stiamo parlando)
 
     /**
      * Disconnects a specific player from this Lobby.
-     * @param player the player to be disconnected
+     * @param playerNickName the name of the player to be disconnected
      * @throws NoSuchElementException if the player to be disconnected is not found in this Lobby
      */
-    public void Leave(Player player) throws NoSuchElementException {
-        boolean playerRemoved = players.remove(player);
+    public void Leave(String playerNickName) throws NoSuchElementException {
+        Boolean playerRemoved = players.remove(playerNickName);
 
-        if(playerRemoved) {
+        if(playerRemoved != null) {
             numOfCurrentPlayers--;
         } else {
-            throw new NoSuchElementException("The player was not in this lobby");
+            throw new NoSuchElementException("The player was not in this lobby"); //messaggio "di debug"
+        }
+
+        if(numOfCurrentPlayers == 0) {
+            throw new EmptyLobbyException("The lobby is now empty. It should be destroyed soon"); //messaggio "di debug"
         }
     }
-    //va lanciata una qualche eccezione nel caso la lista dei giocatori rimanga vuota, così si può eliminare (rimuovere)
-    //la Lobby dal LobbyController
 
     /**
      * getter of NumOfCurrentPlayers.
@@ -84,12 +79,38 @@ public class Lobby {
     }
 
     /**
-     * getter of the list of players in this Lobby.
-     * @return the List of Players in this Lobby
+     * getter of the map of players in this Lobby.
+     * @return the HashMap of Players in this Lobby
      */
-    public LinkedList<Player> getPlayers() {
+    public HashMap<String, Boolean> getPlayers() {
         return players;
     }
 
-    //getStato? il giocatore dovrebbe poter chiedere quanti giocatori ci sono (e sono pronti) nella propria Lobby
+    /**
+     * Calculates the number of players that are ready in this Lobby.
+     */
+    private int calculateReadyPlayers() {
+        int numOfReadyPlayers = 0;
+
+        for (Boolean isReady : players.values()) {
+            if(isReady) {
+                numOfReadyPlayers++;
+            }
+        }
+
+        return numOfReadyPlayers;
+    }
+
+    /**
+     * Gives info on what is the current status of the Lobby.
+     * It is shown in terms of number of players ready on the number of players in the Lobby
+     * @return a String containing the info on the current status
+     */
+    public String showStatus() {
+        int numOfReadyPlayers = calculateReadyPlayers();
+        return numOfReadyPlayers + "/" + numOfCurrentPlayers + " players are ready";
+    }
+    //non credo sia il modo giusto di restituire un prompt al player. Probabilmente dovrei costruire un Message?
+    //forse ha senso avere questo metodo che crea questa String, e LobbyController, che ha invocato questo metodo,
+    //che crea il Message inserendo questa String come Prompt
 }
