@@ -1,1 +1,1 @@
-{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"ch","attributesMap": { "attribute1" : "YELLOW"}}
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"ch","attributesMap": { "color" : "YELLOW"}}

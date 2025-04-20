@@ -59,8 +59,10 @@ public class FlightRoute {
             fourthStartingPos = -6;
             maxPos = 24;
         }
-        //è inizializzata nella fase di volo quando un giocatore finisce di costruire la nave
         playersOrderList = new ArrayList<>();
+        for(int i=0; i<4;i++){
+            playersOrderList.add(null);
+        }
     }
 
     /**
@@ -75,22 +77,22 @@ public class FlightRoute {
      * each player.
      *
      * @param player          the player that is choosing his position
-     * @param positionChoosen the position that the player wants to occupy in the flightRoute, this value can go from 1 to 4
+     * @param positionChosen the position that the player wants to occupy in the flightRoute, this value can go from 1 to 4
      * @throws AlreadyTakenPositionException if the player has chosen an occupied position in the flightRoute
      */
-    public void setStartingPos(Player player, int positionChoosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
+    public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
         // the first player that has finished to build can either choose to be in the last position
-        int effectivePositionChoosen;
-        if (positionChoosen == 1)
-            effectivePositionChoosen = firstStartingPos; //if the player has chosen to be the first then he occupies the 0 position in the grid
-        else if (positionChoosen == 2) effectivePositionChoosen = secondStartingPos;
-        else if (positionChoosen == 3) effectivePositionChoosen = thirdStartingPos;
-        else effectivePositionChoosen = fourthStartingPos;
-        if (playersOrderList.get(positionChoosen - 1) == null) {
-            throw new AlreadyTakenPositionException("You cant start from this position, its occupied");
+        int effectivePositionChosen;
+        if (positionChosen == 1)
+            effectivePositionChosen = firstStartingPos; //if the player has chosen to be the first then he occupies the 0 position in the grid
+        else if (positionChosen == 2) effectivePositionChosen = secondStartingPos;
+        else if (positionChosen == 3) effectivePositionChosen = thirdStartingPos;
+        else effectivePositionChosen = fourthStartingPos;
+        if (playersOrderList.get(positionChosen - 1) != null) {
+            throw new AlreadyTakenPositionException("You can't start from this position, its occupied");
         }
-        playersOrderList.add(positionChoosen - 1, player);
-        player.setPlayerPos(effectivePositionChoosen);
+        playersOrderList.add(positionChosen - 1, player);
+        player.setPlayerPos(effectivePositionChosen);
     }
 
     /**
@@ -161,7 +163,7 @@ public class FlightRoute {
      * This method is used to set the firstPlayer attribute
      */
     private void setFirstPlayer() {
-        playersOrderList.get(0).setFirstPlayer(true);
+        playersOrderList.getFirst().setFirstPlayer(true);
         for (int i = 1; i < playersOrderList.size(); i++) {
             playersOrderList.get(i).setFirstPlayer(false);
         }
@@ -175,7 +177,7 @@ public class FlightRoute {
      * @throws IllegalStateException if the flight route has no players.
      */
     public void addPlayerPos(Player player, int steps) throws IllegalStateException {
-        if (playersOrderList.size() == 0) {
+        if (playersOrderList.isEmpty()) {
             throw new IllegalStateException("There are no players in this route");
         }
         int tmp = nextEmptyPosition(player, steps);

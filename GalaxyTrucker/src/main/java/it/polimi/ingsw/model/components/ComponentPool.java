@@ -25,8 +25,6 @@ public class ComponentPool {
 
     /**
      * Class constructor.
-     * @param coveredTiles
-     * @param uncoveredTiles
      */
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
         createComponents();
@@ -129,8 +127,8 @@ public class ComponentPool {
         ObjectMapper mapper = new ObjectMapper();
         for(String file : fileSet){
             try(
-                    FileReader reader = new FileReader(stdPath + "/" + file);
-                    BufferedReader bufferedReader = new BufferedReader(reader);
+                FileReader reader = new FileReader(stdPath + "/" + file);
+                BufferedReader bufferedReader = new BufferedReader(reader);
             ){
                 tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>(){}));
             }

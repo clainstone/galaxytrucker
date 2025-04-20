@@ -1,9 +1,9 @@
-package it.polimi.ingsw.finitestatemachine.playerstate.start;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.util.concurrent.BrokenBarrierException;
@@ -31,7 +31,7 @@ public class StartPlayerState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setPrompt("The game has been initialized");
         messageBean.setGame(getGame());
         send(messageBean);

@@ -27,11 +27,17 @@ public abstract class ShipComponent {
     private Coordinates coordinates;
     private LoadType loadType;
     private String name;
+    private Boolean isSoldered;
+    private Boolean canBePutBack;
 
     /**
      * Void constructor used to deserialize from a json file using Jackson library
      */
-    public ShipComponent() {}
+    public ShipComponent() {
+        this.canBePutBack = true;
+        this.isSoldered = false;
+    }
+
 
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
@@ -39,7 +45,7 @@ public abstract class ShipComponent {
         this.east = east;
         this.west = west;
         this.coordinates = new Coordinates(0, 0);
-        this.loadType = LoadType.NONE;
+        isSoldered = false;
     }
     /**
      * Gets the north side of the component.
@@ -130,5 +136,21 @@ public abstract class ShipComponent {
      */
     public String getName(){
         return name;
+    }
+
+    public Boolean getIsSoldered(){
+        return isSoldered;
+    }
+
+    public void setIsSoldered(Boolean isSoldered){
+        this.isSoldered = isSoldered;
+    }
+
+    public Boolean getCanBePutBack(){
+        return canBePutBack;
+    }
+
+    public void setCanBePutBack(Boolean canBePutBack){
+        this.canBePutBack = canBePutBack;
     }
 }

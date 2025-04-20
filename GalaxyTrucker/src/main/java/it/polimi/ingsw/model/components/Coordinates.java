@@ -29,8 +29,11 @@ public class Coordinates {
      * Gets the row index (X-coordinates)
      */
     public int getX() { return x; }
+    public void setX(int x) { this.x = x; }
     /**
      * Gets the column index (Y-coordinates)
      */
     public int getY() { return y; }
+    public void setY(int y) {
+    }
 }

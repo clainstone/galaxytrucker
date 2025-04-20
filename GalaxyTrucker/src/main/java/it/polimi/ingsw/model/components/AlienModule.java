@@ -101,9 +101,9 @@ public class AlienModule extends ShipComponent{
      */
     public void connectCabin(Cabin cabin) throws AlreadyPresentException, CollectionSizeLimitExceeded {
         int numMaxConnectedCabins = 4;
-    
+
         if(connectedCabins.size() < numMaxConnectedCabins) {
-            if (connectedCabins.contains(cabin)) {
+            if (!connectedCabins.contains(cabin)) {
                 connectedCabins.addFirst(cabin);
             } else {
                 throw new AlreadyPresentException("The cabin is already connected");

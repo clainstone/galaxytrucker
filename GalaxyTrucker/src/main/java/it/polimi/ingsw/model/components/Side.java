@@ -12,8 +12,8 @@ public class Side {
     private SideType type;
     private boolean exposed;
 
-    public Side(){}
-
+    public Side(){
+    }
     public Side(SideType type) {
         this.type = type;
         this.exposed = false;
@@ -23,10 +23,10 @@ public class Side {
      * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
      */
     public SideType getType() { return type; }
-
-    public void setType(String type) {
-        this.type = SideType.valueOf(type);
+    public void setType(SideType type) {
+        this.type = type;
     }
+
     /**
      * Check if the side is exposed.
      */
@@ -36,6 +36,4 @@ public class Side {
      * @param exposed true to mark as exposed, false otherwise.
      */
     public void setExposed(boolean exposed) { this.exposed = exposed; }
-
-
 }

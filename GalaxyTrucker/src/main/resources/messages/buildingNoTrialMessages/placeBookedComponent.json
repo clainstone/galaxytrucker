@@ -1,0 +1,1 @@
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"PLACE_BOOKED_COMPONENT", "attributesMap": { "index" : "1", "x" : "5", "y" :  "8"}}

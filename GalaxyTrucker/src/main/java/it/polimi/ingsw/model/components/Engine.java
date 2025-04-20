@@ -22,7 +22,9 @@ public class Engine extends ShipComponent {
         this.isDouble = isDouble;
         this.setLoadType(LoadType.ENGINE);
     }
-    public Engine(){}
+    public Engine(){
+        setLoadType(LoadType.ENGINE);
+    }
 
     /**
      * Method for calculate the Power of the Engine
@@ -30,25 +32,24 @@ public class Engine extends ShipComponent {
      * @return the power of the engine
      */
     public int calculatePower() {
-        return (isDouble && isActive) ? 2 : 1;
+        return isDouble && isActive ? 2 : 1;
     }
 
     /**
      * Activate the Engine
+     *
+     * @return
      */
-    public void activate() { isActive = true; }
-
+    public void activate() { isActive = true;
+    }
     /**
      * Deactivate the Engine
      */
     public void deactivate() { isActive = false; }
-
     public boolean isActive() { return isActive; }
 
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
-
-    public boolean getiIsDouble() { return isDouble; }
-
+    public boolean IsDouble() { return isDouble; }
 }

@@ -1,22 +1,38 @@
 package it.polimi.ingsw.model.components;
 
-import org.junit.Assert;
-import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * @author Giosia Pacilli, Pietro Pallotta
+ */
 
 public class BatteryTest {
     Battery battery;
+
     @BeforeEach
     public void setUp() {
-        Battery battery = new Battery(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.DOUBLE_CONNECTOR), new Side(SideType.SMOOTH), 3);
+        battery = new Battery(new Side(), new Side(), new Side(), new Side(), 2);
     }
 
     @Test
-    public void testConsumeCharges() {
-        Battery battery = new Battery(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.DOUBLE_CONNECTOR), new Side(SideType.SMOOTH), 3);
-        Assert.assertSame(true, battery.consumeCharges(1));
-        Assert.assertSame(false, battery.consumeCharges(3));
+    public void testBattery() {
+        battery.setCurrentCharge(1);
+        assertEquals(2, battery.getMaxCharge());
+        assertEquals(1, battery.getCurrentCharge());
     }
 
-
+    @Test
+    public void consumeCharge() {
+        battery.setMaxCharge(2);
+        battery.setCurrentCharge(battery.getMaxCharge());
+        battery.consumeOneCharge();
+        assertTrue(battery.hasCharge());
+        battery.consumeOneCharge();
+        assertFalse(battery.isFull());
+        assertFalse(battery.hasCharge());
+        assertTrue(battery.isEmpty());
+    }
 }

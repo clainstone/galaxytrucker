@@ -1,11 +1,12 @@
-package it.polimi.ingsw.finitestatemachine.playerstate.start;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
-import it.polimi.ingsw.finitestatemachine.playerstate.building.BuildingEmptyHandState;
-import it.polimi.ingsw.finitestatemachine.playerstate.building.BuildingEmptyHandStateTrial;
+import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.BuildingEmptyHandState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.BuildingEmptyHandStateTrial;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
@@ -21,6 +22,7 @@ public class ChoosingRocketState extends PlayerState {
 
     public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
+        MessageBean messageBean = new MessageBean(getPlayer());
         setName("BUILDING_STATE");
         if (isSuperUser()) {
             setSomeoneSaidStart();
@@ -31,14 +33,13 @@ public class ChoosingRocketState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        grantCommand("ch", this::ChooseRocketCommand);
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+        grantCommand("CHOOSE_ROCKET_COMMAND", this::ChooseRocketCommand);
+        messageBean.addCommand("CHOOSE_ROCKET_COMMAND");
         messageBean.setPrompt("Choose a rocket");
         messageBean.setGameContextBean(getGame().getGameContextBean());
-        messageBean.addCommand("ch");
         send(messageBean);
     }
-
+    //devi prendere il lock sennò ci sono conflitti
     public void transitionAllPlayers() {
         for (Player player : getGame().getPlayerList()) {
             PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
@@ -68,25 +69,36 @@ public class ChoosingRocketState extends PlayerState {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         synchronized (gameContextBean) {
             Boolean someoneSaidStart = getGame().getGameContextBean().getSomeoneSaidStart();
-            MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+            MessageBean messageBean = new MessageBean(getPlayer());
             if (!someoneSaidStart) {
                 messageBean.setPrompt("Someone said Start, game has started.");
                 sendToAll(messageBean);
-                getGame().getGameContextBean().setSomeoneSaidStart(true);
+                gameContextBean.setSomeoneSaidStart(true);
+                if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
+                gameContextBean.setFirstDeckHolder("null");
+                gameContextBean.setSecondDeckHolder("null");
+                gameContextBean.setThirdDeckHolder("null");
+                initializeLastPlacedComponents(gameContextBean);
+                try {
+                    game.getFlightBoard().getTimer().start();
+                } catch (StillRunningTimerException e) {
+                    throw new IllegalStateException("Forbidden state");
+                }
             } else {
-                messageBean.setPrompt("Someone already said 'Start'"); //non lo levo il comando start
+                messageBean.setPrompt("Someone already said 'Start'");
                 send(messageBean);
+                return;
             }
         }
-        transitionAllPlayers();
+        transitionAllPlayers(); //da modificare opportunamente
     }
 
     private void ChooseRocketCommand(InputMessage inputMessage) {
         RocketColor rocketColor = null;
         try {
-            rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("attribute1"));
+            rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
-            MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+            MessageBean messageBean = new MessageBean(getPlayer());
             messageBean.setPrompt("This rocket color does not exist, try again");
             send(messageBean);
             return;
@@ -95,16 +107,16 @@ public class ChoosingRocketState extends PlayerState {
         synchronized (gameContextBean) {
             if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
                 gameContextBean.getRemainingRocketColor().remove(rocketColor);
-                Player player = getPlayerFiniteStateMachine().getPlayer();
+                Player player = getPlayer();
                 player.setRocketColor(rocketColor);
-                MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("You have selected rocket color :" + rocketColor.toString());
                 messageBean.setChoosenRocketColor(rocketColor);
                 messageBean.setGameContextBean(gameContextBean);
                 send(messageBean);
                 clearCommandMap();
             } else {
-                MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
+                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("This rocket has already been taken, try again");
                 send(messageBean);
                 return;
@@ -115,11 +127,17 @@ public class ChoosingRocketState extends PlayerState {
         } catch (InterruptedException | BrokenBarrierException e) {
             throw new RuntimeException(e);
         }
-        MessageBean messageBean = new MessageBean(getPlayerFiniteStateMachine().getPlayer());
-        grantCommand("s", this::StartGameCommand);
-        messageBean.setPrompt("Say 'start' to start the game");
-        messageBean.addCommand("s");
+        MessageBean messageBean = new MessageBean(getPlayer());
+        grantCommand("START", this::StartGameCommand);
+        messageBean.addCommand("START");
+        messageBean.setPrompt("Say 'START' to start the game");
         send(messageBean);
+    }
+
+    private void initializeLastPlacedComponents(GameContextBean gameContextBean) {
+        for(String player : game.getPlayerNickList()){
+            gameContextBean.addLastPlacedComponent(player, null);
+        }
     }
 
 

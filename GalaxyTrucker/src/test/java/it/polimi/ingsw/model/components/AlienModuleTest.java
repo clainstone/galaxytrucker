@@ -24,9 +24,14 @@ public class AlienModuleTest {
     public void testConnectCabin() {
         AlienModule alienModule1 = new AlienModule(new Side(SideType.DOUBLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
         Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
+        System.out.println(alienModule1.getConnectedCabins());
         alienModule1.connectCabin(cabin);
+
         Assert.assertSame(true, alienModule1.getConnectedCabins().contains(cabin));
         Assert.assertThrows(AlreadyPresentException.class, () -> alienModule1.connectCabin(cabin));
+        alienModule1.connectCabin(new Cabin());
+        alienModule1.connectCabin(new Cabin());
+        Assert.assertThrows("Max number of cabins (4) already connected", AlreadyPresentException.class, () -> alienModule1.connectCabin(cabin));
     }
 
     @Test

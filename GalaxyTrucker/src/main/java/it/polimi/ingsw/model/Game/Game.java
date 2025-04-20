@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.finitestatemachine.Command;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.components.ComponentPool;
+import it.polimi.ingsw.model.finitestatemachine.Command;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.messages.MessageWrapper;
@@ -36,6 +38,8 @@ public class Game {
     private Boolean isTrial;
     private CardVisitor cardVisitor;
     private GameContextBean gameContextBean;
+    private final int shipWidth = 7;
+    private final int shipHeight = 5;
     CyclicBarrier cyclicBarrier;
 
     public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
@@ -192,14 +196,15 @@ public class Game {
 
     /**
      * Sends the message to the player who is the sender of this message
+     *
      * @param message the messaged sent
      */
     public void acceptMessage(InputMessage message) {
         Player player = getPlayerByNickname(message.getSender());
-        if(player.getLock().tryLock()){
+        if (player.getLock().tryLock()) {
             player.acceptMessage(message);
-        }
-        else{
+            player.getLock().unlock();
+        } else {
             MessageBean messageBean = new MessageBean(player);
             messageBean.setPrompt("Wait, try again later your command is being processed");
             try {
@@ -299,4 +304,24 @@ public class Game {
         }
         throw new IllegalArgumentException("ERROR : Player not found");
     }
+
+    public int getShipWidth() {
+        return shipWidth;
+    }
+
+    public int getShipHeight() {
+        return shipHeight;
+    }
+
+
+    public Ship getShipByPlayer(Player player) {
+        if (playerList.contains(player)) {
+            return player.getShip();
+        } else throw new IllegalArgumentException("ERROR : Player not found");
+    }
+
+    public ComponentPool getComponentPool() {
+        return getFlightBoard().getComponentPool();
+    }
+
 }

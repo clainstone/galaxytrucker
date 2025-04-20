@@ -1,10 +1,13 @@
 package it.polimi.ingsw.model.board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.card.*;
+import it.polimi.ingsw.model.player.Player;
 
 import java.util.*;
 
@@ -173,19 +176,6 @@ public class FlightBoard {
     }
 
     /**
-     * Moves the timer by one box and start it
-     *
-     * @throws IllegalStateException if the timer is positioned on the last slot on the board
-     */
-    public void moveTimerToNextPosAndStartIt() throws IllegalStateException {
-        if (timerPosition == timerMaxSlots) {
-            throw new IllegalStateException("The timer has reached the maximum possible slots");
-        }
-        timerPosition++;
-        customTimer.start();
-    }
-
-    /**
      * @return the game's dice, it can be used multiple times as if there were multiple dice
      */
     public Dice getDice() {
@@ -291,6 +281,13 @@ public class FlightBoard {
      */
     public DeckMaster getDeckMaster() {
         return deckMaster;
+    }
+
+    public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
+        if(!(positionChosen>0 && positionChosen<=game.getPlayerNickList().size())){
+            throw new InvalidIndexException("Invalid parameter");
+        }
+        flightRoute.setStartingPos(player,positionChosen);
     }
 }
 

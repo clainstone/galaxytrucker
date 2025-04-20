@@ -1,14 +1,16 @@
 package it.polimi.ingsw.model.board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.player.Player;
 import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Model's representation of the game timer
@@ -21,52 +23,84 @@ public class CustomTimer {
      * it represents the Time since the timer has been started
      */
     private long startTime;
-    private long maxTime;
     private Timer timer;
     private FlightBoard flightBoard;
+    private ReentrantLock lock;
+    private volatile Boolean isRunning;
+    private int maxTime;
+    Task task;
 
     public CustomTimer(FlightBoard flightBoard, int maxTime) {
         this.flightBoard = flightBoard;
-        this.maxTime = maxTime;
-        this.timer = new Timer();
+        lock = new ReentrantLock();
     }
 
-    public void start() {
-        this.startTime = System.currentTimeMillis();
-        Task task = new Task();
-        timer.scheduleAtFixedRate(task, 0, 10);
+    public void start() throws StillRunningTimerException {
+        lock.lock();
+        try {
+            if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
+            else {
+                isRunning = true;
+                startTime = System.currentTimeMillis();
+                task = new Task();
+                timer = new Timer(true);
+                timer.scheduleAtFixedRate(task, 0, 1000);
+            }
+        } finally {
+            lock.unlock(); //serve per sbloccare il lucchetto in ogni caso
+        }
     }
+
 
     //serve per quando tutti i giocatori devono passare alla fase di costruzione della nave e il timer
     //non serve piú
     public void stop() {
-        timer.cancel();
+        lock.lock();
+        if (isRunning) {
+            isRunning = false;
+            timer.cancel();
+        }
+        lock.unlock();
     }
 
     public class Task extends TimerTask {
+
         @Override
         public void run() {
+            boolean toBeKilled = false;
+            boolean expired = false;
             if (System.currentTimeMillis() - startTime > maxTime) {
-                callback();
+                expired = true;
+            }
+            if (expired) {
+                lock.lock();
+                if (isRunning) {
+                    isRunning = false;
+                    toBeKilled = true;
+                    callback();
+                }
+                lock.unlock();
+            }
+            if (toBeKilled) {
                 timer.cancel();
             }
         }
     }
 
-    public void callback() {
+    private void callback() {
         Game game = flightBoard.getGame();
-        for(Player player : game.getPlayerList()){
+        for (Player player : game.getPlayerList()) {
             player.getLock().lock();
-            PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
-            PlayerState currentState = finiteStateMachine.getCurrentState();
-            TimerVisitor timerVisitor = new TimerVisitor();
-            currentState.acceptTimerVisitor(timerVisitor);
-
-
-            player.getLock().unlock();
+            try {
+                PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
+                PlayerState currentState = finiteStateMachine.getCurrentState();
+                TimerVisitor timerVisitor = new TimerVisitor();
+                currentState.acceptTimerVisitor(timerVisitor);
+            } finally {
+                player.getLock().unlock();
+            }
         }
     }
-
 }
 
 

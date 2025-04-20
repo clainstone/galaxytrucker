@@ -10,34 +10,50 @@ public class ShipDiscart {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
     private Ship ship;
+    private int maxComponents;
 
     /**
      * Used by jackson
      */
-    public ShipDiscart(){
-        this.numOfComponents = 0;
-        this.components = new ArrayList<ShipComponent>();
+    public ShipDiscart() {
+
     }
 
     /**
      * Class constructor
+     *
      * @param ship reference to the ship of which this class is a part
      */
-    public ShipDiscart(Ship ship){
+    public ShipDiscart(Ship ship) {
         this.numOfComponents = 0;
         this.ship = ship;
         this.components = new ArrayList<>();
+        this.maxComponents = 2;
     }
-    public ArrayList<ShipComponent> getComponents(){
+
+    public ArrayList<ShipComponent> getComponents() {
         return components;
     }
 
-    public void setAddComponent(ShipComponent component){
+    public void AddComponent(ShipComponent component) {
         components.add(component);
         numOfComponents++;
     }
 
-    public int getNumOfComponents(){
+
+    public Boolean isFull() {
+        return numOfComponents == maxComponents;
+    }
+
+    public Boolean isEmpty() {
+        return numOfComponents == 0;
+    }
+
+    public int getNumOfComponents() {
         return numOfComponents;
+    }
+
+    public ShipComponent removeComponent(int index) {
+        return components.remove(index);
     }
 }
