@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 //Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
-//La lista di Promptreceivers serve per indicare coloro che devono vedere il prompt
+//La lista di PromptReceivers serve per indicare coloro che devono vedere il prompt
 
 /**
  * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json.

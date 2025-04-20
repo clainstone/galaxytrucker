@@ -1,7 +1,5 @@
-package it.polimi.ingsw.model.component;
+package it.polimi.ingsw.model.components;
 
-import it.polimi.ingsw.model.components.ComponentPool;
-import it.polimi.ingsw.model.components.ShipComponent;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 

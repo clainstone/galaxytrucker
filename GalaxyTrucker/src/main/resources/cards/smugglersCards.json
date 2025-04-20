@@ -1,5 +1,5 @@
 [
-  {"uniqueID": "37", "name" : "SMUGGLERS_CARD", "level" : "ONE", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrenght": "4", "lostGoods" : "2", "goodsList" :  [{"color" : "YELLOW"},{"color" : "GREEN"}, {"color" : "BLUE"}]},
-  {"uniqueID": "38", "name" : "SMUGGLERS_CARD", "level" : "TWO", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrenght": "8", "lostGoods" : "3", "goodsList" :  [{"color" : "RED"},{"color" : "YELLOW"}, {"color" : "YELLOW"}]}
+  {"uniqueID": "37", "name" : "SMUGGLERS_CARD", "level" : "ONE", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrength": "4", "lostGoods" : "2", "goodsList" :  [{"color" : "YELLOW"},{"color" : "GREEN"}, {"color" : "BLUE"}]},
+  {"uniqueID": "38", "name" : "SMUGGLERS_CARD", "level" : "TWO", "isTrialRunCard": "true", "lostDays": "1","requiredCannonStrength": "8", "lostGoods" : "3", "goodsList" :  [{"color" : "RED"},{"color" : "YELLOW"}, {"color" : "YELLOW"}]}
 
 ]
