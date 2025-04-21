@@ -27,6 +27,7 @@ public class Server implements VirtualServer {
         lobbyController = new LobbyController(this);
         outboundQueue = lobbyController.getOutboundQueue();
         serverRMI = new ServerRMI(this);
+        //ANDRA' ISTANZIATO IL SERVERSOCKET
         playersToControllers = new HashMap<>();
     }
 
@@ -41,10 +42,10 @@ public class Server implements VirtualServer {
                 //LA RIGA QUA SOPRA (COPIATA DA GAMECONTROLLER, CHE CONTROLLAVA I COMANDI IN INPUT PER CAPIRE SE FERMARSI A LEGGERE) VA RIFATTA
                 //NON SO BENE COME (IMMAGINO FACENDO getType(), MA ANDREBBE DECISA UNA CONVENZIONE ANCHE QUA PER FAR MORIRE IL THREAD DAEMON
 
-                new Thread(() -> acceptMessage(message)).start();
+                new Thread(() -> acceptMessageOutput(message)).start();
                 Thread.sleep(1);
             } catch (InterruptedException e) {
-                System.out.println("ERROR : InterruptedException has been thrown in LobbyController listener"); //non deve andare al player é di debug
+                System.out.println("ERROR : InterruptedException has been thrown in Server listener"); //non deve andare al player é di debug
                 e.printStackTrace();
             }
         }
@@ -58,10 +59,22 @@ public class Server implements VirtualServer {
     //si può fare che Server comunica con ServerSocket e ServerRMI allo stesso identico modo, tramite una interfaccia.
     //Per ognuno di loro ha solo bisogno del metodo acceptMessageOutput e lookForPlayer
 
+    public void acceptMessageOutput(Message message) {
+        VirtualSpecificServer correctServer = lookForPlayerInServers(//VA APERTO IL MESSAGEBEAN PER CERCARE IL DESTINATARIO);
+        //POI, CHIAMA IL GIUSTO ACCEPTMESSAGEOUTPUT() (METODO DI VIRTUALSPECIFICSERVER).
+        // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
+    }
+
+    private VirtualSpecificServer lookForPlayerInServers(String playerNickname) {
+        //CERCA PRIMA IN SERVER RMI
+
+        //ANDRA' IMPLEMENTATA LA RICERCA NEL SERVERSOCKET
+
+        //SE NON LO TROVA IN NESSUNO DEI DUE LANCIAMO ERRORE DI DEBUG
+    }
+
     //METODO LOOKFORPLAYERINSERVERS
     //VIENE CHIAMATO TRAMITE NUOVO THREAD NEL listen() E VA A CERCARE IL GIOCATORE NEL CORRETTO SERVER (RMI O SOCKET)
-    //POI, CHIAMA IL GIUSTO ACCEPTMESSAGEOUTPUT() (METODO DI VIRTUALSPECIFICSERVER).
-    // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
 
     //acceptMessageInput() metodo che prende un messaggio in input dal client e lo infila nella giusta InboundQueue (presa dalla
     //mappa tramite nickname o in quella del LobbyController)

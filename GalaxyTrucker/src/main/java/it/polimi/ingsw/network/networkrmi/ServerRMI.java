@@ -9,6 +9,7 @@ import java.util.Map;
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     //field List<VirtualClientControllerRMI> clients (NOTA: mi sa che si può ottimizzare per le molteplici partite)
     //mappa con anche nickname giocatori
+
     //inbounqueue
     //field Server
 
