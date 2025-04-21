@@ -2,24 +2,23 @@ package it.polimi.ingsw.lobby;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
-import it.polimi.ingsw.exceptions.EmptyLobbyException;
+import it.polimi.ingsw.exceptions.InvalidInputException;
 
-import java.util.HashMap;
 import java.util.LinkedList;
-import java.util.NoSuchElementException;
 
 /**
- * Represents a singular Lobby of maximum 4 players. It is created by a player, which is the first to join it.
- * When all players are ready to start the game, this Lobby dies and the players go to the Game.
+ * Represents a singular Lobby. It is created by a player, which is the first to join it. He also decides the number of players for this Lobby (between 2 and 4).
+ * When there is the right number of players in this Lobby, this Lobby dies and the players go to the Game.
  * The management of the Lobby objects is done by the LobbyController.
+ * @author Daniele Panza
  */
 public class Lobby {
     private int numOfCurrentPlayers;
     private int numOfMaxPlayers;
     private LinkedList<String> players;
 
-    //Mappa con i nickname (String) dei player e le loro corrispettive fsm ()
-    private HashMap<String, lobbyFiniteMachine> machines;
+    //attributo che rappresenta se ci si può unire a questa lobby (open), oppure se non ci si può unire (perché piena, o perché il creatore non ha ancora deciso il numero di giocatori)
+    private boolean open;
 
     /**
      * Class constructor.
@@ -28,7 +27,10 @@ public class Lobby {
      */
     public Lobby(String playerNickName) {
         players = new LinkedList<>();
+        numOfCurrentPlayers = 0;
+        numOfMaxPlayers = 2; //va dato un valore iniziale per poter fare il confronto dentro la join senza errori
         join(playerNickName);
+        open = false;
     }
 
     /**
@@ -40,77 +42,79 @@ public class Lobby {
     public void join(String playerNickName) throws AlreadyPresentException, CollectionSizeLimitExceeded {
         if(numOfCurrentPlayers < numOfMaxPlayers) {
             if(!players.contains(playerNickName)) {
-                players.put(playerNickName, false);
+                players.addFirst(playerNickName);
                 numOfCurrentPlayers++;
+                if(numOfCurrentPlayers == numOfMaxPlayers) {
+                    open = false;
+                }
             } else {
                 throw new AlreadyPresentException("Player already joined"); //messaggio "di debug"
             }
         } else {
-            throw new CollectionSizeLimitExceeded("This Lobby is full"); //messaggio da mostrare all'utente
+            throw new CollectionSizeLimitExceeded("This Lobby is already full"); //messaggio "di debug"
         }
-
     }
+    //nota: io sincronizzo in LobbyController, in modo tale che un solo thread alla volta va a chiamare join().
+    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
+    //abbia senso sinceramente.
 
     /**
-     * Disconnects a specific player from this Lobby.
-     * @param playerNickName the name of the player to be disconnected
-     * @throws NoSuchElementException if the player to be disconnected is not found in this Lobby
+     * Sets the number of players for this match.
+     * @param numOfMaxPlayers the number of players for this match (must be between 2 and 4)
+     * @throws InvalidInputException if the number of players chosen is not between 2 and 4
      */
-    public void Leave(String playerNickName) throws NoSuchElementException {
-        Boolean playerRemoved = players.remove(playerNickName);
-
-        if(playerRemoved != null) {
-            numOfCurrentPlayers--;
+    public void setNumOfMaxPlayers(int numOfMaxPlayers) throws InvalidInputException {
+        if(numOfMaxPlayers >= 2 && numOfMaxPlayers <= 4) {
+            this.numOfMaxPlayers = numOfMaxPlayers;
+            open = true;
         } else {
-            throw new NoSuchElementException("The player was not in this lobby"); //messaggio "di debug"
-        }
-
-        if(numOfCurrentPlayers == 0) {
-            throw new EmptyLobbyException("The lobby is now empty. It should be destroyed soon"); //messaggio "di debug"
+            throw new InvalidInputException("Maximum number of player for this match must be between 2 and 4"); //messaggio per il giocatore
         }
     }
-
-    /**
-     * getter of NumOfCurrentPlayers.
-     * @return the number of players currently in this Lobby
-     */
-    public int getNumOfCurrentPlayers() {
-        return numOfCurrentPlayers;
-    }
-
-    /**
-     * getter of the map of players in this Lobby.
-     * @return the HashMap of Players in this Lobby
-     */
-    public HashMap<String, Boolean> getPlayers() {
-        return players;
-    }
-
-    /**
-     * Calculates the number of players that are ready in this Lobby.
-     */
-    private int calculateReadyPlayers() {
-        int numOfReadyPlayers = 0;
-
-        for (Boolean isReady : players.values()) {
-            if(isReady) {
-                numOfReadyPlayers++;
-            }
-        }
-
-        return numOfReadyPlayers;
-    }
+    //nota differente: credo vada reso impossibile a chiunque unirsi alla lobby fino a che il creatore della lobby non
+    //decide il numero di giocatori per questa partita.
 
     /**
      * Gives info on what is the current status of the Lobby.
-     * It is shown in terms of number of players ready on the number of players in the Lobby
+     * It is shown in terms of number of players on the number of maximum players in this Lobby, combined with the names of the players.
      * @return a String containing the info on the current status
      */
     public String showStatus() {
-        int numOfReadyPlayers = calculateReadyPlayers();
-        return numOfReadyPlayers + "/" + numOfCurrentPlayers + " players are ready";
+        StringBuilder status = new StringBuilder(numOfCurrentPlayers + "/" + numOfMaxPlayers + " players are in this lobby. The names of the players are:");
+        int counter = 1;
+        for (String pl : players) {
+            status.append(" " + counter + ": " + pl);
+            counter++;
+        }
+
+        return status.toString();
     }
-    //non credo sia il modo giusto di restituire un prompt al player. Probabilmente dovrei costruire un Message?
-    //forse ha senso avere questo metodo che crea questa String, e LobbyController, che ha invocato questo metodo,
-    //che crea il Message inserendo questa String come Prompt
+    //nota: io sincronizzo in LobbyController, in modo tale che non ci possa essere un altro thread che esegue join() mentre
+    //sto calcolando i giocatori presenti nella lobby.
+    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
+    //abbia senso sinceramente.
+
+    /**
+     * Gives info on whether this Lobby is full or not.
+     * @return the answer to the question "Is this lobby full?" as a boolean
+     */
+    public boolean isFull() {
+        if(numOfCurrentPlayers == numOfMaxPlayers) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+    //nota: io sincronizzo in LobbyController, in modo tale che non ci possa essere un altro thread che esegue join() mentre
+    //sto calcolando i giocatori presenti nella lobby.
+    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
+    //abbia senso sinceramente.
+
+    /**
+     * Gives info on whether this Lobby is open or not.
+     * @return the answer to the question "Is this lobby open?" as a boolean
+     */
+    public boolean isOpen() {
+        return open;
+    }
 }

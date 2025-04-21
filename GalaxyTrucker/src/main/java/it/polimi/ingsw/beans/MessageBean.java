@@ -95,6 +95,15 @@ public class MessageBean {
         promptReceivers.add(receiver.getNickname()); //to change promptReceivers it's necessary to call setPromptReceivers
     }
 
+    /**
+     * Class constructor that does not need a Player object, but only the nickname.
+     * @param nickname the nickname of the player receiving this Message
+     */
+    public MessageBean(String nickname) {
+        promptReceivers = new ArrayList<>();
+        promptReceivers.add(nickname);
+    }
+
 
     public String getPrompt() {
         return prompt;
