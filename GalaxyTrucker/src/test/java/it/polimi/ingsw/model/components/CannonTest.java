@@ -42,7 +42,7 @@ public class CannonTest {
     }
 
     @Test
-    public void testsetIsDouble() {
+    public void testSetIsDouble() {
         Cannon cannon = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), true);
         Boolean isDouble = cannon.isDouble();
         Assert.assertEquals(true, isDouble);
