@@ -124,6 +124,7 @@ public class LobbyController implements Controller {
         lobby.join(playerNickname);
 
         if(lobby.isFull()) {
+            //POTREI CHIAMARE UN METODO "STARTGAME" IN CUI FARE I PASSAGGI QUA ELENCATI:
             //CREA PARTITA
             //CREA GAMECONTROLLER
             //INSERISCI GAMECONTROLLER NEL SERVER
@@ -132,6 +133,7 @@ public class LobbyController implements Controller {
     }
 
     //CREATE NEW LOBBY (METODO)
+    //crea ed aggiunge la Lobby tra quelle disponibili
 
     public void getStatus(InputMessage message) {
         //DA IMPLEMENTARE
@@ -142,17 +144,12 @@ public class LobbyController implements Controller {
         //NON SONO RIUSCITO, PER ORA, A TROVARE UNA SOLUZIONE (CHE PERO' CREDO ESISTA)
     }
 
-    //implementazione dei 2 comandi: setup (create new lobby; join lobby) e getstatuslobby
+    /**
+     * Gives access to the LinkedBlockingQueue of Messages addressed towards the network present in this LobbyController.
+     * @return the LinkedBlockingQueue of Messages going towards the network
+     */
+    public LinkedBlockingQueue<Message> getOutboundQueue() {
+        return outboundQueue;
+    }
 
-    //createNewLobby
-    //crea ed aggiunge la Lobby tra quelle disponibili
-
-    //startGame?
-    //più corretto fare un getReady. Segna come true (ready) il giocatore nella Lobby (magari la lista di Player si può
-    // fare come mappa con booleani collegati ad ogni player), e poi conta il numero di true nella mappa, lo confronta
-    // con il numero di giocatori nella lobby, se è < allora non si fa nulla (si attende che gli altri mettano pronto)
-    //o, MEGLIO, si restituisce un messaggio tipo "2/3 pronti". Se è == allora si controlla che sia > 1 (per evitare che
-    //un giocatore da solo faccia partire la partita). In caso sia un solo giocatore, gli si restituisce "Attendi che si
-    //uniscano altri giocatori". Se invece tutto va bene, gli si restituisce "3/3 giocatori pronti. Creazione partita
-    // in corso", e si crea il GameController, e poi lo si va a inserire tra i controller del server
 }
