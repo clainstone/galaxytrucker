@@ -16,7 +16,6 @@ public class Alien extends CrewMember {
         alien = true;
         this.color = color;
     }
-
     /**
      * Class constructor.
      */
@@ -28,5 +27,8 @@ public class Alien extends CrewMember {
      */
     public AlienColor getColor() {
         return color;
+    }
+    public void setColor(AlienColor color) {
+        this.color = color;
     }
 }

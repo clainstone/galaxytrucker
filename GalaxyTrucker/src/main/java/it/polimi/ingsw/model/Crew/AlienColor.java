@@ -11,7 +11,6 @@ public enum AlienColor {
      * color purple
      */
     PURPLE,
-
     /**
      * color brown
      */
