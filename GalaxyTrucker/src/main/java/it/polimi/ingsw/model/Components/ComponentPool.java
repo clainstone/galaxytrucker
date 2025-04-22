@@ -30,10 +30,10 @@ public class ComponentPool {
         this.uncoveredTiles = uncoveredTiles;
         createComponents();
     }
-    /**
-     * Default constructor
-     */
     public ComponentPool() {
+        coveredTiles = new ArrayList<>();
+        uncoveredTiles = new ArrayList<>();
+        createComponents();
     }
 
     /**
@@ -41,11 +41,7 @@ public class ComponentPool {
      * @return an ArrayList of ShipComponents representing the currently covered tiles
      */
     public ArrayList<ShipComponent> getCoveredTiles() {
-        try {
-            return new ArrayList<>(coveredTiles);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return coveredTiles;
     }
     /**
      * This method is used by Jackson framework to reconstruct this class in the view
@@ -61,11 +57,7 @@ public class ComponentPool {
      * @author Alessandro Palliccia
      */
     public ArrayList<ShipComponent> getUncoveredTiles() {
-        try {
-            return new ArrayList<>(uncoveredTiles);
-        } catch (NullPointerException e) {
-            return null;
-        }
+        return uncoveredTiles;
     }
     /**
      * This method is used by Jackson framework to deserialize the state message used to display the view

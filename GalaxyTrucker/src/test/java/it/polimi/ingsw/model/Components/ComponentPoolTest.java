@@ -1,41 +1,40 @@
 package it.polimi.ingsw.model.Components;
 
-import org.junit.Test;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.*;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 public class ComponentPoolTest {
 
+    ComponentPool componentPool;
+
     @BeforeEach
-    public void SetUpcreateComponentTest() {
-        ComponentPool pool = new ComponentPool();
+    public void SetUp() {
+        componentPool = new ComponentPool();
     }
 
     @Test
-    public void testComponentsCreation(){
-        ArrayList<ShipComponent> componentPools = new ArrayList<>();
-        ArrayList<ShipComponent> componentPools1 = new ArrayList<>();
-        ComponentPool componentPool = new ComponentPool(componentPools, componentPools1);
-        for(ShipComponent component : componentPool.getCoveredTiles()){
-            System.out.println(component.toString() + "   "+ component.getId());
+    public void testComponentLoadTiles(){
+        List<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
+        assertNotNull(coveredTiles);
+        assertFalse(coveredTiles.isEmpty());
+
+        for(ShipComponent component : coveredTiles){
+            assertNotNull(component);
         }
     }
 
-    public Set<String> listFilesUsingJavaIO(String dir) {
-        return Stream.of(new File(dir).listFiles())
-                .filter(file -> !file.isDirectory())
-                .map(File::getName)
-                .collect(Collectors.toSet());
-    }
-
     @Test
-    public void TestuncvoerCoveredComponent(){
-
+    public void testUncoveredCoveredTiles(){
+        ShipComponent component = componentPool.uncoverCoveredComponent();
+        assertNotNull(component);
+        assertTrue(componentPool.getCoveredTiles().contains(component));
     }
-
 }
