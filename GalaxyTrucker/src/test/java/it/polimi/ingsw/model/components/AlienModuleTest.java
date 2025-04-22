@@ -1,14 +1,12 @@
-package it.polimi.ingsw.model.components;
+package it.polimi.ingsw.model.Components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.AlienColor;
+import it.polimi.ingsw.model.Goods.*;
+import it.polimi.ingsw.model.Crew.*;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
-import javax.swing.plaf.synth.ColorType;
-import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
 public class AlienModuleTest {

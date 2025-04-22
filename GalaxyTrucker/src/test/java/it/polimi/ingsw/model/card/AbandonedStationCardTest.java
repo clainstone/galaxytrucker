@@ -1,11 +1,9 @@
-package it.polimi.ingsw.model.card;
+package it.polimi.ingsw.model.Card;
 
-import it.polimi.ingsw.model.others.Goods;
-import it.polimi.ingsw.model.others.GoodsColor;
+import it.polimi.ingsw.model.Goods.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /**

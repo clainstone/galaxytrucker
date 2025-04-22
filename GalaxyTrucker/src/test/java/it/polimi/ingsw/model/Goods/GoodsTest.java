@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.others;
+package it.polimi.ingsw.model.Goods;
 
 //PIETRO
 

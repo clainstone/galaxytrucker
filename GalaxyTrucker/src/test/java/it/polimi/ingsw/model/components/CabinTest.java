@@ -1,20 +1,14 @@
-package it.polimi.ingsw.model.components;
+package it.polimi.ingsw.model.Components;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
-import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.Alien;
-import it.polimi.ingsw.model.others.AlienColor;
-import it.polimi.ingsw.model.others.CrewMember;
+import it.polimi.ingsw.model.Crew.*;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 
 public class CabinTest {
     Cabin cabin;
@@ -98,9 +92,9 @@ public class CabinTest {
     @Test
     public void removeCrewMember() {
         Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
-        cabin.addCrewMember(new CrewMember(true));
+        cabin.addCrewMember(new CrewMember());
         cabin.removeCrewMember();
-        Assert.assertFalse(cabin.getCrewMembers().contains(new CrewMember(true)));
+        Assert.assertFalse(cabin.getCrewMembers().contains(new CrewMember()));
         Assert.assertThrows("No crew member found", NoSuchElementException.class, () -> cabin.removeCrewMember());
 
     }
@@ -108,13 +102,13 @@ public class CabinTest {
     @Test
     public void TestaddCrewMember() {
         Cabin cabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
-        CrewMember crewMember = new CrewMember(true);
+        CrewMember crewMember = new CrewMember();
         cabin.addCrewMember(crewMember);
         Assert.assertEquals(crewMember, cabin.getCrewMembers().get(0));
         Assert.assertThrows("Max number of CrewMembers (1 Alien) already present on board", CrewMembersLimitExceeded.class, ()->cabin.addCrewMember(new CrewMember(true)));
         cabin.removeCrewMember();
-        cabin.addCrewMember(new CrewMember(false));
-        cabin.addCrewMember(new CrewMember(false));
+        cabin.addCrewMember(new CrewMember());
+        cabin.addCrewMember(new CrewMember());
         Assert.assertThrows("Max number of CrewMembers (2 Humans) already present on board", CrewMembersLimitExceeded.class, ()->cabin.addCrewMember(new CrewMember(false)));
 
     }
@@ -140,7 +134,7 @@ public class CabinTest {
         Assert.assertEquals(0, cabin.getCrewMembers().size());
         Assert.assertThrows("The alien module was not found connected to this cabin", NoSuchElementException.class, ()->cabin.disconnectAlienModule(alienModule));
         cabin.connectAlienModule(alienModule1);
-        cabin.addCrewMember(new CrewMember(false));
+        cabin.addCrewMember(new CrewMember());
         cabin.disconnectAlienModule(alienModule1);
         Assert.assertSame(false, cabin.getModules().contains(alienModule));
 

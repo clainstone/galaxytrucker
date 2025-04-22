@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.components;
+package it.polimi.ingsw.model.Components;
 
 import java.util.*;
 
@@ -6,9 +6,9 @@ import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.crew.Alien;
-import it.polimi.ingsw.model.others.crew.AlienColor;
-import it.polimi.ingsw.model.others.crew.CrewMember;
+import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.Crew.AlienColor;
+import it.polimi.ingsw.model.Crew.CrewMember;
 
 /**
  * JAVADOC CHECKED(temp note)
