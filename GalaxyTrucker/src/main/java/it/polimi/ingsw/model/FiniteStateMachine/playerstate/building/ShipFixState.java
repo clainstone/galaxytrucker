@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
+package it.polimi.ingsw.model.FiniteStateMachine.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
@@ -9,11 +9,11 @@ import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
-import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
-import it.polimi.ingsw.model.player.PlayerHand;
+import it.polimi.ingsw.model.Components.Coordinates;
+import it.polimi.ingsw.model.Components.ShipComponent;
+import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.Player.PlayerHand;
 
 public class ShipFixState extends PlayerState {
 

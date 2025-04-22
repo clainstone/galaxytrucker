@@ -1,9 +1,9 @@
-package it.polimi.ingsw.model.finitestatemachine.playerstate.building;
+package it.polimi.ingsw.model.FiniteStateMachine.playerstate.building;
 
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.components.Cabin;
-import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.Components.Cabin;
+import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
 
 import java.util.ArrayList;
 
