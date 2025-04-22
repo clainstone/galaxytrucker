@@ -149,7 +149,7 @@ public class Cabin extends ShipComponent{
         if(hasFreeSpace) {
             crewMembers.addFirst(member);
         } else {
-            if(crewMembers.getFirst().getAlien()) {
+            if(crewMembers.getFirst().isAlien()) {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
             } else {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
@@ -166,7 +166,7 @@ public class Cabin extends ShipComponent{
             return false;
         }
 
-        if(crewMembers.getFirst().getAlien()) {
+        if(crewMembers.getFirst().isAlien()) {
             return true;
         } else {
             if(crewMembers.size() >= 2) {
@@ -207,7 +207,7 @@ public class Cabin extends ShipComponent{
             return true;
         }
 
-        if(crewMembers.getFirst().getAlien()) {
+        if(crewMembers.getFirst().isAlien()) {
             Alien memberToBeChecked = (Alien) crewMembers.getFirst();
             AlienColor crewColor = memberToBeChecked.getColor();
             for (AlienModule connectedAlienModule : connectedAlienModules) {
