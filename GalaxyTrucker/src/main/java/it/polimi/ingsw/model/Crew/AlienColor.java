@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.others.crew;
+package it.polimi.ingsw.model.Crew;
 
 /**
  * JAVADOC CHECKED(temp note)

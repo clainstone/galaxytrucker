@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Components.*;
-import it.polimi.ingsw.model.Crew.Alien;
-import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Player.Player;
 
 import java.util.*;
