@@ -24,54 +24,50 @@ public class CustomTimer {
      */
     private long startTime;
     private Timer timer;
-    private FlightBoard flightBoard;
-    private ReentrantLock lock;
+    private final FlightBoard flightBoard;
+    private final ReentrantLock lock;
     private volatile Boolean isRunning;
-    private int maxTime;
+    private final int maxTime;
     Task task;
 
     public CustomTimer(FlightBoard flightBoard, int maxTime) {
         this.flightBoard = flightBoard;
+        this.maxTime = maxTime;
         lock = new ReentrantLock();
+        isRunning = false;
     }
 
     public void start() throws StillRunningTimerException {
         lock.lock();
         try {
             if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
-            else {
-                isRunning = true;
-                startTime = System.currentTimeMillis();
-                task = new Task();
-                timer = new Timer(true);
-                timer.scheduleAtFixedRate(task, 0, 1000);
-            }
+            isRunning = true;
+            startTime = System.currentTimeMillis();
+            task = new Task();
+            timer = new Timer(true);
+            timer.scheduleAtFixedRate(task, 0, 1000);
         } finally {
             lock.unlock(); //serve per sbloccare il lucchetto in ogni caso
         }
     }
 
-
-    //serve per quando tutti i giocatori devono passare alla fase di costruzione della nave e il timer
-    //non serve piú
     public void stop() {
         lock.lock();
-        if (isRunning) {
-            isRunning = false;
-            timer.cancel();
+        try {
+            if (isRunning) {
+                isRunning = false;
+                timer.cancel();
+            }
+        } finally {
+            lock.unlock();
         }
-        lock.unlock();
     }
 
     public class Task extends TimerTask {
-
         @Override
         public void run() {
             boolean toBeKilled = false;
-            boolean expired = false;
-            if (System.currentTimeMillis() - startTime > maxTime) {
-                expired = true;
-            }
+            boolean expired = System.currentTimeMillis() - startTime > maxTime;
             if (expired) {
                 lock.lock();
                 if (isRunning) {
@@ -94,8 +90,7 @@ public class CustomTimer {
             try {
                 PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
                 PlayerState currentState = finiteStateMachine.getCurrentState();
-                TimerVisitor timerVisitor = new TimerVisitor();
-                currentState.acceptTimerVisitor(timerVisitor);
+                currentState.acceptTimerVisitor(new TimerVisitor());
             } finally {
                 player.getLock().unlock();
             }

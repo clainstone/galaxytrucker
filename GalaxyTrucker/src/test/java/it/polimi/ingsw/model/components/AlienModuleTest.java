@@ -53,6 +53,6 @@ public class AlienModuleTest {
         alienModule.connectCabin(cabin);
         cabin.connectAlienModule(alienModule);
         alienModule.removeFromCabins();
-        Assert.assertEquals(false, cabin.getModules().contains(alienModule));
+        assertFalse(cabin.getModules().contains(alienModule));
     }
 }

@@ -10,7 +10,7 @@ import static junit.framework.Assert.*;
 
 //da correggere
 
-public class FlightRouteTestTrial{
+public class FlightRouteTest {
     private FlightRoute route;
     private Player player1;
     private Player player2;
