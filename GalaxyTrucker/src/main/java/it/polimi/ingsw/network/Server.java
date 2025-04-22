@@ -15,6 +15,11 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Messi i commenti perche' da errori e non fa compilare durante il testing
+ */
+
+/*
 public class Server implements VirtualServer {
     private final VirtualSpecificServer serverRMI;
     //MANCA IL FIELD SERVERSOCKET (ANDRA' MESSO QUANDO IMPLEMENTIAMO LA TECNOLOGIA SOCKET). IDEM VANNO SISTEMATI I VARI METODI QUA SOTTO PER FAR SI' CHE LA SOCKET SIA INTEGRATA CORRETTAMENTE
@@ -27,6 +32,7 @@ public class Server implements VirtualServer {
     /**
      * Class constructor.
      */
+    /*
     public Server() {
         lobbyController = new LobbyController(this);
         serverRMI = new ServerRMI(this);
@@ -34,11 +40,13 @@ public class Server implements VirtualServer {
         playersToControllers = new HashMap<>();
     }
 
+
     /**
      * Listens to incoming messages from the Model, and passes them to the correct VirtualSpecificServer.
      * In order to choose which VirtualSpecificServer to pass the messages to, it looks for the receiver in the VirtualSpecificServers.
      * @param outboundQueue the LinkedBlockingQueue of Messages that this method listens from
      */
+    /*
     @Override
     public void listen(LinkedBlockingQueue<Message> outboundQueue) {
         while(true) {
@@ -69,7 +77,7 @@ public class Server implements VirtualServer {
             MessageWrapper wrapper = (MessageWrapper) message;
 
         }
-        VirtualSpecificServer correctServer = lookForPlayerInServers(//wrapper.getJsonMessage().deserialize().getPromptReceivers().get(0)); //NON SO COME FARE DESERIALIZE(), inoltre non so se la chiamata che passa per getJsonMessage vada a modificare la stringa, e quindi vada poi re-serializzata
+        VirtualSpecificServer correctServer = lookForPlayerInServers(wrapper.getJsonMessage().deserialize().getPromptReceivers().get(0)); //NON SO COME FARE DESERIALIZE(), inoltre non so se la chiamata che passa per getJsonMessage vada a modificare la stringa, e quindi vada poi re-serializzata
         correctServer.acceptMessageOutput(message); // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
     }
 
@@ -126,3 +134,4 @@ public class Server implements VirtualServer {
     //va messa una inboundqueue e una outbound queue nel LobbyController, altrimenti come fa ad arrivare lì il comando
     //per la creazione di una nuova Lobby?
 }
+*/

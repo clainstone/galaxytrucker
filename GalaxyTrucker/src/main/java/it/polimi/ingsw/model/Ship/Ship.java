@@ -3,11 +3,11 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
-import it.polimi.ingsw.model.components.*;
-import it.polimi.ingsw.model.others.crew.Alien;
-import it.polimi.ingsw.model.others.crew.AlienColor;
-import it.polimi.ingsw.model.others.crew.CrewMember;
-import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.model.Components.*;
+import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.Crew.AlienColor;
+import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.Player.Player;
 
 import java.util.*;
 import java.util.List;

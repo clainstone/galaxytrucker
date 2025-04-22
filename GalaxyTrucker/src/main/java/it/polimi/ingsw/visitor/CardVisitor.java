@@ -5,7 +5,7 @@ package it.polimi.ingsw.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.card.*;
+import it.polimi.ingsw.model.Card.*;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind

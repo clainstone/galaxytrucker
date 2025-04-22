@@ -1,6 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
-import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.Components.ShipComponent;
 
 /**
  * @deprecated
