@@ -37,6 +37,8 @@ public class LobbyController implements Controller {
         playerToLobby = new HashMap<>();
         activeLobbies = new LinkedList<>();
         lobbyExecutor = new LobbyExecutor(this);
+        new Thread(() -> server.listen(outboundQueue)).start();
+        //VA FATTO PARTIRE UN THREAD DI SERVER CHE ESEGUE LISTEN SU THIS.OUTBOUNDUQUE
     }
 
     /**
@@ -144,12 +146,10 @@ public class LobbyController implements Controller {
         //NON SONO RIUSCITO, PER ORA, A TROVARE UNA SOLUZIONE (CHE PERO' CREDO ESISTA)
     }
 
-    /**
-     * Gives access to the LinkedBlockingQueue of Messages addressed towards the network present in this LobbyController.
-     * @return the LinkedBlockingQueue of Messages going towards the network
-     */
-    public LinkedBlockingQueue<Message> getOutboundQueue() {
-        return outboundQueue;
+    //in teoria eredita il javadoc dall'interfaccia
+    @Override
+    public LinkedBlockingQueue<InputMessage> getInboundQueue() {
+        return inboundQueue;
     }
 
 }

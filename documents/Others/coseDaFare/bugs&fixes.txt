@@ -9,7 +9,7 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
 -la outbound queue nel GameController va rimossa (va solo passata al Model, non tenuta nel controller)
 -ParseToBoolean in Parser va modificato il lancio dell'errore (non deve avere un messaggio. Per mandare il messaggio
     occorre fare catch + re-throw nel chiamante)
--il metodo listen() del controller lo si potrebbe chiamare alla fine del costruttore del GameController
+-il metodo listen() del controller lo si potrebbe chiamare alla fine del costruttore del GameController (tramite nuovo thread)
 -in starterCommand va rimosso il bool=true e la logica collegata (questo specifico comando dovrebbe sempre avere
     successo, e quindi può solo ritornare 0). (comunque era solo un codice di esempio quello dello starterCommand)
 -il field Game in GameController si può (ed è meglio) mettere final
@@ -20,3 +20,4 @@ Piccoli errori/bug o altre note che ho trovato ricontrollando il codice:
     connectAlienModules in Cabin se ci sono già 4 cabine/moduli connessi
 -chiedere a cosa serve la riga "Game game = new Game();" nell'interfaccia Controller. Inoltre, a che cosa serve in
     generale questa interfaccia?
+-getGame() alla riga 36 del file StartPlayerState.java non sono sicuro funzioni correttamente (su chi è eseguito questo metodo?)

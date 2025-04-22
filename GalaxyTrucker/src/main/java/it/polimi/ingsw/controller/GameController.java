@@ -43,5 +43,10 @@ public class GameController implements Controller {
         }
     }
 
+    //in teoria eredita il javadoc dall'interfaccia
+    @Override
+    public LinkedBlockingQueue<InputMessage> getInboundQueue() {
+        return inboundQueue;
+    }
 
 }
