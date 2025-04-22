@@ -18,12 +18,7 @@ public class CannonTest {
     @Test
     public void testCalculateFirepower() {
         Cannon cannon = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), true);
-        float ExpectedValue = 2.0f;
         float actualValue = cannon.calculateFirepower();
-        Assert.assertEquals(ExpectedValue, actualValue, 0.0f);
-        cannon.deactivate();
-        Assert.assertEquals(0, cannon.calculateFirepower(), 0.0f);
-        cannon.activate();
         Assert.assertEquals(2.0f, cannon.calculateFirepower(), 0.0f);
         Cannon cannon2 = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), false);
         actualValue = cannon2.calculateFirepower();
@@ -38,7 +33,6 @@ public class CannonTest {
         actualValue = cannon5.calculateFirepower();
         Assert.assertEquals(1.0f, actualValue, 0.0f);
 
-
     }
 
     @Test
@@ -46,7 +40,6 @@ public class CannonTest {
         Cannon cannon = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), true);
         Boolean isDouble = cannon.isDouble();
         Assert.assertEquals(true, isDouble);
-
     }
 
 }

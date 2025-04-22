@@ -25,6 +25,14 @@ public class Cannon extends ShipComponent {
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}
+
+    /**
+     * Check if it's Double
+     */
+    public boolean isDouble() { return this.isDouble; }
+    public void setIsDouble(boolean value) {
+        this.isDouble = value;
+    }
     /**
      * Check if the Cannon is active
      * Check if the Cannon is double
@@ -35,30 +43,4 @@ public class Cannon extends ShipComponent {
         float base = isDouble ? 2.0f : 1.0f;
         return (getNorth().getType() == SideType.CANNON_HEAD) ? base : base /2;
     }
-
-    /**
-     * Activate the Cannon
-     */
-    public void activate() { active = true; }
-
-    /**
-     * Deactivate the Cannon
-     */
-    public void deactivate() { active = false; }
-
-    /**
-     * Check if it's Double
-     */
-    public boolean isDouble() { return this.isDouble; }
-
-    public void setIsDouble(String value) {
-        this.isDouble = Boolean.parseBoolean(value);
-    }
-
-    public boolean getIsActive(){
-        return this.active;
-    }
-
-
-
 }
