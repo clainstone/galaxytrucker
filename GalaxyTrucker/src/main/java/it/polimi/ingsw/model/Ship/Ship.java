@@ -254,7 +254,7 @@ public class Ship {
         return batteryCharges;
     }
 
-    public ArrayList<Cabin> getCabins() {}
+    //public ArrayList<Cabin> getCabins() {}
 
     // é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti, e quando accedi a tessere fuori la griglia 7x5
 
