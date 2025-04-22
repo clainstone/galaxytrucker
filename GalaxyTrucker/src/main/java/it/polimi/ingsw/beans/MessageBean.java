@@ -82,6 +82,7 @@ public class MessageBean {
     private ShipComponent newlyPlacedComponent;
     private Coordinates coordinatesOfNewlyPlacedComponent;
     private ShipComponent rotatedComponent;
+    private ShipComponent removedComponentDuringShipFix;
 
 
     /**
@@ -548,5 +549,13 @@ public class MessageBean {
 
     public void setRotatedComponentFromShip(ShipComponent rotatedComponentFromShip) {
         this.rotatedComponent = rotatedComponentFromShip;
+    }
+
+    public ShipComponent getRemovedComponentDuringShipFix(){
+        return removedComponentDuringShipFix;
+    }
+
+    public void setRemovedComponentDuringShipFix(ShipComponent removedComponentDuringShipFix) {
+        this.removedComponentDuringShipFix = removedComponentDuringShipFix;
     }
 }

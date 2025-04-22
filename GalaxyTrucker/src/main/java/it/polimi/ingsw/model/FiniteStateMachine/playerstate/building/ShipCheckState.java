@@ -7,9 +7,9 @@ import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
 
-public class BuildingShipCheckState extends PlayerState {
+public class ShipCheckState extends PlayerState {
 
-    public BuildingShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
+    public ShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         setName("SHIP_CHECK");
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
@@ -20,8 +20,14 @@ public class BuildingShipCheckState extends PlayerState {
     }
 
     private void CheckShipCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         Ship ship = getShip();
         ship.checkShip();
-        //if(ship)
+        if(ship.getErrorMap().isEmpty()){
+            playerFiniteStateMachine.transition(new ShipPopulatingState(game, playerFiniteStateMachine));
+        }
+        else{
+            playerFiniteStateMachine.transition(new ShipFixState(game, playerFiniteStateMachine));
+        }
     }
 }

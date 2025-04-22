@@ -1,16 +1,16 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.start;
+package it.polimi.ingsw.model.finitestatemachine.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.BuildingEmptyHandState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.BuildingEmptyHandStateTrial;
+import it.polimi.ingsw.model.finitestatemachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.PlayerState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.EmptyHandState;
+import it.polimi.ingsw.model.finitestatemachine.playerstate.building.EmptyHandStateTrial;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.model.player.Player;
+import it.polimi.ingsw.model.player.RocketColor;
 
 import java.util.ArrayList;
 import java.util.concurrent.BrokenBarrierException;
@@ -44,8 +44,8 @@ public class ChoosingRocketState extends PlayerState {
         for (Player player : getGame().getPlayerList()) {
             PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
             if (getGame().isTrial()) {
-                finiteStateMachine.transition(new BuildingEmptyHandStateTrial(getGame(), getPlayerFiniteStateMachine()));
-            } else finiteStateMachine.transition(new BuildingEmptyHandState(getGame(), getPlayerFiniteStateMachine()));
+                finiteStateMachine.transition(new EmptyHandStateTrial(getGame(), getPlayerFiniteStateMachine()));
+            } else finiteStateMachine.transition(new EmptyHandState(getGame(), getPlayerFiniteStateMachine()));
         }
         GameContextBean gameContextBean = new GameContextBean();
         getGame().setGameContextBean(gameContextBean);

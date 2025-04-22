@@ -41,6 +41,6 @@ public class PlacingRocketState extends PlayerState {
                 send(messageBean);
                 return;
             }
-            playerFiniteStateMachine.transition(new BuildingShipCheckState(game, playerFiniteStateMachine));
+            playerFiniteStateMachine.transition(new ShipCheckState(game, playerFiniteStateMachine));
         }
 }

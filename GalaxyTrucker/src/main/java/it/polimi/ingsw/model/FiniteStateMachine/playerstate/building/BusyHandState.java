@@ -21,8 +21,8 @@ import it.polimi.ingsw.visitor.TimerVisitor;
 import java.util.HashMap;
 import java.util.Optional;
 
-public class BuildingBusyHandState extends PlayerState {
-    public BuildingBusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
+public class BusyHandState extends PlayerState {
+    public BusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         setName("BUILDING_BUSY_HAND_STATE");
         GameContextBean gameContextBean = game.getGameContextBean();
@@ -78,7 +78,7 @@ public class BuildingBusyHandState extends PlayerState {
                 playerHand.setCurrentTile(null);
                 messageBean.setPlayerHand(playerHand); //ricordati di impostarlo anche negli altri stati
                 send(messageBean);
-                playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
             } catch (BusyCoordinatesException e) {
                 messageBean.setPrompt("Busy coordinates, try again with other values");
                 send(messageBean);
@@ -112,7 +112,7 @@ public class BuildingBusyHandState extends PlayerState {
                 messageBean.setPlayerHand(playerHand);
                 messageBean.setPrompt("You have booked a component");
                 send(messageBean);
-                playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
             } else {
                 throw new IllegalStateException("Illegal state, a player should held a tile now");
             }
@@ -135,7 +135,7 @@ public class BuildingBusyHandState extends PlayerState {
             messageBean.setLeftComponent(leftComponent);
             messageBean.setPrompt("You left a component");
             send(messageBean);
-            playerFiniteStateMachine.transition(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+            playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
         } else if(heldTile.isEmpty()) {
             messageBean.setPrompt("You have no tile in your hand");
             send(messageBean);
@@ -182,21 +182,21 @@ public class BuildingBusyHandState extends PlayerState {
                     gameContextBean.setFirstDeckHolder("null");
                     messageBean.setPrompt("You left the first deck");
                     send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
                 } else if (gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
                     playerHand.setWatchedSmallDeck(null);
                     messageBean.setPlayerHand(playerHand);
                     gameContextBean.setSecondDeckHolder("null");
                     messageBean.setPrompt("You left the second deck");
                     send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
                 } else if (gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
                     playerHand.setWatchedSmallDeck(null);
                     messageBean.setPlayerHand(playerHand);
                     gameContextBean.setThirdDeckHolder("null");
                     messageBean.setPrompt("You left the third deck");
                     send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new BuildingEmptyHandState(game, playerFiniteStateMachine));
+                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
                 } else {
                     throw new IllegalStateException("Illegal state, a player should held a deck now");
                 }

@@ -22,9 +22,9 @@ import it.polimi.ingsw.visitor.TimerVisitor;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class BuildingEmptyHandState extends PlayerState {
+public class EmptyHandState extends PlayerState {
 
-    public BuildingEmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
+    public EmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         setName("BUILDING_EMPTY_HAND_STATE");
         GameContextBean gameContextBean = game.getGameContextBean();
@@ -80,7 +80,7 @@ public class BuildingEmptyHandState extends PlayerState {
                 messageBean.setDrawnCoveredTile(shipComponent);
                 send(messageBean);
             }
-            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine())); //attento a non riprendere il lock
+            playerFiniteStateMachine.transition(new BusyHandState(getGame(), getPlayerFiniteStateMachine())); //attento a non riprendere il lock
         }
     }
 
@@ -123,7 +123,7 @@ public class BuildingEmptyHandState extends PlayerState {
                 }
 
             }
-            playerFiniteStateMachine.transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
+            playerFiniteStateMachine.transition(new BusyHandState(getGame(), getPlayerFiniteStateMachine()));
         }
     }
 
@@ -212,7 +212,7 @@ public class BuildingEmptyHandState extends PlayerState {
                     return;
                 }
             }
-            getPlayerFiniteStateMachine().transition(new BuildingBusyHandState(getGame(), getPlayerFiniteStateMachine()));
+            getPlayerFiniteStateMachine().transition(new BusyHandState(getGame(), getPlayerFiniteStateMachine()));
         } else {
             messageBean.setPrompt("You cant hold a deck, you didn't place any component on your ship");
             send(messageBean);
@@ -298,7 +298,7 @@ public class BuildingEmptyHandState extends PlayerState {
             messageBean.setPlayerHand(playerHand); //non é necessario rimuovere anche le coordinate
             messageBean.setPrompt("You removed the component, now is back in your hand");
             send(messageBean);
-            playerFiniteStateMachine.transition(new BuildingBusyHandState(game, playerFiniteStateMachine));
+            playerFiniteStateMachine.transition(new BusyHandState(game, playerFiniteStateMachine));
         } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input");
             send(messageBean);
