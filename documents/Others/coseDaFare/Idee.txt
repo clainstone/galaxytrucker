@@ -51,3 +51,4 @@
 -andrebbero sistemate le eccezioni per renderle quanto più generiche possibili (e non limitate a una singola situazione) (ad es: "EmptyComponentPoolException" si potrebbe cambiare in un "EmptyCollectionException")
 -i commenti (non javadoc) che decidiamo di lasciare vanno tradotti in inglese (se già non lo sono)
 -volendo si potrebbe aggiungere il metodo "getInboundQueue" all'Interface "Controller", però sinceramente ho dei dubbi su questa interfaccia, visto che non la uso
+-credo andranno gestiti i casi in cui un giocatore manda un messaggio con il comando "getStatus" (diretto verso la Lobby e il LobbyController), e a metà strada intanto inizia la partita. In questi casi credo che il messaggio venga "negato" dal GameController, che non conoscendo il comando assume sia stato inserito errato o qualcosa di simile.

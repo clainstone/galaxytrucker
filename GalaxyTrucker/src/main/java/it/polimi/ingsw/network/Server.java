@@ -8,10 +8,7 @@ import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.NoSuchElementException;
+import java.util.*;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -35,8 +32,7 @@ public class Server implements VirtualServer {
     }
 
     /**
-     * Listens to incoming messages from the Model, and passes them to the correct VirtualSpecificServer.
-     * In order to choose which VirtualSpecificServer to pass the messages to, it looks for the receiver in the VirtualSpecificServers.
+     * Listens to incoming messages from the Model.
      * @param outboundQueue the LinkedBlockingQueue of Messages that this method listens from
      */
     @Override
@@ -64,6 +60,11 @@ public class Server implements VirtualServer {
     //si può fare che Server comunica con ServerSocket e ServerRMI allo stesso identico modo, tramite una interfaccia.
     //Per ognuno di loro ha solo bisogno del metodo acceptMessageOutput e lookForPlayer
 
+    /**
+     * Sends the message to the correct VirtualSpecificServer.
+     * In order to choose which VirtualSpecificServer to pass the messages to, it looks for the receiver in the VirtualSpecificServers.
+     * @param message the message to be sent
+     */
     public void acceptMessageOutput(Message message) {
         if(message.getType() == "MESSAGE_WRAPPER") {
             MessageWrapper wrapper = (MessageWrapper) message;
@@ -73,6 +74,11 @@ public class Server implements VirtualServer {
         correctServer.acceptMessageOutput(message); // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
     }
 
+    /**
+     * Looks for the player in the VirtualSpecificServers.
+     * @param playerNickname the nickname of the player to be looked for
+     * @return the VirtualSpecificServer in which the player was found
+     */
     private VirtualSpecificServer lookForPlayerInServers(String playerNickname) {
         if(serverRMI.lookForPlayer(playerNickname)) {
             return serverRMI;
@@ -82,6 +88,13 @@ public class Server implements VirtualServer {
         }
     }
 
+    /**
+     * Sends the InputMessage to the correct Controller.
+     * If the player that is sending the InputMessage is in a game, the message is sent to the correct GameController.
+     * If he is not in a game, the message is instead sent to the LobbyController.
+     * If the message is the first coming from that player, an entry for him is also initialized in the HashMap playersToControllers
+     * @param message the message to be sent
+     */
     public void acceptMessageInput(InputMessage message) {
         String playerNickname = message.getSender();
         Controller specificGameController;
@@ -102,15 +115,26 @@ public class Server implements VirtualServer {
                     }
                 }
             } else {
-                //E' IL PRIMO MESSAGGIO CHE SI RICEVE DAL PLAYER, OCCORRE CREARE UNA NUOVA ENTRY NELLA MAPPA playersToControllers
-                //PER FARLO SI FA playersToControllers.put(nickname, new SimpleEntry(false, null)
+                playersToControllers.put(playerNickname, new AbstractMap.SimpleEntry(false, null));
+                specificGameController = lobbyController;
+                synchronized(specificGameController.getInboundQueue()) { //per ora non serve questo sincronizzato, in quanto questo metodo (acceptMessageInput di Server) mi pare sia l'unico a inserire InputMessage nell'InboundQueue di un qualunque Controller (sia esso LobbyController o GameController)
+                    try {
+                        specificGameController.getInboundQueue().offer(message, 1, TimeUnit.DAYS);
+                    } catch (InterruptedException e) {
+                        System.out.println("ERRORE : acceptMessageInput interruptedexception");
+                    }
+                }
             }
         }
     }
     //acceptMessageInput() metodo che prende un messaggio in input dal client e lo infila nella giusta InboundQueue (presa dalla
     //mappa tramite nickname o in quella del LobbyController)
 
-    public void addGameController(GameController gameController, LinkedList<String>) {
+    public void addGameController(GameController gameController, LinkedList<String> playerNicknames) {
+        synchronized (playersToControllers) {
+            for (String nickName : playerNicknames) {}
+        }
+
         //SI AGGIORNA LA MAPPA playersToControllers ANDANDO A SCORRERE PER OGNI NICKNAME DI GIOCATORE (NELLA LISTA PRESA IN INPUT DA QUESTO METODO) E CAMBIANDO DA false A true il Boolean, E DA null A gameController (passato in input)
     }
     //addGameController (il LobbyController, quando fa iniziare la partita, crea il GameController e lo inserisce qua)
@@ -122,7 +146,7 @@ public class Server implements VirtualServer {
     //per risolvere, acceptMessage di Server controlla a quale GameController far andare il messaggio (guardando dalla mappa
     //playersToControllers) e lo inserisce nella corretta InBoundQueue. Per quanto riguarda la OutboundQueue,
     //invece, ogni volta che se ne viene a creare una (che sia nel GameController, o nella Lobby) viene fatto partire
-    //un thread apposta che esegue listen() di ServerRMI su quella OutBoundQueue.
+    //un thread apposta che esegue listen() di Server su quella OutBoundQueue.
     //va messa una inboundqueue e una outbound queue nel LobbyController, altrimenti come fa ad arrivare lì il comando
     //per la creazione di una nuova Lobby?
 }
