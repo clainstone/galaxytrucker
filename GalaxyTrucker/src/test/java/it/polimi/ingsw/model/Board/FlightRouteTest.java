@@ -5,7 +5,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Random;
-import static junit.framework.Assert.*;
+import static org.junit.Assert.*;
 
 
 //da correggere
@@ -60,7 +60,7 @@ public class FlightRouteTest {
     @Test
     public void addPlayerPosTest2ForPlayersOrder(){
         route.addPlayerPos(player2,2);
-        assertEquals(player2, route.getPlayersOrderList().get(0));
+        assertEquals(player2, route.getPlayersOrderList().getFirst());
         assertTrue(checkPlayersOrder());
         for(int i=0; i<100000;i++){
             route.addPlayerPos(player1,rand.nextInt(200));
@@ -68,7 +68,7 @@ public class FlightRouteTest {
             route.addPlayerPos(player3,rand.nextInt(200));
             route.addPlayerPos(player4,rand.nextInt(200));
             assertTrue(checkPlayersOrder());
-            assertTrue(route.getPlayersOrderList().get(0).isFirstPlayer());
+            assertTrue(route.getPlayersOrderList().getFirst().isFirstPlayer());
         }
 
     }
