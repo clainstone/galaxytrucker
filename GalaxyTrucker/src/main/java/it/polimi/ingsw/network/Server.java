@@ -73,6 +73,7 @@ public class Server implements VirtualServer {
      * In order to choose which VirtualSpecificServer to pass the messages to, it looks for the receiver in the VirtualSpecificServers.
      * @param message the message to be sent
      */
+    /*
     public void acceptMessageOutput(Message message) {
         if(message.getType() == "MESSAGE_WRAPPER") {
             MessageWrapper wrapper = (MessageWrapper) message;
@@ -87,6 +88,7 @@ public class Server implements VirtualServer {
      * @param playerNickname the nickname of the player to be looked for
      * @return the VirtualSpecificServer in which the player was found
      */
+    /*
     private VirtualSpecificServer lookForPlayerInServers(String playerNickname) {
         if(serverRMI.lookForPlayer(playerNickname)) {
             return serverRMI;
@@ -103,6 +105,7 @@ public class Server implements VirtualServer {
      * If the message is the first coming from that player, an entry for him is also initialized in the HashMap playersToControllers
      * @param message the message to be sent
      */
+    /*
     public void acceptMessageInput(InputMessage message) {
         String playerNickname = message.getSender();
         Controller specificGameController;
