@@ -5,9 +5,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Random;
+import static junit.framework.Assert.*;
 
-import static junit.framework.Assert.assertEquals;
 
+//da correggere
 
 public class FlightRouteTestTrial{
     private FlightRoute route;

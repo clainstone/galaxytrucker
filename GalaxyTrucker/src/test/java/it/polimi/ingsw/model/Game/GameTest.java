@@ -18,6 +18,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+//da correggere
+
 public class GameTest {
     private static InputMessage inputMessage;
     private static LinkedBlockingQueue<Message> queue;
