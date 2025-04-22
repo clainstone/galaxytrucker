@@ -45,9 +45,9 @@ public class FlightRouteTest {
     public void doubledTest(){
         player1.setPlayerPos(17);
         route.checkDoubled();
-        assertEquals(true, player2.getIfDoubled());
-        assertEquals(true, player3.getIfDoubled());
-        assertEquals(true, player4.getIfDoubled());
+        assertTrue(player2.getIfDoubled());
+        assertTrue(player3.getIfDoubled());
+        assertTrue(player4.getIfDoubled());
     }
     @Test
     public void addPlayerPosTest(){
@@ -61,14 +61,14 @@ public class FlightRouteTest {
     public void addPlayerPosTest2ForPlayersOrder(){
         route.addPlayerPos(player2,2);
         assertEquals(player2, route.getPlayersOrderList().get(0));
-        assertEquals(true,checkPlayersOrder());
+        assertTrue(checkPlayersOrder());
         for(int i=0; i<100000;i++){
             route.addPlayerPos(player1,rand.nextInt(200));
             route.addPlayerPos(player2,rand.nextInt(200));
             route.addPlayerPos(player3,rand.nextInt(200));
             route.addPlayerPos(player4,rand.nextInt(200));
-            assertEquals(true, checkPlayersOrder());
-            assertEquals(true, route.getPlayersOrderList().get(0).isFirstPlayer());
+            assertTrue(checkPlayersOrder());
+            assertTrue(route.getPlayersOrderList().get(0).isFirstPlayer());
         }
 
     }
