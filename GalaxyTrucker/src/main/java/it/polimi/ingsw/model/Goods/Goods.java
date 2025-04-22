@@ -15,7 +15,6 @@ public class Goods {
     public Goods(GoodsColor color) {
         this.color = color;
     }
-
     /**
      * Class constructor.
      */
