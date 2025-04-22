@@ -105,7 +105,7 @@ public class BusyHandState extends PlayerState {
         } else {
             Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
             if (heldTile.isPresent()) {
-                shipDiscart.AddComponent(heldTile.get());
+                shipDiscart.addComponent(heldTile.get());
                 heldTile.get().setCanBePutBack(false);
                 messageBean.setShipDiscart(shipDiscart);
                 playerHand.setCurrentTile(null);
@@ -224,7 +224,7 @@ public class BusyHandState extends PlayerState {
             }
         }
         if (heldTile.isPresent()) {
-            shipDiscart.AddComponent(heldTile.get());
+            shipDiscart.addComponent(heldTile.get());
             messageBean.setShipDiscart(shipDiscart);
             playerHand.setCurrentTile(null);
             messageBean.setPlayerHand(playerHand);
