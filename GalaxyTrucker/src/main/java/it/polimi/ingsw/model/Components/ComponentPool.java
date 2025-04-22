@@ -13,7 +13,6 @@ import java.util.stream.Stream;
 
 /**
  * JAVADOC CHECKED(temp note)
- *
  * ComponentPool class. An instance of this class represents the pool of ShipComponents that are available during the assembly phase to build the ships.
  * The ShipComponents, also called tiles, are initially "covered" and become "uncovered" when the players do not use them and instead return them to the pool.
  * @author Giosia Pacilli
@@ -27,68 +26,14 @@ public class ComponentPool {
      * Class constructor.
      */
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
+        this.coveredTiles = coveredTiles;
+        this.uncoveredTiles = uncoveredTiles;
         createComponents();
     }
-
     /**
      * Default constructor
      */
     public ComponentPool() {
-
-    }
-
-    /**
-     * Uncovers a randomly selected component from the pool of covered tiles.
-     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
-     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
-     */
-    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException{ // meglio lanciare un'eccezione se il componente non c'é
-        if (coveredTiles.isEmpty()) {
-            throw new EmptyComponentPoolException("There are not enough covered tiles to uncover");
-        }
-        Random rand = new Random();
-        return coveredTiles.get(rand.nextInt(coveredTiles.size())); //quando si estrae dalle tessere coperte, la tessera estratta non va subito in quelle scoperte
-    }
-
-    /**
-     * Removes a specific ShipComponent from the pool of uncovered tiles.
-     * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
-     * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
-     */
-    //si puó mettere un'eccezione che rende il tutto piú semplice
-    //rimuove la tessera e poi che ci fa???
-    public ShipComponent removeUncoveredComponent(int index) throws IndexOutOfBoundsException {
-        try {
-            return uncoveredTiles.remove(index);
-        } catch (IndexOutOfBoundsException e) {
-            throw new IndexOutOfBoundsException("Incorrect index : there is no such number of uncovered tiles");
-        }
-    }
-
-    /**
-     * Adds a specific ShipComponent to the pool of uncovered tiles.
-     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
-     */
-    public void addUncoveredTile(ShipComponent tile) {
-        uncoveredTiles.add(tile);
-    }
-
-    /**
-     * This method is used by Jackson framework to reconstruct this class in the view
-     * @param coveredTiles parameter to be set
-     * @author Alessandro Palliccia
-     */
-    public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
-        this.coveredTiles = coveredTiles;
-    }
-
-    /**
-     * This method is used by Jackson framework to deserialize the state message used to display the view
-     * @param uncoveredTiles parameter to be set
-     * @author Alessandro Palliccia
-     */
-    public void setUncoveredTiles(ArrayList<ShipComponent> uncoveredTiles) {
-        this.uncoveredTiles = uncoveredTiles;
     }
 
     /**
@@ -102,7 +47,14 @@ public class ComponentPool {
             return null;
         }
     }
-
+    /**
+     * This method is used by Jackson framework to reconstruct this class in the view
+     * @param coveredTiles parameter to be set
+     * @author Alessandro Palliccia
+     */
+    public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
+        this.coveredTiles = coveredTiles;
+    }
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
      * @return an ArrayList of ShipComponents representing the currently uncovered tiles
@@ -114,6 +66,44 @@ public class ComponentPool {
         } catch (NullPointerException e) {
             return null;
         }
+    }
+    /**
+     * This method is used by Jackson framework to deserialize the state message used to display the view
+     * @param uncoveredTiles parameter to be set
+     * @author Alessandro Palliccia
+     */
+    public void setUncoveredTiles(ArrayList<ShipComponent> uncoveredTiles) {
+        this.uncoveredTiles = uncoveredTiles;
+    }
+
+    /**
+     * Adds a specific ShipComponent to the pool of uncovered tiles.
+     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
+     */
+    public void addUncoveredTile(ShipComponent tile) {
+        uncoveredTiles.add(tile);
+    }
+    /**
+     * Uncovers a randomly selected component from the pool of covered tiles.
+     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
+     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
+     */
+    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException{ // meglio lanciare un'eccezione se il componente non c'é
+        if (coveredTiles.isEmpty()) {
+            throw new EmptyComponentPoolException("There are not enough covered tiles to uncover");
+        }
+        return coveredTiles.get(new Random().nextInt(coveredTiles.size()));
+    }
+    /**
+     * Removes a specific ShipComponent from the pool of uncovered tiles.
+     * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
+     * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
+     */
+    public ShipComponent removeUncoveredComponent(int index) throws IndexOutOfBoundsException {
+        if(index < 0 || index >= uncoveredTiles.size()) {
+            throw new IndexOutOfBoundsException();
+        }
+        return uncoveredTiles.remove(index);
     }
 
     /**
@@ -152,6 +142,4 @@ public class ComponentPool {
                 .map(File::getName)
                 .collect(Collectors.toSet());
     }
-
-
 }
