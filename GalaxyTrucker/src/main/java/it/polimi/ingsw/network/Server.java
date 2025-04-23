@@ -13,18 +13,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Messi i commenti perche' da errori e non fa compilare durante il testing
+ * Is the main server that manages messages coming from and to the Clients.
+ * It actually does not implement any kind of network code (as in RMI or Socket), but instead creates two specific servers, from which it receives the inputs, and to which it sends the outputs.
+ * @author Daniele Panza
  */
 
-
 public class Server implements VirtualServer {
-
-    @Override
-    public void listen(LinkedBlockingQueue<Message> outboundQueue) {
-
-    }
-}
-/*
     private final VirtualSpecificServer serverRMI;
     //MANCA IL FIELD SERVERSOCKET (ANDRA' MESSO QUANDO IMPLEMENTIAMO LA TECNOLOGIA SOCKET). IDEM VANNO SISTEMATI I VARI METODI QUA SOTTO PER FAR SI' CHE LA SOCKET SIA INTEGRATA CORRETTAMENTE
     private final Controller lobbyController;
@@ -36,7 +30,7 @@ public class Server implements VirtualServer {
     /**
      * Class constructor.
      */
-    /*
+
     public Server() {
         lobbyController = new LobbyController(this);
         serverRMI = new ServerRMI(this);
@@ -44,12 +38,11 @@ public class Server implements VirtualServer {
         playersToControllers = new HashMap<>();
     }
 
-
     /**
      * Listens to incoming messages from the Model.
      * @param outboundQueue the LinkedBlockingQueue of Messages that this method listens from
      */
-    /*
+
     @Override
     public void listen(LinkedBlockingQueue<Message> outboundQueue) {
         while(true) {
@@ -67,7 +60,6 @@ public class Server implements VirtualServer {
             }
         }
     }
-
     //listen() metodo che ascolta di continuo su OutBoundQueue e invia i messaggi ai client
     //con controllo su quale SERVER specifico andare ad eseguire.
     //ogni partita ha il suo thread in ascolto
@@ -80,14 +72,14 @@ public class Server implements VirtualServer {
      * In order to choose which VirtualSpecificServer to pass the messages to, it looks for the receiver in the VirtualSpecificServers.
      * @param message the message to be sent
      */
-    /*
+
     public void acceptMessageOutput(Message message) {
         if(message.getType() == "MESSAGE_WRAPPER") {
             MessageWrapper wrapper = (MessageWrapper) message;
 
         }
-        VirtualSpecificServer correctServer = lookForPlayerInServers(wrapper.getJsonMessage().deserialize().getPromptReceivers().get(0)); //NON SO COME FARE DESERIALIZE(), inoltre non so se la chiamata che passa per getJsonMessage vada a modificare la stringa, e quindi vada poi re-serializzata
-        correctServer.acceptMessageOutput(message); // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
+        //VirtualSpecificServer correctServer = lookForPlayerInServers(//wrapper.getJsonMessage().deserialize().getPromptReceivers().get(0)); //NON SO COME FARE DESERIALIZE(), inoltre non so se la chiamata che passa per getJsonMessage vada a modificare la stringa, e quindi vada poi re-serializzata
+        //correctServer.acceptMessageOutput(message); // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
     }
 
     /**
@@ -95,7 +87,7 @@ public class Server implements VirtualServer {
      * @param playerNickname the nickname of the player to be looked for
      * @return the VirtualSpecificServer in which the player was found
      */
-    /*
+
     private VirtualSpecificServer lookForPlayerInServers(String playerNickname) {
         if(serverRMI.lookForPlayer(playerNickname)) {
             return serverRMI;
@@ -112,7 +104,7 @@ public class Server implements VirtualServer {
      * If the message is the first coming from that player, an entry for him is also initialized in the HashMap playersToControllers
      * @param message the message to be sent
      */
-    /*
+
     public void acceptMessageInput(InputMessage message) {
         String playerNickname = message.getSender();
         Controller specificGameController;
@@ -148,12 +140,19 @@ public class Server implements VirtualServer {
     //acceptMessageInput() metodo che prende un messaggio in input dal client e lo infila nella giusta InboundQueue (presa dalla
     //mappa tramite nickname o in quella del LobbyController)
 
+    /**
+     * Registers the GameController inside this class and links the correct players (by their nicknames) to it.
+     * @param gameController the GameController to be registered
+     * @param playerNicknames the nicknames of the players that need to be linked to the GameController
+     */
+
+    @Override
     public void addGameController(GameController gameController, LinkedList<String> playerNicknames) {
         synchronized (playersToControllers) {
-            for (String nickName : playerNicknames) {}
+            for (String nickname : playerNicknames) {
+             //   playersToControllers.get(nickname).setValue(true, gameController); //DA CONTROLLARE SE SETVALUE DI SIMPLEENTRY FUNZIONI COSI' (non credo) (credo setValue vada a settare la terza cella della nostra mappa)
+            }
         }
-
-        //SI AGGIORNA LA MAPPA playersToControllers ANDANDO A SCORRERE PER OGNI NICKNAME DI GIOCATORE (NELLA LISTA PRESA IN INPUT DA QUESTO METODO) E CAMBIANDO DA false A true il Boolean, E DA null A gameController (passato in input)
     }
     //addGameController (il LobbyController, quando fa iniziare la partita, crea il GameController e lo inserisce qua)
     //associa anche i giocatori che erano nella Lobby a questo nuovo GameController
@@ -167,5 +166,5 @@ public class Server implements VirtualServer {
     //un thread apposta che esegue listen() di Server su quella OutBoundQueue.
     //va messa una inboundqueue e una outbound queue nel LobbyController, altrimenti come fa ad arrivare lì il comando
     //per la creazione di una nuova Lobby?
+
 }
-*/
