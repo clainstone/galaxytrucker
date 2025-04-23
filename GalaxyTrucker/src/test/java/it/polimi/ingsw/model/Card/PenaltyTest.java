@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.Card;
 
-import it.polimi.ingsw.model.Components.Cannon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
