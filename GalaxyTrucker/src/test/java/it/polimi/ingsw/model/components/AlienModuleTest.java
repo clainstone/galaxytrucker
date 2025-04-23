@@ -3,7 +3,7 @@ package it.polimi.ingsw.model.components;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.AlienColor;
+import it.polimi.ingsw.model.Crew.*;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
