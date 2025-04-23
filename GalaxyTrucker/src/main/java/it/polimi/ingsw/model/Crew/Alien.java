@@ -1,0 +1,34 @@
+package it.polimi.ingsw.model.Crew;
+
+/**
+ * JAVADOC CHECKED(temp note)
+ * Alien class. An instance of this class represents an Alien CrewMember of a ship.
+ * @author Daniele Panza
+ */
+public class Alien extends CrewMember {
+    private AlienColor color;
+
+    /**
+     * Class constructor.
+     * @param color defines what is the color of the Alien
+     */
+    public Alien(AlienColor color) {
+        alien = true;
+        this.color = color;
+    }
+    /**
+     * Class constructor.
+     */
+    public Alien() {}
+
+    /**
+     * Gives info on what is the color of the Alien.
+     * @return the color of the Alien, as an AlienColor enum
+     */
+    public AlienColor getColor() {
+        return color;
+    }
+    public void setColor(AlienColor color) {
+        this.color = color;
+    }
+}

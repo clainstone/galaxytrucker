@@ -1,0 +1,31 @@
+package it.polimi.ingsw.model.Card;
+
+import it.polimi.ingsw.visitor.CardVisitor;
+
+import java.util.ArrayList;
+
+/**
+ * @author Alessandro Palliccia
+ */
+public class PlanetCard extends AttributeCards {
+    private ArrayList<Planet> planets;
+
+    public PlanetCard() {}
+
+    public void setPlanets(ArrayList<Planet> planets) {
+        this.planets = planets;
+    }
+    public ArrayList<Planet> getPlanets() {
+        return planets;
+    }
+
+    public int getNumOfPlanets() {
+        return planets.size();
+    }
+
+    @Override
+    public void accept(CardVisitor cardVisitor) {
+        cardVisitor.visit(this);
+    }
+
+}

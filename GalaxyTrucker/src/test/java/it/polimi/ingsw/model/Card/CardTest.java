@@ -1,0 +1,43 @@
+package it.polimi.ingsw.model.Card;
+
+import it.polimi.ingsw.visitor.CardVisitor;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class CardTest {
+
+    private static class FakeCard extends Card {
+
+        @Override
+        public void accept(CardVisitor visitor) {
+            //Non serve
+        }
+    }
+
+    Card testCard = new FakeCard();
+
+    @Test
+    public void testGetSetCard() {
+        testCard.setLevel(CardLevel.ONE);
+        assertEquals(CardLevel.ONE, testCard.getLevel());
+    }
+
+    @Test
+    public void testSetSetCard() {
+        testCard.setName("Test");
+        assertEquals("Test", testCard.getName());
+    }
+
+    @Test
+    public void testUniqueID() {
+        testCard.setUniqueID("Test01");
+        assertEquals("Test01", testCard.getUniqueID());
+    }
+
+    @Test
+    public void testIsTrialRunCard() {
+        testCard.setIsTrialRunCard(Boolean.TRUE);
+        assertTrue(testCard.isTrialRunCard());
+    }
+}

@@ -1,14 +1,12 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.AlienColor;
+import it.polimi.ingsw.model.Crew.*;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.*;
 
-import javax.swing.plaf.synth.ColorType;
-import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
 public class AlienModuleTest {
@@ -16,9 +14,12 @@ public class AlienModuleTest {
     @BeforeEach
     public void setUp() {
         alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
-        LoadType ExpectedLoadType = LoadType.ALIEN;
-        Assert.assertEquals(ExpectedLoadType, alienModule.getLoadType());
+        assertEquals(LoadType.ALIEN, alienModule.getLoadType());
     }
+
+    /**
+     *  testConnectToNearByModules testata gia' in CabinTest
+     */
 
     @Test
     public void testConnectCabin() {
@@ -51,8 +52,6 @@ public class AlienModuleTest {
         alienModule.connectCabin(cabin);
         cabin.connectAlienModule(alienModule);
         alienModule.removeFromCabins();
-        Assert.assertEquals(false, cabin.getModules().contains(alienModule));
+        assertFalse(cabin.getModules().contains(alienModule));
     }
-
-
 }

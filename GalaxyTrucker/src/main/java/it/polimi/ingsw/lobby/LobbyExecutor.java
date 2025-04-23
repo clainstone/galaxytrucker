@@ -7,7 +7,7 @@ import it.polimi.ingsw.lobby.commands.GetStatusCommand;
 import it.polimi.ingsw.lobby.commands.SetupCommand;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
-import it.polimi.ingsw.model.finitestatemachine.Command;
+import it.polimi.ingsw.model.FiniteStateMachine.Command;
 
 import java.util.HashMap;
 

@@ -4,8 +4,9 @@ package it.polimi.ingsw.model.components;
  * @author Giosia Pacilli
  */
 
-import it.polimi.ingsw.model.others.Goods;
-import it.polimi.ingsw.model.others.GoodsColor;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
 
 import java.util.ArrayList;
 
@@ -13,6 +14,7 @@ public class CargoBay extends ShipComponent {
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one
       */
+    @JsonProperty("type")
     private CargoHoldType type;
     private ArrayList<Goods> goods = new ArrayList<>();
     private int capacity;

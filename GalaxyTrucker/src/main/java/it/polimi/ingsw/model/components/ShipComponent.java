@@ -37,8 +37,6 @@ public abstract class ShipComponent {
         this.canBePutBack = true;
         this.isSoldered = false;
     }
-
-
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
         this.south = south;
@@ -47,6 +45,9 @@ public abstract class ShipComponent {
         this.coordinates = new Coordinates(0, 0);
         isSoldered = false;
     }
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     /**
      * Gets the north side of the component.
      * @return the {@link Side} north
@@ -77,23 +78,38 @@ public abstract class ShipComponent {
      */
     public Coordinates getCoordinates() { return coordinates; }
     /**
-     * Gets the load type of this component.
-     * @return the {@link LoadType} associated with this component
-     */
-    public LoadType getLoadType() { return loadType; }
-
-    public void setLoadType(String loadType) { this.loadType = LoadType.valueOf(loadType); } //this is used to deserialize json files
-    /**
      * Sets the coordinates of this component on the ship grid.
      * @param coordinates the new coordinates
      */
     public void setCoordinates(Coordinates coordinates) { this.coordinates = coordinates; }
-
+    /**
+     * Gets the load type of this component.
+     * @return the {@link LoadType} associated with this component
+     */
+    public LoadType getLoadType() { return loadType; }
     /**
      * Sets the load type of this component.
      * @param loadType the new {@link LoadType} to assign
      */
     public void setLoadType(LoadType loadType) { this.loadType = loadType; }
+    /**
+     * Gets the name of the ship component.
+     * @return the name of the component
+     */
+    public String getName(){
+        return name;
+    }
+    public void setName(String name) { this.name = name; }
+    public Boolean getIsSoldered() { return isSoldered; }
+    public void setIsSoldered(Boolean isSoldered){
+        this.isSoldered = isSoldered;
+    }
+    public Boolean getCanBePutBack(){
+        return canBePutBack;
+    }
+    public void setCanBePutBack(Boolean canBePutBack){
+        this.canBePutBack = canBePutBack;
+    }
 
     /**
      * Rotate the component side clockwise or counterclockwise.<br>
@@ -124,33 +140,5 @@ public abstract class ShipComponent {
             default:
                 throw new IllegalArgumentException("Rotation direction invalid");
         }
-    }
-
-    public String getId() { return id; }
-
-    public void setId(String id) { this.id = id; }
-
-    /**
-     * Gets the name of the ship component.
-     * @return the name of the component
-     */
-    public String getName(){
-        return name;
-    }
-
-    public Boolean getIsSoldered(){
-        return isSoldered;
-    }
-
-    public void setIsSoldered(Boolean isSoldered){
-        this.isSoldered = isSoldered;
-    }
-
-    public Boolean getCanBePutBack(){
-        return canBePutBack;
-    }
-
-    public void setCanBePutBack(Boolean canBePutBack){
-        this.canBePutBack = canBePutBack;
     }
 }

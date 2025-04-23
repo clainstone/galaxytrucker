@@ -6,9 +6,9 @@ import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.others.crew.Alien;
-import it.polimi.ingsw.model.others.crew.AlienColor;
-import it.polimi.ingsw.model.others.crew.CrewMember;
+import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.Crew.AlienColor;
+import it.polimi.ingsw.model.Crew.CrewMember;
 
 /**
  * JAVADOC CHECKED(temp note)
@@ -24,7 +24,6 @@ public class Cabin extends ShipComponent{
      * Class constructor.
      */
     public Cabin() {}
-
     public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
         super(north, south, east, west);
         this.isStarter = isStarter;
@@ -34,87 +33,10 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Connects eventual nearby AlienModules to the Cabin.
-     * @param grid the grid in which the Cabin is located
+     * Gives info on whether the Cabin is the starter Cabin.
+     * @return the answer to the question "is this the starter cabin?" as a boolean
      */
-    public void connectToNearbyModules(ShipGrid grid) {
-        //NORTH CHECK
-        try {
-            if(grid.notAdjacentToNorthBorder(this)) {
-                Optional<ShipComponent> adjacent = grid.getNorthComponent(this);
-                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule module = (AlienModule) adjacent.get();
-                    connectAlienModule(module);
-                    module.connectCabin(this);
-                }
-            }
-        } catch (OutOfBoundException e) {
-            System.out.println(e.getMessage());
-        }
-
-        //WEST CHECK
-        try {
-            if(grid.notAdjacentToWestBorder(this)) {
-                Optional<ShipComponent> adjacent = grid.getWestComponent(this);
-                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule module = (AlienModule) adjacent.get();
-                    connectAlienModule(module);
-                    module.connectCabin(this);
-                }
-            }
-        } catch (OutOfBoundException e) {
-            System.out.println(e.getMessage());
-        }
-
-        //EAST CHECK
-        try {
-            if(grid.notAdjacentToEastBorder(this)) {
-                Optional<ShipComponent> adjacent = grid.getEastComponent(this);
-                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule module = (AlienModule) adjacent.get();
-                    connectAlienModule(module);
-                    module.connectCabin(this);
-                }
-            }
-        } catch (OutOfBoundException e) {
-            System.out.println(e.getMessage());
-        }
-
-        //SOUTH CHECK
-        try {
-            if(grid.notAdjacentToSouthBorder(this)) {
-                Optional<ShipComponent> adjacent = grid.getSouthComponent(this);
-                if (adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule module = (AlienModule) adjacent.get();
-                    connectAlienModule(module);
-                    module.connectCabin(this);
-                }
-            }
-        } catch (OutOfBoundException e) {
-            System.out.println(e.getMessage());
-        }
-    }
-
-    /**
-     * Connects a specific AlienModule to the Cabin.
-     * If the AlienModule is already connected, it throws an error line.
-     * @param module the AlienModule to be connected
-     * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
-     * @throws CollectionSizeLimitExceeded if there are already 4 AlienModules connected
-     */
-    public void connectAlienModule(AlienModule module) throws AlreadyPresentException, CollectionSizeLimitExceeded {
-        int numMaxConnectedAlienModules = 4;
-
-        if(connectedAlienModules.size() < numMaxConnectedAlienModules) {
-            if (!connectedAlienModules.contains(module)) {
-                connectedAlienModules.addFirst(module);
-            } else {
-                throw new AlreadyPresentException("The alien module is already connected");
-            }
-        } else {
-            throw new CollectionSizeLimitExceeded("Max number of modules (4) already connected");
-        }
-    }
+    public boolean getIsStarter() {return isStarter;}
 
     /**
      * Disconnects a specific AlienModule if it is attached to the Cabin.
@@ -138,6 +60,13 @@ public class Cabin extends ShipComponent{
     }
 
     /**
+     * Gives access to the LinkedList of CrewMembers that are on board of the Cabin.
+     * @return a LinkedList of CrewMembers currently on board
+     */
+    public LinkedList<CrewMember> getCrewMembers() {
+        return crewMembers;
+    }
+    /**
      * Adds a specific CrewMember to the Cabin.
      * If the cabin is already full, it does not add the new CrewMember, and instead throws an error line.
      * @param member CrewMember to be added
@@ -149,33 +78,13 @@ public class Cabin extends ShipComponent{
         if(hasFreeSpace) {
             crewMembers.addFirst(member);
         } else {
-            if(crewMembers.getFirst().getAlien()) {
+            if(crewMembers.getFirst().isAlien()) {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
             } else {
                 throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
             }
         }
     }
-
-    /**
-     * Checks if the cabin can hold any extra CrewMembers.
-     * @return the answer to the question "Is this cabin full?" as a boolean
-     */
-    private boolean isFull() {
-        if(crewMembers.isEmpty()) {
-            return false;
-        }
-
-        if(crewMembers.getFirst().getAlien()) {
-            return true;
-        } else {
-            if(crewMembers.size() >= 2) {
-                return true;
-            }
-            return false;
-        }
-    }
-
     /**
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
@@ -191,13 +100,13 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to the LinkedList of CrewMembers that are on board of the Cabin.
-     * @return a LinkedList of CrewMembers currently on board
+     * Checks if the cabin can hold any extra CrewMembers.
+     * @return the answer to the question "Is this cabin full?" as a boolean
      */
-    public LinkedList<CrewMember> getCrewMembers() {
-        return crewMembers;
+    private boolean isFull() {
+        if(crewMembers.isEmpty()) return false;
+        return crewMembers.getFirst().isAlien() || crewMembers.size() >= 2;
     }
-
     /**
      * Checks if the Cabin is habitable by the type of CrewMembers that are on board.
      * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
@@ -207,7 +116,7 @@ public class Cabin extends ShipComponent{
             return true;
         }
 
-        if(crewMembers.getFirst().getAlien()) {
+        if(crewMembers.getFirst().isAlien()) {
             Alien memberToBeChecked = (Alien) crewMembers.getFirst();
             AlienColor crewColor = memberToBeChecked.getColor();
             for (AlienModule connectedAlienModule : connectedAlienModules) {
@@ -222,6 +131,13 @@ public class Cabin extends ShipComponent{
     }
 
     /**
+     * Gives access to the LinkedList of AlienModules connected to the Cabin.
+     * @return a LinkedList of AlienModules connected to the Cabin
+     */
+    public LinkedList<AlienModule> getModules() {
+        return connectedAlienModules;
+    }
+    /**
      * This method removes every reference to the Cabin that connected AlienModules may have.
      */
     public void removeFromModules() {
@@ -231,16 +147,59 @@ public class Cabin extends ShipComponent{
     }
 
     /**
-     * Gives access to the LinkedList of AlienModules connected to the Cabin.
-     * @return a LinkedList of AlienModules connected to the Cabin
+     * Connects eventual nearby AlienModules to the Cabin.
+     * @param grid the grid in which the Cabin is located
      */
-    public LinkedList<AlienModule> getModules() {
-        return connectedAlienModules;
+    public void connectToNearbyModules(ShipGrid grid) {
+        //NORTH CHECK
+        try {
+            if(grid.notAdjacentToNorthBorder(this)) {
+                tryConnect(grid.getNorthComponent(this));
+            }
+            if(grid.notAdjacentToSouthBorder(this)) {
+                tryConnect(grid.getSouthComponent(this));
+            }
+            if(grid.notAdjacentToEastBorder(this)) {
+                tryConnect(grid.getEastComponent(this));
+            }
+            if(grid.notAdjacentToWestBorder(this)) {
+                tryConnect(grid.getWestComponent(this));
+            }
+        } catch (OutOfBoundException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+    /**
+     * Connects a specific AlienModule to the Cabin.
+     * If the AlienModule is already connected, it throws an error line.
+     * @param module the AlienModule to be connected
+     * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
+     * @throws CollectionSizeLimitExceeded if there are already 4 AlienModules connected
+     */
+    public void connectAlienModule(AlienModule module) throws AlreadyPresentException, CollectionSizeLimitExceeded {
+        int numMaxConnectedAlienModules = 4;
+
+        if(connectedAlienModules.size() < numMaxConnectedAlienModules) {
+            if (!connectedAlienModules.contains(module)) {
+                connectedAlienModules.addFirst(module);
+            } else {
+                throw new AlreadyPresentException("The alien module is already connected");
+            }
+        } else {
+            throw new CollectionSizeLimitExceeded("Max number of modules (4) already connected");
+        }
+    }
+    private void tryConnect(Optional<ShipComponent> adjacent) {
+        if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.ALIEN)) {
+            try {
+                AlienModule module = (AlienModule) adjacent.get();
+                connectAlienModule(module);
+                module.connectCabin(this);
+            } catch (AlreadyPresentException | CollectionSizeLimitExceeded e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
-    /**
-     * Gives info on whether the Cabin is the starter Cabin.
-     * @return the answer to the question "is this the starter cabin?" as a boolean
-     */
-    public boolean getIsStarter() {return isStarter;}
+
 }

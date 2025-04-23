@@ -1,11 +1,10 @@
 package it.polimi.ingsw.beans;
 
-import it.polimi.ingsw.model.card.CannonFire;
-import it.polimi.ingsw.model.card.Meteor;
-import it.polimi.ingsw.model.card.Planet;
+import it.polimi.ingsw.model.Card.CannonFire;
+import it.polimi.ingsw.model.Card.Meteor;
+import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.player.Player;
-import it.polimi.ingsw.model.player.RocketColor;
+import it.polimi.ingsw.model.Player.RocketColor;
 
 
 import java.util.ArrayList;
