@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * JAVADOC CHECKED(temp note)
- * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens.
+ * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens. Prova
  * @author Daniele Panza
  */
 public class AlienModule extends ShipComponent{
