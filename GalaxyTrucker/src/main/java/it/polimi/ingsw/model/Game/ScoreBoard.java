@@ -2,7 +2,7 @@ package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Components.CargoBay;
+import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.Player.Player;

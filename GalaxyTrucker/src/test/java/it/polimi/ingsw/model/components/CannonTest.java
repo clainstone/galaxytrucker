@@ -1,11 +1,11 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
-import static it.polimi.ingsw.model.Components.SideType.CANNON_HEAD;
-import static it.polimi.ingsw.model.Components.SideType.SINGLE_CONNECTOR;
+import static it.polimi.ingsw.model.components.SideType.CANNON_HEAD;
+import static it.polimi.ingsw.model.components.SideType.SINGLE_CONNECTOR;
 
 //PIETRO
 public class CannonTest {

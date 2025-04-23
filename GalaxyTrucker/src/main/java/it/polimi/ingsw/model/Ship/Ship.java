@@ -3,7 +3,7 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
-import it.polimi.ingsw.model.Components.*;
+import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Player.Player;
 

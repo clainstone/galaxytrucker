@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;

@@ -3,7 +3,7 @@ package it.polimi.ingsw.beans;
 import it.polimi.ingsw.model.Card.CannonFire;
 import it.polimi.ingsw.model.Card.Meteor;
 import it.polimi.ingsw.model.Card.Planet;
-import it.polimi.ingsw.model.Components.ShipComponent;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.RocketColor;
 
 

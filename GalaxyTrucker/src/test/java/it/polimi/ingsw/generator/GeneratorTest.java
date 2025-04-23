@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.SlaversCard;
-import it.polimi.ingsw.model.Components.*;
+import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.Test;
 
 import java.io.BufferedReader;

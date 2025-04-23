@@ -1,24 +1,9 @@
 
 package it.polimi.ingsw.model.Ship;
 
-import static it.polimi.ingsw.model.Components.SideType.CANNON_HEAD;
-import static javafx.beans.binding.Bindings.when;
 import static junit.framework.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
-
-import it.polimi.ingsw.exceptions.OutOfBoundException;
-import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.Components.*;
-import it.polimi.ingsw.model.Player.*;
-import org.junit.Assert;
-import org.junit.Before;
-import it.polimi.ingsw.model.Ship.Ship;
-import org.junit.Test;
-import org.junit.jupiter.api.BeforeEach;
-
-import java.util.ArrayList;
 
 public class ShipTest {
     private Ship ship;

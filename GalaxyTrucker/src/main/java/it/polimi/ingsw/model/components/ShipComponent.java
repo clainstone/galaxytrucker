@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;

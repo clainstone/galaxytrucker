@@ -1,7 +1,6 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.model.Goods.*;
 import it.polimi.ingsw.model.Crew.*;
 import org.junit.Assert;
 import org.junit.Test;

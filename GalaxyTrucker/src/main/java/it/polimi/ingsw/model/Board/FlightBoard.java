@@ -3,7 +3,7 @@ package it.polimi.ingsw.model.Board;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.model.Components.ComponentPool;
+import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.Deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.Card.*;

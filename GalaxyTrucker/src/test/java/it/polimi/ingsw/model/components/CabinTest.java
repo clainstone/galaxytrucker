@@ -1,15 +1,13 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.BusyCoordinatesException;
-import it.polimi.ingsw.exceptions.CrewMembersLimitExceeded;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
 public class CabinTest {

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
@@ -9,7 +9,6 @@ import it.polimi.ingsw.model.Crew.AlienColor;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.Map;
 
 /**
  * JAVADOC CHECKED(temp note)

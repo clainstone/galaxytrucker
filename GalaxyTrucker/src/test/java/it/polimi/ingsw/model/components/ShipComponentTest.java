@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 import org.junit.jupiter.api.*;
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.model.Components.ShipComponent;
+import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.util.ArrayList;
 

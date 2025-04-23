@@ -5,7 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Components.ComponentPool;
+import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.FiniteStateMachine.Command;
 import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;

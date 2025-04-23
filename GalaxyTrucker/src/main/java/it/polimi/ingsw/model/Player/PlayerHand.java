@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.Player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.model.Components.ShipComponent;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 
 import java.util.Optional;

@@ -6,7 +6,7 @@ import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.exceptions.*;
 
-import it.polimi.ingsw.model.Components.*;
+import it.polimi.ingsw.model.components.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;

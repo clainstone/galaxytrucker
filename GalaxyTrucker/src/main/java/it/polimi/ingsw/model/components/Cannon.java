@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Components;
+package it.polimi.ingsw.model.components;
 
 /**
  * Represents a cannon component that contributes to ship's firepower.
