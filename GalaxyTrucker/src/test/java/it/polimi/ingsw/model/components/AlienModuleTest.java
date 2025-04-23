@@ -1,12 +1,15 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.model.Crew.*;
+import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
+import it.polimi.ingsw.model.Ship.ShipGrid;
+import it.polimi.ingsw.model.others.AlienColor;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
-import static org.junit.jupiter.api.Assertions.*;
 
+import javax.swing.plaf.synth.ColorType;
+import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
 public class AlienModuleTest {
@@ -14,12 +17,9 @@ public class AlienModuleTest {
     @BeforeEach
     public void setUp() {
         alienModule = new AlienModule(new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
-        assertEquals(LoadType.ALIEN, alienModule.getLoadType());
+        LoadType ExpectedLoadType = LoadType.ALIEN;
+        Assert.assertEquals(ExpectedLoadType, alienModule.getLoadType());
     }
-
-    /**
-     *  testConnectToNearByModules testata gia' in CabinTest
-     */
 
     @Test
     public void testConnectCabin() {
@@ -32,7 +32,8 @@ public class AlienModuleTest {
         Assert.assertThrows(AlreadyPresentException.class, () -> alienModule1.connectCabin(cabin));
         alienModule1.connectCabin(new Cabin());
         alienModule1.connectCabin(new Cabin());
-        Assert.assertThrows("Max number of cabins (4) already connected", AlreadyPresentException.class, () -> alienModule1.connectCabin(cabin));
+        alienModule1.connectCabin(new Cabin());
+        Assert.assertThrows("Max number of cabins (4) already connected", CollectionSizeLimitExceeded.class, () -> alienModule1.connectCabin(cabin));
     }
 
     @Test
@@ -52,6 +53,8 @@ public class AlienModuleTest {
         alienModule.connectCabin(cabin);
         cabin.connectAlienModule(alienModule);
         alienModule.removeFromCabins();
-        assertFalse(cabin.getModules().contains(alienModule));
+        Assert.assertEquals(false, cabin.getModules().contains(alienModule));
     }
+
+
 }
