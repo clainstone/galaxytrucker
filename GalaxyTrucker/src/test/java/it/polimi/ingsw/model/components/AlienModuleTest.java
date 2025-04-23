@@ -55,6 +55,4 @@ public class AlienModuleTest {
         alienModule.removeFromCabins();
         Assert.assertEquals(false, cabin.getModules().contains(alienModule));
     }
-
-
 }

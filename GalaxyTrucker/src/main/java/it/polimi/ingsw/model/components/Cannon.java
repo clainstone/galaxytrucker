@@ -8,7 +8,6 @@ package it.polimi.ingsw.model.components;
 public class Cannon extends ShipComponent {
 
     private  boolean isDouble;
-    private boolean active;
 
     /**
      * Constructor of Cannon
@@ -21,7 +20,6 @@ public class Cannon extends ShipComponent {
     public Cannon(Side north, Side south, Side east, Side west, boolean isDouble) {
         super(north, south, east, west);
         this.isDouble = isDouble;
-        this.active = true;
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}
@@ -39,7 +37,6 @@ public class Cannon extends ShipComponent {
      * @return the FirePower of the Cannon
      */
     public float calculateFirepower() {
-        if (!active) return 0.0f;
         float base = isDouble ? 2.0f : 1.0f;
         return (getNorth().getType() == SideType.CANNON_HEAD) ? base : base /2;
     }
