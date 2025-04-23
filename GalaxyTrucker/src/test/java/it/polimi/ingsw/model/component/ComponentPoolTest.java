@@ -1,7 +1,10 @@
 package it.polimi.ingsw.model.component;
 
+import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -37,7 +40,26 @@ public class ComponentPoolTest {
 
     @Test
     public void TestuncvoerCoveredComponent(){
+        ComponentPool pool = new ComponentPool();
+        ShipComponent component = pool.uncoverCoveredComponent();
+        Assert.assertEquals(155, pool.getCoveredTiles().size());
+        Assert.assertEquals(1, pool.getUncoveredTiles().size());
+        System.out.println(component.toString() + "   "+ component.getId());
+        pool.setCoveredTiles(new ArrayList<>());
+        Assert.assertThrows("There are not enough covered tiles to uncover", EmptyComponentPoolException.class, ()->pool.uncoverCoveredComponent());
 
+    }
+
+    @Test
+    public void TestremoveUncoveredComponent(){
+        ComponentPool pool = new ComponentPool();
+        ShipComponent component = pool.uncoverCoveredComponent();
+        pool.removeUncoveredComponent(0);
+        Assert.assertEquals(0, pool.getCoveredTiles().size());
+        ShipComponent component1 = pool.uncoverCoveredComponent();
+        ShipComponent component2 = pool.uncoverCoveredComponent();
+        Assert.assertThrows(IndexOutOfBoundsException.class, ()->pool.removeUncoveredComponent(3));
+        Assert.assertThrows(IndexOutOfBoundsException.class, ()->pool.removeUncoveredComponent(-1));
     }
 
 }
