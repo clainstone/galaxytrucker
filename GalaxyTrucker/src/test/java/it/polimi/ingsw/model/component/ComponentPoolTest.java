@@ -55,7 +55,7 @@ public class ComponentPoolTest {
         ComponentPool pool = new ComponentPool();
         ShipComponent component = pool.uncoverCoveredComponent();
         pool.removeUncoveredComponent(0);
-        Assert.assertEquals(0, pool.getCoveredTiles().size());
+        Assert.assertEquals(0, pool.getUncoveredTiles().size());
         ShipComponent component1 = pool.uncoverCoveredComponent();
         ShipComponent component2 = pool.uncoverCoveredComponent();
         Assert.assertThrows(IndexOutOfBoundsException.class, ()->pool.removeUncoveredComponent(3));

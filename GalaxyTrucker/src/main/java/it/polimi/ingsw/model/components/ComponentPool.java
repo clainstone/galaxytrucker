@@ -84,7 +84,10 @@ public class ComponentPool {
         if (coveredTiles.isEmpty()) {
             throw new EmptyComponentPoolException("There are not enough covered tiles to uncover");
         }
-        return coveredTiles.get(new Random().nextInt(coveredTiles.size()));
+        ShipComponent component = coveredTiles.get(new Random().nextInt(coveredTiles.size()));
+        coveredTiles.remove(component);
+        uncoveredTiles.add(component);
+        return component;
     }
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
