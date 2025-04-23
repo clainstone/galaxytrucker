@@ -200,4 +200,6 @@ public class Cabin extends ShipComponent{
             }
         }
     }
+
+
 }
