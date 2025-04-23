@@ -2,7 +2,7 @@ package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.finitestatemachine.Command;
+import it.polimi.ingsw.model.FiniteStateMachine.Command;
 import it.polimi.ingsw.network.VirtualClientController;
 import it.polimi.ingsw.network.VirtualView;
 
