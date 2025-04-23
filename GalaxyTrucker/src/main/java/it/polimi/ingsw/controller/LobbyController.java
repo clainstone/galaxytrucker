@@ -151,5 +151,4 @@ public class LobbyController implements Controller {
     public LinkedBlockingQueue<InputMessage> getInboundQueue() {
         return inboundQueue;
     }
-
 }

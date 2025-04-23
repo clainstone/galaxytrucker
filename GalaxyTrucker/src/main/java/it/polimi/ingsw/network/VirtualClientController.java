@@ -4,9 +4,10 @@ package it.polimi.ingsw.network;
 //La view ha un riferimento a questa interfaccia
 
 /**
- * Contiene i metodi chiamabili dalla View
+ * Is the interface with which the View communicates in order to call methods of the ClientController.
+ * It is useful to mask all the other methods that the View does not need.
+ * @author Daniele Panza
  */
 public interface VirtualClientController {
-
     //acceptMessageView
 }

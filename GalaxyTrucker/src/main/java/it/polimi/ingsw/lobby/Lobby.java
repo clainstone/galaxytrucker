@@ -15,7 +15,7 @@ import java.util.LinkedList;
 public class Lobby {
     private int numOfCurrentPlayers;
     private int numOfMaxPlayers;
-    private LinkedList<String> players; //VA CAMBIATA IN ARRAYLIST PER RENDERLA UNIFORME NEL CODICE (IN MESSAGEBEAN E' ARRAYLIST, QUINDI IPOTIZZO SIA COS^ ANCHE DA ALTRE PARTI)
+    private LinkedList<String> players; //VA CAMBIATA IN ARRAYLIST PER RENDERLA UNIFORME NEL CODICE (IN MESSAGEBEAN E' ARRAYLIST, QUINDI IPOTIZZO SIA COSI' ANCHE DA ALTRE PARTI)
 
     //attributo che rappresenta se ci si può unire a questa lobby (open), oppure se non ci si può unire (perché piena, o perché il creatore non ha ancora deciso il numero di giocatori)
     private boolean open;

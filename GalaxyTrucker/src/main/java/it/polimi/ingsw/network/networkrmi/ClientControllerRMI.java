@@ -1,22 +1,51 @@
 package it.polimi.ingsw.network.networkrmi;
 
+import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.finitestatemachine.Command;
+import it.polimi.ingsw.network.VirtualClientController;
+import it.polimi.ingsw.network.VirtualView;
+
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.util.HashMap;
+
 /**
+ * Controller that manages the logic behind the Client.
+ * It uses RMI to communicate with the Server.
  * @author Daniele Panza
  */
-/*
 public class ClientControllerRMI extends UnicastRemoteObject implements VirtualClientControllerRMI, VirtualClientController {
-    //field mappa dei comandi (string, command)
-    //field server RMI
-    //field LocalGame (copia locale del model) (potrebbe essere un riferimento a tipo Game)
-    //field ID
-    //field nicknamePlayer
-    //field booolean inGame (inizialmente false)
+    private HashMap<String, Command> commandMap;
+    private VirtualServerRMI serverRMI;
+    private Game localGame;
+    private String playerNickname;
+    private VirtualView view;
 
-    //costruttore
+    /**
+     * Class constructor.
+     * @param playerNickname the nickname of the player who is communicating through this Controller
+     * @param serverRMI the VirtualServerRMI that this ClientControllerRMI is communicating to
+     * @throws RemoteException if there are some errors with the handling of the remote connection by RMI
+     */
+    public ClientControllerRMI(String playerNickname, VirtualServerRMI serverRMI, VirtualView view) throws RemoteException {
+        this.serverRMI = serverRMI;
+        this.playerNickname = playerNickname;
+        commandMap = new HashMap<>();
+        this.view = view;
+    }
 
-    //run (connette al server)
-    //bisogna anche controllare che non ci sia già un giocatore col tuo stesso nickname, perché in tal caso va modificato
-    //(dentro la stessa lobby stiamo parlando)
+    /**
+     * Connects this ClientControllerRMI to the ServerRMI
+     * @throws RemoteException if there are some errors with the handling of the remote connection by RMI
+     */
+    public void run() throws RemoteException {
+        try {
+            serverRMI.connect(playerNickname, this);
+        } catch (AlreadyPresentException e) {
+            view.displayPrompt(e.getMessage());
+        }
+    }
 
     //metodo mostraPrompt per passare alla view la stringa da mostrare al giocatore
     //per ora immagino sia una stringa (anche perché lo è in caso di errori o prompt), ma molto probabilmente potrebbe
@@ -35,5 +64,3 @@ public class ClientControllerRMI extends UnicastRemoteObject implements VirtualC
 
     //getNicknamePlayer serve al server per poter controllare di star chiamando i metodi sul Client giusto
 }
-*
- */

@@ -12,6 +12,11 @@ import java.util.*;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Is the main server that manages messages coming from and to the Clients.
+ * It actually does not implement any kind of network code (as in RMI or Socket), but instead creates two specific servers, from which it receives the inputs, and to which it sends the outputs.
+ * @author Daniele Panza
+ */
 public class Server implements VirtualServer {
     private final VirtualSpecificServer serverRMI;
     //MANCA IL FIELD SERVERSOCKET (ANDRA' MESSO QUANDO IMPLEMENTIAMO LA TECNOLOGIA SOCKET). IDEM VANNO SISTEMATI I VARI METODI QUA SOTTO PER FAR SI' CHE LA SOCKET SIA INTEGRATA CORRETTAMENTE
@@ -52,7 +57,6 @@ public class Server implements VirtualServer {
             }
         }
     }
-
     //listen() metodo che ascolta di continuo su OutBoundQueue e invia i messaggi ai client
     //con controllo su quale SERVER specifico andare ad eseguire.
     //ogni partita ha il suo thread in ascolto
@@ -130,12 +134,18 @@ public class Server implements VirtualServer {
     //acceptMessageInput() metodo che prende un messaggio in input dal client e lo infila nella giusta InboundQueue (presa dalla
     //mappa tramite nickname o in quella del LobbyController)
 
+    /**
+     * Registers the GameController inside this class and links the correct players (by their nicknames) to it.
+     * @param gameController the GameController to be registered
+     * @param playerNicknames the nicknames of the players that need to be linked to the GameController
+     */
+    @Override
     public void addGameController(GameController gameController, LinkedList<String> playerNicknames) {
         synchronized (playersToControllers) {
-            for (String nickName : playerNicknames) {}
+            for (String nickname : playerNicknames) {
+                playersToControllers.get(nickname).setValue(true, gameController); //DA CONTROLLARE SE SETVALUE DI SIMPLEENTRY FUNZIONI COSI' (non credo) (credo setValue vada a settare la terza cella della nostra mappa)
+            }
         }
-
-        //SI AGGIORNA LA MAPPA playersToControllers ANDANDO A SCORRERE PER OGNI NICKNAME DI GIOCATORE (NELLA LISTA PRESA IN INPUT DA QUESTO METODO) E CAMBIANDO DA false A true il Boolean, E DA null A gameController (passato in input)
     }
     //addGameController (il LobbyController, quando fa iniziare la partita, crea il GameController e lo inserisce qua)
     //associa anche i giocatori che erano nella Lobby a questo nuovo GameController
