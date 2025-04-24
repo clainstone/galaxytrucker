@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.visitor.CardVisitor;
 import org.junit.jupiter.api.Test;
 
@@ -12,6 +13,11 @@ public class CardTest {
         @Override
         public void accept(CardVisitor visitor) {
             //Non serve
+        }
+
+        @Override
+        public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
+
         }
     }
 

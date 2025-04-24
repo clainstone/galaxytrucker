@@ -37,16 +37,16 @@ public abstract class Deck {
     }
 
     /**
-     * Getter of the first card
-     * @return the first card
+     * Getter of the first Card
+     * @return the first Card
      */
     public Card getFirstCard(){
         return cards.getFirst();
     }
 
     /**
-     * Draw a random card from the deck
-     * @return a random card
+     * Draw a random Card from the deck
+     * @return a random Card
      */
     public Card drawACard() throws EmptyDeckException {
         if(cards.isEmpty()){

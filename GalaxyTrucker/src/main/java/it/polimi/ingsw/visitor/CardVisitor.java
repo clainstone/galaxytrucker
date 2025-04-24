@@ -12,7 +12,7 @@ import it.polimi.ingsw.model.Player.Player;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
- * of card. In particular every implementation of visit change the state of a player to the starter one of the given card's logic
+ * of Card. In particular every implementation of visit change the state of a player to the starter one of the given Card's logic
  */
 @JsonIgnoreProperties(value = { "game" })
 

@@ -260,7 +260,7 @@ public class Game {
     /**
      * Sets the GameContextBean instance for the current game.
      * The GameContextBean serves as a temporary data cache that is typically re-initialized
-     * with null values upon transitioning to a new card or game phase.
+     * with null values upon transitioning to a new Card or game phase.
      *
      * @param gameContextBean the GameContextBean instance to be associated with the game
      */

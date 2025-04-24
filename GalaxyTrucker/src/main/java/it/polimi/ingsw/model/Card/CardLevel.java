@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.Card;
 
 /**
- * Specifies the level of the card
+ * Specifies the level of the Card
  * @author Alessandro
  */
 public enum CardLevel {

@@ -452,7 +452,7 @@ public class MessageBean {
     }
 
     /**
-     * Sets the GameContextBean that is used to store temporary game variables, such as card processing status.
+     * Sets the GameContextBean that is used to store temporary game variables, such as Card processing status.
      */
     public void setGameContextBean(GameContextBean gameContextBean) {
         this.gameContextBean = gameContextBean;

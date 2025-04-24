@@ -33,8 +33,8 @@ public class Player {
     private boolean isSuperUser;
     private Lock lock;
     /**
-     * Indicate if the player has been doubled during the activation of a card. If this flag is true right after
-     * the end of the activation of a card, the player is eliminated
+     * Indicate if the player has been doubled during the activation of a Card. If this flag is true right after
+     * the end of the activation of a Card, the player is eliminated
      */
     private boolean potentiallyDead;
 

@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**Represents all the card of the game with level less than two.
+/**Represents all the Card of the game with level less than two.
  * @author Alessandro Palliccia
  */
 public class DeckMaster extends Deck {
@@ -39,7 +39,7 @@ public class DeckMaster extends Deck {
         int count2=0;
         ArrayList<Card> tmp = new ArrayList<>();
         Card tmpCard;
-        while(count1<1){ //generates one card of level ONE according to level two game rules
+        while(count1<1){ //generates one Card of level ONE according to level two game rules
             tmpCard = cards.get(new Random().nextInt(currentNumOfCards));
             if(tmpCard.getLevel().equals(CardLevel.ONE)){
                 count1++;
@@ -48,7 +48,7 @@ public class DeckMaster extends Deck {
                 tmp.add(tmpCard);
             }
         }
-        while(count2<2){ //generates two card of level TWO according to level two game rules
+        while(count2<2){ //generates two Card of level TWO according to level two game rules
             tmpCard = cards.get(new Random().nextInt(currentNumOfCards));
             if(tmpCard.getLevel().equals(CardLevel.TWO)){
                 count2++;

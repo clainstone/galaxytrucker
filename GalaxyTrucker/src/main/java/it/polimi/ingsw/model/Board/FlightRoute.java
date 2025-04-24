@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Board;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.model.Player.Player;
 
+import javax.swing.text.Position;
 import java.util.*;
 
 /**
@@ -105,9 +106,9 @@ public class FlightRoute {
      */
     protected int nextEmptyPosition(Player player, int steps) {
         int counter = steps; //counter variables represents how many steps are needed to move the player forward according to game's rules
-        int startPos = player.getPlayerPos() + 1; //to start the player is temporary moved forward of one position
         boolean isSomeonePresent = false; //this is used in the next for loop to indicate if there is another player in startPos position
         if (steps > 0) {
+            int startPos = player.getPlayerPos() + 1;//to start the player is temporary moved forward of one position
             while (counter > 0) {
                 isSomeonePresent = false;
                 for (int i = 0; i < sizeroute; i++) {
@@ -126,6 +127,7 @@ public class FlightRoute {
             }
             return startPos - 1;
         } else {
+            int startPos = player.getPlayerPos() - 1;
             counter = -counter;
             while (counter > 0) {
                 isSomeonePresent = false;
@@ -196,14 +198,7 @@ public class FlightRoute {
         }
         int tmp = nextEmptyPosition(player, steps);
         player.setPlayerPos(tmp);
-        int count = 0;
-        while (count < sizeroute) {
-            if (playersOrderList.get(count).getPlayerPos() > tmp) count++;
-            else break;
-        }
-        playersOrderList.remove(player);
-        playersOrderList.add(count, player);
-        setFirstPlayer();
+        playersOrderList.sort(new PositionComparator());
     }
 
     public boolean isLastPlayer(Player player) {
@@ -294,5 +289,11 @@ public class FlightRoute {
         return maxPos;
     }
 
+    class PositionComparator implements Comparator<Player> {
+        @Override
+        public int compare(Player o1, Player o2) {
+            return o2.getPlayerPos() - o1.getPlayerPos();
+        }
+    }
 
 }

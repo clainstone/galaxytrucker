@@ -24,7 +24,7 @@ public class DrawCardShuffleState extends PlayerState {
         messageBean.addCommand("DRAW");
         grantCommand("SHUFFLE", this::ShuffleDeckCommand);
         messageBean.addCommand("SHUFFLE");
-        messageBean.setPrompt("Draw the first card of this game");
+        messageBean.setPrompt("Draw the first Card of this game");
         send(messageBean);
 
     }
@@ -36,7 +36,7 @@ public class DrawCardShuffleState extends PlayerState {
         SmallDeck gameDeck = flightBoard.getGameDeck();
         Card firstCard = gameDeck.getFirstCard();
         if(firstCard.getLevel().equals(CardLevel.ONE)){
-            messageBean.setPrompt("Shuffle the deck until the first card is of the appropriate level");
+            messageBean.setPrompt("Shuffle the deck until the first Card is of the appropriate level");
             send(messageBean);
             return;
         }

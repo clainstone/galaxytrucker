@@ -198,18 +198,18 @@ public class FlightBoard {
     }
 
     /**
-     * Setter of the current card
+     * Setter of the current Card
      *
-     * @param card represents the card that has just been drawn
+     * @param card represents the Card that has just been drawn
      */
     public void setCurrentCard(Card card) {
         currentCard = Optional.of(card);
     }
 
     /**
-     * Getter of the current card
+     * Getter of the current Card
      *
-     * @return the optional of the current card
+     * @return the optional of the current Card
      */
     public Optional<Card> getCurrentCard() {
         return currentCard;

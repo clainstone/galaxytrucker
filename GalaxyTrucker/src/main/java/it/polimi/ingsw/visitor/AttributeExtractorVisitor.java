@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Optional;
 /**
  * A visitor class designed to extract specific attributes from various Card subtypes.
- * It implements the Visitor pattern. When a card object accepts this visitor,
+ * It implements the Visitor pattern. When a Card object accepts this visitor,
  * the corresponding visit method is called, populating the visitor's fields
- * with attributes extracted from that card.
+ * with attributes extracted from that Card.
  */
 @JsonIgnoreProperties(value = {"game"})
 public class AttributeExtractorVisitor {

@@ -16,8 +16,8 @@ Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzio
  */
 
 /**
- * A class used to store temporary attributes to keep track of the status of card when has been drawn.
- * Every time that the game skip to the next phase or when a new card is drawn, an object of this class lose his relevance
+ * A class used to store temporary attributes to keep track of the status of Card when has been drawn.
+ * Every time that the game skip to the next phase or when a new Card is drawn, an object of this class lose his relevance
  * and a new one need to be initialized.
  */
 public class GameContextBean {
@@ -85,7 +85,7 @@ public class GameContextBean {
 
 
     /**
-     * Gets the list of free planets during planet card activation. A planet is free if nobody has chosen it
+     * Gets the list of free planets during planet Card activation. A planet is free if nobody has chosen it
      * @return the reference to the list of these planets
      */
     public HashMap<Integer, Planet> getRemainingPlanet() {
@@ -157,14 +157,14 @@ public class GameContextBean {
 
     /**
      *Retrieves the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
-     * an enemy card, like Smugglers, Pirates and Slavers
+     * an enemy Card, like Smugglers, Pirates and Slavers
      */
     public String getCurrentAttackedPlayer() {
         return currentAttackedPlayer;
     }
     /**
      *Sets the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
-     * an enemy card, like Smugglers, Pirates and Slavers
+     * an enemy Card, like Smugglers, Pirates and Slavers
      */
     public void setCurrentAttackedPlayer(String currentAttackedPlayer) {
         this.currentAttackedPlayer = currentAttackedPlayer;

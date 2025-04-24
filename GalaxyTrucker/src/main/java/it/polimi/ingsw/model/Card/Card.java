@@ -28,20 +28,20 @@ import it.polimi.ingsw.visitor.CardVisitor;
 
 public abstract class Card {
     /**
-     * Represents the name of the card as is indicated on the physic one.
-     * This attribute is used for graphical purposes and to indicate the player what card is this.
+     * Represents the name of the Card as is indicated on the physic one.
+     * This attribute is used for graphical purposes and to indicate the player what Card is this.
      */
     private String name;
     /**
-     * Represents the level of the card, it can be ONE, TWO or THREE
+     * Represents the level of the Card, it can be ONE, TWO or THREE
      */
     private CardLevel level;
     /**
-     *  Indicates if this is a trial card
+     *  Indicates if this is a trial Card
      */
     private boolean isTrialRunCard;
     /**
-     *  Represents the unique ID o a card between all cards of the game
+     *  Represents the unique ID o a Card between all cards of the game
      */
     private String uniqueID;
     /**
@@ -49,7 +49,7 @@ public abstract class Card {
      */
     public Card(){}
     /**
-     *  Getter of the level of the card
+     *  Getter of the level of the Card
      * @return
      */
     public CardLevel getLevel(){
@@ -59,7 +59,7 @@ public abstract class Card {
         this.level = level;
     }
     /**
-     *  Getter of the name of the card.
+     *  Getter of the name of the Card.
      * @return
      */
     public String getName(){
