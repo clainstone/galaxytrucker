@@ -21,20 +21,21 @@ Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzio
  * and a new one need to be initialized.
  */
 public class GameContextBean {
-    private volatile String firstDeckHolder;
-    private volatile String secondDeckHolder;
-    private volatile String thirdDeckHolder;
-    private volatile ArrayList<Planet> remainingPlanet;
-    private volatile Boolean isAbandonedShipTaken;
-    private volatile Boolean isAbandonedStationTaken;
-    private volatile Meteor currentMeteor;
-    private volatile Integer currentCombatZonePenalty;
-    private volatile String currentAttackedPlayer;
-    private volatile CannonFire currentCannonFire;
-    private volatile ArrayList<RocketColor> remainingRocketColor;
-    private volatile Boolean someoneSaidStart;
-    private volatile Integer currentTimerPosition;
-    private volatile Map<String, ShipComponent> lastPlacedComponentsByPlayers;
+    private String firstDeckHolder;
+    private String secondDeckHolder;
+    private String thirdDeckHolder;
+    private HashMap<Integer, Planet> remainingPlanet;
+    private Map<String, Planet> planetChoice;
+    private Boolean isAbandonedShipTaken;
+    private Boolean isAbandonedStationTaken;
+    private Meteor currentMeteor;
+    private Integer currentCombatZonePenalty;
+    private String currentAttackedPlayer;
+    private CannonFire currentCannonFire;
+    private ArrayList<RocketColor> remainingRocketColor;
+    private Boolean someoneSaidStart;
+    private Integer currentTimerPosition;
+    private Map<String, ShipComponent> lastPlacedComponentsByPlayers;
 
 
     public GameContextBean() {
@@ -87,14 +88,14 @@ public class GameContextBean {
      * Gets the list of free planets during planet card activation. A planet is free if nobody has chosen it
      * @return the reference to the list of these planets
      */
-    public ArrayList<Planet> getRemainingPlanet() {
+    public HashMap<Integer, Planet> getRemainingPlanet() {
         return remainingPlanet;
     }
 
     /**
      * Sets the list of free planets
      */
-    public void setRemainingPlanet(ArrayList<Planet> remainingPlanet) {
+    public void setRemainingPlanet(HashMap<Integer,Planet> remainingPlanet) {
         this.remainingPlanet = remainingPlanet;
     }
 
@@ -220,6 +221,13 @@ public class GameContextBean {
 
     public ShipComponent getLastPlacedComponentByAPlayer(String playerNick) {
         return lastPlacedComponentsByPlayers.get(playerNick);
+    }
+
+    /**
+     * Represents a player's choice of planet. The key of the set map is the nickname of the player
+     */
+    public void setPlanetChoice(Map<String, Planet> planetChoice) {
+        this.planetChoice = planetChoice;
     }
 
 }

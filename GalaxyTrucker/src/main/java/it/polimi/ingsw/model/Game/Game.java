@@ -13,6 +13,7 @@ import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.messages.MessageWrapper;
+import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.visitor.CardVisitor;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Player.Player;
@@ -42,7 +43,8 @@ public class Game {
     private GameContextBean gameContextBean;
     private final int shipWidth = 7;
     private final int shipHeight = 5;
-    CyclicBarrier cyclicBarrier;
+    private CyclicBarrier cyclicBarrier;
+    private AttributeExtractorVisitor attributeExtractorVisitor;
 
     public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
         this.outboundQueue = outboundQueue;
@@ -55,6 +57,7 @@ public class Game {
         cardVisitor = new CardVisitor(this);
         //acceptMessageForAll(startMessage);
         gameContextBean = new GameContextBean();
+        attributeExtractorVisitor = new AttributeExtractorVisitor(this);
     }
 
     public Game() {
@@ -333,6 +336,18 @@ public class Game {
         randomlySetSuperUser();
         FlightRoute flightRoute = getFlightBoard().getFlightRoute();
         flightRoute.removePlayer(player);
+    }
+
+    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
+        return attributeExtractorVisitor;
+    }
+
+    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
+        this.attributeExtractorVisitor = attributeExtractorVisitor;
+    }
+
+    public FlightRoute getFlightRoute() {
+        return getFlightBoard().getFlightRoute();
     }
 
 }

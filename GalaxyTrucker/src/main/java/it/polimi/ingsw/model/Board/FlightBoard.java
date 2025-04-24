@@ -146,6 +146,11 @@ public class FlightBoard {
         this.fourthDeck = fourthDeck;
     }
 
+
+    public SmallDeck getGameDeck() {
+        return gameDeck;
+    }
+
     /**
      * Getter of the timer object
      *

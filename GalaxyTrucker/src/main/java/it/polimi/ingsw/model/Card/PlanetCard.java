@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.visitor.CardVisitor;
 
 import java.util.ArrayList;
@@ -26,6 +27,11 @@ public class PlanetCard extends AttributeCards {
     @Override
     public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
+    }
+
+    @Override
+    public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
+        attributeExtractorVisitor.visit(this);
     }
 
 }

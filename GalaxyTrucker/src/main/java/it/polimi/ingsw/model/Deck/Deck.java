@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Deck;
 
+import it.polimi.ingsw.exceptions.EmptyDeckException;
 import it.polimi.ingsw.model.Card.*;
 import java.util.ArrayList;
 import java.util.*;
@@ -26,7 +27,10 @@ public abstract class Deck {
     /**
      * Method used to mix the Deck
      */
-    public void mix(){
+    public void mix() throws EmptyDeckException {
+        if(cards.isEmpty()){
+            throw new EmptyDeckException("Deck is empty");
+        }
         for(int i=0; i<10; i++){
             Collections.shuffle(cards);
         }
@@ -37,15 +41,19 @@ public abstract class Deck {
      * @return the first card
      */
     public Card getFirstCard(){
-        return cards.get(0);
+        return cards.getFirst();
     }
 
     /**
      * Draw a random card from the deck
      * @return a random card
      */
-    public Card drawACard(){
-        return cards.get(new Random().nextInt(cards.size()));
+    public Card drawACard() throws EmptyDeckException {
+        if(cards.isEmpty()){
+            throw new EmptyDeckException("Deck is empty");
+        }
+        return cards.removeFirst();
+
     }
 
     /**

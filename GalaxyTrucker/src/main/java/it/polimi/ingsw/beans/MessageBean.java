@@ -20,6 +20,7 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -83,6 +84,8 @@ public class MessageBean {
     private Coordinates coordinatesOfNewlyPlacedComponent;
     private ShipComponent rotatedComponent;
     private ShipComponent removedComponentDuringShipFix;
+    private AttributeExtractorVisitor attributeExtractorVisitor;
+
 
 
     /**
@@ -558,4 +561,13 @@ public class MessageBean {
     public void setRemovedComponentDuringShipFix(ShipComponent removedComponentDuringShipFix) {
         this.removedComponentDuringShipFix = removedComponentDuringShipFix;
     }
+
+    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
+        return attributeExtractorVisitor;
+    }
+
+    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
+        this.attributeExtractorVisitor = attributeExtractorVisitor;
+    }
 }
+

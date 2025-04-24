@@ -221,6 +221,10 @@ public class FlightRoute {
         playersOrderList.remove(player);
     }
 
+    public Player getFirstPlayer() {
+        return playersOrderList.getFirst();
+    }
+
     /**
      * Method used for testing purposes
      *

@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.visitor.CardVisitor;
 
 /**
@@ -80,4 +81,6 @@ public abstract class Card {
         this.isTrialRunCard = isTrialRunCard;
     }
     public abstract void accept(CardVisitor visitor);
+
+    public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
 }

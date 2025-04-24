@@ -4,19 +4,22 @@ package it.polimi.ingsw.visitor;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.model.FiniteStateMachine.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Player.Player;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
- * of card. In particular every implementation of visit change all the current firstLevelStates of players to assign
- * a new one specific to the card just drawn.
+ * of card. In particular every implementation of visit change the state of a player to the starter one of the given card's logic
  */
 @JsonIgnoreProperties(value = { "game" })
 
 public class CardVisitor {
     private Game game;
     public CardVisitor(Game game) {
+        this.game = game;
     }
 
     public void visit(AbandonedShipCard card) {
@@ -48,7 +51,11 @@ public class CardVisitor {
     }
 
     public void visit(PlanetCard card) {
-
+        Player firstPlayer = game.getFlightRoute().getFirstPlayer();
+        synchronized (firstPlayer) {
+            PlayerFiniteStateMachine playerFiniteStateMachine = firstPlayer.getFiniteStateMachine();
+            playerFiniteStateMachine.transition(new ChoosingPlanetState(game, playerFiniteStateMachine));
+        }
     }
 
     public void visit(SlaversCard card) {
