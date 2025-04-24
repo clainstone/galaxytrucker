@@ -74,7 +74,7 @@ public class Cabin extends ShipComponent{
      */
     public void addCrewMember(CrewMember member) throws CollectionSizeLimitExceeded {
         boolean hasFreeSpace = !isFull();
-
+        if(crewMembers==null) crewMembers = new LinkedList<>();
         if(hasFreeSpace) {
             crewMembers.addFirst(member);
         } else {
@@ -199,6 +199,29 @@ public class Cabin extends ShipComponent{
                 System.out.println(e.getMessage());
             }
         }
+    }
+
+    public boolean isPurpleCabinPresent(){
+        for(AlienModule alienModule : connectedAlienModules) {
+            if(alienModule.getColor() == AlienColor.PURPLE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isBrownCabinPresent(){
+        for(AlienModule alienModule : connectedAlienModules) {
+            if(alienModule.getColor() == AlienColor.BROWN) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isCertainModulePresent(AlienColor alienColor){
+        if(alienColor.equals(AlienColor.BROWN)) return isBrownCabinPresent();
+        else return isPurpleCabinPresent();
     }
 
 

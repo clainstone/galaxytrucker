@@ -23,16 +23,12 @@ public class ChoosingRocketState extends PlayerState {
     public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         MessageBean messageBean = new MessageBean(getPlayer());
-        setName("BUILDING_STATE");
+        setName("CHOOSING_ROCKET");
         if (isSuperUser()) {
             setSomeoneSaidStart();
             addRocketColors();
         }
-        try {
-            getPlayerFiniteStateMachine().getCyclicBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
+        playerFiniteStateMachine.getPhaser().arriveAndAwaitAdvance(); //ok, serve per far si che le variabili del gamecontextBean vengano inizializzate correttamente
         grantCommand("CHOOSE_ROCKET_COMMAND", this::ChooseRocketCommand);
         messageBean.addCommand("CHOOSE_ROCKET_COMMAND");
         messageBean.setPrompt("Choose a rocket");
@@ -40,6 +36,8 @@ public class ChoosingRocketState extends PlayerState {
         send(messageBean);
     }
     //devi prendere il lock sennò ci sono conflitti
+
+    //é decisamente meglio mettere
     public void transitionAllPlayers() {
         for (Player player : getGame().getPlayerList()) {
             PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
@@ -47,8 +45,6 @@ public class ChoosingRocketState extends PlayerState {
                 finiteStateMachine.transition(new EmptyHandStateTrial(getGame(), getPlayerFiniteStateMachine()));
             } else finiteStateMachine.transition(new EmptyHandState(getGame(), getPlayerFiniteStateMachine()));
         }
-        GameContextBean gameContextBean = new GameContextBean();
-        getGame().setGameContextBean(gameContextBean);
     }
 
     private void addRocketColors() {
@@ -122,11 +118,7 @@ public class ChoosingRocketState extends PlayerState {
                 return;
             }
         }
-        try {
-            getPlayerFiniteStateMachine().getCyclicBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
+        playerFiniteStateMachine.getPhaser().arriveAndAwaitAdvance();
         MessageBean messageBean = new MessageBean(getPlayer());
         grantCommand("START", this::StartGameCommand);
         messageBean.addCommand("START");

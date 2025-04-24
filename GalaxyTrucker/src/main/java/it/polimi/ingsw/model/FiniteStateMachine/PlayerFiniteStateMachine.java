@@ -9,6 +9,7 @@ import it.polimi.ingsw.model.Player.Player;
 
 
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Phaser;
 
 /**
  * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
@@ -21,20 +22,20 @@ public class PlayerFiniteStateMachine {
     private PlayerState currentState;
     private String playerName;
     private Game game;
-    private CyclicBarrier cyclicBarrier;
+    private Phaser phaser;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
-    public PlayerFiniteStateMachine(Player player, Game game, CyclicBarrier cyclicBarrier) {
+    public PlayerFiniteStateMachine(Player player, Game game, Phaser phaser) {
         this.player = player;
         this.game = game;
-        this.cyclicBarrier = cyclicBarrier;
+        this.phaser = phaser;
+        this.phaser.register();
         currentState = new StartPlayerState(game, this);
         this.playerName = player.getNickname();
-
     }
 
     /**
@@ -110,18 +111,18 @@ public class PlayerFiniteStateMachine {
     }
 
     /**
-     * Retrieves the cyclic barrier used by players to manage game turns. It is used as a semaphore to stop other playerState threads
+     * Retrieves phaser used by players to manage game turns. It is used as a semaphore to stop other playerState threads
      * when the super user is doing system routines.
      */
-    public CyclicBarrier getCyclicBarrier() {
-        return cyclicBarrier;
+    public Phaser getPhaser() {
+        return phaser;
     }
 
     /**
-     * Sets the cyclic barrier
+     * Sets the phaser
      */
-    public void setCyclicBarrier(CyclicBarrier cyclicBarrier) {
-        this.cyclicBarrier = cyclicBarrier;
+    public void setPhaser(Phaser phaser) {
+        this.phaser = phaser;
     }
 
 }

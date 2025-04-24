@@ -36,4 +36,9 @@ public class Coordinates {
     public int getY() { return y; }
     public void setY(int y) {
     }
+
+    @Override
+    public String toString() {
+        return getX() + " " + getY();
+    }
 }

@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.FiniteStateMachine.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.exceptions.LastPlayerException;
+import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.FiniteStateMachine.Command;
@@ -11,6 +13,7 @@ import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
+import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.visitor.TimerVisitor;
 
 import java.util.ArrayList;
@@ -78,7 +81,7 @@ public abstract class PlayerState {
             commandMap.get(message.getCommand()).execute(message);
         } else {
             MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-            messageBean.setPrompt("Invalid command");
+            messageBean.setPrompt("Invalid command, try again");
             send(messageBean);
         }
     }
@@ -125,6 +128,39 @@ public abstract class PlayerState {
     public void TimerCallBack() {
         //non viene mai chiamata
     }
+
+    /**
+     * Checks when a player should be eliminated or not. This function returns true every time a player has been doubled
+     * or when he has no sufficient humans in his ship.
+     * @return true if the player should be eliminated
+     */
+    public boolean lossCheck(){
+        Ship ship = getShip();
+        boolean found = false;
+        ArrayList<Cabin> cabins = ship.getCabins();
+        if(cabins.isEmpty()) return true;
+        for(Cabin cabin : cabins){
+            if(!cabin.getCrewMembers().isEmpty()){
+                found = true;
+                break;
+            }
+        }
+        if(!found) return true;
+        return game.getFlightBoard().checkDoubled(getPlayer());
+    }
+
+    public PlayerFiniteStateMachine getNextPlayerFsm() throws LastPlayerException {
+        FlightRoute flightRoute = getFlightRoute();
+        synchronized (flightRoute) {
+            if (flightRoute.isLastPlayer(getPlayer())) {
+                throw new LastPlayerException("You are the last player");
+            }
+            Player nextPlayer = flightRoute.getNextPlayer(getPlayer());
+            return nextPlayer.getFiniteStateMachine();
+        }
+    }
+
+
 
     public Ship getShip(){
         return getPlayer().getShip();
@@ -183,6 +219,10 @@ public abstract class PlayerState {
 
     public ShipDiscart getShipDiscart() {
         return game.getShipByPlayer(getPlayer()).getShipdiscart();
+    }
+
+    public FlightRoute getFlightRoute() {
+        return game.getFlightBoard().getFlightRoute();
     }
 
 

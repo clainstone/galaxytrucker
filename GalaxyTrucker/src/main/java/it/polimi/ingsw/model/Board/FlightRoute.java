@@ -59,7 +59,7 @@ public class FlightRoute {
             maxPos = 24;
         }
         playersOrderList = new ArrayList<>();
-        for(int i=0; i<4;i++){
+        for (int i = 0; i < 4; i++) {
             playersOrderList.add(null);
         }
     }
@@ -75,7 +75,7 @@ public class FlightRoute {
      * Sets the starting position of a player right after he ended building his ship; it is invoked once for
      * each player.
      *
-     * @param player          the player that is choosing his position
+     * @param player         the player that is choosing his position
      * @param positionChosen the position that the player wants to occupy in the flightRoute, this value can go from 1 to 4
      * @throws AlreadyTakenPositionException if the player has chosen an occupied position in the flightRoute
      */
@@ -148,6 +148,19 @@ public class FlightRoute {
     /**
      * This method is used to check if a player has been doubled
      */
+    public boolean checkDoubled(Player player) {
+        int index = playersOrderList.indexOf(player);
+        if (index == 0) return false;
+        for (int i = 0; i < index; i++) {
+            if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(index).getPlayerPos() > maxPos)
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * This method is used to check if a player has been doubled
+     */
     protected void checkDoubled() {
         for (int i = 0; i < playersOrderList.size(); i++) {
             for (int j = i + 1; j < playersOrderList.size(); j++) {
@@ -189,7 +202,23 @@ public class FlightRoute {
         playersOrderList.remove(player);
         playersOrderList.add(count, player);
         setFirstPlayer();
-        checkDoubled();
+    }
+
+    public boolean isLastPlayer(Player player) {
+        return playersOrderList.indexOf(player) == playersOrderList.size() - 1;
+    }
+
+    public boolean isFirstPlayer(Player player) {
+        return playersOrderList.indexOf(player) == 0;
+    }
+
+    public Player getNextPlayer(Player player) {
+        int index = playersOrderList.indexOf(player);
+        return playersOrderList.get(index + 1);
+    }
+
+    public void removePlayer(Player player) {
+        playersOrderList.remove(player);
     }
 
     /**
@@ -197,12 +226,13 @@ public class FlightRoute {
      *
      * @return a copy of the Collection containing players references
      */
-    public  ArrayList<Player> getPlayersOrderList() {
+    public ArrayList<Player> getPlayersOrderList() {
         return new ArrayList<>(playersOrderList);
     }
 
     /**
      * Sets the list of players in a specified order for the game.
+     *
      * @param playersOrderList the list of players in the desired order
      */
     public void setPlayersOrderList(ArrayList<Player> playersOrderList) {

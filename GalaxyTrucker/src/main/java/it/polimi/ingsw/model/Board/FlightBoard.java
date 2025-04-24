@@ -168,6 +168,7 @@ public class FlightBoard {
 
     /**
      * Sets the position of the timer on the FlightBoard
+     *
      * @param timerPosition the position to set the timer to
      */
 
@@ -184,6 +185,7 @@ public class FlightBoard {
 
     /**
      * Sets the dice for the FlightBoard.
+     *
      * @param dice the Dice instance to set for the FlightBoard
      */
     public void setDice(Dice dice) {
@@ -219,6 +221,7 @@ public class FlightBoard {
 
     /**
      * Sets the flight route for the current FlightBoard instance.
+     *
      * @param flightRoute the FlightRoute instance to be set for this FlightBoard
      */
     public void setFlightRoute(FlightRoute flightRoute) {
@@ -237,6 +240,7 @@ public class FlightBoard {
     /**
      * Sets the game instance for the FlightBoard. This method is used to associate a specific
      * game instance with the current FlightBoard.
+     *
      * @param game the Game instance to be set for the FlightBoard
      */
     public void setGame(Game game) {
@@ -253,6 +257,7 @@ public class FlightBoard {
 
     /**
      * Sets the maximum number of slots available for the timer on the FlightBoard.
+     *
      * @param timerMaxSlots the maximum number of slots to be set for the timer
      */
     public void setTimerMaxSlots(int timerMaxSlots) {
@@ -268,7 +273,6 @@ public class FlightBoard {
     }
 
     /**
-     *
      * @return
      */
     public ComponentPool getComponentPool() {
@@ -277,6 +281,7 @@ public class FlightBoard {
 
     /**
      * Getter for the deckMaster attribute.
+     *
      * @return the DeckMaster instance associated with the FlightBoard
      */
     public DeckMaster getDeckMaster() {
@@ -284,10 +289,14 @@ public class FlightBoard {
     }
 
     public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
-        if(!(positionChosen>0 && positionChosen<=game.getPlayerNickList().size())){
+        if (!(positionChosen > 0 && positionChosen <= game.getPlayerNickList().size())) {
             throw new InvalidIndexException("Invalid parameter");
         }
-        flightRoute.setStartingPos(player,positionChosen);
+        flightRoute.setStartingPos(player, positionChosen);
+    }
+
+    public boolean checkDoubled(Player player) {
+        return flightRoute.checkDoubled(player);
     }
 }
 

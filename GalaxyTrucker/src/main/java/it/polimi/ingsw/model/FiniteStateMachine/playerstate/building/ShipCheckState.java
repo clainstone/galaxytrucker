@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.FiniteStateMachine.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.model.FiniteStateMachine.playerstate.general.LostState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
@@ -23,6 +24,13 @@ public class ShipCheckState extends PlayerState {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         Ship ship = getShip();
         ship.checkShip();
+        /*
+        Checks if this player should be eliminated or not. This can happen in this state for example if a player removes
+        all cabins in his ship.
+         */
+        if(lossCheck()){
+            playerFiniteStateMachine.transition(new LostState(game, playerFiniteStateMachine));
+        }
         if(ship.getErrorMap().isEmpty()){
             playerFiniteStateMachine.transition(new ShipPopulatingState(game, playerFiniteStateMachine));
         }

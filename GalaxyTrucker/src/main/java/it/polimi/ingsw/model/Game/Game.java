@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.FiniteStateMachine.Command;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Phaser;
 import java.util.concurrent.TimeUnit;
 
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
@@ -47,8 +49,8 @@ public class Game {
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
         randomlySetSuperUser();
-        cyclicBarrier = new CyclicBarrier(playerNickList.size());
-        createPlayers(cyclicBarrier);
+        Phaser phaser = new Phaser(0);
+        createPlayers(phaser);
         flightBoard = new FlightBoard(isTrial, this);
         cardVisitor = new CardVisitor(this);
         //acceptMessageForAll(startMessage);
@@ -131,11 +133,11 @@ public class Game {
     /**
      * Creates player objects used in this game.
      */
-    private void createPlayers(CyclicBarrier cyclicBarrier) {
+    private void createPlayers(Phaser phaser) {
         playerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             new Thread(() -> {
-                Player createdPlayer = new Player(playerNick, this, cyclicBarrier);
+                Player createdPlayer = new Player(playerNick, this, phaser);
                 playerList.add(createdPlayer);
             }).start();
 
@@ -322,6 +324,15 @@ public class Game {
 
     public ComponentPool getComponentPool() {
         return getFlightBoard().getComponentPool();
+    }
+
+    public synchronized void defeatPlayer(Player player) {
+        playerList.remove(player);
+        playerNickList.remove(player.getNickname());
+        defeatedPlayersList.add(player);
+        randomlySetSuperUser();
+        FlightRoute flightRoute = getFlightBoard().getFlightRoute();
+        flightRoute.removePlayer(player);
     }
 
 }

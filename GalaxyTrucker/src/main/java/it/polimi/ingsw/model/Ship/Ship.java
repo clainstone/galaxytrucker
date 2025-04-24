@@ -255,6 +255,13 @@ public class Ship {
         return batteryCharges;
     }
 
+    /**
+     * Returns the list of all battery containers of the ship
+     */
+    public ArrayList<Battery> getBatteriesContainer() {
+        return shipgrid.getBatteriesContainer();
+    }
+
     //public ArrayList<Cabin> getCabins() {}
 
     // é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti, e quando accedi a tessere fuori la griglia 7x5
@@ -892,6 +899,10 @@ public class Ship {
             return shipComponent.get();
         }
         throw new EmptyCoordinatesException("Empty coordinates");
+    }
+
+    public ArrayList<Cabin> getCabins(){
+        return shipgrid.getCabins();
     }
 }
 

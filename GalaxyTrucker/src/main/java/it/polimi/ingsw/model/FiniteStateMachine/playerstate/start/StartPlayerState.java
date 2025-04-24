@@ -26,11 +26,7 @@ public class StartPlayerState extends PlayerState {
     public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         setName("START_STATE");
-        try {
-            getPlayerFiniteStateMachine().getCyclicBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
+        playerFiniteStateMachine.getPhaser().arriveAndAwaitAdvance();
         MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setPrompt("The game has been initialized");
         messageBean.setGame(getGame());
