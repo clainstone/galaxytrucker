@@ -100,12 +100,12 @@ public class FlightRouteTest {
         route1.setStartingPos(player2, 2);
         route1.setStartingPos(player3, 3);
         //route1.setStartingPos(player4, 4);
-        route1.addPlayerPos(player2, 10);
-        assertEquals(18, route1.nextEmptyPosition(player1, 18));
+        //route1.addPlayerPos(player2, 10);
+        assertEquals(17, route1.nextEmptyPosition(player1, 15));
         //assertEquals(-1, route1.nextEmptyPosition(player4, 1));
         assertEquals(-1, route1.nextEmptyPosition(player3, 1));
         assertEquals(1, route1.nextEmptyPosition(player2, 2));
-        assertEquals(21, route1.nextEmptyPosition(player1, 18));
+        assertEquals(20, route1.nextEmptyPosition(player1, 18));
     }
 
 

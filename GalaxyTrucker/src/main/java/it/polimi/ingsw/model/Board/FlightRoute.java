@@ -178,7 +178,7 @@ public class FlightRoute {
      */
     private void setFirstPlayer() {
         playersOrderList.getFirst().setFirstPlayer(true);
-        for (int i = 1; i < playersOrderList.size(); i++) {
+        for (int i = 1; i < sizeroute; i++) {
             playersOrderList.get(i).setFirstPlayer(false);
         }
     }
