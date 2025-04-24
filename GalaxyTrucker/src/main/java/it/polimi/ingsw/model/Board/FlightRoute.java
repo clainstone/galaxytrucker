@@ -129,7 +129,7 @@ public class FlightRoute {
             counter = -counter;
             while (counter > 0) {
                 isSomeonePresent = false;
-                for (int i = 0; i < playersOrderList.size(); i++) {
+                for (int i = 0; i < sizeroute; i++) {
                     if (i != playersOrderList.indexOf(player)) {
                         if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                             startPos--;
@@ -164,8 +164,8 @@ public class FlightRoute {
      * This method is used to check if a player has been doubled
      */
     protected void checkDoubled() {
-        for (int i = 0; i < playersOrderList.size(); i++) {
-            for (int j = i + 1; j < playersOrderList.size(); j++) {
+        for (int i = 0; i < sizeroute; i++) {
+            for (int j = i + 1; j < sizeroute; j++) {
                 if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(j).getPlayerPos() > maxPos) {
                     playersOrderList.get(j).setIfDoubled(true);
                 }
@@ -207,7 +207,7 @@ public class FlightRoute {
     }
 
     public boolean isLastPlayer(Player player) {
-        return playersOrderList.indexOf(player) == playersOrderList.size() - 1;
+        return playersOrderList.indexOf(player) == sizeroute - 1;
     }
 
     public boolean isFirstPlayer(Player player) {
