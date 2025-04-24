@@ -12,6 +12,7 @@ import java.util.*;
  */
 
 public class FlightRoute {
+    private int sizeroute;
     /**
      * Represents the first starting position on this level game
      */
@@ -46,6 +47,7 @@ public class FlightRoute {
      * @param trialRun is true if this is a trialRun
      */
     public FlightRoute(boolean trialRun) {
+        sizeroute = 0;
         firstStartingPos = 0;
         if (trialRun) {
             secondStartingPos = -2;
@@ -87,10 +89,10 @@ public class FlightRoute {
         else if (positionChosen == 2) effectivePositionChosen = secondStartingPos;
         else if (positionChosen == 3) effectivePositionChosen = thirdStartingPos;
         else effectivePositionChosen = fourthStartingPos;
-        if (playersOrderList.get(positionChosen - 1) != null) {
-            throw new AlreadyTakenPositionException("You can't start from this position, its occupied");
-        }
-        playersOrderList.add(positionChosen - 1, player);
+        if(playersOrderList.get(positionChosen-1) != null) {
+            throw new AlreadyTakenPositionException("You can't start from this position, its occupied");}
+        playersOrderList.set(positionChosen - 1, player);
+        sizeroute++;
         player.setPlayerPos(effectivePositionChosen);
     }
 
@@ -108,7 +110,7 @@ public class FlightRoute {
         if (steps > 0) {
             while (counter > 0) {
                 isSomeonePresent = false;
-                for (int i = 0; i < playersOrderList.size(); i++) {
+                for (int i = 0; i < sizeroute; i++) {
                     if (i != playersOrderList.indexOf(player)) {
                         if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                             startPos++;
@@ -195,7 +197,7 @@ public class FlightRoute {
         int tmp = nextEmptyPosition(player, steps);
         player.setPlayerPos(tmp);
         int count = 0;
-        while (count < playersOrderList.size()) {
+        while (count < sizeroute) {
             if (playersOrderList.get(count).getPlayerPos() > tmp) count++;
             else break;
         }

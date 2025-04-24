@@ -86,6 +86,7 @@ public class ComponentPool {
         }
         ShipComponent component = coveredTiles.get(new Random().nextInt(coveredTiles.size()));
         coveredTiles.remove(component);
+        uncoveredTiles.add(component);
         return component;
     }
     /**

@@ -177,8 +177,7 @@ public class Player {
      * @param pos the position that I want to assign to the player
      */
     public void setPlayerPos(int pos) {
-        playerPos = pos;
-        return;
+        this.playerPos = pos;
     }
 
     /**
