@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
@@ -22,7 +23,6 @@ public class FlightBoard {
     private SmallDeck fourthDeck;
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
-    private CustomTimer customTimer;
     private int timerMaxSlots;
     private Dice dice;
     private int timerPosition;
@@ -56,7 +56,6 @@ public class FlightBoard {
             gameDeck = firstDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
-            customTimer = new CustomTimer(this, 20000); //need to be modified in the constructor,timer duration is set here
             timerPosition = 1;
             timerMaxSlots = 3;
         } else {
@@ -149,19 +148,6 @@ public class FlightBoard {
 
     public SmallDeck getGameDeck() {
         return gameDeck;
-    }
-
-    /**
-     * Getter of the timer object
-     *
-     * @return the timer instance of this game
-     */
-    public CustomTimer getTimer() {
-        return customTimer;
-    }
-
-    public void setTimer(CustomTimer customTimer) {
-        this.customTimer = customTimer;
     }
 
     /**

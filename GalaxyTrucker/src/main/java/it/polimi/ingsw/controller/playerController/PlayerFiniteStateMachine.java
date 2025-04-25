@@ -1,7 +1,9 @@
 package it.polimi.ingsw.controller.playerController;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
@@ -22,18 +24,20 @@ public class PlayerFiniteStateMachine {
     private String playerName;
     private Game game;
     private Phaser phaser;
+    private GameController gameController;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
-    public PlayerFiniteStateMachine(Player player, Game game, Phaser phaser) {
+    public PlayerFiniteStateMachine(Player player, Game game, Phaser phaser, GameController gameController) {
         this.player = player;
         this.game = game;
         this.phaser = phaser;
         this.phaser.register();
-        currentState = new StartPlayerState(game, this);
+        this.gameController = gameController;
+        currentState = new ChoosingRocketState(game, this);
         this.playerName = player.getNickname();
     }
 
@@ -122,6 +126,11 @@ public class PlayerFiniteStateMachine {
      */
     public void setPhaser(Phaser phaser) {
         this.phaser = phaser;
+    }
+
+
+    public GameController getGameController() {
+        return gameController;
     }
 
 }

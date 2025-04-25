@@ -20,7 +20,7 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 
 import java.util.ArrayList;
 import java.util.Map;

@@ -10,8 +10,8 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.visitor.CardVisitor;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 
 public class DrawCardShuffleState extends PlayerState {
 
@@ -49,7 +49,7 @@ public class DrawCardShuffleState extends PlayerState {
                 String prompt = attributeExtractorVisitor.getName() + " has been extracted";
                 messageBean.setPrompt(prompt);
                 sendToAll(messageBean);
-                drawnCard.accept(new CardVisitor(game));
+                //drawnCard.accept(new CardVisitor(game));
             } catch (EmptyDeckException e) {
                 //da finire perché andrebbe nella fase finale di gioco
                 throw new RuntimeException(e);

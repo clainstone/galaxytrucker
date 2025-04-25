@@ -1,4 +1,4 @@
-package it.polimi.ingsw.visitor;
+package it.polimi.ingsw.controller.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;

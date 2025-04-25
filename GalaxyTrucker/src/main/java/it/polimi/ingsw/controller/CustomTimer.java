@@ -1,12 +1,14 @@
-package it.polimi.ingsw.model.Board;
+package it.polimi.ingsw.controller;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.controller.turnHandler.TurnHandler;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.visitor.TimerVisitor;
+import it.polimi.ingsw.controller.visitor.TimerVisitor;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -24,14 +26,14 @@ public class CustomTimer {
      */
     private long startTime;
     private Timer timer;
-    private final FlightBoard flightBoard;
+    private GameController gameController;
     private final ReentrantLock lock;
     private volatile Boolean isRunning;
     private final int maxTime;
     Task task;
 
-    public CustomTimer(FlightBoard flightBoard, int maxTime) {
-        this.flightBoard = flightBoard;
+    public CustomTimer(GameController gameController, int maxTime) {
+        this.gameController = gameController;
         this.maxTime = maxTime;
         lock = new ReentrantLock();
         isRunning = false;
@@ -84,7 +86,7 @@ public class CustomTimer {
     }
 
     private void callback() {
-        Game game = flightBoard.getGame();
+        /*Game game = flightBoard.getGame();
         for (Player player : game.getPlayerList()) {
             player.getLock().lock();
             try {
@@ -95,7 +97,11 @@ public class CustomTimer {
                 player.getLock().unlock();
             }
         }
+         */
+        TurnHandler turnHandler = gameController.getTurnHandler();
+        turnHandler.handleTimerAction();
     }
+
 }
 
 

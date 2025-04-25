@@ -16,7 +16,7 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.PlayerHand;
-import it.polimi.ingsw.visitor.TimerVisitor;
+import it.polimi.ingsw.controller.visitor.TimerVisitor;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -156,7 +156,7 @@ public class BusyHandState extends PlayerState {
                 messageBean.setPrompt("The timer is on the last slot, you can't start it again");
             }
             try {
-                game.getFlightBoard().getTimer().start();
+                playerFiniteStateMachine.getGameController().getTimer().start();
                 int oldValue = gameContextBean.getCurrentTimerPosition();
                 gameContextBean.setCurrentTimerPosition(oldValue + 1);
                 messageBean.setGameContextBean(gameContextBean);

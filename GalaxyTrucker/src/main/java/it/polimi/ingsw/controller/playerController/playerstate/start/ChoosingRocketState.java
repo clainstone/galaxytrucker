@@ -27,24 +27,13 @@ public class ChoosingRocketState extends PlayerState {
             setSomeoneSaidStart();
             addRocketColors();
         }
-        playerFiniteStateMachine.getPhaser().arriveAndAwaitAdvance(); //ok, serve per far si che le variabili del gamecontextBean vengano inizializzate correttamente
         grantCommand("CHOOSE_ROCKET_COMMAND", this::ChooseRocketCommand);
         messageBean.addCommand("CHOOSE_ROCKET_COMMAND");
         messageBean.setPrompt("Choose a rocket");
         messageBean.setGameContextBean(getGame().getGameContextBean());
         send(messageBean);
     }
-    //devi prendere il lock sennò ci sono conflitti
 
-    //é decisamente meglio mettere
-    public void transitionAllPlayers() {
-        for (Player player : getGame().getPlayerList()) {
-            PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
-            if (getGame().isTrial()) {
-                finiteStateMachine.transition(new EmptyHandStateTrial(getGame(), getPlayerFiniteStateMachine()));
-            } else finiteStateMachine.transition(new EmptyHandState(getGame(), getPlayerFiniteStateMachine()));
-        }
-    }
 
     private void addRocketColors() {
         GameContextBean gameContextBean = getGame().getGameContextBean();
@@ -75,7 +64,7 @@ public class ChoosingRocketState extends PlayerState {
                 gameContextBean.setThirdDeckHolder("null");
                 initializeLastPlacedComponents(gameContextBean);
                 try {
-                    game.getFlightBoard().getTimer().start();
+                    playerFiniteStateMachine.getGameController().getTimer().start();
                 } catch (StillRunningTimerException e) {
                     throw new IllegalStateException("Forbidden state");
                 }
@@ -85,15 +74,15 @@ public class ChoosingRocketState extends PlayerState {
                 return;
             }
         }
-        transitionAllPlayers(); //da modificare opportunamente
+        //INSERIRE IL SOSTITUTO DI TRANSITION ALL PLAYERS
     }
 
     private void ChooseRocketCommand(InputMessage inputMessage) {
         RocketColor rocketColor = null;
+        MessageBean messageBean = new MessageBean(getPlayer());
         try {
             rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
-            MessageBean messageBean = new MessageBean(getPlayer());
             messageBean.setPrompt("This rocket color does not exist, try again");
             send(messageBean);
             return;
@@ -102,23 +91,22 @@ public class ChoosingRocketState extends PlayerState {
         synchronized (gameContextBean) {
             if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
                 gameContextBean.getRemainingRocketColor().remove(rocketColor);
+                messageBean.setGameContextBean(gameContextBean);
                 Player player = getPlayer();
                 player.setRocketColor(rocketColor);
-                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("You have selected rocket color :" + rocketColor.toString());
                 messageBean.setChoosenRocketColor(rocketColor);
-                messageBean.setGameContextBean(gameContextBean);
+
                 send(messageBean);
                 clearCommandMap();
             } else {
-                MessageBean messageBean = new MessageBean(getPlayer());
                 messageBean.setPrompt("This rocket has already been taken, try again");
                 send(messageBean);
                 return;
             }
         }
         playerFiniteStateMachine.getPhaser().arriveAndAwaitAdvance();
-        MessageBean messageBean = new MessageBean(getPlayer());
+        //MessageBean messageBean = new MessageBean(getPlayer());
         grantCommand("START", this::StartGameCommand);
         messageBean.addCommand("START");
         messageBean.setPrompt("Say 'START' to start the game");

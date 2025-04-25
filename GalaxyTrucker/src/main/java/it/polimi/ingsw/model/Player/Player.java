@@ -26,50 +26,20 @@ public class Player {
     private boolean droppedOut;
     private Ship ship;
     private PlayerHand hand;
-    private PlayerFiniteStateMachine finiteStateMachine;
     private Game game;
     private boolean isSpectator;
     private boolean isSuperUser;
     private Lock lock;
     /**
-     * Indicate if the player has been doubled during the activation of a Card. If this flag is true right after
-     * the end of the activation of a Card, the player is eliminated
-     */
-    private boolean potentiallyDead;
-
-    /**
      * Class constructor
      *
      * @param nickname the name of the player
      * @param game     reference to current game
-     */
-    public Player(String nickname, Game game, Phaser phaser) { //nickname is checked in the controller
-        this.nickname = nickname;
-        lock = new ReentrantLock();
-        playerIsOnline = true;
-        potentiallyDead = false;
-        credits = 0;
-        firstPlayer = false;
-        playerPos = 0;
-        droppedOut = false;
-        this.game = game;
-        isSpectator = false;
-        ship = new Ship(this);
-        hand = new PlayerHand(this);
-        finiteStateMachine = new PlayerFiniteStateMachine(this, game, phaser);
-    }
-
-    /**
-     * Class constructor
-     *
-     * @param nickname the name of the player
-     * @param game     reference to current game
-     * @deprecated
      */
     public Player(String nickname, Game game) { //nickname is checked in the controller
         this.nickname = nickname;
+        lock = new ReentrantLock();
         playerIsOnline = true;
-        potentiallyDead = false;
         credits = 0;
         firstPlayer = false;
         playerPos = 0;
@@ -79,28 +49,14 @@ public class Player {
         ship = new Ship(this);
         hand = new PlayerHand(this);
     }
-
-
     /**
      * Default constructor
      */
     public Player() {
     }
 
-    /**
-     * Gets the reference to the PlayerFiniteStateMachine associated with the player
-     *
-     * @return the instance of the PlayerFiniteStateMachine
-     */
-
-    public PlayerFiniteStateMachine getFiniteStateMachine() {
-        return finiteStateMachine;
-    }
 
 
-    public void setFiniteStateMachine(PlayerFiniteStateMachine finiteStateMachine) {
-        this.finiteStateMachine = finiteStateMachine;
-    }
 
     /**
      * Sets the game instance associated with the player.
@@ -207,25 +163,6 @@ public class Player {
     public PlayerHand getPlayerHand() {
         return hand;
     }
-
-    /**
-     * Getter of doubled attribute
-     *
-     * @return if the player has been doubled
-     */
-    public boolean getIfDoubled() {
-        return potentiallyDead;
-    }
-
-    /**
-     * Setter of doubled attribute
-     *
-     * @param flag is true if the player has been doubled
-     */
-    public void setIfDoubled(boolean flag) {
-        potentiallyDead = flag;
-    }
-
     /**
      * Gets if the player is online
      *
@@ -270,13 +207,6 @@ public class Player {
     }
 
 
-    /**
-     * Triggers player's finite state machine input
-     * @param message the input message to be used as input
-     */
-    public void acceptMessage(InputMessage message) {
-        finiteStateMachine.acceptMessage(message);
-    }
 
 
     public void setRocketColor(RocketColor rocketColor) {

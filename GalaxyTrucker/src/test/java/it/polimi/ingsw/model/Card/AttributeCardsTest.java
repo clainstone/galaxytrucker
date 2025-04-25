@@ -1,8 +1,7 @@
 package it.polimi.ingsw.model.Card;
 
-import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.visitor.CardVisitor;
-import org.junit.jupiter.api.BeforeEach;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;

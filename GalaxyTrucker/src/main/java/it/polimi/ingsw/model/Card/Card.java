@@ -2,8 +2,8 @@ package it.polimi.ingsw.model.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.visitor.CardVisitor;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 
 /**
  * Represents an abstract Card

@@ -163,19 +163,6 @@ public class FlightRoute {
     }
 
     /**
-     * This method is used to check if a player has been doubled
-     */
-    protected void checkDoubled() {
-        for (int i = 0; i < sizeroute; i++) {
-            for (int j = i + 1; j < sizeroute; j++) {
-                if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(j).getPlayerPos() > maxPos) {
-                    playersOrderList.get(j).setIfDoubled(true);
-                }
-            }
-        }
-    }
-
-    /**
      * This method is used to set the firstPlayer attribute
      */
     private void setFirstPlayer() {

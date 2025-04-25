@@ -1,9 +1,11 @@
 
-package it.polimi.ingsw.visitor;
+package it.polimi.ingsw.controller.visitor;
 
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.model.Game.Game;
@@ -18,8 +20,10 @@ import it.polimi.ingsw.model.Player.Player;
 
 public class CardVisitor {
     private Game game;
-    public CardVisitor(Game game) {
+    private GameController gameController;
+    public CardVisitor(Game game, GameController gameController) {
         this.game = game;
+        this.gameController = gameController;
     }
 
     public void visit(AbandonedShipCard card) {
@@ -53,7 +57,7 @@ public class CardVisitor {
     public void visit(PlanetCard card) {
         Player firstPlayer = game.getFlightRoute().getFirstPlayer();
         synchronized (firstPlayer) {
-            PlayerFiniteStateMachine playerFiniteStateMachine = firstPlayer.getFiniteStateMachine();
+            PlayerFiniteStateMachine playerFiniteStateMachine = gameController.getPlayerFiniteStateMachine(firstPlayer);
             playerFiniteStateMachine.transition(new ChoosingPlanetState(game, playerFiniteStateMachine));
         }
     }

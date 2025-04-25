@@ -14,7 +14,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.components.Cabin;
-import it.polimi.ingsw.visitor.TimerVisitor;
+import it.polimi.ingsw.controller.visitor.TimerVisitor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +57,7 @@ public abstract class PlayerState {
         try {
             message.serialize();
             MessageWrapper messageWrapper = new MessageWrapper(message.getSerializedString());
-            game.sendMessage(messageWrapper);
+            playerFiniteStateMachine.getGameController().sendMessage(messageWrapper);
         } catch (JsonProcessingException e) {
             e.printStackTrace();
         }
@@ -87,36 +87,11 @@ public abstract class PlayerState {
     }
 
     /**
-     * Grants and sends the specified command to all players in this current state.
-     *
-     * @param commandName the name of the command to be grant
-     * @param command     the command to be granted
-     */
-    public void grantCommandToAllPlayers(String commandName, Command command) {
-        for (Player player : game.getPlayerList()) {
-            HashMap<String, Command> playerCommandMap = game.getPlayerCommandMap(player);
-            playerCommandMap.put(commandName, command);
-        }
-    }
-
-    /**
      * Grants the specified Command associated with his name to the player that owns this finite state machine,
      * and notify it to the player.
      */
     public void grantCommand(String commandName, Command command) {
         commandMap.put(commandName, command);
-    }
-
-    /**
-     * Clears all players command map
-     * not thread safe
-     */
-    public void clearCommandMapToAll() {
-        Game game = getGame();
-        for (Player player : game.getPlayerList()) {
-            HashMap<String, Command> playerCommandMap = game.getPlayerCommandMap(player);
-            playerCommandMap.clear();
-        }
     }
 
     public void acceptTimerVisitor(TimerVisitor timerVisitor) {
@@ -148,19 +123,6 @@ public abstract class PlayerState {
         if(!found) return true;
         return game.getFlightBoard().checkDoubled(getPlayer());
     }
-
-    public PlayerFiniteStateMachine getNextPlayerFsm() throws LastPlayerException {
-        FlightRoute flightRoute = getFlightRoute();
-        synchronized (flightRoute) {
-            if (flightRoute.isLastPlayer(getPlayer())) {
-                throw new LastPlayerException("You are the last player");
-            }
-            Player nextPlayer = flightRoute.getNextPlayer(getPlayer());
-            return nextPlayer.getFiniteStateMachine();
-        }
-    }
-
-
 
     public Ship getShip(){
         return getPlayer().getShip();

@@ -1,11 +1,10 @@
-package it.polimi.ingsw.visitor;
+package it.polimi.ingsw.controller.visitor;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.BusyHandState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
 
 public class TimerVisitor {
-
 
 
     public TimerVisitor() {
@@ -16,7 +15,8 @@ public class TimerVisitor {
     }
 
     public void visit(EmptyHandState emptyHandState) {
-        emptyHandState.TimerCallBack();}
+        emptyHandState.TimerCallBack();
+    }
 
     public void visit(PlayerState playerState) {
         playerState.TimerCallBack();

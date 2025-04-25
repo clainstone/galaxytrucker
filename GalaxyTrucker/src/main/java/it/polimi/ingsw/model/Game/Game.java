@@ -1,20 +1,14 @@
 package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
-import it.polimi.ingsw.controller.playerController.Command;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
-import it.polimi.ingsw.messages.MessageWrapper;
-import it.polimi.ingsw.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.visitor.CardVisitor;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.Parser;
@@ -23,10 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Phaser;
-import java.util.concurrent.TimeUnit;
 
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
 public class Game {
@@ -37,28 +29,39 @@ public class Game {
     private ArrayList<Player> startingPlayersList; //players joined to this game at the beginning
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
-    private LinkedBlockingQueue<Message> outboundQueue = new LinkedBlockingQueue<>();
     private Boolean isTrial;
-    private CardVisitor cardVisitor;
     private GameContextBean gameContextBean;
     private final int shipWidth = 7;
     private final int shipHeight = 5;
-    private CyclicBarrier cyclicBarrier;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+    /**
+     * @deprecated
+     */
     public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
-        this.outboundQueue = outboundQueue;
+        //this.outboundQueue = outboundQueue;
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
         randomlySetSuperUser();
         Phaser phaser = new Phaser(0);
         createPlayers(phaser);
         flightBoard = new FlightBoard(isTrial, this);
-        cardVisitor = new CardVisitor(this);
-        //acceptMessageForAll(startMessage);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
     }
+
+    public Game(InputMessage startMessage) {
+        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
+        getPlayerNames(startMessage);
+        randomlySetSuperUser();
+        Phaser phaser = new Phaser(0);
+        createPlayers(phaser);
+        flightBoard = new FlightBoard(isTrial, this);
+        gameContextBean = new GameContextBean();
+        attributeExtractorVisitor = new AttributeExtractorVisitor(this);
+    }
+
+
 
     public Game() {
     }
@@ -140,7 +143,7 @@ public class Game {
         playerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             new Thread(() -> {
-                Player createdPlayer = new Player(playerNick, this, phaser);
+                Player createdPlayer = new Player(playerNick, this);
                 playerList.add(createdPlayer);
             }).start();
 
@@ -165,14 +168,7 @@ public class Game {
 
     }
 
-    /**
-     * Gets the visitor associated with this game
-     *
-     * @return the reference to the visito
-     */
-    public CardVisitor getVisitor() {
-        return cardVisitor;
-    }
+
 
 
     /**
@@ -182,57 +178,6 @@ public class Game {
         return isTrial;
     }
 
-    /**
-     * Send the message to the network module
-     *
-     * @param message the message to be sent
-     */
-    public void sendMessage(Message message) {
-        synchronized (outboundQueue) {
-            try {
-                System.out.println("Tutto ha funzionato"); //debug
-                outboundQueue.offer(message, 1, TimeUnit.DAYS);
-            } catch (InterruptedException e) {
-                System.out.println("ERRORE : sendMessage interruptedexception");
-            }
-        }
-
-    }
-
-    /**
-     * Sends the message to the player who is the sender of this message
-     *
-     * @param message the messaged sent
-     */
-    public void acceptMessage(InputMessage message) {
-        Player player = getPlayerByNickname(message.getSender());
-        if (player.getLock().tryLock()) {
-            player.acceptMessage(message);
-            player.getLock().unlock();
-        } else {
-            MessageBean messageBean = new MessageBean(player);
-            messageBean.setPrompt("Wait, try again later your command is being processed");
-            try {
-                messageBean.serialize();
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
-            }
-            sendMessage(new MessageWrapper(messageBean.getSerializedString()));
-        }
-    }
-
-    //non ci dovrebbero ancora essere conflitti di accesso in modifica
-
-    /**
-     * Sends the message to all players registered in this game
-     *
-     * @param message the message sent
-     */
-    public void acceptMessageForAll(InputMessage message) {
-        for (Player player : playerList) {
-            new Thread(() -> player.acceptMessage(message)).start();
-        }
-    }
 
     /**
      * Retrieves the map of player positions
@@ -272,12 +217,6 @@ public class Game {
         return playerNickList;
     }
 
-
-    public HashMap<String, Command> getPlayerCommandMap(Player player) {
-        PlayerFiniteStateMachine playerFiniteStateMachine = player.getFiniteStateMachine();
-        PlayerState playerState = playerFiniteStateMachine.getCurrentState();
-        return playerState.getCommandMap();
-    }
 
     /**
      * Gets the reference to the list of staring players registered to this game

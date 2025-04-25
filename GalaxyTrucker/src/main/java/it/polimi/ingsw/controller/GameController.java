@@ -1,11 +1,19 @@
 package it.polimi.ingsw.controller;
 
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
+import it.polimi.ingsw.controller.turnHandler.TurnHandler;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
+import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Phaser;
+import java.util.concurrent.TimeUnit;
 
 public class GameController implements Controller {
     /*
@@ -17,12 +25,23 @@ public class GameController implements Controller {
     private GameState gameState;
     private final LinkedBlockingQueue<InputMessage> inboundQueue;
     private final LinkedBlockingQueue<Message> outboundQueue;
+    private HashMap<String, PlayerFiniteStateMachine> playersControllerMap;
+    private Phaser phaser;
+    private TurnHandler turnHandler;
+    private CardVisitor cardVisitor;
+    private CustomTimer timer;
 
     public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
             , LinkedBlockingQueue<Message> outboundQueue) {
         this.inboundQueue = inboundQueue;
         this.outboundQueue = outboundQueue;
+        cardVisitor = new CardVisitor(game, this);
+        timer = new CustomTimer(this, 30000);
         this.game = new Game(startMessage, outboundQueue);
+        playersControllerMap = new HashMap<>();
+        this.phaser = new Phaser(game.getPlayerList().size());
+        turnHandler = new ChoosingRocketTurnHandler(this);
+        createPlayersController();
     }
 
     /**
@@ -33,7 +52,7 @@ public class GameController implements Controller {
             try {
                 InputMessage message = inboundQueue.take();
                 if (message.getCommand().equals("POISON")) break;
-                new Thread(() -> game.acceptMessage(message)).start();
+                new Thread(() -> acceptMessage(message)).start();
                 Thread.sleep(1);
             } catch (InterruptedException e) {
                 System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug
@@ -49,4 +68,54 @@ public class GameController implements Controller {
         return inboundQueue;
     }
 
+    private void createPlayersController() {
+        for (String nick : game.getPlayerNickList()) {
+            playersControllerMap.put(nick, new PlayerFiniteStateMachine(game.getPlayerByNickname(nick), game, phaser, this));
+        }
+    }
+
+    /**
+     * Sends the message to the player who is the sender of this message
+     *
+     * @param message the messaged sent
+     */
+    public void acceptMessage(InputMessage message) {
+        Player player = game.getPlayerByNickname(message.getSender());
+        player.getLock().lock();
+        getPlayerFiniteStateMachine(player).acceptMessage(message);
+        player.getLock().unlock();
+    }
+
+    /**
+     * Send the message to the network module
+     *
+     * @param message the message to be sent
+     */
+    public void sendMessage(Message message) {
+        synchronized (outboundQueue) {
+            try {
+                System.out.println("Tutto ha funzionato"); //debug
+                outboundQueue.offer(message, 1, TimeUnit.DAYS);
+            } catch (InterruptedException e) {
+                System.out.println("ERRORE : sendMessage interruptedexception");
+            }
+        }
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public PlayerFiniteStateMachine getPlayerFiniteStateMachine(Player player) {
+        return playersControllerMap.get(player.getNickname());
+    }
+
+    public TurnHandler getTurnHandler() {
+        return turnHandler;
+    }
+
+    public CustomTimer getTimer() {
+        return timer;
+    }
 }
+

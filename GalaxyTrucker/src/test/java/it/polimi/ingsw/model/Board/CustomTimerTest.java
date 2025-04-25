@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Board;
 
+import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
