@@ -26,8 +26,8 @@ public class InputMessage extends Message {
     public InputMessage() {}
 
 
-    public InputMessage(String type, String sender, String command, HashMap<String, String> attributesMap) {
-        super(type, sender);
+    public InputMessage(String type, String sender, String command, HashMap<String, String> attributesMap, Integer messageId) {
+        super(type, sender, messageId);
         this.command = command;
         this.attributesMap = attributesMap;
     }

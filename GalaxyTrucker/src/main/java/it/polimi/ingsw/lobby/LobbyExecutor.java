@@ -61,7 +61,7 @@ public class LobbyExecutor {
     public void send(MessageBean message) {
         try{
             message.serialize();
-            MessageWrapper messageWrapper = new MessageWrapper(message.getSerializedString());
+            MessageWrapper messageWrapper = new MessageWrapper(message.getSerializedString(), message.getMessageId());
             lobbyController.sendMessage(messageWrapper);
         } catch (JsonProcessingException e) {
             e.printStackTrace();

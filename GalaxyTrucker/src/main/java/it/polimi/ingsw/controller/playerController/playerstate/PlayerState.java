@@ -1,8 +1,12 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.GameController;
+import it.polimi.ingsw.controller.turnHandler.TurnHandler;
 import it.polimi.ingsw.exceptions.LastPlayerException;
+import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
@@ -56,7 +60,7 @@ public abstract class PlayerState {
     public void send(MessageBean message) {
         try {
             message.serialize();
-            MessageWrapper messageWrapper = new MessageWrapper(message.getSerializedString());
+            MessageWrapper messageWrapper = new MessageWrapper(message.getSerializedString(), message.getMessageId());
             playerFiniteStateMachine.getGameController().sendMessage(messageWrapper);
         } catch (JsonProcessingException e) {
             e.printStackTrace();
@@ -124,6 +128,7 @@ public abstract class PlayerState {
         return game.getFlightBoard().checkDoubled(getPlayer());
     }
 
+
     public Ship getShip(){
         return getPlayer().getShip();
     }
@@ -147,9 +152,37 @@ public abstract class PlayerState {
         return name;
     }
 
-    public void setName(String name) {
+    public void setName(String name, MessageBean messageBean) {
         this.name = name;
+        Player player = getPlayer();
+        player.setPlayerState(name);
+        messageBean.setPlayer(player);
     }
+
+    protected void StartNewTimerCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
+        Game game = getGame();
+        GameContextBean gameContextBean = getGame().getGameContextBean();
+        synchronized (gameContextBean) {
+            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+                messageBean.setPrompt("The timer is on the last slot, you can't start it again");
+                send(messageBean);
+                return;
+            }
+            try {
+                playerFiniteStateMachine.getGameController().getTimer().start();
+                messageBean.setTriggerTimer(true);
+                int oldValue = gameContextBean.getCurrentTimerPosition();
+                gameContextBean.setCurrentTimerPosition(oldValue + 1);
+                messageBean.setGameContextBean(gameContextBean);
+                messageBean.setPrompt("You started the timer");
+            } catch (StillRunningTimerException e) {
+                messageBean.setPrompt(e.getMessage());
+            }
+        }
+    }
+
 
     public HashMap<String, Command> getCommandMap() {
         return commandMap;
@@ -185,6 +218,10 @@ public abstract class PlayerState {
 
     public FlightRoute getFlightRoute() {
         return game.getFlightBoard().getFlightRoute();
+    }
+
+    public TurnHandler getTurnHandler() {
+        return playerFiniteStateMachine.getGameController().getTurnHandler();
     }
 
 

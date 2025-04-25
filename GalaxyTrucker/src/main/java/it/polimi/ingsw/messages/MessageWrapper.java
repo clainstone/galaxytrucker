@@ -22,8 +22,8 @@ public class MessageWrapper extends Message {
     public MessageWrapper() {}
 
 
-    public MessageWrapper(String jsonMessage) {
-        super("MESSAGE_WRAPPER", "SERVER");
+    public MessageWrapper(String jsonMessage, Integer messageId) {
+        super("MESSAGE_WRAPPER", "SERVER", messageId);
         this.jsonMessage = jsonMessage;
     }
 

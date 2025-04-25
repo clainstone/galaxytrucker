@@ -35,7 +35,6 @@ public class GameContextBean {
     private ArrayList<RocketColor> remainingRocketColor;
     private Boolean someoneSaidStart;
     private Integer currentTimerPosition;
-    private Map<String, ShipComponent> lastPlacedComponentsByPlayers;
 
 
     public GameContextBean() {
@@ -207,20 +206,6 @@ public class GameContextBean {
 
     public void setCurrentTimerPosition(Integer currentTimerPosition) {
         this.currentTimerPosition = currentTimerPosition;
-    }
-
-    public void addLastPlacedComponent(String playerNick, ShipComponent component) {
-        if(lastPlacedComponentsByPlayers == null){
-            lastPlacedComponentsByPlayers = new HashMap<>();
-            lastPlacedComponentsByPlayers.put(playerNick, component);
-            return;
-        }
-        lastPlacedComponentsByPlayers.put(playerNick, component);
-    }
-
-
-    public ShipComponent getLastPlacedComponentByAPlayer(String playerNick) {
-        return lastPlacedComponentsByPlayers.get(playerNick);
     }
 
     /**

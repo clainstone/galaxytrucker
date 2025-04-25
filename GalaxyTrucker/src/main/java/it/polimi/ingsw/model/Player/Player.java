@@ -5,6 +5,7 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
+import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.util.concurrent.Phaser;
 import java.util.concurrent.locks.Lock;
@@ -30,6 +31,8 @@ public class Player {
     private boolean isSpectator;
     private boolean isSuperUser;
     private Lock lock;
+    private String playerState;
+    private ShipComponent lastPlacedComponent;
     /**
      * Class constructor
      *
@@ -41,6 +44,7 @@ public class Player {
         lock = new ReentrantLock();
         playerIsOnline = true;
         credits = 0;
+        lastPlacedComponent = null;
         firstPlayer = false;
         playerPos = 0;
         droppedOut = false;
@@ -91,7 +95,7 @@ public class Player {
      * @return a copy of the player's nickname
      */
     public String getNickname() {
-        return this.nickname;
+        return new String(nickname);
     }
 
     /**
@@ -220,6 +224,20 @@ public class Player {
         return lock;
     }
 
-    public void setNickname(String nickname) {this.nickname = nickname;}
+    public String getPlayerState() {
+        return playerState;
+    }
+
+    public void setPlayerState(String playerState) {
+        this.playerState = playerState;
+    }
+
+    public ShipComponent getLastPlacedComponent() {
+        return lastPlacedComponent;
+    }
+
+    public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
+        this.lastPlacedComponent = lastPlacedComponent;
+    }
 
 }

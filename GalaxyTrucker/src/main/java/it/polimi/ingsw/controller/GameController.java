@@ -117,5 +117,9 @@ public class GameController implements Controller {
     public CustomTimer getTimer() {
         return timer;
     }
+
+    public void setTurnHandler(TurnHandler turnHandler) {
+        this.turnHandler = turnHandler;
+    }
 }
 

@@ -47,7 +47,7 @@ public class MessageBeanTest {
         try {
             messageBean.serialize();
             String jsonString = messageBean.getSerializedString();
-            MessageWrapper messageWrapper = new MessageWrapper(jsonString); //only an example
+            MessageWrapper messageWrapper = new MessageWrapper(jsonString, null); //only an example
             String serializedMessageWrapper = messageWrapper.serialize();
             System.out.println(serializedMessageWrapper);
             ObjectMapper objectMapper = new ObjectMapper();

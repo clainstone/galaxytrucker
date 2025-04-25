@@ -38,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MessageBean {
     private Game game;
     private ArrayList<String> promptReceivers;
+    private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
+    private Integer messageId;
     private String prompt;
     private PlayerHand playerHand;
     private Map<String, PlayerState> playerStateMap;
@@ -75,14 +77,13 @@ public class MessageBean {
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
     private String serializedString;
     private GameContextBean gameContextBean;
-    private RocketColor choosenRocketColor;
     private ArrayList<String> commandList;
     private Ship ship;
     private Boolean deactivatedPlayerSetCommands;
     private Boolean triggerTimer;
     private ShipComponent newlyPlacedComponent;
     private Coordinates coordinatesOfNewlyPlacedComponent;
-    private ShipComponent rotatedComponent;
+    private ShipComponent updatedComponent;
     private ShipComponent removedComponentDuringShipFix;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
@@ -472,14 +473,6 @@ public class MessageBean {
         this.promptReceivers = promptReceivers;
     }
 
-    public RocketColor getChoosenRocketColor() {
-        return choosenRocketColor;
-    }
-
-    public void setChoosenRocketColor(RocketColor choosenRocketColor) {
-        this.choosenRocketColor = choosenRocketColor;
-    }
-
     /**
      * If the given param is true, deactivate player possibility to send other commands to server, he has lost this game
      */
@@ -546,12 +539,12 @@ public class MessageBean {
         this.removedComponentFromShip = removedComponentFromShip;
     }
 
-    public ShipComponent getRotatedComponentFromShip(){
-        return rotatedComponent;
+    public ShipComponent getUpdatedComponentFromShip(){
+        return updatedComponent;
     }
 
-    public void setRotatedComponentFromShip(ShipComponent rotatedComponentFromShip) {
-        this.rotatedComponent = rotatedComponentFromShip;
+    public void setUpdatedComponentFromShip(ShipComponent updatedComponentFromShip) {
+        this.updatedComponent =updatedComponentFromShip;
     }
 
     public ShipComponent getRemovedComponentDuringShipFix(){
@@ -568,6 +561,22 @@ public class MessageBean {
 
     public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
         this.attributeExtractorVisitor = attributeExtractorVisitor;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
+
+    public Integer getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(Integer messageId) {
+        this.messageId = messageId;
     }
 }
 

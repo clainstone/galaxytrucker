@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 abstract public class Message {
     private String type;
     private String sender;
+    private Integer messageId;
 
     /**
      * Void constructor used by Jackson framework
@@ -23,9 +24,10 @@ abstract public class Message {
      * @param type the type of the message
      * @param sender the sender of the message
      */
-    public Message(String type, String sender) {
+    public Message(String type, String sender, Integer messageId) {
         this.type = type;
         this.sender = sender;
+        this.messageId = messageId;
     }
 
     public String getType() {
@@ -42,6 +44,14 @@ abstract public class Message {
     
     public void setSender(String sender) {
         this.sender = sender;
+    }
+
+    public Integer getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(Integer messageId) {
+        this.messageId = messageId;
     }
 
 
