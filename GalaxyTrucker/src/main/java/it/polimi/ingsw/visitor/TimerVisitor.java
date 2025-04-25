@@ -1,8 +1,8 @@
 package it.polimi.ingsw.visitor;
 
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.BusyHandState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.EmptyHandState;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.BusyHandState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
 
 public class TimerVisitor {
 

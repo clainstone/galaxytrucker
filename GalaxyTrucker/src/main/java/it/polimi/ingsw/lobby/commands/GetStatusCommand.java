@@ -2,7 +2,7 @@ package it.polimi.ingsw.lobby.commands;
 
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.model.FiniteStateMachine.Command;
+import it.polimi.ingsw.controller.playerController.Command;
 
 /**
  * Executes the command GetStatus, in according to the command pattern.

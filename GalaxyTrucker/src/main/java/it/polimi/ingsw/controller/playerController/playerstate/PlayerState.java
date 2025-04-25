@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate;
+package it.polimi.ingsw.controller.playerController.playerstate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
@@ -6,8 +6,8 @@ import it.polimi.ingsw.exceptions.LastPlayerException;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
-import it.polimi.ingsw.model.FiniteStateMachine.Command;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.Command;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
 import it.polimi.ingsw.model.Game.Game;

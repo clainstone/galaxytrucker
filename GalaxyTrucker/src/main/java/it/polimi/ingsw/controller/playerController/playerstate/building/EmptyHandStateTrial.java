@@ -1,7 +1,7 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.building;
+package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 
 public class EmptyHandStateTrial extends PlayerState {

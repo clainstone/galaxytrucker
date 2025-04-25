@@ -1,19 +1,18 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.start;
+package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.EmptyHandState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.building.EmptyHandStateTrial;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandStateTrial;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 
 import java.util.ArrayList;
-import java.util.concurrent.BrokenBarrierException;
 
 //per andare al successivo un player deve dire "via"
 public class ChoosingRocketState extends PlayerState {

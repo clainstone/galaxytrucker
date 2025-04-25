@@ -1,12 +1,10 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.start;
+package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
-
-import java.util.concurrent.BrokenBarrierException;
 
 /**
  * Represents the first state that is assigned to PlayerFiniteStateMachine

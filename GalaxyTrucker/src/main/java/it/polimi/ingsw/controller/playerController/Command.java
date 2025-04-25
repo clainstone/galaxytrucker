@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.FiniteStateMachine;
+package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.messages.InputMessage;
 

@@ -4,8 +4,8 @@ package it.polimi.ingsw.visitor;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;

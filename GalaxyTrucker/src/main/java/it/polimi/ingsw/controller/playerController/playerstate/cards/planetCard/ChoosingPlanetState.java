@@ -1,12 +1,12 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.cards.planetCard;
+package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Card.Planet;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.general.WaitState;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.util.HashMap;

@@ -1,22 +1,19 @@
-package it.polimi.ingsw.model.FiniteStateMachine.playerstate.building;
+package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.exceptions.LastPlayerException;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.cards.DrawCardState;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.general.WaitState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.Battery;
 import it.polimi.ingsw.model.components.Cabin;
-import it.polimi.ingsw.model.FiniteStateMachine.PlayerFiniteStateMachine;
-import it.polimi.ingsw.model.FiniteStateMachine.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
