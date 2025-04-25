@@ -30,6 +30,6 @@ public class ComponentPoolTest {
     public void testUncoveredCoveredTiles(){
         ShipComponent component = componentPool.uncoverCoveredComponent();
         assertNotNull(component);
-        assertTrue(componentPool.getCoveredTiles().contains(component));
+        assertTrue(componentPool.getUncoveredTiles().contains(component));
     }
 }
