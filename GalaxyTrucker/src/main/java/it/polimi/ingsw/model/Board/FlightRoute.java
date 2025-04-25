@@ -61,10 +61,13 @@ public class FlightRoute {
             fourthStartingPos = -6;
             maxPos = 24;
         }
+
         playersOrderList = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             playersOrderList.add(null);
         }
+
+
     }
 
     /**
@@ -203,6 +206,7 @@ public class FlightRoute {
 
     public void removePlayer(Player player) {
         playersOrderList.remove(player);
+        sizeroute-=1;
     }
 
     public Player getFirstPlayer() {
@@ -266,7 +270,9 @@ public class FlightRoute {
         return fourthStartingPos;
     }
 
-
+    public int getSizeroute(){
+        return this.sizeroute;
+    }
     /**
      * Gets the maximum number of steps in the flightroute
      *

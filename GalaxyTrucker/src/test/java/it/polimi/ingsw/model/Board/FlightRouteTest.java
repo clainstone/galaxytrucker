@@ -81,10 +81,32 @@ public class FlightRouteTest {
     }
 
     @Test
-    public void testAddSecondPlayer(){
-        assertEquals(-2, player2.getPlayerPos());
+    public void TestisLastPlayer() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        assertTrue(route.isLastPlayer(player4));
     }
-/*
+    @Test
+    public void TestgetFirstPlayer() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        assertEquals(player1, route.getFirstPlayer());
+    }
+    @Test
+    public void TestremovePlayer() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        route.removePlayer(player4);
+        assertEquals(3, route.getSizeroute());
+    }
+
+
     @Test
     public void doubledTest() throws AlreadyTakenPositionException {
         route.setStartingPos(player1, 1);
@@ -105,8 +127,6 @@ public class FlightRouteTest {
         assertEquals(false, player3.getIfDoubled());
         assertEquals(false, player4.getIfDoubled());
     }
-    */
-
     @Test
     public void nextEmptyPositionTest() throws AlreadyTakenPositionException {
         FlightRoute route1 = new FlightRoute(true);
@@ -131,23 +151,42 @@ public class FlightRouteTest {
         assertEquals(-20, route1.nextEmptyPosition(player2, -16));
     }
 
+    @Test
+    public void TestcheckDoubledplayer() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        player1.setPlayerPos(65);
+        assertTrue(route.checkDoubled(player2));
+        player1.setPlayerPos(0);
+        assertFalse(route.checkDoubled(player2));
+    }
 
     @Test
-    public void addPlayerPosTest2ForPlayersOrder(){
-        route.addPlayerPos(player2,2);
-        assertEquals(player2, route.getPlayersOrderList().getFirst());
-        assertTrue(checkPlayersOrder());
-        for(int i=0; i<100000;i++){
-            route.addPlayerPos(player1,rand.nextInt(200));
-            route.addPlayerPos(player2,rand.nextInt(200));
-            route.addPlayerPos(player3,rand.nextInt(200));
-            route.addPlayerPos(player4,rand.nextInt(200));
-            assertTrue(checkPlayersOrder());
-            assertTrue(route.getPlayersOrderList().getFirst().isFirstPlayer());
-        }
+    public void TestaddPlayerPos() throws AlreadyTakenPositionException {
+        FlightRoute route1 = new FlightRoute(true);
+        route1.setStartingPos(player1, 1);
+        route1.setStartingPos(player2, 2);
+        route1.setStartingPos(player3, 3);
+        route1.setStartingPos(player4, 4);
+        route1.addPlayerPos(player1, 18);
+        assertEquals(21, player1.getPlayerPos());
+        route1.addPlayerPos(player2, 40);
+        assertTrue(route1.isFirstPlayer(player2));
 
     }
-/*
+
+    @Test
+    public void TestgetNextPlater() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        assertEquals(player1, route.getNextPlayer(player2));
+    }
+
+
     @Test
     public void TestcheckDoubled() throws AlreadyTakenPositionException {
         route.checkDoubled();
@@ -157,7 +196,7 @@ public class FlightRouteTest {
         route.nextEmptyPosition(player1, 36);
 
     }
-*/
+
 
 
 

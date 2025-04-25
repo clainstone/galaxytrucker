@@ -91,7 +91,7 @@ public class Player {
      * @return a copy of the player's nickname
      */
     public String getNickname() {
-        return new String(nickname);
+        return this.nickname;
     }
 
     /**
@@ -220,6 +220,6 @@ public class Player {
         return lock;
     }
 
-
+    public void setNickname(String nickname) {this.nickname = nickname;}
 
 }
