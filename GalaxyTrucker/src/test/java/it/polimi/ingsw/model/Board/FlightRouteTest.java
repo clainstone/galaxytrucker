@@ -16,7 +16,7 @@ import static org.junit.Assert.*;
 //da correggere
 
 public class FlightRouteTest {
-    private FlightRoute route;
+    private FlightRoute route = new FlightRoute(true);
     private Player player1 = new Player();
     private Player player2 = new Player();
     private Player player3 = new Player();
@@ -86,12 +86,24 @@ public class FlightRouteTest {
     }
 
     @Test
-    public void doubledTest(){
-        player1.setPlayerPos(17);
+    public void doubledTest() throws AlreadyTakenPositionException {
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.setStartingPos(player4, 4);
+        player1.setPlayerPos(65);
         route.checkDoubled();
-        assertTrue(player2.getIfDoubled());
-        assertTrue(player3.getIfDoubled());
-        assertTrue(player4.getIfDoubled());
+        assertEquals(true, player2.getIfDoubled());
+        assertEquals(true, player3.getIfDoubled());
+        assertEquals(true, player4.getIfDoubled());
+        player2.setIfDoubled(false);
+        player3.setIfDoubled(false); //vanno risettati a false in quanto checkdoubled li settava prima tutti a true
+        player4.setIfDoubled(false);
+        player1.setPlayerPos(14);
+        route.checkDoubled();
+        assertEquals(false, player2.getIfDoubled());
+        assertEquals(false, player3.getIfDoubled());
+        assertEquals(false, player4.getIfDoubled());
     }
     @Test
     public void nextEmptyPositionTest() throws AlreadyTakenPositionException {
@@ -133,6 +145,19 @@ public class FlightRouteTest {
         }
 
     }
+
+    @Test
+    public void TestcheckDoubled() throws AlreadyTakenPositionException {
+        route.checkDoubled();
+        route.setStartingPos(player1, 1);
+        route.setStartingPos(player2, 2);
+        route.setStartingPos(player3, 3);
+        route.nextEmptyPosition(player1, 36);
+
+    }
+
+
+
 
     public boolean checkPlayersOrder(){
         for(int i=0; i<route.getPlayersOrderList().size()-1; i++){
