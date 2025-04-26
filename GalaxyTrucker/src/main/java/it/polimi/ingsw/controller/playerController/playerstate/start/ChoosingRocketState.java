@@ -38,11 +38,6 @@ public class ChoosingRocketState extends PlayerState {
         RocketColor rocketColor = null;
         MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setMessageId(inputMessage.getMessageId()); //is useful to enable/disable the ability for the player to enter or not enter commands
-        if (getPlayer().getRocketColor() != null) {
-            messageBean.setPrompt("You can't choose a rocket again, wait");
-            send(messageBean);
-            return;
-        }
         try {
             rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
@@ -65,8 +60,8 @@ public class ChoosingRocketState extends PlayerState {
                 send(messageBean);
                 return;
             }
-            TurnHandler turnHandler = getTurnHandler();
-            turnHandler.handleTurn();
+            getCommandMap().clear();
+            getTurnHandler().handleTurn();
         }
 
     }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Player;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -33,6 +34,7 @@ public class Player {
     private Lock lock;
     private String playerState;
     private ShipComponent lastPlacedComponent;
+    private Planet planetChosen;
     /**
      * Class constructor
      *
@@ -238,6 +240,14 @@ public class Player {
 
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
         this.lastPlacedComponent = lastPlacedComponent;
+    }
+
+    public Planet getPlanetChosen() {
+        return planetChosen;
+    }
+
+    public void setPlanetChosen(Planet planetChosen) {
+        this.planetChosen = planetChosen;
     }
 
 }

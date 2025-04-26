@@ -11,6 +11,8 @@ import it.polimi.ingsw.model.Game.Game;
 
 import java.util.HashMap;
 
+
+
 public class ChoosingPlanetState extends PlayerState {
 
     public ChoosingPlanetState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
@@ -22,6 +24,11 @@ public class ChoosingPlanetState extends PlayerState {
             if (gameContextBean.getRemainingPlanet().isEmpty()) {
                 messageBean.setPrompt("All planets have been chosen, wait");
                 playerFiniteStateMachine.transition(new WaitState(game, playerFiniteStateMachine));
+                /*anche in questo caso risulta problematico il fatto che un player potrebbe mandare due comandi di fila e quindi chiamare due volte il turnHandler.
+                se non voglio che un comando possa essere eseguito piú volte di fila é necessario fare un clear della commandMap.
+                Bisogna fare cosí per tutte le classi sennó problemi di race condition
+                */
+                getCommandMap().clear();
                 getTurnHandler().handleTurn();
                 return;
             }
@@ -42,6 +49,10 @@ public class ChoosingPlanetState extends PlayerState {
             int index = Integer.parseInt(map.get("index"));
             synchronized (gameContextBean) {
                 if(gameContextBean.getRemainingPlanet().containsKey(index)) {
+                    Planet planet = gameContextBean.getRemainingPlanet().remove(index);
+                    getPlayer().setPlanetChosen(planet);
+                    messageBean.setPlayer(getPlayer());
+                    send(messageBean);
 
                 }
             }

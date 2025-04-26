@@ -36,20 +36,10 @@ public class StartPlayerState extends PlayerState {
             Boolean someoneSaidStart = getGame().getGameContextBean().getSomeoneSaidStart();
             MessageBean messageBean = new MessageBean(getPlayer());
             if (!someoneSaidStart) {
-                messageBean.setPrompt("Someone said Start, game has started.");
-                //This command below means that this prompt will arrive to alle players
-                sendToAll(messageBean);
+                //sendToAll andrebbe messo all'interno del turnHandler (é un messaggio per tutti, non é di pertinenza del singolo stato)
+                send(messageBean);
                 gameContextBean.setSomeoneSaidStart(true);
-                //GUARDA QUI----------------------------------
-                //queste qui sotto sono tutte cose che sono fatte dal turnHandler
-                /*
-                if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
-                gameContextBean.setFirstDeckHolder("null");
-                gameContextBean.setSecondDeckHolder("null");
-                gameContextBean.setThirdDeckHolder("null");
-                initializeLastPlacedComponents(gameContextBean);
-                */
-                //playerFiniteStateMachine.getGameController().getTimer().start(); NON VA BENE, VIENE FATTO DIRETTAMENTE DAL TURNHANDLER
+                getCommandMap().clear();
                 getTurnHandler().handleTurn();
             } else {
                 messageBean.setPrompt("Someone already said 'Start'");

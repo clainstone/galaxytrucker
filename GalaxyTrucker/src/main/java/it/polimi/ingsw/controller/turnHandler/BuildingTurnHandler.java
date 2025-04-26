@@ -30,12 +30,20 @@ public class BuildingTurnHandler extends TurnHandler {
         }
         try {
             messageBean.setTriggerTimer(true);
+            messageBean.setPrompt("Someone said Start, game has started.");
             sendToAll(messageBean);
             getGameController().getTimer().start();
         } catch (StillRunningTimerException e) {
             throw new RuntimeException(e);
         }
     }
+
+//COSA STAVO FACENDO : STO LEVANDO OGNI SINGOLA TRANSIZIONE ALLO STATO DI WAIT, SI FA PRIMA A LEVARI I COMANDI, COSI LA IL VIEWMODEL RIMANE IN QUELLO STATO
+    //E NON DEVO CAMBIARE LA LOGICA DI VISUALIZZAZIONE PER OGNI STATO DI WAIT, INOLTRE SI EVITANO SPAM DI CAMBI DI STATO DA WAIT A NON WAIT
+
+
+
+
 
 
     //GUARDA QUI----------------------------------
