@@ -51,7 +51,6 @@ public class AttributeExtractorVisitor {
                 i++;
             }
             gameContextBean.setRemainingPlanet(remainingPlanet);
-            gameContextBean.setPlanetChoice(new HashMap<>());
         }
     }
 

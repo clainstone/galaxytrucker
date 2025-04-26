@@ -28,12 +28,12 @@ public class ShipPopulatingState extends PlayerState {
 
     public ShipPopulatingState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
-        setName("SHIP_POPULATING");
+        MessageBean messageBean = new MessageBean(getPlayer());
+        setName("SHIP_POPULATING", messageBean);
         areHumanPresent = false;
         Ship ship = getShip();
         this.cabins = ship.getCabins();
         this.indexOfCurrentAnalysedCabin = 0;
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
         chargeBatteries();
         grantCommand("HUMAN", this::addHumanCommand);
         messageBean.addCommand("HUMAN");
@@ -45,17 +45,10 @@ public class ShipPopulatingState extends PlayerState {
     }
 
     private void addHumanCommand(InputMessage inputMessage) {
-        Cabin currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
-        HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
         MessageBean messageBean = new MessageBean(getPlayer());
-        int number;
+        messageBean.setMessageId(inputMessage.getMessageId());
+        Cabin currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
         try {
-            number = Integer.parseInt(attributesMap.get("number"));
-            if (number != 2) {
-                messageBean.setPrompt("You can't put this quantity of human, try again");
-                send(messageBean);
-                return;
-            }
             CrewMember crewMember1 = new CrewMember();
             CrewMember crewMember2 = new CrewMember();
             crewMember1.setAlien(false);
@@ -64,30 +57,19 @@ public class ShipPopulatingState extends PlayerState {
             currentCabin.addCrewMember(crewMember1);
             currentCabin.addCrewMember(crewMember2);
             messageBean.setNewlyPlacedComponent(currentCabin);
+            messageBean.setPlayer(getPlayer());
             if (indexOfCurrentAnalysedCabin < cabins.size() - 1) {
                 indexOfCurrentAnalysedCabin++;
-                currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
-                messageBean.setPrompt("Ok, done. What do you want to put in cabin at" + currentCabin.getCoordinates().toString());
+                messageBean.setPrompt("Ok, done. What do you want to put in cabin at" + cabins.get(indexOfCurrentAnalysedCabin).getCoordinates().toString());
                 send(messageBean);
                 return;
             } else {
                 messageBean.setPrompt("You have finished populating cabins");
                 send(messageBean);
                 playerFiniteStateMachine.transition(new WaitState(game, playerFiniteStateMachine));
-                new Thread(()->{
-                    Phaser phaser = playerFiniteStateMachine.getPhaser();
-                    phaser.arriveAndAwaitAdvance();
-                    phaser.arriveAndAwaitAdvance();
-                    FlightRoute flightRoute = getFlightRoute();
-                    if(flightRoute.isFirstPlayer(getPlayer())) {
-                        playerFiniteStateMachine.transition(new DrawCardState(game, playerFiniteStateMachine));
-                    }
-                }).start();
-                //se il giocatore é il leader allora va subito nello stato per poter scoprire la nuova carta
-                //qui va messo un gate
+                getTurnHandler().handleTurn();
+                return;
             }
-            //da completare
-
         } catch (NumberFormatException e) {
             messageBean.setPrompt("Invalid input");
             send(messageBean);
@@ -96,9 +78,10 @@ public class ShipPopulatingState extends PlayerState {
 
     //si puó sistemare qualcosa riguardo a parti di cod
     private void addAlienCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
         Cabin currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
         HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
-        MessageBean messageBean = new MessageBean(getPlayer());
         if (currentCabin.getModules().isEmpty()) {
             messageBean.setPrompt("You can't put aliens in a cabin without connected alien modules");
             send(messageBean);
@@ -119,11 +102,10 @@ public class ShipPopulatingState extends PlayerState {
             else if (currentCabin.isCertainModulePresent(alienColor) && !isGivenAlienAlreadyPresent(alienColor)) {
                 Alien alien = new Alien(alienColor);
                 currentCabin.addCrewMember(alien);
-                messageBean.setNewlyPlacedComponent(currentCabin);
+                messageBean.setPlayer(getPlayer());
                 if (indexOfCurrentAnalysedCabin < cabins.size() - 1) {
                     indexOfCurrentAnalysedCabin++;
-                    currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
-                    messageBean.setPrompt("Ok, done. What do you want to put in cabin at" + currentCabin.getCoordinates().toString());
+                    messageBean.setPrompt("Ok, done. What do you want to put in cabin at" + cabins.get(indexOfCurrentAnalysedCabin).getCoordinates().toString());
                     send(messageBean);
                     return;
                 }
@@ -131,17 +113,8 @@ public class ShipPopulatingState extends PlayerState {
                     messageBean.setPrompt("You have finished populating cabins");
                     send(messageBean);
                     playerFiniteStateMachine.transition(new WaitState(game, playerFiniteStateMachine));
-                    new Thread(()->{
-                        Phaser phaser = playerFiniteStateMachine.getPhaser();
-                        phaser.arriveAndAwaitAdvance();
-                        phaser.arriveAndAwaitAdvance();
-                        FlightRoute flightRoute = getFlightRoute();
-                        if(flightRoute.isFirstPlayer(getPlayer())) {
-                            playerFiniteStateMachine.transition(new DrawCardState(game, playerFiniteStateMachine));
-                        }
-                    }).start();
-                    //se il giocatore é il primo allora bi
-                    //qui va messo un gate
+                    getTurnHandler().handleTurn();
+                    return;
                 }
             } else if (!currentCabin.isCertainModulePresent(alienColor)) {
                 messageBean.setPrompt("You can't put this aliens in a cabin without a connected module of that color");

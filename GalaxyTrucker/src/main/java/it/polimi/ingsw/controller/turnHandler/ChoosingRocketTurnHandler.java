@@ -27,7 +27,7 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     }
 
     @Override
-    public void handleTurn() {
+    public  synchronized void handleTurn() {
         if (choosingRocketPhase) handleChoosingRocketPhase();
         else handleStartPhase();
     }

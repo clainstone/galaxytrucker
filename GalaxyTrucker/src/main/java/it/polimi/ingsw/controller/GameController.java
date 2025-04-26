@@ -121,5 +121,13 @@ public class GameController implements Controller {
     public void setTurnHandler(TurnHandler turnHandler) {
         this.turnHandler = turnHandler;
     }
+
+    public CardVisitor getCardVisitor() {
+        return cardVisitor;
+    }
+
+    public void setCardVisitor(CardVisitor cardVisitor) {
+        this.cardVisitor = cardVisitor;
+    }
 }
 

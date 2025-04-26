@@ -1,14 +1,27 @@
 package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardShuffleState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardState;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 
 public class BuildingTurnHandler extends TurnHandler {
+
+    private int startingPlayers;
+    private int registeredPlayers;
+
 
     public BuildingTurnHandler(GameController gameController) {
         super(gameController);
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
+        MessageBean messageBean = new MessageBean();
+        startingPlayers=getGameController().getGame().getPlayerList().size();
+        registeredPlayers=0;
         synchronized (gameContextBean) {
             gameContextBean.setCurrentTimerPosition(1);
             gameContextBean.setFirstDeckHolder("null");
@@ -16,14 +29,13 @@ public class BuildingTurnHandler extends TurnHandler {
             gameContextBean.setThirdDeckHolder("null");
         }
         try {
+            messageBean.setTriggerTimer(true);
+            sendToAll(messageBean);
             getGameController().getTimer().start();
         } catch (StillRunningTimerException e) {
             throw new RuntimeException(e);
         }
     }
-
-
-
 
 
     //GUARDA QUI----------------------------------
@@ -40,7 +52,17 @@ public class BuildingTurnHandler extends TurnHandler {
     //É QUESTO STATO CHE GESTISCE LE CALLBACK DEI VARI TIMER, MOLTO PIÚ COMODO E CENTRALIZZATO.
 
     @Override
-    public void handleTurn() {
-
+    public synchronized void handleTurn() {
+        Game game = getGameController().getGame();
+        Player firstPlayer;
+        registeredPlayers++;
+        if(registeredPlayers==startingPlayers){
+            firstPlayer = game.getFlightRoute().getFirstPlayer();
+            firstPlayer.getLock().lock();
+            PlayerFiniteStateMachine finiteStateMachine = getGameController().getPlayerFiniteStateMachine(firstPlayer);
+            //il prossimo turnHandler viene settato non appena la carta viene girata
+            finiteStateMachine.transition(new DrawCardShuffleState(getGameController().getGame(), finiteStateMachine));
+            firstPlayer.getLock().unlock();
+        }
     }
 }

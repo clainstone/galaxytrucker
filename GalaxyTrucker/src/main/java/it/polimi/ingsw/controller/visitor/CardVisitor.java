@@ -8,6 +8,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -55,11 +56,7 @@ public class CardVisitor {
     }
 
     public void visit(PlanetCard card) {
-        Player firstPlayer = game.getFlightRoute().getFirstPlayer();
-        synchronized (firstPlayer) {
-            PlayerFiniteStateMachine playerFiniteStateMachine = gameController.getPlayerFiniteStateMachine(firstPlayer);
-            playerFiniteStateMachine.transition(new ChoosingPlanetState(game, playerFiniteStateMachine));
-        }
+        gameController.setTurnHandler(new PlanetCardTurnHandler(gameController));
     }
 
     public void visit(SlaversCard card) {

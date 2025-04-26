@@ -1,6 +1,7 @@
 package it.polimi.ingsw.beans;
 
 import it.polimi.ingsw.model.Card.CannonFire;
+import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Meteor;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -25,7 +26,6 @@ public class GameContextBean {
     private String secondDeckHolder;
     private String thirdDeckHolder;
     private HashMap<Integer, Planet> remainingPlanet;
-    private Map<String, Planet> planetChoice;
     private Boolean isAbandonedShipTaken;
     private Boolean isAbandonedStationTaken;
     private Meteor currentMeteor;
@@ -35,6 +35,7 @@ public class GameContextBean {
     private ArrayList<RocketColor> remainingRocketColor;
     private Boolean someoneSaidStart;
     private Integer currentTimerPosition;
+    private Card currentCard;
 
 
     public GameContextBean() {
@@ -208,11 +209,11 @@ public class GameContextBean {
         this.currentTimerPosition = currentTimerPosition;
     }
 
-    /**
-     * Represents a player's choice of planet. The key of the set map is the nickname of the player
-     */
-    public void setPlanetChoice(Map<String, Planet> planetChoice) {
-        this.planetChoice = planetChoice;
+    public Card getCurrentCard() {
+        return currentCard;
     }
 
+    public void setCurrentCard(Card currentCard) {
+        this.currentCard = currentCard;
+    }
 }

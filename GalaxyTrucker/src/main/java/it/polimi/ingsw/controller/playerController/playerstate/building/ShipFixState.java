@@ -19,8 +19,8 @@ public class ShipFixState extends PlayerState {
 
     public ShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine){
         super(game, playerFiniteStateMachine);
-        setName("SHIP_FIX");
         MessageBean messageBean = new MessageBean(getPlayer());
+        setName("SHIP_FIX", messageBean);
         grantCommand("REMOVE_COMPONENT", this::RemoveComponentCommand);
         messageBean.addCommand("REMOVE_COMPONENT");
         grantCommand("STOP", this::StopRemovingComponentsCommand);
@@ -31,9 +31,10 @@ public class ShipFixState extends PlayerState {
 
 
     private void RemoveComponentCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
         int x;
         int y;
-        MessageBean messageBean = new MessageBean(getPlayer());
         GameContextBean gameContextBean = getGame().getGameContextBean();
         Ship ship = getPlayer().getShip();
         ShipComponent shipComponent;
@@ -44,9 +45,8 @@ public class ShipFixState extends PlayerState {
             y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
-            messageBean.setRemovedComponentDuringShipFix(shipComponent);
-            //it's not necessary to send a serialized copy of the shipDiscart. Looking at the message bean they can update their local ship discart automatically
             shipDiscart.addComponent(shipComponent);
+            messageBean.setPlayer(getPlayer());
             messageBean.setPrompt("You removed the component, now has been placed in your ship discard");
             send(messageBean);
         } catch (NumberFormatException e) {
@@ -58,6 +58,10 @@ public class ShipFixState extends PlayerState {
         }
     }
     private void StopRemovingComponentsCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setPrompt("You stopped removing components");
+        send(messageBean);
         playerFiniteStateMachine.transition(new ShipCheckState(game, playerFiniteStateMachine));
     }
 }

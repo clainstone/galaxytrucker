@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Ship.AssemblyErrorType;
@@ -86,6 +87,7 @@ public class MessageBean {
     private ShipComponent updatedComponent;
     private ShipComponent removedComponentDuringShipFix;
     private AttributeExtractorVisitor attributeExtractorVisitor;
+    private FlightBoard flightBoard;
 
 
 
@@ -577,6 +579,14 @@ public class MessageBean {
 
     public void setMessageId(Integer messageId) {
         this.messageId = messageId;
+    }
+
+    public FlightBoard getFlightBoard() {
+        return flightBoard;
+    }
+
+    public void setFlightBoard(FlightBoard flightBoard) {
+        this.flightBoard = flightBoard;
     }
 }
 

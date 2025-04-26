@@ -12,8 +12,8 @@ public class ShipCheckState extends PlayerState {
 
     public ShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
-        setName("SHIP_CHECK");
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
+        setName("SHIP_CHECK" ,messageBean);
         grantCommand("CHECK_SHIP", this::CheckShipCommand);
         messageBean.addCommand("CHECK_SHIP");
         messageBean.setPrompt("Type the command to check your ship");
@@ -21,7 +21,8 @@ public class ShipCheckState extends PlayerState {
     }
 
     private void CheckShipCommand(InputMessage inputMessage) {
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
         Ship ship = getShip();
         ship.checkShip();
         /*
@@ -30,12 +31,15 @@ public class ShipCheckState extends PlayerState {
          */
         if(lossCheck()){
             playerFiniteStateMachine.transition(new LostState(game, playerFiniteStateMachine));
+            return;
         }
         if(ship.getErrorMap().isEmpty()){
             playerFiniteStateMachine.transition(new ShipPopulatingState(game, playerFiniteStateMachine));
+            return;
         }
         else{
             playerFiniteStateMachine.transition(new ShipFixState(game, playerFiniteStateMachine));
+            return;
         }
     }
 }

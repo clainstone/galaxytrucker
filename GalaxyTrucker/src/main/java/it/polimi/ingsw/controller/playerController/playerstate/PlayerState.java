@@ -224,5 +224,9 @@ public abstract class PlayerState {
         return playerFiniteStateMachine.getGameController().getTurnHandler();
     }
 
+    public GameController getGameController() {
+        return playerFiniteStateMachine.getGameController();
+    }
+
 
 }
