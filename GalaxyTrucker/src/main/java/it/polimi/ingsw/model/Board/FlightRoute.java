@@ -224,6 +224,10 @@ public class FlightRoute {
         return playersOrderList.getFirst();
     }
 
+    public int getPlayerPosition(Player player) {
+        return playersOrderList.indexOf(player)+1;
+    }
+
     /**
      * Method used for testing purposes
      *

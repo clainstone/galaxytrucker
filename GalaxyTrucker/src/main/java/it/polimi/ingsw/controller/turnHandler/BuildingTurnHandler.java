@@ -18,24 +18,8 @@ public class BuildingTurnHandler extends TurnHandler {
 
     public BuildingTurnHandler(GameController gameController) {
         super(gameController);
-        GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
-        MessageBean messageBean = new MessageBean();
-        startingPlayers=getGameController().getGame().getPlayerList().size();
+        startingPlayers=game.getPlayerList().size();
         registeredPlayers=0;
-        synchronized (gameContextBean) {
-            gameContextBean.setCurrentTimerPosition(1);
-            gameContextBean.setFirstDeckHolder("null");
-            gameContextBean.setSecondDeckHolder("null");
-            gameContextBean.setThirdDeckHolder("null");
-        }
-        try {
-            messageBean.setTriggerTimer(true);
-            messageBean.setPrompt("Someone said Start, game has started.");
-            sendToAll(messageBean);
-            getGameController().getTimer().start();
-        } catch (StillRunningTimerException e) {
-            throw new RuntimeException(e);
-        }
     }
 
 //COSA STAVO FACENDO : STO LEVANDO OGNI SINGOLA TRANSIZIONE ALLO STATO DI WAIT, SI FA PRIMA A LEVARI I COMANDI, COSI LA IL VIEWMODEL RIMANE IN QUELLO STATO
@@ -71,6 +55,26 @@ public class BuildingTurnHandler extends TurnHandler {
             //il prossimo turnHandler viene settato non appena la carta viene girata
             finiteStateMachine.transition(new DrawCardShuffleState(getGameController().getGame(), finiteStateMachine));
             firstPlayer.getLock().unlock();
+        }
+    }
+
+    @Override
+    public void start(){
+        GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
+        MessageBean messageBean = new MessageBean();
+        synchronized (gameContextBean) {
+            gameContextBean.setCurrentTimerPosition(1);
+            gameContextBean.setFirstDeckHolder("null");
+            gameContextBean.setSecondDeckHolder("null");
+            gameContextBean.setThirdDeckHolder("null");
+        }
+        try {
+            messageBean.setTriggerTimer(true);
+            messageBean.setPrompt("Someone said Start, game has started.");
+            sendToAll(messageBean);
+            getGameController().getTimer().start();
+        } catch (StillRunningTimerException e) {
+            throw new RuntimeException(e);
         }
     }
 }

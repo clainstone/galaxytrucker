@@ -13,13 +13,7 @@ public class LostState extends PlayerState {
         super(game, playerFiniteStateMachine);
         MessageBean messageBean = new MessageBean(getPlayer());
         setName("LOST_STATE", messageBean);
-        eliminatePlayer();
-        getTurnHandler().handleTurn();
+
     //qualunque comando invia il player non puó fare niente, possibile override di acceptMessage() per inviare un messaggio di errore personalizzato
     }
-
-    private void eliminatePlayer(){
-        game.defeatPlayer(getPlayer());
-    }
-
 }

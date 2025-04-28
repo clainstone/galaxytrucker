@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
@@ -288,5 +289,39 @@ public class Game {
     public FlightRoute getFlightRoute() {
         return getFlightBoard().getFlightRoute();
     }
+
+    /**
+     * Checks when a player should be eliminated or not. This function returns true every time a player has been doubled
+     * or when he has no sufficient humans in his ship.
+     * @return true if the player should be eliminated
+     */
+    public boolean lossCheck(Player player) {
+        Ship ship = getShipByPlayer(player);
+        boolean found = false;
+        ArrayList<Cabin> cabins = ship.getCabins();
+        if(cabins.isEmpty()) return true;
+        for(Cabin cabin : cabins){
+            if(!cabin.getCrewMembers().isEmpty()){
+                found = true;
+                break;
+            }
+        }
+        if(!found) return true;
+        return getFlightBoard().checkDoubled(player);
+    }
+
+    public void computeFinalScore(){
+        Player playerWithLessExposedConnectors;
+        boolean firstTime = true;
+        for (Player player : playerList) {
+            FlightRoute flightRoute = getFlightBoard().getFlightRoute();
+            int position = flightRoute.getPlayerPosition(player);
+            int currentCredits = player.getCredits();
+            player.addCredits(currentCredits+5-position);
+            int exposedConnectors = getShipByPlayer(player).getNumOfExsposedConnectors();
+
+        }
+    }
+
 
 }

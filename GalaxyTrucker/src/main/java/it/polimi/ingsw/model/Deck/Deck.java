@@ -64,6 +64,9 @@ public class Deck {
         return new ArrayList<>(cards);
     }
 
+    public boolean isEmpty(){
+        return cards.isEmpty();
+    }
 
 
 }

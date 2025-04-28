@@ -111,33 +111,23 @@ public abstract class PlayerState {
     /**
      * Checks when a player should be eliminated or not. This function returns true every time a player has been doubled
      * or when he has no sufficient humans in his ship.
+     *
      * @return true if the player should be eliminated
      */
-    public boolean lossCheck(){
-        Ship ship = getShip();
-        boolean found = false;
-        ArrayList<Cabin> cabins = ship.getCabins();
-        if(cabins.isEmpty()) return true;
-        for(Cabin cabin : cabins){
-            if(!cabin.getCrewMembers().isEmpty()){
-                found = true;
-                break;
-            }
-        }
-        if(!found) return true;
-        return game.getFlightBoard().checkDoubled(getPlayer());
+    public boolean lossCheck() {
+        return game.lossCheck(getPlayer());
     }
 
 
-    public Ship getShip(){
+    public Ship getShip() {
         return getPlayer().getShip();
     }
 
-    public Player getPlayer(){
+    public Player getPlayer() {
         return playerFiniteStateMachine.getPlayer();
     }
 
-    public String getPlayerNick(){
+    public String getPlayerNick() {
         return getPlayer().getNickname();
     }
 

@@ -18,12 +18,15 @@ import java.util.ArrayList;
 public abstract class TurnHandler {
     protected GameController gameController;
     protected Game game;
+
     public TurnHandler(GameController gameController) {
         this.gameController = gameController;
         this.game = gameController.getGame();
     }
 
     public abstract void handleTurn();
+
+    public abstract void start();
 
     public synchronized void handleTimerAction() {
         for (Player player : game.getPlayerList()) {
@@ -38,7 +41,7 @@ public abstract class TurnHandler {
         }
     }
 
-    public  synchronized GameController getGameController() {
+    public synchronized GameController getGameController() {
         return gameController;
     }
 

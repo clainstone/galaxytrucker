@@ -22,14 +22,17 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
         choosingRocketPhase = true;
         startPhase = false;
         choosingRocketRegisteredPlayers = 0;
-        addRocketColors();
-        setSomeoneSaidStart();
     }
 
     @Override
-    public  synchronized void handleTurn() {
+    public synchronized void handleTurn() {
         if (choosingRocketPhase) handleChoosingRocketPhase();
         else handleStartPhase();
+    }
+    @Override
+    public void start(){
+        addRocketColors();
+        setSomeoneSaidStart();
     }
 
     private void handleStartPhase() {

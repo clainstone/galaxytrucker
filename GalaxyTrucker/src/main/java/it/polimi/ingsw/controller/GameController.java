@@ -120,6 +120,7 @@ public class GameController implements Controller {
 
     public void setTurnHandler(TurnHandler turnHandler) {
         this.turnHandler = turnHandler;
+        this.turnHandler.start();
     }
 
     public CardVisitor getCardVisitor() {
