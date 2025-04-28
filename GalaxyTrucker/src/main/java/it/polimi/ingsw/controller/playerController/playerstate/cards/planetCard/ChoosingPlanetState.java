@@ -19,14 +19,14 @@ public class ChoosingPlanetState extends PlayerState {
         super(game, playerFiniteStateMachine);
         MessageBean messageBean = new MessageBean(getPlayer());
         setName("CHOOSING_PLANET_STATE", messageBean);
+        getPlayer().setPlanetChosen(null);
         GameContextBean gameContextBean = getGame().getGameContextBean();
         synchronized (gameContextBean) {
             if (gameContextBean.getRemainingPlanet().isEmpty()) {
                 messageBean.setPrompt("All planets have been chosen, wait");
-                playerFiniteStateMachine.transition(new WaitState(game, playerFiniteStateMachine));
                 /*anche in questo caso risulta problematico il fatto che un player potrebbe mandare due comandi di fila e quindi chiamare due volte il turnHandler.
                 se non voglio che un comando possa essere eseguito piú volte di fila é necessario fare un clear della commandMap.
-                Bisogna fare cosí per tutte le classi sennó problemi di race condition
+                Bisogna fare cosí per tutte le classi sennó problemi di race condition.
                 */
                 getCommandMap().clear();
                 getTurnHandler().handleTurn();
@@ -35,16 +35,19 @@ public class ChoosingPlanetState extends PlayerState {
         }
         grantCommand("CHOOSE", this::choosePlanetCommand);
         messageBean.addCommand("CHOOSE");
-        messageBean.setPrompt("Choose your planet");
+        grantCommand("STOP", this::stopChoosingPlanetCommand);
+        messageBean.addCommand("STOP");
+        messageBean.setPrompt("Choose your planet, or say stop");
         send(messageBean);
     }
-
 
     private void choosePlanetCommand(InputMessage inputMessage) {
         MessageBean messageBean = new MessageBean(getPlayer());
         messageBean.setMessageId(inputMessage.getMessageId());
         HashMap<String, String> map = inputMessage.getAttributesMap();
         GameContextBean gameContextBean = game.getGameContextBean();
+        //si ma se non lo sceglie non entra mai in questo ramo , meglio inserirlo nel costruttore
+        //getPlayer().setPlanetChosen(null);
         try {
             int index = Integer.parseInt(map.get("index"));
             synchronized (gameContextBean) {
@@ -53,7 +56,14 @@ public class ChoosingPlanetState extends PlayerState {
                     getPlayer().setPlanetChosen(planet);
                     messageBean.setPlayer(getPlayer());
                     send(messageBean);
-
+                    getCommandMap().clear();
+                    getTurnHandler().handleTurn();
+                    return;
+                }
+                else{
+                    messageBean.setPrompt("Try another planet");
+                    send(messageBean);
+                    return;
                 }
             }
 
@@ -91,5 +101,15 @@ public class ChoosingPlanetState extends PlayerState {
         }
 
          */
+    }
+
+
+    private void stopChoosingPlanetCommand(InputMessage inputMessage) {
+        MessageBean messageBean = new MessageBean(getPlayer());
+        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setPrompt("You stopped choosing planet");
+        send(messageBean);
+        getCommandMap().clear();
+        getTurnHandler().handleTurn();
     }
 }

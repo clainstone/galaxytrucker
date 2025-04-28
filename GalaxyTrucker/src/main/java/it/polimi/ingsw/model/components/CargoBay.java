@@ -13,15 +13,18 @@ import java.util.ArrayList;
 public class CargoBay extends ShipComponent {
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one
-      */
+     */
     @JsonProperty("type")
     private CargoHoldType type;
     private ArrayList<Goods> goods = new ArrayList<>();
     private int capacity;
+
     /**
      * Default constructor
      */
-    public CargoBay(){}
+    public CargoBay() {
+    }
+
     public CargoBay(Side north, Side south, Side east, Side west, CargoHoldType type, int capacity) {
         super(north, south, east, west);
         this.type = type;
@@ -33,34 +36,42 @@ public class CargoBay extends ShipComponent {
     public int getCapacity() {
         return this.capacity;
     }
+
     /**
-     *
      * @param capacity 1-X-3 if NORMAL, 1-X-2 SPECIAL
      */
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
+
     public ArrayList<Goods> getGoods() {
         return this.goods;
     }
+
     public void setGoods(ArrayList<Goods> goods) {
         this.goods = new ArrayList<>(goods);
     }
+
     public CargoHoldType getCargoHoldType() {
         return type;
     }
+
     public void setCargoHoldType(CargoHoldType type) {
         this.type = type;
     }
-    public boolean isSpecialCargo(){
+
+    public boolean isSpecialCargo() {
         return type == CargoHoldType.SPECIAL;
     }
 
     public boolean hasFreeSpace() {
-        return this.goods.size() <= this.capacity;
+        return this.goods.size() < this.capacity;
     }
+
+    public boolean isEmpty(){return this.goods.isEmpty();}
+
     public boolean addGoods(Goods good) {
-        if(!hasFreeSpace()){
+        if (!hasFreeSpace()) {
             return false;
         }
         if (!isSpecialCargo() && good.getColor() == GoodsColor.RED) {
@@ -69,7 +80,17 @@ public class CargoBay extends ShipComponent {
         this.goods.add(good);
         return true;
     }
-    public boolean removeGoods(Goods good) {
-        return goods.remove(good);
+
+    public void removeGoods(int index) throws IndexOutOfBoundsException {
+        goods.remove(index);
     }
+
+    public Goods getGood(int index) throws IndexOutOfBoundsException {
+        return goods.get(index);
+    }
+
+    public Goods removeGood(int index) throws IndexOutOfBoundsException {
+        return goods.remove(index);
+    }
+
 }

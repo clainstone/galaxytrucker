@@ -9,6 +9,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.visitor.TimerVisitor;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.MessageWrapper;
+import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 
@@ -68,6 +69,16 @@ public abstract class TurnHandler {
         ArrayList<String> promptReceiversList = message.getPromptReceivers();
         promptReceiversList.addAll(gameController.getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(message);
+    }
+
+    public Player getNextPlayerInFlightOrder(Player player) throws IndexOutOfBoundsException {
+        FlightRoute flightRoute = game.getFlightRoute();
+        return flightRoute.getNextPlayer(player);
+    }
+
+    public Player getPreviousPlayerInFlightOrder(Player player) throws IndexOutOfBoundsException {
+        FlightRoute flightRoute = game.getFlightRoute();
+        return flightRoute.getPreviousPlayer(player);
     }
 
 }

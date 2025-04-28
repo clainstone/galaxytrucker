@@ -199,9 +199,20 @@ public class FlightRoute {
         return playersOrderList.indexOf(player) == 0;
     }
 
-    public Player getNextPlayer(Player player) {
+    public Player getNextPlayer(Player player) throws IndexOutOfBoundsException {
+        if(playersOrderList.indexOf(player) == sizeroute - 1) {
+            throw new IndexOutOfBoundsException("This is the last player");
+        }
         int index = playersOrderList.indexOf(player);
         return playersOrderList.get(index + 1);
+    }
+
+    public Player getPreviousPlayer(Player player) throws IndexOutOfBoundsException {
+        if(playersOrderList.indexOf(player) == 0) {
+            throw new IndexOutOfBoundsException("This is the first player");
+        }
+        int index = playersOrderList.indexOf(player);
+        return playersOrderList.get(index - 1);
     }
 
     public void removePlayer(Player player) {
@@ -220,6 +231,12 @@ public class FlightRoute {
      */
     public ArrayList<Player> getPlayersOrderList() {
         return new ArrayList<>(playersOrderList);
+    }
+
+    public ArrayList<Player> getReversedPlayersOrderList() {
+        ArrayList<Player> copy = new ArrayList<>(playersOrderList);
+        Collections.reverse(copy);
+        return copy;
     }
 
     /**

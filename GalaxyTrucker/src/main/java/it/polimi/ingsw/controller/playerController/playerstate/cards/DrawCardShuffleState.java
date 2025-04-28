@@ -44,7 +44,6 @@ public class DrawCardShuffleState extends PlayerState {
             return;
         } else {
             try {
-
                 AttributeExtractorVisitor attributeExtractorVisitor = game.getAttributeExtractorVisitor();
                 Card drawnCard = gameDeck.drawACard();
                 drawnCard.accept(attributeExtractorVisitor);
@@ -52,6 +51,7 @@ public class DrawCardShuffleState extends PlayerState {
                 messageBean.setGame(game);
                 String prompt = attributeExtractorVisitor.getName() + " has been extracted";
                 messageBean.setPrompt(prompt);
+                getCommandMap().clear();
                 sendToAll(messageBean);
                 drawnCard.accept(getGameController().getCardVisitor());
             } catch (EmptyDeckException e) {

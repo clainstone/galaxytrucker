@@ -23,4 +23,12 @@ public class Planet {
         return goodsList.size();
     }
 
+    public Goods removeGood(int index) throws IndexOutOfBoundsException {
+        return goodsList.remove(index);
+    }
+
+    public Goods getGood(int index) throws IndexOutOfBoundsException {
+        return goodsList.get(index);
+    }
+
 }

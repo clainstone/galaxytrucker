@@ -66,8 +66,7 @@ public class ShipPopulatingState extends PlayerState {
             } else {
                 messageBean.setPrompt("You have finished populating cabins");
                 send(messageBean);
-                /*una possibile alternativa é lasciare il player in questo stato ma togliergli tutti i comandi (stato di wait celato) : non puó fare niente finché il turnHandler
-                non gli assegna un nuovo stato*/
+                //the player's command map is cleared, now it's in like an implicit state of wait
                 getCommandMap().clear();
                 getTurnHandler().handleTurn();
                 return;
@@ -139,7 +138,6 @@ public class ShipPopulatingState extends PlayerState {
         if (alienColor.equals(AlienColor.BROWN)) return isBrownAlienPresent;
         return isPurpleAlienPresent;
     }
-
 
     private void chargeBatteries(){
         Ship ship = getShip();

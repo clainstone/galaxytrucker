@@ -666,6 +666,10 @@ public class Ship {
     public ArrayList<Cabin> getCabins(){
         return shipgrid.getCabins();
     }
+
+    public ArrayList<CargoBay> getCargoBays(){
+        return shipgrid.getCargoBays();
+    }
 }
 
 

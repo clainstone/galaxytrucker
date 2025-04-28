@@ -27,7 +27,7 @@ public class GameController implements Controller {
     private final LinkedBlockingQueue<Message> outboundQueue;
     private HashMap<String, PlayerFiniteStateMachine> playersControllerMap;
     private Phaser phaser;
-    private TurnHandler turnHandler;
+    private volatile TurnHandler turnHandler;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
 
@@ -52,6 +52,7 @@ public class GameController implements Controller {
             try {
                 InputMessage message = inboundQueue.take();
                 if (message.getCommand().equals("POISON")) break;
+                //pericoloso, possibili spam creano una quantitá enorme di thread
                 new Thread(() -> acceptMessage(message)).start();
                 Thread.sleep(1);
             } catch (InterruptedException e) {
@@ -62,15 +63,14 @@ public class GameController implements Controller {
         }
     }
 
-    //in teoria eredita il javadoc dall'interfaccia
     @Override
     public LinkedBlockingQueue<InputMessage> getInboundQueue() {
         return inboundQueue;
     }
 
     private void createPlayersController() {
-        for (String nick : game.getPlayerNickList()) {
-            playersControllerMap.put(nick, new PlayerFiniteStateMachine(game.getPlayerByNickname(nick), game, phaser, this));
+        for (Player player : game.getPlayerList()) {
+            playersControllerMap.put(player.getNickname(), new PlayerFiniteStateMachine(player, game, phaser, this));
         }
     }
 
