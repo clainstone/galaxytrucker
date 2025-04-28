@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Deck;
 
+import it.polimi.ingsw.model.Card.Card;
 import org.junit.Test;
 
 import java.io.File;
@@ -27,5 +28,22 @@ public class DeckMasterTest {
     @Test
     public void ClassConstructorTest(){
         DeckMasterTest deck = new DeckMasterTest();
+    }
+
+    @Test
+    public void TestGenerateSmallDeck(){
+        DeckMaster deck = new DeckMaster();
+        SmallDeck smalldeck = deck.generateSmallDeck();
+        for(Card card: smalldeck.getCards()){
+            System.out.println(card.getName());
+        }
+    }
+    @Test
+    public void TestgenerateTrialDeck(){
+        DeckMaster deck = new DeckMaster();
+        SmallDeck smalldeck = deck.generateTrialDeck();
+        for(Card card: smalldeck.getCards()){
+            System.out.println(card.getName());
+        }
     }
 }

@@ -38,13 +38,17 @@ public class GameTest {
         catch (Exception e){
             e.printStackTrace();
         }
+        Game game = new Game(inputMessage, queue);
     }
-
+    /*
     @Test
     public void testGame() throws InterruptedException {
+
         Game game = new Game(inputMessage, queue);
         Thread.sleep(500);
     }
+
+     */
     @Test
     public void testComponentsCreation(){
         ArrayList<ShipComponent> componentPools = new ArrayList<>();

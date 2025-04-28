@@ -23,7 +23,7 @@ public class DeckMaster extends Deck {
      * DeckMaster constructor, it creates all cards instances
      */
     public DeckMaster(){
-        numOfCards=40;
+        numOfCards=34;
         currentNumOfCards=numOfCards;
         cards = new ArrayList<>();
         createCards();

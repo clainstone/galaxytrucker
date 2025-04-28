@@ -8,7 +8,7 @@ import java.util.*;
 /** Describes a generic deck of cards
  * @author alessandro
  */
-public abstract class Deck {
+public class Deck {
     ArrayList<Card> cards;
     int numOfCards;
 
