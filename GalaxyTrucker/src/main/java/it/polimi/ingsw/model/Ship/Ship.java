@@ -27,15 +27,14 @@ public class Ship {
     private boolean isBrownAlienPresent;
     private int numOfGoods;
     private int batteryCharges;
-    private int numOfExsposedConnectors;
     //private AssemblyErrorType type;
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
 
 
+    public Ship() {
+    }
 
-    public Ship() {}
-
-    public Ship(Player player){
+    public Ship(Player player) {
         p1 = player;
         this.firePower = 0;
         this.enginePower = 0;
@@ -45,8 +44,7 @@ public class Ship {
         this.isPurpleAlienPresent = false;
         this.numOfGoods = 0;
         this.batteryCharges = 0;
-        this.numOfExsposedConnectors = 0;
-        this.shipgrid = new ShipGrid(this,p1.getGame().isTrial());
+        this.shipgrid = new ShipGrid(this, p1.getGame().isTrial());
         this.shipdiscart = new ShipDiscart();
         ErrorMap = new ConcurrentHashMap<>();
     }
@@ -64,6 +62,7 @@ public class Ship {
 
     /**
      * this method returns the total firepower of the ship
+     *
      * @return firepower
      * @author Pietro Pallotta
      */
@@ -77,6 +76,7 @@ public class Ship {
 
     /**
      * this method returns the total engine power of the sbip
+     *
      * @return enginepower
      * @author Pietro Pallotta
      */
@@ -90,6 +90,7 @@ public class Ship {
 
     /**
      * this method add a crewMember to a cabin
+     *
      * @param cabin
      * @param crewMember
      * @author Pietro Pallotta
@@ -100,6 +101,7 @@ public class Ship {
 
     /**
      * this method get the total number of the crewMembers inside the ship
+     *
      * @return crewMembers
      * @author Pietro Pallotta
      */
@@ -113,6 +115,7 @@ public class Ship {
 
     /**
      * this method sum up all the HumanCrewMembers inside the ship
+     *
      * @author Pietro Pallotta
      */
     public void sumHumanCrewMembers() {
@@ -129,6 +132,7 @@ public class Ship {
 
     /**
      * this method add a HumancrewMember to a cabin
+     *
      * @param cabin
      * @param crewMember
      * @author Pietro Pallotta
@@ -141,6 +145,7 @@ public class Ship {
 
     /**
      * this method returns the number of HumanCrewMembers
+     *
      * @return HumanCrewMembers
      * @author Pietro Pallotta
      */
@@ -150,6 +155,7 @@ public class Ship {
 
     /**
      * this method check if a Purple Alien is present
+     *
      * @return true or false
      * @author Pietro Pallotta
      */
@@ -170,6 +176,7 @@ public class Ship {
 
     /**
      * this method check if a Purple Alien is present in a cabin
+     *
      * @return true or false
      * @author Pietro Pallotta
      */
@@ -187,6 +194,7 @@ public class Ship {
 
     /**
      * this method check if a brown Alien is present
+     *
      * @return true or false
      * @author Pietro Pallotta
      */
@@ -207,6 +215,7 @@ public class Ship {
 
     /**
      * this method check if a brown Alien is present in a cabin
+     *
      * @return true or false
      * @author Pietro Pallotta
      */
@@ -225,6 +234,7 @@ public class Ship {
 
     /**
      * this method returns the num of total goods inside the ship
+     *
      * @return numOfGoods
      * @author Pietro Pallotta
      */
@@ -234,6 +244,7 @@ public class Ship {
 
     /**
      * this method allows you to book a component from the component pool
+     *
      * @author Pietro Pallotta
      */
     public void bookComponent() {
@@ -243,6 +254,7 @@ public class Ship {
 
     /**
      * this method gives the total charge of the ship
+     *
      * @return batteryCharges
      * @author Pietro Pallotta
      */
@@ -268,6 +280,7 @@ public class Ship {
 
     /**
      * this method checks for Errors inside the ship by using multiples threads and uses a Map ErrorMap to take track of them
+     *
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
@@ -320,71 +333,65 @@ public class Ship {
     }
 
     /**
-     * this method Calculate the number of Exposed connectors on the ship
-     * @return NumOfExsposedConnectors
+     * Calculates the number of exposed connectors of this ship.
+     *
+     * @return NumOfExposedConnectors the value of the exposed connectors of this ship
      * @author Pietro Pallotta
      */
-    public int getNumOfExsposedConnectors() {
-			/*
-			da completare l'algoritmo per trovare tutti i componenti esposti
-			*/
+    public int getNumOfExposedConnectors() {
+        //DA SISTEMARE, un connettore singolo penalizza tanto quanto uno doppio
         int numOfExsposedConnectors = 0;
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
-        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-        while (iter.hasNext()) {
-            Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
-            while (iter2.hasNext()) {
-                Optional<ShipComponent> opt = iter2.next();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            for (Optional<ShipComponent> opt : optionals) {
                 if (opt.isPresent()) {
                     ShipComponent componente = opt.get();
-                    Coordinates CoordinateComponenete = componente.getCoordinates();
-                    if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).isEmpty()) {
+                    Side side = componente.getNorth();
+                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest north
                             numOfExsposedConnectors++;
                         }
                     }
-                    if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).isEmpty()) {
+                    side = componente.getSouth();
+                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest south
                             numOfExsposedConnectors++;
                         }
                     }
-                    if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).isEmpty()) {
+                    side = componente.getEast();
+                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
+                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest east
                             numOfExsposedConnectors++;
                         }
                     }
-                    if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() + 1).isEmpty()) {
+                    side = componente.getWest();
+                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
+                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest west
                             numOfExsposedConnectors++;
                         }
                     }
-                    if (componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY() - 1).get(CoordinateComponenete.getX()).isEmpty()) {
-                            numOfExsposedConnectors += 2;
-                        }
-                    }
-                    if (componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY() + 1).get(CoordinateComponenete.getX()).isEmpty()) {
-                            numOfExsposedConnectors += 2;
-                        }
-                    }
-                    if (componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() - 1).isEmpty()) {
-                            numOfExsposedConnectors += 2;
-                        }
-                    }
-                    if (componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        if (configuration.get(CoordinateComponenete.getY()).get(CoordinateComponenete.getX() + 1).isEmpty()) {
-                            numOfExsposedConnectors += 2;
-                        }
-                    }
+
                 }
             }
         }
-        this.numOfExsposedConnectors = numOfExsposedConnectors;
         return numOfExsposedConnectors;
     }
-
 
 
     //il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
@@ -466,6 +473,7 @@ public class Ship {
 
     /**
      * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
+     *
      * @param componente is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
@@ -648,7 +656,7 @@ public class Ship {
     }
 
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
-       return shipgrid.removeComponentAt(coordinates);
+        return shipgrid.removeComponentAt(coordinates);
     }
 
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
@@ -657,28 +665,25 @@ public class Ship {
 
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> shipComponent = shipgrid.getComponentAt(coordinates);
-        if(shipComponent.isPresent()) {
+        if (shipComponent.isPresent()) {
             return shipComponent.get();
         }
         throw new EmptyCoordinatesException("Empty coordinates");
     }
 
-    public ArrayList<Cabin> getCabins(){
+    public ArrayList<Cabin> getCabins() {
         return shipgrid.getCabins();
     }
 
-    public ArrayList<CargoBay> getCargoBays(){
+    public ArrayList<CargoBay> getCargoBays() {
         return shipgrid.getCargoBays();
     }
 }
 
 
-
-
-
-
 /**
  * This class represents the abstraction of an agent that controls if the ship has some fragmented branches
+ *
  * @author Alessandro Palliccia
  */
 
@@ -710,6 +715,7 @@ class FragmentationChecker {
 
     /**
      * This method is used to create the adjacency map that is the place where BFS algorithm is executed.
+     *
      * @author Alessandro Palliccia
      */
 
@@ -807,6 +813,7 @@ class FragmentationChecker {
 
     /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
+     *
      * @author Alessandro Palliccia
      */
     private void confrontation() {
@@ -848,6 +855,7 @@ class FragmentationChecker {
 
     /**
      * This is the public method that is used to start the logic of this class
+     *
      * @author Alessandro Palliccia
      */
     public void start() {
@@ -858,6 +866,7 @@ class FragmentationChecker {
 
     /**
      * this method returns the object ship that was searched for fragmentation
+     *
      * @return ship
      * @author Pietro Pallotta
      */
@@ -883,6 +892,7 @@ class FragmentationChecker {
 /**
  * This class is used to represents a vertex in a graph, to perform BFS.
  * Every node contains only one and one ShipComponent
+ *
  * @author Alessandro Palliccia
  */
 @JsonIgnoreType
