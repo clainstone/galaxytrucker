@@ -3,8 +3,11 @@ package it.polimi.ingsw.model.Game;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Board.FlightRoute;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.Cabin;
+import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.messages.Message;
@@ -61,7 +64,6 @@ public class Game {
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
     }
-
 
 
     public Game() {
@@ -168,8 +170,6 @@ public class Game {
         }
 
     }
-
-
 
 
     /**
@@ -293,33 +293,88 @@ public class Game {
     /**
      * Checks when a player should be eliminated or not. This function returns true every time a player has been doubled
      * or when he has no sufficient humans in his ship.
+     *
      * @return true if the player should be eliminated
      */
     public boolean lossCheck(Player player) {
         Ship ship = getShipByPlayer(player);
         boolean found = false;
         ArrayList<Cabin> cabins = ship.getCabins();
-        if(cabins.isEmpty()) return true;
-        for(Cabin cabin : cabins){
-            if(!cabin.getCrewMembers().isEmpty()){
+        if (cabins.isEmpty()) return true;
+        for (Cabin cabin : cabins) {
+            if (!cabin.getCrewMembers().isEmpty()) {
                 found = true;
                 break;
             }
         }
-        if(!found) return true;
+        if (!found) return true;
         return getFlightBoard().checkDoubled(player);
     }
 
-    public void computeFinalScore(){
-        Player playerWithLessExposedConnectors;
+    public void computeFinalScore() {
+        ArrayList<Player> playersWithLessExposedConnectors = new ArrayList<>();
+        int minimumExposedConnectors = 0;
         boolean firstTime = true;
-        for (Player player : playerList) {
+        ArrayList<Player> allPlayersThatHavePlayed = new ArrayList<>();
+        allPlayersThatHavePlayed.addAll(playerList);
+        allPlayersThatHavePlayed.addAll(defeatedPlayersList);
+        for (Player player : allPlayersThatHavePlayed) {
+
+            //checks arrival order
             FlightRoute flightRoute = getFlightBoard().getFlightRoute();
             int position = flightRoute.getPlayerPosition(player);
-            int currentCredits = player.getCredits();
-            player.addCredits(currentCredits+5-position);
-            int exposedConnectors = getShipByPlayer(player).getNumOfExsposedConnectors();
+            player.addCredits(5 - position);
 
+            //checks num of exposed connectors, only players that are still in game can obtain credits from arrival order
+            if (playerList.contains(player)) {
+                if (firstTime) {
+                    minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+                    firstTime = false;
+                    playersWithLessExposedConnectors.add(player);
+                } else {
+                    if (getShipByPlayer(player).getNumOfExposedConnectors() < minimumExposedConnectors) {
+                        minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+                        playersWithLessExposedConnectors.clear();
+                        playersWithLessExposedConnectors.add(player);
+                    } else if (getShipByPlayer(player).getNumOfExposedConnectors() == minimumExposedConnectors) {
+                        playersWithLessExposedConnectors.add(player);
+                    }
+                }
+            }
+
+            //checks num of discarded components
+            int discardedComponents = getShipByPlayer(player).getShipdiscart().getNumOfComponents();
+            player.addCredits(-discardedComponents);
+
+            //checks remaining goods
+            ArrayList<CargoBay> cargoBayList = getShipByPlayer(player).getCargoBays();
+            double creditsFromSoldGoods = 0;
+            for (CargoBay cargoBay : cargoBayList) {
+                ArrayList<Goods> goodsList = cargoBay.getGoods();
+                if (playerList.contains(player)) {
+                    for (Goods good : goodsList) {
+                        if (good.getColor().equals(GoodsColor.RED)) creditsFromSoldGoods = +4;
+                        else if (good.getColor().equals(GoodsColor.YELLOW)) creditsFromSoldGoods = +3;
+                        else if (good.getColor().equals(GoodsColor.GREEN)) creditsFromSoldGoods = +2;
+                        else creditsFromSoldGoods = +1;
+                    }
+                }
+                else{
+                    for (Goods good : goodsList) {
+                        if (good.getColor().equals(GoodsColor.RED)) creditsFromSoldGoods = +2;
+                        else if (good.getColor().equals(GoodsColor.YELLOW)) creditsFromSoldGoods = +1.5;
+                        else if (good.getColor().equals(GoodsColor.GREEN)) creditsFromSoldGoods = +1;
+                        else creditsFromSoldGoods = +0.5;
+                    }
+                }
+                int roundedValue = (int)Math.round(creditsFromSoldGoods);
+                player.addCredits(roundedValue);
+            }
+        }
+
+        //adds 2 credits to every player that won "Most beautiful ship" prize,
+        for (Player player : playersWithLessExposedConnectors) {
+            player.addCredits(2);
         }
     }
 
