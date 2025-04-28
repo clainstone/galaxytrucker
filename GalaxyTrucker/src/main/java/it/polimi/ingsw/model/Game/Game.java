@@ -83,16 +83,12 @@ public class Game {
 
     public void setPlayerList(ArrayList<Player> playerList) {
         if (!playerList.isEmpty()) {
-            this.playerList = new ArrayList<>(playerList);
+            this.playerList = playerList;
         }
     }
 
     public void removePlayer(Player player) {
-        for (Player player1 : playerList) {
-            if (player1.equals(player)) {
-                playerList.remove(player);
-            }
-        }
+        playerList.remove(player);
     }
 
     public void setPlayerinTurn(Player playerinTurn) {
@@ -103,7 +99,7 @@ public class Game {
         this.flightBoard = flightBoard;
     }
 
-    public void addPlater(Player player) {
+    public void addPlayer(Player player) {
         playerList.add(player);
     }
 
