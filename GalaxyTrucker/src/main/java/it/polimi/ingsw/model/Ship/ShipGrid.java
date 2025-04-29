@@ -6,6 +6,7 @@ import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.exceptions.*;
 
+import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.components.*;
 
 import java.util.ArrayList;
@@ -19,85 +20,43 @@ import java.util.Optional;
 public class ShipGrid {
     private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private Ship ship;
-    private int numOfComponents;
-    private int height;       //the height of the grid should be a constant
-    private int width;        //the width of the grid should also be a constant
-    private ArrayList<ArrayList<Boolean>> forbiddenCoordinates; //viene creata dentro il costruttore in base al tipo di gioco
-
-    /*
-    /**
-     * Game constructor
-     * @param forbiddenCoordinates
-     * @deprecated
-     */
-
-    /*
-    public ShipGrid(ArrayList<ArrayList<Boolean>> forbiddenCoordinates){ // bisogna selezionare in base al tipo di game
-        this.width = 7;
-        this.height = 5;
-        this.forbiddenCoordinates = forbiddenCoordinates;
-    }
-
-     */
+    private final int height;
+    private final int width;
+    private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
 
     public ShipGrid(Ship ship, boolean isTrialGame) {
         this.ship = ship;
-        initializeForbiddenCoordinates(isTrialGame);
-        numOfComponents = 0;
         this.width = 7;
         this.height = 5;
-        configuration = new ArrayList<>(5);
-        for (int i = 0; i < this.width; i++) {
-            ArrayList<Optional<ShipComponent>> components = new ArrayList<Optional<ShipComponent>>(7);
-            for (int j = 0; j < this.height; j++) {
+        initializeForbiddenCoordinates(isTrialGame);
+        configuration = new ArrayList<>();
+        for (int y = 0; y < height; y++) {
+            ArrayList<Optional<ShipComponent>> components = new ArrayList<>();
+            for (int x = 0; x < width; x++) {
                 components.add(Optional.empty());
             }
             configuration.add(components);
         }
-        /*
-        forbiddenCoordinates = new ArrayList<>(5);
-        for(int i=0; i<this.width; i++){
-
-            for(int j=0; j<this.height; j++){
-
-            }
-        }
-        */
     }
-
-
-    /**
-     * @deprecated
-     */
     public ShipGrid() {
         this.width = 7;
         this.height = 5;
-        configuration = new ArrayList<>(5);
-        for (int i = 0; i < this.width; i++) {
-            ArrayList<Optional<ShipComponent>> components = new ArrayList<Optional<ShipComponent>>(7);
-            for (int j = 0; j < this.height; j++) {
+        configuration = new ArrayList<>();
+        for (int y = 0; y < height; y++) {
+            ArrayList<Optional<ShipComponent>> components = new ArrayList<>();
+            for (int x = 0; x < width; x++) {
                 components.add(Optional.empty());
             }
             configuration.add(components);
         }
+        forbiddenCoordinates = new ArrayList<>();
+        initializeForbiddenCoordinates(false); //di default e' falso
     }
-    // the coordinate x will look at the index of the second iteration,
-    // the coordinate y will look at the index of the first
-        /*
-           array:[ [ ] [ ] [ ],
-                   [ ] [ ] [ ],
-                   [ ] [ ] [ ]]
-        */
-
 
     public int getNumOfComponents() {
         int counter = 0;
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                // if (!component.get().equals(NULL)) { non va bene perché se il valore non é presente lancia un eccezione ed il metodo di blocca
-                //bisogna usare Optional.ifPresent()
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> component : row) {
                 if (component.isPresent()) {
                     counter++;
                 }
@@ -105,210 +64,145 @@ public class ShipGrid {
         }
         return counter;
     }
-
     public Ship getShip() {
         return ship;
     }
 
-    /*
-                                 getship e setship inutili
-
-    public void setShip(Ship ship){
-        this.ship = ship;
+    public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
+        return configuration;
     }
-    */
-    public void setNumOfComponents(int numOfComponents) {
-        this.numOfComponents = numOfComponents;
+    public void setConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> configuration) {
+        this.configuration = configuration;
     }
 
     public boolean isCoordinateLegal(Coordinates coordinates) {
         return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
-
-    public void setConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> configuration, Coordinates coordinates, Optional<ShipComponent> shipComponent) {
-        ArrayList<ArrayList<Optional<ShipComponent>>> configuration1 = configuration;
-        configuration1.get(coordinates.getY()).set(coordinates.getX(), shipComponent);
-        this.configuration = configuration1;
-
+    public Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
+        int x = coordinates.getX();
+        int y = coordinates.getY();
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            throw new InvalidIndexException("Invalid coordinates");
+        }
+        return configuration.get(y).get(x);
     }
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
+        int x = coordinates.getX();
+        int y = coordinates.getY();
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            throw new InvalidIndexException("Invalid coordinates");
+        }
+        if(configuration.get(y).get(x).isPresent()) {
+            throw new BusyCoordinatesException("Busy coordinates");
+        }
+        configuration.get(y).set(x, Optional.of(component));
+        component.setCoordinates(coordinates);
 
+        if (component.getLoadType() == LoadType.HUMAN) {
+            ((Cabin) component).connectToNearbyModules(this);
+        }
+        if (component.getLoadType() == LoadType.ALIEN) {
+            ((AlienModule) component).connectToNearbyCabins(this);
+        }
+    }
     public ArrayList<Cabin> getCabins() {
         ArrayList<Cabin> listOfCabins = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.HUMAN) {
-                        listOfCabins.add((Cabin) component.get());
-                    }
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.HUMAN) {
+                    listOfCabins.add((Cabin) optComponent.get());
                 }
             }
         }
         return listOfCabins;
     }
-
     public ArrayList<CargoBay> getCargoBays() {
-        ArrayList<CargoBay> listOfCargoBays = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.GOODS) {
-                        listOfCargoBays.add((CargoBay) component.get());
-                    }
+        ArrayList<CargoBay> cargoBays = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.GOODS) {
+                    cargoBays.add((CargoBay) optComponent.get());
                 }
             }
         }
-        return listOfCargoBays;
+        return cargoBays;
     }
-
     public ArrayList<Battery> getBatteriesContainer() {
-        ArrayList<Battery> listOfBatteriesContainer = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.BATTERY) {
-                        listOfBatteriesContainer.add((Battery) component.get());
-                    }
+        ArrayList<Battery> batteries = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.BATTERY) {
+                    batteries.add((Battery) optComponent.get());
                 }
             }
         }
-        return listOfBatteriesContainer;
+        return batteries;
     }
-
     public ArrayList<Engine> getEngines() {
-        ArrayList<Engine> listOfEngines = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.ENGINE) {
-                        listOfEngines.add((Engine) component.get());
-                    }
+        ArrayList<Engine> engines = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.ENGINE) {
+                    engines.add((Engine) optComponent.get());
                 }
             }
         }
-        return listOfEngines;
+        return engines;
     }
-
     public ArrayList<Shield> getShields() {
-        ArrayList<Shield> listOfShields = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.SHIELD) {
-                        listOfShields.add((Shield) component.get());
-                    }
+        ArrayList<Shield> shields = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.SHIELD) {
+                    shields.add((Shield) optComponent.get());
                 }
             }
         }
-        return listOfShields;
+        return shields;
     }
-
     public ArrayList<Cannon> getCannons() {
-        ArrayList<Cannon> listOfCannons = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            ArrayList<Optional<ShipComponent>> list;
-            list = optionals;
-            for (Optional<ShipComponent> component : list) {
-                if (component.isPresent()) {
-                    if (component.get().getLoadType() == LoadType.CANNON) {
-                        listOfCannons.add((Cannon) component.get());
-                    }
+        ArrayList<Cannon> cannons = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            for (Optional<ShipComponent> optComponent : row) {
+                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.CANNON) {
+                    cannons.add((Cannon) optComponent.get());
                 }
             }
         }
-        return listOfCannons;
+        return cannons;
     }
-
-    public Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (x > 0 && x <= width && y > 0 && y <= height) {
-            return configuration.get(coordinates.getY()).get(coordinates.getX());
-        } else {
-            throw new InvalidIndexException("Invalid coordinates");
-        }
-    }
-
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (!(x > 0 && x <= width && y > 0 && y <= height)) {
-            throw new InvalidIndexException("Invalid coordinates");
-        } else if (configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()) {
-            this.configuration.get(coordinates.getY()).set(coordinates.getX(), Optional.of(component));
-            component.setCoordinates(coordinates); // é necessario anche impostare le coordinate
-            numOfComponents++;
-            component.setIsSoldered(false);
-            if (component.getLoadType() == LoadType.HUMAN) {
-                Cabin cabin = (Cabin) component;
-                cabin.connectToNearbyModules(this);
-            }
-            if (component.getLoadType() == LoadType.ALIEN) {
-                AlienModule module = (AlienModule) component;
-                module.connectToNearbyCabins(this);
-            }
-        } else {
-            throw new BusyCoordinatesException("Busy coordinates not available");
-        }
-
-    }
-
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
-        if (!(x > 0 && x <= width && y > 0 && y <= height)) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
             throw new InvalidIndexException("Invalid coordinates");
         }
-        if (configuration.get(coordinates.getY()).get(coordinates.getX()).isEmpty()) {
+        Optional<ShipComponent> optionalShipComponent = configuration.get(y).get(x);
+        if (optionalShipComponent.isEmpty()) {
             throw new EmptyCoordinatesException("Empty coordinates, not available");
-        } else if (configuration.get(coordinates.getY()).get(coordinates.getX()).get().getIsSoldered()) {
+        }
+        if (optionalShipComponent.get().getIsSoldered()) {
             throw new SolderedComponentException("Soldered components cannot be removed");
         }
-        return configuration.get(coordinates.getY()).get(coordinates.getX()).get();
+        configuration.get(x).set(y, Optional.empty());
+        return optionalShipComponent.get();
     }
-
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (getComponentAt(coordinates).isEmpty()) {
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if (component.isEmpty()) {
             throw new EmptyCoordinatesException("Empty coordinates, not available");
-        } else if (getComponentAt(coordinates).get().getIsSoldered()) {
+        }
+        if (component.get().getIsSoldered()) {
             throw new SolderedComponentException("Soldered components cannot be removed");
         }
-        int counter;
-        ShipComponent component = getComponentAt(coordinates).get();
-        counter = angle / 90;
+        int counter = angle / 90;
         for (int i = 0; i < counter; i++) {
-            component.rotate(direction);
+            component.get().rotate(direction);
         }
     }
-
-
-    public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
-        return configuration;
-    }
-
-    public int getHeight() {
-        return height;
-    }
-
-    public int getWidth() {
-        return width;
-    }
-
     public ArrayList<ArrayList<Boolean>> getForbiddenCoordinates() {
         return forbiddenCoordinates;
     }
-
     /**
      * This method is used to create the grid associated with player's ship
      *
@@ -317,24 +211,27 @@ public class ShipGrid {
     public void initializeForbiddenCoordinates(boolean isTrialGame) {
         ArrayList<ArrayList<Boolean>> res;
         if (isTrialGame) {
-            Boolean[][] startvalues = {{true, true, true, false, true, true, true},
+            Boolean[][] startValues = {
+                    {true, true, true, false, true, true, true},
                     {true, true, false, false, false, true, true},
                     {true, false, false, false, false, false, true},
                     {true, false, false, false, false, false, true},
                     {true, false, false, true, false, false, true}};
             res = new ArrayList<>();
-            for (Boolean[] level1 : startvalues) {
+            for (Boolean[] level1 : startValues) {
                 ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
                 res.add(list);
             }
         } else {
-            Boolean[][] startvalues = {{true, true, false, true, false, true, true},
+            Boolean[][] startValues = {
+                    {true, true, false, true, false, true, true},
                     {true, false, false, false, false, false, true},
                     {false, false, false, false, false, false, false},
                     {false, false, false, false, false, false, false},
-                    {false, false, false, true, false, false, false}};
+                    {false, false, false, true, false, false, false}
+            };
             res = new ArrayList<>();
-            for (Boolean[] level1 : startvalues) {
+            for (Boolean[] level1 : startValues) {
                 ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
                 res.add(list);
             }
@@ -351,10 +248,11 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getNorthComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getY() == 0) throw new OutOfBoundException("North component is out of bounds");
+        if (!notAdjacentToNorthBorder(component)){
+            throw new OutOfBoundException("North component is out of bounds");
+        }
         return getConfiguration().get(component.getCoordinates().getY() - 1).get(component.getCoordinates().getX());
     }
-
     /**
      * This method is used to retrieve the component at east to the given parameter
      *
@@ -364,11 +262,11 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getX() == width - 1)
+        if (!notAdjacentToEastBorder(component)){
             throw new OutOfBoundException("East component is out of bounds");
+        }
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() + 1);
     }
-
     /**
      * This method is used to retrieve the component at south to the given parameter
      *
@@ -378,11 +276,11 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getY() == height - 1)
+        if (!notAdjacentToSouthBorder(component)){
             throw new OutOfBoundException("South component is out of bounds");
+        }
         return getConfiguration().get(component.getCoordinates().getY() + 1).get(component.getCoordinates().getX());
     }
-
     /**
      * This method is used to retrieve the component at west to the given parameter
      *
@@ -392,7 +290,9 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
-        if (component.getCoordinates().getX() == 0) throw new OutOfBoundException("West component is out of bounds");
+        if (!notAdjacentToWestBorder(component)) {
+            throw new OutOfBoundException("West component is out of bounds");
+        }
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() - 1);
     }
 
@@ -404,10 +304,8 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public boolean notAdjacentToNorthBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() > 0) return true;
-        return false;
+        return component.getCoordinates().getY() > 0;
     }
-
     /**
      * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
      *
@@ -416,10 +314,8 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public boolean notAdjacentToWestBorder(ShipComponent component) {
-        if (component.getCoordinates().getX() > 0) return true;
-        return false;
+        return component.getCoordinates().getX() > 0;
     }
-
     /**
      * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
      *
@@ -428,10 +324,8 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public boolean notAdjacentToSouthBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() < height - 1) return true;
-        return false;
+        return component.getCoordinates().getY() < height - 1;
     }
-
     /**
      * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
      *
@@ -440,7 +334,6 @@ public class ShipGrid {
      * @author Alessandro Palliccia
      */
     public boolean notAdjacentToEastBorder(ShipComponent component) {
-        if (component.getCoordinates().getY() < width - 1) return true;
-        return false;
+        return component.getCoordinates().getY() < width - 1;
     }
 }
