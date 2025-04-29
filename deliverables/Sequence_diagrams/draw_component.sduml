@@ -1,0 +1,44 @@
+title Draw card from component pool.
+
+ClientControllerRMI->ServerRMI:{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"SETUP_COMMAND", "attributesMap": { "index" : "2"}}
+activate ClientControllerRMI
+
+
+ServerRMI -> Server:acceptMessage(InputMessage message
+activate ServerRMI
+
+Server -> GameController : acceptMessage(InputMessage message)
+
+activate Server
+
+activate GameController
+
+GameController -> PlayerState(EmptyHandState) : acceptMessage(InputMessage)
+activate PlayerState(EmptyHandState)
+
+
+PlayerState(EmptyHandState) -> PlayerState(EmptyHandState) : commandMap.get(message.getCommand()).execute(message)
+
+
+PlayerState(EmptyHandState) -> PlayerState(EmptyHandState) : DrawUncoveredCardCommand(InputMessage inputMessage)
+
+PlayerState(EmptyHandState) -> GameController : send(MessageBean messageBean)
+
+GameController -> Server : send(MessageWrapper messageWrapper)
+
+Server -> ServerRMI : sendMessageOutput(MessageWrapper messageWrapper)
+
+
+ServerRMI -> ClientControllerRMI : {"type":"MESSAGE_WRAPPER","sender":"SERVER", "messageId":"id", "jsonMessage": "jsonString"}}
+
+
+ClientControllerRMI -> ClientControllerRMI : updateViewModel(MessageWrapper messageWrapper)
+
+#1. The interaction begins when the client (`ClientControllerRMI`) sends a message to the server (`ServerRMI`). This message is an `InputMessage` with type "INPUT_MESSAGE", sender "PLAYER1", command "SETUP_COMMAND", and an attribute map containing an index value "2".
+#2. The `ServerRMI` receives this message and forwards it to the main `Server` component through the `acceptMessage` method.
+#3. The `Server` then delegates the message processing to the `GameController`, which is responsible for managing the game logic.
+#4. The `GameController` passes the message to the current state of the player, which in this case is `PlayerState(EmptyHandState)`. This indicates the player is in a state where they have an empty hand.
+#5. The player state processes the message by retrieving the appropriate command from its command map based on the message's command type, and executes it. In this case, it executes the `DrawUncoveredCardCommand`.
+#6. After executing the command, the player state sends a response message back to the `GameController` using a `MessageBean` object.
+#7. The response traverses back through the system: from `GameController` to `Server` to `ServerRMI`, which ultimately sends a JSON response back to the `ClientControllerRMI`.
+#8. Finally, the `ClientControllerRMI` updates its view model with the received data.
