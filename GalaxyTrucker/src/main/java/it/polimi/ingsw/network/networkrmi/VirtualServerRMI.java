@@ -1,7 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 
 import java.rmi.RemoteException;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -25,6 +25,6 @@ public interface VirtualServerRMI {
      * Gives access to the LinkedBlockingQueue of InputMessages addressed towards the Model present in this Controller.
      * @return the LinkedBlockingQueue of InputMessages going towards the Model
      */
-    LinkedBlockingQueue<InputMessage> getInboundQueue();
+    LinkedBlockingQueue<InputCommand> getInboundQueue();
 
 }

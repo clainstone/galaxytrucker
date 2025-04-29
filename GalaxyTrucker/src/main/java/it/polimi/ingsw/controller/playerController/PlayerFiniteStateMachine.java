@@ -5,7 +5,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartPlayerState;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 
@@ -78,7 +78,7 @@ public class PlayerFiniteStateMachine {
      *
      * @param message the message arrived from the player
      */
-    public void acceptMessage(InputMessage message) {
+    public void acceptMessage(InputCommand message) {
         currentState.acceptMessage(message);
     }
 

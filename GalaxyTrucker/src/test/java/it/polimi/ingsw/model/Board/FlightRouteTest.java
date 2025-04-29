@@ -1,13 +1,8 @@
 package it.polimi.ingsw.model.Board;
 
-import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
-import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.*;
-import org.junit.Before;
 import org.junit.Test;
-import org.junit.jupiter.api.BeforeEach;
 
 import java.util.Random;
 import static org.junit.Assert.*;

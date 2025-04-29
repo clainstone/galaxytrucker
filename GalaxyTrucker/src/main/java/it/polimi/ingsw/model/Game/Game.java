@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Game;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
@@ -9,10 +10,8 @@ import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.ComponentPool;
-import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.Parser;
@@ -42,7 +41,7 @@ public class Game {
     /**
      * @deprecated
      */
-    public Game(InputMessage startMessage, LinkedBlockingQueue<Message> outboundQueue) {
+    public Game(InputCommand startMessage, LinkedBlockingQueue<MessageBean> outboundQueue) {
         //this.outboundQueue = outboundQueue;
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
@@ -54,7 +53,7 @@ public class Game {
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
     }
 
-    public Game(InputMessage startMessage) {
+    public Game(InputCommand startMessage) {
         isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
         randomlySetSuperUser();
@@ -114,12 +113,12 @@ public class Game {
     /**
      * Retrieves the player names from the given message and return the list of such names to the caller
      *
-     * @param inputMessage the message from which retrieves name
+     * @param inputCommand the message from which retrieves name
      */
-    private void getPlayerNames(InputMessage inputMessage) {
+    private void getPlayerNames(InputCommand inputCommand) {
         playerNickList = new ArrayList<String>();
         HashMap<String, String> attributesMap;
-        attributesMap = inputMessage.getAttributesMap();
+        attributesMap = inputCommand.getAttributesMap();
         playerList = new ArrayList<>();
         if (attributesMap.containsKey("FirstPlayerNick")) {
             playerNickList.add(attributesMap.get("FirstPlayerNick"));

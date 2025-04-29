@@ -2,7 +2,7 @@ package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.EmptyDeckException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CardLevel;
@@ -11,7 +11,6 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
 
 
 /**
@@ -32,9 +31,9 @@ public class DrawCardShuffleState extends PlayerState {
     }
 
     //ogni volta che viene estratta una carta si invia l'intero game per comoditá
-    private void DrawCardCommand(InputMessage inputMessage) {
+    private void DrawCardCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         FlightBoard flightBoard = game.getFlightBoard();
         SmallDeck gameDeck = flightBoard.getGameDeck();
         Card firstCard = gameDeck.getFirstCard();
@@ -61,9 +60,9 @@ public class DrawCardShuffleState extends PlayerState {
         }
     }
 
-    private void ShuffleDeckCommand(InputMessage inputMessage) {
+    private void ShuffleDeckCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         FlightBoard flightBoard = game.getFlightBoard();
         SmallDeck gameDeck = flightBoard.getGameDeck();
         try {

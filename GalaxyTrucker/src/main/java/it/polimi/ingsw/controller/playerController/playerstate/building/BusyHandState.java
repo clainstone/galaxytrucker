@@ -4,8 +4,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.BusyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.ComponentPool;
@@ -46,14 +45,14 @@ public class BusyHandState extends PlayerState {
         timerVisitor.visit(this);
     }
 
-    private void PlaceComponentAtCommand(InputMessage inputMessage) {
+    private void PlaceComponentAtCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         int x;
         int y;
         int height = game.getShipHeight();
         int width = game.getShipWidth();
-        HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
         PlayerHand playerHand = getPlayerHand();
         GameContextBean gameContextBean = game.getGameContextBean();
         try {
@@ -95,9 +94,9 @@ public class BusyHandState extends PlayerState {
 
     }
 
-    private void BookComponentCommand(InputMessage inputMessage) {
+    private void BookComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         ShipDiscart shipDiscart = getShipDiscart();
         PlayerHand playerHand = getPlayerHand();
         GameContextBean gameContextBean = game.getGameContextBean();
@@ -124,9 +123,9 @@ public class BusyHandState extends PlayerState {
         }
     }
 
-    private void LeaveComponentCommand(InputMessage inputMessage) {
+    private void LeaveComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         PlayerHand playerHand = getPlayerHand();
         ComponentPool componentPool = game.getComponentPool();
         GameContextBean gameContextBean = game.getGameContextBean();
@@ -154,9 +153,9 @@ public class BusyHandState extends PlayerState {
 
 
 
-    private void LeaveDeckCommand(InputMessage inputMessage) {
+    private void LeaveDeckCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         PlayerHand playerHand = getPlayerHand();
         ComponentPool componentPool = game.getComponentPool();
         GameContextBean gameContextBean = game.getGameContextBean();

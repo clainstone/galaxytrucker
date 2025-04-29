@@ -2,8 +2,8 @@ package it.polimi.ingsw.model.Game;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
@@ -17,7 +17,6 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -27,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 //da correggere
 
 public class GameTest {
-    private static InputMessage inputMessage;
-    private static LinkedBlockingQueue<Message> queue;
+    private static InputCommand inputCommand;
+    private static LinkedBlockingQueue<MessageBean> queue;
     @BeforeClass
     public static void setUpBeforeClass()  {
         queue = new LinkedBlockingQueue<>();
@@ -38,19 +37,19 @@ public class GameTest {
                 FileReader reader = new FileReader("src/main/resources/messages/startmessages/initializeMessage.json");
                 BufferedReader bufferedReader = new BufferedReader(reader)
         ){
-            inputMessage = mapper.readValue(bufferedReader, InputMessage.class);
-            //System.out.println(inputMessage.getAttributesMap().get("FourthPlayerNick"));
+            inputCommand = mapper.readValue(bufferedReader, InputCommand.class);
+            //System.out.println(inputCommand.getAttributesMap().get("FourthPlayerNick"));
         }
         catch (Exception e){
             e.printStackTrace();
         }
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
     }
     /*
     @Test
     public void testGame() throws InterruptedException {
 
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         Thread.sleep(500);
     }
 
@@ -76,7 +75,7 @@ public class GameTest {
 
     @Test
     public void TestSetPlayerList(){
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         ArrayList<Player> people = new ArrayList<>(Arrays.asList(
                 new Player("Pietro", game),
                 new Player("Alessandro", game),
@@ -89,7 +88,7 @@ public class GameTest {
 
     @Test
     public void TestremovePlayer(){
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         ArrayList<Player> people = new ArrayList<>(Arrays.asList(
                 new Player("Pietro", game),
                 new Player("Alessandro", game),
@@ -105,7 +104,7 @@ public class GameTest {
 
     @Test
     public void TestgetPlayerPositions(){
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         Player player = new Player("Pietro", game);
         player.setPlayerPos(40);
         Player player2 = new Player("Giosia", game);
@@ -117,7 +116,7 @@ public class GameTest {
 
     @Test
     public void TestgetShipByPlayer(){
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         Player player = new Player("Pietro", game);
         game.addPlayer(player);
         Ship ship = game.getShipByPlayer(player);
@@ -127,7 +126,7 @@ public class GameTest {
 
     @Test
     public void TestgetPlayerByNickname(){
-        Game game = new Game(inputMessage, queue);
+        Game game = new Game(inputCommand, queue);
         Player player = new Player("Pietro", game);
         game.addPlayer(player);
         Player player2 = game.getPlayerByNickname("Pietro");

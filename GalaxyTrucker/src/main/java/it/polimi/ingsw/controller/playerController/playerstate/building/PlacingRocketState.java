@@ -4,7 +4,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
@@ -22,12 +22,12 @@ public class PlacingRocketState extends PlayerState {
         send(messageBean);
     }
 
-    private void PlaceRocketCommand(InputMessage inputMessage) {
+    private void PlaceRocketCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         FlightBoard flightBoard = game.getFlightBoard();
         try {
-            int position = Integer.parseInt(inputMessage.getAttributesMap().get("index"));
+            int position = Integer.parseInt(inputCommand.getAttributesMap().get("index"));
             synchronized (flightBoard) {
                 flightBoard.setStartingPos(getPlayer(), position);
                 messageBean.setFlightBoard(flightBoard);

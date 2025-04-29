@@ -5,7 +5,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
@@ -30,9 +30,9 @@ public class ShipFixState extends PlayerState {
     }
 
 
-    private void RemoveComponentCommand(InputMessage inputMessage) {
+    private void RemoveComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         int x;
         int y;
         GameContextBean gameContextBean = getGame().getGameContextBean();
@@ -41,8 +41,8 @@ public class ShipFixState extends PlayerState {
         ShipDiscart shipDiscart = ship.getShipdiscart();
         PlayerHand playerHand = getPlayerHand();
         try {
-            x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
-            y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
+            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
@@ -57,9 +57,9 @@ public class ShipFixState extends PlayerState {
             send(messageBean);
         }
     }
-    private void StopRemovingComponentsCommand(InputMessage inputMessage) {
+    private void StopRemovingComponentsCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         messageBean.setPrompt("You stopped removing components");
         send(messageBean);
         playerFiniteStateMachine.transition(new ShipCheckState(game, playerFiniteStateMachine));

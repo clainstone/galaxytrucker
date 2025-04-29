@@ -20,7 +20,6 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 
 import java.util.ArrayList;
@@ -427,18 +426,6 @@ public class MessageBean {
         return ship;
     }
 
-
-    /**
-     * Serialize this class attributes. This needs to be used right before <code>sendMessage</code> in order to send
-     * this class to network module
-     *
-     * @throws JsonMappingException    if the serialization didn't end as expected
-     * @throws JsonProcessingException if the serialization didn't end as expected
-     */
-    public void serialize() throws JsonMappingException, JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        serializedString = mapper.registerModule(new Jdk8Module()).writeValueAsString(this);
-    }
 
     //Debug
     public void serializeAndPrint() throws JsonMappingException, JsonProcessingException {

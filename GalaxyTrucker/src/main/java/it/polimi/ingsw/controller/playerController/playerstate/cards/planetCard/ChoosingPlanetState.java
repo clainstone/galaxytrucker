@@ -2,11 +2,10 @@ package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.util.HashMap;
@@ -41,10 +40,10 @@ public class ChoosingPlanetState extends PlayerState {
         send(messageBean);
     }
 
-    private void choosePlanetCommand(InputMessage inputMessage) {
+    private void choosePlanetCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
-        HashMap<String, String> map = inputMessage.getAttributesMap();
+        messageBean.setMessageId(inputCommand.getMessageId());
+        HashMap<String, String> map = inputCommand.getAttributesMap();
         GameContextBean gameContextBean = game.getGameContextBean();
         //si ma se non lo sceglie non entra mai in questo ramo , meglio inserirlo nel costruttore
         //getPlayer().setPlanetChosen(null);
@@ -104,9 +103,9 @@ public class ChoosingPlanetState extends PlayerState {
     }
 
 
-    private void stopChoosingPlanetCommand(InputMessage inputMessage) {
+    private void stopChoosingPlanetCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         messageBean.setPrompt("You stopped choosing planet");
         send(messageBean);
         getCommandMap().clear();

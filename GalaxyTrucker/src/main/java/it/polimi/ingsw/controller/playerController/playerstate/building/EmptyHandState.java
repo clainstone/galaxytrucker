@@ -3,6 +3,7 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.exceptions.*;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
@@ -10,7 +11,6 @@ import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.messages.InputMessage;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.components.ComponentPool;
@@ -56,9 +56,9 @@ public class EmptyHandState extends PlayerState {
         timerVisitor.visit(this);
     }
 
-    private void DrawCoveredCardCommand(InputMessage inputMessage) {
+    private void DrawCoveredCardCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         FlightBoard flightBoard = getGame().getFlightBoard();
         ComponentPool componentPool = flightBoard.getComponentPool();
         Player player = getPlayer();
@@ -86,9 +86,9 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
-    private void DrawUncoveredCardCommand(InputMessage inputMessage) {
+    private void DrawUncoveredCardCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         FlightBoard flightBoard = getGame().getFlightBoard();
         ComponentPool componentPool = flightBoard.getComponentPool();
         Player player = getPlayer();
@@ -102,7 +102,7 @@ public class EmptyHandState extends PlayerState {
                 return;
             } else {
                 try {
-                    HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+                    HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
                     index = Integer.parseInt(attributesMap.get("index"));
                     try {
                         ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
@@ -131,20 +131,20 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
-    private void StopBuildingCommand(InputMessage inputMessage) {
+    private void StopBuildingCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         messageBean.setPrompt("You have stopped building your ship");
         send(messageBean); //se hai una carta, mazzo in mano non puoi decidere di fermare la costruzione della nave, devi prima posarlo
         getPlayerFiniteStateMachine().transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
     }
 
-    private void PeekPileOfCardsCommand(InputMessage inputMessage) {
+    private void PeekPileOfCardsCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         Ship ship = game.getShipByPlayer(getPlayer());
         if (ship.getShipgrid().getNumOfComponents() > 0) {
-            HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+            HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
             FlightBoard flightBoard = getGame().getFlightBoard();
             int whichDeck;
             try {
@@ -226,9 +226,9 @@ public class EmptyHandState extends PlayerState {
     }
 
 
-    private void PlaceBookedComponentCommand(InputMessage inputMessage) {
+    private void PlaceBookedComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         int whichComponent;
         int x;
         int y;
@@ -241,9 +241,9 @@ public class EmptyHandState extends PlayerState {
             return;
         } else {
             try {
-                whichComponent = Integer.parseInt(inputMessage.getAttributesMap().get("index")); //
-                x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
-                y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+                whichComponent = Integer.parseInt(inputCommand.getAttributesMap().get("index")); //
+                x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
+                y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
                 Coordinates coordinates = new Coordinates(x, y);
                 ShipComponent component = shipDiscart.removeComponent(whichComponent);
                 messageBean.setPlayer(getPlayer());
@@ -267,9 +267,9 @@ public class EmptyHandState extends PlayerState {
     }
 
     //quando un player rimuove un componente non saldato gli ritorna in mano
-    private void RemoveComponentCommand(InputMessage inputMessage) {
+    private void RemoveComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         int x;
         int y;
         GameContextBean gameContextBean = getGame().getGameContextBean();
@@ -277,8 +277,8 @@ public class EmptyHandState extends PlayerState {
         ShipComponent shipComponent;
         PlayerHand playerHand = getPlayerHand();
         try {
-            x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
-            y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
+            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
+            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
             messageBean.setRemovedComponentFromShip(shipComponent);
@@ -296,19 +296,19 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
-    private void RotateComponentCommand(InputMessage inputMessage) {
+    private void RotateComponentCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         Ship ship = getPlayer().getShip();
         int x;
         int y;
         RotateDirection direction;
         int angle;
         try {
-            x = Integer.parseInt(inputMessage.getAttributesMap().get("x"));
-            y = Integer.parseInt(inputMessage.getAttributesMap().get("y"));
-            direction = RotateDirection.valueOf(inputMessage.getAttributesMap().get("direction"));
-            angle = Integer.parseInt(inputMessage.getAttributesMap().get("angle"));
+            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
+            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
+            direction = RotateDirection.valueOf(inputCommand.getAttributesMap().get("direction"));
+            angle = Integer.parseInt(inputCommand.getAttributesMap().get("angle"));
             if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
                 messageBean.setPrompt("Invalid angle");
                 send(messageBean);

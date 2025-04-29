@@ -5,8 +5,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 
 /**
@@ -30,7 +29,7 @@ public class StartPlayerState extends PlayerState {
     }
 
 
-    private void StartGameCommand(InputMessage inputMessage) {
+    private void StartGameCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         synchronized (gameContextBean) {
             Boolean someoneSaidStart = getGame().getGameContextBean().getSomeoneSaidStart();

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.network;
 
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.messages.Message;
 
 import java.util.LinkedList;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -12,6 +11,6 @@ import java.util.concurrent.LinkedBlockingQueue;
  * @author Daniele Panza
  */
 public interface VirtualServer {
-    void listen(LinkedBlockingQueue<Message> outboundQueue);
-    void addGameController(GameController gameController, LinkedList<String> playerNicknames);
+  //  void listen(LinkedBlockingQueue<Message> outboundQueue);
+   // void addGameController(GameController gameController, LinkedList<String> playerNicknames);
 }

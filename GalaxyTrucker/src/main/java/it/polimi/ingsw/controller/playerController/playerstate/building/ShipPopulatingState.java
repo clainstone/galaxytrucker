@@ -1,13 +1,10 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.model.Board.FlightRoute;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardState;
-import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.Battery;
@@ -17,7 +14,6 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.concurrent.Phaser;
 
 public class ShipPopulatingState extends PlayerState {
     private ArrayList<Cabin> cabins;
@@ -44,9 +40,9 @@ public class ShipPopulatingState extends PlayerState {
         send(messageBean);
     }
 
-    private void addHumanCommand(InputMessage inputMessage) {
+    private void addHumanCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         Cabin currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
         try {
             CrewMember crewMember1 = new CrewMember();
@@ -78,11 +74,11 @@ public class ShipPopulatingState extends PlayerState {
     }
 
     //si puó sistemare qualcosa riguardo a parti di cod
-    private void addAlienCommand(InputMessage inputMessage) {
+    private void addAlienCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         Cabin currentCabin = cabins.get(indexOfCurrentAnalysedCabin);
-        HashMap<String, String> attributesMap = inputMessage.getAttributesMap();
+        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
         if (currentCabin.getModules().isEmpty()) {
             messageBean.setPrompt("You can't put aliens in a cabin without connected alien modules");
             send(messageBean);

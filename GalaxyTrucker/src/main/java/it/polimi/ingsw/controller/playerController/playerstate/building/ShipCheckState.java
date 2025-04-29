@@ -1,7 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.Ship;
@@ -20,9 +20,9 @@ public class ShipCheckState extends PlayerState {
         send(messageBean);
     }
 
-    private void CheckShipCommand(InputMessage inputMessage) {
+    private void CheckShipCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId());
+        messageBean.setMessageId(inputCommand.getMessageId());
         Ship ship = getShip();
         ship.checkShip();
         /*

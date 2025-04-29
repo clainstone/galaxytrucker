@@ -1,10 +1,10 @@
 package it.polimi.ingsw.controller;
 
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandler;
-import it.polimi.ingsw.messages.InputMessage;
-import it.polimi.ingsw.messages.Message;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Player.Player;
@@ -23,16 +23,16 @@ public class GameController implements Controller {
      */
     private Game game;
     private GameState gameState;
-    private final LinkedBlockingQueue<InputMessage> inboundQueue;
-    private final LinkedBlockingQueue<Message> outboundQueue;
+    private final LinkedBlockingQueue<InputCommand> inboundQueue;
+    private final LinkedBlockingQueue<MessageBean> outboundQueue;
     private HashMap<String, PlayerFiniteStateMachine> playersControllerMap;
     private Phaser phaser;
     private volatile TurnHandler turnHandler;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
 
-    public GameController(InputMessage startMessage, LinkedBlockingQueue<InputMessage> inboundQueue
-            , LinkedBlockingQueue<Message> outboundQueue) {
+    public GameController(InputCommand startMessage, LinkedBlockingQueue<InputCommand> inboundQueue
+            , LinkedBlockingQueue<MessageBean> outboundQueue) {
         this.inboundQueue = inboundQueue;
         this.outboundQueue = outboundQueue;
         cardVisitor = new CardVisitor(game, this);
@@ -50,7 +50,7 @@ public class GameController implements Controller {
     public void listen() {
         while (true) {
             try {
-                InputMessage message = inboundQueue.take();
+                InputCommand message = inboundQueue.take();
                 if (message.getCommand().equals("POISON")) break;
                 //pericoloso, possibili spam creano una quantitá enorme di thread
                 new Thread(() -> acceptMessage(message)).start();
@@ -64,7 +64,7 @@ public class GameController implements Controller {
     }
 
     @Override
-    public LinkedBlockingQueue<InputMessage> getInboundQueue() {
+    public LinkedBlockingQueue<InputCommand> getInboundQueue() {
         return inboundQueue;
     }
 
@@ -79,7 +79,7 @@ public class GameController implements Controller {
      *
      * @param message the messaged sent
      */
-    public void acceptMessage(InputMessage message) {
+    public void acceptMessage(InputCommand message) {
         Player player = game.getPlayerByNickname(message.getSender());
         player.getLock().lock();
         getPlayerFiniteStateMachine(player).acceptMessage(message);
@@ -91,7 +91,7 @@ public class GameController implements Controller {
      *
      * @param message the message to be sent
      */
-    public void sendMessage(Message message) {
+    public void sendMessage(MessageBean message) {
         synchronized (outboundQueue) {
             try {
                 System.out.println("Tutto ha funzionato"); //debug

@@ -1,7 +1,7 @@
 package it.polimi.ingsw.controller;
 
 
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.util.concurrent.LinkedBlockingQueue;
@@ -21,7 +21,7 @@ public interface Controller {
      * Gives access to the LinkedBlockingQueue of InputMessages addressed towards the Model present in this Controller.
      * @return the LinkedBlockingQueue of InputMessages going towards the Model
      */
-    LinkedBlockingQueue<InputMessage> getInboundQueue();
+    LinkedBlockingQueue<InputCommand> getInboundQueue();
 
 
 

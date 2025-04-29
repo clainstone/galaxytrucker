@@ -2,19 +2,12 @@ package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.turnHandler.TurnHandler;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandStateTrial;
-import it.polimi.ingsw.messages.InputMessage;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
-
-import java.util.ArrayList;
 
 public class ChoosingRocketState extends PlayerState {
     public ChoosingRocketState() {
@@ -34,12 +27,12 @@ public class ChoosingRocketState extends PlayerState {
         send(messageBean);
     }
 
-    private void ChooseRocketCommand(InputMessage inputMessage) {
+    private void ChooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputMessage.getMessageId()); //is useful to enable/disable the ability for the player to enter or not enter commands
+        messageBean.setMessageId(inputCommand.getMessageId()); //is useful to enable/disable the ability for the player to enter or not enter commands
         try {
-            rocketColor = RocketColor.valueOf(inputMessage.getAttributesMap().get("color"));
+            rocketColor = RocketColor.valueOf(inputCommand.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
             messageBean.setPrompt("This rocket color does not exist, try again");
             send(messageBean);
