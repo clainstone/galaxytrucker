@@ -13,22 +13,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-
 @JsonIgnoreProperties(value = {"p1"})
 public class Ship {
     private Player p1;
-    private ShipGrid shipgrid;
-    private ShipDiscart shipdiscart;
+    private ShipGrid shipGrid;
+    private ShipDiscart shipDiscart;
     private float firePower;
     private int enginePower;
     private int crewMembers;
-    private int HumanCrewMembers;
+    private int humanCrewMembers;
     private boolean isPurpleAlienPresent;
     private boolean isBrownAlienPresent;
     private int numOfGoods;
     private int batteryCharges;
-    //private AssemblyErrorType type;
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
+    //private AssemblyErrorType type;
 
 
     public Ship() {
@@ -39,24 +38,20 @@ public class Ship {
         this.firePower = 0;
         this.enginePower = 0;
         this.crewMembers = 0;
-        this.HumanCrewMembers = 0;
+        this.humanCrewMembers = 0;
         this.isBrownAlienPresent = false;
         this.isPurpleAlienPresent = false;
         this.numOfGoods = 0;
         this.batteryCharges = 0;
-        this.shipgrid = new ShipGrid(this, p1.getGame().isTrial());
-        this.shipdiscart = new ShipDiscart();
+        this.shipGrid = new ShipGrid(this, p1.getGame().isTrial());
+        this.shipDiscart = new ShipDiscart();
         ErrorMap = new ConcurrentHashMap<>();
     }
 
     public void setFirePower(int firePower) {
-
         this.firePower = firePower;
     }
-
-
     public void setEnginePower(int enginePower) {
-
         this.enginePower = enginePower;
     }
 
@@ -67,13 +62,13 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public float getFirePower() {
-        ArrayList<Cannon> listofcannons = shipgrid.getCannons();
-        for (Cannon cannon : listofcannons) {
+        firePower = 0;
+        ArrayList<Cannon> listOfCannons = shipGrid.getCannons();
+        for (Cannon cannon : listOfCannons) {
             firePower += cannon.calculateFirepower();
         }
         return firePower;
     }
-
     /**
      * this method returns the total engine power of the sbip
      *
@@ -81,7 +76,8 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getEnginePower() {
-        ArrayList<Engine> listOfEngines = shipgrid.getEngines();
+        enginePower = 0;
+        ArrayList<Engine> listOfEngines = shipGrid.getEngines();
         for (Engine engine : listOfEngines) {
             enginePower += engine.calculatePower();
         }
@@ -98,7 +94,6 @@ public class Ship {
     public void setCrewMembers(Cabin cabin, CrewMember crewMember) {
         cabin.addCrewMember(crewMember);
     }
-
     /**
      * this method get the total number of the crewMembers inside the ship
      *
@@ -106,7 +101,8 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getCrewMembers() {
-        ArrayList<Cabin> listOfCabin = shipgrid.getCabins();
+        crewMembers = 0;
+        ArrayList<Cabin> listOfCabin = shipGrid.getCabins();
         for (Cabin cabin : listOfCabin) {
             crewMembers += cabin.getCrewMembers().size();
         }
@@ -119,17 +115,16 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public void sumHumanCrewMembers() {
-        HumanCrewMembers = 0;
-        ArrayList<Cabin> listOfCabin = shipgrid.getCabins();
+        humanCrewMembers = 0;
+        ArrayList<Cabin> listOfCabin = shipGrid.getCabins();
         for (Cabin cabin : listOfCabin) {
             for (CrewMember crewMember : cabin.getCrewMembers()) {
                 if (!crewMember.isAlien()) {
-                    HumanCrewMembers++;
+                    humanCrewMembers++;
                 }
             }
         }
     }
-
     /**
      * this method add a HumancrewMember to a cabin
      *
@@ -142,7 +137,6 @@ public class Ship {
             cabin.addCrewMember(crewMember);
         }
     }
-
     /**
      * this method returns the number of HumanCrewMembers
      *
@@ -150,7 +144,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getHumanCrewMembers() {
-        return HumanCrewMembers;
+        return humanCrewMembers;
     }
 
     /**
@@ -159,8 +153,8 @@ public class Ship {
      * @return true or false
      * @author Pietro Pallotta
      */
-    public boolean getisPurplePresent() {
-        ArrayList<Cabin> list = shipgrid.getCabins();
+    public boolean getIsPurplePresent() {
+        ArrayList<Cabin> list = shipGrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
             for (Alien crewMember : listAlien) {
@@ -173,14 +167,13 @@ public class Ship {
         isPurpleAlienPresent = false;
         return false;
     }
-
     /**
      * this method check if a Purple Alien is present in a cabin
      *
      * @return true or false
      * @author Pietro Pallotta
      */
-    public boolean getisPurplePresent(Cabin cabin) {
+    public boolean getIsPurplePresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.PURPLE) {
@@ -191,15 +184,14 @@ public class Ship {
         isPurpleAlienPresent = false;
         return false;
     }
-
     /**
      * this method check if a brown Alien is present
      *
      * @return true or false
      * @author Pietro Pallotta
      */
-    public boolean getisBrownPresent() {
-        ArrayList<Cabin> list = shipgrid.getCabins();
+    public boolean getIsBrownPresent() {
+        ArrayList<Cabin> list = shipGrid.getCabins();
         for (Cabin cabin : list) {
             List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
             for (Alien crewMember : listAlien) {
@@ -212,14 +204,13 @@ public class Ship {
         isBrownAlienPresent = false;
         return false;
     }
-
     /**
      * this method check if a brown Alien is present in a cabin
      *
      * @return true or false
      * @author Pietro Pallotta
      */
-    public boolean getisBrownPresent(Cabin cabin) {
+    public boolean getIsBrownPresent(Cabin cabin) {
         List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
         for (Alien crewMember : list) {
             if (crewMember.getColor() == AlienColor.BROWN) {
@@ -241,7 +232,6 @@ public class Ship {
     public int getNumOfGoods() {
         return numOfGoods;
     }
-
     /**
      * this method allows you to book a component from the component pool
      *
@@ -260,18 +250,17 @@ public class Ship {
      */
     public int getBatteryCharges() {
         batteryCharges = 0;
-        ArrayList<Battery> list = shipgrid.getBatteriesContainer();
+        ArrayList<Battery> list = shipGrid.getBatteriesContainer();
         for (Battery battery : list) {
             batteryCharges += battery.getCurrentCharge();
         }
         return batteryCharges;
     }
-
     /**
      * Returns the list of all battery containers of the ship
      */
     public ArrayList<Battery> getBatteriesContainer() {
-        return shipgrid.getBatteriesContainer();
+        return shipGrid.getBatteriesContainer();
     }
 
     //public ArrayList<Cabin> getCabins() {}
@@ -285,7 +274,7 @@ public class Ship {
      */
     public void checkShip() {
         ErrorMap = new ConcurrentHashMap<>();
-        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
         Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
         AtomicInteger brownAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brown aliens in this ship : ATOMICINTEGER because I want to upload this value inside globalAlienCounterAdder function. In addition AtomicInteger is thread safe.
         AtomicInteger purpleAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brownAlien in this ship
@@ -341,7 +330,7 @@ public class Ship {
     public int getNumOfExposedConnectors() {
         //DA SISTEMARE, un connettore singolo penalizza tanto quanto uno doppio
         int numOfExsposedConnectors = 0;
-        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipgrid.getConfiguration();
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
         for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
             for (Optional<ShipComponent> opt : optionals) {
                 if (opt.isPresent()) {
@@ -349,7 +338,7 @@ public class Ship {
                     Side side = componente.getNorth();
                     if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
                         try {
-                            Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                            Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
                         } catch (OutOfBoundException e) {
                             //this exception is thrown if the component is the one furthest north
@@ -359,7 +348,7 @@ public class Ship {
                     side = componente.getSouth();
                     if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
                         try {
-                            Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                            Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
                         } catch (OutOfBoundException e) {
                             //this exception is thrown if the component is the one furthest south
@@ -369,7 +358,7 @@ public class Ship {
                     side = componente.getEast();
                     if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
                         try {
-                            Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
+                            Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
                         } catch (OutOfBoundException e) {
                             //this exception is thrown if the component is the one furthest east
@@ -379,7 +368,7 @@ public class Ship {
                     side = componente.getWest();
                     if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
                         try {
-                            Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
+                            Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
                         } catch (OutOfBoundException e) {
                             //this exception is thrown if the component is the one furthest west
@@ -393,24 +382,21 @@ public class Ship {
         return numOfExsposedConnectors;
     }
 
-
     //il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
     //se il player ha già una ship
     //il get player invece potrebbe avere senso
     public void setP1(Player player) {
         p1 = player;
     }
-
     public Player getP1() {
         return p1;
     }
 
     public ShipGrid getShipgrid() {
-        return shipgrid;
+        return shipGrid;
     }
-
     public ShipDiscart getShipdiscart() {
-        return shipdiscart;
+        return shipDiscart;
     }
 
     /**
@@ -419,13 +405,12 @@ public class Ship {
      * @param componente is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
-
     private void checkSmoothAdjacentConnector(ShipComponent componente) {
         //NORTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) { // devi anche verificare che il componente a nord non sia un optional vuoto
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
@@ -435,9 +420,9 @@ public class Ship {
         }
         //WEST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
@@ -447,9 +432,9 @@ public class Ship {
         }
         //EAST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
@@ -459,9 +444,9 @@ public class Ship {
         }
         //SOUTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
+        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                 if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
                 }
@@ -470,7 +455,6 @@ public class Ship {
             }
         }
     }
-
     /**
      * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
      *
@@ -480,9 +464,9 @@ public class Ship {
     private void connectorMismatch(ShipComponent componente) {
         //NORTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                 if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
@@ -494,9 +478,9 @@ public class Ship {
         }
         //WEST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                 if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
@@ -508,9 +492,9 @@ public class Ship {
         }
         //SOUTH CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                 if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
@@ -523,9 +507,9 @@ public class Ship {
 
         //EAST CHECK
         //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                 if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
                 } else if (componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
@@ -537,7 +521,6 @@ public class Ship {
         }
 
     }
-
     /**
      * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType .
      *
@@ -547,9 +530,9 @@ public class Ship {
     private void checkEngineBlocked(ShipComponent componente) {
         //SOUTH CHECK
         if (componente.getLoadType().equals(LoadType.ENGINE)) {
-            if (shipgrid.notAdjacentToSouthBorder(componente) && componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+            if (shipGrid.notAdjacentToSouthBorder(componente) && componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
                 try {
-                    Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                     if (adjacent.isPresent()) {
                         ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED);
                     }
@@ -559,7 +542,6 @@ public class Ship {
             }
         }
     }
-
     /**
      * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType .
      *
@@ -573,7 +555,6 @@ public class Ship {
             }
         }
     }
-
     /**
      * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType .
      *
@@ -582,9 +563,9 @@ public class Ship {
      */
     private void checkCannonBlocked(ShipComponent componente) {
         //NORTH CHECK
-        if (shipgrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getNorthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                 if (adjacent.isPresent()) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
@@ -593,9 +574,9 @@ public class Ship {
             }
         }
         //WEST CHECK
-        if (shipgrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.CANNON_HEAD))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getWestComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                 if (adjacent.isPresent()) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
@@ -604,9 +585,9 @@ public class Ship {
             }
         }
         //SOUTH CHECK
-        if (shipgrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getSouthComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                 if (adjacent.isPresent()) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
@@ -615,9 +596,9 @@ public class Ship {
             }
         }
         //EAST CHECK
-        if (shipgrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.CANNON_HEAD))) {
+        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.CANNON_HEAD))) {
             try {
-                Optional<ShipComponent> adjacent = shipgrid.getEastComponent(componente);
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                 if (adjacent.isPresent()) {
                     ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
                 }
@@ -626,7 +607,6 @@ public class Ship {
             }
         }
     }
-
     /**
      * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType .
      *
@@ -636,7 +616,7 @@ public class Ship {
     private void checkOutOfBounds(ShipComponent componente) {
         int x = componente.getCoordinates().getX();
         int y = componente.getCoordinates().getY();
-        if (!shipgrid.getForbiddenCoordinates().get(y).get(x)) {
+        if (!shipGrid.getForbiddenCoordinates().get(y).get(x)) {
             ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS);
         }
     }
@@ -652,41 +632,47 @@ public class Ship {
     }
 
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
-        shipgrid.setComponentAt(coordinates, component);
+        shipGrid.setComponentAt(coordinates, component);
     }
-
-    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
-        return shipgrid.removeComponentAt(coordinates);
-    }
-
-    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-        shipgrid.rotateComponentAt(coordinates, direction, angle);
-    }
-
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
-        Optional<ShipComponent> shipComponent = shipgrid.getComponentAt(coordinates);
+        Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
         if (shipComponent.isPresent()) {
             return shipComponent.get();
         }
         throw new EmptyCoordinatesException("Empty coordinates");
     }
+    public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
+        return shipGrid.removeComponentAt(coordinates);
+    }
+    public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
+        shipGrid.rotateComponentAt(coordinates, direction, angle);
+    }
 
     public ArrayList<Cabin> getCabins() {
-        return shipgrid.getCabins();
+        return shipGrid.getCabins();
     }
-
     public ArrayList<CargoBay> getCargoBays() {
-        return shipgrid.getCargoBays();
+        return shipGrid.getCargoBays();
+    }
+    public ArrayList<Battery> getBattery() {
+        return shipGrid.getBatteriesContainer();
+    }
+    public ArrayList<Engine> getEngine() {
+        return shipGrid.getEngines();
+    }
+    public ArrayList<Shield> getShield() {
+        return shipGrid.getShields();
+    }
+    public ArrayList<Cannon> getCannon() {
+        return shipGrid.getCannons();
     }
 }
-
 
 /**
  * This class represents the abstraction of an agent that controls if the ship has some fragmented branches
  *
  * @author Alessandro Palliccia
  */
-
 @JsonIgnoreType
 class FragmentationChecker {
     private Ship ship;
@@ -718,7 +704,6 @@ class FragmentationChecker {
      *
      * @author Alessandro Palliccia
      */
-
     private void createAdjacencyMap() {
         ShipGrid shipGrid = ship.getShipgrid(); //takes a reference to the current shipgrid
         adjacencyMap = new HashMap<>(); //create the new adjacencyMap(explanation above)
@@ -789,7 +774,6 @@ class FragmentationChecker {
             }
         }
     }
-
     /**
      * Represents the BFS algorithms application to this scenario, see online documentation.
      *
@@ -810,7 +794,6 @@ class FragmentationChecker {
             currNode.color = NodeColor.BLACK;
         }
     }
-
     /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
      *
@@ -826,21 +809,17 @@ class FragmentationChecker {
         }
         checkFinalOutcome(componentsFounded);
     }
-
     /**
      * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
      *
      * @param componentsFounded the result of BFS algorithm
      * @author Alessandro Palliccia
      */
-
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
         ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
         if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) return;
         errorMap.put(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED);
     }
-
-
     /**
      * This function is used to convert the two-dimensional ArrayList(arrayList of arrayList) into a one dimensional one
      *
@@ -848,7 +827,6 @@ class FragmentationChecker {
      * @return the flattened arrayList
      * @author Alessandro Palliccia
      */
-
     private ArrayList<ShipComponent> flatTwoLevelArrayList(ArrayList<ArrayList<Optional<ShipComponent>>> toFlatten) {
         return toFlatten.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
     }
@@ -863,7 +841,6 @@ class FragmentationChecker {
         search();
         confrontation();
     }
-
     /**
      * this method returns the object ship that was searched for fragmentation
      *
@@ -873,7 +850,6 @@ class FragmentationChecker {
     public Ship getShip() {
         return ship;
     }
-
     public Node getRadix() {
         return radix;
     }
@@ -900,21 +876,18 @@ class Node {
     /**
      * Reference to the component contained by this node
      */
-    private ShipComponent component;
+    private final ShipComponent component;
     /**
      * Every node has one color, this can change during his lifetime thanks to BFS algorithm
      */
     protected NodeColor color;
-
     public Node(ShipComponent component, NodeColor color) {
         this.component = component;
         this.color = color;
     }
-
     public ShipComponent getComponent() {
         return component;
     }
-
     public NodeColor getColor() {
         return color;
     }
@@ -927,7 +900,6 @@ class Node {
  *
  * @author Alessandro Palliccia
  */
-
 @JsonIgnoreType
 enum NodeColor {
     WHITE,
