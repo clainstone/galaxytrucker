@@ -1,1 +1,1 @@
-{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"LEAVE_DECK"}
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"LEAVE_DECK", "messageId" :  "1"}

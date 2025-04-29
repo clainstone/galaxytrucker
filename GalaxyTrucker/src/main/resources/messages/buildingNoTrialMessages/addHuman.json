@@ -1,1 +1,1 @@
-{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"HUMAN"}
+{"type":"INPUT_MESSAGE","sender":"PLAYER1", "command":"HUMAN", "messageId" :  "1"}
