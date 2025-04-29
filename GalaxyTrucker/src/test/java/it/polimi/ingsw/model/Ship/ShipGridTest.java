@@ -1,13 +1,153 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.exceptions.*;
+import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipGridTest {
-    ShipGrid shipGrid = new ShipGrid();
+    ShipGrid shipGrid;
 
     @BeforeEach
     public void setUp() {
         shipGrid = new ShipGrid();
+    }
+
+    @Test
+    public void GetSetConfiguration(){
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+        assertNotNull(configuration);
+        assertEquals(5, configuration.size());
+        assertEquals(7, configuration.getFirst().size());
+    }
+
+    @Test
+    public void isCoordinatesValid(){
+        Coordinates coordinates = new Coordinates(3, 2);
+        assertFalse(shipGrid.isCoordinateLegal(coordinates));
+    }
+
+    @Test
+    public void testExceptionComponentAt() throws InvalidIndexException, BusyCoordinatesException {
+        Engine engine1 = new Engine();
+        Engine engine2 = new Engine();
+
+        Coordinates coordinates1 = new Coordinates(3, 2);
+        Coordinates coordinates2 = new Coordinates(-1, 9);
+
+        shipGrid.setComponentAt(coordinates1, engine1);
+        assertThrows(BusyCoordinatesException.class, () -> shipGrid.setComponentAt(coordinates1, engine2));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.setComponentAt(coordinates2, engine1));
+    }
+
+    @Test
+    public void testGetComponents() throws Exception {
+        Cabin cabin = new Cabin();
+        cabin.setLoadType(LoadType.HUMAN);
+        shipGrid.setComponentAt(new Coordinates(2,2), cabin);
+        assertEquals(Optional.of(cabin), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getCabins().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+        assertEquals(Optional.empty(), shipGrid.getComponentAt(new Coordinates(2,2)));
+
+        CargoBay cargoBay = new CargoBay();
+        cargoBay.setLoadType(LoadType.GOODS);
+        shipGrid.setComponentAt(new Coordinates(2,2), cargoBay);
+        assertEquals(Optional.of(cargoBay), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getCargoBays().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+
+        Battery battery = new Battery();
+        battery.setLoadType(LoadType.BATTERY);
+        shipGrid.setComponentAt(new Coordinates(2,2), battery);
+        assertEquals(Optional.of(battery), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getBatteriesContainer().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+
+        Engine engine = new Engine();
+        engine.setLoadType(LoadType.ENGINE);
+        shipGrid.setComponentAt(new Coordinates(2,2), engine);
+        assertEquals(Optional.of(engine), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getEngines().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+
+        Shield shield = new Shield();
+        shield.setLoadType(LoadType.SHIELD);
+        shipGrid.setComponentAt(new Coordinates(2,2), shield);
+        assertEquals(Optional.of(shield), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getShields().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+
+        Cannon cannon = new Cannon();
+        cannon.setLoadType(LoadType.CANNON);
+        shipGrid.setComponentAt(new Coordinates(2,2), cannon);
+        assertEquals(Optional.of(cannon), shipGrid.getComponentAt(new Coordinates(2,2)));
+        assertEquals(1, shipGrid.getCannons().size());
+        shipGrid.removeComponentAt(new Coordinates(2,2));
+    }
+
+    @Test
+    public void testRemoveComponentAt() throws Exception {
+        Coordinates coordinates = new Coordinates();
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.removeComponentAt(coordinates));
+        Cabin cabin = new Cabin();
+        cabin.setLoadType(LoadType.HUMAN);
+        Coordinates coordinates2 = new Coordinates(3,2);
+        shipGrid.setComponentAt(coordinates2,cabin);
+        cabin.setIsSoldered(true);
+        assertThrows(SolderedComponentException.class, () -> shipGrid.removeComponentAt(coordinates2));
+
+    }
+
+    @Test
+    public void testRotateComponent() throws Exception {
+        Engine engine = new Engine();
+        engine.setLoadType(LoadType.ENGINE);
+        Coordinates coordinates = new Coordinates(2,2);
+
+        shipGrid.setComponentAt(coordinates, engine);
+        shipGrid.rotateComponentAt(coordinates, RotateDirection.CLOCKWISE, 90); //Metodo rotate gia' testato in ShipComponent
+
+        engine.setIsSoldered(true);
+        assertThrows(SolderedComponentException.class, () -> shipGrid.rotateComponentAt(coordinates, RotateDirection.CLOCKWISE, 90));
+    }
+
+    @Test
+    public void testInitializeGetForbiddenCoordinates(){
+        assertNotNull(shipGrid.getForbiddenCoordinates());
+        assertEquals(5, shipGrid.getForbiddenCoordinates().size());
+    }
+
+    @Test
+    public void testDirectionComponent() throws Exception {
+        Engine center = new Engine();
+        Engine north = new Engine();
+        Engine south = new Engine();
+        Engine west = new Engine();
+        Engine east = new Engine();
+
+        center.setLoadType(LoadType.ENGINE);
+        north.setLoadType(LoadType.ENGINE);
+        south.setLoadType(LoadType.ENGINE);
+        west.setLoadType(LoadType.ENGINE);
+        east.setLoadType(LoadType.ENGINE);
+
+        shipGrid.setComponentAt(new Coordinates(2,2), center);
+        shipGrid.setComponentAt(new Coordinates(2,1), north);
+        shipGrid.setComponentAt(new Coordinates(2,3), south);
+        shipGrid.setComponentAt(new Coordinates(1,2), west);
+        shipGrid.setComponentAt(new Coordinates(3,2), east);
+
+
+        assertEquals(Optional.of(north), shipGrid.getNorthComponent(center));
+        assertEquals(Optional.of(south), shipGrid.getSouthComponent(center));
+        assertEquals(Optional.of(west), shipGrid.getWestComponent(center));
+        assertEquals(Optional.of(east), shipGrid.getEastComponent(center));
 
     }
 }
