@@ -15,19 +15,19 @@ import java.util.stream.Collectors;
 
 @JsonIgnoreProperties(value = {"p1"})
 public class Ship {
-    private Player p1;
+    private Player p1; //sarebbe piu' chiaro rinominarlo player
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
-    private float firePower;
-    private int enginePower;
-    private int crewMembers;
-    private int humanCrewMembers;
-    private boolean isPurpleAlienPresent;
-    private boolean isBrownAlienPresent;
-    private int numOfGoods;
-    private int batteryCharges;
+    private float firePower; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private int enginePower; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private int crewMembers;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private int humanCrewMembers;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private boolean isPurpleAlienPresent; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private boolean isBrownAlienPresent; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private int numOfGoods;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
+    private int batteryCharges;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
-    //private AssemblyErrorType type;
+    //private AssemblyErrorType type, lo toglierei, pero' lo terrei invece se vogliamo cambiare un po' la logica di correzione errori
 
 
     public Ship() {
@@ -54,6 +54,16 @@ public class Ship {
     public void setEnginePower(int enginePower) {
         this.enginePower = enginePower;
     }
+    /**
+     * this method add a crewMember to a cabin
+     *
+     * @param cabin
+     * @param crewMember
+     * @author Pietro Pallotta
+     */
+    public void setCrewMembers(Cabin cabin, CrewMember crewMember) {
+        cabin.addCrewMember(crewMember);
+    }
 
     /**
      * this method returns the total firepower of the ship
@@ -62,7 +72,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public float getFirePower() {
-        firePower = 0;
+        firePower = 0; // se non veniva resettato, dopo piu' chiamate incrementava
         ArrayList<Cannon> listOfCannons = shipGrid.getCannons();
         for (Cannon cannon : listOfCannons) {
             firePower += cannon.calculateFirepower();
@@ -76,7 +86,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getEnginePower() {
-        enginePower = 0;
+        enginePower = 0; // se non veniva resettato, dopo piu' chiamate incrementava
         ArrayList<Engine> listOfEngines = shipGrid.getEngines();
         for (Engine engine : listOfEngines) {
             enginePower += engine.calculatePower();
@@ -84,16 +94,6 @@ public class Ship {
         return enginePower;
     }
 
-    /**
-     * this method add a crewMember to a cabin
-     *
-     * @param cabin
-     * @param crewMember
-     * @author Pietro Pallotta
-     */
-    public void setCrewMembers(Cabin cabin, CrewMember crewMember) {
-        cabin.addCrewMember(crewMember);
-    }
     /**
      * this method get the total number of the crewMembers inside the ship
      *
@@ -108,7 +108,7 @@ public class Ship {
         }
         return crewMembers;
     }
-
+    //Unirei questi due metodi mettendoci un parametro per contare o meno gli alieni
     /**
      * this method sum up all the HumanCrewMembers inside the ship
      *
@@ -144,7 +144,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getHumanCrewMembers() {
-        return humanCrewMembers;
+        return humanCrewMembers; //cosa cambia da prima?
     }
 
     /**
@@ -230,7 +230,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getNumOfGoods() {
-        return numOfGoods;
+        return numOfGoods; // sarebbe da ricalcolare ogni volta come negli altri casi
     }
     /**
      * this method allows you to book a component from the component pool
@@ -240,7 +240,7 @@ public class Ship {
     public void bookComponent() {
         ShipComponent component = p1.getGame().getFlightBoard().getComponentPool().uncoverCoveredComponent();
         p1.getPlayerHand().setCurrentTile(component);//suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
-    }
+    } // pescare una carta andrebbe messa nel controller non nel model
 
     /**
      * this method gives the total charge of the ship
@@ -249,7 +249,7 @@ public class Ship {
      * @author Pietro Pallotta
      */
     public int getBatteryCharges() {
-        batteryCharges = 0;
+        batteryCharges = 0; // stesso ragionamento per degli altri casi
         ArrayList<Battery> list = shipGrid.getBatteriesContainer();
         for (Battery battery : list) {
             batteryCharges += battery.getCurrentCharge();
@@ -320,6 +320,7 @@ public class Ship {
             }
         }
     }
+    // ha senso ricontrollare tutta la nave ogni volta? nel senso, l'errore di piazzare un cannone male o un engine male andrebbe controllato solo all'inizio, migliorando cosi di efficienza
 
     /**
      * Calculates the number of exposed connectors of this ship.
@@ -385,6 +386,7 @@ public class Ship {
     //il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
     //se il player ha già una ship
     //il get player invece potrebbe avere senso
+    //Anche secondo me, il player ha una ship, non il viceversa
     public void setP1(Player player) {
         p1 = player;
     }
@@ -648,6 +650,7 @@ public class Ship {
         shipGrid.rotateComponentAt(coordinates, direction, angle);
     }
 
+    // Li raggrupperei con un get unico di LoadType che poi richiama le funzioni
     public ArrayList<Cabin> getCabins() {
         return shipGrid.getCabins();
     }
@@ -675,8 +678,8 @@ public class Ship {
  */
 @JsonIgnoreType
 class FragmentationChecker {
-    private Ship ship;
-    private Map<Coordinates, AssemblyErrorType> errorMap;
+    private final Ship ship;
+    private final Map<Coordinates, AssemblyErrorType> errorMap;
     /**
      * Represents the radix vertex where BFS algorithms starts
      */
