@@ -1,4 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.general;
 
-public class ChoosingToQuitState {
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+
+public class ChoosingToQuitState extends PlayerState {
 }
