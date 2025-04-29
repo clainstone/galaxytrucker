@@ -4,11 +4,11 @@ import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipGridTest {
     ShipGrid shipGrid;
@@ -34,57 +34,57 @@ public class ShipGridTest {
 
     @Test
     public void testExceptionComponentAt() throws InvalidIndexException, BusyCoordinatesException {
-        Engine engine1 = new Engine();
-        Engine engine2 = new Engine();
+        ShipComponent component1 = mock(Engine.class);
+        ShipComponent component2 = mock(Engine.class);
 
         Coordinates coordinates1 = new Coordinates(3, 2);
         Coordinates coordinates2 = new Coordinates(-1, 9);
 
-        shipGrid.setComponentAt(coordinates1, engine1);
-        assertThrows(BusyCoordinatesException.class, () -> shipGrid.setComponentAt(coordinates1, engine2));
-        assertThrows(InvalidIndexException.class, () -> shipGrid.setComponentAt(coordinates2, engine1));
+        shipGrid.setComponentAt(coordinates1, component1);
+        assertThrows(BusyCoordinatesException.class, () -> shipGrid.setComponentAt(coordinates1, component2));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.setComponentAt(coordinates2, component1));
     }
 
     @Test
     public void testGetComponents() throws Exception {
-        Cabin cabin = new Cabin();
-        cabin.setLoadType(LoadType.HUMAN);
+        Cabin cabin = mock(Cabin.class);
+        when(cabin.getLoadType()).thenReturn(LoadType.HUMAN);
         shipGrid.setComponentAt(new Coordinates(2,2), cabin);
         assertEquals(Optional.of(cabin), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getCabins().size());
         shipGrid.removeComponentAt(new Coordinates(2,2));
         assertEquals(Optional.empty(), shipGrid.getComponentAt(new Coordinates(2,2)));
 
-        CargoBay cargoBay = new CargoBay();
-        cargoBay.setLoadType(LoadType.GOODS);
+        CargoBay cargoBay = mock(CargoBay.class);
+        when(cargoBay.getLoadType()).thenReturn(LoadType.GOODS);
         shipGrid.setComponentAt(new Coordinates(2,2), cargoBay);
         assertEquals(Optional.of(cargoBay), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getCargoBays().size());
         shipGrid.removeComponentAt(new Coordinates(2,2));
 
-        Battery battery = new Battery();
-        battery.setLoadType(LoadType.BATTERY);
+        Battery battery = mock(Battery.class);
+        when(battery.getLoadType()).thenReturn(LoadType.BATTERY);
         shipGrid.setComponentAt(new Coordinates(2,2), battery);
         assertEquals(Optional.of(battery), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getBatteriesContainer().size());
         shipGrid.removeComponentAt(new Coordinates(2,2));
 
-        Engine engine = new Engine();
-        engine.setLoadType(LoadType.ENGINE);
+        Engine engine = mock(Engine.class);
+        when(engine.getLoadType()).thenReturn(LoadType.ENGINE);
         shipGrid.setComponentAt(new Coordinates(2,2), engine);
         assertEquals(Optional.of(engine), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getEngines().size());
         shipGrid.removeComponentAt(new Coordinates(2,2));
 
-        Shield shield = new Shield();
-        shield.setLoadType(LoadType.SHIELD);
+        Shield shield = mock(Shield.class);
+        when(shield.getLoadType()).thenReturn(LoadType.SHIELD);
         shipGrid.setComponentAt(new Coordinates(2,2), shield);
         assertEquals(Optional.of(shield), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getShields().size());
         shipGrid.removeComponentAt(new Coordinates(2,2));
 
-        Cannon cannon = new Cannon();
-        cannon.setLoadType(LoadType.CANNON);
+        Cannon cannon = mock(Cannon.class);
+        when(cannon.getLoadType()).thenReturn(LoadType.CANNON);
         shipGrid.setComponentAt(new Coordinates(2,2), cannon);
         assertEquals(Optional.of(cannon), shipGrid.getComponentAt(new Coordinates(2,2)));
         assertEquals(1, shipGrid.getCannons().size());
