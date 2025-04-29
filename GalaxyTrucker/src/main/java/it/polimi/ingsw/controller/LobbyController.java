@@ -86,7 +86,8 @@ public class LobbyController implements Controller {
             Lobby lobby = getFirstLobby();
             if(lobby != null) {
                 joinLobby(playerNickname, lobby);
-            } else {
+            }else {
+
                 //create new lobby
             }
         } else {

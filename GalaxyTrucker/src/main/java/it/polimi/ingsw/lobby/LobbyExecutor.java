@@ -67,4 +67,8 @@ public class LobbyExecutor {
             e.printStackTrace();
         }
     }
+
+    /*
+    É molto piú semplice mettere tutto ció all'interno di lobby. Preferibile le lambda references. Il lobby executor é un overhead eccessivo a mio avviso.
+     */
 }

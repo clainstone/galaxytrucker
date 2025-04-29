@@ -76,7 +76,6 @@ public class Server implements VirtualServer {
     public void acceptMessageOutput(Message message) {
         if(message.getType() == "MESSAGE_WRAPPER") {
             MessageWrapper wrapper = (MessageWrapper) message;
-
         }
         //VirtualSpecificServer correctServer = lookForPlayerInServers(//wrapper.getJsonMessage().deserialize().getPromptReceivers().get(0)); //NON SO COME FARE DESERIALIZE(), inoltre non so se la chiamata che passa per getJsonMessage vada a modificare la stringa, e quindi vada poi re-serializzata
         //correctServer.acceptMessageOutput(message); // NON SO SE SI POSSA CHIAMARE DIRETTAMENTE ACCEPTMESSAGEOUTPUT() O SE SI DEBBA/POSSA LANCIARE UN NUOVO THREAD CHE ESEGUE QUESTO METODO
@@ -166,5 +165,20 @@ public class Server implements VirtualServer {
     //un thread apposta che esegue listen() di Server su quella OutBoundQueue.
     //va messa una inboundqueue e una outbound queue nel LobbyController, altrimenti come fa ad arrivare lì il comando
     //per la creazione di una nuova Lobby?
+
+    //---------------------------------------------------------------------
+
+    /*QUANDO ARRIVA UN MESSAGGIO DAL GAMECONTROLLER :
+    *é necessaria una mappa outboundQueue, GameController(cosí quando arriva un messaggio si estraggono tutti i player a cui inviarlo)
+    *
+    * 1- si fa la get dell'outboundQueue(ottenendo il gameController)
+    * 2- si ottiene la lista dei nickname in quella partita
+    * 3- si invia a tutti quei player in messaggio, per ora solo con rmi
+    *
+    * la playersToController é utile solo quando si invia un messaggio al gameController, al contrario é inefficiente ricercare i players per gameController
+    *
+    * Trovo molto scomoda tutta quella logica annidata nel lobbyController, conviene fare semplicemente una lobby con tutta la logica all'interno( con la grant di due comandi)
+     */
+
 
 }
