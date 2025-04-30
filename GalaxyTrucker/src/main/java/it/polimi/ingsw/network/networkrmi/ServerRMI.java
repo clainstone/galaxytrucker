@@ -1,32 +1,151 @@
 package it.polimi.ingsw.network.networkrmi;
 
-import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+import javax.swing.*;
 import java.rmi.RemoteException;
-import java.util.HashMap;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.ArrayList;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Is the specific server that manages messages coming from and to the Clients that use RMI.
  * @author Daniele Panza
  */
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
+    private Server server;
+    private ConcurrentHashMap<String, VirtualViewRMI> viewMap;
+    private ConcurrentHashMap<String, ExecutorService> executorsMap;
+    private Object mapsLock = new Object();
+    private static final Logger logger = LogManager.getLogger(ServerRMI.class);
 
+    public ServerRMI(Server server) {
+        this.server = server;
+        viewMap = new ConcurrentHashMap<>();
+        executorsMap = new ConcurrentHashMap<>();
+    }
+
+    /**
+     * Connects a new client to the server using the RMI framework. This method maps the sender
+     * of the input command to the corresponding client and initializes a dedicated thread executor
+     * for the client. It also processes the given input command using the server's logic.
+     * @param inputCommand the command sent by the client
+     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     */
+    @Override
+    public void connect(InputCommand inputCommand, VirtualViewRMI client) {
+        synchronized (mapsLock) {
+            /*every player is associated with a single thread executor, that maintains an internal queue to handle
+            submitted tasks
+             */
+            viewMap.put(inputCommand.getSender(), client);
+            String nickname = inputCommand.getSender();
+            executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
+            ExecutorService myExecutor = executorsMap.get(nickname);
+            myExecutor.execute(() -> {
+                server.executeRMICommand(inputCommand);
+            });
+        }
+    }
+    //per le disconnessioni puó essere molto utile creare un momento apposta in ogni fase del gioco dove si controlla
+    //quali sono stati i player disconnessi
+
+    /**
+     * Disconnects the player from this server and sends the disconnection message to the main server.
+     * @param inputCommand the command containing disconnection information
+     */
+    @Override
+    public void disconnect(InputCommand inputCommand) {
+        String nickname = inputCommand.getSender();
+        synchronized (mapsLock) {
+            viewMap.remove(nickname);
+            server.addDisconnectedPlayer(nickname);
+            ExecutorService myExecutor = executorsMap.get(nickname);
+            myExecutor.execute(() -> {
+                server.executeRMICommand(inputCommand);
+                ExecutorService executor = executorsMap.get(nickname);
+                executor.shutdown();
+            });
+            executorsMap.remove(nickname);
+        }
+    }
+
+    /**
+     * Executes the provided InputCommand by identifying the sender and utilizing a dedicated thread executor
+     * to process the command asynchronously. The RMI command execution logic is managed by the associated server instance.
+     * @param inputCommand the command sent by the client to be executed.
+     * @throws RemoteException if an error occurs during the remote method invocation.
+     */
+    @Override
+    public void execute(InputCommand inputCommand) throws RemoteException {
+        String nickname = inputCommand.getSender();
+        synchronized (mapsLock) {
+            ExecutorService myExecutor = executorsMap.get(nickname);
+            myExecutor.execute(() -> {
+                server.executeRMICommand(inputCommand);
+            });
+        }
+    }
+
+    /**
+     * Checks if a player with the given nickname is present in this server's view map.
+     * @param playerNickname the nickname of the player to search for
+     * @return true if the player is found in the view map, false otherwise
+     */
     @Override
     public boolean lookForPlayer(String playerNickname) {
-        return false;
+        synchronized (mapsLock) {
+            return viewMap.containsKey(playerNickname);
+        }
     }
 
-    @Override
-    public void connect(String playerNickname, VirtualClientControllerRMI client) throws RemoteException, AlreadyPresentException {
 
+    /**
+     * Sends an update to the specified receiver using the provided messageBean.
+     * The method checks the internal mapping for the associated VirtualViewRMI instance
+     * of the receiver, and if found, forwards the update to the view model.
+     * @param messageBean the message to be sent
+     */
+    public void sendUpdate(MessageBean messageBean) {
+        VirtualViewRMI virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
+        if (virtualViewRMI != null) {
+            try {
+                virtualViewRMI.updateViewModel(messageBean);
+            } catch (RemoteException e) {
+                handleDisconnectedClient(messageBean.getReceiver());
+            }
+        } else {
+            logger.error("A VirtualView should not be null");
+        }
     }
 
-    @Override
-    public LinkedBlockingQueue<InputCommand> getInboundQueue() {
-        return null;
+    /**
+     * Finds the VirtualViewRMI instance associated with the given receiver.
+     * @param receiver the nickname of the client to find
+     * @return the VirtualViewRMI instance for the receiver, or null if not found
+     */
+    private VirtualViewRMI findVirtualViewForReceiver(String receiver) {
+        synchronized (mapsLock) {
+            return viewMap.containsKey(receiver) ? viewMap.get(receiver) : null;
+        }
+    }
+
+    /**
+     * Handles crash of the player creating a fake input message as if it were coming from the player
+     * during a normal disconnection procedure
+     * @param playerNickname the name of the player that has crashed
+     */
+    private void handleDisconnectedClient(String playerNickname) {
+        InputCommand inputCommand = new InputCommand();
+        inputCommand.setSender(playerNickname);
+        inputCommand.setCommand("DISCONNECT");
+        disconnect(inputCommand);
     }
 }

@@ -37,7 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @JsonIgnoreProperties(value = {"serializedString", "receiver"})
 public class MessageBean {
     private Game game;
-    private ArrayList<String> promptReceivers;
+    private String receiver;
+    private ArrayList<String> receivers;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private Integer messageId;
     private String prompt;
@@ -51,7 +52,7 @@ public class MessageBean {
     private Map<String, Integer> playersPosition;
     private SmallDeck gameDeck;
     private GameState gameState;
-    private PlayerState playerState;
+    private String lobbyPlayerState;
     private ShipComponent drawnUncoveredTile;
     private ShipComponent drawnCoveredTile;
     private ShipComponent leftComponent;
@@ -87,6 +88,7 @@ public class MessageBean {
     private ShipComponent removedComponentDuringShipFix;
     private AttributeExtractorVisitor attributeExtractorVisitor;
     private FlightBoard flightBoard;
+    private boolean poisonGame;
 
 
 
@@ -97,8 +99,7 @@ public class MessageBean {
     }
 
     public MessageBean(Player receiver) {
-        promptReceivers = new ArrayList<>();
-        promptReceivers.add(receiver.getNickname()); //to change promptReceivers it's necessary to call setPromptReceivers
+        this.receiver= receiver.getNickname(); //to change promptReceivers it's necessary to call setPromptReceivers
     }
 
     /**
@@ -106,8 +107,7 @@ public class MessageBean {
      * @param nickname the nickname of the player receiving this Message
      */
     public MessageBean(String nickname) {
-        promptReceivers = new ArrayList<>();
-        promptReceivers.add(nickname);
+        this.receiver = nickname;
     }
 
 
@@ -203,12 +203,12 @@ public class MessageBean {
         this.gameState = gameState;
     }
 
-    public PlayerState getPlayerState() {
-        return playerState;
+    public String getLobbyPlayerState() {
+        return lobbyPlayerState;
     }
 
-    public void setPlayerState(PlayerState playerState) {
-        this.playerState = playerState;
+    public void setLobbyPlayerState(String playerState) {
+        this.lobbyPlayerState = playerState;
     }
 
 
@@ -452,14 +452,14 @@ public class MessageBean {
      * Gets the list of players that will receive the prompt indicated in this message
      */
     public ArrayList<String> getPromptReceivers() {
-        return promptReceivers;
+        return receivers;
     }
 
     /**
      * Sets the list of player that will receive the prompt indicated in this message
      */
-    public void setPromptReceivers(ArrayList<String> promptReceivers) {
-        this.promptReceivers = promptReceivers;
+    public void setReceivers(ArrayList<String> receivers) {
+        this.receivers=receivers;
     }
 
     /**
@@ -574,6 +574,22 @@ public class MessageBean {
 
     public void setFlightBoard(FlightBoard flightBoard) {
         this.flightBoard = flightBoard;
+    }
+
+    public String getReceiver() {
+        return receiver;
+    }
+
+    public void setReceiver(String receiver) {
+        this.receiver = receiver;
+    }
+
+    public void setPoison(boolean poisonGame) {
+        this.poisonGame = poisonGame;
+    }
+
+    public boolean getPoison() {
+        return poisonGame;
     }
 }
 

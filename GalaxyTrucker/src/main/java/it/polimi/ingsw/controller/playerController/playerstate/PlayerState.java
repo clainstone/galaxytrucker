@@ -67,8 +67,7 @@ public abstract class PlayerState {
      * @param message the message to be sent, it contains only deltas about previous state
      */
     public void sendToAll(MessageBean message) {
-        ArrayList<String> promptReceiversList = message.getPromptReceivers();
-        promptReceiversList.addAll(getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
+        message.setReceivers(getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(message);
     }
 

@@ -1,10 +1,14 @@
 package it.polimi.ingsw.lobby;
 
-import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
-import it.polimi.ingsw.exceptions.InvalidInputException;
+import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.LobbyController;
+import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.utils.Parser;
 
-import java.util.LinkedList;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * Represents a singular Lobby. It is created by a player, which is the first to join it. He also decides the number of players for this Lobby (between 2 and 4).
@@ -13,116 +17,157 @@ import java.util.LinkedList;
  * @author Daniele Panza
  */
 public class Lobby {
-    private int numOfCurrentPlayers;
-    private int numOfMaxPlayers;
-    private LinkedList<String> players; //VA CAMBIATA IN ARRAYLIST PER RENDERLA UNIFORME NEL CODICE (IN MESSAGEBEAN E' ARRAYLIST, QUINDI IPOTIZZO SIA COSI' ANCHE DA ALTRE PARTI)
-
-    //attributo che rappresenta se ci si può unire a questa lobby (open), oppure se non ci si può unire (perché piena, o perché il creatore non ha ancora deciso il numero di giocatori)
-    private boolean open;
+    private final LobbyController lobbyController;
+    private final HashMap<String, LobbyPlayerState> stateMap = new HashMap<>();
+    private final ArrayList<String> players = new ArrayList<>();
+    private int maxPlayers;
+    private Boolean gameType;
+    private boolean isOpen = false;
 
     /**
-     * Class constructor.
-     * It is called when a player wants to create and connect to a new Lobby.
-     * @param playerNickName the nickname of the player that created this Lobby
+     * Creates a new lobby for the player who initiated it, setting them in the state
+     * where they need to choose the number of players.
+     * @param lobbyController controller managing lobbies
+     * @param inputCommand    command containing the information about the player creating the lobby
      */
-    public Lobby(String playerNickName) {
-        players = new LinkedList<>();
-        numOfCurrentPlayers = 0;
-        numOfMaxPlayers = 2; //va dato un valore iniziale per poter fare il confronto dentro la join senza errori
-        join(playerNickName);
-        open = false;
+    public Lobby(LobbyController lobbyController, InputCommand inputCommand) {
+        this.lobbyController = lobbyController;
+        String playerNick = inputCommand.getSender();
+
+        // Set the initial state for the player
+        stateMap.put(playerNick, LobbyPlayerState.CHOOSING_NUM_OF_PLAYERS);
+
+        // Prompt the player to make their choice
+        sendNumPlayersPrompt(playerNick);
     }
 
     /**
-     * Allows for a player to join this Lobby.
-     * @param playerNickName the nickname of the player joining this Lobby
-     * @throws AlreadyPresentException if the player is already in this Lobby
-     * @throws CollectionSizeLimitExceeded if this Lobby is already full
+     * Sends a prompt to the player to choose the number of players and game type.
+     * @param playerNick the nickname of the player to send the prompt to
      */
-    public void join(String playerNickName) throws AlreadyPresentException, CollectionSizeLimitExceeded {
-        if(numOfCurrentPlayers < numOfMaxPlayers) {
-            if(!players.contains(playerNickName)) {
-                players.addFirst(playerNickName);
-                numOfCurrentPlayers++;
-                if(numOfCurrentPlayers == numOfMaxPlayers) {
-                    open = false;
-                }
-            } else {
-                throw new AlreadyPresentException("Player already joined"); //messaggio "di debug"
-            }
-        } else {
-            throw new CollectionSizeLimitExceeded("This Lobby is already full"); //messaggio "di debug"
-        }
+    private void sendNumPlayersPrompt(String playerNick) {
+        MessageBean messageBean = new MessageBean(playerNick);
+        messageBean.addCommand("CHOOSE_NUM");
+        messageBean.setLobbyPlayerState("CHOOSING_NUM_OF_PLAYERS");
+        messageBean.setPrompt("Choose the number of players, and the type of the game");
+        send(messageBean);
     }
-    //nota: io sincronizzo in LobbyController, in modo tale che un solo thread alla volta va a chiamare join().
-    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
-    //abbia senso sinceramente.
 
     /**
-     * Sets the number of players for this match.
-     * @param numOfMaxPlayers the number of players for this match (must be between 2 and 4)
-     * @throws InvalidInputException if the number of players chosen is not between 2 and 4
-     */
-    public void setNumOfMaxPlayers(int numOfMaxPlayers) throws InvalidInputException {
-        if(numOfMaxPlayers >= 2 && numOfMaxPlayers <= 4) {
-            this.numOfMaxPlayers = numOfMaxPlayers;
-            open = true;
-        } else {
-            throw new InvalidInputException("Maximum number of player for this match must be between 2 and 4"); //messaggio per il giocatore
-        }
-    }
-    //nota differente: credo vada reso impossibile a chiunque unirsi alla lobby fino a che il creatore della lobby non
-    //decide il numero di giocatori per questa partita.
-
-    /**
-     * Gives info on what is the current status of the Lobby.
-     * It is shown in terms of number of players on the number of maximum players in this Lobby, combined with the names of the players.
-     * @return a String containing the info on the current status
-     */
-    public String showStatus() {
-        StringBuilder status = new StringBuilder(numOfCurrentPlayers + "/" + numOfMaxPlayers + " players are in this lobby. The names of the players are:");
-        int counter = 1;
-        for (String pl : players) {
-            status.append(" " + counter + ": " + pl);
-            counter++;
-        }
-
-        return status.toString();
-    }
-    //nota: io sincronizzo in LobbyController, in modo tale che non ci possa essere un altro thread che esegue join() mentre
-    //sto calcolando i giocatori presenti nella lobby.
-    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
-    //abbia senso sinceramente.
-
-    /**
-     * Gives info on whether this Lobby is full or not.
-     * @return the answer to the question "Is this lobby full?" as a boolean
+     * Checks if the lobby has reached its maximum capacity of players.
+     * @return {@code true} if the number of players in the lobby is equivalent to the maximum allowed players,
+     * otherwise {@code false}.
      */
     public boolean isFull() {
-        if(numOfCurrentPlayers == numOfMaxPlayers) {
-            return true;
-        } else {
-            return false;
-        }
+        return stateMap.size() == maxPlayers;
     }
-    //nota: io sincronizzo in LobbyController, in modo tale che non ci possa essere un altro thread che esegue join() mentre
-    //sto calcolando i giocatori presenti nella lobby.
-    //non so se si possa (perché il lock è già preso da fuori appunto) sincronizzare anche qua dentro. Non so neanche se
-    //abbia senso sinceramente.
 
     /**
-     * Gives info on whether this Lobby is open or not.
-     * @return the answer to the question "Is this lobby open?" as a boolean
+     * Checks if the lobby is open to registrations.
+     * @return {@code true} if the lobby is open, otherwise {@code false}
      */
     public boolean isOpen() {
-        return open;
+        return isOpen;
     }
 
     /**
-     * Gives access to the LinkedList of nickname of players in this Lobby.
-     * @return a reference to the LinkedList of nicknames of players present in this Lobby.
+     * Registers a player to the lobby by processing the provided input command.
+     * The player is placed in a "WAIT" state until all players have joined.
+     * When the maximum number of players is reached, the game starts and the lobby is closed for new registrations.
+     * @param inputCommand the input command containing information such as the sender's details
      */
-    public LinkedList<String> getPlayers() {
-        return players;
+    public void registerPlayer(InputCommand inputCommand) {
+        MessageBean messageBean = new MessageBean(inputCommand.getSender());
+        messageBean.setLobbyPlayerState("WAIT"); //UNA VOLTA MESSO NELLO STATO DI WAIT GLI VENGONO TOLTI TUTTI I COMANDI(DA SCRIVERE NELLO STATO CONCRETO DEL LIGHTPLAYERSTATE), normalmente nel controller tale rimozione comandi é fatta lato server, qui sarebbe scomodo
+        messageBean.setPrompt("Wait until all players have joined");
+        send(messageBean);
+        stateMap.put(inputCommand.getSender(), LobbyPlayerState.WAIT);
+        players.add(inputCommand.getSender());
+        if (stateMap.size() == maxPlayers) {
+            isOpen = false;
+            startGame();
+        }
     }
+
+    /**
+     * Handles the selection of the number of players for the lobby. Validates the number
+     * provided, ensures it is between the acceptable range, and updates the lobby state
+     * accordingly. If the input is valid, the lobby is opened for player registration.
+     * If the input is invalid, an appropriate prompt message is sent to the sender.
+     * @param inputCommand the input command containing the sender's details and the input data,
+     *                     which is expected to be a number representing the desired number of players.
+     */
+    public void chooseNumOfPlayers(InputCommand inputCommand) {
+        MessageBean messageBean = new MessageBean(inputCommand.getSender());
+        try {
+            int num = Integer.parseInt(inputCommand.getAttributesMap().get("numOfPlayers"));
+            gameType = Parser.parseToBoolean(inputCommand.getAttributesMap().get("isTrial"));
+            if (num > 4 || num < 2) {
+                messageBean.setPrompt("Please enter a number between 2 and 4");
+                send(messageBean);
+                return;
+            }
+            maxPlayers = num;
+            messageBean.setLobbyPlayerState("WAIT");
+            messageBean.setPrompt("Wait until all players have joined");
+            isOpen = true;
+            send(messageBean);
+        } catch (NumberFormatException e) {
+            messageBean.setPrompt("Please enter a number between 2 and 4");
+            send(messageBean);
+            return;
+        } catch (IllegalArgumentException e) {
+            messageBean.setPrompt("Please enter a valid field");
+            send(messageBean);
+        }
+    }
+
+    public void send(MessageBean messageBean) {
+        lobbyController.sendLobbyUpdate(messageBean);
+    }
+
+    /**
+     * Starts the game by performing the necessary operations to transition the lobby
+     * into the game state. This includes removing the lobby from the list of active
+     * lobbies and initializing the game with the players and game type.
+     * The method assumes that the maximum number of players required for the game
+     * has been reached and the lobby is no longer accepting new players. The method
+     * interacts with the lobby controller to:
+     * - Remove the lobby from the active lobby list.
+     * - Initiate the game using the current player list and game type.
+     */
+    private void startGame() {
+        lobbyController.removeLobby(this);
+        lobbyController.startGame(players, gameType);
+    }
+
+    /**
+     * Disconnects a player from the lobby based on the provided input command.
+     * If the lobby has only one player, it removes the entire lobby and all player occurrences associated with the sender.
+     * Otherwise, it removes the player's state and occurrence from the lobby.
+     * @param inputCommand the input command containing information about the sender who is disconnecting
+     */
+    public void disconnect(InputCommand inputCommand) {
+        String player = inputCommand.getSender();
+        removePlayer(player);
+        if (players.isEmpty()) {
+            lobbyController.removeLobby(this);
+        }
+    }
+
+    /**
+     * Removes a player from the lobby and notifies the lobby controller.
+     * @param player the player to remove
+     */
+    private void removePlayer(String player) {
+        stateMap.remove(player);
+        players.remove(player);
+        lobbyController.removePlayerOccurences(player);
+    }
+
+
+    public ArrayList<String> getPlayers() {
+        return new ArrayList<>(stateMap.keySet());
+    }
+
 }

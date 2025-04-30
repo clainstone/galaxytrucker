@@ -62,8 +62,7 @@ public abstract class TurnHandler {
      * @param message the message to be sent, it contains only deltas about previous state
      */
     public synchronized void sendToAll(MessageBean message) {
-        ArrayList<String> promptReceiversList = message.getPromptReceivers();
-        promptReceiversList.addAll(gameController.getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
+        message.setReceivers(gameController.getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(message);
     }
 

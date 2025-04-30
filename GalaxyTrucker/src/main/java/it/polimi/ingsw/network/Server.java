@@ -1,32 +1,278 @@
 package it.polimi.ingsw.network;
 
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
+import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Is the main server that manages messages coming from and to the Clients.
  * It actually does not implement any kind of network code (as in RMI or Socket), but instead creates two specific servers, from which it receives the inputs, and to which it sends the outputs.
+ *
  * @author Daniele Panza
  */
 
-public class Server implements VirtualServer {
+/*Fino a quando la partita non finisce bisogna memorizzare i nomi dei giocatori in qualche modo,
+anche di quelli disconnessi. Quando un player si disconnette il suo nome viene aggiunto alla lista dei player
+disconnessi, non bisogna levarlo da nessuna mappa, altrimenti come farebbe a sapere qual'é il game(gameController) in cui
+sta giocando. Se quel player si riconnette(sia da socket che RMI) si elimina il suo nick dalla lista dei player disconnessi.
+*/
 
-/*
-    @Override
-    public void listen(LinkedBlockingQueue<Message> outboundQueue) {
+public class Server {
+    // Extracted constants
+    private static final int RMI_REGISTRY_PORT = 1234;
+    private static final String SERVER_NAME = "Server";
+
+    // Class fields
+    private ReentrantLock mapsLock;
+    private ServerRMI serverRMI;
+    private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
+    private ConcurrentHashMap<String, Controller> playerToControllers;
+    private CopyOnWriteArrayList<String> disconnectedPlayers;
+    private LobbyController lobbyController;
+
+    private static Logger logger = LogManager.getLogger(Server.class);
+
+
+    public static void main(String[] args) throws RemoteException {
+        Server server = new Server();
+    }
+
+    public Server() throws RemoteException {
+        initializeLocks();
+        initializeCollections();
+        setupRMIServer();
+        initializeLobbyController();
+    }
+
+    private void initializeLocks() {
+        mapsLock = new ReentrantLock();
+    }
+
+    private void initializeCollections() {
+        controllerToPlayers = new ConcurrentHashMap<>();
+        playerToControllers = new ConcurrentHashMap<>();
+        disconnectedPlayers = new CopyOnWriteArrayList<>();
+    }
+
+    private void setupRMIServer() throws RemoteException {
+        try {
+            ServerRMI server = new ServerRMI(this);
+            VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
+            Registry registry = LocateRegistry.createRegistry(RMI_REGISTRY_PORT);
+            registry.rebind(SERVER_NAME, stub);
+            System.out.println("Server bound.");
+            this.serverRMI = server;
+        } catch (RemoteException e) {
+            logger.error("RMI server setup failed");
+        }
+    }
+
+    private void initializeLobbyController() {
+        lobbyController = new LobbyController(this);
+    }
+
+
+    /**
+     * Performs actions on the model,
+     * or lobbies while waiting for the game to start.
+     * It is performed exclusively for incoming messages via the RMI framework
+     * @param inputCommand the command to be executed
+     * @throws RemoteException
+     */
+    public void executeRMICommand(InputCommand inputCommand) {
+        String sender = inputCommand.getSender();
+        Controller controller;
+        // Register new player if needed
+        synchronized (mapsLock) {
+            if (!playerToControllers.containsKey(sender)) {
+                playerToControllers.put(sender, lobbyController);
+            }
+            controller = playerToControllers.get(sender);
+        }
+        if (controller != null) {
+            controller.acceptMessage(inputCommand);
+        } else {
+            logger.error("Controller not found");
+        }
+    }
+
+    /**
+     * Sends an update to a player that is still in lobby.
+     * @param messageBean the message containing the details of the update to be sent,
+     *                    including the receiver information.
+     */
+    public void sendLobbyUpdate(MessageBean messageBean) {
+        String receiver = messageBean.getReceiver();
+        if (serverRMI.lookForPlayer(receiver)) {
+            ServerRMI serverRMI1 = (ServerRMI) serverRMI;
+            serverRMI1.sendUpdate(messageBean);
+        } else {
+            //sendThroughSocket()
+        }
+    }
+
+    /**
+     * Sends an update to all players associated with a given game controller.
+     * This method checks each player associated with the specified game controller
+     * to see if they are using RMI technology.
+     * @param messageBean    the message containing the details of the update to be sent
+     * @param gameController the game controller associated with the players to be updated
+     */
+    public void sendUpdate(MessageBean messageBean, GameController gameController) {
+        synchronized (mapsLock) {
+            ArrayList<String> players = controllerToPlayers.get(gameController);
+            for (String player : players) {
+                if (serverRMI.lookForPlayer(player)) {
+                    serverRMI.sendUpdate(messageBean);
+                }
+            }
+        }
+    }
+
+    /**
+     * Starts a new game session with the specified players and game type.
+     *
+     * @param players list of player names participating in the game
+     * @param isTrial whether this is a trial game
+     */
+    public void startGame(ArrayList<String> players, boolean isTrial) {
+        // Create command with game attributes
+        HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
+        InputCommand inputCommand = new InputCommand();
+        inputCommand.setAttributesMap(attributesMap);
+
+        // Start game thread
+        Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
+        gameThread.setName("GameSession-" + System.currentTimeMillis());
+        gameThread.start();
+    }
+
+    /**
+     * Manages the lifecycle of a game session including controller setup,
+     * player registration and message handling.
+     *
+     * @param players list of player names participating in the game
+     */
+    private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) {
+        LinkedBlockingQueue<InputCommand> inboundQueue = new LinkedBlockingQueue<>();
+        LinkedBlockingQueue<MessageBean> outboundQueue = new LinkedBlockingQueue<>();
+        GameController gameController = new GameController(inboundQueue, outboundQueue);
+        gameController.start(inputCommand);
+        // Register controller and players
+        registerPlayersWithController(gameController, players);
+
+        // Process messages from the game
+        processGameMessages(outboundQueue, gameController);
 
     }
 
-    @Override
-    public void addGameController(GameController gameController, LinkedList<String> playerNicknames) {
-
+    /**
+     * Registers the game controller with players and vice versa.
+     *
+     * @param gameController the game controller
+     * @param players        list of player names
+     */
+    private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
+        synchronized (mapsLock) {
+            controllerToPlayers.put(gameController, players);
+            for (String player : players) {
+                playerToControllers.put(player, gameController);
+            }
+        }
     }
-    */
+
+    /**
+     * Processes messages coming from the game controller and sends updates.
+     *
+     * @param outboundQueue  the queue with messages from the game
+     * @param gameController the game controller
+     */
+    private void processGameMessages(LinkedBlockingQueue<MessageBean> outboundQueue, GameController gameController) {
+        try {
+            while (true) {
+                MessageBean messageBean = outboundQueue.take();
+                if (messageBean.getPoison()) {
+                    break;
+                }
+                sendUpdate(messageBean, gameController);
+            }
+        } catch (InterruptedException e) {
+            logger.error("Game session interrupted: {}", e.getMessage());
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * Creates a map of game attributes based on players and game type.
+     *
+     * @param players list of player names
+     * @param isTrial whether this is a trial game
+     * @return map of game attributes
+     */
+    private HashMap<String, String> createGameAttributesMap(List<String> players, boolean isTrial) {
+        HashMap<String, String> attributesMap = new HashMap<>();
+        attributesMap.put("isTrial", String.valueOf(isTrial));
+
+        if (players.size() >= 2) {
+            attributesMap.put("FirstPlayerNick", players.get(0));
+            attributesMap.put("SecondPlayerNick", players.get(1));
+        }
+        if (players.size() >= 3) {
+            attributesMap.put("ThirdPlayerNick", players.get(2));
+        }
+        if (players.size() >= 4) {
+            attributesMap.put("FourthPlayerNick", players.get(3));
+        }
+
+        return attributesMap;
+    }
+
+    /**
+     * Adds a player's name to the list of disconnected players.
+     *
+     * @param player the name of the player to be added to the disconnected players list
+     */
+    public void addDisconnectedPlayer(String player) {
+        disconnectedPlayers.add(player);
+    }
+
+    /**
+     * Removes a player's name from the list of disconnected players.
+     *
+     * @param player the name of the player to be removed from the disconnected players list
+     */
+    public void removeDisconnectedPlayer(String player) {
+        disconnectedPlayers.remove(player);
+    }
+
+    /**
+     * Removes any occurrences of the specified player from the player-to-controller mapping.
+     * This method ensures thread safety by synchronizing on the mapsLock object.
+     *
+     * @param player the name of the player whose occurrences are to be removed
+     */
+    public void removePlayerOccurences(String player) {
+        synchronized (mapsLock) {
+            playerToControllers.remove(player);
+        }
+    }
+
+
 }

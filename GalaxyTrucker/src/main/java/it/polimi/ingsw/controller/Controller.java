@@ -11,22 +11,5 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 
 public interface Controller {
-    /**
-     * Represents an instance of the Game class, serving as the core entity of the application.
-     */
-    Game game = new Game();
-
-
-    /**
-     * Gives access to the LinkedBlockingQueue of InputMessages addressed towards the Model present in this Controller.
-     * @return the LinkedBlockingQueue of InputMessages going towards the Model
-     */
-    LinkedBlockingQueue<InputCommand> getInboundQueue();
-
-
-
-
-
-    //crea il controller, crea il game con tutto il model comprese le fsm -> inizializza il daemon -> fa partire il daemon
-
+    public abstract void acceptMessage(InputCommand message);
 }

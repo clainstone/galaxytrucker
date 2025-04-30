@@ -31,10 +31,18 @@ public class GameController implements Controller {
     private CardVisitor cardVisitor;
     private CustomTimer timer;
 
-    public GameController(InputCommand startMessage, LinkedBlockingQueue<InputCommand> inboundQueue
+    public GameController(LinkedBlockingQueue<InputCommand> inboundQueue
             , LinkedBlockingQueue<MessageBean> outboundQueue) {
         this.inboundQueue = inboundQueue;
         this.outboundQueue = outboundQueue;
+    }
+
+    /**
+     * Starts the game by initializing various components such as the game instance, players' controllers,
+     * the game timer, and turn handler. Coordinates the setup required for the game to begin.
+     * @param startMessage the initial input command that contains setup details for starting the game
+     */
+    public void start(InputCommand startMessage) {
         cardVisitor = new CardVisitor(game, this);
         timer = new CustomTimer(this, 30000);
         this.game = new Game(startMessage, outboundQueue);
@@ -61,11 +69,6 @@ public class GameController implements Controller {
             }
 
         }
-    }
-
-    @Override
-    public LinkedBlockingQueue<InputCommand> getInboundQueue() {
-        return inboundQueue;
     }
 
     private void createPlayersController() {

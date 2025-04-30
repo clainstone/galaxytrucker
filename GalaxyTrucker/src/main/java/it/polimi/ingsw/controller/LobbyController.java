@@ -1,24 +1,141 @@
 package it.polimi.ingsw.controller;
 
-import it.polimi.ingsw.exceptions.AlreadyPresentException;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.lobby.Lobby;
-import it.polimi.ingsw.lobby.LobbyExecutor;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.network.VirtualServer;
+import it.polimi.ingsw.network.Server;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * Controller that manages the logic behind the Lobbies.
+
  * @author Daniele Panza
  */
 public class LobbyController implements Controller {
+    private static Logger logger = LogManager.getLogger(LobbyController.class);
+    private Server server;
+    private CopyOnWriteArrayList<Lobby> lobbies;
 
-    @Override
-    public LinkedBlockingQueue<InputCommand> getInboundQueue() {
-        return null;
+    public LobbyController(Server server) {
+        this.server = server;
+        lobbies = new CopyOnWriteArrayList<>();
     }
+
+    /**
+     * Handles the incoming messages and processes them based on the command type.
+     * @param message the incoming {@code InputCommand} containing the command to process
+     */
+    @Override
+    public void acceptMessage(InputCommand message) {
+        String command = message.getCommand();
+        if (command.equals("SETUP")) {
+            addPlayerToLobbyOrCreateANewOne(message);
+        } else if (command.equals("CHOOSE_NUM")) {
+            chooseNumOfPlayers(message);
+        } else if (command.equals("DISCONNECT")) {
+            disconnect(message);
+        } else {
+            logger.error("Client sends an invalid command,that command should be checked in the client");
+        }
+    }
+
+    /**
+     * Executes the given operation on the lobby containing the player from the command.
+     * Logs an error if no matching lobby is found.
+     * @param command   the command containing the player information
+     * @param operation the operation to execute on the matching lobby
+     */
+    private void executeOnPlayerLobby(InputCommand command, Consumer<Lobby> operation) {
+        String player = command.getSender();
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
+                if (lobby.isOpen() && !lobby.isFull()) {
+                    if (lobby.getPlayers().contains(player)) {
+                        operation.accept(lobby);
+                        return;
+                    }
+                }
+            }
+        }
+        if (command.getCommand().equals("SETUP")) {
+            createNewLobby(this, command);
+        } else {
+            logger.error("The player should be able to see his lobby in this state");
+        }
+    }
+
+    /**
+     * Disconnects a player from their associated lobby.
+     * Executes the "disconnect" operation on the lobby linked to the player specified in the command.
+     * @param command the input command containing the player information to disconnect
+     */
+    private void disconnect(InputCommand command) {
+        executeOnPlayerLobby(command, lobby -> lobby.disconnect(command));
+    }
+
+    /**
+     * Handles the process of selecting the number of players for a lobby.
+     * Delegates the operation to the appropriate lobby based on the player specified in the command.
+     * @param command the input command containing the player's information
+     */
+    private void chooseNumOfPlayers(InputCommand command) {
+        executeOnPlayerLobby(command, lobby -> lobby.chooseNumOfPlayers(command));
+    }
+
+    /**
+     * Adds a player to an existing lobby or creates a new lobby if the player is not already in one..
+     * @param command the input command containing the player's details and command type
+     */
+    private void addPlayerToLobbyOrCreateANewOne(InputCommand command) {
+        executeOnPlayerLobby(command, lobby -> {
+            lobby.registerPlayer(command);
+        });
+    }
+
+    /**
+     * Sends a lobby update to the server with the provided message.
+     * @param messageBean the message containing the details of the lobby update to be sent
+     */
+    public void sendLobbyUpdate(MessageBean messageBean) {
+        server.sendLobbyUpdate(messageBean);
+    }
+
+    /**
+     * Removes the specified lobby from the list of active lobbies.
+     * @param lobby the lobby to be removed
+     */
+    public void removeLobby(Lobby lobby) {
+        lobbies.remove(lobby);
+    }
+
+    /**
+     * Starts a new game session using the specified players and game type.
+     * Delegates the game initialization to the server.
+     * @param players  the list of player names who will participate in the game
+     * @param gameType the type of game; {@code true} for level two game, {@code false} for trial
+     */
+    public void startGame(ArrayList<String> players, Boolean gameType) {
+        server.startGame(players, gameType);
+    }
+
+    /**
+     * Removes all occurrences of the specified player from the system.
+     * Delegates the removal operation to the server.
+     * @param player the name of the player whose occurrences are to be removed
+     */
+    public void removePlayerOccurences(String player) {
+        server.removePlayerOccurences(player);
+    }
+
+
+    private void createNewLobby(LobbyController lobbyController, InputCommand command) {
+        lobbies.add(new Lobby(lobbyController, command));
+    }
+
+
 }

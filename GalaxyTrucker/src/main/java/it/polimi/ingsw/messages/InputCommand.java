@@ -55,4 +55,8 @@ public class InputCommand {
     public HashMap<String, String> getAttributesMap() {
         return attributesMap;
     }
+
+    public void setAttributesMap(HashMap<String, String> attributesMap) {
+        this.attributesMap = attributesMap;
+    }
 }
