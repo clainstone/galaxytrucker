@@ -8,5 +8,17 @@ package it.polimi.ingsw.view;
  */
 @java.lang.FunctionalInterface
 public interface DrawCommand {
-    public String execute(String command);
+    /**
+     * Executes the specified command using the provided attributes for drawing or rendering
+     * purposes within the application's view layer. The behavior of the method depends on
+     * the implementation and the content of the provided attributes.
+     *
+     * @param attributes A String containing the attributes or parameters required to execute
+     *                   the command. This NOT INCLUDE the command name that is removed from the
+     *                   string before this call.
+     * @return A String representing the result or status of the command execution. The exact
+     *         content and purpose of the return value depend on the specific implementation
+     *         and context of the drawing action.
+     */
+    public String execute(String attributes);
 }

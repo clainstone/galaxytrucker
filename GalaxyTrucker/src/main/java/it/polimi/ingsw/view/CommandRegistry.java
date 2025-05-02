@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view;
 
+import it.polimi.ingsw.view.tui.CommandName;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -15,7 +17,7 @@ public class CommandRegistry {
      * a {@code CommandDefinition} object, which encapsulates details about the command,
      * such as its description, usage hints, and parameter keys.
      */
-    private HashMap<String, CommandDefinition> commandMap;
+    private HashMap<CommandName, CommandDefinition> commandMap;
 
     public CommandRegistry() {}
 
@@ -23,11 +25,11 @@ public class CommandRegistry {
         commandMap.put(command.getName(), command);
     }
 
-    public CommandDefinition getCommand(String name) {
+    public CommandDefinition getCommand(CommandName name) {
         return commandMap.get(name);
     }
 
-    public boolean containsCommand(String name) {
+    public boolean containsCommand(CommandName name) {
         return commandMap.containsKey(name);
     }
 

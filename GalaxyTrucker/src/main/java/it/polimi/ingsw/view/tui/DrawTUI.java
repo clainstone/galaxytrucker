@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.tui;
 
-import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.Draw;
 import it.polimi.ingsw.view.DrawCommand;
 import it.polimi.ingsw.view.PlayerView;
@@ -28,11 +29,11 @@ public class DrawTUI implements Draw {
     /*
      * Stores the parameters used in the last draw command execution.
      */
-    private String lastDrawParameters;
+    private String lastDrawAttributes;
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
      */
-    private HashMap<String, HashMap<String, DrawCommand>> drawCommands;
+    private HashMap<PlayerStateName, HashMap<CommandName, DrawCommand>> drawCommands;
 
     /*
      * A mapping between state names and their corresponding default draw commands.
@@ -40,7 +41,7 @@ public class DrawTUI implements Draw {
      * a pre-defined, state-specific command for each state in the application (for example when the view enters
      * a new lightPlayerState).
      */
-    private HashMap<String, DrawCommand> stateDefaultDrawCommands;
+    private HashMap<PlayerStateName, DrawCommand> stateDefaultDrawCommands;
 
 
     public DrawTUI(ViewModel viewModel, PlayerView playerView) {
@@ -50,22 +51,28 @@ public class DrawTUI implements Draw {
         this.stateDefaultDrawCommands = new HashMap<>();
     }
 
-    /*
+    /**
      * Initializes the command mapping structures that associate states or specific commands
-     * with their corresponding drawing operations.
+     * with their corresponding drawing operations. This can be very long.
      */
     private void initializeCommandMaps() {}
 
-    /*
-     * Merges a visual content with a prompt, separated by a defined number of newlines.
+
+    /**
+     * Merges a visual representation with a prompt by appending a specified number
+     * of newline characters between them for separation.
      */
     private String mergePromptWithVisual(String prompt, String visual) {
         final String NEWLINE = "\n";
         StringBuilder mergedContent = new StringBuilder(visual);
-        for (int i = 0; i < OUTPUT_TO_PROMPT_SPACE; i++) {
-            mergedContent.append(NEWLINE);
-        }
+
+        // Add a specified number of newline characters for separation
+        mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
+
+        // Append the prompt content after the newlines
         mergedContent.append(prompt);
+
+        // Return the final combined string
         return mergedContent.toString();
     }
 
@@ -78,13 +85,16 @@ public class DrawTUI implements Draw {
 
     /**
      * Displays an error message to the player by merging it with the result of the last executed
-     *
      * @param error The error message to be displayed.
      */
     @Override
     public void showError(String error) {
-        if(lastDrawAction != null && lastDrawParameters != null) {
-            String result = lastDrawAction.execute(lastDrawParameters);
+        if(lastDrawAction != null && lastDrawAttributes != null) {
+
+            //Executes the last draw action(no disappearance of the view)
+            String result = lastDrawAction.execute(lastDrawAttributes);
+
+            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
             String mergedString = mergePromptWithVisual(error, result);
             updatePlayerView(mergedString);
         }
@@ -93,18 +103,33 @@ public class DrawTUI implements Draw {
 
 
     /**
-     * Renders the default view for the specified player state.
+     * Renders the default view for the specified player state(for example after state switch).
      * This method retrieves the appropriate default draw command for the given state
      * and executes it to generate the view.
      * @param lightPlayerStateName the name of the current light player state
-     * @param command              the command string containing parameters for rendering
+     * @param command the command string containing parameters for rendering (command name + attributes)
      */
     @Override
-    public void renderCurrentState(String lightPlayerStateName, String command) {
+    public void renderCurrentState(PlayerStateName lightPlayerStateName, String command) {
+
+        //Il controllo se il tipo di comando inserito é uno di quelli appartenenti all'enum CommandName
+        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta
+        CommandName commandName = CommandName.valueOf(command);
+
+        //The default command depends only on the state of the player. Every default draw command is associated
+        //with only one state(for this reason the map)
         DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
+
+        //Removes first token(the command name).
+        String attributes = Parser.removeFirstToken(command);
+
+        //Saves this DrawCommand as the last executed
         lastDrawAction = defaultCommand;
-        lastDrawParameters = command;
-        String renderedView = defaultCommand.execute(command);
+        lastDrawAttributes = attributes;
+
+        String renderedView = defaultCommand.execute(attributes);
+
+        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
         String mergedVisualWithPrompt = mergeLastPromptWithVisual(renderedView);
         updatePlayerView(mergedVisualWithPrompt);
     }
@@ -113,17 +138,28 @@ public class DrawTUI implements Draw {
      * Executes the specified draw command for the current light player state.
      * This method assumes that security validation of the command name has already been performed
      * by the calling method, and therefore doesn't perform additional checks.
-     *
      * @param lightPlayerStateName the name of the current light player state
-     * @param command              the full command string to execute
+     * @param command the full command string to execute (command name + attributes)
      */
     @Override
-    public void executeDrawCommand(String lightPlayerStateName, String command) {
-        String commandName = new Scanner(command).next();
+    public void executeDrawCommand(PlayerStateName lightPlayerStateName, String command) {
+
+        //Il controllo se il tipo di comando inserito é uno di quelli appartenenti all'enum CommandName
+        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta
+        CommandName commandName = CommandName.valueOf(new Scanner(command).next());
         DrawCommand drawCommand = drawCommands.get(lightPlayerStateName).get(commandName);
+
+        //Removes first token(the command name).
+        String attributes = Parser.removeFirstToken(command);
+
+        //Saves this DrawCommand as the last executed
         lastDrawAction = drawCommand;
-        lastDrawParameters = command;
-        String result = drawCommand.execute(command);
+        lastDrawAttributes = attributes;
+
+        //Calls the correct command only with a list of attributes, that list needs to be parsed.
+        String result = drawCommand.execute(attributes);
+
+        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
         String mergedVisualWithPrompt = mergeLastPromptWithVisual(result);
         updatePlayerView(mergedVisualWithPrompt);
     }
@@ -133,8 +169,10 @@ public class DrawTUI implements Draw {
      */
     @Override
     public void renderLastDrawCommand() {
-        if(lastDrawAction != null && lastDrawParameters != null) {
-            String result = lastDrawAction.execute(lastDrawParameters);
+        if(lastDrawAction != null && lastDrawAttributes != null) {
+            String result = lastDrawAction.execute(lastDrawAttributes);
+
+            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
             String mergedVisualWithPrompt = mergeLastPromptWithVisual(result);
             updatePlayerView(mergedVisualWithPrompt);
         }

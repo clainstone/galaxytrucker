@@ -271,7 +271,7 @@ public class ViewModelUpdater {
         PlayerStateName playerStateName = messageBean.getPlayerStateName();
         if (playerStateName != null) {
             // Create the new state instance, nullity check of the second parameters is done by the state.
-            LightPlayerState newState = playerStateName.createState(playerView, messageBean.getCommandRegistry());
+            LightPlayerState newState = playerStateName.createState(playerView, messageBean.getCommandRegistry(), playerStateName);
 
             // Perform the view transition to the new state
             playerView.transition(newState);

@@ -26,4 +26,16 @@ public class Parser {
         }
         return input;
     }
+
+    /**
+     * Removes the first token (the substring before the first space) from the given input string.
+     * @param input the input string from which the first token will be removed; should not be null
+     * @return the remaining part of the string after removing the first token; if the input contains no spaces,
+     *         an empty string is returned
+     */
+    public static String removeFirstToken(String input) {
+        String[] words = input.split(" ", 2);
+        return (words.length > 1) ? words[1] : ""
+
+    }
 }

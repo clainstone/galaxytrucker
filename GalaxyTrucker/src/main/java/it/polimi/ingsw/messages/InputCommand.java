@@ -1,18 +1,26 @@
 package it.polimi.ingsw.messages;
 
+import it.polimi.ingsw.view.tui.CommandName;
+
 import java.util.HashMap;
 
+/**
+ * Represents a command input received from a client.
+ * The InputCommand class encapsulates details pertaining to the command's type,
+ * sender, unique message identifier, the specific command being executed, and an
+ * associated set of attributes expressed as a key-value mapping.
+ */
 public class InputCommand {
     private String type;
     private String sender;
     private Integer messageId;
-    private String command;
+    private CommandName command;
     HashMap<String, String> attributesMap;
 
     public InputCommand() {
     }
 
-    public InputCommand(String type, String sender, String command, HashMap<String, String> attributesMap, Integer messageId) {
+    public InputCommand(String type, String sender, CommandName command, HashMap<String, String> attributesMap, Integer messageId) {
         this.type = type;
         this.sender = sender;
         this.messageId = messageId;
@@ -44,11 +52,11 @@ public class InputCommand {
         this.messageId = messageId;
     }
 
-    public String getCommand() {
+    public CommandName getCommand() {
         return command;
     }
 
-    public void setCommand(String command) {
+    public void setCommand(CommandName command) {
         this.command = command;
     }
 
