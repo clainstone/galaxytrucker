@@ -62,6 +62,8 @@ public abstract class LightPlayerState {
      */
     private String name;
 
+
+
     /**
      * Constructs a new instance of LightPlayerState.
      * This constructor initializes the player state with the provided PlayerView
@@ -244,6 +246,8 @@ public abstract class LightPlayerState {
         commandRegistry.addCommand(commandDefinition);
         remoteCommandList.add(commandDefinition.getName());
     }
+
+
 
 
 

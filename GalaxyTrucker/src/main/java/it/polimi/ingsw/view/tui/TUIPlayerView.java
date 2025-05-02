@@ -41,6 +41,7 @@ public class TUIPlayerView implements PlayerView {
 
     private NetworkTechnology network;
 
+    private String lastPromptArrivedFromServer;
 
     public static void main(String[] args) {
         new TUIPlayerView();
@@ -143,4 +144,12 @@ public class TUIPlayerView implements PlayerView {
    public String getNickname() {
         return nickname;
    }
+
+    public String getLastPromptArrivedFromServer() {
+        return lastPromptArrivedFromServer;
+    }
+
+    public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer) {
+        this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
+    }
 }

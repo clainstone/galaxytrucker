@@ -12,4 +12,6 @@ public interface PlayerView {
     public Draw getDrawer();
     public String getNickname();
     public void disconnectFromServerRMI(InputCommand command) throws RemoteException;
+    public String getLastPromptArrivedFromServer();
+    public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer);
 }
