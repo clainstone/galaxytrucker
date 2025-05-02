@@ -26,11 +26,14 @@ import java.util.concurrent.Phaser;
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
 public class Game {
     private GameState gameState;
-    private Player playerinTurn;
     private FlightBoard flightBoard;
+
+    //REFACTORING : Devi rendere atomiche le transazioni su activePlayerList e defeatedPlayerList e playerNickList.
     private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
+
+
     private Boolean isTrial;
     private GameContextBean gameContextBean;
     private final int shipWidth = 7;
@@ -67,10 +70,6 @@ public class Game {
     public Game() {
     }
 
-    public Player getPlayerInTurn() {
-        return playerinTurn;
-    }
-
     public FlightBoard getFlightBoard() {
         return flightBoard;
     }
@@ -89,11 +88,7 @@ public class Game {
         activePlayerList.remove(player);
     }
 
-    public void setPlayerinTurn(Player playerinTurn) {
-        this.playerinTurn = playerinTurn;
-    }
-
-    public void setCurrentFlighBoard(FlightBoard flightBoard) {
+    public void setFlightBoard(FlightBoard flightBoard) {
         this.flightBoard = flightBoard;
     }
 
@@ -232,6 +227,11 @@ public class Game {
                 return player;
             }
         }
+        for(Player player : defeatedPlayersList) {
+            if (player.getNickname().equals(nickname)) {
+                return player;
+            }
+        }
         throw new IllegalArgumentException("ERROR : Player not found");
     }
 
@@ -247,7 +247,11 @@ public class Game {
     public Ship getShipByPlayer(Player player) {
         if (activePlayerList.contains(player)) {
             return player.getShip();
-        } else throw new IllegalArgumentException("ERROR : Player not found");
+        }
+        else if(defeatedPlayersList.contains(player)) {
+            return player.getShip();
+        }
+        else throw new IllegalArgumentException("ERROR : Player not found");
     }
 
     public ComponentPool getComponentPool() {

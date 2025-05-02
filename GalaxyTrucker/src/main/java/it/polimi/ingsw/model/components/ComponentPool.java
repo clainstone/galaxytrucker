@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
+import it.polimi.ingsw.exceptions.NotFoundException;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -116,6 +117,34 @@ public class ComponentPool {
             }
         }
         throw new IndexOutOfBoundsException("There are not enough covered tiles to uncover");
+    }
+
+    /**
+     * Removes a specific component from the pool of uncovered tiles if it exists in the pool.
+     * This should be only used by the client to update his local model.
+     * @param component the shipComponent to be removed from the uncovered tiles pool
+     */
+    public void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
+        if(uncoveredTiles.contains(component)) {
+            uncoveredTiles.remove(component);
+        }
+        else{
+            throw new NoSuchElementException();
+        }
+    }
+
+    /**
+     * Removes a specific component from the pool of covered tiles if it exists in the pool.
+     * This should be only used by the client to update his local model.
+     * @param component the shipComponent to be removed from the covered tiles pool
+     */
+    public void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
+        if(coveredTiles.contains(component)) {
+            coveredTiles.remove(component);
+        }
+        else{
+            throw new NoSuchElementException();
+        }
     }
 
     /**

@@ -67,7 +67,7 @@ public abstract class PlayerState {
      * @param message the message to be sent, it contains only deltas about previous state
      */
     public void sendToAll(MessageBean message) {
-        message.setReceivers(getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
+        message.setPromptForAll(true); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(message);
     }
 
@@ -143,7 +143,7 @@ public abstract class PlayerState {
 
     protected void StartNewTimerCommand(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
+        //messageBean.setMessageId(inputCommand.getMessageId());
         Game game = getGame();
         GameContextBean gameContextBean = getGame().getGameContextBean();
         synchronized (gameContextBean) {

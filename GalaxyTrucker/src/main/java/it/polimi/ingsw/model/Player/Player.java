@@ -247,4 +247,8 @@ public class Player {
         this.planetChosen = planetChosen;
     }
 
+    public void setShip(Ship ship) {
+        this.ship = ship;
+    }
+
 }

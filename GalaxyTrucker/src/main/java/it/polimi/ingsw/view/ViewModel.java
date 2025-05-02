@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view;
 
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.model.Game.Game;
 
 /**
@@ -7,8 +8,12 @@ import it.polimi.ingsw.model.Game.Game;
  */
 public class ViewModel {
     private Game game;
+
+    private AttributeExtractorVisitor attributeExtractorVisitor;
+
     public ViewModel(Game game) {
         this.game = game;
+        this.attributeExtractorVisitor = new AttributeExtractorVisitor(game);
     }
 
     public Game getGame() {
@@ -17,5 +22,13 @@ public class ViewModel {
 
     public void setGame(Game game) {
         this.game = game;
+    }
+
+    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
+        return attributeExtractorVisitor;
+    }
+
+    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
+        this.attributeExtractorVisitor = attributeExtractorVisitor;
     }
 }

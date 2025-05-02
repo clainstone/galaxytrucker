@@ -61,7 +61,6 @@ public class FlightRoute {
             fourthStartingPos = -6;
             maxPos = 24;
         }
-
         playersOrderList = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             playersOrderList.add(null);
@@ -303,6 +302,25 @@ public class FlightRoute {
         return maxPos;
     }
 
+
+    /**
+     * Updates the reference of a specific player in the playersOrderList.
+     * @param player the player whose reference needs to be updated in the playersOrderList
+     */
+    public void updatePlayerReference(Player player) {
+        int i=0;
+        for(Player p : playersOrderList) {
+            if(p.getNickname().equals(player.getNickname())) {
+                playersOrderList.set(i, player);
+            }
+            i++;
+        }
+    }
+
+    /**
+     * PositionComparator is a utility class that implements the Comparator interface
+     * to compare two Player objects based on their position in descending order.
+     */
     class PositionComparator implements Comparator<Player> {
         @Override
         public int compare(Player o1, Player o2) {

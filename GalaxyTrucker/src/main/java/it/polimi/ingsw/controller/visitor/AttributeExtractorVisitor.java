@@ -14,6 +14,7 @@ import java.util.Optional;
  * It implements the Visitor pattern. When a Card object accepts this visitor,
  * the corresponding visit method is called, populating the visitor's fields
  * with attributes extracted from that Card.
+ * This is usually used to store information about current the current card.
  */
 @JsonIgnoreProperties(value = {"game"})
 public class AttributeExtractorVisitor {

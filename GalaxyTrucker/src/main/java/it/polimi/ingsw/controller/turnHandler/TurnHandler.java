@@ -52,16 +52,19 @@ public abstract class TurnHandler {
 
     }
 
-    /**
+
+    /*
      * Sends and update private attributes of this message to all players. An example of private attributes are : prompt to
-     * be displayed on screen, playerHand, ship, current firepower, current credits and so on
-     *
+     * be displayed on screen, and state information.
      * @param message the message to be sent, it contains only deltas about previous state
+     *
      */
     public synchronized void sendToAll(MessageBean message) {
-        message.setReceivers(gameController.getGame().getPlayerNickList()); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
+        message.setPromptForAll(true); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(message);
     }
+
+
 
     public Player getNextPlayerInFlightOrder(Player player) throws IndexOutOfBoundsException {
         FlightRoute flightRoute = game.getFlightRoute();

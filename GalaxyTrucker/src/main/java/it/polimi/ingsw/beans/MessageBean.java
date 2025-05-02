@@ -44,6 +44,12 @@ public class MessageBean {
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;
 
+    /**
+     * Indicates whether the game prompts all players for input or a single player indicated in receiver
+     * attribute.
+     */
+    private Boolean isPromptForAll;
+
     //Drawn component from the component pool, send the entire component pool would be inefficient
     private ShipComponent drawnUncoveredTile;
 
@@ -241,5 +247,32 @@ public class MessageBean {
     public CommandRegistry getCommandRegistry() {
         return commandRegistry;
     }
+
+    public Boolean isPromptForAll(){
+        return isPromptForAll;
+    }
+
+    /**
+     * Sets whether a prompt should be displayed for all players.
+     * @param isPromptForAll a Boolean value indicating if a prompt should be displayed for all players.
+     */
+    public void setPromptForAll(Boolean isPromptForAll) {
+        this.isPromptForAll = isPromptForAll;
+    }
+
+
+
+    public void addCommand(String command) {
+
+    }
+
+    public void setMessageId(Integer messageId) {
+
+    }
+
+    public Integer getMessageId() {
+        return null;
+    }
+
 }
 
