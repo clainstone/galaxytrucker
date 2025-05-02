@@ -33,7 +33,7 @@ public class LobbyController implements Controller {
     @Override
     public void acceptMessage(InputCommand message) {
         String command = message.getCommand();
-        if (command.equals("SETUP")) {
+        if (command.equals("CONNECT")) {
             addPlayerToLobbyOrCreateANewOne(message);
         } else if (command.equals("CHOOSE_NUM")) {
             chooseNumOfPlayers(message);

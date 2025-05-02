@@ -1,0 +1,146 @@
+package it.polimi.ingsw.view.tui;
+
+//nota: occorre avere la view come file diverso dal ClientController (a differenza dell'esempio della tutor) perché
+//il giocatore può scegliere se usare RMI o socket (e quindi, quale ClientController usare
+
+import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.network.NetworkTechnology;
+import it.polimi.ingsw.network.networkrmi.ClientRMI;
+import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
+import it.polimi.ingsw.view.Draw;
+import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
+
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+/**
+ * Communicates directly with the player.
+ * It does so by displaying outputs and by taking in input Strings, and by passing them to the network module in order to be correctly processed.
+ * @author Alessandro Palliccia
+ */
+public class TUIPlayerView implements PlayerView {
+
+    private String nickname;
+
+    //Contiene metodi per creare le stringhe da stampare a schermo : ad esempio la ship, ship + playerHand
+    private final Draw drawTui;
+
+    //Rappresenta la versione locale del playerState del server, si occupa di gestire i comandi possibili eseguibili dal player
+    private LightPlayerState lightPlayerState;
+
+    //Model locale
+    private Game localGame;
+
+    //Istanza del serverRMI
+    private ClientRMI clientRMI;
+
+    private NetworkTechnology network;
+
+
+    public static void main(String[] args) {
+        new TUIPlayerView();
+    }
+
+    public TUIPlayerView() {
+        localGame = new Game();
+        drawTui = new DrawTUI(localGame, this);
+    }
+
+    @Override
+    public void updateViewModel(MessageBean message) {
+        synchronized (localGame) {
+            //YES, THAT BIG FUNCTION TO UPDATE THE LOCAL MODEL. :)
+        }
+    }
+
+    /**
+     * Prints the provided message to the standard output.
+     * @param message the message to be printed
+     */
+    @Override
+    public void printOut(String message) {
+        System.out.println(message);
+    }
+
+
+    /**
+     * Sends a command to the server using the appropriate network technology.
+     * If the current network technology is RMI, the method sends the command via
+     * Remote Method Invocation. Otherwise, it uses a socket-based communication.
+     * @param command the {@code InputCommand} instance containing the details of the command
+     *                to be sent to the server.
+     * @throws RemoteException if an error occurs during the RMI execution.
+     */
+    public void sendCommand(InputCommand command) throws RemoteException {
+        if (network.equals(NetworkTechnology.RMI)) executeRMICommand(command);
+        else executeSocketCommand(command);
+    }
+
+    /**
+     * Establishes a connection to the server using RMI
+     * This method delegates the connection operation to the {@code clientRMI} instance.
+     * @param command the {@code InputCommand} instance containing the details
+     *                necessary to initiate the connection with the server.
+     * @throws RemoteException if a communication error occurs during the RMI interaction.
+     */
+    public void connectToServerRMI(InputCommand command) throws RemoteException {
+        clientRMI.connect(command);
+    }
+
+    public void disconnectFromServerRMI(InputCommand command) throws RemoteException {
+        clientRMI.disconnect(command);
+    }
+
+    private void executeRMICommand(InputCommand command) throws RemoteException {
+        clientRMI.execute(command);
+    }
+
+    private void executeSocketCommand(InputCommand command) {
+        //da scrivere quando si scrive socket.
+    }
+
+    /**
+     * Updates the current state of the LightPlayerState for this player view.
+     * This is used by {@code UpdateViewModel} method
+     * @param nextLightPlayerState the new LightPlayerState to transition into
+     */
+    private void transition(LightPlayerState nextLightPlayerState) {
+        this.lightPlayerState = nextLightPlayerState;
+    }
+
+
+    /**
+     * Creates an RMI client connection to a remote server.
+     * This method sets up an RMI registry connection and locates a remote server object
+     * using the server name. Once the server is found, it initializes a new ClientRMI instance
+     * to handle interactions with the remote server.
+     * @throws RemoteException if a communication error occurs during the RMI connection setup.
+     * @throws NotBoundException if the specified server name is not bound in the RMI registry.
+     */
+    public void createRMIClient() throws RemoteException, NotBoundException {
+        String RMI_IP = "127.0.0.1";
+        int RMI_REGISTRY_PORT = 1234;
+        Registry registry = LocateRegistry.getRegistry(RMI_IP, RMI_REGISTRY_PORT);
+        String RMI_SERVER_NAME = "ServerRMI";
+        VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
+        new ClientRMI(server);
+    }
+
+    @Override
+   public Draw getDrawer() {
+        return drawTui;
+   }
+
+   public void setNickname(String nickname) {
+        this.nickname = nickname;
+   }
+
+   public String getNickname() {
+        return nickname;
+   }
+}

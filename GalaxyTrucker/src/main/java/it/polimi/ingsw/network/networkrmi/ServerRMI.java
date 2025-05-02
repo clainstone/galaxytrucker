@@ -23,7 +23,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private Server server;
     private ConcurrentHashMap<String, VirtualViewRMI> viewMap;
     private ConcurrentHashMap<String, ExecutorService> executorsMap;
-    private Object mapsLock = new Object();
+    private final Object mapsLock = new Object();
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
 
     public ServerRMI(Server server) {
