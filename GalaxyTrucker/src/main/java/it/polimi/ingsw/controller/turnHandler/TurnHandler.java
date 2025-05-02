@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.turnHandler;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
@@ -9,8 +8,6 @@ import it.polimi.ingsw.controller.visitor.TimerVisitor;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-
-import java.util.ArrayList;
 
 public abstract class TurnHandler {
     protected GameController gameController;
@@ -26,7 +23,7 @@ public abstract class TurnHandler {
     public abstract void start();
 
     public synchronized void handleTimerAction() {
-        for (Player player : game.getPlayerList()) {
+        for (Player player : game.getActivePlayerList()) {
             player.getLock().lock();
             try {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);

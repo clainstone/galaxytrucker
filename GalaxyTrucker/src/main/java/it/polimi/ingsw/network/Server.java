@@ -21,19 +21,20 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+
+/*Fino a quando la partita non finisce bisogna memorizzare i nomi dei giocatori in qualche modo,
+anche di quelli disconnessi. Quando un player si disconnette(se é entrato in gioco) il suo nome viene aggiunto alla lista dei player
+disconnessi, non bisogna levarlo da nessuna mappa(viene levato solo se era in lobby), altrimenti come farebbe a sapere qual'é il game(gameController) in cui
+stava giocando. Se quel player si riconnette(sia da socket che RMI) si elimina il suo nick dalla lista dei player disconnessi. Per ora é trascurato il
+problema delle password
+*/
+
 /**
  * Is the main server that manages messages coming from and to the Clients.
  * It actually does not implement any kind of network code (as in RMI or Socket), but instead creates two specific servers, from which it receives the inputs, and to which it sends the outputs.
  *
  * @author Daniele Panza
  */
-
-/*Fino a quando la partita non finisce bisogna memorizzare i nomi dei giocatori in qualche modo,
-anche di quelli disconnessi. Quando un player si disconnette il suo nome viene aggiunto alla lista dei player
-disconnessi, non bisogna levarlo da nessuna mappa, altrimenti come farebbe a sapere qual'é il game(gameController) in cui
-sta giocando. Se quel player si riconnette(sia da socket che RMI) si elimina il suo nick dalla lista dei player disconnessi.
-*/
-
 public class Server {
     // Extracted constants
     private static final int RMI_REGISTRY_PORT = 1234;
@@ -272,6 +273,17 @@ public class Server {
         synchronized (mapsLock) {
             playerToControllers.remove(player);
         }
+    }
+
+    /**
+     * Checks whether a given player's name exists in the player-to-controller mapping
+     * or the list of disconnected players.
+     * @param player the name of the player to look up
+     * @return true if the player is not mapped to any controller or is in the disconnected players list,
+     *         false otherwise
+     */
+    public boolean lookUpForName(String player) {
+        return !playerToControllers.containsKey(player) || disconnectedPlayers.contains(player);
     }
 
 

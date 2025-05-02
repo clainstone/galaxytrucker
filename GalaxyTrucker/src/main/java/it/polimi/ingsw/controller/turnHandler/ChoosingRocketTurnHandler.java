@@ -38,7 +38,7 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     private void handleStartPhase() {
         GameController gameController = getGameController();
         gameController.setTurnHandler(new BuildingTurnHandler(gameController));
-        for (Player player : getGameController().getGame().getPlayerList()) {
+        for (Player player : getGameController().getGame().getActivePlayerList()) {
             player.getLock().lock();
             PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
             if (gameController.getGame().isTrial()) {
@@ -50,8 +50,8 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     //in generale, prima cambia il turnHandler, poi si effettuano le transizioni per tutti i player
     private void handleChoosingRocketPhase() {
         choosingRocketRegisteredPlayers++;
-        if (choosingRocketRegisteredPlayers == getGameController().getGame().getPlayerList().size()) {
-            for (Player player : getGameController().getGame().getPlayerList()) {
+        if (choosingRocketRegisteredPlayers == getGameController().getGame().getActivePlayerList().size()) {
+            for (Player player : getGameController().getGame().getActivePlayerList()) {
                 player.getLock().lock();
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
                 finiteStateMachine.transition(new StartPlayerState(game, finiteStateMachine));

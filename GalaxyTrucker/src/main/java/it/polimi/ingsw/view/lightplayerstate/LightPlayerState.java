@@ -215,12 +215,14 @@ public abstract class LightPlayerState {
      * @param commandRegistry the command registry to merge with local command registry
      */
     protected void initializeRemoteCommands(CommandRegistry commandRegistry) {
-        if (this.commandRegistry == null) {
-            this.commandRegistry = new CommandRegistry();
-        }
-        ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
-        for (CommandDefinition command : commands) {
-            initializeRemoteCommand(command);
+        if(commandRegistry!=null) {
+            if (this.commandRegistry == null) {
+                this.commandRegistry = new CommandRegistry();
+            }
+            ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
+            for (CommandDefinition command : commands) {
+                initializeRemoteCommand(command);
+            }
         }
     }
 

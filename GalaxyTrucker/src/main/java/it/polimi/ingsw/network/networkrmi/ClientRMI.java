@@ -5,16 +5,27 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.PlayerView;
 
 import java.rmi.RemoteException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.function.Consumer;
 
 public class ClientRMI implements VirtualViewRMI {
-    private PlayerView playerView;
-    private VirtualServerRMI server;
+    private final PlayerView playerView;
+    private final VirtualServerRMI server;
+    private ExecutorService executor;
 
-    public ClientRMI(VirtualServerRMI server) {
+    public ClientRMI(VirtualServerRMI server, PlayerView playerView) {
         this.server = server;
+        this.playerView = playerView;
+        executor = Executors.newSingleThreadExecutor();
     }
 
+    /**
+     * Connects the client to the server using the provided input command.
+     * @param command the input command containing the necessary information to establish the connection
+     * @throws RemoteException if a communication-related error occurs during the connection process
+     */
     public void connect(InputCommand command) throws RemoteException {
         this.server.connect(command, this);
     }
@@ -27,8 +38,14 @@ public class ClientRMI implements VirtualViewRMI {
         this.server.execute(command);
     }
 
+    /**
+     * Updates the view model with the provided message. This method submits
+     * the update task to an executor service for asynchronous execution.
+     * @param message the {@link MessageBean} containing the data to update the view model
+     * @throws RemoteException if there is a communication-related exception during the execution
+     */
     @Override
     public void updateViewModel(MessageBean message) throws RemoteException {
-        playerView.updateViewModel(message);
+        executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }

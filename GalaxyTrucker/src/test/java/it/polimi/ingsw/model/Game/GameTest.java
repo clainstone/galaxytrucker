@@ -82,8 +82,8 @@ public class GameTest {
                 new Player("Giosia", game)
 
         ));
-        game.setPlayerList(people);
-        assertEquals(game.getPlayerList(), people);
+        game.setActivePlayerList(people);
+        assertEquals(game.getActivePlayerList(), people);
     }
 
     @Test
@@ -95,11 +95,11 @@ public class GameTest {
                 new Player("Giosia", game)
 
         ));
-        game.setPlayerList(people);
-        assertEquals(game.getPlayerList(), people);
+        game.setActivePlayerList(people);
+        assertEquals(game.getActivePlayerList(), people);
 
-        game.removePlayer(game.getPlayerList().get(0));
-        assertEquals(2, game.getPlayerList().size());
+        game.removePlayer(game.getActivePlayerList().get(0));
+        assertEquals(2, game.getActivePlayerList().size());
     }
 
     @Test
@@ -110,7 +110,7 @@ public class GameTest {
         Player player2 = new Player("Giosia", game);
         player2.setPlayerPos(40);
         ArrayList<Player> people = new ArrayList<>(Arrays.asList(player, player2));
-        game.setPlayerList(people);
+        game.setActivePlayerList(people);
         Map<String, Integer> playerPositions = game.getPlayerPositions();
     }
 

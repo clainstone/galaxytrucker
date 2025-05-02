@@ -47,7 +47,7 @@ public class GameController implements Controller {
         timer = new CustomTimer(this, 30000);
         this.game = new Game(startMessage, outboundQueue);
         playersControllerMap = new HashMap<>();
-        this.phaser = new Phaser(game.getPlayerList().size());
+        this.phaser = new Phaser(game.getActivePlayerList().size());
         turnHandler = new ChoosingRocketTurnHandler(this);
         createPlayersController();
     }
@@ -72,7 +72,7 @@ public class GameController implements Controller {
     }
 
     private void createPlayersController() {
-        for (Player player : game.getPlayerList()) {
+        for (Player player : game.getActivePlayerList()) {
             playersControllerMap.put(player.getNickname(), new PlayerFiniteStateMachine(player, game, phaser, this));
         }
     }

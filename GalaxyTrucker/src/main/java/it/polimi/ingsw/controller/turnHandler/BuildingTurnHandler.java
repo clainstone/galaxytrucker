@@ -5,7 +5,6 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardShuffleState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardState;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -18,7 +17,7 @@ public class BuildingTurnHandler extends TurnHandler {
 
     public BuildingTurnHandler(GameController gameController) {
         super(gameController);
-        startingPlayers=game.getPlayerList().size();
+        startingPlayers=game.getActivePlayerList().size();
         registeredPlayers=0;
     }
 

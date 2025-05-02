@@ -11,6 +11,7 @@ import it.polimi.ingsw.network.networkrmi.ClientRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.Draw;
 import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.view.ViewModel;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
 import java.rmi.NotBoundException;
@@ -34,7 +35,7 @@ public class TUIPlayerView implements PlayerView {
     private LightPlayerState lightPlayerState;
 
     //Model locale
-    private Game localGame;
+    private ViewModel localGame;
 
     //Istanza del serverRMI
     private ClientRMI clientRMI;
@@ -48,14 +49,14 @@ public class TUIPlayerView implements PlayerView {
     }
 
     public TUIPlayerView() {
-        localGame = new Game();
+        localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
     }
 
     @Override
     public void updateViewModel(MessageBean message) {
         synchronized (localGame) {
-            //YES, THAT BIG FUNCTION TO UPDATE THE LOCAL MODEL. :)
+
         }
     }
 
@@ -110,7 +111,7 @@ public class TUIPlayerView implements PlayerView {
      * This is used by {@code UpdateViewModel} method
      * @param nextLightPlayerState the new LightPlayerState to transition into
      */
-    private void transition(LightPlayerState nextLightPlayerState) {
+    public void transition(LightPlayerState nextLightPlayerState) {
         this.lightPlayerState = nextLightPlayerState;
     }
 
@@ -129,7 +130,7 @@ public class TUIPlayerView implements PlayerView {
         Registry registry = LocateRegistry.getRegistry(RMI_IP, RMI_REGISTRY_PORT);
         String RMI_SERVER_NAME = "ServerRMI";
         VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
-        new ClientRMI(server);
+        new ClientRMI(server, this);
     }
 
     @Override

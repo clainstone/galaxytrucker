@@ -32,6 +32,10 @@ public class ChoosingPlanetState extends PlayerState {
                 return;
             }
         }
+
+
+
+        //BISOGNA CREARE UNA FUNZIONE CHE AGGIUNGE COMANDO AL REGISTRY DA INVIARE, AGGIUNGE IL COMANDO ALLA MAPPA COMANDI
         grantCommand("CHOOSE", this::choosePlanetCommand);
         messageBean.addCommand("CHOOSE");
         grantCommand("STOP", this::stopChoosingPlanetCommand);

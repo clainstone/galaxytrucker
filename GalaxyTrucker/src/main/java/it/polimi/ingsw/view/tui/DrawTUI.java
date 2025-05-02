@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.Draw;
 import it.polimi.ingsw.view.DrawCommand;
 import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.view.ViewModel;
 
 import java.util.HashMap;
 import java.util.Scanner;
@@ -15,7 +16,7 @@ import java.util.Scanner;
 public class DrawTUI implements Draw {
     private final int OUTPUT_TO_PROMPT_SPACE = 3;
     private final PlayerView playerView;
-    private final Game game;
+    private final ViewModel viewModel;
     /*
      * Represents the last executed draw command in the rendering process.
      * This variable stores a reference to the most recently invoked DrawCommand
@@ -42,8 +43,8 @@ public class DrawTUI implements Draw {
     private HashMap<String, DrawCommand> stateDefaultDrawCommands;
 
 
-    public DrawTUI(Game game, PlayerView playerView) {
-        this.game = game;
+    public DrawTUI(ViewModel viewModel, PlayerView playerView) {
+        this.viewModel = viewModel;
         this.playerView = playerView;
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();

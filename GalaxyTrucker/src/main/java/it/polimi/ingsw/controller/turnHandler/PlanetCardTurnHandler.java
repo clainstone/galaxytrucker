@@ -22,7 +22,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
         choosingPlanetPhase = true;
         movingGoodsPhase = false;
         playersThatHaveChosenPlanet = 0;
-        initialPlayers = gameController.getGame().getPlayerList().size();
+        initialPlayers = gameController.getGame().getActivePlayerList().size();
         registeredPlayers = 0;
 
     }

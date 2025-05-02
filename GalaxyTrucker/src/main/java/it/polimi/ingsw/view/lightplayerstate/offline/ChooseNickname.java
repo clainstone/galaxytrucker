@@ -4,13 +4,10 @@ import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
-public class OfflineState extends LightPlayerState {
+public class ChooseNickname extends LightPlayerState {
 
-    public OfflineState(PlayerView playerView, CommandRegistry commandRegistry) {
+    public ChooseNickname(PlayerView playerView, CommandRegistry commandRegistry) {
         super(playerView, commandRegistry);
-        //altro
-
-
     }
 
     @Override

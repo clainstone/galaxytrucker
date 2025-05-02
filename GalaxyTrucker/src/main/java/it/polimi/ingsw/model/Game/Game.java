@@ -28,8 +28,7 @@ public class Game {
     private GameState gameState;
     private Player playerinTurn;
     private FlightBoard flightBoard;
-    private ArrayList<Player> playerList; //current players
-    private ArrayList<Player> startingPlayersList; //players joined to this game at the beginning
+    private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
     private Boolean isTrial;
@@ -76,18 +75,18 @@ public class Game {
         return flightBoard;
     }
 
-    public ArrayList<Player> getPlayerList() {
-        return playerList;
+    public ArrayList<Player> getActivePlayerList() {
+        return activePlayerList;
     }
 
-    public void setPlayerList(ArrayList<Player> playerList) {
-        if (!playerList.isEmpty()) {
-            this.playerList = playerList;
+    public void setActivePlayerList(ArrayList<Player> activePlayerList) {
+        if (!activePlayerList.isEmpty()) {
+            this.activePlayerList = activePlayerList;
         }
     }
 
     public void removePlayer(Player player) {
-        playerList.remove(player);
+        activePlayerList.remove(player);
     }
 
     public void setPlayerinTurn(Player playerinTurn) {
@@ -99,7 +98,7 @@ public class Game {
     }
 
     public void addPlayer(Player player) {
-        playerList.add(player);
+        activePlayerList.add(player);
     }
 
     public void setGameState(GameState state) {
@@ -119,7 +118,7 @@ public class Game {
         playerNickList = new ArrayList<String>();
         HashMap<String, String> attributesMap;
         attributesMap = inputCommand.getAttributesMap();
-        playerList = new ArrayList<>();
+        activePlayerList = new ArrayList<>();
         if (attributesMap.containsKey("FirstPlayerNick")) {
             playerNickList.add(attributesMap.get("FirstPlayerNick"));
         }
@@ -138,15 +137,13 @@ public class Game {
      * Creates player objects used in this game.
      */
     private void createPlayers(Phaser phaser) {
-        playerList = new ArrayList<>();
+        activePlayerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             new Thread(() -> {
                 Player createdPlayer = new Player(playerNick, this);
-                playerList.add(createdPlayer);
+                activePlayerList.add(createdPlayer);
             }).start();
-
         }
-        startingPlayersList = new ArrayList<>(playerList);
     }
 
     /**
@@ -156,11 +153,11 @@ public class Game {
     private void randomlySetSuperUser() {
         Random rand = new Random();
         int randomNum = rand.nextInt(playerNickList.size());
-        for (int i = 0; i < playerList.size(); i++) {
+        for (int i = 0; i < activePlayerList.size(); i++) {
             if (i == randomNum) {
-                playerList.get(i).setIsSuperUser(true);
+                activePlayerList.get(i).setIsSuperUser(true);
             } else {
-                playerList.get(i).setIsSuperUser(false);
+                activePlayerList.get(i).setIsSuperUser(false);
             }
         }
 
@@ -180,7 +177,7 @@ public class Game {
      */
     public Map<String, Integer> getPlayerPositions() {
         Map<String, Integer> playerPositions = new HashMap<>();
-        for (Player player : playerList) {
+        for (Player player : activePlayerList) {
             playerPositions.put(player.getNickname(), player.getPlayerPos());
         }
         return playerPositions;
@@ -215,13 +212,6 @@ public class Game {
 
 
     /**
-     * Gets the reference to the list of staring players registered to this game
-     */
-    public ArrayList<Player> getStartingPlayersList() {
-        return startingPlayersList;
-    }
-
-    /**
      * Sets the list of defeated players
      */
     public void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
@@ -237,7 +227,7 @@ public class Game {
 
 
     public Player getPlayerByNickname(String nickname) {
-        for (Player player : playerList) {
+        for (Player player : activePlayerList) {
             if (player.getNickname().equals(nickname)) {
                 return player;
             }
@@ -255,7 +245,7 @@ public class Game {
 
 
     public Ship getShipByPlayer(Player player) {
-        if (playerList.contains(player)) {
+        if (activePlayerList.contains(player)) {
             return player.getShip();
         } else throw new IllegalArgumentException("ERROR : Player not found");
     }
@@ -265,7 +255,7 @@ public class Game {
     }
 
     public synchronized void defeatPlayer(Player player) {
-        playerList.remove(player);
+        activePlayerList.remove(player);
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
         randomlySetSuperUser();
@@ -311,7 +301,7 @@ public class Game {
         int minimumExposedConnectors = 0;
         boolean firstTime = true;
         ArrayList<Player> allPlayersThatHavePlayed = new ArrayList<>();
-        allPlayersThatHavePlayed.addAll(playerList);
+        allPlayersThatHavePlayed.addAll(activePlayerList);
         allPlayersThatHavePlayed.addAll(defeatedPlayersList);
         for (Player player : allPlayersThatHavePlayed) {
 
@@ -321,7 +311,7 @@ public class Game {
             player.addCredits(5 - position);
 
             //checks num of exposed connectors, only players that are still in game can obtain credits from arrival order
-            if (playerList.contains(player)) {
+            if (activePlayerList.contains(player)) {
                 if (firstTime) {
                     minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
                     firstTime = false;
@@ -346,15 +336,14 @@ public class Game {
             double creditsFromSoldGoods = 0;
             for (CargoBay cargoBay : cargoBayList) {
                 ArrayList<Goods> goodsList = cargoBay.getGoods();
-                if (playerList.contains(player)) {
+                if (activePlayerList.contains(player)) {
                     for (Goods good : goodsList) {
                         if (good.getColor().equals(GoodsColor.RED)) creditsFromSoldGoods = +4;
                         else if (good.getColor().equals(GoodsColor.YELLOW)) creditsFromSoldGoods = +3;
                         else if (good.getColor().equals(GoodsColor.GREEN)) creditsFromSoldGoods = +2;
                         else creditsFromSoldGoods = +1;
                     }
-                }
-                else{
+                } else {
                     for (Goods good : goodsList) {
                         if (good.getColor().equals(GoodsColor.RED)) creditsFromSoldGoods = +2;
                         else if (good.getColor().equals(GoodsColor.YELLOW)) creditsFromSoldGoods = +1.5;
@@ -362,7 +351,7 @@ public class Game {
                         else creditsFromSoldGoods = +0.5;
                     }
                 }
-                int roundedValue = (int)Math.round(creditsFromSoldGoods);
+                int roundedValue = (int) Math.round(creditsFromSoldGoods);
                 player.addCredits(roundedValue);
             }
         }

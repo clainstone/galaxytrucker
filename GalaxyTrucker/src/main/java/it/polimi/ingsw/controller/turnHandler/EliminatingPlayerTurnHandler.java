@@ -4,7 +4,6 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 
 import java.util.ArrayList;
@@ -26,7 +25,7 @@ public class EliminatingPlayerTurnHandler extends TurnHandler {
     @Override
     public void start(){
         ArrayList<Player> playerToEliminate = new ArrayList<>();
-        for (Player player : game.getPlayerList()) {
+        for (Player player : game.getActivePlayerList()) {
             if (game.lossCheck(player)) playerToEliminate.add(player);
         }
         for (Player player : playerToEliminate) {
@@ -40,9 +39,9 @@ public class EliminatingPlayerTurnHandler extends TurnHandler {
                 player.getLock().unlock();
             }
         }
-        if(game.getPlayerList().size()<=1 || game.getFlightBoard().getGameDeck().isEmpty()){
+        if(game.getActivePlayerList().size()<=1 || game.getFlightBoard().getGameDeck().isEmpty()){
             game.computeFinalScore();
-            for(Player player : game.getPlayerList()){
+            for(Player player : game.getActivePlayerList()){
                 try{
                     player.getLock().lock();
                     PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);

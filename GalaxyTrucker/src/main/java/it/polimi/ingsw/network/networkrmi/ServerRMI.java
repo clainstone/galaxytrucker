@@ -1,6 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
@@ -17,6 +18,7 @@ import java.util.concurrent.Executors;
 
 /**
  * Is the specific server that manages messages coming from and to the Clients that use RMI.
+ *
  * @author Daniele Panza
  */
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
@@ -37,7 +39,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * of the input command to the corresponding client and initializes a dedicated thread executor
      * for the client. It also processes the given input command using the server's logic.
      * @param inputCommand the command sent by the client
-     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     * @param client an object implementing the VirtualViewRMI interface that represents the RMI client view
      */
     @Override
     public void connect(InputCommand inputCommand, VirtualViewRMI client) {
@@ -45,20 +47,25 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             /*every player is associated with a single thread executor, that maintains an internal queue to handle
             submitted tasks
              */
-            viewMap.put(inputCommand.getSender(), client);
-            String nickname = inputCommand.getSender();
-            executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
-            ExecutorService myExecutor = executorsMap.get(nickname);
-            myExecutor.execute(() -> {
-                server.executeRMICommand(inputCommand);
-            });
+            String sender = inputCommand.getSender();
+            if(!lookupForDuplicateNickname(sender)) {
+                viewMap.put(sender, client);
+                String nickname = inputCommand.getSender();
+                executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
+                ExecutorService myExecutor = executorsMap.get(nickname);
+                myExecutor.execute(() -> {
+                    server.executeRMICommand(inputCommand);
+                });
+            }
+            else{
+                sendInvalidNameMessage(inputCommand, client);
+            }
         }
     }
-    //per le disconnessioni puó essere molto utile creare un momento apposta in ogni fase del gioco dove si controlla
-    //quali sono stati i player disconnessi
 
     /**
      * Disconnects the player from this server and sends the disconnection message to the main server.
+     *
      * @param inputCommand the command containing disconnection information
      */
     @Override
@@ -80,6 +87,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     /**
      * Executes the provided InputCommand by identifying the sender and utilizing a dedicated thread executor
      * to process the command asynchronously. The RMI command execution logic is managed by the associated server instance.
+     *
      * @param inputCommand the command sent by the client to be executed.
      * @throws RemoteException if an error occurs during the remote method invocation.
      */
@@ -111,6 +119,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * Sends an update to the specified receiver using the provided messageBean.
      * The method checks the internal mapping for the associated VirtualViewRMI instance
      * of the receiver, and if found, forwards the update to the view model.
+     *
      * @param messageBean the message to be sent
      */
     public void sendUpdate(MessageBean messageBean) {
@@ -128,6 +137,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Finds the VirtualViewRMI instance associated with the given receiver.
+     *
      * @param receiver the nickname of the client to find
      * @return the VirtualViewRMI instance for the receiver, or null if not found
      */
@@ -139,7 +149,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Handles crash of the player creating a fake input message as if it were coming from the player
-     * during a normal disconnection procedure
+     * during a normal disconnection procedure. That message is then sent to the corresponding game to apply
+     * business logic to set player state as disconnected
      * @param playerNickname the name of the player that has crashed
      */
     private void handleDisconnectedClient(String playerNickname) {
@@ -147,5 +158,27 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         inputCommand.setSender(playerNickname);
         inputCommand.setCommand("DISCONNECT");
         disconnect(inputCommand);
+    }
+
+    /**
+     * Checks if the provided nickname has already been used by another player.
+     * @param nickname the nickname to check for duplicates
+     * @return true if the nickname is already in use, false otherwise
+     */
+    private boolean lookupForDuplicateNickname(String nickname) {
+        return server.lookUpForName(nickname);
+    }
+
+    private void sendInvalidNameMessage(InputCommand inputCommand, VirtualViewRMI client) {
+        String nickname = inputCommand.getSender();
+        MessageBean messageBean = new MessageBean(nickname);
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+        try {
+            client.updateViewModel(messageBean);
+        }
+        catch (RemoteException e) {
+            logger.debug("Player whose nickname is" + nickname + " was not found, is not connected anymore");
+        }
+
     }
 }
