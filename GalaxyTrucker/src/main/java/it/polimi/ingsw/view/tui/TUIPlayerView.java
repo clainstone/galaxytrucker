@@ -12,6 +12,7 @@ import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.Draw;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.ViewModel;
+import it.polimi.ingsw.view.ViewModelUpdater;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
 import java.rmi.NotBoundException;
@@ -53,11 +54,15 @@ public class TUIPlayerView implements PlayerView {
         drawTui = new DrawTUI(localGame, this);
     }
 
+    /**
+     * Updates the view model based on the provided {@link MessageBean} instance.
+     * This method delegates the update operation to a {@code ViewModelUpdater}.
+     * This method is synchronized on the local ViewModel.
+     * @param message the {@code MessageBean} object containing the necessary data to update the view model
+     */
     @Override
     public void updateViewModel(MessageBean message) {
-        synchronized (localGame) {
-
-        }
+        new ViewModelUpdater(this, localGame, message).update();
     }
 
     /**
