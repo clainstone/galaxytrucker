@@ -74,7 +74,6 @@ public abstract class LightPlayerState {
      * Constructs a new instance of LightPlayerState.
      * This constructor initializes the player state with the provided PlayerView
      * and merges the local and remote command registries.
-     *
      * @param playerView      the {@code PlayerView} instance associated with this player state;
      *                        used for interacting with the player and managing view operations.
      * @param commandRegistry the {@code CommandRegistry} containing remote commands to be merged
@@ -109,11 +108,15 @@ public abstract class LightPlayerState {
      * @param string the input string representing the command to be executed
      */
     public void acceptCommand(String string) {
-        if (localCommandMap.isEmpty()) {
-            // When no specific commands are available, execute the default visualization command
-            // This doesn't require a command name in the terminal input
+        if (localCommandMap.isEmpty() && remoteCommandList.isEmpty()) {
+            //executes default local command(cases when it's necessary to say yes or no, or to type a value)
             defaultLocalCommand.execute(string);
-        } else {
+        }
+        else if(localCommandMap.isEmpty() && remoteCommandList.size()==1) {
+             //executes default remote command(the only one that arrived from server)
+            executeDefaultRemoteCommand(string);
+        }
+        else {
             Scanner scanner = new Scanner(string);
             //Security check
             CommandName commandName = null;
@@ -151,6 +154,24 @@ public abstract class LightPlayerState {
                 throw new NullPointerException("Command name should not be null");
             }
         }
+    }
+
+    private void executeDefaultRemoteCommand(String string){
+      String result = addCommandNameToHead(string);
+      try{
+          InputCommand inputCommand = createInputCommand(result);
+          if (inputCommand != null) {
+              sendCommand(inputCommand);
+          } else throw new NullPointerException("Input command is null");
+      } catch (InvalidInputException e) {
+          playerView.getDrawer().showError("Invalid attributes number");
+      }
+    }
+
+    private String addCommandNameToHead(String string) {
+        String SPACE = " ";
+        CommandName commandName = remoteCommandList.getFirst();
+        return commandName.toString()+SPACE+string;
     }
 
     /**
@@ -242,6 +263,12 @@ public abstract class LightPlayerState {
      */
     protected abstract void initializeLocalCommands();
 
+    /**
+     * Initializes the default command for the {@code LightPlayerState}.
+     * This abstract method is intended to be implemented by subclasses to define
+     * the specific behavior of the default command used in the player state. The default command
+     * is executed when no explicitly matched local command is found during command processing.
+     */
     protected abstract void initializeDefaultCommand();
 
 

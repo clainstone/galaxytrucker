@@ -19,7 +19,9 @@ public class CommandRegistry {
      */
     private HashMap<CommandName, CommandDefinition> commandMap;
 
-    public CommandRegistry() {}
+    public CommandRegistry() {
+        commandMap = new HashMap<>();
+    }
 
     public void addCommand(CommandDefinition command) {
         commandMap.put(command.getName(), command);

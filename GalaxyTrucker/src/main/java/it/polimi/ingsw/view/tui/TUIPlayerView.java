@@ -155,7 +155,7 @@ public class TUIPlayerView implements PlayerView {
         String RMI_IP = "127.0.0.1";
         int RMI_REGISTRY_PORT = 1234;
         Registry registry = LocateRegistry.getRegistry(RMI_IP, RMI_REGISTRY_PORT);
-        String RMI_SERVER_NAME = "ServerRMI";
+        String RMI_SERVER_NAME = "Server";
         VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
         clientRMI = new ClientRMI(server, this);
     }
@@ -179,5 +179,6 @@ public class TUIPlayerView implements PlayerView {
 
     public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer) {
         this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
+        System.out.println(lastPromptArrivedFromServer);
     }
 }

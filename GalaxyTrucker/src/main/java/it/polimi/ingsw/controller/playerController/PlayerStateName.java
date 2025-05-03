@@ -48,7 +48,6 @@ public enum PlayerStateName {
     /**
      * Creates and returns a new instance of a specific LightPlayerState
      * corresponding to the current PlayerStateName.
-     *
      * @param playerView      the  PlayerView instance associated with the player's view logic
      * @param commandRegistry the CommandRegistry instance managing the player's remote commands and actions
      * @return a new instance of  LightPlayerState associated with the current state

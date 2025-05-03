@@ -64,7 +64,9 @@ public class DrawTUICommandMapper {
         drawCommands.put(playerStateName, commands);
     }
 
-
+    /**
+     * Draw command mapper for the specified state
+     */
     private void chooseNetworkTechnology(PlayerStateName playerStateName){
         grantStateDefaultCommand(playerStateName, drawTUI::printNetworkChoice);
     }

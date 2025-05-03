@@ -7,7 +7,6 @@ import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 

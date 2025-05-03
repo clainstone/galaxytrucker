@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.lobby.Lobby;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
+import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -32,16 +33,16 @@ public class LobbyController implements Controller {
      */
     @Override
     public void acceptMessage(InputCommand message) {
-        //String command = message.getCommand();
-       // if (command.equals("CONNECT")) {
-       //     addPlayerToLobbyOrCreateANewOne(message);
-       // } else if (command.equals("CHOOSE_NUM")) {
-        //    chooseNumOfPlayers(message);
-       // } else if (command.equals("DISCONNECT")) {
-       //     disconnect(message);
-       // } else {
-      //      logger.error("Client sends an invalid command,that command should be checked in the client");
-      //  }
+        CommandName command = message.getCommand();
+        if (command.equals(CommandName.CONNECT)) {
+            addPlayerToLobbyOrCreateANewOne(message);
+        } else if (command.equals(CommandName.CHOOSE_NUM)) {
+            chooseNumOfPlayers(message);
+        } else if (command.equals(CommandName.DISCONNECT)) {
+            disconnect(message);
+        } else {
+            logger.error("Client sends an invalid command,that command should be checked in the client");
+        }
     }
 
     /**
@@ -62,7 +63,7 @@ public class LobbyController implements Controller {
                 }
             }
         }
-        if (command.getCommand().equals("SETUP")) {
+        if (command.getCommand().equals(CommandName.CONNECT)){
             createNewLobby(this, command);
         } else {
             logger.error("The player should be able to see his lobby in this state");
