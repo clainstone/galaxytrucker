@@ -52,7 +52,7 @@ public class ShipPopulatingState extends PlayerState {
             areHumanPresent = true;
             currentCabin.addCrewMember(crewMember1);
             currentCabin.addCrewMember(crewMember2);
-            messageBean.setNewlyPlacedComponent(currentCabin);
+         //   messageBean.setNewlyPlacedComponent(currentCabin);
             messageBean.setPlayer(getPlayer());
             if (indexOfCurrentAnalysedCabin < cabins.size() - 1) {
                 indexOfCurrentAnalysedCabin++;

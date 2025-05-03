@@ -18,6 +18,8 @@ public class DrawTUI implements Draw {
     private final int OUTPUT_TO_PROMPT_SPACE = 3;
     private final PlayerView playerView;
     private final ViewModel viewModel;
+    ;
+    private final String NEWLINE = "\n";
     /*
      * Represents the last executed draw command in the rendering process.
      * This variable stores a reference to the most recently invoked DrawCommand
@@ -49,13 +51,15 @@ public class DrawTUI implements Draw {
         this.playerView = playerView;
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
+
     }
 
     /**
      * Initializes the command mapping structures that associate states or specific commands
      * with their corresponding drawing operations. This can be very long.
      */
-    private void initializeCommandMaps() {}
+    private void initializeCommandMaps() {
+    }
 
 
     /**
@@ -63,7 +67,6 @@ public class DrawTUI implements Draw {
      * of newline characters between them for separation.
      */
     private String mergePromptWithVisual(String prompt, String visual) {
-        final String NEWLINE = "\n";
         StringBuilder mergedContent = new StringBuilder(visual);
 
         // Add a specified number of newline characters for separation
@@ -85,11 +88,12 @@ public class DrawTUI implements Draw {
 
     /**
      * Displays an error message to the player by merging it with the result of the last executed
+     *
      * @param error The error message to be displayed.
      */
     @Override
     public void showError(String error) {
-        if(lastDrawAction != null && lastDrawAttributes != null) {
+        if (lastDrawAction != null && lastDrawAttributes != null) {
 
             //Executes the last draw action(no disappearance of the view)
             String result = lastDrawAction.execute(lastDrawAttributes);
@@ -97,55 +101,56 @@ public class DrawTUI implements Draw {
             //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
             String mergedString = mergePromptWithVisual(error, result);
             updatePlayerView(mergedString);
-        }
-        else updatePlayerView(error);
+        } else updatePlayerView(error);
     }
 
 
     /**
-     * Renders the default view for the specified player state(for example after state switch).
-     * This method retrieves the appropriate default draw command for the given state
-     * and executes it to generate the view.
+     * Renders the default view for the specified player state(the first thing that you see
+     * when you enter a new player state).
+     *
      * @param lightPlayerStateName the name of the current light player state
-     * @param command the command string containing parameters for rendering (command name + attributes)
      */
     @Override
-    public void renderCurrentState(PlayerStateName lightPlayerStateName, String command) {
-
-        //Il controllo se il tipo di comando inserito é uno di quelli appartenenti all'enum CommandName
-        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta
-        CommandName commandName = CommandName.valueOf(command);
+    public void renderCurrentState(PlayerStateName lightPlayerStateName) {
 
         //The default command depends only on the state of the player. Every default draw command is associated
-        //with only one state(for this reason the map)
-        DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
+        //with only one state(for this reason the map). A state cannot be associated with a default draw command,
+        //that's not mandatory.
+        if(stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
+            DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
 
-        //Removes first token(the command name).
-        String attributes = Parser.removeFirstToken(command);
 
-        //Saves this DrawCommand as the last executed
-        lastDrawAction = defaultCommand;
-        lastDrawAttributes = attributes;
+            //Saves this DrawCommand as the last executed
+            lastDrawAction = defaultCommand;
 
-        String renderedView = defaultCommand.execute(attributes);
+            //Saves null as last draw attributes because they are not used
+            lastDrawAttributes = null;
 
-        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-        String mergedVisualWithPrompt = mergeLastPromptWithVisual(renderedView);
-        updatePlayerView(mergedVisualWithPrompt);
+
+            //Note : every default command always accept null as attributes, it doesn't use it
+            String renderedView = defaultCommand.execute(null);
+
+            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
+            String mergedVisualWithPrompt = mergeLastPromptWithVisual(renderedView);
+            updatePlayerView(mergedVisualWithPrompt);
+        }
     }
 
     /**
      * Executes the specified draw command for the current light player state.
      * This method assumes that security validation of the command name has already been performed
      * by the calling method, and therefore doesn't perform additional checks.
+     *
      * @param lightPlayerStateName the name of the current light player state
-     * @param command the full command string to execute (command name + attributes)
+     * @param command              the full command string to execute (command name + attributes)
      */
     @Override
     public void executeDrawCommand(PlayerStateName lightPlayerStateName, String command) {
 
-        //Il controllo se il tipo di comando inserito é uno di quelli appartenenti all'enum CommandName
-        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta
+        //Il controllo se il tipo di comando inserito é uno di quelli presenti
+        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta.
+        //The first token is the command name
         CommandName commandName = CommandName.valueOf(new Scanner(command).next());
         DrawCommand drawCommand = drawCommands.get(lightPlayerStateName).get(commandName);
 
@@ -166,10 +171,11 @@ public class DrawTUI implements Draw {
 
     /**
      * Renders the result of the most recent drawing command executed.
+     * This should be called after that a player sent a command to display the last view that he sees.
      */
     @Override
     public void renderLastDrawCommand() {
-        if(lastDrawAction != null && lastDrawAttributes != null) {
+        if (lastDrawAction != null) {
             String result = lastDrawAction.execute(lastDrawAttributes);
 
             //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
@@ -184,4 +190,22 @@ public class DrawTUI implements Draw {
     private void updatePlayerView(String output) {
         playerView.printOut(output);
     }
+
+
+    /**
+     * Constructs and returns a string representation of network technology choices for selection.
+     *
+     * @return a string representing the network technology choices available to the user.
+     */
+    String printNetworkChoice(String attributes) {
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("Select a network technology");
+        stringBuilder.append(NEWLINE);
+        stringBuilder.append("1 : Remote method invocation (RMI)");
+        stringBuilder.append(NEWLINE);
+        stringBuilder.append("2 : Socket");
+        return stringBuilder.toString();
+    }
+
+
 }

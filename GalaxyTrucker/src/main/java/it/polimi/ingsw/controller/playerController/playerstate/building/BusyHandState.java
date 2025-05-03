@@ -70,7 +70,7 @@ public class BusyHandState extends PlayerState {
                 Coordinates coordinates = new Coordinates(x, y);
                 ship.setComponentAt(coordinates, heldTile.get());
                 playerHand.setCurrentTile(null);
-                messageBean.setNewlyPlacedComponent(heldTile.get());
+               // messageBean.setNewlyPlacedComponent(heldTile.get());
                 if(getPlayer().getLastPlacedComponent()!=null) getPlayer().getLastPlacedComponent().setIsSoldered(true);
                 getPlayer().setLastPlacedComponent(heldTile.get());
                 messageBean.setPlayer(getPlayer()); //ricordati di impostarlo anche negli altri stati

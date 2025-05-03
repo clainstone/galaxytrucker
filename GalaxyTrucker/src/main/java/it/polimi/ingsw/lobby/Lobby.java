@@ -46,11 +46,11 @@ public class Lobby {
      * @param playerNick the nickname of the player to send the prompt to
      */
     private void sendNumPlayersPrompt(String playerNick) {
-        MessageBean messageBean = new MessageBean(playerNick);
-        messageBean.addCommand("CHOOSE_NUM");
-        messageBean.setLobbyPlayerState("CHOOSING_NUM_OF_PLAYERS");
-        messageBean.setPrompt("Choose the number of players, and the type of the game");
-        send(messageBean);
+      //  MessageBean messageBean = new MessageBean(playerNick);
+     //   messageBean.addCommand("CHOOSE_NUM");
+     //   messageBean.setLobbyPlayerState("CHOOSING_NUM_OF_PLAYERS");
+     //   messageBean.setPrompt("Choose the number of players, and the type of the game");
+     //   send(messageBean);
     }
 
     /**
@@ -77,16 +77,16 @@ public class Lobby {
      * @param inputCommand the input command containing information such as the sender's details
      */
     public void registerPlayer(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        messageBean.setLobbyPlayerState("WAIT"); //UNA VOLTA MESSO NELLO STATO DI WAIT GLI VENGONO TOLTI TUTTI I COMANDI(DA SCRIVERE NELLO STATO CONCRETO DEL LIGHTPLAYERSTATE), normalmente nel controller tale rimozione comandi é fatta lato server, qui sarebbe scomodo
-        messageBean.setPrompt("Wait until all players have joined");
-        send(messageBean);
-        stateMap.put(inputCommand.getSender(), LobbyPlayerState.WAIT);
-        players.add(inputCommand.getSender());
-        if (stateMap.size() == maxPlayers) {
-            isOpen = false;
-            startGame();
-        }
+      //  MessageBean messageBean = new MessageBean(inputCommand.getSender());
+       // messageBean.setLobbyPlayerState("WAIT"); //UNA VOLTA MESSO NELLO STATO DI WAIT GLI VENGONO TOLTI TUTTI I COMANDI(DA SCRIVERE NELLO STATO CONCRETO DEL LIGHTPLAYERSTATE), normalmente nel controller tale rimozione comandi é fatta lato server, qui sarebbe scomodo
+     //   messageBean.setPrompt("Wait until all players have joined");
+      //  send(messageBean);
+      //  stateMap.put(inputCommand.getSender(), LobbyPlayerState.WAIT);
+      //  players.add(inputCommand.getSender());
+      //  if (stateMap.size() == maxPlayers) {
+      //      isOpen = false;
+      //      startGame();
+      //  }
     }
 
     /**
@@ -108,7 +108,7 @@ public class Lobby {
                 return;
             }
             maxPlayers = num;
-            messageBean.setLobbyPlayerState("WAIT");
+         //   messageBean.setLobbyPlayerState("WAIT");
             messageBean.setPrompt("Wait until all players have joined");
             isOpen = true;
             send(messageBean);

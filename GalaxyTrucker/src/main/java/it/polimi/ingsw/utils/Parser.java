@@ -35,7 +35,7 @@ public class Parser {
      */
     public static String removeFirstToken(String input) {
         String[] words = input.split(" ", 2);
-        return (words.length > 1) ? words[1] : ""
+        return (words.length > 1) ? words[1] : "";
 
     }
 }

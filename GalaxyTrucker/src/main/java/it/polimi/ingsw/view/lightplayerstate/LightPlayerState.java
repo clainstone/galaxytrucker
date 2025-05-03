@@ -16,7 +16,7 @@ import java.util.*;
  * within the application. It provides a framework for handling user commands,
  * managing actions and behaviors both locally and remotely, and interacting
  * with the corresponding player view. Subclasses define the specific behavior
- * for various player states. Every of these states has a corresponding state in the server that executes
+ * for various player states. Almost every of these states has a corresponding state in the server that executes
  * business logic on the remote model.
  */
 public abstract class LightPlayerState {
@@ -41,7 +41,8 @@ public abstract class LightPlayerState {
 
     /**
      * The default fallback command that is executed when no specific local commands
-     * are available.
+     * are available. This is a type of command that is executed when a player doesn't need
+     * to specify the name of the command(to say yes or no)
      */
     private ViewCommand defaultLocalCommand;
 
@@ -86,15 +87,14 @@ public abstract class LightPlayerState {
         this.commandRegistry = commandRegistry;
         localCommandMap = new HashMap<>();
         remoteCommandList = new ArrayList<>();
-
-
         initializeLocalCommands();
-
+        initializeDefaultCommand();
         //merges command registry sent by the server with local command registry
         initializeRemoteCommands(commandRegistry);
 
         //get the reference to the drawer class, this can be DrawTUI or DrawGUI
         this.draw = playerView.getDrawer();
+        renderCurrentState();
     }
 
     /**
@@ -180,7 +180,7 @@ public abstract class LightPlayerState {
         InputCommand inputCommand = new InputCommand();
         Scanner scanner = new Scanner(string);
 
-        //Security checks are done by caller.
+        //Security checks are done by the caller.
         CommandName commandName = CommandName.valueOf(scanner.next());
 
         String playerName = playerView.getNickname();
@@ -234,13 +234,16 @@ public abstract class LightPlayerState {
      * Every local command(not to be sent to the server) can be mapped to:
      * -1 A local private function(even multiples) with no draw actions(to be defined every time, for example to set the nick
      * or to choose network technology).
-     * -2 {@code renderCurrentState} method of this class that calls renderCurrentState of DrawTUI class
-     * -3 {@code executeDrawCommand} method of this class that calls executeDrawCommand of DrawTUI class
-     * -4 {@code renderLastDrawCommand} method of this class that calls renderLastDrawCommand of DrawTUI class
+     * -2 {@code renderCurrentState} method of this class that calls renderCurrentState of Draw interface
+     * -3 {@code executeDrawCommand} method of this class that calls executeDrawCommand of Draw interface
+     * -4 {@code renderLastDrawCommand} method of this class that calls renderLastDrawCommand of Draw interface
      * Note : every implementation of this class should contain a list of initializeLocalCommand() method.
      * In this method you can also initialize the defaultCommand with {@code setDefaultLocalCommand} method
      */
     protected abstract void initializeLocalCommands();
+
+    protected abstract void initializeDefaultCommand();
+
 
     /**
      * Initializes the remote commands in the command registry by iterating through the list
@@ -303,10 +306,9 @@ public abstract class LightPlayerState {
 
     /**
      * Renders the current state of the player by delegating the rendering task to the associated Draw instance.
-     * @param command the command string that determines how the current state should be rendered
      */
-    protected void renderCurrentState(String command){
-        draw.renderCurrentState(playerStateName, command);
+    protected void renderCurrentState(){
+        draw.renderCurrentState(playerStateName);
     }
 
     /**

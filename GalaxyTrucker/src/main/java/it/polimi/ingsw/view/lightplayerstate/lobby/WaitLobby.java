@@ -15,4 +15,9 @@ public class WaitLobby extends LightPlayerState {
     protected void initializeLocalCommands() {
 
     }
+
+    @Override
+    protected void initializeDefaultCommand() {
+
+    }
 }

@@ -4,6 +4,7 @@ package it.polimi.ingsw.view.tui;
 //il giocatore può scegliere se usare RMI o socket (e quindi, quale ClientController usare
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
@@ -19,10 +20,12 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.Scanner;
 
 /**
  * Communicates directly with the player.
  * It does so by displaying outputs and by taking in input Strings, and by passing them to the network module in order to be correctly processed.
+ *
  * @author Alessandro Palliccia
  */
 public class TUIPlayerView implements PlayerView {
@@ -52,12 +55,26 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
+        lightPlayerState = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY.createState(this, null);
+        runCli();
+    }
+
+    private void runCli() {
+        Scanner scan = new Scanner(System.in);
+        while (true) {
+            System.out.print("> ");
+            String string = scan.nextLine();
+            synchronized (localGame) {
+                lightPlayerState.acceptCommand(string);
+            }
+        }
     }
 
     /**
      * Updates the view model based on the provided {@link MessageBean} instance.
      * This method delegates the update operation to a {@code ViewModelUpdater}.
      * This method is synchronized on the local ViewModel.
+     *
      * @param message the {@code MessageBean} object containing the necessary data to update the view model
      */
     @Override
@@ -67,6 +84,7 @@ public class TUIPlayerView implements PlayerView {
 
     /**
      * Prints the provided message to the standard output.
+     *
      * @param message the message to be printed
      */
     @Override
@@ -79,6 +97,7 @@ public class TUIPlayerView implements PlayerView {
      * Sends a command to the server using the appropriate network technology.
      * If the current network technology is RMI, the method sends the command via
      * Remote Method Invocation. Otherwise, it uses a socket-based communication.
+     *
      * @param command the {@code InputCommand} instance containing the details of the command
      *                to be sent to the server.
      * @throws RemoteException if an error occurs during the RMI execution.
@@ -91,6 +110,7 @@ public class TUIPlayerView implements PlayerView {
     /**
      * Establishes a connection to the server using RMI
      * This method delegates the connection operation to the {@code clientRMI} instance.
+     *
      * @param command the {@code InputCommand} instance containing the details
      *                necessary to initiate the connection with the server.
      * @throws RemoteException if a communication error occurs during the RMI interaction.
@@ -114,6 +134,7 @@ public class TUIPlayerView implements PlayerView {
     /**
      * Updates the current state of the LightPlayerState for this player view.
      * This is used by {@code UpdateViewModel} method
+     *
      * @param nextLightPlayerState the new LightPlayerState to transition into
      */
     public void transition(LightPlayerState nextLightPlayerState) {
@@ -126,7 +147,8 @@ public class TUIPlayerView implements PlayerView {
      * This method sets up an RMI registry connection and locates a remote server object
      * using the server name. Once the server is found, it initializes a new ClientRMI instance
      * to handle interactions with the remote server.
-     * @throws RemoteException if a communication error occurs during the RMI connection setup.
+     *
+     * @throws RemoteException   if a communication error occurs during the RMI connection setup.
      * @throws NotBoundException if the specified server name is not bound in the RMI registry.
      */
     public void createRMIClient() throws RemoteException, NotBoundException {
@@ -135,21 +157,21 @@ public class TUIPlayerView implements PlayerView {
         Registry registry = LocateRegistry.getRegistry(RMI_IP, RMI_REGISTRY_PORT);
         String RMI_SERVER_NAME = "ServerRMI";
         VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
-        new ClientRMI(server, this);
+        clientRMI = new ClientRMI(server, this);
     }
 
     @Override
-   public Draw getDrawer() {
+    public Draw getDrawer() {
         return drawTui;
-   }
+    }
 
-   public void setNickname(String nickname) {
+    public void setNickname(String nickname) {
         this.nickname = nickname;
-   }
+    }
 
-   public String getNickname() {
+    public String getNickname() {
         return nickname;
-   }
+    }
 
     public String getLastPromptArrivedFromServer() {
         return lastPromptArrivedFromServer;

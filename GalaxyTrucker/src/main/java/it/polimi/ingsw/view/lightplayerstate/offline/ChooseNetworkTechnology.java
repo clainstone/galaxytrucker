@@ -5,6 +5,12 @@ import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
 public class ChooseNetworkTechnology extends LightPlayerState {
 
 
@@ -12,8 +18,35 @@ public class ChooseNetworkTechnology extends LightPlayerState {
         super(playerView, commandRegistry, playerStateName);
     }
 
+    //No need to create local commands in this state, there
     @Override
-    protected void initializeLocalCommands() {
+    protected void initializeLocalCommands() {}
+
+    @Override
+    protected void initializeDefaultCommand() {
+        setDefaultLocalCommand(this::networkTechnologyChoice);
+    }
+
+    private void networkTechnologyChoice(String attributes){
+        Scanner scanner = new Scanner(attributes);
+        try{
+            int choice = scanner.nextInt();
+            if(choice == 1){
+                playerView.createRMIClient();
+                playerView.transition(PlayerStateName.CHOOSE_NICKNAME.createState(playerView, null));
+            }
+            else if(choice == 2){
+                showError("aha you can't, we didn't developed socket yet");
+            }
+            else{
+                showError("Please enter 1 or 2");
+            }
+        }
+        catch(NoSuchElementException e){
+            showError("Invalid input");
+        } catch (RemoteException | NotBoundException e) {
+            showError("Error creating RMI client");
+        }
 
     }
 }

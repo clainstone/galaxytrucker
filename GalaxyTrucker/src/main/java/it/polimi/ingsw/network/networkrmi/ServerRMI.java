@@ -156,7 +156,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private void handleDisconnectedClient(String playerNickname) {
         InputCommand inputCommand = new InputCommand();
         inputCommand.setSender(playerNickname);
-        inputCommand.setCommand("DISCONNECT");
+        //inputCommand.setCommand("DISCONNECT");
         disconnect(inputCommand);
     }
 

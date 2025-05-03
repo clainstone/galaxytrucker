@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
+import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 
 public interface PlayerView {
@@ -16,4 +17,5 @@ public interface PlayerView {
     public String getLastPromptArrivedFromServer();
     public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer);
     public void transition(LightPlayerState lightPlayerState);
+    public void createRMIClient()throws RemoteException, NotBoundException;
 }

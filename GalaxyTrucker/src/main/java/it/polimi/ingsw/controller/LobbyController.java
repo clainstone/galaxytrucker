@@ -32,16 +32,16 @@ public class LobbyController implements Controller {
      */
     @Override
     public void acceptMessage(InputCommand message) {
-        String command = message.getCommand();
-        if (command.equals("CONNECT")) {
-            addPlayerToLobbyOrCreateANewOne(message);
-        } else if (command.equals("CHOOSE_NUM")) {
-            chooseNumOfPlayers(message);
-        } else if (command.equals("DISCONNECT")) {
-            disconnect(message);
-        } else {
-            logger.error("Client sends an invalid command,that command should be checked in the client");
-        }
+        //String command = message.getCommand();
+       // if (command.equals("CONNECT")) {
+       //     addPlayerToLobbyOrCreateANewOne(message);
+       // } else if (command.equals("CHOOSE_NUM")) {
+        //    chooseNumOfPlayers(message);
+       // } else if (command.equals("DISCONNECT")) {
+       //     disconnect(message);
+       // } else {
+      //      logger.error("Client sends an invalid command,that command should be checked in the client");
+      //  }
     }
 
     /**

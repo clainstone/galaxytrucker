@@ -12,7 +12,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void renderCurrentState(PlayerStateName stateName, String command) {
+    public void renderCurrentState(PlayerStateName stateName) {
 
     }
 

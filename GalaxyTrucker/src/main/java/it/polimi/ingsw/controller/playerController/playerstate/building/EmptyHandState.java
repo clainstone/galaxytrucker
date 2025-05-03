@@ -248,7 +248,7 @@ public class EmptyHandState extends PlayerState {
                 ShipComponent component = shipDiscart.removeComponent(whichComponent);
                 messageBean.setPlayer(getPlayer());
                 ship.setComponentAt(coordinates, component);
-                messageBean.setNewlyPlacedComponent(component);
+              //  messageBean.setNewlyPlacedComponent(component);
                 getPlayer().getLastPlacedComponent().setIsSoldered(true);
                 getPlayer().setLastPlacedComponent(component);
                 messageBean.setPrompt("You placed that component at" + coordinates.toString());
@@ -281,7 +281,7 @@ public class EmptyHandState extends PlayerState {
             y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
-            messageBean.setRemovedComponentFromShip(shipComponent);
+         //   messageBean.setRemovedComponentFromShip(shipComponent);
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(getPlayer()); //non é necessario rimuovere anche le coordinate
             messageBean.setPrompt("You removed the component, now is back in your hand");

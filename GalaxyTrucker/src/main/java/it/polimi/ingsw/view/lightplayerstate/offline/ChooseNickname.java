@@ -13,6 +13,11 @@ public class ChooseNickname extends LightPlayerState {
 
     @Override
     protected void initializeLocalCommands() {
+;
+    }
+
+    @Override
+    protected void initializeDefaultCommand() {
 
     }
 }
