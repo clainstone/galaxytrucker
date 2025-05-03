@@ -51,7 +51,7 @@ public class DrawTUI implements Draw {
         this.playerView = playerView;
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
-
+        new DrawTUICommandMapper(drawCommands, stateDefaultDrawCommands, this).start();
     }
 
     /**
@@ -67,16 +67,21 @@ public class DrawTUI implements Draw {
      * of newline characters between them for separation.
      */
     private String mergePromptWithVisual(String prompt, String visual) {
-        StringBuilder mergedContent = new StringBuilder(visual);
+        if(prompt!=null) {
+            StringBuilder mergedContent = new StringBuilder(visual);
 
-        // Add a specified number of newline characters for separation
-        mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
+            // Add a specified number of newline characters for separation
+            mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
 
-        // Append the prompt content after the newlines
-        mergedContent.append(prompt);
+            // Append the prompt content after the newlines
+            mergedContent.append(prompt);
 
-        // Return the final combined string
-        return mergedContent.toString();
+            // Return the final combined string
+            return mergedContent.toString();
+        }
+        else{
+            return visual;
+        }
     }
 
     /*
@@ -198,13 +203,12 @@ public class DrawTUI implements Draw {
      * @return a string representing the network technology choices available to the user.
      */
     String printNetworkChoice(String attributes) {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("Select a network technology");
-        stringBuilder.append(NEWLINE);
-        stringBuilder.append("1 : Remote method invocation (RMI)");
-        stringBuilder.append(NEWLINE);
-        stringBuilder.append("2 : Socket");
-        return stringBuilder.toString();
+        String stringBuilder = "Select a network technology" +
+                NEWLINE +
+                "1 : Remote method invocation (RMI)" +
+                NEWLINE +
+                "2 : Socket";
+        return stringBuilder;
     }
 
 

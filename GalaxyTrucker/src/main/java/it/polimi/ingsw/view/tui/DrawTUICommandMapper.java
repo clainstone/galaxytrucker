@@ -33,7 +33,7 @@ public class DrawTUICommandMapper {
     }
 
     private void map(){
-
+        chooseNetworkTechnology(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
     }
 
     //This can be called once for every state
