@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /**
  * Controller that manages the logic behind the Lobbies.
-
+ *
  * @author Daniele Panza
  */
 public class LobbyController implements Controller {
@@ -29,6 +29,7 @@ public class LobbyController implements Controller {
 
     /**
      * Handles the incoming messages and processes them based on the command type.
+     *
      * @param message the incoming {@code InputCommand} containing the command to process
      */
     @Override
@@ -49,61 +50,70 @@ public class LobbyController implements Controller {
     }
 
     /**
-     * Executes the given operation on the lobby containing the player from the command.
-     * Logs an error if no matching lobby is found.
-     * @param command   the command containing the player information
-     * @param operation the operation to execute on the matching lobby
+     * Disconnects all players in that lobby.
+     *
+     * @param command the input command containing the player information to disconnect
      */
-    private void executeOnPlayerLobby(InputCommand command, Consumer<Lobby> operation) {
+    private void disconnect(InputCommand command) {
         String player = command.getSender();
-        for (Lobby lobby : lobbies) {
-            synchronized (lobby) {
+        synchronized (lobbies) {
+            for (Lobby lobby : lobbies) {
                 if (lobby.isOpen() && !lobby.isFull()) {
                     if (lobby.getPlayers().contains(player)) {
-                        operation.accept(lobby);
+                        lobby.disconnect(command);
                         return;
                     }
                 }
             }
         }
-        logger.debug("Command name in executeOnPlayerLobby function is : " + command.getCommand());
-        if (command.getCommand().equals(CommandName.CONNECT)){
-            createNewLobby(this, command);
-        } else {
-            logger.error("The player should be able to see his lobby in this state");
-        }
+        logger.debug("Player" + command.getSender() + "asked to disconnect right after that another player did it");
     }
 
     /**
-     * Disconnects a player from their associated lobby.
-     * Executes the "disconnect" operation on the lobby linked to the player specified in the command.
-     * @param command the input command containing the player information to disconnect
-     */
-    private void disconnect(InputCommand command) {
-        executeOnPlayerLobby(command, lobby -> lobby.disconnect(command));
-    }
-
-    /**
-     * Handles the process of selecting the number of players for a lobby.
+     * Handles the process of selecting the number of players for a lobby(also selecting the type of the game).
      * Delegates the operation to the appropriate lobby based on the player specified in the command.
+     *
      * @param command the input command containing the player's information
      */
     private void chooseNumOfPlayers(InputCommand command) {
-        executeOnPlayerLobby(command, lobby -> lobby.chooseNumOfPlayers(command));
+        String player = command.getSender();
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
+                if (lobby.isOpen() && !lobby.isFull()) {
+                    if (lobby.getPlayers().contains(player)) {
+                        lobby.chooseNumOfPlayers(command);
+                        return;
+                    }
+                }
+            }
+        }
+        logger.error("The player" + command.getSender() + "should be able to see his lobby");
     }
 
     /**
-     * Adds a player to an existing lobby or creates a new lobby if the player is not already in one..
+     * Adds a player to an existing lobby or creates a new lobby if the player is not already in one.
+     *
      * @param command the input command containing the player's details and command type
      */
     private void addPlayerToLobbyOrCreateANewOne(InputCommand command) {
-        executeOnPlayerLobby(command, lobby -> {
-            lobby.registerPlayer(command);
-        });
+        String player = command.getSender();
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
+                if (lobby.isOpen() && !lobby.isFull()) {
+                    if (lobby.getPlayers().contains(player)) {
+                        lobby.registerPlayer(command);
+                        return;
+                    }
+                }
+            }
+        }
+        createNewLobby(this, command);
+        logger.debug(command.getSender() + "is creating a new lobby");
     }
 
     /**
      * Sends a lobby update to the server with the provided message.
+     *
      * @param messageBean the message containing the details of the lobby update to be sent
      */
     public void sendLobbyUpdate(MessageBean messageBean) {
@@ -112,6 +122,7 @@ public class LobbyController implements Controller {
 
     /**
      * Removes the specified lobby from the list of active lobbies.
+     *
      * @param lobby the lobby to be removed
      */
     public void removeLobby(Lobby lobby) {
@@ -121,6 +132,7 @@ public class LobbyController implements Controller {
     /**
      * Starts a new game session using the specified players and game type.
      * Delegates the game initialization to the server.
+     *
      * @param players  the list of player names who will participate in the game
      * @param gameType the type of game; {@code true} for level two game, {@code false} for trial
      */
@@ -131,6 +143,7 @@ public class LobbyController implements Controller {
     /**
      * Removes all occurrences of the specified player from the system.
      * Delegates the removal operation to the server.
+     *
      * @param player the name of the player whose occurrences are to be removed
      */
     public void removePlayerOccurences(String player) {

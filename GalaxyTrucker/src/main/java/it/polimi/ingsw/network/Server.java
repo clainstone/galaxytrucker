@@ -41,7 +41,7 @@ public class Server {
     private static final String SERVER_NAME = "Server";
 
     // Class fields
-    private ReentrantLock mapsLock;
+    private final ReentrantLock mapsLock=new ReentrantLock();
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
     private ConcurrentHashMap<String, Controller> playerToControllers;
@@ -56,15 +56,12 @@ public class Server {
     }
 
     public Server() throws RemoteException {
-        initializeLocks();
         initializeCollections();
         setupRMIServer();
         initializeLobbyController();
     }
 
-    private void initializeLocks() {
-        mapsLock = new ReentrantLock();
-    }
+
 
     private void initializeCollections() {
         controllerToPlayers = new ConcurrentHashMap<>();
@@ -290,6 +287,11 @@ public class Server {
         synchronized (mapsLock) {
             return playerToControllers.containsKey(player) && !disconnectedPlayers.contains(player);
         }
+    }
+
+
+    public ReentrantLock getMapsLock() {
+        return mapsLock;
     }
 
 

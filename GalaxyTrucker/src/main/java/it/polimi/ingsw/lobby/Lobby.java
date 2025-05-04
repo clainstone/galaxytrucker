@@ -32,6 +32,7 @@ public class Lobby {
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
      * where he needs to choose the number of players, and if he desires to start(eventually) a trial game.
+     *
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
@@ -84,6 +85,7 @@ public class Lobby {
 
     /**
      * Checks if the lobby is open to registrations.
+     *
      * @return {@code true} if the lobby is open, otherwise {@code false}
      */
     public boolean isOpen() {
@@ -114,6 +116,7 @@ public class Lobby {
      * provided, ensures it is between the acceptable range, and updates the lobby state
      * accordingly. If the input is valid, the lobby is opened for player registration.
      * If the input is invalid, an appropriate prompt message is sent to the sender.
+     *
      * @param inputCommand the input command containing the sender's details and the input data,
      *                     which is expected to be a number representing the desired number of players.
      */
@@ -191,4 +194,16 @@ public class Lobby {
         return new ArrayList<>(stateMap.keySet());
     }
 
+    /**
+     * Determines if the lobby is in the setup phase.
+     * The lobby is considered to be setting up if there is exactly one player
+     * and that player is in the state of choosing the number of players.
+     * @return {@code true} if the lobby has one player and the player's state is
+     *         {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
+     */
+    public boolean isLobbySettingUp() {
+        if (players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
+            return true;
+        } else return false;
+    }
 }
