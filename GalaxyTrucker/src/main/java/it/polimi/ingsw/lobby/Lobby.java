@@ -41,7 +41,7 @@ public class Lobby {
         setPlayerNickName(inputCommand);
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         messageBean = createCommandRegistry(messageBean);
-        messageBean.setPlayerStateName(PlayerStateName.WAIT_LOBBY);
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
         send(messageBean);
     }
 

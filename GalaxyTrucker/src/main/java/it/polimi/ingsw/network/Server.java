@@ -41,7 +41,7 @@ public class Server {
     private static final String SERVER_NAME = "Server";
 
     // Class fields
-    private final ReentrantLock mapsLock=new ReentrantLock();
+    private final ReentrantLock mapsLock = new ReentrantLock();
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
     private ConcurrentHashMap<String, Controller> playerToControllers;
@@ -60,7 +60,6 @@ public class Server {
         setupRMIServer();
         initializeLobbyController();
     }
-
 
 
     private void initializeCollections() {
@@ -91,6 +90,7 @@ public class Server {
      * Performs actions on the model,
      * or lobbies while waiting for the game to start.
      * It is performed exclusively for incoming messages via the RMI framework
+     *
      * @param inputCommand the command to be executed
      * @throws RemoteException
      */
@@ -114,6 +114,7 @@ public class Server {
 
     /**
      * Sends an update to a player that is still in lobby.
+     *
      * @param messageBean the message containing the details of the update to be sent,
      *                    including the receiver information.
      */
@@ -131,6 +132,7 @@ public class Server {
      * Sends an update to all players associated with a given game controller.
      * This method checks each player associated with the specified game controller
      * to see if they are using RMI technology.
+     *
      * @param messageBean    the message containing the details of the update to be sent
      * @param gameController the game controller associated with the players to be updated
      */
@@ -153,14 +155,16 @@ public class Server {
      */
     public void startGame(ArrayList<String> players, boolean isTrial) {
         // Create command with game attributes
-        HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
-        InputCommand inputCommand = new InputCommand();
-        inputCommand.setAttributesMap(attributesMap);
+        synchronized (mapsLock) {
+            HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
+            InputCommand inputCommand = new InputCommand();
+            inputCommand.setAttributesMap(attributesMap);
 
-        // Start game thread
-        Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
-        gameThread.setName("GameSession-" + System.currentTimeMillis());
-        gameThread.start();
+            // Start game thread
+            Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
+            gameThread.setName("GameSession-" + System.currentTimeMillis());
+            gameThread.start();
+        }
     }
 
     /**
@@ -189,11 +193,9 @@ public class Server {
      * @param players        list of player names
      */
     private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
-        synchronized (mapsLock) {
-            controllerToPlayers.put(gameController, players);
-            for (String player : players) {
-                playerToControllers.put(player, gameController);
-            }
+        controllerToPlayers.put(gameController, players);
+        for (String player : players) {
+            playerToControllers.put(player, gameController);
         }
     }
 
@@ -264,6 +266,7 @@ public class Server {
             disconnectedPlayers.remove(player);
         }
     }
+
     /**
      * Removes any occurrences of the specified player from the player-to-controller mapping.
      * This method ensures thread safety by synchronizing on the mapsLock object.
@@ -279,9 +282,10 @@ public class Server {
     /**
      * Checks whether a given player's name exists in the player-to-controller mapping
      * or the list of disconnected players.
+     *
      * @param player the name of the player to look up
      * @return false if the player is not mapped to any controller or is in the disconnected players list,
-     *         true otherwise
+     * true otherwise
      */
     public boolean lookUpForName(String player) {
         synchronized (mapsLock) {
