@@ -72,7 +72,7 @@ public class Server {
         disconnectedPlayers = new CopyOnWriteArrayList<>();
     }
 
-    private void setupRMIServer() throws RemoteException {
+    private void setupRMIServer() {
         try {
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
@@ -81,7 +81,7 @@ public class Server {
             System.out.println("Server bound.");
             this.serverRMI = server;
         } catch (RemoteException e) {
-            logger.error("RMI server setup failed");
+            logger.error("RMI server setup failed", e);
         }
     }
 
@@ -103,6 +103,7 @@ public class Server {
         // Register new player if needed
         synchronized (mapsLock) {
             if (!playerToControllers.containsKey(sender)) {
+                logger.debug("Player was not found, now is inserted in the list." + "Command: " + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
             }
             controller = playerToControllers.get(sender);
@@ -251,7 +252,9 @@ public class Server {
      * @param player the name of the player to be added to the disconnected players list
      */
     public void addDisconnectedPlayer(String player) {
-        disconnectedPlayers.add(player);
+        synchronized (mapsLock) {
+            disconnectedPlayers.add(player);
+        }
     }
 
     /**
@@ -260,9 +263,10 @@ public class Server {
      * @param player the name of the player to be removed from the disconnected players list
      */
     public void removeDisconnectedPlayer(String player) {
-        disconnectedPlayers.remove(player);
+        synchronized (mapsLock) {
+            disconnectedPlayers.remove(player);
+        }
     }
-
     /**
      * Removes any occurrences of the specified player from the player-to-controller mapping.
      * This method ensures thread safety by synchronizing on the mapsLock object.
@@ -279,11 +283,13 @@ public class Server {
      * Checks whether a given player's name exists in the player-to-controller mapping
      * or the list of disconnected players.
      * @param player the name of the player to look up
-     * @return true if the player is not mapped to any controller or is in the disconnected players list,
-     *         false otherwise
+     * @return false if the player is not mapped to any controller or is in the disconnected players list,
+     *         true otherwise
      */
     public boolean lookUpForName(String player) {
-        return !playerToControllers.containsKey(player) || disconnectedPlayers.contains(player);
+        synchronized (mapsLock) {
+            return playerToControllers.containsKey(player) && !disconnectedPlayers.contains(player);
+        }
     }
 
 

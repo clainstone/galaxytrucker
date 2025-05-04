@@ -69,11 +69,11 @@ public abstract class LightPlayerState {
     private PlayerStateName playerStateName;
 
 
-
     /**
      * Constructs a new instance of LightPlayerState.
      * This constructor initializes the player state with the provided PlayerView
      * and merges the local and remote command registries.
+     *
      * @param playerView      the {@code PlayerView} instance associated with this player state;
      *                        used for interacting with the player and managing view operations.
      * @param commandRegistry the {@code CommandRegistry} containing remote commands to be merged
@@ -105,18 +105,17 @@ public abstract class LightPlayerState {
      * - If it matches a local command, executes it directly within the view (used for UI actions)
      * - If it matches a remote command, packages it as an InputCommand and sends it to the server
      * - If no match is found, shows an error message(to the player)
+     *
      * @param string the input string representing the command to be executed
      */
     public void acceptCommand(String string) {
         if (localCommandMap.isEmpty() && remoteCommandList.isEmpty()) {
             //executes default local command(cases when it's necessary to say yes or no, or to type a value)
             defaultLocalCommand.execute(string);
-        }
-        else if(localCommandMap.isEmpty() && remoteCommandList.size()==1) {
-             //executes default remote command(the only one that arrived from server)
+        } else if (localCommandMap.isEmpty() && remoteCommandList.size() == 1) {
+            //executes default remote command(the only one that arrived from server)
             executeDefaultRemoteCommand(string);
-        }
-        else {
+        } else {
             Scanner scanner = new Scanner(string);
             //Security check
             CommandName commandName = null;
@@ -156,22 +155,46 @@ public abstract class LightPlayerState {
         }
     }
 
-    private void executeDefaultRemoteCommand(String string){
-      String result = addCommandNameToHead(string);
-      try{
-          InputCommand inputCommand = createInputCommand(result);
-          if (inputCommand != null) {
-              sendCommand(inputCommand);
-          } else throw new NullPointerException("Input command is null");
-      } catch (InvalidInputException e) {
-          playerView.getDrawer().showError("Invalid attributes number");
-      }
+
+    /**
+     * Executes the default remote command based on the provided string input.
+     * This method processes the given command string by appending a command name(the only one that is present in remoteCommandsList)
+     * to its beginning, creating an InputCommand object, and sending it to the server.
+     */
+    private void executeDefaultRemoteCommand(String string) {
+        String result = addCommandNameToHead(string);
+        try {
+            InputCommand inputCommand = createInputCommand(result);
+            if (inputCommand != null) {
+                //The standard connect command name is CONNECT
+                if (inputCommand.getCommand().equals(CommandName.CONNECT)) {
+                    connect(inputCommand);
+                }
+                //The standard disconnect command name is DISCONNECT
+                else if (inputCommand.getCommand().equals(CommandName.DISCONNECT)) {
+                    disconnect(inputCommand);
+                } else sendCommand(inputCommand);
+            } else throw new NullPointerException("Input command is null");
+        } catch (InvalidInputException e) {
+            playerView.getDrawer().showError("Invalid attributes number");
+        }
     }
 
+    /**
+     * Appends the command name from the {@code remoteCommandList} to the given string
+     * if exactly one command is present in the list. Throws an exception otherwise.
+     * This is when there is only one remote command to execute.
+     * @param string the input string to which the command name will be prepended
+     * @return a new string consisting of the command name, followed by a space, and then the provided string
+     * @throws IllegalStateException if the {@code remoteCommandList} contains zero or multiple elements
+     */
     private String addCommandNameToHead(String string) {
         String SPACE = " ";
-        CommandName commandName = remoteCommandList.getFirst();
-        return commandName.toString()+SPACE+string;
+        if (remoteCommandList.size() == 1) {
+            CommandName commandName = remoteCommandList.getFirst();
+            logger.info(commandName);
+            return commandName.toString() + SPACE + string;
+        } else throw new IllegalStateException("Only one remote command should be present in remoteCommandList");
     }
 
     /**
@@ -187,13 +210,47 @@ public abstract class LightPlayerState {
             draw.renderLastDrawCommand();
         } catch (RemoteException e) {
             draw.showError("An error occurred with RMI server");
+            logger.error(e);
         }
     }
+
+    /**
+     * Connects to the server using the specified {@code InputCommand}.
+     * This method invokes the {@code connect} operation of the associated {@code PlayerView}
+     * to establish the connection
+     *
+     * @param inputCommand the {@code InputCommand} instance containing the connection details
+     *                     to be sent to the {@code PlayerView}.
+     */
+    protected void connect(InputCommand inputCommand) {
+        try {
+            playerView.connect(inputCommand);
+        } catch (RemoteException e) {
+            draw.showError("An error occurred connecting to RMI server");
+            logger.error(e);
+        }
+    }
+
+    /**
+     * Disconnects the player from the server using the provided {@code InputCommand}.
+     *
+     * @param inputCommand the {@code InputCommand} containing the disconnection details
+     *                     to be processed by the {@code PlayerView}.
+     */
+    protected void disconnect(InputCommand inputCommand) {
+        try {
+            playerView.disconnect(inputCommand);
+        } catch (RemoteException e) {
+            draw.showError("An error occurred disconnecting from RMI server");
+        }
+    }
+
 
     /**
      * Creates an InputCommand object from the given string parameter by processing
      * and transforming the input into the corresponding command structure.
      * This command will be then sent to the server.
+     *
      * @param string the raw command string provided by the player or system input
      * @return an InputCommand object encapsulating the parsed command details
      */
@@ -276,11 +333,12 @@ public abstract class LightPlayerState {
      * Initializes the remote commands in the command registry by iterating through the list
      * of {@code CommandDefinition} objects provided in the given command registry and registering
      * each of them for remote execution.
+     *
      * @param commandRegistry the {@code CommandRegistry} instance containing the remote command definitions to be initialized;
      *                        if null, no remote commands will be initialized.
      */
-    private void initializeRemoteCommands(CommandRegistry commandRegistry) {
-        if(commandRegistry!=null) {
+    protected void initializeRemoteCommands(CommandRegistry commandRegistry) {
+        if (commandRegistry != null) {
             if (this.commandRegistry == null) {
                 this.commandRegistry = new CommandRegistry();
             }
@@ -294,10 +352,11 @@ public abstract class LightPlayerState {
     /**
      * Registers a new local command by adding its definition to the command registry. This function is responsible for mapping
      * a command name to its behavior within the local context of the player state.
-     * @param name the unique name of the command to be initialized
-     * @param hints a description or usage hints associated with the command
+     *
+     * @param name     the unique name of the command to be initialized
+     * @param hints    a description or usage hints associated with the command
      * @param keysList a list of parameter keys associated with the command, used for input processing
-     * @param command the command to map to.
+     * @param command  the command to map to.
      */
     protected void initializeLocalCommand(CommandName name, String hints, ArrayList<String> keysList, ViewCommand command) {
         commandRegistry.addCommand(new CommandDefinition(name, hints, keysList));
@@ -308,6 +367,7 @@ public abstract class LightPlayerState {
     /**
      * Registers a remote command by adding its definition to the command registry
      * and updating the list of remote commands with the command's name.
+     *
      * @param commandDefinition the definition of the command to initialize
      */
     private void initializeRemoteCommand(CommandDefinition commandDefinition) {
@@ -317,6 +377,7 @@ public abstract class LightPlayerState {
 
     /**
      * Retrieves the Draw instance associated with the current player state.
+     *
      * @return the Draw object used for rendering and managing display functionality
      */
     protected Draw getDrawer() {
@@ -325,22 +386,24 @@ public abstract class LightPlayerState {
 
     /**
      * Displays an error message to the user interface through the associated Draw instance.
+     *
      * @param error the error message to be displayed
      */
-    protected void showError(String error){
+    protected void showError(String error) {
         draw.showError(error);
     }
 
     /**
      * Renders the current state of the player by delegating the rendering task to the associated Draw instance.
      */
-    protected void renderCurrentState(){
+    protected void renderCurrentState() {
         draw.renderCurrentState(playerStateName);
     }
 
     /**
      * Executes a drawing command using the associated {@code Draw} instance.
      * This method takes the given command string and the current player's state name.
+     *
      * @param command the drawing command to be executed, represented as a string
      */
     protected void executeDrawCommand(String command) {
@@ -358,14 +421,12 @@ public abstract class LightPlayerState {
     /**
      * Sets the default local command to be executed when no specific local commands
      * are available or matched in the current player state.
+     *
      * @param defaultLocalCommand the {@code ViewCommand} instance to be set as the default command;
      */
     protected void setDefaultLocalCommand(ViewCommand defaultLocalCommand) {
         this.defaultLocalCommand = defaultLocalCommand;
     }
-
-
-
 
 
 }

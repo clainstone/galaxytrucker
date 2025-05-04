@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.lightplayerstate.offline;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
@@ -32,6 +33,7 @@ public class ChooseNetworkTechnology extends LightPlayerState {
             int choice = scanner.nextInt();
             if(choice == 1){
                 playerView.createRMIClient();
+                playerView.setNetworkTechnology(NetworkTechnology.RMI);
                 playerView.transition(PlayerStateName.CHOOSE_NICKNAME.createState(playerView, null));
             }
             else if(choice == 2){
@@ -46,6 +48,5 @@ public class ChooseNetworkTechnology extends LightPlayerState {
         } catch (RemoteException | NotBoundException e) {
             showError("Error creating RMI client");
         }
-
     }
 }

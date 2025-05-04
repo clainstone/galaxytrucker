@@ -4,18 +4,20 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.PlayerView;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.function.Consumer;
 
-public class ClientRMI implements VirtualViewRMI {
+public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Serializable {
     private final PlayerView playerView;
     private final VirtualServerRMI server;
     private ExecutorService executor;
 
-    public ClientRMI(VirtualServerRMI server, PlayerView playerView) {
+    public ClientRMI(VirtualServerRMI server, PlayerView playerView) throws RemoteException {
         this.server = server;
         this.playerView = playerView;
         executor = Executors.newSingleThreadExecutor();

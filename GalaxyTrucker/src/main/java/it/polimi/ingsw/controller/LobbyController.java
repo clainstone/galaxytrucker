@@ -36,10 +36,13 @@ public class LobbyController implements Controller {
         CommandName command = message.getCommand();
         if (command.equals(CommandName.CONNECT)) {
             addPlayerToLobbyOrCreateANewOne(message);
+            logger.debug("Player " + message.getSender() + " is joining a lobby");
         } else if (command.equals(CommandName.CHOOSE_NUM)) {
             chooseNumOfPlayers(message);
+            logger.debug("Player " + message.getSender() + " is choosing number of players");
         } else if (command.equals(CommandName.DISCONNECT)) {
             disconnect(message);
+            logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
         } else {
             logger.error("Client sends an invalid command,that command should be checked in the client");
         }
@@ -63,6 +66,7 @@ public class LobbyController implements Controller {
                 }
             }
         }
+        logger.debug("Command name in executeOnPlayerLobby function is : " + command.getCommand());
         if (command.getCommand().equals(CommandName.CONNECT)){
             createNewLobby(this, command);
         } else {
@@ -135,7 +139,8 @@ public class LobbyController implements Controller {
 
 
     private void createNewLobby(LobbyController lobbyController, InputCommand command) {
-        lobbies.add(new Lobby(lobbyController, command));
+        Lobby newLobby = new Lobby(lobbyController, command);
+        lobbies.add(newLobby);
     }
 
 

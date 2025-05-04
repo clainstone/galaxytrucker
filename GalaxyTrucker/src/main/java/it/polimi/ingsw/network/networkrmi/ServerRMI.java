@@ -5,11 +5,13 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
+import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
 import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -28,7 +30,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private final Object mapsLock = new Object();
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
 
-    public ServerRMI(Server server) {
+    public ServerRMI(Server server) throws RemoteException {
         this.server = server;
         viewMap = new ConcurrentHashMap<>();
         executorsMap = new ConcurrentHashMap<>();
@@ -49,6 +51,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
              */
             String sender = inputCommand.getSender();
             if(!lookupForDuplicateNickname(sender)) {
+                logger.debug("Nickname not taken");
                 viewMap.put(sender, client);
                 String nickname = inputCommand.getSender();
                 executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
@@ -128,6 +131,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             try {
                 virtualViewRMI.updateViewModel(messageBean);
             } catch (RemoteException e) {
+                logger.debug(e);
                 handleDisconnectedClient(messageBean.getReceiver());
             }
         } else {
@@ -155,8 +159,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     private void handleDisconnectedClient(String playerNickname) {
         InputCommand inputCommand = new InputCommand();
+        inputCommand.setCommand(CommandName.DISCONNECT);
         inputCommand.setSender(playerNickname);
-        //inputCommand.setCommand("DISCONNECT");
         disconnect(inputCommand);
     }
 
@@ -172,7 +176,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private void sendInvalidNameMessage(InputCommand inputCommand, VirtualViewRMI client) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
-        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+        messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
         try {
             client.updateViewModel(messageBean);
         }

@@ -107,6 +107,19 @@ public class TUIPlayerView implements PlayerView {
         else executeSocketCommand(command);
     }
 
+    @Override
+    public void connect(InputCommand command) throws RemoteException {
+        if(network.equals(NetworkTechnology.RMI)) connectToServerRMI(command);
+        else connectToSocket(command);
+    }
+
+
+    @Override
+    public void disconnect(InputCommand command) throws RemoteException {
+        if(network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
+        else disconnectFromSocket(command);
+    }
+
     /**
      * Establishes a connection to the server using RMI
      * This method delegates the connection operation to the {@code clientRMI} instance.
@@ -115,7 +128,7 @@ public class TUIPlayerView implements PlayerView {
      *                necessary to initiate the connection with the server.
      * @throws RemoteException if a communication error occurs during the RMI interaction.
      */
-    public void connectToServerRMI(InputCommand command) throws RemoteException {
+    private void connectToServerRMI(InputCommand command) throws RemoteException {
         clientRMI.connect(command);
     }
 
@@ -125,6 +138,14 @@ public class TUIPlayerView implements PlayerView {
 
     private void executeRMICommand(InputCommand command) throws RemoteException {
         clientRMI.execute(command);
+    }
+
+    public void connectToSocket(InputCommand command) {
+
+    }
+
+    public void disconnectFromSocket(InputCommand command) {
+
     }
 
     private void executeSocketCommand(InputCommand command) {
@@ -181,4 +202,12 @@ public class TUIPlayerView implements PlayerView {
         this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
         System.out.println(lastPromptArrivedFromServer);
     }
+
+    /**
+     * Sets the network technology to be used for communication by this player view.
+     */
+    public void setNetworkTechnology(NetworkTechnology network) {
+        this.network = network;
+    }
+
 }

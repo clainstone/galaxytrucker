@@ -2,6 +2,7 @@ package it.polimi.ingsw.messages;
 
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
 /**
@@ -10,7 +11,7 @@ import java.util.HashMap;
  * sender, unique message identifier, the specific command being executed, and an
  * associated set of attributes expressed as a key-value mapping.
  */
-public class InputCommand {
+public class InputCommand implements Serializable {
     private String type;
     private String sender;
     private Integer messageId;
@@ -20,7 +21,7 @@ public class InputCommand {
     public InputCommand() {
     }
 
-    public InputCommand(String type, String sender, CommandName command, HashMap<String, String> attributesMap, Integer messageId) {
+    public InputCommand( String sender, CommandName command, HashMap<String, String> attributesMap, Integer messageId) {
         this.type = type;
         this.sender = sender;
         this.messageId = messageId;

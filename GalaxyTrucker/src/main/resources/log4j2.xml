@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration name="GalaxyTrucker" status="WARN">
+<Configuration name="GalaxyTrucker" status="DEBUG">
     <Appenders>
-        <Console name="stdout" target="SYSTEM_OUT">
+        <Console name="Console" target="SYSTEM_OUT">
             <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} %p %m%n"/>
         </Console>
     </Appenders>
     <Loggers>
         <!-- Cambia il livello da ERROR a WARN per vedere meno log -->
-        <Root level="WARN">
+        <Root level="DEBUG">
             <!-- Usa "stdout" invece di "STDOUT" per far corrispondere il nome dell'appender -->
-            <AppenderRef ref="stdout"/>
+            <AppenderRef ref="Console"/>
         </Root>
 
-        <!-- Se vuoi silenziare specificamente i log di Log4j stesso -->
-        <Logger name="org.apache.logging.log4j" level="ERROR"/>
     </Loggers>
 </Configuration>
 

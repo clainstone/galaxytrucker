@@ -34,6 +34,7 @@ public class DrawTUICommandMapper {
 
     private void map(){
         chooseNetworkTechnology(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
+        chooseNickname(PlayerStateName.CHOOSE_NICKNAME);
     }
 
     //This can be called once for every state
@@ -68,10 +69,17 @@ public class DrawTUICommandMapper {
      * Draw command mapper for the specified state
      */
     private void chooseNetworkTechnology(PlayerStateName playerStateName){
+
+        //This is the view that the player sees when he enters this state
         grantStateDefaultCommand(playerStateName, drawTUI::printNetworkChoice);
+
+        //Note: in this case calls the grantCommands method are not needed.
+
     }
 
     private void chooseNickname(PlayerStateName playerStateName){
+
+        grantStateDefaultCommand(playerStateName, drawTUI::printNickChoice);
 
     }
 

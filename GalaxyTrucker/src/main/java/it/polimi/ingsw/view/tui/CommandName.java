@@ -1,6 +1,8 @@
 package it.polimi.ingsw.view.tui;
 
-public enum CommandName {
+import java.io.Serializable;
+
+public enum CommandName implements Serializable {
 
     //Lobby
 

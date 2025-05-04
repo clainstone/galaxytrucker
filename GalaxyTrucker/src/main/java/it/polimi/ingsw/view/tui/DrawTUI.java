@@ -203,12 +203,17 @@ public class DrawTUI implements Draw {
      * @return a string representing the network technology choices available to the user.
      */
     String printNetworkChoice(String attributes) {
-        String stringBuilder = "Select a network technology" +
+        String string = "Select a network technology" +
                 NEWLINE +
                 "1 : Remote method invocation (RMI)" +
                 NEWLINE +
                 "2 : Socket";
-        return stringBuilder;
+        return string;
+    }
+
+    String printNickChoice(String attributes) {
+        String string = "Type you nickname" + NEWLINE;
+        return string;
     }
 
 
