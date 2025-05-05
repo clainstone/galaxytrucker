@@ -56,15 +56,21 @@ public class LobbyController implements Controller {
      */
     private void disconnect(InputCommand command) {
         String player = command.getSender();
+        Lobby chosenLobby = null;
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
-                if (lobby.isOpen() && !lobby.isFull()) {
+                if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp()) {
                     if (lobby.getPlayers().contains(player)) {
-                        lobby.disconnect(command);
-                        return;
+                        chosenLobby = lobby;
                     }
                 }
             }
+        }
+        if(chosenLobby!=null) {
+            synchronized (chosenLobby) {
+                chosenLobby.disconnect(command);
+            }
+            return;
         }
         logger.debug("Player" + command.getSender() + "asked to disconnect right after that another player did it");
     }
@@ -77,38 +83,49 @@ public class LobbyController implements Controller {
      */
     private void chooseNumOfPlayers(InputCommand command) {
         String player = command.getSender();
-        for (Lobby lobby : lobbies) {
-            synchronized (lobby) {
+        Lobby chosenLobby = null;
+        synchronized (lobbies) {
+            for (Lobby lobby : lobbies) {
                 if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp()) {
                     if (lobby.getPlayers().contains(player)) {
-                        lobby.chooseNumOfPlayers(command);
-                        return;
+                        chosenLobby = lobby;
                     }
                 }
             }
         }
-        logger.error("The player" + command.getSender() + "should be able to see his lobby");
+        if(chosenLobby!=null) {
+            synchronized (chosenLobby) {
+                chosenLobby.chooseNumOfPlayers(command);
+            }
+            return;
+        }
     }
 
     /**
      * Adds a player to an existing lobby or creates a new lobby if the player is not already in one.
-     *
      * @param command the input command containing the player's details and command type
      */
     private void addPlayerToLobbyOrCreateANewOne(InputCommand command) {
         String player = command.getSender();
-        for (Lobby lobby : lobbies) {
-            synchronized (lobby) {
+        Lobby chosenLobby = null;
+        synchronized (lobbies) {
+            for (Lobby lobby : lobbies) {
                 if (lobby.isOpen() && !lobby.isFull()) {
                     if (lobby.getPlayers().contains(player)) {
-                        lobby.registerPlayer(command);
-                        return;
+                        chosenLobby = lobby;
                     }
                 }
             }
         }
-        createNewLobby(this, command);
-        logger.debug(command.getSender() + "is creating a new lobby");
+        if(chosenLobby!=null) {
+            synchronized (chosenLobby) {
+                chosenLobby.registerPlayer(command);
+            }
+        }
+        else {
+            createNewLobby(this, command);
+            logger.debug(command.getSender() + "is creating a new lobby");
+        }
     }
 
     /**

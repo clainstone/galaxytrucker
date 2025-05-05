@@ -35,6 +35,8 @@ public class DrawTUICommandMapper {
     private void map(){
         chooseNetworkTechnology(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
         chooseNickname(PlayerStateName.CHOOSE_NICKNAME);
+
+
     }
 
     //This can be called once for every state

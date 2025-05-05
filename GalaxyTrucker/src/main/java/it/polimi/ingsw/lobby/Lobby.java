@@ -101,7 +101,6 @@ public class Lobby {
      */
     public void registerPlayer(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        messageBean.setPlayerStateName(PlayerStateName.WAIT_LOBBY);
         send(messageBean);
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT_LOBBY);
         players.add(inputCommand.getSender());
@@ -132,8 +131,8 @@ public class Lobby {
                     return;
                 }
                 maxPlayers = num;
-                messageBean.setPlayerStateName(PlayerStateName.WAIT_LOBBY);
                 isOpen = true;
+                stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT_LOBBY);
                 send(messageBean);
             } catch (NumberFormatException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
@@ -143,6 +142,10 @@ public class Lobby {
                 messageBean.setPrompt("Please enter a valid field");
                 send(messageBean);
             }
+        } else {
+            MessageBean messageBean = new MessageBean(inputCommand.getSender());
+            messageBean.setPrompt("You already decided to choose num of players");
+            send(messageBean);
         }
     }
 
@@ -166,29 +169,28 @@ public class Lobby {
     }
 
     /**
-     * Disconnects a player from the lobby based on the provided input command.
-     * If the lobby has only one player, it removes the entire lobby and all player occurrences associated with the sender.
-     * Otherwise, it removes the player's state and occurrence from the lobby.
      *
-     * @param inputCommand the input command containing information about the sender who is disconnecting
+     * @param inputCommand
      */
     public void disconnect(InputCommand inputCommand) {
-        String player = inputCommand.getSender();
-        removePlayer(player);
-        if (players.isEmpty()) {
-            lobbyController.removeLobby(this);
+        for (String player : players) {
+            removePlayer(player);
         }
+        lobbyController.removeLobby(this);
     }
 
     /**
      * Removes a player from the lobby and notifies the lobby controller.
-     *
      * @param player the player to remove
      */
     private void removePlayer(String player) {
         stateMap.remove(player);
         players.remove(player);
         lobbyController.removePlayerOccurences(player);
+        MessageBean messageBean = new MessageBean(player);
+
+        //notify to ServerSocket/ServerRMI that the connection with this player should be closed.
+        messageBean.setPoison(true);
     }
 
 
@@ -200,7 +202,6 @@ public class Lobby {
      * Determines if the lobby is in the setup phase.
      * The lobby is considered to be setting up if there is exactly one player
      * and that player is in the state of choosing the number of players.
-     *
      * @return {@code true} if the lobby has one player and the player's state is
      * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
      */

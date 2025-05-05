@@ -90,7 +90,6 @@ public class Server {
      * Performs actions on the model,
      * or lobbies while waiting for the game to start.
      * It is performed exclusively for incoming messages via the RMI framework
-     *
      * @param inputCommand the command to be executed
      * @throws RemoteException
      */
