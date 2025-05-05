@@ -79,7 +79,7 @@ public class LobbyController implements Controller {
         String player = command.getSender();
         for (Lobby lobby : lobbies) {
             synchronized (lobby) {
-                if (lobby.isOpen() && !lobby.isFull()) {
+                if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp()) {
                     if (lobby.getPlayers().contains(player)) {
                         lobby.chooseNumOfPlayers(command);
                         return;

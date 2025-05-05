@@ -66,17 +66,17 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Disconnects the player from this server and sends the disconnection message to the main server.
+     *
      * @param inputCommand the command containing disconnection information
      */
     @Override
     public void disconnect(InputCommand inputCommand) {
         String nickname = inputCommand.getSender();
+        VirtualViewRMI client;
         synchronized (mapsLock) {
-            VirtualViewRMI client = viewMap.get(nickname);
-
+            client = viewMap.get(nickname);
             //If client is null means that someone else removed it.
             if (client != null) {
-                notifyDisconnection(inputCommand, client);
                 viewMap.remove(nickname);
                 ExecutorService myExecutor = executorsMap.get(nickname);
                 if (myExecutor != null) {
@@ -89,6 +89,9 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     });
                 }
             }
+        }
+        if (client != null) {
+            notifyDisconnection(inputCommand, client);
         }
     }
 
@@ -120,6 +123,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Checks if a player with the given nickname is present in this server's view map.
+     *
      * @param playerNickname the nickname of the player to search for
      * @return true if the player is found in the view map, false otherwise
      */
@@ -143,24 +147,15 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         //A controller decided to disconnect this player
         if (messageBean.getPoison() != null && messageBean.getPoison()) {
             String nickname = messageBean.getReceiver();
+            VirtualViewRMI virtualViewRMI = null;
+
+            //create disconnection message (in this case the player didn't request a disconnection)
+            MessageBean newMessageBean = new MessageBean(nickname);
+            newMessageBean.setPrompt("Your game has ended, another player decided to disconnect.");
             synchronized (mapsLock) {
 
-                //create disconnection message (in this case the player didn't request a disconnection)
-                MessageBean newMessageBean = new MessageBean(nickname);
-                newMessageBean.setPrompt("Your game has ended, another player decided to disconnect.");
-
                 //Send that message to the player
-                VirtualViewRMI virtualViewRMI = null;
                 virtualViewRMI = findVirtualViewForReceiver(newMessageBean.getReceiver());
-                if (virtualViewRMI != null) {
-                    try {
-                        virtualViewRMI.updateViewModel(newMessageBean);
-                    } catch (RemoteException e) {
-                        logger.debug(e);
-                        //in this case, even if that player crashed, it's not necessary to handle his crash.
-                    }
-                }
-
 
                 //Removes all occurences of that player
                 viewMap.remove(nickname);
@@ -168,19 +163,28 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 executorsMap.remove(nickname);
                 if (myExecutor != null) myExecutor.shutdown();
             }
+            if (virtualViewRMI != null) {
+                try {
+                    virtualViewRMI.updateViewModel(newMessageBean);
+                } catch (RemoteException e) {
+                    logger.debug(e);
+                    //in this case, even if that player crashed, it's not necessary to handle his crash.
+                }
+            }
         }
 
         //Normal update process
         else {
+            VirtualViewRMI virtualViewRMI;
             synchronized (mapsLock) {
-                VirtualViewRMI virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
-                if (virtualViewRMI != null) {
-                    try {
-                        virtualViewRMI.updateViewModel(messageBean);
-                    } catch (RemoteException e) {
-                        logger.debug(e);
-                        handleCrash(messageBean.getReceiver());
-                    }
+                virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
+            }
+            if (virtualViewRMI != null) {
+                try {
+                    virtualViewRMI.updateViewModel(messageBean);
+                } catch (RemoteException e) {
+                    logger.debug(e);
+                    handleCrash(messageBean.getReceiver());
                 }
             }
         }
@@ -193,9 +197,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * @return the VirtualViewRMI instance for the receiver, or null if not found
      */
     private VirtualViewRMI findVirtualViewForReceiver(String receiver) {
-        synchronized (mapsLock) {
-            return viewMap.containsKey(receiver) ? viewMap.get(receiver) : null;
-        }
+        return viewMap.containsKey(receiver) ? viewMap.get(receiver) : null;
     }
 
 
@@ -228,8 +230,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * @param receiver the nickname of the client that crashed
      */
     private void handleCrash(String receiver) {
-        server.addCrashedPlayer(receiver);
         synchronized (mapsLock) {
+            server.addCrashedPlayer(receiver);
             viewMap.remove(receiver);
             ExecutorService myExecutor = executorsMap.get(receiver);
             executorsMap.remove(receiver);

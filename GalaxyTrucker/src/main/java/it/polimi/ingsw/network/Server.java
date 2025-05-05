@@ -99,7 +99,7 @@ public class Server {
         Controller controller;
         // Register new player if needed
         synchronized (mapsLock) {
-            if (inputCommand.getCommand().equals(CommandName.CONNECT)  && !playerToControllers.containsKey(sender)) {
+            if (inputCommand.getCommand().equals(CommandName.CONNECT) && !playerToControllers.containsKey(sender)) {
                 logger.debug("Player was not found, now is inserted in the list." + "Command: " + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
             }
@@ -108,6 +108,9 @@ public class Server {
         if (controller != null) {
             controller.acceptMessage(inputCommand);
         } else {
+
+            //This can happen when a player disconnects(so all other players were disconnected, cleaning up the context) but this player
+            //was still able to send a message to the server.
             logger.debug("Controller not found in executeRMICommand");
         }
     }
@@ -132,28 +135,31 @@ public class Server {
      * Sends an update to all players associated with a given game controller.
      * This method checks each player associated with the specified game controller
      * to see if they are using RMI technology.
+     *
      * @param messageBean    the message containing the details of the update to be sent
      * @param gameController the game controller associated with the players to be updated
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
+        ArrayList<String> players;
         synchronized (mapsLock) {
-            ArrayList<String> players = controllerToPlayers.get(gameController);
-            if(players != null) {
-                for (String player : players) {
-                    if (serverRMI.lookForPlayer(player)) {
-                        serverRMI.sendUpdate(messageBean);
-                    }
-                    // else : caso socket, ancora da fare.
-                }
-            }
-            else{
-                logger.debug("This controller has been powered off");
-            }
+            players = controllerToPlayers.get(gameController);
         }
+        if (players != null) {
+            for (String player : players) {
+                if (serverRMI.lookForPlayer(player)) {
+                    serverRMI.sendUpdate(messageBean);
+                }
+                // else : caso socket, ancora da fare.
+            }
+        } else {
+            logger.debug("This controller has been powered off");
+        }
+
     }
 
     /**
      * Starts a new game session with the specified players and game type.
+     *
      * @param players list of player names participating in the game
      * @param isTrial whether this is a trial game
      */
@@ -205,6 +211,7 @@ public class Server {
 
     /**
      * Processes messages coming from the game controller and sends updates.
+     *
      * @param outboundQueue  the queue with messages from the game
      * @param gameController the game controller
      */
@@ -212,7 +219,7 @@ public class Server {
         try {
             while (true) {
                 MessageBean messageBean = outboundQueue.take();
-                if (messageBean.getPoison()!=null && messageBean.getPoison()) {
+                if (messageBean.getPoison() != null && messageBean.getPoison()) {
                     synchronized (mapsLock) {
                         ArrayList<String> players = controllerToPlayers.get(gameController);
                         if (players != null) {
@@ -253,7 +260,7 @@ public class Server {
         if (players.size() >= 4) {
             attributesMap.put("FourthPlayerNick", players.get(3));
         }
-        if(players.size()>= 5){
+        if (players.size() >= 5) {
             throw new IllegalStateException("Too many players");
         }
         return attributesMap;
@@ -262,6 +269,7 @@ public class Server {
 
     /**
      * Adds a player's name to the list of crashed players.
+     *
      * @param player the name of the player to be added to the crashed players list
      */
     public void addCrashedPlayer(String player) {
@@ -272,6 +280,7 @@ public class Server {
 
     /**
      * Removes a player's name from the list of disconnected players.
+     *
      * @param player the name of the player to be removed from the disconnected players list
      */
     public void removeCrashedPlayer(String player) {

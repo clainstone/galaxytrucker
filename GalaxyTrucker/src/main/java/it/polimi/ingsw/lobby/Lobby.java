@@ -25,7 +25,7 @@ public class Lobby {
     private final LobbyController lobbyController;
     private final HashMap<String, PlayerStateName> stateMap = new HashMap<>();
     private final ArrayList<String> players = new ArrayList<>();
-    private int maxPlayers;
+    private Integer maxPlayers;
     private Boolean gameType;
     private boolean isOpen = false;
 
@@ -121,26 +121,28 @@ public class Lobby {
      *                     which is expected to be a number representing the desired number of players.
      */
     public void chooseNumOfPlayers(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        try {
-            int num = Integer.parseInt(inputCommand.getAttributesMap().get("num_of_players"));
-            gameType = Parser.parseToBoolean(inputCommand.getAttributesMap().get("trial_game"));
-            if (num > 4 || num < 2) {
+        if (maxPlayers == null) {
+            MessageBean messageBean = new MessageBean(inputCommand.getSender());
+            try {
+                int num = Integer.parseInt(inputCommand.getAttributesMap().get("num_of_players"));
+                gameType = Parser.parseToBoolean(inputCommand.getAttributesMap().get("trial_game"));
+                if (num > 4 || num < 2) {
+                    messageBean.setPrompt("Please enter a number between 2 and 4");
+                    send(messageBean);
+                    return;
+                }
+                maxPlayers = num;
+                messageBean.setPlayerStateName(PlayerStateName.WAIT_LOBBY);
+                isOpen = true;
+                send(messageBean);
+            } catch (NumberFormatException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
                 send(messageBean);
                 return;
+            } catch (IllegalArgumentException e) {
+                messageBean.setPrompt("Please enter a valid field");
+                send(messageBean);
             }
-            maxPlayers = num;
-            messageBean.setPlayerStateName(PlayerStateName.WAIT_LOBBY);
-            isOpen = true;
-            send(messageBean);
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Please enter a number between 2 and 4");
-            send(messageBean);
-            return;
-        } catch (IllegalArgumentException e) {
-            messageBean.setPrompt("Please enter a valid field");
-            send(messageBean);
         }
     }
 
@@ -198,8 +200,9 @@ public class Lobby {
      * Determines if the lobby is in the setup phase.
      * The lobby is considered to be setting up if there is exactly one player
      * and that player is in the state of choosing the number of players.
+     *
      * @return {@code true} if the lobby has one player and the player's state is
-     *         {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
+     * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
      */
     public boolean isLobbySettingUp() {
         if (players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
