@@ -7,6 +7,7 @@ import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
+import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,7 +45,7 @@ public class Server {
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
     private ConcurrentHashMap<String, Controller> playerToControllers;
-    private CopyOnWriteArrayList<String> disconnectedPlayers;
+    private CopyOnWriteArrayList<String> crashedPlayers;
     private LobbyController lobbyController;
 
     private static Logger logger = LogManager.getLogger(Server.class);
@@ -64,7 +65,7 @@ public class Server {
     private void initializeCollections() {
         controllerToPlayers = new ConcurrentHashMap<>();
         playerToControllers = new ConcurrentHashMap<>();
-        disconnectedPlayers = new CopyOnWriteArrayList<>();
+        crashedPlayers = new CopyOnWriteArrayList<>();
     }
 
     private void setupRMIServer() {
@@ -98,7 +99,7 @@ public class Server {
         Controller controller;
         // Register new player if needed
         synchronized (mapsLock) {
-            if (!playerToControllers.containsKey(sender)) {
+            if (inputCommand.getCommand().equals(CommandName.CONNECT)  && !playerToControllers.containsKey(sender)) {
                 logger.debug("Player was not found, now is inserted in the list." + "Command: " + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
             }
@@ -107,7 +108,7 @@ public class Server {
         if (controller != null) {
             controller.acceptMessage(inputCommand);
         } else {
-            logger.error("Controller not found");
+            logger.debug("Controller not found in executeRMICommand");
         }
     }
 
@@ -131,24 +132,28 @@ public class Server {
      * Sends an update to all players associated with a given game controller.
      * This method checks each player associated with the specified game controller
      * to see if they are using RMI technology.
-     *
      * @param messageBean    the message containing the details of the update to be sent
      * @param gameController the game controller associated with the players to be updated
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
         synchronized (mapsLock) {
             ArrayList<String> players = controllerToPlayers.get(gameController);
-            for (String player : players) {
-                if (serverRMI.lookForPlayer(player)) {
-                    serverRMI.sendUpdate(messageBean);
+            if(players != null) {
+                for (String player : players) {
+                    if (serverRMI.lookForPlayer(player)) {
+                        serverRMI.sendUpdate(messageBean);
+                    }
+                    // else : caso socket, ancora da fare.
                 }
+            }
+            else{
+                logger.debug("This controller has been powered off");
             }
         }
     }
 
     /**
      * Starts a new game session with the specified players and game type.
-     *
      * @param players list of player names participating in the game
      * @param isTrial whether this is a trial game
      */
@@ -200,7 +205,6 @@ public class Server {
 
     /**
      * Processes messages coming from the game controller and sends updates.
-     *
      * @param outboundQueue  the queue with messages from the game
      * @param gameController the game controller
      */
@@ -208,7 +212,16 @@ public class Server {
         try {
             while (true) {
                 MessageBean messageBean = outboundQueue.take();
-                if (messageBean.getPoison()) {
+                if (messageBean.getPoison()!=null && messageBean.getPoison()) {
+                    synchronized (mapsLock) {
+                        ArrayList<String> players = controllerToPlayers.get(gameController);
+                        if (players != null) {
+                            for (String player : players) {
+                                removePlayerOccurences(player);
+                            }
+                        }
+                        controllerToPlayers.remove(gameController);
+                    }
                     break;
                 }
                 sendUpdate(messageBean, gameController);
@@ -240,7 +253,9 @@ public class Server {
         if (players.size() >= 4) {
             attributesMap.put("FourthPlayerNick", players.get(3));
         }
-
+        if(players.size()>= 5){
+            throw new IllegalStateException("Too many players");
+        }
         return attributesMap;
     }
 
@@ -251,18 +266,17 @@ public class Server {
      */
     public void addCrashedPlayer(String player) {
         synchronized (mapsLock) {
-            disconnectedPlayers.add(player);
+            crashedPlayers.add(player);
         }
     }
 
     /**
      * Removes a player's name from the list of disconnected players.
-     *
      * @param player the name of the player to be removed from the disconnected players list
      */
-    public void removeDisconnectedPlayer(String player) {
+    public void removeCrashedPlayer(String player) {
         synchronized (mapsLock) {
-            disconnectedPlayers.remove(player);
+            crashedPlayers.remove(player);
         }
     }
 
@@ -275,6 +289,7 @@ public class Server {
     public void removePlayerOccurences(String player) {
         synchronized (mapsLock) {
             playerToControllers.remove(player);
+            crashedPlayers.remove(player);
         }
     }
 
@@ -288,7 +303,7 @@ public class Server {
      */
     public boolean lookUpForName(String player) {
         synchronized (mapsLock) {
-            return playerToControllers.containsKey(player) && !disconnectedPlayers.contains(player);
+            return playerToControllers.containsKey(player) && !crashedPlayers.contains(player);
         }
     }
 

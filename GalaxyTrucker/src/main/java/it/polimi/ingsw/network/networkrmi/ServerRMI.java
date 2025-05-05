@@ -120,7 +120,6 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Checks if a player with the given nickname is present in this server's view map.
-     *
      * @param playerNickname the nickname of the player to search for
      * @return true if the player is found in the view map, false otherwise
      */
@@ -142,7 +141,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     public void sendUpdate(MessageBean messageBean) {
 
         //A controller decided to disconnect this player
-        if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
+        if (messageBean.getPoison() != null && messageBean.getPoison()) {
             String nickname = messageBean.getReceiver();
             synchronized (mapsLock) {
 

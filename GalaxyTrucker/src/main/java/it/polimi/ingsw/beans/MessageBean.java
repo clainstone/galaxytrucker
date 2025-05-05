@@ -69,7 +69,7 @@ public class MessageBean {
     private FlightBoard flightBoard;
 
     //This is used by network to stop the listener thread listening from the controller where this message comes from
-    private boolean poisonGame;
+    private Boolean poisonGame;
 
     //Name of the state to assign to the View
     private PlayerStateName playerStateName;
@@ -229,11 +229,15 @@ public class MessageBean {
         this.receiver = receiver;
     }
 
-    public void setPoison(boolean poisonGame) {
+    public void setPoison(Boolean poisonGame) {
         this.poisonGame = poisonGame;
     }
 
-    public boolean getPoison() {
+
+    /**
+    Means that this messageBean will shut down the listener thread on the outbound queue
+     */
+    public Boolean getPoison() {
         return poisonGame;
     }
 
