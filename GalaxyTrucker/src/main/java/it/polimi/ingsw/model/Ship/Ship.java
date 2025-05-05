@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,8 +15,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @JsonIgnoreProperties(value = {"p1"})
-public class Ship {
-    private Player p1; //sarebbe piu' chiaro rinominarlo player
+public class Ship implements Serializable {
+    private transient Player p1; //sarebbe piu' chiaro rinominarlo player
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private float firePower; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.model.Game;
 
-public enum GameState {
+import java.io.Serializable;
+
+public enum GameState implements Serializable {
     LOBBY,
     BUILDING,
     RUNNING,

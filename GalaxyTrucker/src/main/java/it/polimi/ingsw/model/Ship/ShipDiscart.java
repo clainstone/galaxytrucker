@@ -3,13 +3,14 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 @JsonIgnoreProperties(value = {"ship"})
-public class ShipDiscart {
+public class ShipDiscart implements Serializable {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
-    private Ship ship;
+    private transient Ship ship;
     private int maxComponents;
 
     /**

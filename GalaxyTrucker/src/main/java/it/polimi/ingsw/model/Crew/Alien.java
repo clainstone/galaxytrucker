@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.Crew;
 
+import java.io.Serializable;
+
 /**
  * JAVADOC CHECKED(temp note)
  * Alien class. An instance of this class represents an Alien CrewMember of a ship.
  * @author Daniele Panza
  */
-public class Alien extends CrewMember {
+public class Alien extends CrewMember implements Serializable {
     private AlienColor color;
 
     /**

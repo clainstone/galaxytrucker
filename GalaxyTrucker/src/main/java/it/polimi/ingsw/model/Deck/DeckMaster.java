@@ -8,6 +8,7 @@ import it.polimi.ingsw.model.Card.*;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Set;
@@ -17,7 +18,7 @@ import java.util.stream.Stream;
 /**Represents all the Card of the game with level less than two.
  * @author Alessandro Palliccia
  */
-public class DeckMaster extends Deck {
+public class DeckMaster extends Deck implements Serializable {
     private int currentNumOfCards;
     /**
      * DeckMaster constructor, it creates all cards instances

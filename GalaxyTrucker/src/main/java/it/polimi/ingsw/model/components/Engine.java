@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Da rivedere
  * @author Giosia Pacilli
  */
 
-public class Engine extends ShipComponent {
+public class Engine extends ShipComponent implements Serializable {
     private boolean isDouble;
     private boolean isActive;
 

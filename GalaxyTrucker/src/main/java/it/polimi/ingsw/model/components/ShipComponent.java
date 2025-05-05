@@ -3,6 +3,8 @@ package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
+import java.io.Serializable;
+
 /**
  * ShipComponent abstract class. A concrete instance of this class represents a component of a spaceship.
  * @author Giosia Pacilli
@@ -18,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         @JsonSubTypes.Type(value = Shield.class, name = "SHIELD"),
         @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
 })
-public abstract class ShipComponent {
+public abstract class ShipComponent implements Serializable {
     private String id;
     private Side north;
     private Side south;

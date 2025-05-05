@@ -1,12 +1,14 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Represents the type of load carried by a ship component.
  * Used to track cargo, crew, and functional elements during assembly and flight.
  * @author Giosia Pacilli
  */
 
-public enum LoadType {
+public enum LoadType implements Serializable {
         /**
          * Used for structural modules.
          */

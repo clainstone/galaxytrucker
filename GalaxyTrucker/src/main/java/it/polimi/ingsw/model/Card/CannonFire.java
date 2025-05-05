@@ -1,9 +1,11 @@
 package it.polimi.ingsw.model.Card;
 
+import java.io.Serializable;
+
 /**
  * @author Alessandro Palliccia
  */
-public class CannonFire {
+public class CannonFire implements Serializable {
     Direction direction;
     Size size;
 

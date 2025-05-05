@@ -1,13 +1,16 @@
 package it.polimi.ingsw.model.Ship;
 
-public enum AssemblyErrorType {
+import java.io.Serializable;
+
+public enum AssemblyErrorType implements Serializable {
     CONNECTOR_MISMATCH,
     SMOOTH_ADJACENT_CONNECTOR,
     ENGINE_WRONG_DIRECTION,
     ENGINE_BLOCKED,
     CANNON_BLOCKED,
     SHIP_FRAGMENTED,
-    OUT_OF_BOUNDS,
+    OUT_OF_BOUNDS
+    /*
     INVALID_ALIEN_CABIN, //se la cabina aliena non é connessa a nessuna cabina umana (viene gestito quando si aggiungono)
     EXCESS_ALIENS, //non ci possono essere piú alieni in una cabina(viene gestito quando si aggiungono)
     STARTER_CABIN_ALIEN, // non ci puó essere una cabina di partenza con un alieno(viene gestito quando si aggiungono)
@@ -19,5 +22,5 @@ public enum AssemblyErrorType {
     INVALID_ALIEN_NUMBERS,//non ci possono essere due alieni dello stesso colore, o piú di due alieni(viene gestito quando si aggiungono)
     TOO_MANY_ALIENS,//non ci possono essere piu di due alieni(viene gestito quando si aggiungono)
     GLOBAL_ALIEN_COUNTER//non ci possono due alieni dello stesso colore in tutta la nave(viene gestito quando si aggiungono)
-
+*/
 }

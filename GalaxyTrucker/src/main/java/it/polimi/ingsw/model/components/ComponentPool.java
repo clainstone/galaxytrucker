@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.NotFoundException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -19,7 +20,7 @@ import java.util.stream.Stream;
  *
  * @author Giosia Pacilli
  */
-public class ComponentPool {
+public class ComponentPool implements Serializable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
 

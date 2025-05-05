@@ -2,12 +2,13 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.model.Goods.*;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
  */
-public class Planet {
+public class Planet implements Serializable {
     private ArrayList<Goods> goodsList;
 
     public Planet() {}

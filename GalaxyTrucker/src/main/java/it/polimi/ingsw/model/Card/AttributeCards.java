@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+
+import java.io.Serializable;
 import java.util.*;
 import static java.lang.Integer.parseInt;
 
@@ -10,7 +12,7 @@ import static java.lang.Integer.parseInt;
  * @author Alessandro Palliccia
  */
 //{"uniqueID": "3", "name" : "Abandoned Ship", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "3", "lostCrewMembers": "2", "requiredCrewMembers": "", "lostGoods" : ""}
-public abstract class AttributeCards extends Card{
+public abstract class AttributeCards extends Card implements Serializable {
     private Optional<Integer> lostDays;
     private Optional<Integer> gainedCredits;
     private Optional<Integer> lostCrewMembers;

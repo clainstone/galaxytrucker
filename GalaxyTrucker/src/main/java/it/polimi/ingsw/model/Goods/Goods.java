@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.Goods;
 
+import java.io.Serializable;
+
 /**
  * JAVADOC CHECKED(temp note)
  * Goods class. An instance of this class represents a stack of Goods of a specific color.
  * @author Daniele Panza
  */
-public class Goods {
+public class Goods implements Serializable {
     private GoodsColor color;
 
     /**

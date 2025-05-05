@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Represents a cannon component that contributes to ship's firepower.
  * @author Giosia Pacilli
  */
 
-public class Cannon extends ShipComponent {
+public class Cannon extends ShipComponent implements Serializable {
 
     private  boolean isDouble;
 

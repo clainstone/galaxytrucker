@@ -5,6 +5,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Game.Game;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,8 +18,8 @@ import java.util.Optional;
  * This is usually used to store information about current the current card.
  */
 @JsonIgnoreProperties(value = {"game"})
-public class AttributeExtractorVisitor {
-    private Game game;
+public class AttributeExtractorVisitor implements Serializable {
+    private transient Game game;
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;

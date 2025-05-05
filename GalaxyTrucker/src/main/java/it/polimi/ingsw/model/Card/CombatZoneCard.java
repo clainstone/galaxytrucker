@@ -3,10 +3,12 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
+
 /**
  * @author Alessandro Palliccia
  */
-public class CombatZoneCard extends Card {
+public class CombatZoneCard extends Card implements Serializable {
     private Criterion firstCriterion;
     private Criterion secondCriterion;
     private Criterion thirdCriterion;

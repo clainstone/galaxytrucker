@@ -7,13 +7,14 @@ import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 
 @JsonIgnoreProperties(value = {"game"})
 
 public class ScoreBoard {
-    private Game game;
+    private transient Game game;
 
     public ScoreBoard(Game currentGame){
         this.game = currentGame;

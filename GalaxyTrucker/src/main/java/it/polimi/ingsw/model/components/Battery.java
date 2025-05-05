@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Da rivedere
  * @author Giosia Pacilli
  */
 
-public class Battery extends ShipComponent {
+public class Battery extends ShipComponent implements Serializable {
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
 

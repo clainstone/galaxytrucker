@@ -6,6 +6,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
 
+import java.io.Serializable;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -15,7 +16,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * @author Alessandro Palliccia
  */
 @JsonIgnoreProperties(value = { "game" , "isSuperUser" })
-public class Player {
+public class Player implements Serializable {
     private String nickname;
     private boolean playerIsOnline;
     private RocketColor rocketColor;
@@ -25,7 +26,7 @@ public class Player {
     private boolean droppedOut;
     private Ship ship;
     private PlayerHand hand;
-    private Game game;
+    private transient Game game;
     private boolean isSpectator;
     private boolean isSuperUser;
     private Lock lock;

@@ -8,12 +8,14 @@ import it.polimi.ingsw.view.lightplayerstate.lobby.WaitLobby;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
 
+import java.io.Serializable;
+
 /**
  * Enum representing various states a player can be in within the application.
  * Each enum value corresponds to a specific state and provides a method to
  * create an instance of the respective {@link LightPlayerState}.
  */
-public enum PlayerStateName {
+public enum PlayerStateName implements Serializable {
 
     //Offline states
     CHOOSE_NETWORK_TECHNOLOGY {

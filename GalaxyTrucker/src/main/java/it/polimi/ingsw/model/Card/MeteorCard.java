@@ -3,13 +3,14 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
  */
 
-public class MeteorCard extends Card {
+public class MeteorCard extends Card implements Serializable {
     private ArrayList<Meteor> meteorsList;
 
     public MeteorCard() {}

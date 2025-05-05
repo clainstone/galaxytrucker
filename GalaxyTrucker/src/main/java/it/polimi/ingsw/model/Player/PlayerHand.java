@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 
+import java.io.Serializable;
 import java.util.Optional;
 
 /**
@@ -13,9 +14,9 @@ import java.util.Optional;
  */
 @JsonIgnoreProperties(value = {"player"})
 
-public class PlayerHand {
+public class PlayerHand implements Serializable {
     private Optional<ShipComponent> currentTile;
-    private Player player;
+    private transient Player player;
     private String playerName;
     private Optional<SmallDeck> watchedSmalldeck;
     /**

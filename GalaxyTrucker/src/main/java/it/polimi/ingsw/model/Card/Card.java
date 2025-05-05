@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
+
 /**
  * Represents an abstract Card
  * @author Alessandro Palliccia
@@ -26,7 +28,7 @@ import it.polimi.ingsw.controller.visitor.CardVisitor;
         @JsonSubTypes.Type(value = StardustCard.class, name = "STARDUST_CARD")
 })
 
-public abstract class Card {
+public abstract class Card implements Serializable {
     /**
      * Represents the name of the Card as is indicated on the physic one.
      * This attribute is used for graphical purposes and to indicate the player what Card is this.

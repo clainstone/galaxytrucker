@@ -1,10 +1,12 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * @author Giosia Pacilli
  */
 
-public class Shield extends ShipComponent {
+public class Shield extends ShipComponent implements Serializable {
     private boolean active;
 
     public Shield(Side north, Side south, Side east, Side west) {

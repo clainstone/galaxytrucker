@@ -1,11 +1,13 @@
 package it.polimi.ingsw.model.Crew;
 
+import java.io.Serializable;
+
 /**
  * JAVADOC CHECKED(temp note)
  * CrewMember class. A concrete instance of this class represents a CrewMember of a ship.
  * @author Daniele Panza
  */
-public class CrewMember {
+public class CrewMember implements Serializable {
     protected boolean alien;
 
     /**

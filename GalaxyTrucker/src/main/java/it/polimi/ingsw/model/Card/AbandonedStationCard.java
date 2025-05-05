@@ -6,12 +6,13 @@ import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedStationCard extends AttributeCards {
+public class AbandonedStationCard extends AttributeCards implements Serializable {
     private ArrayList<Goods> goodsList;
 
 

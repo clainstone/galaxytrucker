@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Class of Coordinates.
  * Represents a position on a grid using x (row) and y (column) coordinates.
@@ -7,7 +9,7 @@ package it.polimi.ingsw.model.components;
  *
  * @author Giosia Pacilli
  */
-public class Coordinates {
+public class Coordinates implements Serializable {
     private int x;
     private int y;
     /**

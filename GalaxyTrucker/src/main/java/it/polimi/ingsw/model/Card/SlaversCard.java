@@ -4,10 +4,12 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
+
 /**Represents the slavers Card
  * @author Alessandro Palliccia
  */
-public class SlaversCard extends AttributeCards {
+public class SlaversCard extends AttributeCards implements Serializable {
     /**
      * Default constructor
      */

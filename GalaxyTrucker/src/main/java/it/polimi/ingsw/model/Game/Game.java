@@ -16,6 +16,7 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.Parser;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,8 +25,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Phaser;
 
 @JsonIgnoreProperties(value = {"outboundQueue", "visitor", "gameState", "playerinTurn"})
-public class Game {
-    private GameState gameState;
+public class Game implements Serializable {
+    private transient GameState gameState;
     private FlightBoard flightBoard;
 
     //REFACTORING : Devi rendere atomiche le transazioni su activePlayerList e defeatedPlayerList e playerNickList.

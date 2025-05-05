@@ -3,12 +3,13 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
  */
-public class PlanetCard extends AttributeCards {
+public class PlanetCard extends AttributeCards implements Serializable {
     private ArrayList<Planet> planets;
 
     public PlanetCard() {}

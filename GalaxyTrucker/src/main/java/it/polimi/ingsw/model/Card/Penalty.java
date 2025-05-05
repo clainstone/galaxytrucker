@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Card;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Optional;
 
@@ -9,7 +10,7 @@ import static java.lang.Integer.valueOf;
 /**
  * @author Alessandro Palliccia
  */
-public class Penalty {
+public class Penalty implements Serializable {
 
     private PenaltyType type;
     private Optional<Integer> lostItems;

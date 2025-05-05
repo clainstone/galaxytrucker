@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Deck;
 
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 import it.polimi.ingsw.model.Card.*;
@@ -12,7 +13,7 @@ import it.polimi.ingsw.model.Card.*;
  *
  * @author Alessandro Palliccia
  */
-public class SmallDeck extends Deck {
+public class SmallDeck extends Deck implements Serializable {
     /**
      * SmallDeck constructor
      *

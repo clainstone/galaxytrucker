@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
 import java.util.*;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
@@ -15,7 +16,7 @@ import it.polimi.ingsw.model.Crew.CrewMember;
  * Cabin class. An instance of this class represents a Cabin, a component of the ship which boards CrewMembers.
  * @author Daniele Panza
  */
-public class Cabin extends ShipComponent{
+public class Cabin extends ShipComponent implements Serializable {
     private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private LinkedList<AlienModule> connectedAlienModules;

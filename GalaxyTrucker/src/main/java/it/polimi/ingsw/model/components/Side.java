@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Class Side.
  * Represents a side of a ship component, managing its type and exposure status.
@@ -8,7 +10,7 @@ package it.polimi.ingsw.model.components;
  * @author Giosia Pacilli
  */
 
-public class Side {
+public class Side implements Serializable {
     private SideType type;
     private boolean exposed;
 

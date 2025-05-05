@@ -10,13 +10,14 @@ import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
  * @author Alessandro Palliccia
  */
 @JsonIgnoreProperties(value = {"game", "deckMaster"})
-public class FlightBoard {
+public class FlightBoard implements Serializable {
     private SmallDeck firstDeck;
     private SmallDeck secondDeck;
     private SmallDeck thirdDeck;
@@ -29,7 +30,7 @@ public class FlightBoard {
     private Optional<Card> currentCard;
     private boolean isTrialRunFlightBoard;
     private FlightRoute flightRoute;
-    private Game game;
+    private transient Game game;
     private ComponentPool componentPool;
 
     /**

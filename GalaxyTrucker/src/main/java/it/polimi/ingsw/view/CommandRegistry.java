@@ -2,6 +2,7 @@ package it.polimi.ingsw.view;
 
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -10,7 +11,7 @@ import java.util.HashMap;
  * descriptions, and usage hints. Every lightState contains one instance of this class.
  */
 
-public class CommandRegistry {
+public class CommandRegistry implements Serializable {
     /**
      * A mapping between command names and their corresponding command definitions.
      * Each entry in this map associates a unique command name (as a String) with

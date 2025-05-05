@@ -2,13 +2,15 @@ package it.polimi.ingsw.model.Deck;
 
 import it.polimi.ingsw.exceptions.EmptyDeckException;
 import it.polimi.ingsw.model.Card.*;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.*;
 
 /** Describes a generic deck of cards
  * @author alessandro
  */
-public class Deck {
+public class Deck implements Serializable {
     ArrayList<Card> cards;
     int numOfCards;
 

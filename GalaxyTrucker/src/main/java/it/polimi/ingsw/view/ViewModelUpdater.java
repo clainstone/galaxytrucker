@@ -53,6 +53,7 @@ public class ViewModelUpdater {
             //Da continuare nel caso venissero aggiunti altri campi nel MessageBean.
 
             singlePlayerUpdate();
+            logger.debug("updating view model");
         }
     }
     /**
@@ -70,7 +71,8 @@ public class ViewModelUpdater {
      */
     private void updateAttributeExtractorVisitor(){
         if(messageBean.getAttributeExtractorVisitor() != null){
-            viewModel.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
+            Game game = viewModel.getGame();
+            game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
         }
     }
 
@@ -243,7 +245,7 @@ public class ViewModelUpdater {
 
         //If messageBean.isPromptForAll() returns true all players should receive that prompt.
         else if(messageBean.isPromptForAll()){
-            updateAllGame();
+            updateLastArrivedPrompt();
         }
     }
 

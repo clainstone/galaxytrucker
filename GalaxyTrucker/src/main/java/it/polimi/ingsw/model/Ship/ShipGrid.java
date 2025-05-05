@@ -9,6 +9,7 @@ import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.components.*;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Optional;
@@ -17,9 +18,9 @@ import java.util.Optional;
  *
  */
 @JsonIgnoreProperties(value = {"ship"})
-public class ShipGrid {
+public class ShipGrid implements Serializable {
     private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
-    private Ship ship;
+    private transient Ship ship;
     private final int height;
     private final int width;
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;

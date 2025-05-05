@@ -2,6 +2,7 @@ package it.polimi.ingsw.view;
 
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
  * a command, making it easier to manage and reference commands within the system,
  * such as in a command registry.
  */
-public class CommandDefinition {
+public class CommandDefinition implements Serializable {
     private final CommandName name;
     /*
     Example : SET_COMPONENT_AT (x,y)

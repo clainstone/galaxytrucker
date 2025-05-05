@@ -6,6 +6,7 @@ import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.AlienColor;
 
+import java.io.Serializable;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -15,7 +16,7 @@ import java.util.Optional;
  * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens. Prova
  * @author Daniele Panza
  */
-public class AlienModule extends ShipComponent{
+public class AlienModule extends ShipComponent implements Serializable {
     private AlienColor color;
     private final LinkedList<Cabin> connectedCabins;
 

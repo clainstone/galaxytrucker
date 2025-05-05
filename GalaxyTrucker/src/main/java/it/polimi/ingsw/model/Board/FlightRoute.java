@@ -4,6 +4,7 @@ import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.model.Player.Player;
 
 import javax.swing.text.Position;
+import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -12,7 +13,7 @@ import java.util.*;
  * @author alessandro
  */
 
-public class FlightRoute {
+public class FlightRoute implements Serializable {
     private int sizeroute;
     /**
      * Represents the first starting position on this level game

@@ -1,10 +1,12 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serializable;
+
 /**
  * Enum for the type of the side.
  * @author Giosia Pacilli
  */
-public enum SideType {
+public enum SideType implements Serializable {
     /**
      * A smooth side with no connectors. Cannot be adjacent to any connector.
      */

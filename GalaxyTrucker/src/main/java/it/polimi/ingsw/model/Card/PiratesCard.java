@@ -3,12 +3,13 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
  */
-public class PiratesCard extends AttributeCards{
+public class PiratesCard extends AttributeCards implements Serializable {
     private ArrayList<CannonFire> shotsList;
 
     public PiratesCard() {}

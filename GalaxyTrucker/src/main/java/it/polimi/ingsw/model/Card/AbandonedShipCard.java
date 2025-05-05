@@ -3,10 +3,12 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 
+import java.io.Serializable;
+
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedShipCard extends AttributeCards {
+public class AbandonedShipCard extends AttributeCards implements Serializable {
     /**
      * Default constructor
      */

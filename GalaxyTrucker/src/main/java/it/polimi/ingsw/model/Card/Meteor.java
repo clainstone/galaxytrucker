@@ -1,9 +1,11 @@
 package it.polimi.ingsw.model.Card;
 
+import java.io.Serializable;
+
 /**
  * @author Alessandro Palliccia
  */
-public class Meteor {
+public class Meteor implements Serializable {
     private Size meteorSize;
     private Direction meteorDirection;
 

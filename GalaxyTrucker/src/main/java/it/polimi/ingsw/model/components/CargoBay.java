@@ -8,9 +8,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class CargoBay extends ShipComponent {
+public class CargoBay extends ShipComponent implements Serializable {
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one
      */

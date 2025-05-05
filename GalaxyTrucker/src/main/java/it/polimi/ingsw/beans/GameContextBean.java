@@ -8,6 +8,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.RocketColor;
 
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +22,7 @@ Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzio
  * Every time that the game skip to the next phase or when a new Card is drawn, an object of this class lose his relevance
  * and a new one need to be initialized.
  */
-public class GameContextBean {
+public class GameContextBean implements Serializable {
     private String firstDeckHolder;
     private String secondDeckHolder;
     private String thirdDeckHolder;

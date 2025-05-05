@@ -1,10 +1,11 @@
 package it.polimi.ingsw.model.Board;
 
+import java.io.Serializable;
 import java.util.Random;
 /**Represents game's dice
  * @author alessandro
  */
-public class Dice {
+public class Dice implements Serializable {
     /**
      * Class constructor
      */
