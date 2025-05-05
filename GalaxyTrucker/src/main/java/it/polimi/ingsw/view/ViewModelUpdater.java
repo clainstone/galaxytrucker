@@ -53,7 +53,7 @@ public class ViewModelUpdater {
             //Da continuare nel caso venissero aggiunti altri campi nel MessageBean.
 
             singlePlayerUpdate();
-            logger.debug("updating view model");
+            logger.debug("Updating view model");
         }
     }
     /**
