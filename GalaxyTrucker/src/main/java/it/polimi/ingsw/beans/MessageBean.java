@@ -78,6 +78,11 @@ public class MessageBean {
     private CommandRegistry commandRegistry;
 
 
+    //This is used from network modules to disconnect a player( this attributes it read in the network module)
+    //This is usually sent by a controller that requested the disconnection of a player.
+    private Boolean disconnect;
+
+
     /**
      * No-args constructor
      */
@@ -259,6 +264,25 @@ public class MessageBean {
     public void setPromptForAll(Boolean isPromptForAll) {
         this.isPromptForAll = isPromptForAll;
     }
+
+    /**
+     * This status indicates whether a disconnect action is requested or not.
+     * @param disconnect a Boolean value representing the desired to disconnect that player.
+     *                    If true, it indicates a disconnect action; otherwise, false.
+     */
+    public void setDisconnect(Boolean disconnect) {
+        this.disconnect = disconnect;
+    }
+
+    /**
+     * Retrieves the disconnect action of the message.
+     * @return a Boolean value indicating whether a disconnect action is requested.
+     *         If true, a disconnect action is requested; otherwise, false.
+     */
+    public Boolean getDisconnect() {
+        return disconnect;
+    }
+
 
 
 

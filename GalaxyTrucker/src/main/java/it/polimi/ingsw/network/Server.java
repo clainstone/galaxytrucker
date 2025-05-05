@@ -18,7 +18,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 
@@ -245,12 +244,12 @@ public class Server {
         return attributesMap;
     }
 
+
     /**
-     * Adds a player's name to the list of disconnected players.
-     *
-     * @param player the name of the player to be added to the disconnected players list
+     * Adds a player's name to the list of crashed players.
+     * @param player the name of the player to be added to the crashed players list
      */
-    public void addDisconnectedPlayer(String player) {
+    public void addCrashedPlayer(String player) {
         synchronized (mapsLock) {
             disconnectedPlayers.add(player);
         }
