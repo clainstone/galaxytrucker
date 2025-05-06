@@ -66,7 +66,7 @@ public class LobbyController implements Controller {
                 }
             }
         }
-        if(chosenLobby!=null) {
+        if (chosenLobby != null) {
             synchronized (chosenLobby) {
                 chosenLobby.disconnect(command);
             }
@@ -93,7 +93,7 @@ public class LobbyController implements Controller {
                 }
             }
         }
-        if(chosenLobby!=null) {
+        if (chosenLobby != null) {
             synchronized (chosenLobby) {
                 chosenLobby.chooseNumOfPlayers(command);
             }
@@ -103,6 +103,7 @@ public class LobbyController implements Controller {
 
     /**
      * Adds a player to an existing lobby or creates a new lobby if the player is not already in one.
+     *
      * @param command the input command containing the player's details and command type
      */
     private void addPlayerToLobbyOrCreateANewOne(InputCommand command) {
@@ -111,18 +112,15 @@ public class LobbyController implements Controller {
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
                 if (lobby.isOpen() && !lobby.isFull()) {
-                    if (lobby.getPlayers().contains(player)) {
-                        chosenLobby = lobby;
-                    }
+                    chosenLobby = lobby;
                 }
             }
         }
-        if(chosenLobby!=null) {
+        if (chosenLobby != null) {
             synchronized (chosenLobby) {
                 chosenLobby.registerPlayer(command);
             }
-        }
-        else {
+        } else {
             createNewLobby(this, command);
             logger.debug(command.getSender() + "is creating a new lobby");
         }

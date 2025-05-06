@@ -4,10 +4,13 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.tui.CommandName;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -28,6 +31,8 @@ public class Lobby {
     private Integer maxPlayers;
     private Boolean gameType;
     private boolean isOpen = false;
+
+    private static Logger logger = LogManager.getLogger(Lobby.class);
 
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
@@ -83,7 +88,7 @@ public class Lobby {
      * otherwise {@code false}.
      */
     public boolean isFull() {
-        return stateMap.size() == maxPlayers;
+        return players.size() == maxPlayers;
     }
 
     /**
@@ -103,11 +108,12 @@ public class Lobby {
      * @param inputCommand the input command containing information such as the sender's details
      */
     public void registerPlayer(InputCommand inputCommand) {
+        logger.debug("Registering non host player " + inputCommand.getSender());
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         send(messageBean);
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
-        if (stateMap.size() == maxPlayers) {
+        if (players.size() == maxPlayers) {
             isOpen = false;
             startGame();
         }
@@ -167,8 +173,10 @@ public class Lobby {
      * - Initiate the game using the current player list and game type.
      */
     private void startGame() {
+        logger.debug("Starting game " + gameType + " with " + players.size() + " players");
         lobbyController.removeLobby(this);
         lobbyController.startGame(players, gameType);
+
     }
 
     /**

@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Game;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
@@ -15,6 +16,8 @@ import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.Parser;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -41,6 +44,8 @@ public class Game implements Serializable {
     private final int shipHeight = 5;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+    private static Logger logger = LogManager.getLogger(Game.class);
+
     /**
      * @deprecated
      */
@@ -54,6 +59,8 @@ public class Game implements Serializable {
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
+
+        logger.debug("The game has been created");
     }
 
     public Game(InputCommand startMessage) {
@@ -65,6 +72,8 @@ public class Game implements Serializable {
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
+
+        logger.debug("The game has been created");
     }
 
 

@@ -165,15 +165,18 @@ public abstract class LightPlayerState {
                         InputCommand inputCommand = createInputCommand(string);
                         if (inputCommand != null) {
                             if(triggerCommand!=null && triggerCommand.equals(commandName)){
+
+                                //player typed the trigger command
                                 sendCommand(inputCommand);
                                 playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
                             }
                             else if(defaultTransition){
+
+                                //default transition to the wait state is enabled after every command sent to the server
                                 sendCommand(inputCommand);
                                 playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
                             }
                             else {
-
                                 sendCommand(inputCommand);
                             }
                         } else throw new NullPointerException("Input command is null");
