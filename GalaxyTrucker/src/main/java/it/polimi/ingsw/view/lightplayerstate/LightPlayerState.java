@@ -1,9 +1,11 @@
 package it.polimi.ingsw.view.lightplayerstate;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.InvalidInputException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.*;
+import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -68,6 +70,18 @@ public abstract class LightPlayerState {
      */
     private PlayerStateName playerStateName;
 
+    /**
+     * A boolean variable that indicates whether the default transition behavior
+     * is enabled or not. If true, the default transition is applied; otherwise,
+     * it is not used.
+     */
+    private boolean defaultTransition;
+
+    /**
+     * Defines the command that triggers an automatic transition to WaitStateLight
+     * right after being executed. This is considered always a remote command
+     */
+    private CommandName triggerCommand;
 
     /**
      * Constructs a new instance of LightPlayerState.
@@ -87,7 +101,6 @@ public abstract class LightPlayerState {
         localCommandMap = new HashMap<>();
         remoteCommandList = new ArrayList<>();
         initializeLocalCommands();
-        initializeDefaultCommand();
         //merges command registry sent by the server with local command registry
         initializeRemoteCommands(commandRegistry);
 
@@ -121,7 +134,7 @@ public abstract class LightPlayerState {
         }
         else if (localCommandMap.isEmpty() && remoteCommandList.isEmpty()) {
             //executes default local command(cases when it's necessary to say yes or no, or to type a value)
-            defaultLocalCommand.execute(string);
+           if(defaultLocalCommand!=null) defaultLocalCommand.execute(string);
         } else if (localCommandMap.isEmpty() && remoteCommandList.size() == 1) {
             //executes default remote command(the only one that arrived from server)
             executeDefaultRemoteCommand(string);
@@ -151,7 +164,18 @@ public abstract class LightPlayerState {
                         //the command is a command to be sent to the server
                         InputCommand inputCommand = createInputCommand(string);
                         if (inputCommand != null) {
-                            sendCommand(inputCommand);
+                            if(triggerCommand!=null && triggerCommand.equals(commandName)){
+                                sendCommand(inputCommand);
+                                playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
+                            }
+                            else if(defaultTransition){
+                                sendCommand(inputCommand);
+                                playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
+                            }
+                            else {
+
+                                sendCommand(inputCommand);
+                            }
                         } else throw new NullPointerException("Input command is null");
                     } catch (InvalidInputException e) {
                         playerView.getDrawer().showError("Invalid attributes number");
@@ -380,14 +404,6 @@ public abstract class LightPlayerState {
      */
     protected abstract void initializeLocalCommands();
 
-    /**
-     * Initializes the default command for the {@code LightPlayerState}.
-     * This abstract method is intended to be implemented by subclasses to define
-     * the specific behavior of the default command used in the player state. The default command
-     * is executed when no explicitly matched local command is found during command processing.
-     */
-    protected abstract void initializeDefaultCommand();
-
 
     /**
      * Initializes the remote commands in the command registry by iterating through the list
@@ -494,6 +510,31 @@ public abstract class LightPlayerState {
      */
     public PlayerStateName getPlayerStateName() {
         return playerStateName;
+    }
+
+    /**
+     * Sets the default transition state for the player state.
+     * This method determines whether the player state has a default transition
+     * behavior right after executing a remote command.
+     * @param bool a boolean value indicating whether the default transition
+     *             should be enabled (true) or disabled (false)
+     */
+    protected void setDefaultTransition(boolean bool){
+        this.defaultTransition = bool;
+    }
+
+
+    /**
+     * Sets a specific command as a trigger command for this player state.
+     * When this command is executed by the player, it will automatically
+     * transition the player to a wait state after sending the command to the server.
+     * This differs from default transition behavior in that it only applies to
+     * the specific command set as the trigger, rather than all commands.
+     * @param commandName the {@code CommandName} to be set as the trigger command
+     *                    that will cause an automatic transition to wait state
+     */
+    protected void setTriggerCommand(CommandName commandName) {
+        this.triggerCommand = commandName;
     }
 
 }

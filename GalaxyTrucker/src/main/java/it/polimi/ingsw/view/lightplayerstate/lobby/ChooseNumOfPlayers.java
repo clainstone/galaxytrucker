@@ -16,8 +16,4 @@ public class ChooseNumOfPlayers extends LightPlayerState {
 
     }
 
-    @Override
-    protected void initializeDefaultCommand() {
-
-    }
 }

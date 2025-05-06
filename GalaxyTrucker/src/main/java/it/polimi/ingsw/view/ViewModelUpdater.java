@@ -40,7 +40,7 @@ public class ViewModelUpdater {
      * during the update process.
      */
     public void update() {
-        synchronized (viewModel) {
+        synchronized (playerView) {
             updateAllGame();
             updatePlayer();
             updateComponentPool();

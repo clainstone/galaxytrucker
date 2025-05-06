@@ -7,6 +7,7 @@ import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
 import it.polimi.ingsw.view.lightplayerstate.lobby.WaitLobby;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
+import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 
 import java.io.Serializable;
 
@@ -51,10 +52,10 @@ public enum PlayerStateName implements Serializable {
             return "Choose number of players, and type of the game";
         }
     },
-    WAIT_LOBBY {
+    WAIT{
         @Override
         public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new WaitLobby(playerView, commandRegistry, this);
+            return new WaitStateLight(playerView, commandRegistry, this);
         }
         @Override
         public String getAction() {

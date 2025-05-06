@@ -64,7 +64,7 @@ public class TUIPlayerView implements PlayerView {
         Scanner scan = new Scanner(System.in);
         while (true) {
             String string = scan.nextLine();
-            synchronized (localGame) {
+            synchronized (this) {
                 lightPlayerState.acceptCommand(string);
             }
         }

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
@@ -210,12 +211,21 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         return server.lookUpForName(nickname);
     }
 
+    /**
+     * Sends a message to the client indicating that the chosen nickname is invalid because it is already taken.
+     * @param inputCommand the command containing details of the client and its chosen nickname
+     * @param client       the remote object representing the client's view to which the message will be sent
+     */
     private void sendInvalidNameMessage(InputCommand inputCommand, VirtualViewRMI client) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
         messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
+
+        //Set again the state on the client.
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
         try {
             client.updateViewModel(messageBean);
+            logger.debug(nickname + " is an invalid nickname");
         } catch (RemoteException e) {
             logger.debug("A player chosen an already taken nickname, then crashed");
         }
@@ -237,4 +247,6 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             if (myExecutor != null) myExecutor.shutdown();
         }
     }
+
+
 }

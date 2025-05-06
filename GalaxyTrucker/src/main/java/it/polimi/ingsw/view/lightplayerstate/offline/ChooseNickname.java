@@ -19,6 +19,7 @@ public class ChooseNickname extends LightPlayerState {
     public ChooseNickname(PlayerView playerView, CommandRegistry commandRegistry, PlayerStateName playerStateName) {
         super(playerView, commandRegistry, playerStateName );
         createCustomCommandRegistry();
+        setDefaultTransition(true);
     }
 
 
@@ -49,14 +50,14 @@ public class ChooseNickname extends LightPlayerState {
 
         //Calls acceptCommand of the super class
         super.acceptCommand(string);
+
     }
 
 
     @Override
-    protected void initializeLocalCommands() {}
-
-    @Override
-    protected void initializeDefaultCommand() {}
+    protected void initializeLocalCommands() {
+        //no local commands in this state
+    }
 
 
 }

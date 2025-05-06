@@ -105,7 +105,7 @@ public class Lobby {
     public void registerPlayer(InputCommand inputCommand) {
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         send(messageBean);
-        stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT_LOBBY);
+        stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
         if (stateMap.size() == maxPlayers) {
             isOpen = false;
@@ -135,7 +135,7 @@ public class Lobby {
                 }
                 maxPlayers = num;
                 isOpen = true;
-                stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT_LOBBY);
+                stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
                 send(messageBean);
             } catch (NumberFormatException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");

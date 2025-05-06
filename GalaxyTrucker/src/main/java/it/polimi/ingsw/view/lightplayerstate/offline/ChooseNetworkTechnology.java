@@ -16,16 +16,13 @@ public class ChooseNetworkTechnology extends LightPlayerState {
 
     public ChooseNetworkTechnology(PlayerView playerView, CommandRegistry commandRegistry, PlayerStateName playerStateName) {
         super(playerView, commandRegistry, playerStateName);
+        setDefaultLocalCommand(this::networkTechnologyChoice);
     }
 
     //No need to create local commands in this state, there
     @Override
     protected void initializeLocalCommands() {}
 
-    @Override
-    protected void initializeDefaultCommand() {
-        setDefaultLocalCommand(this::networkTechnologyChoice);
-    }
 
     private void networkTechnologyChoice(String attributes){
         Scanner scanner = new Scanner(attributes);
