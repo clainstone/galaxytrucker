@@ -5,6 +5,7 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
@@ -117,6 +118,11 @@ public class TUIPlayerView implements PlayerView {
     public void disconnect(InputCommand command) throws RemoteException {
         if(network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
         else disconnectFromSocket(command);
+    }
+
+    @Override
+    public PlayerStateName getPlayerState() {
+        return lightPlayerState.getPlayerStateName();
     }
 
     /**

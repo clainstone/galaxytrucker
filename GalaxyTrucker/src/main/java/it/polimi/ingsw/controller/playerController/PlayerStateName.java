@@ -23,11 +23,19 @@ public enum PlayerStateName implements Serializable {
         public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNetworkTechnology(playerView, commandRegistry, this);
         }
+        @Override
+        public String getAction() {
+            return "Now you can choose network technology";
+        }
     },
     CHOOSE_NICKNAME {
         @Override
         public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNickname(playerView, commandRegistry, this);
+        }
+        @Override
+        public String getAction() {
+            return "Now you can choose nickname";
         }
     },
 
@@ -38,11 +46,19 @@ public enum PlayerStateName implements Serializable {
         public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNumOfPlayers(playerView, commandRegistry, this);
         }
+        @Override
+        public String getAction() {
+            return "Choose number of players, and type of the game";
+        }
     },
     WAIT_LOBBY {
         @Override
         public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new WaitLobby(playerView, commandRegistry, this);
+        }
+        @Override
+        public String getAction() {
+            return "Wait...";
         }
     };
 
@@ -55,5 +71,12 @@ public enum PlayerStateName implements Serializable {
      * @return a new instance of  LightPlayerState associated with the current state
      */
     public abstract LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry);
+
+    /**
+     * Provides a textual description or prompt that represents the action
+     * associated with a specific player state.
+     * @return a string containing the action description for the current player state
+     */
+    public abstract String getAction();
 }
 

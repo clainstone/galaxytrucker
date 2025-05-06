@@ -21,6 +21,8 @@ public class ChooseNickname extends LightPlayerState {
         createCustomCommandRegistry();
     }
 
+
+
     //This is used only in this case because the connection to the server doesn't exist yet,
     //so there are no command registry that he can send.
     private void createCustomCommandRegistry() {

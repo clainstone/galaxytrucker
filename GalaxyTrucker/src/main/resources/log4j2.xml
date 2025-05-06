@@ -6,9 +6,7 @@
         </Console>
     </Appenders>
     <Loggers>
-        <!-- Cambia il livello da ERROR a WARN per vedere meno log -->
         <Root level="DEBUG">
-            <!-- Usa "stdout" invece di "STDOUT" per far corrispondere il nome dell'appender -->
             <AppenderRef ref="Console"/>
         </Root>
 

@@ -96,6 +96,7 @@ public abstract class LightPlayerState {
         renderCurrentState();
     }
 
+
     /**
      * Processes and executes a command string received from the user input.
      * This method routes the command to the appropriate handler based on its type:
@@ -111,7 +112,7 @@ public abstract class LightPlayerState {
     public void acceptCommand(String string) {
 
         if(canProcessHelpCommand(string)){
-            if(commandRegistry!=null) processHelpCommand();
+            processHelpCommand();
 
         }
         else if(canProcessDisconnectCommand(string)) {
@@ -487,5 +488,12 @@ public abstract class LightPlayerState {
         this.defaultLocalCommand = defaultLocalCommand;
     }
 
+    /**
+     * Retrieves the name of the current player state.
+     * @return an instance of {@code PlayerStateName} representing the name of this player state
+     */
+    public PlayerStateName getPlayerStateName() {
+        return playerStateName;
+    }
 
 }

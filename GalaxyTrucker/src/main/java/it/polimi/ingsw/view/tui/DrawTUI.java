@@ -13,7 +13,7 @@ import java.util.Scanner;
  * specifically adapting the output to a textual format intended for players interacting via a terminal.
  */
 public class DrawTUI implements Draw {
-    private final int OUTPUT_TO_PROMPT_SPACE = 3;
+    private final int OUTPUT_TO_PROMPT_SPACE = 1;
     private final PlayerView playerView;
     private final ViewModel viewModel;
 
@@ -28,18 +28,7 @@ public class DrawTUI implements Draw {
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
     private final String RESET = "\u001B[0m";
-    /*
-     * Represents the last executed draw command in the rendering process.
-     * This variable stores a reference to the most recently invoked DrawCommand
-     * instance, allowing it to be accessed or re-executed as needed. It serves
-     * as a mechanism to track the latest rendering action performed in the
-     * link DrawTUI class, enabling functionalities such as re-rendering
-     */
-    private DrawCommand lastDrawAction;
-    /*
-     * Stores the parameters used in the last draw command execution.
-     */
-    private String lastDrawAttributes;
+
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
      */
@@ -59,64 +48,49 @@ public class DrawTUI implements Draw {
         this.playerView = playerView;
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
+
+        //Create commands mapping
         new DrawTUICommandMapper(drawCommands, stateDefaultDrawCommands, this).start();
     }
 
     /**
-     * Initializes the command mapping structures that associate states or specific commands
-     * with their corresponding drawing operations. This can be very long.
+     * Merges the provided visual content with the action prompt associated with the current player state.
+     * If the player's state provides a valid action prompt, the visual content is augmented with newline
+     * separators followed by the action prompt. Otherwise, the original visual content is returned unchanged.
+     * @param visual the visual content to be merged with the player state's action prompt
+     * @return a string representing the merged content if an action prompt exists, or the original visual content if no prompt is available
      */
-    private void initializeCommandMaps() {
-    }
-
-
-    /**
-     * Merges a visual representation with a prompt by appending a specified number
-     * of newline characters between them for separation.
-     */
-    private String mergePromptWithVisual(String prompt, String visual) {
-        if(prompt!=null) {
-            StringBuilder mergedContent = new StringBuilder(visual);
+    private String mergeStateActionWithVisual(String visual) {
+        PlayerStateName playerStateName = playerView.getPlayerState();
+        String prompt = playerStateName.getAction();
+        if (prompt != null) {
+            StringBuilder mergedContent = new StringBuilder(prompt);
 
             // Add a specified number of newline characters for separation
             mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
 
             // Append the prompt content after the newlines
-            mergedContent.append(prompt);
+            mergedContent.append(visual);
 
             // Return the final combined string
             return mergedContent.toString();
-        }
-        else{
+        } else {
             return visual;
         }
     }
 
-    /*
-     * Merges the most recent prompt received from the server with the provided visual content.
-     */
-    private String mergeLastPromptWithVisual(String visual) {
-        return mergePromptWithVisual(playerView.getLastPromptArrivedFromServer(), visual);
-    }
-
     /**
-     * Displays an error message to the player by merging it with the result of the last executed
-     *
-     * @param error The error message to be displayed.
+     * Displays the provided error message by merging it with the player state's action prompt
+     * if available, and then sends the output to the player view.
+     * @param error the error message to be displayed
      */
     @Override
     public void showError(String error) {
-        if (lastDrawAction != null && lastDrawAttributes != null) {
-
-            //Executes the last draw action(no disappearance of the view)
-            String result = lastDrawAction.execute(lastDrawAttributes);
-
-            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-            String mergedString = mergePromptWithVisual(error, result);
-            updatePlayerView(mergedString);
-        } else updatePlayerView(error);
+        String errorRed = RED + error + RESET;
+        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
+        //String mergedString = mergeStateActionWithVisual(errorRed);
+        updatePlayerView(errorRed);
     }
-
 
     /**
      * Renders the default view for the specified player state(the first thing that you see
@@ -130,23 +104,14 @@ public class DrawTUI implements Draw {
         //The default command depends only on the state of the player. Every default draw command is associated
         //with only one state(for this reason the map). A state cannot be associated with a default draw command,
         //that's not mandatory.
-        if(stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
+        if (stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
             DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
-
-
-            //Saves this DrawCommand as the last executed
-            lastDrawAction = defaultCommand;
-
-            //Saves null as last draw attributes because they are not used
-            lastDrawAttributes = null;
-
 
             //Note : every default command always accept null as attributes, it doesn't use it
             String renderedView = defaultCommand.execute(null);
 
-            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-            String mergedVisualWithPrompt = mergeLastPromptWithVisual(renderedView);
-            updatePlayerView(mergedVisualWithPrompt);
+            //String mergedVisualWithPrompt = mergeStateActionWithVisual(renderedView);
+            updatePlayerView(renderedView);
         }
     }
 
@@ -170,16 +135,11 @@ public class DrawTUI implements Draw {
         //Removes first token(the command name).
         String attributes = Parser.removeFirstToken(command);
 
-        //Saves this DrawCommand as the last executed
-        lastDrawAction = drawCommand;
-        lastDrawAttributes = attributes;
-
         //Calls the correct command only with a list of attributes, that list needs to be parsed.
         String result = drawCommand.execute(attributes);
 
-        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-        String mergedVisualWithPrompt = mergeLastPromptWithVisual(result);
-        updatePlayerView(mergedVisualWithPrompt);
+        //String mergedVisualWithPrompt = mergeStateActionWithVisual(result);
+        updatePlayerView(result);
     }
 
     /**
@@ -188,18 +148,13 @@ public class DrawTUI implements Draw {
      */
     @Override
     public void renderLastDrawCommand() {
-        if (lastDrawAction != null) {
-            String result = lastDrawAction.execute(lastDrawAttributes);
-
-            //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-            String mergedVisualWithPrompt = mergeLastPromptWithVisual(result);
-            updatePlayerView(mergedVisualWithPrompt);
-        }
+        //Utile per la gui non per la tui.
     }
 
     @Override
     public void showHelpMessage(CommandRegistry commandRegistry) {
         String string = printHelpMessage(commandRegistry);
+        //String mergedString = mergeStateActionWithVisual(string);
         updatePlayerView(string);
     }
 
@@ -217,7 +172,7 @@ public class DrawTUI implements Draw {
      * @return a string representing the network technology choices available to the user.
      */
     String printNetworkChoice(String attributes) {
-        String string = "Select a network technology" +
+        String string = "Select the network technology:" +
                 NEWLINE +
                 "1 : Remote method invocation (RMI)" +
                 NEWLINE +
@@ -226,20 +181,25 @@ public class DrawTUI implements Draw {
     }
 
     String printNickChoice(String attributes) {
-        String string = "Type you nickname" + NEWLINE;
+        String string = "Select your nickname :";
         return string;
     }
 
     String printHelpMessage(CommandRegistry commandRegistry) {
         StringBuilder builder = new StringBuilder();
-        builder.append(RED);
+        builder.append(CYAN);
+        builder.append("-".repeat(10)).append(NEWLINE);
+        builder.append("Info : ").append(playerView.getPlayerState().getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
         builder.append("h : help").append(NEWLINE);
         builder.append("dis : disconnect").append(NEWLINE);
-        ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
-        for (CommandDefinition command : commands) {
-            builder.append(command.getName()).append(":").append(SPACE).append(command.getHints()).append(NEWLINE);
+        if(commandRegistry!=null) {
+            ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
+            for (CommandDefinition command : commands) {
+                builder.append(command.getName()).append(":").append(SPACE).append(command.getHints()).append(NEWLINE);
+            }
         }
+        builder.append("-".repeat(10));
         builder.append(RESET);
         return builder.toString();
     }
