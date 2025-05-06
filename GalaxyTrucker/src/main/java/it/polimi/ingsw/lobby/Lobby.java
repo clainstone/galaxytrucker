@@ -71,6 +71,9 @@ public class Lobby {
 
         // Set the initial state for the player
         stateMap.put(playerNick, PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
+
+        //Sets the player inside the player list
+        players.add(playerNick);
     }
 
     /**
@@ -173,7 +176,7 @@ public class Lobby {
      * @param inputCommand
      */
     public void disconnect(InputCommand inputCommand) {
-        for (String player : players) {
+        for (String player : new ArrayList<>(players)) {
             removePlayer(player);
         }
         lobbyController.removeLobby(this);

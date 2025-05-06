@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.Draw;
 
 public class DrawGUI implements Draw {
@@ -23,6 +24,11 @@ public class DrawGUI implements Draw {
 
     @Override
     public void renderLastDrawCommand() {
+
+    }
+
+    @Override
+    public void showHelpMessage(CommandRegistry commandRegistry) {
 
     }
 }

@@ -109,7 +109,16 @@ public abstract class LightPlayerState {
      * @param string the input string representing the command to be executed
      */
     public void acceptCommand(String string) {
-        if (localCommandMap.isEmpty() && remoteCommandList.isEmpty()) {
+
+        if(canProcessHelpCommand(string)){
+            if(commandRegistry!=null) processHelpCommand();
+
+        }
+        else if(canProcessDisconnectCommand(string)) {
+            processDisconnectCommand();
+            return;
+        }
+        else if (localCommandMap.isEmpty() && remoteCommandList.isEmpty()) {
             //executes default local command(cases when it's necessary to say yes or no, or to type a value)
             defaultLocalCommand.execute(string);
         } else if (localCommandMap.isEmpty() && remoteCommandList.size() == 1) {
@@ -153,6 +162,57 @@ public abstract class LightPlayerState {
                 throw new NullPointerException("Command name should not be null");
             }
         }
+    }
+
+    /**
+     * Determines if the provided string represents a help command.
+     * A help command is identified by the first token in the string being "h".
+     * @param string the input string to be analyzed, where the first token
+     *               is checked to determine if it matches the help command identifier
+     * @return true if the first token of the input string is "h";
+     *         false otherwise
+     */
+    private boolean canProcessHelpCommand(String string) {
+        Scanner scanner = new Scanner(string);
+        if(scanner.hasNext()){
+            return scanner.next().equals("h");
+        }
+        return false;
+    }
+
+    /**
+     * Determines if the provided input string indicates a disconnect command.
+     * A disconnect command is identified if the first token in the string is "dis".
+     * @param string the input string to be evaluated, where the first token
+     *               is checked to determine if it matches the disconnect command identifier
+     * @return true if the first token of the input string is "dis";
+     *         false otherwise
+     */
+    private boolean canProcessDisconnectCommand(String string) {
+        Scanner scanner = new Scanner(string);
+        if(scanner.hasNext()){
+            return scanner.next().equals("dis");
+        }
+        return false;
+    }
+
+
+
+    private void processHelpCommand() {
+
+        //Delegates this action to current
+        draw.showHelpMessage(commandRegistry);
+    }
+
+    private void processDisconnectCommand(){
+        InputCommand inputCommand = new InputCommand();
+        String nickname = playerView.getNickname();
+        if(nickname != null){
+            inputCommand.setSender(nickname);
+            inputCommand.setCommand(CommandName.DISCONNECT);
+            disconnect(inputCommand);
+        }
+        else showError("You can't disconnect from the server if you are not connected");
     }
 
 
@@ -233,7 +293,6 @@ public abstract class LightPlayerState {
 
     /**
      * Disconnects the player from the server using the provided {@code InputCommand}.
-     *
      * @param inputCommand the {@code InputCommand} containing the disconnection details
      *                     to be processed by the {@code PlayerView}.
      */

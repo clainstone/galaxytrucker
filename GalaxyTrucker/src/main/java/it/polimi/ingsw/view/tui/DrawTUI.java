@@ -2,11 +2,9 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.utils.Parser;
-import it.polimi.ingsw.view.Draw;
-import it.polimi.ingsw.view.DrawCommand;
-import it.polimi.ingsw.view.PlayerView;
-import it.polimi.ingsw.view.ViewModel;
+import it.polimi.ingsw.view.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -18,8 +16,18 @@ public class DrawTUI implements Draw {
     private final int OUTPUT_TO_PROMPT_SPACE = 3;
     private final PlayerView playerView;
     private final ViewModel viewModel;
-    ;
+
+    //ANSI colors area
     private final String NEWLINE = "\n";
+    private final String SPACE = " ";
+    private final String RED = "\u001B[31m";
+    private final String GREEN = "\u001B[32m";
+    private final String YELLOW = "\u001B[33m";
+    private final String BLUE = "\u001B[34m";
+    private final String PURPLE = "\u001B[35m";
+    private final String CYAN = "\u001B[36m";
+    private final String WHITE = "\u001B[37m";
+    private final String RESET = "\u001B[0m";
     /*
      * Represents the last executed draw command in the rendering process.
      * This variable stores a reference to the most recently invoked DrawCommand
@@ -189,6 +197,12 @@ public class DrawTUI implements Draw {
         }
     }
 
+    @Override
+    public void showHelpMessage(CommandRegistry commandRegistry) {
+        String string = printHelpMessage(commandRegistry);
+        updatePlayerView(string);
+    }
+
     /**
      * Sends the output to the playerView
      */
@@ -214,6 +228,20 @@ public class DrawTUI implements Draw {
     String printNickChoice(String attributes) {
         String string = "Type you nickname" + NEWLINE;
         return string;
+    }
+
+    String printHelpMessage(CommandRegistry commandRegistry) {
+        StringBuilder builder = new StringBuilder();
+        builder.append(RED);
+        builder.append("Available commands:").append(NEWLINE);
+        builder.append("h : help").append(NEWLINE);
+        builder.append("dis : disconnect").append(NEWLINE);
+        ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
+        for (CommandDefinition command : commands) {
+            builder.append(command.getName()).append(":").append(SPACE).append(command.getHints()).append(NEWLINE);
+        }
+        builder.append(RESET);
+        return builder.toString();
     }
 
 

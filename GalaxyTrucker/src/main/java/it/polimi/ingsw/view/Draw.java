@@ -10,4 +10,5 @@ public interface Draw {
     public void renderCurrentState(PlayerStateName stateName);
     public void executeDrawCommand(PlayerStateName stateName, String command);
     public void renderLastDrawCommand();
+    public void showHelpMessage(CommandRegistry commandRegistry);
 }
