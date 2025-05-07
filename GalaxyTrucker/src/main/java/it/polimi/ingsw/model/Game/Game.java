@@ -231,7 +231,7 @@ public class Game implements Serializable {
     }
 
 
-    public Player getPlayerByNickname(String nickname) {
+    public synchronized Player getPlayerByNickname(String nickname) {
         for (Player player : activePlayerList) {
             if (player.getNickname().equals(nickname)) {
                 return player;
