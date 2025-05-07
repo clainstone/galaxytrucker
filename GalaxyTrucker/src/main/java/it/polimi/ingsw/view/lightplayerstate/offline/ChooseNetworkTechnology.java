@@ -31,7 +31,7 @@ public class ChooseNetworkTechnology extends LightPlayerState {
             if(choice == 1){
                 playerView.createRMIClient();
                 playerView.setNetworkTechnology(NetworkTechnology.RMI);
-                playerView.transition(PlayerStateName.CHOOSE_NICKNAME.createState(playerView, null));
+                playerView.transition(PlayerStateName.CHOOSE_NICKNAME.createLightState(playerView, null));
             }
             else if(choice == 2){
                 showError("aha you can't, we didn't developed socket yet");

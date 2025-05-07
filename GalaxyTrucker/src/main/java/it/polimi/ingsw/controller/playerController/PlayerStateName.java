@@ -1,10 +1,12 @@
 package it.polimi.ingsw.controller.playerController;
 
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
-import it.polimi.ingsw.view.lightplayerstate.lobby.WaitLobby;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
 import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
@@ -21,9 +23,15 @@ public enum PlayerStateName implements Serializable {
     //Offline states
     CHOOSE_NETWORK_TECHNOLOGY {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNetworkTechnology(playerView, commandRegistry, this);
         }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
+        }
+
         @Override
         public String getAction() {
             return "Now you can choose network technology";
@@ -31,9 +39,15 @@ public enum PlayerStateName implements Serializable {
     },
     CHOOSE_NICKNAME {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNickname(playerView, commandRegistry, this);
         }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
+        }
+
         @Override
         public String getAction() {
             return "Now you can choose nickname";
@@ -44,9 +58,15 @@ public enum PlayerStateName implements Serializable {
     //Lobby states
     CHOOSE_NUM_OF_PLAYERS {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new ChooseNumOfPlayers(playerView, commandRegistry, this);
         }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
+        }
+
         @Override
         public String getAction() {
             return "Choose number of players, and type of the game";
@@ -54,9 +74,15 @@ public enum PlayerStateName implements Serializable {
     },
     WAIT{
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
             return new WaitStateLight(playerView, commandRegistry, this);
         }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new WaitState(game, playerFiniteStateMachine, this);
+        }
+
         @Override
         public String getAction() {
             return "Wait...";
@@ -73,7 +99,15 @@ public enum PlayerStateName implements Serializable {
      * @param commandRegistry the CommandRegistry instance managing the player's remote commands and actions
      * @return a new instance of  LightPlayerState associated with the current state
      */
-    public abstract LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry);
+    public abstract LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry);
+
+    /**
+     * Creates and returns a specific instance of {@link PlayerState}
+     * @param playerFiniteStateMachine the finite state machine associated with the player, managing state transitions
+     * @param game the game context in which the player's state is being created
+     * @return an instance of {@link PlayerState} corresponding to the current player state
+     */
+    public abstract PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game);
 
     /**
      * Provides a textual description or prompt that represents the action

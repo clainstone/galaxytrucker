@@ -65,16 +65,6 @@ public class PlayerFiniteStateMachine {
     }
 
     /**
-     * Gets the current state of the player in the game
-     *
-     * @return the reference to playerState
-     */
-    public synchronized PlayerState getCurrentState() {
-        return currentState;
-    }
-
-
-    /**
      * Gets the game where this FSM machine has been instantiated
      *
      * @return the reference to current game

@@ -5,7 +5,6 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
@@ -56,7 +55,7 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
-        lightPlayerState = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY.createState(this, null);
+        lightPlayerState = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY.createLightState(this, null);
         runCli();
     }
 

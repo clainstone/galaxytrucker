@@ -1,11 +1,9 @@
 package it.polimi.ingsw.view.lightplayerstate;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.InvalidInputException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.*;
-import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -138,7 +136,7 @@ public abstract class LightPlayerState {
         } else if (localCommandMap.isEmpty() && remoteCommandList.size() == 1) {
             //executes default remote command(the only one that arrived from server)
             executeDefaultRemoteCommand(string);
-            if(defaultTransition) playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
+            if(defaultTransition) playerView.transition(PlayerStateName.WAIT.createLightState(playerView, null));
         } else {
             Scanner scanner = new Scanner(string);
             //Security check
@@ -169,13 +167,13 @@ public abstract class LightPlayerState {
 
                                 //player typed the trigger command
                                 sendCommand(inputCommand);
-                                playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
+                                playerView.transition(PlayerStateName.WAIT.createLightState(playerView, null));
                             }
                             else if(defaultTransition){
 
                                 //default transition to the wait state is enabled after every command sent to the server
                                 sendCommand(inputCommand);
-                                playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
+                                playerView.transition(PlayerStateName.WAIT.createLightState(playerView, null));
                             }
                             else {
                                 sendCommand(inputCommand);
