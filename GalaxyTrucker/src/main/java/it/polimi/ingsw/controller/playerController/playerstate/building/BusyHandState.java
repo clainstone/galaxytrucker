@@ -199,7 +199,7 @@ public class BusyHandState extends PlayerState {
         }
     }
 
-    public void TimerCallBack() {
+    public void timerCallBack() {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean(getPlayer());
         PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();

@@ -25,7 +25,7 @@ public abstract class PlayerState {
     protected PlayerStateName playerStateName;
     private HashMap<CommandName, Command> commandByName;
     protected PlayerFiniteStateMachine playerFiniteStateMachine;
-    protected CommandRegistry commandRegistry;
+    private CommandRegistry commandRegistry;
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
 
     /**
@@ -150,5 +150,11 @@ public abstract class PlayerState {
      */
     private void setCommandRegistry(MessageBean messageBean) {
         messageBean.setCommandRegistry(commandRegistry);
+    }
+
+    public void timerCallBack(){
+        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
+        messageBean.setPrompt("Timer has elapsed");
+        send(messageBean);
     }
 }

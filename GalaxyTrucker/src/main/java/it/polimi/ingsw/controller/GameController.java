@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandler;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
@@ -27,7 +28,7 @@ public class GameController implements Controller {
     private Game game;
     private final LinkedBlockingQueue<MessageBean> outboundQueue;
     private ConcurrentHashMap<String, PlayerFiniteStateMachine> playersControllerMap;
-    private volatile TurnHandler turnHandler;
+    private TurnHandlerContainer turnHandlerContainer;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
     private static Logger logger = LogManager.getLogger(GameController.class);
@@ -48,7 +49,7 @@ public class GameController implements Controller {
         timer = new CustomTimer(this, 30000);
         this.game = new Game(startMessage, outboundQueue);
         playersControllerMap = new ConcurrentHashMap<>();
-        turnHandler = new ChoosingRocketTurnHandler(this);
+        turnHandlerContainer = new TurnHandlerContainer(this);
         createPlayersController();
     }
 
@@ -102,17 +103,17 @@ public class GameController implements Controller {
         return playerFiniteStateMachine;
     }
 
-    public TurnHandler getTurnHandler() {
-        return turnHandler;
+    /**
+     * Retrieves the instance of {@link TurnHandlerContainer} associated with the current {@code GameController}.
+     * The {@code TurnHandlerContainer} is responsible for managing the logic of turn handling
+     * and its synchronization to ensure thread-safe operations.
+     */
+    public TurnHandlerContainer getTurnHandlerContainer() {
+        return turnHandlerContainer;
     }
 
     public CustomTimer getTimer() {
         return timer;
-    }
-
-    public void setTurnHandler(TurnHandler turnHandler) {
-        this.turnHandler = turnHandler;
-        this.turnHandler.start();
     }
 
     public CardVisitor getCardVisitor() {

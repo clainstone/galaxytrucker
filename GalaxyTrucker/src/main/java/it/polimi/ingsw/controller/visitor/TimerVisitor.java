@@ -11,15 +11,15 @@ public class TimerVisitor {
     }
 
     public void visit(BusyHandState busyHandState) {
-        busyHandState.TimerCallBack();
+        busyHandState.timerCallBack();
     }
 
     public void visit(EmptyHandState emptyHandState) {
-        emptyHandState.TimerCallBack();
+        emptyHandState.timerCallBack();
     }
 
     public void visit(PlayerState playerState) {
-        playerState.TimerCallBack();
+        playerState.timerCallBack();
     }
 
 }

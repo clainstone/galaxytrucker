@@ -4,13 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
-import it.polimi.ingsw.controller.playerController.playerstate.start.StartPlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-
-
-import java.util.concurrent.Phaser;
 
 /**
  * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
@@ -83,6 +79,10 @@ public class PlayerFiniteStateMachine {
 
     public GameController getGameController() {
         return gameController;
+    }
+
+    public synchronized void timerCallBack(){
+        currentState.timerCallBack();
     }
 
 }

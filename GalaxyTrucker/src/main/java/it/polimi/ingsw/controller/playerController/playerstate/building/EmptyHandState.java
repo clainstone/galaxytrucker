@@ -328,7 +328,7 @@ public class EmptyHandState extends PlayerState {
     }
 
     @Override
-    public void TimerCallBack() {
+    public void timerCallBack() {
         GameContextBean gameContextBean = getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean(getPlayer());
         PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();
