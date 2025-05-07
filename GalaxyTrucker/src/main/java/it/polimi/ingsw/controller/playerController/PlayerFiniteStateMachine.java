@@ -16,14 +16,12 @@ import java.util.concurrent.Phaser;
  * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
  * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
  */
-
 @JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
     private Player player;
     private PlayerState currentState;
     private String playerName;
     private Game game;
-    private Phaser phaser;
     private GameController gameController;
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
@@ -31,37 +29,21 @@ public class PlayerFiniteStateMachine {
      * @param player the player associated with this finite state machine
      * @param game   the game instance associated with this finite state machine
      */
-    public PlayerFiniteStateMachine(Player player, Game game, Phaser phaser, GameController gameController) {
+    public PlayerFiniteStateMachine(Player player, Game game, GameController gameController) {
         this.player = player;
         this.game = game;
-        this.phaser = phaser;
-        this.phaser.register();
         this.gameController = gameController;
         currentState = new ChoosingRocketState(game, this);
         this.playerName = player.getNickname();
     }
 
-    /**
-     *
-     * @param player
-     * @param game
-     * @deprecated
-     */
-    public PlayerFiniteStateMachine(Player player, Game game) {
-        this.player = player;
-        this.game = game;
-        currentState = new StartPlayerState(game, this);
-        this.playerName = player.getNickname();
-
-    }
 
     /**
      * Retrieves the player associated with this finite state machine
      *
      * @return the Player instance linked to this finite state machine
      */
-
-    public Player getPlayer() {
+    public synchronized Player getPlayer() {
         return player;
     }
 
@@ -69,7 +51,7 @@ public class PlayerFiniteStateMachine {
     /**
      * Sets the state passed as parameter as the current state
      */
-    public void transition(PlayerState newState) {
+    public synchronized void transition(PlayerState newState) {
         currentState = newState;
     }
 
@@ -78,7 +60,7 @@ public class PlayerFiniteStateMachine {
      *
      * @param message the message arrived from the player
      */
-    public void acceptMessage(InputCommand message) {
+    public synchronized void acceptMessage(InputCommand message) {
         currentState.acceptMessage(message);
     }
 
@@ -87,21 +69,17 @@ public class PlayerFiniteStateMachine {
      *
      * @return the reference to playerState
      */
-    public PlayerState getCurrentState() {
+    public synchronized PlayerState getCurrentState() {
         return currentState;
     }
 
-
-    public void setCurrentState(PlayerState currentState) {
-        this.currentState = currentState;
-    }
 
     /**
      * Gets the game where this FSM machine has been instantiated
      *
      * @return the reference to current game
      */
-    public Game getGame() {
+    public synchronized Game getGame() {
         return game;
     }
 
@@ -109,25 +87,9 @@ public class PlayerFiniteStateMachine {
      * Retrieves the name of the player
      * @return the name of the player
      */
-    public String getPlayerName() {
+    public synchronized String getPlayerName() {
         return playerName;
     }
-
-    /**
-     * Retrieves phaser used by players to manage game turns. It is used as a semaphore to stop other playerState threads
-     * when the super user is doing system routines.
-     */
-    public Phaser getPhaser() {
-        return phaser;
-    }
-
-    /**
-     * Sets the phaser
-     */
-    public void setPhaser(Phaser phaser) {
-        this.phaser = phaser;
-    }
-
 
     public GameController getGameController() {
         return gameController;
