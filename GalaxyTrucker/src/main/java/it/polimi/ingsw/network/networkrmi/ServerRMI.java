@@ -5,7 +5,6 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
-import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -42,31 +41,34 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     @Override
     public void connect(InputCommand inputCommand, VirtualViewRMI client) {
+        boolean found = false;
+        /*every player is associated with a single thread executor, that maintains an internal queue to handle
+           submitted tasks
+           */
+        String sender = inputCommand.getSender();
+
+        //Lookup for duplicate name in main server and in this server.
+        logger.debug("Nickname not taken");
         synchronized (mapsLock) {
-            /*every player is associated with a single thread executor, that maintains an internal queue to handle
-            submitted tasks
-             */
-            String sender = inputCommand.getSender();
-
-            //Lookup for duplicate name in main server and in this server.
-            if (!lookupForDuplicateNickname(sender) && !viewMap.containsKey(sender)) {
-                logger.debug("Nickname not taken");
+            if(viewMap.containsKey(sender)) {
+                found = true;
+            }
+            else {
                 viewMap.put(sender, client);
-
                 //Assign an executor to this player
                 executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
                 ExecutorService myExecutor = executorsMap.get(sender);
                 myExecutor.execute(() -> {
                     server.executeRMICommand(inputCommand);
                 });
-            } else {
-                sendInvalidNameMessage(inputCommand, client);
             }
         }
+        if(found) handleInvalidName(inputCommand, client);
     }
 
     /**
      * Disconnects the player from this server and sends the disconnection message to the main server.
+     *
      * @param inputCommand the command containing disconnection information
      */
     @Override
@@ -150,12 +152,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             VirtualViewRMI virtualViewRMI = null;
 
             //create disconnection message (in this case the player didn't request a disconnection)
-            MessageBean newMessageBean = new MessageBean(nickname);
-            newMessageBean.setPrompt("Your game has ended, another player decided to disconnect.");
+            messageBean.setPrompt("You have been disconnected from RMI server");
             synchronized (mapsLock) {
 
                 //Send that message to the player
-                virtualViewRMI = findVirtualViewForReceiver(newMessageBean.getReceiver());
+                virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
 
                 //Removes all occurences of that player
                 viewMap.remove(nickname);
@@ -165,14 +166,14 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             }
             if (virtualViewRMI != null) {
                 try {
-                    virtualViewRMI.updateViewModel(newMessageBean);
+                    virtualViewRMI.updateViewModel(messageBean);
                 } catch (RemoteException e) {
-                    logger.debug(e);
+
                     //in this case, even if that player crashed, it's not necessary to handle his crash.
+                    logger.debug(e);
                 }
             }
         }
-
         //Normal update process
         else {
             VirtualViewRMI virtualViewRMI;
@@ -203,7 +204,6 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
     /**
      * Checks in the main server if the provided nickname has already been used by another player.
-     *
      * @param nickname the nickname to check for duplicates
      * @return true if the nickname is already in use, false otherwise
      */
@@ -211,12 +211,15 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         return server.lookUpForName(nickname);
     }
 
+
     /**
-     * Sends a message to the client indicating that the chosen nickname is invalid because it is already taken.
-     * @param inputCommand the command containing details of the client and its chosen nickname
-     * @param client       the remote object representing the client's view to which the message will be sent
+     * Handles the scenario where a client attempts to use an invalid or already taken nickname.
+     * This method notifies the client about the invalid nickname, prompts for a valid nickname,
+     * and resets the client state to choose a new nickname.
+     * @param inputCommand the command sent by the client, containing the invalid nickname
+     * @param client the VirtualViewRMI instance representing the client's remote view
      */
-    private void sendInvalidNameMessage(InputCommand inputCommand, VirtualViewRMI client) {
+    private void handleInvalidName(InputCommand inputCommand, VirtualViewRMI client) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
         messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");

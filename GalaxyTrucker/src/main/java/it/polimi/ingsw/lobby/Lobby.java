@@ -31,6 +31,7 @@ public class Lobby {
     private Integer maxPlayers;
     private Boolean gameType;
     private boolean isOpen = false;
+    private boolean gameCreation = false;
 
     private static Logger logger = LogManager.getLogger(Lobby.class);
 
@@ -114,6 +115,7 @@ public class Lobby {
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
         if (players.size() == maxPlayers) {
+            gameCreation = true;
             isOpen = false;
             startGame();
         }
@@ -202,6 +204,7 @@ public class Lobby {
 
         //notify to ServerSocket/ServerRMI that the connection with this player should be closed.
         messageBean.setPoison(true);
+        send(messageBean);
     }
 
 
@@ -220,5 +223,13 @@ public class Lobby {
         if (players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
             return true;
         } else return false;
+    }
+
+    /**
+     * Checks if the game is currently being created.
+     * @return {@code true} if the game creation process is ongoing, otherwise {@code false}.
+     */
+    public boolean isGameBeingCreated(){
+        return gameCreation;
     }
 }

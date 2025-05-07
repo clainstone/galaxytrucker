@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
@@ -47,6 +48,7 @@ public class Server {
     private ConcurrentHashMap<String, Controller> playerToControllers;
     private CopyOnWriteArrayList<String> crashedPlayers;
     private LobbyController lobbyController;
+    private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
     private static Logger logger = LogManager.getLogger(Server.class);
 
@@ -91,20 +93,34 @@ public class Server {
      * or lobbies while waiting for the game to start.
      * It is performed exclusively for incoming messages via the RMI framework
      * @param inputCommand the command to be executed
-     * @throws RemoteException
      */
     public void executeRMICommand(InputCommand inputCommand) {
         String sender = inputCommand.getSender();
         Controller controller;
+        boolean nicknameTaken=false;
         // Register new player if needed
         synchronized (mapsLock) {
-            if (inputCommand.getCommand().equals(CommandName.CONNECT) && !playerToControllers.containsKey(sender)) {
-                logger.debug("Player was not found, now is inserted in the list." + "Command: " + inputCommand.getCommand());
+            //if the player has no entries of his nickname in the server and wants to connect
+            if (inputCommand.getCommand().equals(CommandName.CONNECT) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
+                logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
+            }
+            //if the player has an entry of the chosen nickname in the server and wants to connect
+            else if(inputCommand.getCommand().equals(CommandName.CONNECT) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))){
+                logger.debug("Player:"+inputCommand.getSender()+"can't connect because his nickname is not unique");
+                nicknameTaken=true;
             }
             controller = playerToControllers.get(sender);
         }
-        if (controller != null) {
+        if(nicknameTaken) {
+            //If the nickname is taken the player should have the opportunity to choose another one
+            MessageBean messageBean = new MessageBean(inputCommand.getSender());
+            messageBean.setPoison(true);
+            messageBean.setPrompt("Invalid nickname");
+            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+            serverRMI.sendUpdate(messageBean);
+        }
+       else if (controller != null) {
             controller.acceptMessage(inputCommand);
         } else {
 
@@ -148,7 +164,7 @@ public class Server {
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
-                // else : caso socket, ancora da fare.
+                // else caso socket, ancora da fare.
             }
         } else {
             logger.debug("This controller has been powered off");
@@ -164,22 +180,20 @@ public class Server {
      */
     public void startGame(ArrayList<String> players, boolean isTrial) {
         // Create command with game attributes
-        synchronized (mapsLock) {
-            HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
-            InputCommand inputCommand = new InputCommand();
-            inputCommand.setAttributesMap(attributesMap);
+        HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
+        InputCommand inputCommand = new InputCommand();
+        inputCommand.setAttributesMap(attributesMap);
 
-            // Start game thread
-            Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
-            gameThread.setName("GameSession-" + System.currentTimeMillis());
-            gameThread.start();
-        }
+        // Start game thread
+        Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
+        gameThread.setName("GameSession-" + System.currentTimeMillis());
+        gameThread.start();
+
     }
 
     /**
      * Manages the lifecycle of a game session including controller setup,
      * player registration and message handling.
-     *
      * @param players list of player names participating in the game
      */
     private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) {
@@ -202,9 +216,12 @@ public class Server {
      * @param players        list of player names
      */
     private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
-        controllerToPlayers.put(gameController, players);
-        for (String player : players) {
-            playerToControllers.put(player, gameController);
+
+        synchronized (mapsLock) {
+            controllerToPlayers.put(gameController, players);
+            for (String player : players) {
+                playerToControllers.put(player, gameController);
+            }
         }
     }
 
@@ -228,9 +245,8 @@ public class Server {
                         }
                         controllerToPlayers.remove(gameController);
                     }
-                    break;
-                }
-                sendUpdate(messageBean, gameController);
+                    return;
+                } else sendUpdate(messageBean, gameController);
             }
         } catch (InterruptedException e) {
             logger.error("Game session interrupted: {}", e.getMessage());

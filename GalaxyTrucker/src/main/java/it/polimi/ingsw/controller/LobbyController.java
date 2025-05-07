@@ -51,7 +51,6 @@ public class LobbyController implements Controller {
 
     /**
      * Disconnects all players in that lobby.
-     *
      * @param command the input command containing the player information to disconnect
      */
     private void disconnect(InputCommand command) {
@@ -59,7 +58,7 @@ public class LobbyController implements Controller {
         Lobby chosenLobby = null;
         synchronized (lobbies) {
             for (Lobby lobby : lobbies) {
-                if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp()) {
+                if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp() || lobby.isGameBeingCreated()) {
                     if (lobby.getPlayers().contains(player)) {
                         chosenLobby = lobby;
                     }
@@ -67,8 +66,14 @@ public class LobbyController implements Controller {
             }
         }
         if (chosenLobby != null) {
+            //this lock is released, only when the game has been created, so the disconnection message need to be sent
+            //to the appropriate game controller
             synchronized (chosenLobby) {
-                chosenLobby.disconnect(command);
+                if(chosenLobby.isGameBeingCreated()) {
+                    //if the previous player started the game, so the message needs to be redirected to the game controller
+                    server.executeRMICommand(command);
+                }
+                else chosenLobby.disconnect(command);
             }
             return;
         }
@@ -169,6 +174,10 @@ public class LobbyController implements Controller {
     private void createNewLobby(LobbyController lobbyController, InputCommand command) {
         Lobby newLobby = new Lobby(lobbyController, command);
         lobbies.add(newLobby);
+    }
+
+    private void sendCommandToGameController(InputCommand command) {
+
     }
 
 

@@ -138,6 +138,7 @@ public abstract class LightPlayerState {
         } else if (localCommandMap.isEmpty() && remoteCommandList.size() == 1) {
             //executes default remote command(the only one that arrived from server)
             executeDefaultRemoteCommand(string);
+            if(defaultTransition) playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
         } else {
             Scanner scanner = new Scanner(string);
             //Security check
@@ -168,13 +169,13 @@ public abstract class LightPlayerState {
 
                                 //player typed the trigger command
                                 sendCommand(inputCommand);
-                                playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
+                                playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
                             }
                             else if(defaultTransition){
 
                                 //default transition to the wait state is enabled after every command sent to the server
                                 sendCommand(inputCommand);
-                                playerView.transition(PlayerStateName.WAIT.createState(playerView, commandRegistry));
+                                playerView.transition(PlayerStateName.WAIT.createState(playerView, null));
                             }
                             else {
                                 sendCommand(inputCommand);
