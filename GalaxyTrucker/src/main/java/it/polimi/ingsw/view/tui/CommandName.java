@@ -4,11 +4,13 @@ import java.io.Serializable;
 
 public enum CommandName implements Serializable {
 
-    //Lobby
 
-    CONNECT,
-    CHOOSE_NUM,
+    //Connect command
+    CONN,
 
-    //Generics
-    DISCONNECT
+    //Choose command
+    CH,
+
+    //Disconnect command
+    DIS
 }

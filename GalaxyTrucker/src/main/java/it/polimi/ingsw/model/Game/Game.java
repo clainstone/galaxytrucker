@@ -44,6 +44,7 @@ public class Game implements Serializable {
     private final int shipHeight = 5;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+    private int numOfPlayers;
     private static Logger logger = LogManager.getLogger(Game.class);
 
     /**
@@ -59,7 +60,7 @@ public class Game implements Serializable {
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
-
+        numOfPlayers = activePlayerList.size();
         logger.debug("The game has been created");
     }
 
@@ -72,7 +73,7 @@ public class Game implements Serializable {
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
-
+        numOfPlayers = activePlayerList.size();
         logger.debug("The game has been created");
     }
 
@@ -272,7 +273,6 @@ public class Game implements Serializable {
         activePlayerList.remove(player);
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
-        randomlySetSuperUser();
         FlightRoute flightRoute = getFlightBoard().getFlightRoute();
         flightRoute.removePlayer(player);
     }
@@ -308,6 +308,14 @@ public class Game implements Serializable {
         }
         if (!found) return true;
         return getFlightBoard().checkDoubled(player);
+    }
+
+    /**
+     * Retrieves the number of players participating in the game.
+     * @return the total count of players in the game
+     */
+    public int getNumOfPlayers(){
+        return numOfPlayers;
     }
 
     public void computeFinalScore() {

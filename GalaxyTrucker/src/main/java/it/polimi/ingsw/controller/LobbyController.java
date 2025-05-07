@@ -10,7 +10,6 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 
 /**
  * Controller that manages the logic behind the Lobbies.
@@ -35,13 +34,13 @@ public class LobbyController implements Controller {
     @Override
     public void acceptMessage(InputCommand message) {
         CommandName command = message.getCommand();
-        if (command.equals(CommandName.CONNECT)) {
+        if (command.equals(CommandName.CONN)) {
             addPlayerToLobbyOrCreateANewOne(message);
             logger.debug("Player " + message.getSender() + " is joining a lobby");
-        } else if (command.equals(CommandName.CHOOSE_NUM)) {
+        } else if (command.equals(CommandName.CH)) {
             chooseNumOfPlayers(message);
             logger.debug("Player " + message.getSender() + " is choosing number of players");
-        } else if (command.equals(CommandName.DISCONNECT)) {
+        } else if (command.equals(CommandName.DIS)) {
             disconnect(message);
             logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
         } else {

@@ -4,7 +4,6 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
@@ -12,7 +11,6 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -56,7 +54,7 @@ public class Lobby {
         CommandRegistry commandRegistry = new CommandRegistry();
 
         //Creates the corresponding command
-        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CHOOSE_NUM,
+        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH,
                 "[num_of_players : NUMBER],[trial_game : BOOLEAN]",
                 new ArrayList<>(List.of("num_of_players", "trial_game")));
 

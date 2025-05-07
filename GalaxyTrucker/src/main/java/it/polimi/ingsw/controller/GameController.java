@@ -112,16 +112,28 @@ public class GameController implements Controller {
         return turnHandlerContainer;
     }
 
+    /**
+     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController}.
+     * @return the {@link CustomTimer} instance used to manage the game timer.
+     */
     public CustomTimer getTimer() {
         return timer;
     }
 
+    /**
+     * Retrieves the current instance of the {@link CardVisitor} associated with this {@code GameController}.
+     * The {@code CardVisitor} is responsible for implementing the visitor pattern for handling specific card logic.
+     */
     public CardVisitor getCardVisitor() {
         return cardVisitor;
     }
 
-    public void setCardVisitor(CardVisitor cardVisitor) {
-        this.cardVisitor = cardVisitor;
+    /**
+     * Handles the current player's turn by delegating the execution to the {@link TurnHandlerContainer}.
+     */
+    public void handleTurn(){
+        turnHandlerContainer.handleTurn();
     }
+
 }
 

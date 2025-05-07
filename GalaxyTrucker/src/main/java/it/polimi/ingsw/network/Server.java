@@ -101,12 +101,12 @@ public class Server {
         // Register new player if needed
         synchronized (mapsLock) {
             //if the player has no entries of his nickname in the server and wants to connect
-            if (inputCommand.getCommand().equals(CommandName.CONNECT) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
+            if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
             }
             //if the player has an entry of the chosen nickname in the server and wants to connect
-            else if(inputCommand.getCommand().equals(CommandName.CONNECT) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))){
+            else if(inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))){
                 logger.debug("Player:"+inputCommand.getSender()+"can't connect because his nickname is not unique");
                 nicknameTaken=true;
             }

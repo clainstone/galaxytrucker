@@ -12,9 +12,9 @@ import it.polimi.ingsw.model.Game.Game;
  * Represents the first state that is assigned to PlayerFiniteStateMachine
  */
 @JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateBean"})
-public class StartPlayerState extends PlayerState {
+public class StartState extends PlayerState {
 
-    public StartPlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
+    public StartState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
         super(game, playerFiniteStateMachine);
         MessageBean messageBean = new MessageBean(getPlayer());
         //each time the state changes the name to be sent to the views is set

@@ -1,14 +1,22 @@
 package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandTrialState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
+import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
+import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
+import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandLightState;
+import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandTrialLightState;
 import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
 import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
+import it.polimi.ingsw.view.lightplayerstate.start.ChoosingRocketLightState;
+import it.polimi.ingsw.view.lightplayerstate.start.StartLightState;
 import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 
 import java.io.Serializable;
@@ -87,7 +95,73 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Wait...";
         }
+    },
+    CHOOSING_ROCKET{
+        @Override
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
+            return new ChoosingRocketLightState(playerView, commandRegistry, this);
+        }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingRocketState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Choose the color of your rocket";
+        }
+    },
+    START{
+        @Override
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
+            return new StartLightState(playerView, commandRegistry, this);
+        }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new StartState(playerFiniteStateMachine, game, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Start the game";
+        }
+    },
+    EMPTY_HAND{
+        @Override
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
+            return new EmptyHandLightState(playerView, commandRegistry, this);
+        }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new EmptyHandState(game, playerFiniteStateMachine);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you hand is free";
+        }
+    },
+    EMPTY_HAND_TRIAL{
+        @Override
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
+            return new EmptyHandTrialLightState(playerView, commandRegistry, this);
+        }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new EmptyHandTrialState(game, playerFiniteStateMachine);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you hand is free";
+        }
     };
+
+
 
 
 

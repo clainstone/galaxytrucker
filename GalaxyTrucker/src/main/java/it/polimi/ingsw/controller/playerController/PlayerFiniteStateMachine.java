@@ -29,7 +29,7 @@ public class PlayerFiniteStateMachine {
         this.player = player;
         this.game = game;
         this.gameController = gameController;
-        currentState = new ChoosingRocketState(game, this);
+        currentState = PlayerStateName.CHOOSING_ROCKET.createState(this, game);
         this.playerName = player.getNickname();
     }
 
@@ -47,8 +47,8 @@ public class PlayerFiniteStateMachine {
     /**
      * Sets the state passed as parameter as the current state
      */
-    public synchronized void transition(PlayerState newState) {
-        currentState = newState;
+    public synchronized void transition(PlayerStateName newState) {
+        currentState = newState.createState(this, game);
     }
 
     /**

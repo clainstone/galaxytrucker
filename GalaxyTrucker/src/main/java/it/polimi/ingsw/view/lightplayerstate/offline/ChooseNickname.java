@@ -1,8 +1,6 @@
 package it.polimi.ingsw.view.lightplayerstate.offline;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.InvalidInputException;
-import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
@@ -11,8 +9,6 @@ import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Scanner;
 
 public class ChooseNickname extends LightPlayerState {
 
@@ -29,7 +25,7 @@ public class ChooseNickname extends LightPlayerState {
     private void createCustomCommandRegistry() {
         CommandRegistry commandRegistry = new CommandRegistry();
         commandRegistry.addCommand(new CommandDefinition(
-                CommandName.CONNECT,
+                CommandName.CONN,
                 "[nickname : STRING]",
 
                 //in this case is empty because the name of the player is sent as an attribute of the InputCommand object

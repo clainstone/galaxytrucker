@@ -15,8 +15,8 @@ public class BuildingTurnHandler extends TurnHandler {
     private int registeredPlayers;
 
 
-    public BuildingTurnHandler(GameController gameController) {
-        super(gameController);
+    public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
+        super(gameController, turnHandlerContainer);
         startingPlayers=game.getActivePlayerList().size();
         registeredPlayers=0;
     }

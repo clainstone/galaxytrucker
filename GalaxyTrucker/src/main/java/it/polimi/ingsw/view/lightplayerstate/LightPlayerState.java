@@ -236,7 +236,7 @@ public abstract class LightPlayerState {
         String nickname = playerView.getNickname();
         if(nickname != null){
             inputCommand.setSender(nickname);
-            inputCommand.setCommand(CommandName.DISCONNECT);
+            inputCommand.setCommand(CommandName.DIS);
             disconnect(inputCommand);
         }
         else showError("You can't disconnect from the server if you are not connected");
@@ -254,11 +254,11 @@ public abstract class LightPlayerState {
             InputCommand inputCommand = createInputCommand(result);
             if (inputCommand != null) {
                 //The standard connect command name is CONNECT
-                if (inputCommand.getCommand().equals(CommandName.CONNECT)) {
+                if (inputCommand.getCommand().equals(CommandName.CONN)) {
                     connect(inputCommand);
                 }
                 //The standard disconnect command name is DISCONNECT
-                else if (inputCommand.getCommand().equals(CommandName.DISCONNECT)) {
+                else if (inputCommand.getCommand().equals(CommandName.DIS)) {
                     disconnect(inputCommand);
                 } else sendCommand(inputCommand);
             } else throw new NullPointerException("Input command is null");

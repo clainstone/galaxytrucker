@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.controller.playerController.Command;
@@ -26,6 +27,7 @@ public abstract class PlayerState {
     private HashMap<CommandName, Command> commandByName;
     protected PlayerFiniteStateMachine playerFiniteStateMachine;
     private CommandRegistry commandRegistry;
+    protected GameController gameController;
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
 
     /**
@@ -38,6 +40,7 @@ public abstract class PlayerState {
     public PlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         this.game = game;
         commandByName = new HashMap<>();
+        this.gameController = playerFiniteStateMachine.getGameController();
         this.playerStateName = playerStateName;
         this.playerFiniteStateMachine = playerFiniteStateMachine;
         commandRegistry = new CommandRegistry();

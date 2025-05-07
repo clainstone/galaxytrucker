@@ -18,7 +18,7 @@ public class TurnHandlerContainer {
 
     public TurnHandlerContainer(GameController gameController) {
         this.gameController = gameController;
-        this.turnHandler = new ChoosingRocketTurnHandler(gameController);
+        this.turnHandler = new ChoosingRocketTurnHandler(gameController, this);
     }
 
     /**
