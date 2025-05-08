@@ -2,6 +2,7 @@ package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
@@ -27,7 +28,10 @@ public class ChoosingRocketState extends PlayerState {
 
     @Override
     protected void initializeCommands(MessageBean messageBean) {
-        initializeCommand(new CommandDefinition(CommandName.CH, "(yellow|red|blue|green)", new ArrayList<>(List.of("color"))), this::ChooseRocketCommand);
+        initializeCommand(new CommandDefinition(CommandName.CH,
+                "(yellow|red|blue|green)",
+                new ArrayList<>(List.of("color")),
+                "choose the color of your rocket"), this::ChooseRocketCommand);
     }
 
     /**
@@ -39,13 +43,12 @@ public class ChoosingRocketState extends PlayerState {
      */
     private void ChooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId()); //is useful to enable/disable the ability for the player to enter or not enter commands
         try {
             rocketColor = RocketColor.valueOf(inputCommand.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
             messageBean.setPrompt("This rocket color does not exist, try again");
             messageBean.setPlayerStateName(PlayerStateName.CHOOSING_ROCKET);
+            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             send(messageBean);
             return;
         }
@@ -61,11 +64,11 @@ public class ChoosingRocketState extends PlayerState {
             } else {
                 messageBean.setPrompt("This rocket has already been taken, try again");
                 messageBean.setPlayerStateName(PlayerStateName.CHOOSING_ROCKET);
+                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
                 send(messageBean);
                 return;
             }
             gameController.handleTurn();
-            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         }
 
     }

@@ -28,6 +28,7 @@ public abstract class PlayerState {
     protected PlayerFiniteStateMachine playerFiniteStateMachine;
     private CommandRegistry commandRegistry;
     protected GameController gameController;
+    protected MessageBean messageBean;
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
 
     /**
@@ -73,6 +74,11 @@ public abstract class PlayerState {
      */
     public void acceptMessage(InputCommand message) {
         if (commandByName.containsKey(message.getCommand())) {
+            //Initialize the messageBean to send to the player
+            this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
+            this.messageBean.setMessageId(message.getMessageId());
+
+            //Executes the command
             Command command = commandByName.get(message.getCommand());
             command.execute(message);
         } else {

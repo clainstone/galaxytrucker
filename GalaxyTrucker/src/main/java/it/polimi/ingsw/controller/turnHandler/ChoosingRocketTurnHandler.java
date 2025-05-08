@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
@@ -34,6 +35,9 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     public void start(){
         addRocketColors();
         setSomeoneSaidStart();
+        MessageBean messageBean = new MessageBean();
+        messageBean.setGameContextBean(game.getGameContextBean());
+        send(messageBean);
     }
 
     /**
@@ -82,15 +86,14 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
         }
     }
 
-    /**
-     * Resets the "someoneSaidStart" flag in the game's context to false.
-     */
     private void setSomeoneSaidStart() {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             gameContextBean.setSomeoneSaidStart(false);
         }
     }
+
+
 
 
 

@@ -3,49 +3,54 @@ package it.polimi.ingsw.controller.playerController.playerstate.start;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Represents the first state that is assigned to PlayerFiniteStateMachine
+ * The StartState class represents a specific player state within the game's
+ * finite state machine where the player can initiate the start of the game.
  */
-@JsonIgnoreProperties(value = {"game", "playerFiniteStateMachine", "modelStateBean"})
 public class StartState extends PlayerState {
 
-    public StartState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        //each time the state changes the name to be sent to the views is set
-        setName("START", messageBean);
-        grantCommand("START_COMMAND", this::StartGameCommand);
-        messageBean.addCommand("START_COMMAND");
-        messageBean.setPrompt("Say start to start the game");
-        synchronized (getGame().getGameContextBean()) {
-            messageBean.setGameContextBean(getGame().getGameContextBean());
-        }
-        send(messageBean);
+    public StartState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
     }
 
-
+    /**
+     * Handles the "Start Game" command by initiating the start of the game if no one
+     * has already started it.
+     * @param inputCommand the input command received
+     */
     private void StartGameCommand(InputCommand inputCommand) {
-        GameContextBean gameContextBean = getGame().getGameContextBean();
+        GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
-            Boolean someoneSaidStart = getGame().getGameContextBean().getSomeoneSaidStart();
-            MessageBean messageBean = new MessageBean(getPlayer());
+            Boolean someoneSaidStart = game.getGameContextBean().getSomeoneSaidStart();
             if (!someoneSaidStart) {
-                //sendToAll andrebbe messo all'interno del turnHandler (é un messaggio per tutti, non é di pertinenza del singolo stato)
                 send(messageBean);
                 gameContextBean.setSomeoneSaidStart(true);
-                getCommandMap().clear();
-                getTurnHandler().handleTurn();
+                gameController.handleTurn();
             } else {
                 messageBean.setPrompt("Someone already said 'Start'");
+                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
                 send(messageBean);
-                return;
             }
         }
-        //INSERIRE IL SOSTITUTO DI TRANSITION ALL PLAYERS
+    }
+
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.ST,
+                "",
+                new ArrayList<>(),
+                "start the game"), this::StartGameCommand);
     }
 }

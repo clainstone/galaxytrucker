@@ -83,6 +83,15 @@ public class MessageBean implements Serializable {
     //This is usually sent by a controller that requested the disconnection of a player.
     private Boolean disconnect;
 
+    /**
+     * A unique identifier for this message within the system.
+     * The messageId is used to distinguish individual messages
+     * This can be null in cases of asynchronous updates.
+     */
+    private Integer messageId;
+
+
+    private StatusCode statusCode;
 
     /**
      * No-args constructor
@@ -206,6 +215,7 @@ public class MessageBean implements Serializable {
     public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
         this.attributeExtractorVisitor = attributeExtractorVisitor;
     }
+
     public Player getPlayer() {
         return player;
     }
@@ -236,7 +246,7 @@ public class MessageBean implements Serializable {
 
 
     /**
-    Means that this messageBean will shut down the listener thread on the outbound queue
+     * Means that this messageBean will shut down the listener thread on the outbound queue
      */
     public Boolean getPoison() {
         return poisonGame;
@@ -258,12 +268,13 @@ public class MessageBean implements Serializable {
         return commandRegistry;
     }
 
-    public Boolean isPromptForAll(){
+    public Boolean isPromptForAll() {
         return isPromptForAll;
     }
 
     /**
      * Sets whether a prompt should be displayed for all players.
+     *
      * @param isPromptForAll a Boolean value indicating if a prompt should be displayed for all players.
      */
     public void setPromptForAll(Boolean isPromptForAll) {
@@ -272,8 +283,9 @@ public class MessageBean implements Serializable {
 
     /**
      * This status indicates whether a disconnect action is requested or not.
+     *
      * @param disconnect a Boolean value representing the desired to disconnect that player.
-     *                    If true, it indicates a disconnect action; otherwise, false.
+     *                   If true, it indicates a disconnect action; otherwise, false.
      */
     public void setDisconnect(Boolean disconnect) {
         this.disconnect = disconnect;
@@ -281,26 +293,46 @@ public class MessageBean implements Serializable {
 
     /**
      * Retrieves the disconnect action of the message.
+     *
      * @return a Boolean value indicating whether a disconnect action is requested.
-     *         If true, a disconnect action is requested; otherwise, false.
+     * If true, a disconnect action is requested; otherwise, false.
      */
     public Boolean getDisconnect() {
         return disconnect;
     }
 
 
-
-
-    public void addCommand(String command) {
-
-    }
-
+    /**
+     * Sets the message ID for this MessageBean.
+     * @param messageId the unique identifier for the message, represented as an Integer.
+     */
     public void setMessageId(Integer messageId) {
-
+        this.messageId = messageId;
     }
 
+    /**
+     * Retrieves the unique identifier for this message.
+     * @return the message ID, represented as an Integer.
+     */
     public Integer getMessageId() {
-        return null;
+        return this.messageId;
+    }
+
+    /**
+     * Retrieves the status code associated with this MessageBean.
+     * @return the status code of this MessageBean, represented as a {@link StatusCode} enum.
+     */
+    public StatusCode getStatusCode() {
+        return statusCode;
+    }
+
+    /**
+     * Sets the status code for this MessageBean.
+     * @param statusCode the status code to be assigned, represented as a {@link StatusCode} enum.
+     *
+     */
+    public void setStatusCode(StatusCode statusCode) {
+        this.statusCode = statusCode;
     }
 
 }

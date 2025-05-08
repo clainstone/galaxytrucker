@@ -12,5 +12,8 @@ public enum CommandName implements Serializable {
     CH,
 
     //Disconnect command
-    DIS
+    DIS,
+
+    //To start the game
+    ST
 }
