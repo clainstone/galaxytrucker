@@ -18,7 +18,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void executeDrawCommand(PlayerStateName stateName, String command) {
+    public void executeDrawCommand( String command) {
 
     }
 

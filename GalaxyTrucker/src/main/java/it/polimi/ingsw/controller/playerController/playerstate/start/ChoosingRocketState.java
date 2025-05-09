@@ -28,8 +28,7 @@ public class ChoosingRocketState extends PlayerState {
     @Override
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.CH,
-                "(yellow|red|blue|green)",
-                new ArrayList<>(List.of("color")),
+                "<color>(yellow|red|blue|green)",
                 "choose the color of your rocket"), this::ChooseRocketCommand);
     }
 
@@ -57,7 +56,7 @@ public class ChoosingRocketState extends PlayerState {
     private void ChooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
         try {
-            rocketColor = RocketColor.valueOf(inputCommand.getAttributesMap().get("color"));
+            rocketColor = RocketColor.valueOf(inputCommand.get.get("color"));
         } catch (IllegalArgumentException e) {
             messageBean.setPrompt("This rocket color does not exist, try again");
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);

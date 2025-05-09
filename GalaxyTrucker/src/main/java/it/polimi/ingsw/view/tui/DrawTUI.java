@@ -32,7 +32,7 @@ public class DrawTUI implements Draw {
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
      */
-    private HashMap<PlayerStateName, HashMap<CommandName, DrawCommand>> drawCommands;
+    private HashMap<CommandName, DrawCommand> drawCommands;
 
     /*
      * A mapping between state names and their corresponding default draw commands.
@@ -49,7 +49,7 @@ public class DrawTUI implements Draw {
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
 
-        //Create commands mapping
+        //Create command mappings
         new DrawTUICommandMapper(drawCommands, stateDefaultDrawCommands, this).start();
     }
 
@@ -80,21 +80,19 @@ public class DrawTUI implements Draw {
     }
 
     /**
-     * Executes the specified draw command for the current light player state.
-     * This method assumes that security validation of the command name has already been performed
-     * by the calling method, and therefore doesn't perform additional checks.
-     *
-     * @param lightPlayerStateName the name of the current light player state
-     * @param command              the full command string to execute (command name + attributes)
+     * Executes a drawing command based on the provided input string. The input command string
+     * is parsed to identify the command name and its associated attributes. The appropriate draw
+     * command is then executed with the parsed attributes, and the resulting output is sent
+     * to the player's view.
+     * @param command the input string representing the drawing command to be executed. The string
+     *                includes a command name as its first token followed by the attributes.
      */
     @Override
-    public void executeDrawCommand(PlayerStateName lightPlayerStateName, String command) {
+    public void executeDrawCommand(String command) {
 
-        //Il controllo se il tipo di comando inserito é uno di quelli presenti
-        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta.
-        //The first token is the command name
+        //The control about the presence of the first token is done by the caller
         CommandName commandName = CommandName.valueOf(new Scanner(command).next());
-        DrawCommand drawCommand = drawCommands.get(lightPlayerStateName).get(commandName);
+        DrawCommand drawCommand = drawCommands.get(commandName);
 
         //Removes first token(the command name).
         String attributes = Parser.removeFirstToken(command);
@@ -118,7 +116,6 @@ public class DrawTUI implements Draw {
     @Override
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
-        //String mergedString = mergeStateActionWithVisual(string);
         updatePlayerView(string);
     }
 
@@ -131,24 +128,14 @@ public class DrawTUI implements Draw {
 
 
     /**
-     * Constructs and returns a string representation of network technology choices for selection.
-     *
-     * @return a string representing the network technology choices available to the user.
+     * Generates and returns a formatted help message that includes information about
+     * the current player state and available commands. The message is constructed
+     * by combining commands from both local and remote command registries, if available.
+     * @param localCommandRegistry the local command registry containing commands specific to the local context
+     * @param remoteCommandRegistry the remote command registry containing commands accessible through remote interactions
+     * @param playerStateName the current player state name used to provide context in the help message
+     * @return a formatted string representing the help message with command details
      */
-    String printNetworkChoice(String attributes) {
-        String string = "Select the network technology:" +
-                NEWLINE +
-                "1 : Remote method invocation (RMI)" +
-                NEWLINE +
-                "2 : Socket";
-        return string;
-    }
-
-    String printNickChoice(String attributes) {
-        String string = "Select your nickname :";
-        return string;
-    }
-
     String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
         builder.append(CYAN);

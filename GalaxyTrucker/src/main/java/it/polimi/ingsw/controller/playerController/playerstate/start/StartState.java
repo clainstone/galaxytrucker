@@ -48,7 +48,6 @@ public class StartState extends PlayerState {
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.S,
                 "",
-                new ArrayList<>(),
                 "start the game"), this::StartGameCommand);
     }
 

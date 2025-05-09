@@ -32,10 +32,6 @@ public enum PlayerStateName implements Serializable {
 
     //Offline states
     CHOOSE_NETWORK_TECHNOLOGY {
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNetworkTechnology(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -48,10 +44,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     CHOOSE_NICKNAME {
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNickname(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -67,10 +59,6 @@ public enum PlayerStateName implements Serializable {
 
     //Lobby states
     CHOOSE_NUM_OF_PLAYERS {
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNumOfPlayers(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -83,10 +71,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     WAIT{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new WaitStateLight(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -99,10 +83,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     CHOOSING_ROCKET{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChoosingRocketLightState(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -115,10 +95,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     START{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new StartLightState(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -131,10 +107,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     EMPTY_HAND{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new EmptyHandLightState(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -147,10 +119,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     EMPTY_HAND_TRIAL{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new EmptyHandTrialLightState(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -163,10 +131,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     BUSY_HAND{
-        @Override
-        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new BusyHandLightState(playerView, commandRegistry, this);
-        }
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
@@ -178,20 +142,6 @@ public enum PlayerStateName implements Serializable {
             return "Now you hand is busy";
         }
     };
-
-
-
-
-
-
-    /**
-     * Creates and returns a new instance of a specific LightPlayerState
-     * corresponding to the current PlayerStateName.
-     * @param playerView      the  PlayerView instance associated with the player's view logic
-     * @param commandRegistry the CommandRegistry instance managing the player's remote commands and actions
-     * @return a new instance of  LightPlayerState associated with the current state
-     */
-    public abstract LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry);
 
     /**
      * Creates and returns a specific instance of {@link PlayerState}

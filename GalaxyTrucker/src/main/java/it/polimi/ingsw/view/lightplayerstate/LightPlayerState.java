@@ -74,7 +74,7 @@ public class LightPlayerState {
                         "<technology>(1:RMI|2:Socket)",
                         "choose the network technology"),
                 this::chooseNetworkTechnology);
-
+        //va completata con tutti gli altri comandi di visualizzazione
 
 
     }
@@ -97,8 +97,8 @@ public class LightPlayerState {
             } else if (canProcessDisconnectCommand(commandName)) {
                 disconnect();
             } else if (canProcessConnectCommand(commandName)) {
-                if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) showError("You are already connected");
-                else connect();
+                if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) showError("You can't execute connection command now");
+                else connect(attributes);
             } else {
                 try {
                     CommandName commandNameEnum = CommandName.valueOf(commandName);
@@ -180,10 +180,18 @@ public class LightPlayerState {
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
      */
-    private void connect() {
+    private void connect(String attributes) {
         try {
-            playerView.connect(createInputCommand(CommandName.CONN, ""));
-            playerStateName = PlayerStateName.WAIT;
+            Scanner scanner = new Scanner(attributes);
+            if(scanner.hasNext()) {
+                String nickname = scanner.next();
+                playerView.setNickname(nickname);
+                playerView.connect(createInputCommand(CommandName.CONN, ""));
+                playerStateName = PlayerStateName.WAIT;
+            }
+            else{
+                showError("Enter your nickname");
+            }
         } catch (RemoteException e) {
             draw.showError("An error occurred connecting to RMI server");
         }

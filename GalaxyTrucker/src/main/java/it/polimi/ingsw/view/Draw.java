@@ -8,7 +8,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 public interface Draw {
     public void showError(String error);
     public void renderCurrentState(PlayerStateName stateName);
-    public void executeDrawCommand(PlayerStateName stateName, String command);
+    public void executeDrawCommand(String command);
     public void renderLastDrawCommand();
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
 }
