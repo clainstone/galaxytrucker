@@ -23,7 +23,6 @@ public class Player implements Serializable {
     private int credits;
     private boolean firstPlayer;
     private int playerPos;
-    private boolean droppedOut;
     private Ship ship;
     private PlayerHand hand;
     private transient Game game;
@@ -33,6 +32,7 @@ public class Player implements Serializable {
     private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
+    private boolean hasLost;
 
     /**
      * Class constructor
@@ -48,7 +48,6 @@ public class Player implements Serializable {
         lastPlacedComponent = null;
         firstPlayer = false;
         playerPos = 0;
-        droppedOut = false;
         this.game = game;
         isSpectator = false;
         ship = new Ship(this);
@@ -153,13 +152,7 @@ public class Player implements Serializable {
         return ship;
     }
 
-    /**
-     * @return if the player is not connected to the game right now
-     */
-    public boolean isDroppedOut() {
-        if (droppedOut) return true;
-        else return false;
-    }
+
 
     /**
      * @return the hand of the player
@@ -270,6 +263,14 @@ public class Player implements Serializable {
 
     public void setShip(Ship ship) {
         this.ship = ship;
+    }
+
+    public boolean hasLost() {
+        return hasLost;
+    }
+
+    public void setHasLost(boolean hasLost) {
+        this.hasLost = hasLost;
     }
 
 }

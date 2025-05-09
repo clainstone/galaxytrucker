@@ -1,44 +1,48 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
 public class ShipCheckState extends PlayerState {
 
-    public ShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        setName("SHIP_CHECK" ,messageBean);
-        grantCommand("CHECK_SHIP", this::CheckShipCommand);
-        messageBean.addCommand("CHECK_SHIP");
-        messageBean.setPrompt("Type the command to check your ship");
-        send(messageBean);
+    public ShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
     }
 
-    private void CheckShipCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        Ship ship = getShip();
-        ship.checkShip();
-        /*
-        Checks if this player should be eliminated or not. This can happen in this state for example if a player removes
-        all cabins in his ship.
-         */
-        if(lossCheck()){
-            playerFiniteStateMachine.transition(new LostState(game, playerFiniteStateMachine));
-            return;
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.CS,
+                "",
+                "check your ship"), this::CheckShipCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+        CheckShipCommand(null);
+    }
+
+    void CheckShipCommand(InputCommand inputCommand) {
+        game.getShipByPlayer(getPlayer()).checkShip();
+        messageBean.setStatusCode(StatusCode.OK);
+        messageBean.setPlayer(getPlayer());
+        send(messageBean);
+        if(game.lossCheck(getPlayer())) {
+           getPlayer().setHasLost(true);
+           gameController.handleTurn();
         }
-        if(ship.getErrorMap().isEmpty()){
-            playerFiniteStateMachine.transition(new ShipPopulatingState(game, playerFiniteStateMachine));
+        if(game.getShipByPlayer(getPlayer()).getErrorMap().isEmpty()){
+            playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
             return;
         }
         else{
-            playerFiniteStateMachine.transition(new ShipFixState(game, playerFiniteStateMachine));
+            playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
             return;
         }
     }

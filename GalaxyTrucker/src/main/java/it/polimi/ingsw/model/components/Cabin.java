@@ -104,7 +104,7 @@ public class Cabin extends ShipComponent implements Serializable {
      * Checks if the cabin can hold any extra CrewMembers.
      * @return the answer to the question "Is this cabin full?" as a boolean
      */
-    private boolean isFull() {
+    public boolean isFull() {
         if(crewMembers.isEmpty()) return false;
         return crewMembers.getFirst().isAlien() || crewMembers.size() >= 2;
     }
@@ -202,28 +202,6 @@ public class Cabin extends ShipComponent implements Serializable {
         }
     }
 
-    public boolean isPurpleCabinPresent(){
-        for(AlienModule alienModule : connectedAlienModules) {
-            if(alienModule.getColor() == AlienColor.PURPLE) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean isBrownCabinPresent(){
-        for(AlienModule alienModule : connectedAlienModules) {
-            if(alienModule.getColor() == AlienColor.BROWN) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean isCertainModulePresent(AlienColor alienColor){
-        if(alienColor.equals(AlienColor.BROWN)) return isBrownCabinPresent();
-        else return isPurpleCabinPresent();
-    }
 
 
 }

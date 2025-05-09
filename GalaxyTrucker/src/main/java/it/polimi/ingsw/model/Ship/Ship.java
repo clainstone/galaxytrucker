@@ -233,15 +233,6 @@ public class Ship implements Serializable {
     public int getNumOfGoods() {
         return numOfGoods; // sarebbe da ricalcolare ogni volta come negli altri casi
     }
-    /**
-     * this method allows you to book a component from the component pool
-     *
-     * @author Pietro Pallotta
-     */
-    public void bookComponent() {
-        ShipComponent component = p1.getGame().getFlightBoard().getComponentPool().uncoverCoveredComponent();
-        p1.getPlayerHand().setCurrentTile(component);//suggerisco aggiunta dello stato di un componente, lo stato di "holding a component"
-    } // pescare una carta andrebbe messa nel controller non nel model
 
     /**
      * this method gives the total charge of the ship
@@ -679,6 +670,17 @@ public class Ship implements Serializable {
     public synchronized int getNumOfComponents(){
         return shipGrid.getNumOfComponents();
     }
+
+
+
+    public synchronized void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
+        shipGrid.addHumanAt(coordinates);
+    }
+
+    public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
+        shipGrid.addAlienAt(coordinates, alienColor);
+    }
+
 }
 
 /**

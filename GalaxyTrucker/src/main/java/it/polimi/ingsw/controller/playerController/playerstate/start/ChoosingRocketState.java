@@ -56,7 +56,9 @@ public class ChoosingRocketState extends PlayerState {
     private void ChooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
         try {
-            rocketColor = RocketColor.valueOf(inputCommand.get.get("color"));
+
+            //TOKEN 0
+            rocketColor = RocketColor.valueOf(inputCommand.getAttributesList().get(0));
         } catch (IllegalArgumentException e) {
             messageBean.setPrompt("This rocket color does not exist, try again");
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
@@ -71,6 +73,7 @@ public class ChoosingRocketState extends PlayerState {
                 Player player = getPlayer();
                 player.setRocketColor(rocketColor);
                 messageBean.setPlayer(player);
+                messageBean.setStatusCode(StatusCode.OK);
                 send(messageBean);
             } else {
                 messageBean.setPrompt("This rocket has already been taken, try again");

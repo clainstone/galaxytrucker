@@ -1,9 +1,8 @@
 package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.BusyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandTrialState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.*;
+import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
@@ -141,7 +140,57 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Now you hand is busy";
         }
-    };
+    },
+    CHECK_SHIP{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ShipCheckState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Check your ship";
+        }
+    },
+    LOST{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new LostState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "You have lost the game, you can't perform any action";
+        }
+    },
+    POPULATING_SHIP{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ShipPopulatingState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Populate your ship with humans and aliens";
+        }
+    },
+    BUILDING_SHIP_FIX{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new BuildingShipFixState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Fix your ship";
+        }
+    }
+
+
+
+
+    ;
+
 
     /**
      * Creates and returns a specific instance of {@link PlayerState}

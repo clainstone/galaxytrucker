@@ -22,10 +22,6 @@ import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-
 public class EmptyHandState extends PlayerState {
 
     public EmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -37,42 +33,34 @@ public class EmptyHandState extends PlayerState {
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.DC,
                 "",
-                new ArrayList<>(),
                 "draw a covered tile"), this::DrawCoveredCardCommand);
 
         initializeCommand(new CommandDefinition(CommandName.DU,
                 "<index>(1-156)",
-                new ArrayList<>(List.of("index")),
                 "draw an uncovered tile"), this::DrawUncoveredCardCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PR,
                 "<index>(1-4)",
-                new ArrayList<>(List.of("index")),
                 "place your rocket"), this::PlaceRocketCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PP,
                 "<index>(1-3)",
-                new ArrayList<>(List.of("index")),
                 "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PBC,
                 "<index>(1-2), <x>(1-7), <y>(1-5)",
-                new ArrayList<>(List.of("index, x, y")),
                 "place a booked component"), this::PlaceBookedComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(1-7), <y>(1-5)",
-                new ArrayList<>(List.of("x, y")),
                 "remove a component"), this::RemoveComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RT,
                 "<x>(1-7), <y>(1-5), <direction>(cw|ccw), <angle>(90|180|270)",
-                new ArrayList<>(List.of("x, y, direction, angle")),
                 "rotate component"), this::RotateComponentCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.ST,
+        initializeCommand(new CommandDefinition(CommandName.T,
                 "",
-                new ArrayList<>(),
                 "start the timer"), this::StartNewTimerCommand);
 
     }
@@ -101,6 +89,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
             messageBean.setPlayer(player);
             messageBean.setDrawnCoveredTile(shipComponent);
+            messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (EmptyComponentPoolException e) {
@@ -125,8 +114,11 @@ public class EmptyHandState extends PlayerState {
         Player player = getPlayer();
         int index;
         try {
-            HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
-            index = Integer.parseInt(attributesMap.get("index"));
+
+            //0
+            index = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+
             ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
             PlayerHand playerHand = player.getPlayerHand();
             playerHand.setCurrentTile(shipComponent);
@@ -134,14 +126,15 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(player);
             messageBean.setDrawnUncoveredTile(shipComponent);
             player.setLastPlacedComponent(shipComponent);
+            messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt(e.getMessage());
+            messageBean.setPrompt("Invalid attributes");
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             send(messageBean);
         } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid index");
+            messageBean.setPrompt("Invalid attributes");
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             send(messageBean);
         }
@@ -159,11 +152,13 @@ public class EmptyHandState extends PlayerState {
     private void PeekPileOfCardsCommand(InputCommand inputCommand) {
         Ship ship = game.getShipByPlayer(getPlayer());
         if (ship.getNumOfComponents() > 0) {
-            HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
             FlightBoard flightBoard = game.getFlightBoard();
             int whichDeck;
             try {
-                whichDeck = Integer.parseInt(attributesMap.get("index"));
+
+                //0
+                whichDeck = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
                 GameContextBean gameContextBean = game.getGameContextBean();
                 String playerNick = playerFiniteStateMachine.getPlayerName();
                 synchronized (gameContextBean) {
@@ -176,6 +171,7 @@ public class EmptyHandState extends PlayerState {
                             playerHand.setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
+                            messageBean.setStatusCode(StatusCode.OK);
                             send(messageBean);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
@@ -191,6 +187,7 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
+                            messageBean.setStatusCode(StatusCode.OK);
                             send(messageBean);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
@@ -206,6 +203,7 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
+                            messageBean.setStatusCode(StatusCode.OK);
                             send(messageBean);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
@@ -225,7 +223,7 @@ public class EmptyHandState extends PlayerState {
                         return;
                     }
                 }
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Invalid attribute type");
                 messageBean.setStatusCode(StatusCode.BAD_REQUEST);
                 send(messageBean);
@@ -255,17 +253,25 @@ public class EmptyHandState extends PlayerState {
         ShipDiscart shipDiscart = game.getShipByPlayer(getPlayer()).getShipdiscart();
         Ship ship = getPlayer().getShip();
         try {
-            whichComponent = Integer.parseInt(inputCommand.getAttributesMap().get("index"));
+
+            //0
+            whichComponent = Integer.parseInt(inputCommand.getAttributesList().get(0));
             whichComponent--;
-            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
+
+            //1
+            x = Integer.parseInt(inputCommand.getAttributesList().get(1));
             x--;
-            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
+
+            //2
+            y = Integer.parseInt(inputCommand.getAttributesList().get(2));
             y--;
+
             Coordinates coordinates = new Coordinates(x, y);
             ShipComponent component = shipDiscart.removeComponent(whichComponent);
             ship.setComponentAt(coordinates, component);
             getPlayer().setLastPlacedComponent(component);
             messageBean.setPlayer(getPlayer());
+            messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
         } catch (NumberFormatException e) {
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
@@ -297,16 +303,22 @@ public class EmptyHandState extends PlayerState {
         ShipComponent shipComponent;
         PlayerHand playerHand = getPlayer().getPlayerHand();
         try {
-            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
-            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
+
+            //0
+            x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //1
+            y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(getPlayer()); //non é necessario rimuovere anche le coordinate
             messageBean.setPrompt("You removed the component, now is back in your hand");
+            messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             messageBean.setPrompt("Invalid input");
             send(messageBean);
@@ -336,10 +348,19 @@ public class EmptyHandState extends PlayerState {
         RotateDirection direction;
         int angle;
         try {
-            x = Integer.parseInt(inputCommand.getAttributesMap().get("x"));
-            y = Integer.parseInt(inputCommand.getAttributesMap().get("y"));
-            direction = RotateDirection.valueOf(inputCommand.getAttributesMap().get("direction"));
-            angle = Integer.parseInt(inputCommand.getAttributesMap().get("angle"));
+
+            //0
+            x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //1
+            y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+
+            //2
+            direction = RotateDirection.valueOf(inputCommand.getAttributesList().get(2));
+
+            //3
+            angle = Integer.parseInt(inputCommand.getAttributesList().get(3));
+
             if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
                 messageBean.setStatusCode(StatusCode.BAD_REQUEST);
                 messageBean.setPrompt("Invalid angle");
@@ -349,8 +370,10 @@ public class EmptyHandState extends PlayerState {
                 ship.rotateComponentAt(coordinates, direction, angle);
                 messageBean.setPlayer(getPlayer());
                 messageBean.setPrompt("You rotated the component");
+                messageBean.setStatusCode(StatusCode.OK);
+                send(messageBean);
             }
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             messageBean.setPrompt("Invalid input");
             send(messageBean);
@@ -361,16 +384,23 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
+    /**
+     * Executes the action of placing a rocket at a specified position on the flight board.
+     * @param inputCommand the input command containing attributes for executing the placement action.
+     *
+     */
     private void PlaceRocketCommand(InputCommand inputCommand) {
         try {
-            int position = Integer.parseInt(inputCommand.getAttributesMap().get("index"));
+
+            //0
+            int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
             game.getFlightBoard().setStartingPos(getPlayer(), position);
             messageBean.setFlightBoard(game.getFlightBoard());
+            messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
-            //non va bene, questo é un compito da gestore turni
-            //si chiama il turno al gestore, il gestore esegue la check ship, poi imposta gli stati ai giocatori se ci sono problemi
-            playerFiniteStateMachine.transition(new ShipCheckState(game, playerFiniteStateMachine));
-        } catch (NumberFormatException e) {
+            playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             messageBean.setPrompt("Invalid input");
             send(messageBean);
@@ -384,19 +414,7 @@ public class EmptyHandState extends PlayerState {
 
     @Override
     public void timerCallBack() {
-        GameContextBean gameContextBean = getGame().getGameContextBean();
-        MessageBean messageBean = new MessageBean(getPlayer());
-        PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();
-        synchronized (gameContextBean) {
-            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                messageBean.setPrompt("Timer elapsed, your building phase has ended");
-                send(messageBean);
-                playerFiniteStateMachine.transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
-            } else {
-                messageBean.setPrompt("Timer elapsed, but you can continue building your ship");
-                send(messageBean);
-            }
-        }
+
     }
 
 }
