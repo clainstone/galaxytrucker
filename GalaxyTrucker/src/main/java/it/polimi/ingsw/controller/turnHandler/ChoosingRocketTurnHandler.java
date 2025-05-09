@@ -41,16 +41,9 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     }
 
     /**
-     * Handles the start the game
+     * Handles the start of the game
      */
     private void handleStartPhase() {
-        ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
-        for (Player player : activePlayers) {
-            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-            if (gameController.getGame().isTrial()) {
-                finiteStateMachine.transition(PlayerStateName.EMPTY_HAND_TRIAL);
-            } else finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-        }
         turnHandlerContainer.setTurnHandler(new BuildingTurnHandler(gameController, turnHandlerContainer));
     }
 

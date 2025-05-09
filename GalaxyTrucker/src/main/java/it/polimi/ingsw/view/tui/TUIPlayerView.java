@@ -10,10 +10,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.network.networkrmi.ClientRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
-import it.polimi.ingsw.view.Draw;
-import it.polimi.ingsw.view.PlayerView;
-import it.polimi.ingsw.view.ViewModel;
-import it.polimi.ingsw.view.ViewModelUpdater;
+import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
 import java.rmi.NotBoundException;
@@ -157,13 +154,11 @@ public class TUIPlayerView implements PlayerView {
     }
 
     /**
-     * Updates the current state of the LightPlayerState for this player view.
-     * This is used by {@code UpdateViewModel} method
-     *
-     * @param nextLightPlayerState the new LightPlayerState to transition into
+     * Transitions the player's state to the specified {@link PlayerStateName}.
+     * @param playerStateName the new state to which the player is transitioning
      */
-    public void transition(LightPlayerState nextLightPlayerState) {
-        this.lightPlayerState = nextLightPlayerState;
+    public void transition(PlayerStateName playerStateName) {
+        lightPlayerState.setPlayerStateName(playerStateName);
     }
 
 
@@ -212,6 +207,16 @@ public class TUIPlayerView implements PlayerView {
      */
     public void setNetworkTechnology(NetworkTechnology network) {
         this.network = network;
+    }
+
+    /**
+     * Sets the remote command registry for the player view. Delegates the operation
+     * to the lightPlayerState instance
+     * @param commandRegistry the {@code CommandRegistry} instance to be set
+     *                        as the remote command registry.
+     */
+    public void setRemoteCommandRegistry(CommandRegistry commandRegistry){
+        lightPlayerState.setRemoteCommandRegistry(commandRegistry);
     }
 
 }

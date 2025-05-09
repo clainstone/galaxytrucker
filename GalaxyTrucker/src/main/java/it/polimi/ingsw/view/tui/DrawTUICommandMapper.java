@@ -58,7 +58,7 @@ public class DrawTUICommandMapper {
      * and {@link CommandName}, enabling dynamic execution of drawing commands based on the
      * player's current state and sent command.
      */
-    private void grantCommands(PlayerStateName playerStateName,CommandName commandName, DrawCommand drawCommand){
+    private void grantCommands(PlayerStateName playerStateName, CommandName commandName, DrawCommand drawCommand){
         HashMap<CommandName, DrawCommand> commands = drawCommands.get(playerStateName);
         if(commands == null){
             commands = new HashMap<>();

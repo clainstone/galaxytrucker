@@ -20,11 +20,13 @@ public abstract class TurnHandler {
     protected Game game;
     private ExecutorService executor;
     protected TurnHandlerContainer turnHandlerContainer;
+    protected Integer startingPlayers;
 
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
         this.game = gameController.getGame();
         executor = Executors.newSingleThreadExecutor();
+        this.startingPlayers = game.getActivePlayerList().size();
         this.turnHandlerContainer = turnHandlerContainer;
     }
 

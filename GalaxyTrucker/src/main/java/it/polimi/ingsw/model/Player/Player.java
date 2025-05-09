@@ -15,7 +15,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = { "game" , "isSuperUser" })
+@JsonIgnoreProperties(value = {"game", "isSuperUser"})
 public class Player implements Serializable {
     private String nickname;
     private boolean playerIsOnline;
@@ -33,6 +33,7 @@ public class Player implements Serializable {
     private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
+
     /**
      * Class constructor
      *
@@ -53,13 +54,12 @@ public class Player implements Serializable {
         ship = new Ship(this);
         hand = new PlayerHand(this);
     }
+
     /**
      * Default constructor
      */
     public Player() {
     }
-
-
 
 
     /**
@@ -167,6 +167,7 @@ public class Player implements Serializable {
     public PlayerHand getPlayerHand() {
         return hand;
     }
+
     /**
      * Gets if the player is online
      *
@@ -211,8 +212,6 @@ public class Player implements Serializable {
     }
 
 
-
-
     public void setRocketColor(RocketColor rocketColor) {
         this.rocketColor = rocketColor;
     }
@@ -236,8 +235,29 @@ public class Player implements Serializable {
         return lastPlacedComponent;
     }
 
+
+    /**
+     * Updates the last placed ship component for the player. If the player already has
+     * a previously placed component, it marks that component as soldered before updating it.
+     * @param lastPlacedComponent the new ship component to be set as the last placed component
+     */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
+        if (this.lastPlacedComponent != null) {
+            this.lastPlacedComponent.setIsSoldered(true);
+        }
         this.lastPlacedComponent = lastPlacedComponent;
+    }
+
+    /**
+     * Marks the last placed ship component by the player as soldered, if it exists.
+     * This method checks if the lastPlacedComponent is not null and, if so,
+     * sets its "isSoldered" attribute to true to indicate that the component
+     * has been soldered.
+     */
+    public synchronized void solderLastPlacedComponent() {
+        if(lastPlacedComponent != null) {
+            lastPlacedComponent.setIsSoldered(true);
+        }
     }
 
     public Planet getChosenPlanet() {

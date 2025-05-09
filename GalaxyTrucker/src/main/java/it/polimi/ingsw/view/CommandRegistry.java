@@ -40,4 +40,6 @@ public class CommandRegistry implements Serializable {
         return new ArrayList<>(commandMap.values());
     }
 
+
+
 }

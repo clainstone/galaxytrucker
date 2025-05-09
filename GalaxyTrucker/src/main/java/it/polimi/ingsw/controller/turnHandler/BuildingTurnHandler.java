@@ -3,44 +3,29 @@ package it.polimi.ingsw.controller.turnHandler;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
+import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardShuffleState;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.ArrayList;
 
 public class BuildingTurnHandler extends TurnHandler {
 
-    private int startingPlayers;
+    private static Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
+
     private int registeredPlayers;
-
-
     public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
-        startingPlayers=game.getActivePlayerList().size();
         registeredPlayers=0;
+        assemblingPhase=true;
+        populatingPhase=false;
     }
-
-//COSA STAVO FACENDO : STO LEVANDO OGNI SINGOLA TRANSIZIONE ALLO STATO DI WAIT, SI FA PRIMA A LEVARI I COMANDI, COSI LA IL VIEWMODEL RIMANE IN QUELLO STATO
-    //E NON DEVO CAMBIARE LA LOGICA DI VISUALIZZAZIONE PER OGNI STATO DI WAIT, INOLTRE SI EVITANO SPAM DI CAMBI DI STATO DA WAIT A NON WAIT
-
-
-
-
-
-
-    //GUARDA QUI----------------------------------
-    //queste qui sotto sono tutte cose che sono fatte dal turnHandler
-                /*
-                if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
-                gameContextBean.setFirstDeckHolder("null");
-                gameContextBean.setSecondDeckHolder("null");
-                gameContextBean.setThirdDeckHolder("null");
-                initializeLastPlacedComponents(gameContextBean);
-                */
-    //playerFiniteStateMachine.getGameController().getTimer().start(); NON VA BENE, VIENE FATTO DIRETTAMENTE DAL TURNHANDLER
-
-    //É QUESTO STATO CHE GESTISCE LE CALLBACK DEI VARI TIMER, MOLTO PIÚ COMODO E CENTRALIZZATO.
 
     @Override
     public synchronized void handleTurn() {
@@ -58,22 +43,33 @@ public class BuildingTurnHandler extends TurnHandler {
     }
 
     @Override
+    protected void handle() {
+
+    }
+
+    @Override
     public void start(){
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean();
         synchronized (gameContextBean) {
             gameContextBean.setCurrentTimerPosition(1);
-            gameContextBean.setFirstDeckHolder("null");
-            gameContextBean.setSecondDeckHolder("null");
-            gameContextBean.setThirdDeckHolder("null");
+            gameContextBean.setFirstDeckHolder(null);
+            gameContextBean.setSecondDeckHolder(null);
+            gameContextBean.setThirdDeckHolder(null);
         }
         try {
             messageBean.setTriggerTimer(true);
-            messageBean.setPrompt("Someone said Start, game has started.");
-            sendToAll(messageBean);
-            getGameController().getTimer().start();
+            send(messageBean);
+            gameController.getTimer().start();
         } catch (StillRunningTimerException e) {
-            throw new RuntimeException(e);
+            logger.error("Can't start an already running timer.");
+        }
+        ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
+        for (Player player : activePlayers) {
+            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
+            if (gameController.getGame().isTrial()) {
+                finiteStateMachine.transition(PlayerStateName.EMPTY_HAND_TRIAL);
+            } else finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
         }
     }
 }

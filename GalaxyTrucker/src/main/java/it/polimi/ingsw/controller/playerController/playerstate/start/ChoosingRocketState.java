@@ -3,7 +3,6 @@ package it.polimi.ingsw.controller.playerController.playerstate.start;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
-import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -34,6 +33,20 @@ public class ChoosingRocketState extends PlayerState {
                 "choose the color of your rocket"), this::ChooseRocketCommand);
     }
 
+    @Override
+    protected void automaticAction() {
+        GameContextBean gameContextBean = game.getGameContextBean();
+        synchronized (gameContextBean) {
+            RocketColor rocketColor = gameContextBean.getRemainingRocketColor().removeFirst();
+            messageBean.setGameContextBean(gameContextBean);
+            Player player = getPlayer();
+            player.setRocketColor(rocketColor);
+            messageBean.setPlayer(player);
+        }
+        send(messageBean);
+        gameController.handleTurn();
+    }
+
     /**
      * Handles the player's rocket selection process by validating the input color
      * and assigning it to the player if available. Provides appropriate feedback
@@ -47,7 +60,6 @@ public class ChoosingRocketState extends PlayerState {
             rocketColor = RocketColor.valueOf(inputCommand.getAttributesMap().get("color"));
         } catch (IllegalArgumentException e) {
             messageBean.setPrompt("This rocket color does not exist, try again");
-            messageBean.setPlayerStateName(PlayerStateName.CHOOSING_ROCKET);
             messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             send(messageBean);
             return;
@@ -63,7 +75,6 @@ public class ChoosingRocketState extends PlayerState {
                 send(messageBean);
             } else {
                 messageBean.setPrompt("This rocket has already been taken, try again");
-                messageBean.setPlayerStateName(PlayerStateName.CHOOSING_ROCKET);
                 messageBean.setStatusCode(StatusCode.BAD_REQUEST);
                 send(messageBean);
                 return;

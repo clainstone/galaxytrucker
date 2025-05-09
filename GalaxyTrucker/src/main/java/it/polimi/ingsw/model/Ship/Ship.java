@@ -670,6 +670,15 @@ public class Ship implements Serializable {
     public ArrayList<Cannon> getCannon() {
         return shipGrid.getCannons();
     }
+
+
+    /**
+     * Retrieves the total number of components present in the ship's grid.
+     * @return the total number of components in the ship's grid
+     */
+    public synchronized int getNumOfComponents(){
+        return shipGrid.getNumOfComponents();
+    }
 }
 
 /**

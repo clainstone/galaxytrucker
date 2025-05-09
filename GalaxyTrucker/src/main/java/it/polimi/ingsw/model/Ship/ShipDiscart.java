@@ -54,7 +54,8 @@ public class ShipDiscart implements Serializable {
         return numOfComponents;
     }
 
-    public ShipComponent removeComponent(int index) {
+
+    public synchronized ShipComponent removeComponent(int index) {
         return components.remove(index);
     }
 }

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.start;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -13,7 +12,6 @@ import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The StartState class represents a specific player state within the game's
@@ -48,9 +46,14 @@ public class StartState extends PlayerState {
 
     @Override
     protected void initializeCommands(MessageBean messageBean) {
-        initializeCommand(new CommandDefinition(CommandName.ST,
+        initializeCommand(new CommandDefinition(CommandName.S,
                 "",
                 new ArrayList<>(),
                 "start the game"), this::StartGameCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+        //nothing to perform
     }
 }

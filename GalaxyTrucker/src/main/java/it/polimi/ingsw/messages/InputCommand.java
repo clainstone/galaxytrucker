@@ -3,7 +3,8 @@ package it.polimi.ingsw.messages;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.io.Serializable;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 /**
  * Represents a command input received from a client.
@@ -12,29 +13,17 @@ import java.util.HashMap;
  * associated set of attributes expressed as a key-value mapping.
  */
 public class InputCommand implements Serializable {
-    private String type;
     private String sender;
     private Integer messageId;
     private CommandName command;
-    HashMap<String, String> attributesMap;
+    private ArrayList<String> attributesList;
 
     public InputCommand() {
     }
 
-    public InputCommand( String sender, CommandName command, HashMap<String, String> attributesMap, Integer messageId) {
-        this.type = type;
+    public InputCommand( String sender, Integer messageId) {
         this.sender = sender;
         this.messageId = messageId;
-        this.command = command;
-        this.attributesMap = attributesMap;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
     }
 
     public String getSender() {
@@ -57,15 +46,15 @@ public class InputCommand implements Serializable {
         return command;
     }
 
-    public void setCommand(CommandName command) {
+    public void setAttributes(String input){
+        if (input == null || input.isEmpty()) {
+            this.attributesList = new ArrayList<>();
+        }
+        String[] tokens = input.trim().split("\\s+");
+        this.attributesList = new ArrayList<>(Arrays.asList(tokens));
+    }
+
+    public void setCommand(CommandName command){
         this.command = command;
-    }
-
-    public HashMap<String, String> getAttributesMap() {
-        return attributesMap;
-    }
-
-    public void setAttributesMap(HashMap<String, String> attributesMap) {
-        this.attributesMap = attributesMap;
     }
 }

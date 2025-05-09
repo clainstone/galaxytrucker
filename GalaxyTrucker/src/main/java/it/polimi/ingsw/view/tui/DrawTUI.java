@@ -54,32 +54,6 @@ public class DrawTUI implements Draw {
     }
 
     /**
-     * Merges the provided visual content with the action prompt associated with the current player state.
-     * If the player's state provides a valid action prompt, the visual content is augmented with newline
-     * separators followed by the action prompt. Otherwise, the original visual content is returned unchanged.
-     * @param visual the visual content to be merged with the player state's action prompt
-     * @return a string representing the merged content if an action prompt exists, or the original visual content if no prompt is available
-     */
-    private String mergeStateActionWithVisual(String visual) {
-        PlayerStateName playerStateName = playerView.getPlayerState();
-        String prompt = playerStateName.getAction();
-        if (prompt != null) {
-            StringBuilder mergedContent = new StringBuilder(prompt);
-
-            // Add a specified number of newline characters for separation
-            mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
-
-            // Append the prompt content after the newlines
-            mergedContent.append(visual);
-
-            // Return the final combined string
-            return mergedContent.toString();
-        } else {
-            return visual;
-        }
-    }
-
-    /**
      * Displays the provided error message by merging it with the player state's action prompt
      * if available, and then sends the output to the player view.
      * @param error the error message to be displayed
@@ -87,8 +61,6 @@ public class DrawTUI implements Draw {
     @Override
     public void showError(String error) {
         String errorRed = RED + error + RESET;
-        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-        //String mergedString = mergeStateActionWithVisual(errorRed);
         updatePlayerView(errorRed);
     }
 
@@ -100,17 +72,9 @@ public class DrawTUI implements Draw {
      */
     @Override
     public void renderCurrentState(PlayerStateName lightPlayerStateName) {
-
-        //The default command depends only on the state of the player. Every default draw command is associated
-        //with only one state(for this reason the map). A state cannot be associated with a default draw command,
-        //that's not mandatory.
         if (stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
             DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
-
-            //Note : every default command always accept null as attributes, it doesn't use it
             String renderedView = defaultCommand.execute(null);
-
-            //String mergedVisualWithPrompt = mergeStateActionWithVisual(renderedView);
             updatePlayerView(renderedView);
         }
     }
@@ -152,8 +116,8 @@ public class DrawTUI implements Draw {
     }
 
     @Override
-    public void showHelpMessage(CommandRegistry commandRegistry) {
-        String string = printHelpMessage(commandRegistry);
+    public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+        String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
         //String mergedString = mergeStateActionWithVisual(string);
         updatePlayerView(string);
     }
@@ -185,24 +149,30 @@ public class DrawTUI implements Draw {
         return string;
     }
 
-    String printHelpMessage(CommandRegistry commandRegistry) {
+    String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
         builder.append(CYAN);
         builder.append("-".repeat(10)).append(NEWLINE);
         builder.append("Info : ").append(playerView.getPlayerState().getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
-        builder.append("h : help").append(NEWLINE);
-        builder.append("dis : disconnect").append(NEWLINE);
-        if(commandRegistry!=null) {
-            ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
+        builder.append(">h : help").append(NEWLINE);
+        builder.append(">dis : disconnect").append(NEWLINE);
+        if(localCommandRegistry!=null) {
+            ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(command.getName()).append(":").append(SPACE).append(command.getHints()).append(NEWLINE);
+                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
+            }
+        }
+        if(remoteCommandRegistry!=null) {
+            ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
+            for (CommandDefinition command : commands) {
+                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
         builder.append("-".repeat(10));
         builder.append(RESET);
         return builder.toString();
     }
-
-
 }

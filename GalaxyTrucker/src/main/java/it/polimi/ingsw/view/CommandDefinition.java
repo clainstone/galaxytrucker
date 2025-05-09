@@ -3,8 +3,6 @@ package it.polimi.ingsw.view;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Represents the definition of a command within the application's view layer.
@@ -16,18 +14,14 @@ import java.util.List;
  */
 public class CommandDefinition implements Serializable {
     private final CommandName name;
-
     private String description;
     private final String hints;
-    /**
-     * A list of keys associated with the command. Every {@code InputCommand} got an attributes map.
-     */
-    private final ArrayList<String> keysList;
 
-    public CommandDefinition(CommandName name, String hints, ArrayList<String> keysList, String description) {
+
+    public CommandDefinition(CommandName name, String hints, String description) {
         this.name = name;
         this.hints = hints;
-        this.keysList = keysList;
+
         this.description = description;
     }
 
@@ -45,14 +39,6 @@ public class CommandDefinition implements Serializable {
      */
     public String getHints() {
         return hints;
-    }
-
-    /**
-     * Retrieves the list of keys associated with this command.
-     * @return an {@code ArrayList<String>} containing the keys associated with this command.
-     */
-    public ArrayList<String> getKeysList() {
-        return keysList;
     }
 
     /**

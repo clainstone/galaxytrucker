@@ -1,8 +1,11 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
+import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.controller.playerController.Command;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
@@ -32,11 +35,13 @@ public abstract class PlayerState {
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
 
     /**
-     * Constructs a new PlayerState object, associating it with the specified game,
-     * player finite state machine, and player state name.
-     * @param game the Game instance to associate this PlayerState with
-     * @param playerFiniteStateMachine the PlayerFiniteStateMachine instance to link with this state
-     * @param playerStateName the name of the state as a PlayerStateName instance
+     * Constructs a new PlayerState instance with the specified game, player finite state machine,
+     * and state name. Initializes the internal command registry, prepares the state-specific context,
+     * and triggers an automatic action if the player is offline.
+     *
+     * @param game                     the Game object associated with this player state
+     * @param playerFiniteStateMachine the finite state machine controlling the player's state transitions
+     * @param playerStateName          the name of the current player state
      */
     public PlayerState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         this.game = game;
@@ -46,23 +51,26 @@ public abstract class PlayerState {
         this.playerFiniteStateMachine = playerFiniteStateMachine;
         commandRegistry = new CommandRegistry();
         prepareContext();
+        if (!playerFiniteStateMachine.getPlayer().isOnline()) automaticAction();
     }
 
 
     /**
      * Sends a message to the game controller for further processing.
+     *
      * @param messageBean the MessageBean object containing the message(deltas) to be sent.
      */
-    protected void send(MessageBean messageBean){
+    protected void send(MessageBean messageBean) {
         playerFiniteStateMachine.getGameController().sendMessage(messageBean);
     }
 
     /**
      * Sends a message to all players in the game by setting the prompt flag to indicate
      * that all players should receive the prompt
+     *
      * @param messageBean the MessageBean object containing the message(deltas) to be sent to all players.
      */
-    protected void sendToAll(MessageBean messageBean){
+    protected void sendToAll(MessageBean messageBean) {
         messageBean.setPromptForAll(true); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
         send(messageBean);
     }
@@ -70,6 +78,7 @@ public abstract class PlayerState {
     /**
      * Processes an input command sent by a player. If the command exists in the command map,
      * it is executed. Otherwise, an invalid command message is sent to the player.
+     *
      * @param message the InputCommand object containing the command and its associated details.
      */
     public void acceptMessage(InputCommand message) {
@@ -92,6 +101,7 @@ public abstract class PlayerState {
     /**
      * Retrieves the player associated with the player
      * finite state machine.
+     *
      * @return the Player instance linked to the player finite state machine
      */
     protected Player getPlayer() {
@@ -101,6 +111,7 @@ public abstract class PlayerState {
     /**
      * Retrieves the nickname of the player associated with the
      * player finite state machine.
+     *
      * @return the nickname of the player as a String
      */
     protected String getPlayerNick() {
@@ -123,7 +134,7 @@ public abstract class PlayerState {
      * It serves as a utility for handling state transitions and communicating
      * changes effectively.
      */
-    private void prepareContext(){
+    private void prepareContext() {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
         initializeCommands(messageBean);
         setStateName(messageBean);
@@ -136,8 +147,9 @@ public abstract class PlayerState {
     /**
      * Registers a command and its associated definition within the command map and command registry.
      * This should be used in every implementation of {@code initializeCommands} method.
+     *
      * @param commandDefinition the definition of the command, including metadata such as its name, hints, and keys
-     * @param command the command instance to be associated with the specified definition
+     * @param command           the command instance to be associated with the specified definition
      */
     protected void initializeCommand(CommandDefinition commandDefinition, Command command) {
         commandRegistry.addCommand(commandDefinition);
@@ -146,6 +158,7 @@ public abstract class PlayerState {
 
     /**
      * Sets the state name for the specified message bean.
+     *
      * @param messageBean the MessageBean object for which the state name will be set(this will cause a state transition
      *                    in the client)
      */
@@ -155,15 +168,57 @@ public abstract class PlayerState {
 
     /**
      * Assigns the command registry to the specified MessageBean instance.
+     *
      * @param messageBean the MessageBean instance to which the command registry will be set
      */
     private void setCommandRegistry(MessageBean messageBean) {
         messageBean.setCommandRegistry(commandRegistry);
     }
 
-    public void timerCallBack(){
+    public void timerCallBack() {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
         messageBean.setPrompt("Timer has elapsed");
         send(messageBean);
     }
+
+
+    /**
+     * Executes the automatic action associated with the current player state.
+     * This abstract method is intended to define behavior of the action to perform
+     * when the player crashed
+     */
+    protected abstract void automaticAction();
+
+
+    /**
+     * Starts a new timer within the current game context. The method manages the state
+     * of the timer, ensures that it cannot be started beyond its maximum allowed position,
+     * and handles exceptions if the timer is already running.
+     * @param inputCommand the input command received from a client, encapsulating
+     *                     relevant information such as the sender and attributes for the command
+     */
+    protected void StartNewTimerCommand(InputCommand inputCommand) {
+        GameContextBean gameContextBean = game.getGameContextBean();
+        synchronized (gameContextBean) {
+            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+                messageBean.setPrompt("The timer is on the last slot, you can't start it again");
+                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+                send(messageBean);
+            } else {
+                try {
+                    gameController.getTimer().start();
+                    messageBean.setTriggerTimer(true);
+                    int oldValue = gameContextBean.getCurrentTimerPosition();
+                    gameContextBean.setCurrentTimerPosition(oldValue + 1);
+                    messageBean.setGameContextBean(gameContextBean);
+                    messageBean.setPrompt("You started the timer");
+                } catch (StillRunningTimerException e) {
+                    messageBean.setPrompt(e.getMessage());
+                    messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+                    send(messageBean);
+                }
+            }
+        }
+    }
+
 }

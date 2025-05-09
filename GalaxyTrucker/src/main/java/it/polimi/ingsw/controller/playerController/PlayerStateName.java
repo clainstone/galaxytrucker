@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.BusyHandState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandTrialState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
@@ -10,6 +11,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
+import it.polimi.ingsw.view.lightplayerstate.building.BusyHandLightState;
 import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandLightState;
 import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandTrialLightState;
 import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
@@ -120,7 +122,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new StartState(playerFiniteStateMachine, game, this);
+            return new StartState(game,playerFiniteStateMachine, this);
         }
 
         @Override
@@ -136,7 +138,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new EmptyHandState(game, playerFiniteStateMachine);
+            return new EmptyHandState(game, playerFiniteStateMachine, this);
         }
 
         @Override
@@ -158,6 +160,22 @@ public enum PlayerStateName implements Serializable {
         @Override
         public String getAction() {
             return "Now you hand is free";
+        }
+    },
+    BUSY_HAND{
+        @Override
+        public LightPlayerState createLightState(PlayerView playerView, CommandRegistry commandRegistry) {
+            return new BusyHandLightState(playerView, commandRegistry, this);
+        }
+
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new BusyHandState(game, playerFiniteStateMachine);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you hand is busy";
         }
     };
 
