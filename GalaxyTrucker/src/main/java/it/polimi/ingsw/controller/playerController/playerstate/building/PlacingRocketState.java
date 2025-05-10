@@ -39,17 +39,12 @@ public class PlacingRocketState extends PlayerState {
 
             game.getFlightBoard().setStartingPos(getPlayer(), position);
             messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You placed your rocket");
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid input");
-            send(messageBean);
+            sendErrorMessage("Invalid iput");
         } catch (InvalidIndexException | AlreadyTakenPositionException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         }
     }
 

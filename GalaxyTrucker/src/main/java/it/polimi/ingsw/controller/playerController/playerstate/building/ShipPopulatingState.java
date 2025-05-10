@@ -71,24 +71,18 @@ public class ShipPopulatingState extends PlayerState {
 
             game.getShipByPlayer(getPlayer()).addHumanAt(new Coordinates(x, y));
             messageBean.setPlayer(getPlayer());
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You correctly added a human to the ship");
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
-            messageBean.setPrompt(e.getMessage());
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid input");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage("invalid input");
         }
     }
 
 
     /**
      * Adds an alien to a specified position on the ship based on the provided input command.
-     *
      * @param inputCommand the input command containing attributes that specify the coordinates
      *                     (x, y) and the color of the alien to be added
      */
@@ -111,37 +105,32 @@ public class ShipPopulatingState extends PlayerState {
                     isBrownAlienPresent = true;
                 }
                 messageBean.setPlayer(getPlayer());
-                messageBean.setStatusCode(StatusCode.OK);
-                send(messageBean);
+                sendMessage("You correctly added a alien to the ship");
             } else {
-                messageBean.setPrompt("You already have that alien");
-                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                send(messageBean);
+                sendErrorMessage("You already have that alien");
             }
-
         } catch (InvalidInputException | EmptyCoordinatesException | CollectionSizeLimitExceeded |
                  InvalidIndexException e) {
-            messageBean.setPrompt(e.getMessage());
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid input");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage("invalid input");
         }
     }
 
+    /**
+     * Handles the stop command during the ship populating phase.
+     * If all cabins in the ship are fully occupied, the process is ended,
+     * a success message is sent to the player, and the turn is handled.
+     * Otherwise, it notifies the player about the insufficient number of humans.
+     * @param inputCommand the input command sent by the player.
+     */
     private void stopCommand(InputCommand inputCommand) {
         if(checkMembers()){
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
-            gameController.handleTurn();
-            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
+            sendMessage("You ended populating your ship");
+            handleTurn();
         }
         else{
-            messageBean.setPrompt("Not enough members");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendMessage("Not enough humans");
         }
     }
 

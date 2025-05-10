@@ -28,19 +28,23 @@ public class ShipCheckState extends PlayerState {
         CheckShipCommand(null);
     }
 
-    void CheckShipCommand(InputCommand inputCommand) {
+    private void CheckShipCommand(InputCommand inputCommand) {
         game.getShipByPlayer(getPlayer()).checkShip();
         messageBean.setPlayer(getPlayer());
         if(game.lossCheck(getPlayer())) {
            getPlayer().setHasLost(true);
            sendMessage("You are going to lose");
            gameController.handleTurn();
+
+           //Then the turn handler handles how to defeat this player
            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         }
         if(game.getShipByPlayer(getPlayer()).getErrorMap().isEmpty()){
+            sendMessage("Ship check successful");
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         }
         else{
+            sendMessage("Ship check failed");
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }

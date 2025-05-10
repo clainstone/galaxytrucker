@@ -26,8 +26,6 @@ import it.polimi.ingsw.view.tui.CommandName;
  */
 public class BuildingShipFixState extends PlayerState {
 
-    private ShipCheckState shipCheckState;
-
     public BuildingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
     }
@@ -66,17 +64,11 @@ public class BuildingShipFixState extends PlayerState {
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
-            messageBean.setPrompt("You removed the component, now has been placed in your ship discard");
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You removed the component, now has been placed in your ship discard");
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid input");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage("Invalid input");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
-            messageBean.setPrompt(e.getMessage());
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         }
     }
 
@@ -91,11 +83,8 @@ public class BuildingShipFixState extends PlayerState {
     }
 
 
-
-
     @Override
     protected void automaticAction() {
-        getPlayer().setHasLost(true);
-        gameController.handleTurn();
+
     }
 }

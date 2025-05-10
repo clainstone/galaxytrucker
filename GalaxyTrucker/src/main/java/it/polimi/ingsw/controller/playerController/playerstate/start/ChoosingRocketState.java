@@ -65,8 +65,7 @@ public class ChoosingRocketState extends PlayerState {
                     player.setRocketColor(rocketColor);
                     messageBean.setPlayer(player);
                     sendMessage("You have selected a rocket");
-                    playerFiniteStateMachine.transition(PlayerStateName.WAIT);
-                    gameController.handleTurn();
+                    handleTurn();
                 } else {
                     sendErrorMessage("This rocket has already been taken, try again");
                 }

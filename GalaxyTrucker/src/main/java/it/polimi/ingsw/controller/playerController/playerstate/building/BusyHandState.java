@@ -41,6 +41,9 @@ public class BusyHandState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.DP,
                 "",
                 "discard the pile in your hand"), this::DiscardDeckCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR,
+                "<index>(1-4)",
+                "place your rocket"), this::PlaceRocketCommand);
     }
 
     /**
@@ -151,21 +154,21 @@ public class BusyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (heldDeck.isPresent()) {
-                if (gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
+                if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setFirstDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setSecondDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setThirdDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
@@ -180,6 +183,18 @@ public class BusyHandState extends PlayerState {
             }
         }
     }
+
+    /**
+     * Executes the action of placing a rocket on the player's ship.
+     * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
+     * and processes the input command related to the rocket placement.
+     * @param inputCommand the input command containing the necessary attributes
+     */
+    private void PlaceRocketCommand(InputCommand inputCommand) {
+        playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+        playerFiniteStateMachine.acceptMessage(inputCommand);
+    }
+
 
     @Override
     public void timerCallBack() {

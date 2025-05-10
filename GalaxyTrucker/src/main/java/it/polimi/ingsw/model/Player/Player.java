@@ -81,11 +81,20 @@ public class Player implements Serializable {
     }
 
     /**
-     * @return if a player is online
+     * Determines whether the player is currently online.
+     * @return true if the player is online, false otherwise
      */
-    public boolean isOnline() {
+    public synchronized boolean isOnline() {
         if (playerIsOnline) return true;
         else return false;
+    }
+
+    /**
+     * Updates the player's online status.
+     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
+     */
+    public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
+        this.playerIsOnline = playerIsOnline;
     }
 
     /**

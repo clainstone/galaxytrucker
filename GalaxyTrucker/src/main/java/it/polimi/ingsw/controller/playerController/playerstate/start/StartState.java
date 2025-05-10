@@ -40,8 +40,7 @@ public class StartState extends PlayerState {
                 gameContextBean.setSomeoneSaidStart(true);
                 messageBean.setGameContextBean(gameContextBean);
                 sendMessage("You said start, game is starting");
-                playerFiniteStateMachine.transition(PlayerStateName.WAIT);
-                gameController.handleTurn();
+                handleTurn();
             } else {
                 sendErrorMessage("Someone already said start");
             }

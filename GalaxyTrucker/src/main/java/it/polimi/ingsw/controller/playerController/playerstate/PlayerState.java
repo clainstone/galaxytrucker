@@ -143,6 +143,13 @@ public abstract class PlayerState {
         send(messageBean);
     }
 
+    /**
+     * Initializes the command map and registers commands specific to the current state.
+     * This method is called during the setup of the player's state and is expected to define
+     * and configure all necessary commands associated with this state.
+     * @param messageBean the MessageBean object used to initialize and register
+     *                    commands associated with the current state
+     */
     protected abstract void initializeCommands(MessageBean messageBean);
 
     /**
@@ -267,6 +274,18 @@ public abstract class PlayerState {
      */
     protected void generateAsynchronousMessage() {
         this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
+    }
+
+    /**
+     * Handles the player's turn in the game by transitioning the player's state to {@code WAIT}
+     * and delegating the turn handling responsibility to the game controller.
+     * This method first transitions the player's finite state machine to a "waiting" state,
+     * ensuring the player is in the appropriate state for further processing.
+     * It then invokes the game controller to process the game's turn logic.
+     */
+    protected void handleTurn(){
+        playerFiniteStateMachine.transition(PlayerStateName.WAIT);
+        gameController.handleTurn();
     }
 
 }
