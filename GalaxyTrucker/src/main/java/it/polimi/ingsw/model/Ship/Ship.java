@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
+import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -625,7 +626,7 @@ public class Ship implements Serializable {
         return ErrorMap;
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
         shipGrid.setComponentAt(coordinates, component);
     }
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
@@ -672,13 +673,40 @@ public class Ship implements Serializable {
     }
 
 
-
+    /**
+     * Adds a human crew member at the specified coordinates on the ship's grid.
+     * @param coordinates the position where the human crew member will be added
+     */
     public synchronized void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
         shipGrid.addHumanAt(coordinates);
     }
 
+    /**
+     * Adds an alien of the specified color at the given coordinates on the ship's grid.
+     * @param coordinates the position where the alien will be added
+     * @param alienColor the color of the alien to be added
+     * @throws InvalidIndexException if the specified coordinates are invalid
+     * @throws CollectionSizeLimitExceeded if the addition exceeds the maximum allowed size of the collection
+     * @throws EmptyCoordinatesException if the specified coordinates are empty
+     */
     public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
         shipGrid.addAlienAt(coordinates, alienColor);
+    }
+
+    /**
+     * Adds a good object at the specified coordinates on the ship's grid.
+     * @param coordinates the position where the good will be placed
+     * @param good the good to be added at the specified position
+     * @throws InvalidIndexException if the provided coordinates are invalid
+     * @throws BusyException if the target position is already occupied
+     * @throws EmptyCoordinatesException if the provided coordinates are empty
+     */
+    public synchronized void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
+        shipGrid.addGoodAt(coordinates, good);
+    }
+
+    public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
+       return shipGrid.removeGoodAt(coordinates, index);
     }
 
 }

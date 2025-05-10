@@ -15,7 +15,7 @@ import java.util.Optional;
  * It implements the Visitor pattern. When a Card object accepts this visitor,
  * the corresponding visit method is called, populating the visitor's fields
  * with attributes extracted from that Card.
- * This is usually used to store information about current the current card.
+ * This is usually used to store information about the current card.
  */
 @JsonIgnoreProperties(value = {"game"})
 public class AttributeExtractorVisitor implements Serializable {
@@ -45,15 +45,7 @@ public class AttributeExtractorVisitor implements Serializable {
         this.lostDays = planetCard.getLostDays().get();
         this.planetList = planetCard.getPlanets();
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
-            HashMap<Integer, Planet> remainingPlanet = new HashMap<>();
-            int i=0;
-            for(Planet planet : planetList) {
-                remainingPlanet.put(i, planet);
-                i++;
-            }
-            gameContextBean.setRemainingPlanet(remainingPlanet);
-        }
+
     }
 
     public void visit(AbandonedShipCard card) {

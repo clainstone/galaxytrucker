@@ -9,6 +9,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -56,7 +57,9 @@ public class CardVisitor {
     }
 
     public void visit(PlanetCard card) {
-        gameController.setTurnHandler(new PlanetCardTurnHandler(gameController));
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new PlanetCardTurnHandler(gameController, turnHandlerContainer));
+
     }
 
     public void visit(SlaversCard card) {

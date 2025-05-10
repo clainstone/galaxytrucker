@@ -3,6 +3,8 @@ package it.polimi.ingsw.controller.playerController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.TurnCardState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
@@ -207,6 +209,26 @@ public enum PlayerStateName implements Serializable {
         @Override
         public String getAction() {
             return "Turn a card";
+        }
+    },
+    CHOOSING_PLANET{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingPlanetState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Choose a planet";
+        }
+    },
+    MOVING_GOODS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new MovingGoodsState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Now you can organize your goods";
         }
     }
 

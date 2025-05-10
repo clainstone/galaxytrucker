@@ -23,7 +23,10 @@ public class BuildingTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        coreFunction();
+        registeredPlayers++;
+        if(registeredPlayers==startingPlayers){
+            coreFunction();
+        }
     }
 
     @Override

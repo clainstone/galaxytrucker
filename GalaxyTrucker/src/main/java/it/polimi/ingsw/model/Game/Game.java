@@ -85,7 +85,7 @@ public class Game implements Serializable {
         return flightBoard;
     }
 
-    public ArrayList<Player> getActivePlayerList() {
+    public synchronized ArrayList<Player> getActivePlayerList() {
         return activePlayerList;
     }
 

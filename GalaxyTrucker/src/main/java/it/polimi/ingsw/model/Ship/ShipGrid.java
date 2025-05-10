@@ -1,8 +1,7 @@
 package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.controller.LobbyController;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.exceptions.*;
@@ -10,6 +9,8 @@ import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.components.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -98,14 +99,14 @@ public class ShipGrid implements Serializable {
         return configuration.get(y).get(x);
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyCoordinatesException, InvalidIndexException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (x < 0 || x >= width || y < 0 || y >= height) {
             throw new InvalidIndexException("Invalid coordinates");
         }
         if (configuration.get(y).get(x).isPresent()) {
-            throw new BusyCoordinatesException("Busy coordinates");
+            throw new BusyException("Busy coordinates");
         }
         configuration.get(y).set(x, Optional.of(component));
         component.setCoordinates(coordinates);
@@ -370,7 +371,6 @@ public class ShipGrid implements Serializable {
      * If the component at the given coordinates is a cabin and has available space,
      * a new crew member is added. Throws exceptions if the coordinates are invalid,
      * empty, or point to an incompatible component.
-     *
      * @param coordinates the grid coordinates where a human crew member should be added
      * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
@@ -397,6 +397,9 @@ public class ShipGrid implements Serializable {
                          cabin.addCrewMember(new Alien(alienColor));
                     } else throw new InvalidIndexException("Not a cabin");
                 }
+                else{
+                    throw new InvalidIndexException("Not connected to an alien module of that color");
+                }
             } catch (OutOfBoundException e) {
                 logger.error("This should not happen", e);
             }
@@ -404,10 +407,65 @@ public class ShipGrid implements Serializable {
     }
 
     /**
+     * Adds goods to a cargo bay on the ship grid at the specified coordinates.
+     * If the component at the given coordinates is a cargo bay and the goods are compatible,
+     * the goods are added to the cargo bay.
+     * @param coordinates the grid coordinates where the goods should be added
+     * @param goods the goods to be added to the cargo bay
+     * @throws InvalidIndexException if the coordinates are not valid within the ship grid
+     *                               or if the goods are incompatible with the cargo bay
+     * @throws EmptyCoordinatesException if there is no component located at the given coordinates
+     * @throws BusyException if the cargo bay is currently occupied
+     */
+    void addGoodAt(Coordinates coordinates, Goods goods) throws InvalidIndexException, EmptyCoordinatesException, BusyException {
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if (component.isPresent()) {
+            ShipComponent newComponent = component.get();
+            if (newComponent.getLoadType().equals(LoadType.GOODS)) {
+                CargoBay cargoBay = (CargoBay) newComponent;
+                if(!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))){
+                    cargoBay.addGoods(goods);
+                }
+                else{
+                    throw new InvalidIndexException("You can't put a red good in a not red cargo bay");
+                }
+            }else{
+                throw new InvalidIndexException("Not a cargo bay");
+            }
+        }
+        else{
+            throw new EmptyCoordinatesException("No such component");
+        }
+    }
+
+    /**
+     * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
+     * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
+     * index is removed.
+     * @param coordinates the grid coordinates of the cargo bay
+     * @param index the index of the good to be removed in the cargo bay
+     * @throws InvalidIndexException if the coordinates are not valid within the ship grid
+     * @throws EmptyCoordinatesException if there is no component located at the given coordinates
+     * @throws IndexOutOfBoundsException if the specified index exceeds the bounds of the goods collection in the cargo bay
+     */
+    Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, EmptyCoordinatesException, IndexOutOfBoundsException {
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if (component.isPresent()) {
+            ShipComponent newComponent = component.get();
+            if(newComponent.getLoadType().equals(LoadType.GOODS)){
+                CargoBay cargoBay = (CargoBay) newComponent;
+              return  cargoBay.removeGoods(index);
+            }
+            else throw new InvalidIndexException("Not a cargo bay");
+        }else{
+            throw new EmptyCoordinatesException("No such component");
+        }
+    }
+
+    /**
      * Checks if the given ship component is connected to an alien module of the specified color.
      * A connection is determined by the adjacency of the component to another component
      * that is an alien module with compatible connectors and the specified alien color.
-     *
      * @param component  the ship component to be checked for adjacency and connectivity
      * @param alienColor the specified color of the alien module to check for connectivity
      * @return true if the component is connected to an alien module of the specified color; false otherwise

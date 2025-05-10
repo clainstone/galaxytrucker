@@ -1,101 +1,100 @@
 package it.polimi.ingsw.controller.turnHandler;
 
+import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
+import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Player.Player;
+
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class PlanetCardTurnHandler extends TurnHandler {
 
     private boolean choosingPlanetPhase;
     private boolean movingGoodsPhase;
-    private int initialPlayers;
-    private int registeredPlayers;
-    private int playersThatHaveChosenPlanet;
-    private Player playerInTurn;
+    private int playerThatChosenPlanet;
 
 
-    public PlanetCardTurnHandler(GameController gameController) {
-        super(gameController);
+    public PlanetCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
+        super(gameController, turnHandlerContainer);
         choosingPlanetPhase = true;
         movingGoodsPhase = false;
-        playersThatHaveChosenPlanet = 0;
-        initialPlayers = gameController.getGame().getActivePlayerList().size();
         registeredPlayers = 0;
+        playerThatChosenPlanet = 0;
+    }
 
+
+    @Override
+    protected void handle() {
+        if (choosingPlanetPhase) handleChoosingPlanetPhase();
+        else handleMovingGoodsPhase();
     }
 
     @Override
-    public synchronized void handleTurn() {
-        if (choosingPlanetPhase) {
-            handleChoosingPlanetPhase();
-        } else if (movingGoodsPhase) {
-            handleMovingGoodsPhase();
-        }
+    public void start() {
+        cleanupPlanetInfos();
+        String firstPlayerNick = game.getFlightRoute().getFirstPlayer();
+        currentPlayerName = firstPlayerNick;
+        Player player = game.getPlayerByNickname(firstPlayerNick);
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.CHOOSING_PLANET);
     }
-    @Override
-    public void start(){
-        Player firstPlayer = game.getFlightRoute().getFirstPlayer();
-        PlayerFiniteStateMachine playerFiniteStateMachine = gameController.getPlayerFiniteStateMachine(firstPlayer);
-        try {
-            firstPlayer.getLock().lock();
-            playerInTurn = firstPlayer;
-            playerFiniteStateMachine.transition(new ChoosingPlanetState(game, playerFiniteStateMachine));
+
+    /**
+     * Cleans up planet-related information for all active players in the game.
+     * This method iterates through the list of active players and resets their
+     * selected planet and temporary goods to null, ensuring no residual data
+     * carries over between game phases.
+     */
+    private void cleanupPlanetInfos() {
+        GameContextBean gameContextBean = game.getGameContextBean();
+        ArrayList<Planet> planetList = game.getAttributeExtractorVisitor().getPlanetList();
+        ArrayList<Player> players = game.getActivePlayerList();
+        for (Player p : players) {
+            p.setPlanetChosen(null);
+            p.setTemporaryGoods(null);
         }
-        finally {
-            firstPlayer.getLock().unlock();
+        synchronized (gameContextBean) {
+            HashMap<Integer, Planet> remainingPlanet = new HashMap<>();
+            int i = 0;
+            for (Planet planet : planetList) {
+                remainingPlanet.put(i, planet);
+                i++;
+            }
+            gameContextBean.setRemainingPlanet(remainingPlanet);
         }
     }
 
     private void handleChoosingPlanetPhase() {
-        Player nextPlayer;
-        try {
-            nextPlayer = getNextPlayerInFlightOrder(playerInTurn);
-            try {
-                nextPlayer.getLock().lock();
-                playerInTurn = nextPlayer;
-                PlayerFiniteStateMachine playerFiniteStateMachine = gameController.getPlayerFiniteStateMachine(playerInTurn);
-                playerFiniteStateMachine.transition(new ChoosingPlanetState(game, playerFiniteStateMachine));
-            }
-            finally {
-                nextPlayer.getLock().unlock();
-            }
-        } catch (IndexOutOfBoundsException e) {
-            int lostDays = game.getAttributeExtractorVisitor().getLostDays();
+        String nextPlayerName = game.getFlightRoute().getNextPlayer(currentPlayerName);
+        if (nextPlayerName != null) {
+            currentPlayerName = nextPlayerName;
+            Player nextPlayer = game.getPlayerByNickname(nextPlayerName);
+            gameController.getPlayerFiniteStateMachine(nextPlayer).transition(PlayerStateName.CHOOSING_PLANET);
+        } else {
             choosingPlanetPhase = false;
             movingGoodsPhase = true;
-            for (Player player : game.getFlightRoute().getReversedPlayersOrderList()) {
-                if (player.getChosenPlanet() != null) {
-                    playersThatHaveChosenPlanet++;
+            registeredPlayers = 0;
+            ArrayList<Player> players = new ArrayList<>(game.getActivePlayerList());
+            for (Player p : players) {
+                if (p.getChosenPlanet() != null) {
+                    playerThatChosenPlanet++;
+                    gameController.getPlayerFiniteStateMachine(p).transition(PlayerStateName.MOVING_GOODS);
                 }
             }
-            for (Player player : game.getFlightRoute().getReversedPlayersOrderList()) {
-                if (player.getChosenPlanet() != null) {
-                    MessageBean messageBean = new MessageBean(player);
-                    game.getFlightRoute().addPlayerPos(player, -lostDays);
-                    messageBean.setGame(game);
-                    messageBean.setPrompt("You moved back of" + lostDays + " days");
-                    send(messageBean);
-                    try {
-                        player.getLock().lock();
-                        PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-                        finiteStateMachine.transition(new MovingGoodsState(game, finiteStateMachine));
-                    }
-                    finally {
-                        player.getLock().unlock();
-                    }
-                }
-            }
-            if (playersThatHaveChosenPlanet == 0) gameController.setTurnHandler(new EliminatingPlayerTurnHandler(gameController));
         }
     }
 
     private void handleMovingGoodsPhase() {
         registeredPlayers++;
-        if(registeredPlayers == playersThatHaveChosenPlanet) {
-            gameController.setTurnHandler(new EliminatingPlayerTurnHandler(gameController));
+        if (registeredPlayers == playerThatChosenPlanet) {
+            coreFunction();
         }
     }
+
+
 }

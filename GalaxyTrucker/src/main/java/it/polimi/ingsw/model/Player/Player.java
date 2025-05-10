@@ -3,10 +3,12 @@ package it.polimi.ingsw.model.Player;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -32,6 +34,9 @@ public class Player implements Serializable {
     private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
+
+    //This is used to store goods that can be take from a planet or for other cards effects
+    private ArrayList<Goods> temporaryGoods;
     private boolean hasLost;
 
     /**
@@ -82,6 +87,7 @@ public class Player implements Serializable {
 
     /**
      * Determines whether the player is currently online.
+     *
      * @return true if the player is online, false otherwise
      */
     public synchronized boolean isOnline() {
@@ -91,6 +97,7 @@ public class Player implements Serializable {
 
     /**
      * Updates the player's online status.
+     *
      * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
      */
     public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
@@ -160,7 +167,6 @@ public class Player implements Serializable {
     public Ship getShip() {
         return ship;
     }
-
 
 
     /**
@@ -241,6 +247,7 @@ public class Player implements Serializable {
     /**
      * Updates the last placed ship component for the player. If the player already has
      * a previously placed component, it marks that component as soldered before updating it.
+     *
      * @param lastPlacedComponent the new ship component to be set as the last placed component
      */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
@@ -257,7 +264,7 @@ public class Player implements Serializable {
      * has been soldered.
      */
     public synchronized void solderLastPlacedComponent() {
-        if(lastPlacedComponent != null) {
+        if (lastPlacedComponent != null) {
             lastPlacedComponent.setIsSoldered(true);
         }
     }
@@ -280,6 +287,26 @@ public class Player implements Serializable {
 
     public void setHasLost(boolean hasLost) {
         this.hasLost = hasLost;
+    }
+
+    /**
+     * Updates the temporary goods associated with the player.
+     * These goods remain in this temporary storage until the player decides how to arrange them
+     * in the available cargo bays or until they are lost due to insufficient storage capacity.
+     * @param temporaryGoods the list of goods to be temporarily assigned to the player
+     */
+    public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
+        this.temporaryGoods = temporaryGoods;
+    }
+
+    /**
+     * Retrieves the list of temporary goods associated with the player.
+     * Temporary goods are items that the player has not yet placed
+     * in their available storage or allocated within their spaceship.
+     * @return the list of temporary goods associated with the player
+     */
+    public ArrayList<Goods> getTemporaryGoods() {
+        return temporaryGoods;
     }
 
 }

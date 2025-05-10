@@ -210,12 +210,11 @@ public class FlightRoute implements Serializable {
     /**
      * Retrieves the name of the player who is next in order after the specified player.
      * @param nick the nickname of the current player
-     * @return the nickname of the next player in the order
-     * @throws IndexOutOfBoundsException if the current player is the last in the order
+     * @return the nickname of the next player in the order, null if the player is the last one
      */
-    public synchronized String getNextPlayer(String nick) throws IndexOutOfBoundsException {
+    public synchronized String getNextPlayer(String nick)  {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1) {
-            throw new IndexOutOfBoundsException("This is the last player");
+            return null;
         }
         int index = playersOrderList.indexOf(getLightPlayer(nick));
         return playersOrderList.get(index + 1).getPlayerName();
@@ -225,12 +224,12 @@ public class FlightRoute implements Serializable {
      * Retrieves the name of the player who is immediately prior to the specified player
      * in the order of play.
      * @param nick the nickname of the current player for whom the previous player is to be retrieved
-     * @return the nickname of the player who precedes the specified player in the order
-     * @throws IndexOutOfBoundsException if the specified player is the first in the order
+     * @return the nickname of the player who precedes the specified player in the order, null if the
+     * player is the first one
      */
-    public synchronized String getPreviousPlayer(String nick) throws IndexOutOfBoundsException {
+    public synchronized String getPreviousPlayer(String nick)  {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == 0) {
-            throw new IndexOutOfBoundsException("This is the first player");
+            return null;
         }
         int index = playersOrderList.indexOf(getLightPlayer(nick));
         return playersOrderList.get(index - 1).getPlayerName();

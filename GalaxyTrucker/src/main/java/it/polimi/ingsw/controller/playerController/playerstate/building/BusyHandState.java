@@ -3,7 +3,7 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
@@ -81,7 +81,7 @@ public class BusyHandState extends PlayerState {
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("invalid attribute");
-        } catch (BusyCoordinatesException | InvalidIndexException e) {
+        } catch (BusyException | InvalidIndexException e) {
             sendErrorMessage(e.getMessage());
         }
 

@@ -24,6 +24,7 @@ public abstract class TurnHandler {
     protected TurnHandlerContainer turnHandlerContainer;
     protected Integer startingPlayers;
     protected int registeredPlayers;
+    protected String currentPlayerName;
 
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
@@ -31,6 +32,7 @@ public abstract class TurnHandler {
         executor = Executors.newSingleThreadExecutor();
         this.startingPlayers = game.getActivePlayerList().size();
         this.turnHandlerContainer = turnHandlerContainer;
+        registeredPlayers = 0;
     }
 
     /**
@@ -62,32 +64,27 @@ public abstract class TurnHandler {
 
 
     /**
-     * Executes the core logic for the game turn, managing player registrations,
-     * turn transitions, and endgame conditions.
-     * This method increments the count of registered players and triggers game logic
-     * once the number of registered players equals the starting players. The coreFunction
-     * handles the following tasks:
-     * - Checks and processes defeat conditions for all active players.
-     * - Determines whether the game should end based on the active players or an empty deck.
-     * - Computes final scores and transitions to the game-ending phase if the end condition is met.
+     * This method performs the following operations:
+     * - Iterates through the list of active players and checks if each player meets the loss condition.
+     * If a player has lost, they are marked as defeated.
+     * - Determines if the game should end due to all players being eliminated or the game deck being empty.
+     * If so, the final score is computed, and the game is ended.
+     * - If the game has not ended, updates the game state by sending a game update message.
+     * - Retrieves the first player's nickname and transitions his state to that where it needs to draw a card
      */
-    protected void coreFunction(){
-        registeredPlayers++;
-        if(registeredPlayers==startingPlayers){
-            ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
-            for(Player player : playersList){
-                if(checkLoss(player)) defeat(player);
-            }
-            if(game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()){
-                computeFinalScore();
-                endGame();
-            }
-            else{
-                sendGameUpdate();
-                String firstPlayerNick = game.getFirstPlayerName();
-                Player player = game.getPlayerByNickname(firstPlayerNick);
-                gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
-            }
+    protected void coreFunction() {
+        ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
+        for (Player player : playersList) {
+            if (checkLoss(player)) defeat(player);
+        }
+        if (game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()) {
+            computeFinalScore();
+            endGame();
+        } else {
+            sendGameUpdate();
+            String firstPlayerNick = game.getFirstPlayerName();
+            Player player = game.getPlayerByNickname(firstPlayerNick);
+            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
         }
     }
 
@@ -101,41 +98,25 @@ public abstract class TurnHandler {
      * Retrieves the next player in the flight order, relative to the provided player.
      *
      * @param player the current player for which to find the next player in the flight order
-     * @return the next player in the flight order
-     * @throws IndexOutOfBoundsException if the player is the last player in flight order
+     * @return the next player in the flight order, null if the player is the first one
      */
-    protected Player getNextPlayerInFlightOrder(Player player) throws IndexOutOfBoundsException {
+    protected Player getNextPlayerInFlightOrder(Player player) {
         FlightRoute flightRoute = game.getFlightRoute();
-        return flightRoute.getNextPlayer(player);
+        String nick = flightRoute.getNextPlayer(player.getNickname());
+        return game.getPlayerByNickname(nick);
     }
 
     /**
      * Retrieves the previous player in the flight order, relative to the provided player.
      *
      * @param player the current player for whom to find the previous player in the flight order
-     * @return the previous player in the flight order
-     * @throws IndexOutOfBoundsException if the player is the first player in the flight order
+     * @return the previous player in the flight order, null if the player is the first one
      */
-    protected Player getPreviousPlayerInFlightOrder(Player player) throws IndexOutOfBoundsException {
+    protected Player getPreviousPlayerInFlightOrder(Player player) {
         FlightRoute flightRoute = game.getFlightRoute();
-        return flightRoute.getPreviousPlayer(player);
+        String nick = flightRoute.getPreviousPlayer(player.getNickname());
+        return game.getPlayerByNickname(nick);
     }
-
-    /**
-     * Handles the timer action for all active players in the game.
-     * This method asynchronously triggers the timerCallBack() function of the
-     * PlayerFiniteStateMachine associated with each active player. The execution
-     * is delegated to a separate thread through an executor service
-     */
-    public void handleTimerAction() {
-        executor.execute(() -> {
-            for (Player player : game.getActivePlayerList()) {
-                PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-                finiteStateMachine.timerCallBack();
-            }
-        });
-    }
-
 
     /**
      * Sends a message to the game controller for further processing.
@@ -169,6 +150,7 @@ public abstract class TurnHandler {
      * This method determines the loss condition for a player by
      * evaluating if the player is explicitly marked as lost
      * or if the game-specific loss condition applies to the player.
+     *
      * @param player the player whose loss condition is to be checked
      * @return {@code true} if the player has lost; {@code false} otherwise
      */
@@ -180,6 +162,7 @@ public abstract class TurnHandler {
      * Marks the specified player as defeated in the game. This method triggers
      * the defeat logic by updating the game state and transitioning the player's
      * finite state machine to the "LOST" state.
+     *
      * @param player the player to be marked as defeated
      */
     protected void defeat(Player player) {
@@ -194,7 +177,7 @@ public abstract class TurnHandler {
     /**
      * Computes and finalizes the final scores for all players in the game.
      */
-    protected void computeFinalScore(){
+    protected void computeFinalScore() {
         game.computeFinalScore();
     }
 
@@ -208,9 +191,11 @@ public abstract class TurnHandler {
      */
     protected void endGame() {
         ArrayList<Player> players = new ArrayList(game.getDefeatedPlayersList());
+        players.addAll(game.getActivePlayerList());
         for (Player player : players) {
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);
         }
+
         MessageBean messageBean = new MessageBean();
 
         //Kills this game
@@ -223,7 +208,7 @@ public abstract class TurnHandler {
      * This method creates a {@code MessageBean} instance, populates it with
      * the current game state, and delegates the message sending to the {@code send} method.
      */
-    protected void sendGameUpdate(){
+    protected void sendGameUpdate() {
         MessageBean messageBean = new MessageBean();
         messageBean.setGame(game);
         send(messageBean);

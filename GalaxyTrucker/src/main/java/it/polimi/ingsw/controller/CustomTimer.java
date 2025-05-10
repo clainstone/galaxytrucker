@@ -11,6 +11,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.TimerVisitor;
 
+import java.util.ArrayList;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.locks.ReentrantLock;
@@ -75,8 +76,11 @@ public class CustomTimer {
     }
 
     private void callback() {
-        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
-        turnHandlerContainer.handleTimerAction();
+        ArrayList<Player> players = new ArrayList<>(gameController.getGame().getActivePlayerList());
+        for (Player player : players) {
+            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
+            finiteStateMachine.timerCallBack();
+        }
     }
 
 }

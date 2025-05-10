@@ -41,5 +41,13 @@ public class SmallDeck extends Deck implements Serializable {
         return new SmallDeck(cards);
     }
 
+    /**
+     * Returns the number of cards present in the deck.
+     * @return the current number of cards in the deck
+     */
+    public int size(){
+        return cards.size();
+    }
+
 
 }

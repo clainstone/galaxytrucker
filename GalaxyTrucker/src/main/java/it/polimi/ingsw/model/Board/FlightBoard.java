@@ -32,7 +32,8 @@ public class FlightBoard implements Serializable {
     private FlightRoute flightRoute;
     private transient Game game;
     private ComponentPool componentPool;
-
+    private final int LEVELTWODECKSIZE=12;
+    private final int TRIALGAMEDECKSIZE=8;
     /**
      * FlightBoard constructor
      *
@@ -285,6 +286,11 @@ public class FlightBoard implements Serializable {
             throw new InvalidIndexException("Invalid parameter");
         }
         flightRoute.setStartingPos(player, positionChosen);
+    }
+
+    public int getStartDeckSize(){
+        if(isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
+        else return LEVELTWODECKSIZE;
     }
 
     public boolean checkDoubled(Player player) {

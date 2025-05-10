@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
+import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyDeckException;
@@ -12,68 +13,80 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
 
 /**
- * This state is used only the first time that a card is drawn
+ * Represents the state in which the leading player is allowed to turn a card during the game.
  */
 public class TurnCardState extends PlayerState {
 
     public TurnCardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        setName("DRAW_CARD_SHUFFLE", messageBean);
-        grantCommand("DRAW", this::DrawCardCommand);
-        messageBean.addCommand("DRAW");
-        grantCommand("SHUFFLE", this::ShuffleDeckCommand);
-        messageBean.addCommand("SHUFFLE");
-        messageBean.setPrompt("Draw the first Card of this game");
-        send(messageBean);
+
     }
 
-    //ogni volta che viene estratta una carta si invia l'intero game per comoditá
-    private void DrawCardCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        FlightBoard flightBoard = game.getFlightBoard();
-        SmallDeck gameDeck = flightBoard.getGameDeck();
-        Card firstCard = gameDeck.getFirstCard();
-        if (firstCard.getLevel().equals(CardLevel.ONE)) {
-            messageBean.setPrompt("Shuffle the deck until the first Card is of the appropriate level");
-            send(messageBean);
-            return;
-        } else {
-            try {
-                AttributeExtractorVisitor attributeExtractorVisitor = game.getAttributeExtractorVisitor();
-                Card drawnCard = gameDeck.drawACard();
-                drawnCard.accept(attributeExtractorVisitor);
-                //every time a card is extracted a new game json update is sent
-                messageBean.setGame(game);
-                String prompt = attributeExtractorVisitor.getName() + " has been extracted";
-                messageBean.setPrompt(prompt);
-                getCommandMap().clear();
-                sendToAll(messageBean);
-                drawnCard.accept(getGameController().getCardVisitor());
-            } catch (EmptyDeckException e) {
-                //VA NELLA FASE FINALE DI GIOCO
-                throw new RuntimeException(e);
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.D,
+                "",
+                "draw a card"), this::drawCardCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+
+    }
+    /**
+     * Executes the command to draw a card from the game's deck. If the deck is not empty,
+     * the method retrieves the first card. In case of an invalid draw, the deck is shuffled, and an error message is sent.
+     * If the deck is empty, an error is logged.
+     * @param inputCommand the input command
+     */
+    private void drawCardCommand(InputCommand inputCommand) {
+        SmallDeck gameDeck = game.getFlightBoard().getGameDeck();
+        GameContextBean gameContextBean = game.getGameContextBean();
+        if (!gameDeck.isEmpty()) {
+            Card card = gameDeck.getFirstCard();
+
+            //Means that this is the first card extracted and his level need to be TWO in not trial games
+            if(!(card.getLevel().equals(CardLevel.ONE) && isFirstCardExtracted(gameDeck))) {
+                gameDeck.removeFirstCard();
+                synchronized (gameContextBean) {
+                    gameContextBean.setCurrentCard(card);
+                }
+                card.accept(game.getAttributeExtractorVisitor());
+                messageBean.setFlightBoard(game.getFlightBoard());
+                messageBean.setAttributeExtractorVisitor(game.getAttributeExtractorVisitor());
+                messageBean.setGameContextBean(gameContextBean);
+                sendMessage("You draw a card");
+
+                playerFiniteStateMachine.transition(PlayerStateName.WAIT);
+
+                //This executes the transition to the current turn handler
+                card.accept(gameController.getCardVisitor());
+            }
+            else{
+                gameDeck.mix();
+                messageBean.setFlightBoard(game.getFlightBoard());
+                sendErrorMessage("The first card was not of the level of this game, try again");
             }
         }
+        else {
+         logger.error("drawCardCommand called with empty deck, bug");
+        }
     }
 
-    private void ShuffleDeckCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        FlightBoard flightBoard = game.getFlightBoard();
-        SmallDeck gameDeck = flightBoard.getGameDeck();
-        try {
-            gameDeck.mix();
-            messageBean.setPrompt("The deck has been shuffled");
-            send(messageBean);
-            return;
-        } catch (EmptyDeckException e) {
-            throw new RuntimeException(e);
-            //da finire perché andrebbe nella fase finale di gioco
-        }
+    /**
+     * Checks if the first card has been extracted from the given game deck.
+     * The method verifies whether the number of cards in the provided deck matches
+     * the initial deck size of the flight board.
+     * @param gameDeck the deck from which cards are being drawn
+     * @return true if the number of cards in the deck is equal to the initial
+     *         start size of the deck from the flight board, false otherwise
+     */
+    private boolean isFirstCardExtracted(SmallDeck gameDeck) {
+        return gameDeck.size() == game.getFlightBoard().getStartDeckSize();
     }
 }

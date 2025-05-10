@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Ship.ShipGrid;
@@ -25,7 +25,7 @@ public class CabinTest {
     }
 
     @Test
-    public void testConnectToNearByModules() throws InvalidIndexException, BusyCoordinatesException {
+    public void testConnectToNearByModules() throws InvalidIndexException, BusyException {
         ShipGrid shipGrid = new ShipGrid();
         Cabin cabin = new Cabin(
                 new Side(SideType.UNIVERSAL_CONNECTOR),

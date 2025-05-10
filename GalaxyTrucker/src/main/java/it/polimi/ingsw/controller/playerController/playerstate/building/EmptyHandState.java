@@ -2,7 +2,6 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
@@ -241,7 +240,7 @@ public class EmptyHandState extends PlayerState {
             sendMessage("You have placed " + component.getName() + " component");
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
-        } catch (BusyCoordinatesException | InvalidIndexException e) {
+        } catch (BusyException | InvalidIndexException e) {
             sendErrorMessage(e.getMessage());
         }
 

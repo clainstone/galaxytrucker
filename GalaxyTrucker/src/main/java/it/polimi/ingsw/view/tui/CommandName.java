@@ -65,13 +65,16 @@ public enum CommandName implements Serializable {
     BOOK,
 
     //Discard pile
-    DP
+    DP,
 
+    //Draw a card
+    D,
 
+    //Shuffle the deck
+    MIX,
 
-
-
-
+    //Move
+    MV;
 
 
 }

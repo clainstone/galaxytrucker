@@ -31,16 +31,7 @@ public class ChoosingRocketState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-        GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
-            RocketColor rocketColor = gameContextBean.getRemainingRocketColor().removeFirst();
-            messageBean.setGameContextBean(gameContextBean);
-            Player player = getPlayer();
-            player.setRocketColor(rocketColor);
-            messageBean.setPlayer(player);
-        }
-        send(messageBean);
-        gameController.handleTurn();
+
     }
 
     /**
