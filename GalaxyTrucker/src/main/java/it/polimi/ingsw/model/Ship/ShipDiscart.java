@@ -11,7 +11,7 @@ public class ShipDiscart implements Serializable {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
     private transient Ship ship;
-    private int maxComponents;
+    private final int maxComponents =2;
 
     /**
      * Used by jackson
@@ -29,7 +29,6 @@ public class ShipDiscart implements Serializable {
         this.numOfComponents = 0;
         this.ship = ship;
         this.components = new ArrayList<>();
-        this.maxComponents = 2;
     }
 
     public ArrayList<ShipComponent> getComponents() {
@@ -41,7 +40,10 @@ public class ShipDiscart implements Serializable {
         numOfComponents++;
     }
 
-
+    /**
+     * Checks if the number of components has reached the maximum allowed capacity.
+     * @return true if the number of components equals the maximum number of components, false otherwise
+     */
     public Boolean isFull() {
         return numOfComponents == maxComponents;
     }

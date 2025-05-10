@@ -56,7 +56,16 @@ public enum CommandName implements Serializable {
     AL,
 
     //Stop
-    ST
+    ST,
+
+    //Set command
+    SET,
+
+    //Book component
+    BOOK,
+
+    //Discard pile
+    DP
 
 
 

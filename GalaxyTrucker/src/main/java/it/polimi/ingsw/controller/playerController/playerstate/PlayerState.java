@@ -92,6 +92,7 @@ public abstract class PlayerState {
             command.execute(message);
         } else {
             MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
+            messageBean.setMessageId(message.getMessageId());
             messageBean.setPrompt("Invalid command, try again");
             send(messageBean);
             logger.debug("Player :" + playerFiniteStateMachine.getPlayer().getNickname() + "inserted an invalid command :" + message.getCommand());
@@ -220,6 +221,52 @@ public abstract class PlayerState {
                 }
             }
         }
+    }
+
+    /**
+     * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
+     * The message is prepared using the provided prompt, and then dispatched to the game controller.
+     * This message is sent synchronously in direct response to a player's message, providing
+     * immediate feedback about an error condition.
+     * @param prompt the error message or prompt to be sent to the player
+     */
+    protected void sendErrorMessage(String prompt){
+        messageBean.setPrompt(prompt);
+        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+        send(messageBean);
+    }
+
+    /**
+     * Sends a success message with the specified prompt and assigns it an OK status code.
+     * The message is prepared using the provided prompt, and then dispatched to the game controller.
+     * This message is sent synchronously in direct response to a player's message, providing
+     * immediate feedback about the successful processing of their request.
+     * @param prompt the success message or prompt to be sent to the player
+     */
+    protected void sendMessage(String prompt) {
+        messageBean.setPrompt(prompt);
+        messageBean.setStatusCode(StatusCode.OK);
+        send(messageBean);
+    }
+
+    /**
+     * Sends an asynchronous message by setting the specified prompt on the message bean
+     * and dispatching it for processing.
+     * @param prompt the text of the prompt to be included in the asynchronous message
+     */
+    protected void sendAsynchronousMessage(String prompt) {
+        messageBean.setPrompt(prompt);
+        send(messageBean);
+    }
+
+    /**
+     * Generates an asynchronous message by creating a new instance of {@code MessageBean}.
+     * The newly created {@code MessageBean} is initialized with the nickname of the player
+     * retrieved from the associated player finite state machine.This method does not set
+     * any id on the message bean because the message is asynchronous.
+     */
+    protected void generateAsynchronousMessage() {
+        this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
     }
 
 }

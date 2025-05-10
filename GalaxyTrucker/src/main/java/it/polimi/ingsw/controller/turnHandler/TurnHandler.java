@@ -97,7 +97,7 @@ public abstract class TurnHandler {
                 finiteStateMachine.timerCallBack();
             }
         });
-    } /////////problemi nel caso il timer arrivi quando sta cambiando lo stato
+    }
 
 
     /**

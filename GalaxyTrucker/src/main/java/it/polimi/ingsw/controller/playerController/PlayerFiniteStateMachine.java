@@ -81,6 +81,12 @@ public class PlayerFiniteStateMachine {
         return gameController;
     }
 
+    /**
+     * Invokes the timer-based callback mechanism on the current state of the player's
+     * finite state machine.
+     * The implementation delegates the behavior to the current state, allowing state-specific
+     * logic to determine the appropriate actions or transitions in response to the timer event.
+     */
     public synchronized void timerCallBack(){
         currentState.timerCallBack();
     }

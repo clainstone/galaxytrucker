@@ -133,7 +133,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new BusyHandState(game, playerFiniteStateMachine);
+            return new BusyHandState(game, playerFiniteStateMachine, this);
         }
 
         @Override
@@ -183,6 +183,17 @@ public enum PlayerStateName implements Serializable {
         @Override
         public String getAction() {
             return "Fix your ship";
+        }
+    },
+    PLACING_ROCKET{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new PlacingRocketState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Place your rocket on the flight route";
         }
     }
 

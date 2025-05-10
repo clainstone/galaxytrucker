@@ -84,7 +84,7 @@ public class EmptyHandState extends PlayerState {
         Player player = getPlayer();
         try {
             ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
-            player.setLastPlacedComponent(shipComponent);
+            player.solderLastPlacedComponent();
             player.getPlayerHand().setCurrentTile(shipComponent);
             messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
             messageBean.setPlayer(player);
@@ -125,7 +125,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPrompt("You catch " + shipComponent.getName() + " tile");
             messageBean.setPlayer(player);
             messageBean.setDrawnUncoveredTile(shipComponent);
-            player.setLastPlacedComponent(shipComponent);
+            player.solderLastPlacedComponent();
             messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
@@ -385,36 +385,34 @@ public class EmptyHandState extends PlayerState {
     }
 
     /**
-     * Executes the action of placing a rocket at a specified position on the flight board.
-     * @param inputCommand the input command containing attributes for executing the placement action.
-     *
+     * Executes the action of placing a rocket on the player's ship.
+     * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
+     * and processes the input command related to the rocket placement.
+     * @param inputCommand the input command containing the necessary attributes
      */
     private void PlaceRocketCommand(InputCommand inputCommand) {
-        try {
-
-            //0
-            int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
-
-            game.getFlightBoard().setStartingPos(getPlayer(), position);
-            messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
-            playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
-        } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid input");
-            send(messageBean);
-        } catch (InvalidIndexException | AlreadyTakenPositionException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
-        }
+        playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+        playerFiniteStateMachine.acceptMessage(inputCommand);
     }
 
 
+    /**
+     * Handles the behavior that occurs when the timer elapses during the game.
+     * This method checks the current timer position and determines an appropriate
+     * action based on whether the timer has reached the last slot or not.
+     */
     @Override
     public void timerCallBack() {
-
+        generateAsynchronousMessage();
+        GameContextBean gameContextBean = game.getGameContextBean();
+        synchronized (gameContextBean){
+            if(gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()){
+                sendAsynchronousMessage("Timer has elapsed");
+                playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+            }
+            else{
+                sendAsynchronousMessage("Timer elapsed, but it's not on the last slot");
+            }
+        }
     }
-
 }
