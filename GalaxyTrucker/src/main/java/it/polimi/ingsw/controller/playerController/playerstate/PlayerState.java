@@ -60,7 +60,7 @@ public abstract class PlayerState {
      *
      * @param messageBean the MessageBean object containing the message(deltas) to be sent.
      */
-    protected void send(MessageBean messageBean) {
+    private void send(MessageBean messageBean) {
         playerFiniteStateMachine.getGameController().sendMessage(messageBean);
     }
 

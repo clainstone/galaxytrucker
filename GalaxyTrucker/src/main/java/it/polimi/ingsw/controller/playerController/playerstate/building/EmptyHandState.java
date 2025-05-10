@@ -56,7 +56,7 @@ public class EmptyHandState extends PlayerState {
                 "remove a component"), this::RemoveComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RT,
-                "<x>(1-7), <y>(1-5), <direction>(cw|ccw), <angle>(90|180|270)",
+                "<x>(1-7), <y>(1-5), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
                 "rotate component"), this::RotateComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.T,
@@ -114,25 +114,16 @@ public class EmptyHandState extends PlayerState {
             //0
             index = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
-
             ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
             PlayerHand playerHand = player.getPlayerHand();
             playerHand.setCurrentTile(shipComponent);
-            messageBean.setPrompt("You catch " + shipComponent.getName() + " tile");
             messageBean.setPlayer(player);
             messageBean.setDrawnUncoveredTile(shipComponent);
             player.solderLastPlacedComponent();
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You have uncovered " + shipComponent.getName() + " tile");
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-        } catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid attributes");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid attributes");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+        } catch (IndexOutOfBoundsException | NumberFormatException e) {
+            sendErrorMessage("Invalid attributes");
         }
     }
 
@@ -167,13 +158,10 @@ public class EmptyHandState extends PlayerState {
                             playerHand.setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            messageBean.setStatusCode(StatusCode.OK);
-                            send(messageBean);
+                            sendMessage("You have taken the first deck");
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
-                            messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                            send(messageBean);
+                            sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 2) {
                         if (gameContextBean.getSecondDeckHolder() == null) {
@@ -183,13 +171,10 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            messageBean.setStatusCode(StatusCode.OK);
-                            send(messageBean);
+                            sendMessage("You have taken the second deck");
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
-                            messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                            send(messageBean);
+                            sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 3) {
                         if (gameContextBean.getThirdDeckHolder() == null) {
@@ -199,37 +184,23 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            messageBean.setStatusCode(StatusCode.OK);
-                            send(messageBean);
+                            sendMessage("You have taken the third deck");
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
-                            messageBean.setPrompt("You can't watch now this deck, is being watched by another player");
-                            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                            send(messageBean);
+                            sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 4) {
-                        messageBean.setPrompt("You can't watch the fourth deck, is not permitted");
-                        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                        send(messageBean);
-                        return;
+                        sendErrorMessage("You can't watch the fourth deck, is not permitted");
                     } else {
-                        messageBean.setPrompt("Invalid parameter value, there are only 4 decks on the board");
-                        send(messageBean);
-                        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                        return;
+                        sendErrorMessage("Invalid deck number");
                     }
                 }
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
-                messageBean.setPrompt("Invalid attribute type");
-                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                send(messageBean);
-                return;
+                sendErrorMessage("Invalid attributes");
             }
 
         } else {
-            messageBean.setPrompt("You cant hold a deck, you didn't place any component on your ship");
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendErrorMessage("You cant hold a deck, you didn't place any component on your ship");
         }
     }
 
@@ -267,20 +238,11 @@ public class EmptyHandState extends PlayerState {
             ship.setComponentAt(coordinates, component);
             getPlayer().setLastPlacedComponent(component);
             messageBean.setPlayer(getPlayer());
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
-        } catch (NumberFormatException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid input");
-            send(messageBean);
-        } catch (IndexOutOfBoundsException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid index");
-            send(messageBean);
+            sendMessage("You have placed " + component.getName() + " component");
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid attributes");
         } catch (BusyCoordinatesException | InvalidIndexException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         }
 
     }
@@ -310,18 +272,12 @@ public class EmptyHandState extends PlayerState {
             shipComponent = ship.removeComponentAt(coordinates);
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(getPlayer()); //non é necessario rimuovere anche le coordinate
-            messageBean.setPrompt("You removed the component, now is back in your hand");
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You removed the component, now is back in your hand");
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid input");
-            send(messageBean);
+            sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         }
     }
 
@@ -330,6 +286,7 @@ public class EmptyHandState extends PlayerState {
      * This method reads the attributes from the provided input command, including the coordinates
      * of the component, the rotation direction, and the angle. It validates the input and performs
      * the rotation operation if valid.
+     *
      * @param inputCommand the input command containing attributes for executing the rotation action,
      *                     including:
      *                     - "x": the x-coordinate of the component to rotate.
@@ -352,31 +309,23 @@ public class EmptyHandState extends PlayerState {
             y = Integer.parseInt(inputCommand.getAttributesList().get(1));
 
             //2
-            direction = RotateDirection.valueOf(inputCommand.getAttributesList().get(2));
+            direction = directionParser(inputCommand.getAttributesList().get(2));
 
             //3
             angle = Integer.parseInt(inputCommand.getAttributesList().get(3));
 
             if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
-                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                messageBean.setPrompt("Invalid angle");
-                send(messageBean);
+                sendErrorMessage("Invalid angle");
             } else {
                 Coordinates coordinates = new Coordinates(x, y);
                 ship.rotateComponentAt(coordinates, direction, angle);
                 messageBean.setPlayer(getPlayer());
-                messageBean.setPrompt("You rotated the component");
-                messageBean.setStatusCode(StatusCode.OK);
-                send(messageBean);
+                sendMessage("You rotated " + direction.toString() + " " + angle);
             }
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt("Invalid input");
-            send(messageBean);
+            sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
+            sendErrorMessage(e.getMessage());
         }
     }
 
@@ -384,6 +333,7 @@ public class EmptyHandState extends PlayerState {
      * Executes the action of placing a rocket on the player's ship.
      * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
      * and processes the input command related to the rocket placement.
+     *
      * @param inputCommand the input command containing the necessary attributes
      */
     private void PlaceRocketCommand(InputCommand inputCommand) {
@@ -401,14 +351,19 @@ public class EmptyHandState extends PlayerState {
     public void timerCallBack() {
         generateAsynchronousMessage();
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean){
-            if(gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()){
+        synchronized (gameContextBean) {
+            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
                 sendAsynchronousMessage("Timer has elapsed");
                 playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
-            }
-            else{
+            } else {
                 sendAsynchronousMessage("Timer elapsed, but it's not on the last slot");
             }
         }
+    }
+
+    private RotateDirection directionParser(String direction) throws IllegalArgumentException {
+        if(direction.equals("cw")) return RotateDirection.CLOCKWISE;
+        else if(direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
+        else throw new IllegalArgumentException("Invalid direction: " + direction);
     }
 }
