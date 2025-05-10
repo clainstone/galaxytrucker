@@ -210,6 +210,7 @@ public abstract class PlayerState {
                     messageBean.setTriggerTimer(true);
                     int oldValue = gameContextBean.getCurrentTimerPosition();
                     gameContextBean.setCurrentTimerPosition(oldValue + 1);
+                    messageBean.setStatusCode(StatusCode.OK);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPrompt("You started the timer");
                 } catch (StillRunningTimerException e) {

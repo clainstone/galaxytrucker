@@ -97,7 +97,8 @@ public abstract class TurnHandler {
                 finiteStateMachine.timerCallBack();
             }
         });
-    }
+    } /////////problemi nel caso il timer arrivi quando sta cambiando lo stato
+
 
     /**
      * Sends a message to the game controller for further processing.
