@@ -86,16 +86,12 @@ public class EmptyHandState extends PlayerState {
             ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
             player.solderLastPlacedComponent();
             player.getPlayerHand().setCurrentTile(shipComponent);
-            messageBean.setPrompt("You have uncovered " + shipComponent.getName() + " tile");
             messageBean.setPlayer(player);
             messageBean.setDrawnCoveredTile(shipComponent);
-            messageBean.setStatusCode(StatusCode.OK);
-            send(messageBean);
+            sendMessage("You have uncovered " + shipComponent.getName() + " tile");
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (EmptyComponentPoolException e) {
-            messageBean.setPrompt(e.getMessage());
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            send(messageBean);
+            sendMessage(e.getMessage());
         }
     }
 

@@ -31,6 +31,8 @@ public class ShipPopulatingState extends PlayerState {
 
     public ShipPopulatingState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        isPurpleAlienPresent = false;
+        isBrownAlienPresent = false;
     }
 
     @Override
@@ -40,7 +42,7 @@ public class ShipPopulatingState extends PlayerState {
                 "place a human"), this::addHumanCommand);
         initializeCommand(new CommandDefinition(CommandName.AL,
                 "<x>(1-7), <y>(1-5), <color>(p|b)",
-                "place a human"), this::addHumanCommand);
+                "place an alien"), this::addAlienCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
                 "stop populating your ship"), this::stopCommand);
@@ -100,7 +102,7 @@ public class ShipPopulatingState extends PlayerState {
 
             //2
             AlienColor alienColor = colorParser(inputCommand.getAttributesList().get(2));
-            if (alienColor.equals(AlienColor.BROWN) && !isBrownAlienPresent || alienColor.equals(AlienColor.PURPLE) && !isPurpleAlienPresent) {
+            if ((alienColor.equals(AlienColor.BROWN) && !isBrownAlienPresent) || (alienColor.equals(AlienColor.PURPLE) && !isPurpleAlienPresent)) {
                 game.getShipByPlayer(getPlayer()).addAlienAt(new Coordinates(x, y), alienColor);
                 if(alienColor.equals(AlienColor.PURPLE)) {
                     isPurpleAlienPresent = true;
@@ -134,6 +136,7 @@ public class ShipPopulatingState extends PlayerState {
             messageBean.setStatusCode(StatusCode.OK);
             send(messageBean);
             gameController.handleTurn();
+            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         }
         else{
             messageBean.setPrompt("Not enough members");
