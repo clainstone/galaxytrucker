@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyDeckException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
@@ -16,10 +17,10 @@ import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 /**
  * This state is used only the first time that a card is drawn
  */
-public class DrawCardShuffleState extends PlayerState {
+public class TurnCardState extends PlayerState {
 
-    public DrawCardShuffleState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
+    public TurnCardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
         MessageBean messageBean = new MessageBean(getPlayer());
         setName("DRAW_CARD_SHUFFLE", messageBean);
         grantCommand("DRAW", this::DrawCardCommand);

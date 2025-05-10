@@ -3,10 +3,12 @@ package it.polimi.ingsw.controller.turnHandler;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -21,6 +23,7 @@ public abstract class TurnHandler {
     private ExecutorService executor;
     protected TurnHandlerContainer turnHandlerContainer;
     protected Integer startingPlayers;
+    protected int registeredPlayers;
 
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
@@ -57,6 +60,38 @@ public abstract class TurnHandler {
      */
     protected abstract void handle();
 
+
+    /**
+     * Executes the core logic for the game turn, managing player registrations,
+     * turn transitions, and endgame conditions.
+     * This method increments the count of registered players and triggers game logic
+     * once the number of registered players equals the starting players. The coreFunction
+     * handles the following tasks:
+     * - Checks and processes defeat conditions for all active players.
+     * - Determines whether the game should end based on the active players or an empty deck.
+     * - Computes final scores and transitions to the game-ending phase if the end condition is met.
+     */
+    protected void coreFunction(){
+        registeredPlayers++;
+        if(registeredPlayers==startingPlayers){
+            ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
+            for(Player player : playersList){
+                if(checkLoss(player)) defeat(player);
+            }
+            if(game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()){
+                computeFinalScore();
+                endGame();
+            }
+            else{
+                sendGameUpdate();
+                String firstPlayerNick = game.getFirstPlayerName();
+                Player player = game.getPlayerByNickname(firstPlayerNick);
+                gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
+            }
+        }
+    }
+
+
     /**
      * Starts the execution of the turn sequence.
      */
@@ -64,6 +99,7 @@ public abstract class TurnHandler {
 
     /**
      * Retrieves the next player in the flight order, relative to the provided player.
+     *
      * @param player the current player for which to find the next player in the flight order
      * @return the next player in the flight order
      * @throws IndexOutOfBoundsException if the player is the last player in flight order
@@ -75,6 +111,7 @@ public abstract class TurnHandler {
 
     /**
      * Retrieves the previous player in the flight order, relative to the provided player.
+     *
      * @param player the current player for whom to find the previous player in the flight order
      * @return the previous player in the flight order
      * @throws IndexOutOfBoundsException if the player is the first player in the flight order
@@ -103,7 +140,7 @@ public abstract class TurnHandler {
     /**
      * Sends a message to the game controller for further processing.
      */
-    protected void send(MessageBean messageBean){
+    protected void send(MessageBean messageBean) {
         gameController.sendMessage(messageBean);
     }
 
@@ -111,9 +148,10 @@ public abstract class TurnHandler {
      * Sends the given message to all relevant recipients by setting the
      * prompt-for-all flag on the provided message and delegating the
      * send operation to the game controller.
+     *
      * @param messageBean the message to be sent
      */
-    protected void sendToAll(MessageBean messageBean){
+    protected void sendToAll(MessageBean messageBean) {
         messageBean.setPromptForAll(true);
         send(messageBean);
     }
@@ -125,5 +163,71 @@ public abstract class TurnHandler {
     public void shutDownExecutor() {
         executor.shutdown();
     }
+
+    /**
+     * Checks whether the specified player has lost the game.
+     * This method determines the loss condition for a player by
+     * evaluating if the player is explicitly marked as lost
+     * or if the game-specific loss condition applies to the player.
+     * @param player the player whose loss condition is to be checked
+     * @return {@code true} if the player has lost; {@code false} otherwise
+     */
+    protected boolean checkLoss(Player player) {
+        return player.hasLost() || game.lossCheck(player);
+    }
+
+    /**
+     * Marks the specified player as defeated in the game. This method triggers
+     * the defeat logic by updating the game state and transitioning the player's
+     * finite state machine to the "LOST" state.
+     * @param player the player to be marked as defeated
+     */
+    protected void defeat(Player player) {
+        game.defeatPlayer(player);
+        MessageBean messageBean = new MessageBean(player.getNickname());
+        messageBean.setGame(game);
+        messageBean.setPrompt("You have lost");
+        send(messageBean);
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.LOST);
+    }
+
+    /**
+     * Computes and finalizes the final scores for all players in the game.
+     */
+    protected void computeFinalScore(){
+        game.computeFinalScore();
+    }
+
+    /**
+     * Ends the game by transitioning all defeated players into the end state
+     * and sending a termination message to the game controller.
+     * This method retrieves the list of defeated players from the game instance and
+     * iterates through each player. For each player, the method transitions their
+     * finite state machine to the "END" state. Following this, a {@code MessageBean}
+     * object is created, marked with a poison flag to indicate termination.
+     */
+    protected void endGame() {
+        ArrayList<Player> players = new ArrayList(game.getDefeatedPlayersList());
+        for (Player player : players) {
+            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);
+        }
+        MessageBean messageBean = new MessageBean();
+
+        //Kills this game
+        messageBean.setPoison(true);
+        send(messageBean);
+    }
+
+    /**
+     * Sends an update about the game's current state to the game controller.
+     * This method creates a {@code MessageBean} instance, populates it with
+     * the current game state, and delegates the message sending to the {@code send} method.
+     */
+    protected void sendGameUpdate(){
+        MessageBean messageBean = new MessageBean();
+        messageBean.setGame(game);
+        send(messageBean);
+    }
+
 
 }

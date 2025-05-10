@@ -216,7 +216,7 @@ public class ViewModelUpdater {
      */
     private void singlePlayerUpdate() {
         if(messageBean.getReceiver()==null) {
-            throw new NullPointerException("The receiver is null");
+            logger.error("Receiver is null");
         }
         if (messageBean.getReceiver().equals(playerView.getNickname())) {
             updateLastArrivedPrompt();

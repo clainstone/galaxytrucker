@@ -227,11 +227,18 @@ public class Game implements Serializable {
     /**
      * Gets the reference to the list of defeated players
      */
-    public ArrayList<Player> getDefeatedPlayersList() {
+    public synchronized ArrayList<Player> getDefeatedPlayersList() {
         return defeatedPlayersList;
     }
 
-
+    /**
+     * Retrieves a Player instance by its nickname. Searches both the list of active
+     * players and the list of defeated players. If no player with the given nickname
+     * is found, logs an error message and returns null.
+     * @param nickname the unique nickname identifying the player to be retrieved
+     * @return the Player instance corresponding to the specified nickname, or null
+     *         if no such player is found
+     */
     public synchronized Player getPlayerByNickname(String nickname) {
         for (Player player : activePlayerList) {
             if (player.getNickname().equals(nickname)) {
@@ -243,7 +250,8 @@ public class Game implements Serializable {
                 return player;
             }
         }
-        throw new IllegalArgumentException("ERROR : Player not found");
+        logger.error("Player with Nickname " + nickname + " not found");
+        return null;
     }
 
     public int getShipWidth() {
@@ -274,7 +282,7 @@ public class Game implements Serializable {
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
         FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-        flightRoute.removePlayer(player);
+        flightRoute.removePlayer(player.getNickname());
     }
 
     public AttributeExtractorVisitor getAttributeExtractorVisitor() {
@@ -329,7 +337,7 @@ public class Game implements Serializable {
 
             //checks arrival order
             FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-            int position = flightRoute.getPlayerPosition(player);
+            int position = flightRoute.getPlayerPosition(player.getNickname());
             player.addCredits(5 - position);
 
             //checks num of exposed connectors, only players that are still in game can obtain credits from arrival order
@@ -382,6 +390,15 @@ public class Game implements Serializable {
         for (Player player : playersWithLessExposedConnectors) {
             player.addCredits(2);
         }
+    }
+
+    /**
+     * Retrieves the name of the first player in the current game's player order list.
+     * This name represents the initial player for the game session.
+     * @return the name of the first player in the players order list
+     */
+    public String getFirstPlayerName() {
+      return getFlightRoute().getFirstPlayer();
     }
 
 

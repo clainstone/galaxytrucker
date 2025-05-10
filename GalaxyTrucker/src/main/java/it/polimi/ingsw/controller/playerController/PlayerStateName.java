@@ -2,6 +2,8 @@ package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.TurnCardState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
@@ -31,7 +33,6 @@ public enum PlayerStateName implements Serializable {
 
     //Offline states
     CHOOSE_NETWORK_TECHNOLOGY {
-
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return null;
@@ -43,7 +44,6 @@ public enum PlayerStateName implements Serializable {
         }
     },
     CHOOSE_NICKNAME {
-
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return null;
@@ -58,7 +58,6 @@ public enum PlayerStateName implements Serializable {
 
     //Lobby states
     CHOOSE_NUM_OF_PLAYERS {
-
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return null;
@@ -69,8 +68,7 @@ public enum PlayerStateName implements Serializable {
             return "Choose number of players, and type of the game";
         }
     },
-    WAIT{
-
+    WAIT {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new WaitState(game, playerFiniteStateMachine, this);
@@ -81,8 +79,7 @@ public enum PlayerStateName implements Serializable {
             return "Wait...";
         }
     },
-    CHOOSING_ROCKET{
-
+    CHOOSING_ROCKET {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ChoosingRocketState(game, playerFiniteStateMachine, this);
@@ -93,11 +90,10 @@ public enum PlayerStateName implements Serializable {
             return "Choose the color of your rocket";
         }
     },
-    START{
-
+    START {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new StartState(game,playerFiniteStateMachine, this);
+            return new StartState(game, playerFiniteStateMachine, this);
         }
 
         @Override
@@ -105,8 +101,7 @@ public enum PlayerStateName implements Serializable {
             return "Start the game";
         }
     },
-    EMPTY_HAND{
-
+    EMPTY_HAND {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new EmptyHandState(game, playerFiniteStateMachine, this);
@@ -117,8 +112,7 @@ public enum PlayerStateName implements Serializable {
             return "Now you hand is free";
         }
     },
-    EMPTY_HAND_TRIAL{
-
+    EMPTY_HAND_TRIAL {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new EmptyHandTrialState(game, playerFiniteStateMachine);
@@ -129,8 +123,7 @@ public enum PlayerStateName implements Serializable {
             return "Now you hand is free";
         }
     },
-    BUSY_HAND{
-
+    BUSY_HAND {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new BusyHandState(game, playerFiniteStateMachine, this);
@@ -141,7 +134,7 @@ public enum PlayerStateName implements Serializable {
             return "Now you hand is busy";
         }
     },
-    CHECK_SHIP{
+    CHECK_SHIP {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ShipCheckState(game, playerFiniteStateMachine, this);
@@ -152,7 +145,7 @@ public enum PlayerStateName implements Serializable {
             return "Check your ship";
         }
     },
-    LOST{
+    LOST {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new LostState(game, playerFiniteStateMachine, this);
@@ -163,7 +156,7 @@ public enum PlayerStateName implements Serializable {
             return "You have lost the game, you can't perform any action";
         }
     },
-    POPULATING_SHIP{
+    POPULATING_SHIP {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ShipPopulatingState(game, playerFiniteStateMachine, this);
@@ -174,7 +167,7 @@ public enum PlayerStateName implements Serializable {
             return "Populate your ship with humans and aliens";
         }
     },
-    BUILDING_SHIP_FIX{
+    BUILDING_SHIP_FIX {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new BuildingShipFixState(game, playerFiniteStateMachine, this);
@@ -185,7 +178,7 @@ public enum PlayerStateName implements Serializable {
             return "Fix your ship";
         }
     },
-    PLACING_ROCKET{
+    PLACING_ROCKET {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new PlacingRocketState(game, playerFiniteStateMachine, this);
@@ -195,18 +188,36 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Place your rocket on the flight route";
         }
+    },
+    END {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new EndState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Your game has ended";
+        }
+    },
+    TURN_CARD{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new TurnCardState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Turn a card";
+        }
     }
-
-
-
 
     ;
 
 
     /**
      * Creates and returns a specific instance of {@link PlayerState}
+     *
      * @param playerFiniteStateMachine the finite state machine associated with the player, managing state transitions
-     * @param game the game context in which the player's state is being created
+     * @param game                     the game context in which the player's state is being created
      * @return an instance of {@link PlayerState} corresponding to the current player state
      */
     public abstract PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game);
@@ -214,6 +225,7 @@ public enum PlayerStateName implements Serializable {
     /**
      * Provides a textual description or prompt that represents the action
      * associated with a specific player state.
+     *
      * @return a string containing the action description for the current player state
      */
     public abstract String getAction();
