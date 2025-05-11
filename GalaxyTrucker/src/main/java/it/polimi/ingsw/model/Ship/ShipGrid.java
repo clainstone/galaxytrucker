@@ -32,10 +32,29 @@ public class ShipGrid implements Serializable {
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
     private static Logger logger = LogManager.getLogger(ShipGrid.class);
 
+    private ArrayList<Cannon> cannons;
+    private ArrayList<Cabin> cabins;
+    private ArrayList<Shield> shields;
+    private ArrayList<CargoBay> cargoBayes;
+    private ArrayList<Engine> engines;
+    private ArrayList<Battery> batteries;
+
+    private boolean isPurpleAlienPresent;
+    private boolean isBrownAlienPresent;
+
+    private double firePower;
+    private double enginePower;
+
+    private final int PURPLE_ALIEN_BONUS = 2;
+    private final int BROWN_ALIEN_BONUS = 2;
+
+
     public ShipGrid(Ship ship, boolean isTrialGame) {
         this.ship = ship;
         this.width = 7;
         this.height = 5;
+        this.firePower = 0;
+        this.enginePower = 0;
         initializeForbiddenCoordinates(isTrialGame);
         configuration = new ArrayList<>();
         for (int y = 0; y < height; y++) {
@@ -99,98 +118,233 @@ public class ShipGrid implements Serializable {
         return configuration.get(y).get(x);
     }
 
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (x < 0 || x >= width || y < 0 || y >= height) {
-            throw new InvalidIndexException("Invalid coordinates");
-        }
-        if (configuration.get(y).get(x).isPresent()) {
-            throw new BusyException("Busy coordinates");
-        }
-        configuration.get(y).set(x, Optional.of(component));
-        component.setCoordinates(coordinates);
-
-        if (component.getLoadType() == LoadType.HUMAN) {
-            ((Cabin) component).connectToNearbyModules(this);
-        }
-        if (component.getLoadType() == LoadType.ALIEN) {
-            ((AlienModule) component).connectToNearbyCabins(this);
-        }
-    }
-
+    /**
+     * Returns all cabin components installed on the ship.
+     *
+     * @return ArrayList containing all cabins on the ship
+     */
     public ArrayList<Cabin> getCabins() {
-        ArrayList<Cabin> listOfCabins = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.HUMAN) {
-                    listOfCabins.add((Cabin) optComponent.get());
-                }
-            }
-        }
-        return listOfCabins;
+        return cabins;
     }
 
+    /**
+     * Returns all cargo bay components installed on the ship.
+     *
+     * @return ArrayList containing all cargo bays on the ship
+     */
     public ArrayList<CargoBay> getCargoBays() {
-        ArrayList<CargoBay> cargoBays = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.GOODS) {
-                    cargoBays.add((CargoBay) optComponent.get());
-                }
-            }
-        }
-        return cargoBays;
+        return cargoBayes;
     }
 
+    /**
+     * Returns all battery components installed on the ship.
+     *
+     * @return ArrayList containing all batteries on the ship
+     */
     public ArrayList<Battery> getBatteriesContainer() {
-        ArrayList<Battery> batteries = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.BATTERY) {
-                    batteries.add((Battery) optComponent.get());
-                }
-            }
-        }
         return batteries;
     }
 
+    /**
+     * Returns all engine components installed on the ship.
+     *
+     * @return ArrayList containing all engines on the ship
+     */
     public ArrayList<Engine> getEngines() {
-        ArrayList<Engine> engines = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.ENGINE) {
-                    engines.add((Engine) optComponent.get());
-                }
-            }
-        }
         return engines;
     }
 
+    /**
+     * Returns all shield components installed on the ship.
+     *
+     * @return ArrayList containing all shields on the ship
+     */
     public ArrayList<Shield> getShields() {
-        ArrayList<Shield> shields = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.SHIELD) {
-                    shields.add((Shield) optComponent.get());
-                }
-            }
-        }
         return shields;
     }
 
+    /**
+     * Returns all cannon components installed on the ship.
+     *
+     * @return ArrayList containing all cannons on the ship
+     */
     public ArrayList<Cannon> getCannons() {
-        ArrayList<Cannon> cannons = new ArrayList<>();
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> optComponent : row) {
-                if (optComponent.isPresent() && optComponent.get().getLoadType() == LoadType.CANNON) {
-                    cannons.add((Cannon) optComponent.get());
-                }
-            }
-        }
         return cannons;
     }
 
+    /**
+     * Calculates the total firepower based on the active cannons and their configurations.
+     * If the cannon is double and active, it gets deactivated after calculation.
+     * The computed value can be retrieved using {@see getFirePower()} method
+     *
+     * @return the total computed firepower as a double value
+     */
+    public double calculateFirePower() {
+        double tmp = 0;
+        for (Cannon cannon : cannons) {
+            if (!cannon.isDouble()) {
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp = +1;
+                else tmp = +0.5;
+            } else {
+                if (cannon.isActive()) {
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp = +2;
+                    else tmp = +1;
+
+                    //Means that every time that firepower has calculated, all double cannons were shut down
+                    cannon.deactivate();
+                }
+            }
+        }
+        if (tmp > 0 && isPurpleAlienPresent) tmp = +PURPLE_ALIEN_BONUS;
+        this.firePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Retrieves the firepower value of the entity.
+     *
+     * @return the firepower as a double value
+     */
+    public double getFirePower() {
+        return firePower;
+    }
+
+    /**
+     * Calculates the total engine power based on the active engines
+     * If the engine is double and active, it gets deactivated after calculation.
+     * The computed value can be retrieved using {@see getEnginePower()} method
+     *
+     * @return the total computed firepower as a double value
+     */
+    public double calculateEnginePower() {
+        double tmp = 0;
+        for (Engine engine : engines) {
+            if (!engine.isDouble()) {
+                tmp = +1;
+            } else {
+                if (engine.isActive()) {
+                    tmp = +2;
+
+                    //Means that every time that engine power has calculated, all double engines were shut down
+                    engine.deactivate();
+                }
+            }
+        }
+        if (tmp > 0 && isBrownAlienPresent) tmp = +BROWN_ALIEN_BONUS;
+        this.enginePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Retrieves the power of the engine.
+     *
+     * @return the engine power as a double value
+     */
+    public double getEnginePower() {
+        return enginePower;
+    }
+
+    public void fillBatteries() {
+        for (Battery battery : batteries) {
+            battery.fillToMaxCharge();
+        }
+    }
+
+    /**
+     * Removes a component from its respective type-specific list based on LoadType.
+     * For Cabin components, also handles alien status updates if applicable.
+     */
+    private void handleListsRemoval(ShipComponent component) {
+        switch (component.getLoadType()) {
+            case HUMAN:
+                Cabin cabin = (Cabin) component;
+                cabins.remove(cabin);
+                handleAlienRemoval(cabin);
+                break;
+            case CANNON:
+                Cannon cannon = (Cannon) component;
+                cannons.remove(cannon);
+                break;
+            case SHIELD:
+                Shield shield = (Shield) component;
+                shields.remove(shield);
+                break;
+            case ENGINE:
+                Engine engine = (Engine) component;
+                engines.remove(engine);
+                break;
+            case BATTERY:
+                Battery battery = (Battery) component;
+                batteries.remove(battery);
+                break;
+            case GOODS:
+                CargoBay cargoBay = (CargoBay) component;
+                cargoBayes.remove(cargoBay);
+                break;
+        }
+    }
+
+    /**
+     * Adds a component to its respective type-specific list based on LoadType.
+     */
+    private void handleListAddition(ShipComponent component) {
+        switch (component.getLoadType()) {
+            case HUMAN:
+                Cabin cabin = (Cabin) component;
+                cabins.add(cabin);
+                break;
+            case CANNON:
+                Cannon cannon = (Cannon) component;
+                cannons.add(cannon);
+                break;
+            case SHIELD:
+                Shield shield = (Shield) component;
+                shields.add(shield);
+                break;
+            case ENGINE:
+                Engine engine = (Engine) component;
+                engines.add(engine);
+                break;
+            case BATTERY:
+                Battery battery = (Battery) component;
+                batteries.add(battery);
+                break;
+            case GOODS:
+                CargoBay cargoBay = (CargoBay) component;
+                cargoBayes.add(cargoBay);
+                break;
+        }
+    }
+
+    /**
+     * Updates alien presence flags if the cabin contains an alien crew member.
+     */
+    private void handleAlienRemoval(Cabin cabin) {
+        if (cabin.isFull()) return;
+
+        CrewMember crewMember = cabin.getCrewMembers().getFirst();
+        if (!crewMember.isAlien()) return;
+
+        Alien alien = (Alien) crewMember;
+        switch (alien.getColor()) {
+            case PURPLE:
+                isPurpleAlienPresent = false;
+                break;
+            default:
+                isBrownAlienPresent = false;
+                break;
+        }
+    }
+
+    /**
+     * Removes a ship component located at the specified coordinates from the ship's configuration.
+     *
+     * @param coordinates the coordinates of the component to be removed
+     * @return the removed ship component at the specified coordinates
+     * @throws EmptyCoordinatesException  if the coordinates do not contain a ship component
+     * @throws SolderedComponentException if the component at the specified coordinates is soldered and cannot be removed
+     * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
+     */
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
@@ -205,7 +359,37 @@ public class ShipGrid implements Serializable {
             throw new SolderedComponentException("Soldered components cannot be removed");
         }
         configuration.get(x).set(y, Optional.empty());
+
+        //handles the removal from type specific lists
+        handleListsRemoval(optionalShipComponent.get());
         return optionalShipComponent.get();
+    }
+
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
+        int x = coordinates.getX();
+        int y = coordinates.getY();
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            throw new InvalidIndexException("Invalid coordinates");
+        }
+        if (configuration.get(y).get(x).isPresent()) {
+            throw new BusyException("Busy coordinates");
+        }
+        configuration.get(y).set(x, Optional.of(component));
+
+        //handles the addiction to type specific lists
+        handleListAddition(component);
+        component.setCoordinates(coordinates);
+
+
+        /*
+        This has been deprecated due to excessive memory space occupied
+        if (component.getLoadType() == LoadType.HUMAN) {
+            ((Cabin) component).connectToNearbyModules(this);
+        }
+        if (component.getLoadType() == LoadType.ALIEN) {
+            ((AlienModule) component).connectToNearbyCabins(this);
+        }
+        */
     }
 
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
@@ -371,6 +555,7 @@ public class ShipGrid implements Serializable {
      * If the component at the given coordinates is a cabin and has available space,
      * a new crew member is added. Throws exceptions if the coordinates are invalid,
      * empty, or point to an incompatible component.
+     *
      * @param coordinates the grid coordinates where a human crew member should be added
      * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
@@ -381,7 +566,7 @@ public class ShipGrid implements Serializable {
             ShipComponent newComponent = component.get();
             if (newComponent.getLoadType().equals(LoadType.HUMAN)) {
                 Cabin cabin = (Cabin) newComponent;
-                 cabin.addCrewMember(new CrewMember());
+                cabin.addCrewMember(new CrewMember());
             } else throw new InvalidIndexException("Not a cabin");
         } else throw new EmptyCoordinatesException("No such component");
     }
@@ -394,10 +579,13 @@ public class ShipGrid implements Serializable {
                     ShipComponent newComponent = component.get();
                     if (newComponent.getLoadType().equals(LoadType.HUMAN)) {
                         Cabin cabin = (Cabin) newComponent;
-                         cabin.addCrewMember(new Alien(alienColor));
+                        if (!cabin.getIsStarter()) {
+                            cabin.addCrewMember(new Alien(alienColor));
+                            if (alienColor.equals(AlienColor.PURPLE)) isPurpleAlienPresent = true;
+                            else isPurpleAlienPresent = true;
+                        } else throw new InvalidIndexException("You can't put an alien in a starter cabin");
                     } else throw new InvalidIndexException("Not a cabin");
-                }
-                else{
+                } else {
                     throw new InvalidIndexException("Not connected to an alien module of that color");
                 }
             } catch (OutOfBoundException e) {
@@ -410,12 +598,13 @@ public class ShipGrid implements Serializable {
      * Adds goods to a cargo bay on the ship grid at the specified coordinates.
      * If the component at the given coordinates is a cargo bay and the goods are compatible,
      * the goods are added to the cargo bay.
+     *
      * @param coordinates the grid coordinates where the goods should be added
-     * @param goods the goods to be added to the cargo bay
-     * @throws InvalidIndexException if the coordinates are not valid within the ship grid
-     *                               or if the goods are incompatible with the cargo bay
+     * @param goods       the goods to be added to the cargo bay
+     * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
+     *                                   or if the goods are incompatible with the cargo bay
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
-     * @throws BusyException if the cargo bay is currently occupied
+     * @throws BusyException             if the cargo bay is currently occupied
      */
     void addGoodAt(Coordinates coordinates, Goods goods) throws InvalidIndexException, EmptyCoordinatesException, BusyException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
@@ -423,17 +612,15 @@ public class ShipGrid implements Serializable {
             ShipComponent newComponent = component.get();
             if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
-                if(!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))){
+                if (!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))) {
                     cargoBay.addGoods(goods);
-                }
-                else{
+                } else {
                     throw new InvalidIndexException("You can't put a red good in a not red cargo bay");
                 }
-            }else{
+            } else {
                 throw new InvalidIndexException("Not a cargo bay");
             }
-        }
-        else{
+        } else {
             throw new EmptyCoordinatesException("No such component");
         }
     }
@@ -442,9 +629,10 @@ public class ShipGrid implements Serializable {
      * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
      * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
      * index is removed.
+     *
      * @param coordinates the grid coordinates of the cargo bay
-     * @param index the index of the good to be removed in the cargo bay
-     * @throws InvalidIndexException if the coordinates are not valid within the ship grid
+     * @param index       the index of the good to be removed in the cargo bay
+     * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      * @throws IndexOutOfBoundsException if the specified index exceeds the bounds of the goods collection in the cargo bay
      */
@@ -452,25 +640,82 @@ public class ShipGrid implements Serializable {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
-            if(newComponent.getLoadType().equals(LoadType.GOODS)){
+            if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
-              return  cargoBay.removeGoods(index);
-            }
-            else throw new InvalidIndexException("Not a cargo bay");
-        }else{
+                return cargoBay.removeGoods(index);
+            } else throw new InvalidIndexException("Not a cargo bay");
+        } else {
             throw new EmptyCoordinatesException("No such component");
         }
     }
 
     /**
+     * Activates a cannon if it meets the required conditions and uses a charge from the corresponding battery.
+     * This operation ensures the cannon and battery have valid configurations and that sufficient resources are available.
+     * @param cannonCoordinates  the coordinates of the cannon to be activated
+     * @param batteryCoordinates the coordinates of the battery associated with the cannon
+     * @throws InvalidIndexException     if the provided coordinates or the configuration do not allow for the operation by game rules
+     * @throws EmptyCoordinatesException if either the cannon or battery coordinates do not reference a valid component
+     */
+    public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        Optional<ShipComponent> cannonOpt = getComponentAt(cannonCoordinates);
+        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
+        if (cannonOpt.isPresent() && batteryOpt.isPresent()) {
+            if (cannonOpt.get().getLoadType().equals(LoadType.CANNON) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
+                Cannon cannon = (Cannon) cannonOpt.get();
+                Battery battery = (Battery) batteryOpt.get();
+                if (cannon.isDouble() && !cannon.isActive() && battery.hasCharge()) {
+
+                    //Battery charge is transformed into cannon firepower
+                    cannon.activate();
+                    battery.consumeOneCharge();
+                } else {
+                    throw new InvalidIndexException("Cannon is not double, or cannon is already active, or battery container is empty");
+                }
+            } else throw new InvalidIndexException("Invalid coordinates for this command");
+        } else {
+            throw new EmptyCoordinatesException("Empty coordinates");
+        }
+    }
+
+    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException, BusyException {
+        Optional<ShipComponent> engineOpt = getComponentAt(engineCoordinates);
+        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
+        if(engineOpt.isPresent() && batteryOpt.isPresent()) {
+            if(engineOpt.get().getLoadType().equals(LoadType.ENGINE) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
+                Engine engine = (Engine) engineOpt.get();
+                Battery battery = (Battery) batteryOpt.get();
+                if(engine.isDouble() && !engine.isActive() && battery.hasCharge()) {
+
+                    //Battery charge is transformed into engine power
+                    engine.activate();
+                    battery.consumeOneCharge();
+                }
+                else{
+                    throw new InvalidIndexException("Engine is not double, or engine is already active,or battery container is empty");
+                }
+            }
+            else{
+                throw new InvalidIndexException("Invalid coordinates for this command");
+            }
+        }
+        else throw new EmptyCoordinatesException("Empty coordinates");
+    }
+
+
+
+
+
+    /**
      * Checks if the given ship component is connected to an alien module of the specified color.
      * A connection is determined by the adjacency of the component to another component
      * that is an alien module with compatible connectors and the specified alien color.
+     *
      * @param component  the ship component to be checked for adjacency and connectivity
      * @param alienColor the specified color of the alien module to check for connectivity
      * @return true if the component is connected to an alien module of the specified color; false otherwise
      */
-    boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException{
+    boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException {
 
         //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {

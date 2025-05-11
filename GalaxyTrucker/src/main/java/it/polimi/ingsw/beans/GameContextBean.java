@@ -1,9 +1,6 @@
 package it.polimi.ingsw.beans;
 
-import it.polimi.ingsw.model.Card.CannonFire;
-import it.polimi.ingsw.model.Card.Card;
-import it.polimi.ingsw.model.Card.Meteor;
-import it.polimi.ingsw.model.Card.Planet;
+import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.RocketColor;
 
@@ -37,6 +34,7 @@ public class GameContextBean implements Serializable {
     private Boolean someoneSaidStart;
     private Integer currentTimerPosition;
     private Card currentCard;
+    private Criterion currentCriterion;
 
 
     public GameContextBean() {
@@ -216,5 +214,22 @@ public class GameContextBean implements Serializable {
 
     public void setCurrentCard(Card currentCard) {
         this.currentCard = currentCard;
+    }
+
+    /**
+     * Retrieves the current Criterion being applied in the game context.
+     * @return the current Criterion, which represents a specific attribute in the game like CREW, FIREPOWER, or ENGINEPOWER
+     */
+    public Criterion getCurrentCriterion() {
+        return currentCriterion;
+    }
+
+    /**
+     * Sets the current Criterion being applied in the game context.
+     * @param currentCriterion the Criterion to set, which represents a specific
+     * attribute in the game like CREW, FIREPOWER, or ENGINEPOWER
+     */
+    public void setCurrentCriterion(Criterion currentCriterion) {
+        this.currentCriterion = currentCriterion;
     }
 }

@@ -22,7 +22,7 @@ public abstract class TurnHandler {
     protected Game game;
     private ExecutorService executor;
     protected TurnHandlerContainer turnHandlerContainer;
-    protected Integer startingPlayers;
+    protected int startingPlayers;
     protected int registeredPlayers;
     protected String currentPlayerName;
 

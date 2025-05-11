@@ -130,6 +130,7 @@ public class ShipPopulatingState extends PlayerState {
      */
     private void stopCommand(InputCommand inputCommand) {
         if(checkMembers()){
+            fillBatteries();
             sendMessage("You ended populating your ship");
             handleTurn();
         }
@@ -161,6 +162,13 @@ public class ShipPopulatingState extends PlayerState {
             if(!cabin.isFull()) return false;
         }
         return true;
+    }
+
+    /**
+     * Refills all the batteries of the player's ship to their maximum charge..
+     */
+    private void fillBatteries(){
+        getPlayer().getShip().fillBatteries();
     }
 
 

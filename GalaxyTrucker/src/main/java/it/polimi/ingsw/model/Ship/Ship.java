@@ -709,6 +709,13 @@ public class Ship implements Serializable {
        return shipGrid.removeGoodAt(coordinates, index);
     }
 
+    /**
+     * Fills all the batteries of the ship to their maximum charge.
+     */
+    public synchronized void fillBatteries(){
+        shipGrid.fillBatteries();
+    }
+
 }
 
 /**

@@ -131,5 +131,13 @@ public class AttributeExtractorVisitor implements Serializable {
         return planetList;
     }
 
+    public ArrayList<Criterion> getCriterionList(){
+        return criterionList;
+    }
+
+    public ArrayList<Penalty> getPenaltyList(){
+        return penaltyList;
+    }
+
 
 }
