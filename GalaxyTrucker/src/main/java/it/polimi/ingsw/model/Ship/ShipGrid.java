@@ -6,18 +6,22 @@ import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.exceptions.*;
 
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.utils.CoordinatesShifter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.DataInput;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.Optional;
 
 /**
@@ -27,8 +31,10 @@ import java.util.Optional;
 public class ShipGrid implements Serializable {
     private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private transient Ship ship;
+
     private final int height;
     private final int width;
+
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
     private static Logger logger = LogManager.getLogger(ShipGrid.class);
 
@@ -48,6 +54,7 @@ public class ShipGrid implements Serializable {
     private final int PURPLE_ALIEN_BONUS = 2;
     private final int BROWN_ALIEN_BONUS = 2;
 
+    private ArrayList<Direction> protectedDirections;
 
     public ShipGrid(Ship ship, boolean isTrialGame) {
         this.ship = ship;
@@ -173,6 +180,30 @@ public class ShipGrid implements Serializable {
     }
 
     /**
+     * Computes the total number of humans across all cabins.
+     * @return the number of humans present in all cabins
+     */
+    public int getNumOfHumans(){
+        int tmp=0;
+        for(Cabin cabin : cabins) {
+            tmp=+cabin.getNumOfHumans();
+        }
+        return tmp;
+    }
+
+    /**
+     * Calculates and returns the total number of crew members on board, including humans and aliens.
+     * @return the total count of crew members, including humans and aliens if present
+     */
+    public int getNumOfCrewMembers(){
+        int tmp = getNumOfHumans();
+        if(isPurpleAlienPresent) tmp++;
+        if(isBrownAlienPresent) tmp++;
+        return tmp;
+    }
+
+
+    /**
      * Calculates the total firepower based on the active cannons and their configurations.
      * If the cannon is double and active, it gets deactivated after calculation.
      * The computed value can be retrieved using {@see getFirePower()} method
@@ -243,6 +274,36 @@ public class ShipGrid implements Serializable {
     public double getEnginePower() {
         return enginePower;
     }
+
+    /**
+     * Calculates and returns a list of directions that are protected by active shields.
+     * Once a shield's directions are added, it is deactivated.
+     * @return an ArrayList of unique directions that are protected by active shields
+     */
+    public ArrayList<Direction> calculateProtectedDirections() {
+        ArrayList<Direction> directions = new ArrayList<>();
+        for(Shield shield : shields) {
+            if(shield.isActive()){
+                ArrayList<Direction> shieldProtectedDirections = shield.getDirections();
+                for(Direction direction : shieldProtectedDirections) {
+                    if(!directions.contains(direction)) directions.add(direction);
+                }
+                shield.deactivate();
+            }
+        }
+        this.protectedDirections = directions;
+        return directions;
+    }
+
+    /**
+     * Checks if the specified direction is protected by a shield.
+     * @param direction the direction to check for shield protection
+     * @return true if the direction is protected by a shield, false otherwise
+     */
+    public boolean isDirectionProtectedByShield(Direction direction) {
+        return protectedDirections.contains(direction);
+    }
+
 
     public void fillBatteries() {
         for (Battery battery : batteries) {
@@ -678,7 +739,17 @@ public class ShipGrid implements Serializable {
         }
     }
 
-    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException, BusyException {
+    /**
+     * Activates the engine located at the specified coordinates using the energy from the battery
+     * @param engineCoordinates the coordinates of the engine to be activated
+     * @param batteryCoordinates the coordinates of the battery to be used for activation
+     * @throws InvalidIndexException if the engine is not of type Engine, if the battery is not of
+     *         type Battery, if the engine is not double, if the engine is already active, or if
+     *         the battery container is empty
+     * @throws EmptyCoordinatesException if the provided engine or battery coordinates do not correspond
+     *         to any components
+     */
+    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException{
         Optional<ShipComponent> engineOpt = getComponentAt(engineCoordinates);
         Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
         if(engineOpt.isPresent() && batteryOpt.isPresent()) {
@@ -702,8 +773,113 @@ public class ShipGrid implements Serializable {
         else throw new EmptyCoordinatesException("Empty coordinates");
     }
 
+    /**
+     * Activates the shield of the ship using coordinates of the engine and battery components.
+     * @param shieldCoordinates the coordinates of the shield
+     * @param batteryCoordinates the coordinates of the battery component providing charge for the shield
+     * @throws InvalidIndexException if the shield is already active, the battery is empty, or the
+     *                               provided coordinates do not correspond to a valid shield and battery
+     * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
+     */
+    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        Optional<ShipComponent> shieldOpt = getComponentAt(shieldCoordinates);
+        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
+        if(shieldOpt.isPresent() && batteryOpt.isPresent()) {
+            if(shieldOpt.get().getLoadType().equals(LoadType.SHIELD) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
+                Shield shield = (Shield) shieldOpt.get();
+                Battery battery = (Battery) batteryOpt.get();
+                if(!shield.isActive() && battery.hasCharge()) {
+
+                    //Battery charge is transformed into shield protection
+                    shield.activate();
+                    battery.consumeOneCharge();
+
+                } else throw new InvalidIndexException("Shield is already active, or battery container is empty");
+            }else throw new InvalidIndexException("Invalid coordinates for this command");
+        }else throw new EmptyCoordinatesException("Empty coordinates");
+    }
 
 
+    /**
+     * Determines if a cannon shot hits a target and returns hit coordinates or null.
+     * @param direction the firing direction
+     * @param coordinate the starting coordinate
+     * @return coordinates of hit component or null if missed
+     */
+    public Coordinates isHitCannonShot(Direction direction, int coordinate) {
+        if(alwaysMissed(direction, coordinate)) {
+            return null;
+        }
+
+        // Set initial coordinates and shifting function based on direction
+        Coordinates searchCoordinates;
+        java.util.function.Function<Coordinates, Coordinates> shifter;
+
+        switch(direction) {
+            case TOP:
+                searchCoordinates = new Coordinates(coordinate, 0);
+                shifter = CoordinatesShifter::shiftDown;
+                break;
+            case BOTTOM:
+                searchCoordinates = new Coordinates(coordinate, height - 1);
+                shifter = CoordinatesShifter::shiftUp;
+                break;
+            case LEFT:
+                searchCoordinates = new Coordinates(0, coordinate);
+                shifter = CoordinatesShifter::shiftRight;
+                break;
+            case RIGHT:
+                searchCoordinates = new Coordinates(width - 1, coordinate);
+                shifter = CoordinatesShifter::shiftLeft;
+                break;
+            default:
+                return null;
+        }
+
+        // Find first legal position
+        while(!isCoordinateLegal(searchCoordinates)) {
+            searchCoordinates = shifter.apply(searchCoordinates);
+            // Avoid infinite loop if we reach a border
+            if(searchCoordinates.getX() < 0 || searchCoordinates.getX() >= width ||
+                    searchCoordinates.getY() < 0 || searchCoordinates.getY() >= height) {
+                return null;
+            }
+        }
+
+        try {
+            // Find first component along trajectory
+            Optional<ShipComponent> component = getComponentAt(searchCoordinates);
+            while(component.isEmpty()) {
+                searchCoordinates = shifter.apply(searchCoordinates);
+                if(!isCoordinateLegal(searchCoordinates)) {
+                    return null;
+                }
+                component = getComponentAt(searchCoordinates);
+            }
+            return component.get().getCoordinates();
+        } catch (InvalidIndexException e) {
+            logger.error("Impossible state", e);
+            return null;
+        }
+    }
+
+
+
+    /**
+     * Determines if a given coordinate in a specific direction is always outside the range of a cannon shot or a meteor.
+     * @param direction the direction to check
+     * @param coordinate the coordinate value to evaluate
+     * @return true if the coordinate is always out of bounds for the direction, false otherwise
+     */
+    private boolean alwaysMissed(Direction direction, int coordinate) {
+        if((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && coordinate<0 || coordinate >=width){
+            return true;
+        }
+        if((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && coordinate<0 || coordinate >=height){
+            return true;
+        }
+        return false;
+    }
 
 
     /**

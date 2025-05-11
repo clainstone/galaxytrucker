@@ -202,6 +202,15 @@ public class Cabin extends ShipComponent implements Serializable {
         }
     }
 
+    /**
+     * Retrieves the number of human crew members currently on board the cabin.
+     * @return the total number of human crew members.
+     */
+    public int getNumOfHumans(){
+        if(crewMembers.getFirst().isAlien()) return 0;
+        else return crewMembers.size();
+    }
+
 
 
 }
