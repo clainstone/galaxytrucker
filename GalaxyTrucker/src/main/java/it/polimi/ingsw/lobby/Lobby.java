@@ -30,13 +30,10 @@ public class Lobby {
     private Boolean gameType;
     private boolean isOpen = false;
     private boolean gameCreation = false;
-
     private static Logger logger = LogManager.getLogger(Lobby.class);
-
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
      * where he needs to choose the number of players, and if he desires to start(eventually) a trial game.
-     *
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
