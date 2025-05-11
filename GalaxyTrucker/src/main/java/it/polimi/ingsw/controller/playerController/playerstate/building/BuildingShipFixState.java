@@ -37,7 +37,7 @@ public class BuildingShipFixState extends PlayerState {
                 "check your ship"), this::CheckShipCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RM,
-                "<x>(1-7), <y>(1-5)",
+                "<x>(4-10), <y>(5-9)",
                 "remove a component"), this::RemoveComponentCommand);
     }
 
@@ -45,6 +45,7 @@ public class BuildingShipFixState extends PlayerState {
      * Executes the process of removing a component from the player's ship at specified coordinates
      * and adding it to the ship's discard pile. The method handles various conditions, such as
      * invalid input, empty coordinates, and soldered components
+     *
      * @param inputCommand an InputCommand object containing the attributes of the command.
      */
     private void RemoveComponentCommand(InputCommand inputCommand) {
@@ -56,10 +57,12 @@ public class BuildingShipFixState extends PlayerState {
         try {
 
             //0
-            x = Integer.parseInt(inputCommand.getAttributesList().get(0));
-
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            x = xConverter(xExt);
             //1
-            y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            y = yConverter(yExt);
+
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
@@ -75,6 +78,7 @@ public class BuildingShipFixState extends PlayerState {
     /**
      * Processes an input command by transitioning the player state to CHECK_SHIP
      * and delegating the command handling to that state.
+     *
      * @param inputCommand an InputCommand object containing details of the command.
      */
     private void CheckShipCommand(InputCommand inputCommand) {

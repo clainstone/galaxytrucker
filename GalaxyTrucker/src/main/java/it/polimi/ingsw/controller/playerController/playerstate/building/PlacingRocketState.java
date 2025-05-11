@@ -42,7 +42,7 @@ public class PlacingRocketState extends PlayerState {
             sendMessage("You placed your rocket");
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            sendErrorMessage("Invalid iput");
+            sendErrorMessage("Invalid input");
         } catch (InvalidIndexException | AlreadyTakenPositionException e) {
             sendErrorMessage(e.getMessage());
         }

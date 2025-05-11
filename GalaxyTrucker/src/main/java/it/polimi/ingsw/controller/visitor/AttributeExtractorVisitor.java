@@ -3,6 +3,7 @@ package it.polimi.ingsw.controller.visitor;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
 
 import java.io.Serializable;
@@ -31,6 +32,8 @@ public class AttributeExtractorVisitor implements Serializable {
     private int requiredCrewMembers;
     private int lostGoods;
     private ArrayList<Planet> planetList;
+    private ArrayList<Criterion> criterionList;
+    private ArrayList<Penalty> penaltyList;
 
 
     public AttributeExtractorVisitor(Game game) {
@@ -56,8 +59,17 @@ public class AttributeExtractorVisitor implements Serializable {
 
     }
 
-    public void visit(CombatZoneCard card) {
-
+    public void visit(CombatZoneCard combatZoneCard) {
+        this.name = combatZoneCard.getName();
+        this.level = combatZoneCard.getLevel();
+        this.uniqueID = combatZoneCard.getUniqueID();
+        this.isTrialRunCard = combatZoneCard.isTrialRunCard();
+        this.criterionList.add(combatZoneCard.getFirstCriterion());
+        this.criterionList.add(combatZoneCard.getSecondCriterion());
+        this.criterionList.add(combatZoneCard.getThirdCriterion());
+        this.penaltyList.add(combatZoneCard.getFirstPenalty());
+        this.penaltyList.add(combatZoneCard.getSecondPenalty());
+        this.penaltyList.add(combatZoneCard.getThirdPenalty());
     }
 
     public void visit(EpidemicCard card) {

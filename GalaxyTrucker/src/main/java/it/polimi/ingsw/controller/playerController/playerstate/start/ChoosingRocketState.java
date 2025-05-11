@@ -47,6 +47,8 @@ public class ChoosingRocketState extends PlayerState {
 
             //0
             rocketColor = RocketColor.valueOf(inputCommand.getAttributesList().get(0).toUpperCase());
+
+
             GameContextBean gameContextBean = game.getGameContextBean();
             synchronized (gameContextBean) {
                 if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {

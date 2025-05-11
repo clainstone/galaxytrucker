@@ -27,7 +27,6 @@ public class EmptyHandState extends PlayerState {
         super(game, playerFiniteStateMachine, playerStateName);
     }
 
-
     @Override
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.DC,
@@ -35,7 +34,7 @@ public class EmptyHandState extends PlayerState {
                 "draw a covered tile"), this::DrawCoveredCardCommand);
 
         initializeCommand(new CommandDefinition(CommandName.DU,
-                "<index>(1-156)",
+                "<id>(1-156)",
                 "draw an uncovered tile"), this::DrawUncoveredCardCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PR,
@@ -47,15 +46,15 @@ public class EmptyHandState extends PlayerState {
                 "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PBC,
-                "<index>(1-2), <x>(1-7), <y>(1-5)",
+                "<index>(1-2), <x>(4-10), <y>(5-9)",
                 "place a booked component"), this::PlaceBookedComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RM,
-                "<x>(1-7), <y>(1-5)",
+                "<x>(4-10), <y>(5-9)",
                 "remove a component"), this::RemoveComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RT,
-                "<x>(1-7), <y>(1-5), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
+                "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
                 "rotate component"), this::RotateComponentCommand);
 
         initializeCommand(new CommandDefinition(CommandName.T,
@@ -107,13 +106,13 @@ public class EmptyHandState extends PlayerState {
     private void DrawUncoveredCardCommand(InputCommand inputCommand) {
         ComponentPool componentPool = game.getFlightBoard().getComponentPool();
         Player player = getPlayer();
-        int index;
+        int id;
         try {
 
-            //0
-            index = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            //0(tiles ind are 1-based)
+            id = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
-            ShipComponent shipComponent = componentPool.removeUncoveredComponent(index);
+            ShipComponent shipComponent = componentPool.removeUncoveredComponent(id);
             PlayerHand playerHand = player.getPlayerHand();
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(player);
@@ -142,7 +141,7 @@ public class EmptyHandState extends PlayerState {
             int whichDeck;
             try {
 
-                //0
+                //0(this is 1-based)
                 whichDeck = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
                 GameContextBean gameContextBean = game.getGameContextBean();
@@ -221,16 +220,16 @@ public class EmptyHandState extends PlayerState {
         try {
 
             //0
-            whichComponent = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            whichComponent--;
+            int whichComponentExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            whichComponent = whichComponentExt--;
 
             //1
-            x = Integer.parseInt(inputCommand.getAttributesList().get(1));
-            x--;
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            x = xConverter(xExt);
 
             //2
-            y = Integer.parseInt(inputCommand.getAttributesList().get(2));
-            y--;
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            y = yConverter(yExt);
 
             Coordinates coordinates = new Coordinates(x, y);
             ShipComponent component = shipDiscart.removeComponent(whichComponent);
@@ -262,10 +261,12 @@ public class EmptyHandState extends PlayerState {
         try {
 
             //0
-            x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            x = xConverter(xExt);
 
             //1
-            y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            y = yConverter(yExt);
 
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
@@ -302,10 +303,12 @@ public class EmptyHandState extends PlayerState {
         try {
 
             //0
-            x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            x = xConverter(xExt);
 
             //1
-            y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            y = yConverter(yExt);
 
             //2
             direction = directionParser(inputCommand.getAttributesList().get(2));
@@ -361,8 +364,8 @@ public class EmptyHandState extends PlayerState {
     }
 
     private RotateDirection directionParser(String direction) throws IllegalArgumentException {
-        if(direction.equals("cw")) return RotateDirection.CLOCKWISE;
-        else if(direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
+        if (direction.equals("cw")) return RotateDirection.CLOCKWISE;
+        else if (direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
         else throw new IllegalArgumentException("Invalid direction: " + direction);
     }
 }

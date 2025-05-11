@@ -27,7 +27,7 @@ public class BusyHandState extends PlayerState {
     @Override
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.SET,
-                "<x>(1-7), <y>(1-5)",
+                "<x>(4-10), <y>(5-9)",
                 "place component"), this::PlaceComponentAtCommand);
         initializeCommand(new CommandDefinition(CommandName.BOOK,
                 "",
@@ -61,10 +61,12 @@ public class BusyHandState extends PlayerState {
     private void PlaceComponentAtCommand(InputCommand inputCommand) {
         try {
             //0
-            int x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int x = xConverter(xExt);
 
             //1
-            int y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int y = yConverter(yExt);
 
             Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
             if (heldTile.isPresent()) {

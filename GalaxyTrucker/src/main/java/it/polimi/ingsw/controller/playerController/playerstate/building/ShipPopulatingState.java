@@ -38,10 +38,10 @@ public class ShipPopulatingState extends PlayerState {
     @Override
     protected void initializeCommands(MessageBean messageBean) {
         initializeCommand(new CommandDefinition(CommandName.HUM,
-                "<x>(1-7), <y>(1-5)",
+                "<x>(4-10), <y>(5-9)",
                 "place a human"), this::addHumanCommand);
         initializeCommand(new CommandDefinition(CommandName.AL,
-                "<x>(1-7), <y>(1-5), <color>(p|b)",
+                "<x>(4-10), <y>(5-9), <color>(p|b)",
                 "place an alien"), this::addAlienCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
@@ -64,10 +64,12 @@ public class ShipPopulatingState extends PlayerState {
         try {
 
             //0
-            int x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int x = xConverter(xExt);
 
             //1
-            int y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int y = yConverter(yExt);
 
             game.getShipByPlayer(getPlayer()).addHumanAt(new Coordinates(x, y));
             messageBean.setPlayer(getPlayer());
@@ -89,10 +91,12 @@ public class ShipPopulatingState extends PlayerState {
     private void addAlienCommand(InputCommand inputCommand) {
         try {
             //0
-            int x = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int x = xConverter(xExt);
 
             //1
-            int y = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int y = yConverter(yExt);
 
             //2
             AlienColor alienColor = colorParser(inputCommand.getAttributesList().get(2));

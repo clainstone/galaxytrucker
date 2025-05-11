@@ -45,8 +45,10 @@ public class ChoosingPlanetState extends PlayerState {
     private void choosePlanetCommand(InputCommand inputCommand) {
         try {
 
-            //0
-            int index = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            //0(index shown to players are always 1-based)
+            int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int index = indexExt - 1;
+
             GameContextBean gameContextBean = game.getGameContextBean();
             synchronized (gameContextBean) {
                 HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();

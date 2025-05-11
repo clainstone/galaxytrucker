@@ -32,6 +32,14 @@ public abstract class PlayerState {
     private CommandRegistry commandRegistry;
     protected GameController gameController;
     protected MessageBean messageBean;
+    /**
+     * This indicates the offset between coordinates used in this application logic, and coordinates used in the
+     * original game
+     */
+    private static int X_OFFSET = 4;
+    private static int Y_OFFSET = 5;
+
+
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
 
     /**
@@ -286,6 +294,25 @@ public abstract class PlayerState {
     protected void handleTurn(){
         playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         gameController.handleTurn();
+    }
+
+    /**
+     * Given the x coordinate given by the player(4-based), it converts it server internal representation
+     * @param x the x-coordinate (input representation) to be transformed
+     * @return the x coordinate used in this server(0-based)
+     */
+    protected int xConverter(int x){
+        return x-X_OFFSET;
+    }
+
+    /**
+     * Converts the y-coordinate from the player's input representation to the server's internal
+     * representation.
+     * @param y the y-coordinate (input representation) to be transformed
+     * @return the converted y-coordinate in the server's internal representation
+     */
+    protected int yConverter(int y){
+        return y-Y_OFFSET;
     }
 
 }

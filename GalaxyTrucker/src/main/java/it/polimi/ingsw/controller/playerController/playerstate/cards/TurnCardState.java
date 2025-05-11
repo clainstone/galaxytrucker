@@ -64,7 +64,7 @@ public class TurnCardState extends PlayerState {
 
                 playerFiniteStateMachine.transition(PlayerStateName.WAIT);
 
-                //This executes the transition to the current turn handler
+                //This executes the transition to the turn handler associated with this card
                 card.accept(gameController.getCardVisitor());
             }
             else{

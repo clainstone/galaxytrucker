@@ -8,6 +8,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.turnHandler.CombatZoneTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.model.Game.Game;
@@ -37,7 +38,8 @@ public class CardVisitor {
     }
 
     public void visit(CombatZoneCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new CombatZoneTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(EpidemicCard card) {

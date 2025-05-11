@@ -285,7 +285,7 @@ public class FlightBoard implements Serializable {
         if (!(positionChosen > 0 && positionChosen <= game.getPlayerNickList().size())) {
             throw new InvalidIndexException("Invalid parameter");
         }
-        flightRoute.setStartingPos(player, positionChosen);
+        flightRoute.setStartingPos(player.getNickname(), positionChosen);
     }
 
     public int getStartDeckSize(){
@@ -294,7 +294,7 @@ public class FlightBoard implements Serializable {
     }
 
     public boolean checkDoubled(Player player) {
-        return flightRoute.checkDoubled(player);
+        return flightRoute.checkDoubled(player.getNickname());
     }
 }
 
