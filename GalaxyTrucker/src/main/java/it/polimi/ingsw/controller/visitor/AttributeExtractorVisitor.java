@@ -5,6 +5,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.components.Cannon;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public class AttributeExtractorVisitor implements Serializable {
     private ArrayList<Planet> planetList;
     private ArrayList<Criterion> criterionList;
     private ArrayList<Penalty> penaltyList;
+    private ArrayList<CannonFire> shotsList;
 
 
     public AttributeExtractorVisitor(Game game) {

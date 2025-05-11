@@ -25,11 +25,11 @@ public class Dice implements Serializable {
     }
 
     /**
-     * Used to roll the dice
-     * @return the random value resulting from the roll of the dice
+     * Rolls dice two times and sums the result.
      */
     public synchronized void rollDice(){
         currValue = new Random().nextInt(6) + 1;
+        currValue = currValue + new Random().nextInt(6) + 1;
     }
 
     public synchronized int getCurrValue(){

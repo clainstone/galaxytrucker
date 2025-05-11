@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
@@ -103,12 +104,7 @@ public class Ship implements Serializable {
      * @author Pietro Pallotta
      */
     public int getCrewMembers() {
-        crewMembers = 0;
-        ArrayList<Cabin> listOfCabin = shipGrid.getCabins();
-        for (Cabin cabin : listOfCabin) {
-            crewMembers += cabin.getCrewMembers().size();
-        }
-        return crewMembers;
+       return shipGrid.getNumOfCrewMembers();
     }
     //Unirei questi due metodi mettendoci un parametro per contare o meno gli alieni
     /**
@@ -714,6 +710,25 @@ public class Ship implements Serializable {
      */
     public synchronized void fillBatteries(){
         shipGrid.fillBatteries();
+    }
+
+    /**
+     * Returns the total number of crew members currently present in the ship.
+     * @return the total number of crew members in the ship
+     */
+    public synchronized int getNumOfCrewMembers() {
+        return shipGrid.getNumOfCrewMembers();
+    }
+
+    /**
+     * Determines whether a shot in the specified direction and coordinate hits a target
+     * on the ship's grid.
+     * @param direction the direction in which the shot is fired
+     * @param coordinate the specific coordinate along the given direction to check for a hit
+     * @return the coordinates of the hit if a target is present, or null if no target is hit
+     */
+    public synchronized Coordinates isHitShot(Direction direction, int coordinate) {
+       return shipGrid.isHitShot(direction, coordinate);
     }
 
 }

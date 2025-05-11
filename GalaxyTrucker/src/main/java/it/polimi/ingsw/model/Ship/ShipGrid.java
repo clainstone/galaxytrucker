@@ -17,11 +17,9 @@ import it.polimi.ingsw.utils.CoordinatesShifter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.DataInput;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.Optional;
 
 /**
@@ -801,12 +799,12 @@ public class ShipGrid implements Serializable {
 
 
     /**
-     * Determines if a cannon shot hits a target and returns hit coordinates or null.
+     * Determines if the shot hits a target and returns hit coordinates or null.
      * @param direction the firing direction
      * @param coordinate the starting coordinate
      * @return coordinates of hit component or null if missed
      */
-    public Coordinates isHitCannonShot(Direction direction, int coordinate) {
+    public Coordinates isHitShot(Direction direction, int coordinate) {
         if(alwaysMissed(direction, coordinate)) {
             return null;
         }

@@ -26,6 +26,9 @@ public abstract class TurnHandler {
     protected int registeredPlayers;
     protected String currentPlayerName;
 
+    private static int X_OFFSET = 4;
+    private static int Y_OFFSET = 5;
+
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
         this.game = gameController.getGame();
@@ -212,6 +215,20 @@ public abstract class TurnHandler {
         MessageBean messageBean = new MessageBean();
         messageBean.setGame(game);
         send(messageBean);
+    }
+
+    /**
+     * Converts the given argument(4-based) to 0-based
+     */
+    protected int xConverter(int x){
+        return x-X_OFFSET;
+    }
+
+    /**
+     * Converts the given arguments(5-based) to 0-based
+     */
+    protected int yConverter(int y){
+        return y-Y_OFFSET;
     }
 
 

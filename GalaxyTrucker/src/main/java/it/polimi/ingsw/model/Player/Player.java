@@ -39,6 +39,8 @@ public class Player implements Serializable {
     private ArrayList<Goods> temporaryGoods;
     private boolean hasLost;
 
+
+
     /**
      * Class constructor
      *

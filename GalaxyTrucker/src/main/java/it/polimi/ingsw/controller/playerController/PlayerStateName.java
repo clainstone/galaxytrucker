@@ -2,6 +2,8 @@ package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.ActivatingCannonsState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.ActivatingEnginesState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.TurnCardState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
@@ -11,18 +13,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.view.CommandRegistry;
-import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
-import it.polimi.ingsw.view.lightplayerstate.building.BusyHandLightState;
-import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandLightState;
-import it.polimi.ingsw.view.lightplayerstate.building.EmptyHandTrialLightState;
-import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
-import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
-import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
-import it.polimi.ingsw.view.lightplayerstate.start.ChoosingRocketLightState;
-import it.polimi.ingsw.view.lightplayerstate.start.StartLightState;
-import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 
 import java.io.Serializable;
 
@@ -230,6 +221,29 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Now you can organize your goods";
         }
+    },
+    ACTIVATING_CANNONS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingCannonsState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Activate your double cannons";
+        }
+    },
+    ACTIVATING_ENGINES{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingEnginesState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Activate your double engines";
+        }
+    },
+    REMOVING_CREW{
+
     }
 
     ;
