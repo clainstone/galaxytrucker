@@ -46,9 +46,6 @@ public class PlanetCardTurnHandler extends TurnHandler {
 
     /**
      * Cleans up planet-related information for all active players in the game.
-     * This method iterates through the list of active players and resets their
-     * selected planet and temporary goods to null, ensuring no residual data
-     * carries over between game phases.
      */
     private void cleanupPlanetInfos() {
         GameContextBean gameContextBean = game.getGameContextBean();
@@ -69,6 +66,26 @@ public class PlanetCardTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * Adjusts the positions of all players who have chosen a planet by moving them back by reverse order
+     * based on the number of lost days specified in the planet card
+     */
+    private void moveBackPlayers(){
+        String currentPlayerNick = game.getFlightRoute().getLastPlayer();
+        while(currentPlayerNick != null){
+            Player player = game.getPlayerByNickname(currentPlayerNick);
+            if(player.getChosenPlanet()!=null){
+                int lostDays = game.getAttributeExtractorVisitor().getLostDays();
+                game.getFlightRoute().addPlayerPos(currentPlayerNick, -lostDays);
+            }
+            currentPlayerNick = game.getFlightRoute().getPreviousPlayer(currentPlayerNick);
+        }
+    }
+
+    /**
+     * This method manages the transition between player turns during the phase where
+     * players select planets.
+     */
     private void handleChoosingPlanetPhase() {
         String nextPlayerName = game.getFlightRoute().getNextPlayer(currentPlayerName);
         if (nextPlayerName != null) {
@@ -89,9 +106,13 @@ public class PlanetCardTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * Handles the phase of the game where goods are moved.
+     */
     private void handleMovingGoodsPhase() {
         registeredPlayers++;
         if (registeredPlayers == playerThatChosenPlanet) {
+            moveBackPlayers();
             coreFunction();
         }
     }

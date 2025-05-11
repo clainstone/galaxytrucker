@@ -253,6 +253,14 @@ public class FlightRoute implements Serializable {
     }
 
     /**
+     * Retrieves the name of the last player in the players order list.
+     * @return the name of the last player in the players order list
+     */
+    public synchronized String getLastPlayer() {
+        return playersOrderList.getLast().getPlayerName();
+    }
+
+    /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
      * @param nick the nickname of the player whose position is to be retrieved
