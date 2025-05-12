@@ -33,7 +33,12 @@ public class Ship implements Serializable {
     private int numOfGoods;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
     private int batteryCharges;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
-    //private AssemblyErrorType type, lo toglierei, pero' lo terrei invece se vogliamo cambiare un po' la logica di correzione errori
+
+    /**
+     * Represents a collection of connected components within a graph structure.
+     * Each connected component is represented as an ArrayList of coordinate objects.
+     */
+    private ArrayList<ArrayList<Coordinates>> connectedComponents;
 
     private static Logger logger = LogManager.getLogger(Ship.class);
 
@@ -764,6 +769,47 @@ public class Ship implements Serializable {
         return shipGrid.calculateProtectedDirections();
     }
 
+    /**
+     * Activates a cannon at the specified coordinates.
+     *
+     * @param cannonCoordinates  the coordinates of the cannon to be activated
+     * @param batteryCoordinates the coordinates of the target battery to be used
+     * @throws InvalidIndexException     if the provided coordinates are invalid or out of range
+     * @throws EmptyCoordinatesException if the provided coordinates are empty
+     */
+    public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
+    }
+
+    /**
+     * Activates an engine at the specified coordinates.
+     *
+     * @param engineCoordinates  the coordinates of the engine to be activated
+     * @param batteryCoordinates the coordinates of the target battery to be used
+     * @throws InvalidIndexException     if the provided coordinates are invalid or out of range
+     * @throws EmptyCoordinatesException if the provided coordinates are empty
+     */
+    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
+    }
+
+    /**
+     * Retrieves the list of connected components.
+     * @return An ArrayList of ArrayLists, where each inner list contains
+     *         Coordinates objects representing a connected component.
+     */
+    public ArrayList<ArrayList<Coordinates>> getConnectedComponent(){
+        return this.connectedComponents;
+    }
+
+    /**
+     * Sets the list of connected components.
+     * @param connectedComponents the list of connected components, where each connected component
+     *                            is represented as a list of Coordinates.
+     */
+    public void setConnectedComponent(ArrayList<ArrayList<Coordinates>> connectedComponents) {
+        this.connectedComponents = connectedComponents;
+    }
 }
 
 /**
@@ -794,6 +840,9 @@ class FragmentationChecker {
 
     HashMap<Coordinates, Node> nodesMap;
 
+    //This list is updated every time that a search has done
+    HashSet<Node> blackNodes;
+
     private static Logger logger = LogManager.getLogger(FragmentationChecker.class);
 
     public FragmentationChecker(Ship ship, Map<Coordinates, AssemblyErrorType> errorMap) {
@@ -801,6 +850,7 @@ class FragmentationChecker {
         this.errorMap = errorMap;
         adjacencyMap = new HashMap<>();
         nodesMap = new HashMap<>();
+        blackNodes = new HashSet<>();
     }
 
     /**
@@ -822,8 +872,6 @@ class FragmentationChecker {
 
     /**
      * This method is used to create the adjacency map that is the place where the BFS algorithm is executed.
-     * Non va assolutamente bene, non ho considerato che bisogna controllare la connessione dei due componenti
-     *
      * @author Alessandro Palliccia
      */
     private void createAdjacencyMap() {
@@ -899,11 +947,11 @@ class FragmentationChecker {
     }
 
     /**
-     * Represents the BFS algorithms application to this scenario, see online documentation.
-     *
+     * Represents the BFS algorithms.
      * @author Alessandro Palliccia
      */
     private void search() {
+        resetColor();
         LinkedList<Node> nodes = new LinkedList<>();
         nodes.add(radix);
         Node currNode;
@@ -916,12 +964,23 @@ class FragmentationChecker {
                 }
             }
             currNode.color = NodeColor.BLACK;
+            blackNodes.add(currNode);
         }
     }
 
     /**
+     * Resets the color of all nodes in the adjacency map to WHITE and clears the list of black nodes.
+     * This method prepares the graph for a new traversal or state reset.
+     */
+    public void resetColor(){
+        for(Node node : adjacencyMap.keySet()){
+            node.color = NodeColor.WHITE;
+        }
+        blackNodes.clear();
+    }
+
+    /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
-     *
      * @author Alessandro Palliccia
      */
     private void confrontation() {
@@ -937,7 +996,6 @@ class FragmentationChecker {
 
     /**
      * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
-     *
      * @param componentsFounded the result of BFS algorithm
      * @author Alessandro Palliccia
      */
@@ -949,7 +1007,6 @@ class FragmentationChecker {
 
     /**
      * This function is used to convert the two-dimensional ArrayList(arrayList of arrayList) into a one dimensional one
-     *
      * @param toFlatten the arrayList that has to be flattened
      * @return the flattened arrayList
      * @author Alessandro Palliccia
@@ -968,6 +1025,47 @@ class FragmentationChecker {
         search();
         confrontation();
     }
+
+    /**
+     * Identifies and returns the connected components of the ship grid. A connected component
+     * is defined as a group of ship components that are directly or indirectly connected
+     * through adjacent connectors. The method constructs an adjacency map and uses a search
+     * algorithm to find and group these connected components.
+     * @return An ArrayList of connected components, where each connected component is represented
+     *         as an ArrayList of Coordinates.
+     */
+    public ArrayList<ArrayList<Coordinates>> getConnectedComponents() {
+        createAdjacencyMap();
+        ArrayList<ArrayList<Coordinates>> connectedComponents = new ArrayList<>();
+        ArrayList<Coordinates> foundComponents = new ArrayList<>();
+        ShipGrid shipGrid = ship.getShipgrid();
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
+        while (iter.hasNext()) {
+            Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
+            while (iter2.hasNext()) {
+                Optional<ShipComponent> opt = iter2.next();
+                if (opt.isPresent()) {
+                    ShipComponent component = opt.get();
+
+                    if(!foundComponents.contains(component.getCoordinates())) {
+                        radix = new Node(component, NodeColor.WHITE);
+                        search();
+                        ArrayList<Coordinates> foundCoordinates = new ArrayList<>();
+                        for(Node node : blackNodes){
+                            foundCoordinates.add(node.getCoordinates());
+                        }
+                        connectedComponents.add(foundCoordinates);
+                        foundComponents.addAll(foundCoordinates);
+                    }
+                }
+            }
+        }
+        ship.setConnectedComponent(connectedComponents);
+        return connectedComponents;
+    }
+
+
 
     /**
      * this method returns the object ship that was searched for fragmentation
@@ -1022,6 +1120,10 @@ class Node {
 
     public NodeColor getColor() {
         return color;
+    }
+
+    public Coordinates getCoordinates() {
+        return component.getCoordinates();
     }
 }
 

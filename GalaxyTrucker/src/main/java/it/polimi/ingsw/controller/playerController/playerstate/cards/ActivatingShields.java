@@ -23,7 +23,7 @@ import java.util.ArrayList;
 public class ActivatingShields extends PlayerState {
     private final int shotCoordinate;
     private final Direction shotDirection;
-    private static final Logger logger = LogManager.getLogger(CombatZoneTurnHandler.class);
+    private static final Logger logger = LogManager.getLogger(ActivatingShields.class);
 
     public ActivatingShields(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -33,7 +33,7 @@ public class ActivatingShields extends PlayerState {
 
     @Override
     protected void initializeCommands(MessageBean messageBean) {
-        initializeCommand(new CommandDefinition(CommandName.A,
+        initializeCommand(new CommandDefinition(CommandName.AS,
                 "<xShield>(4-10), <yShield>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
                 "activate your shields"), this::activatingShields);
         initializeCommand(new CommandDefinition(CommandName.ST,

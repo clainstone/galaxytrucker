@@ -76,7 +76,13 @@ public enum CommandName implements Serializable {
     /** Move */
     MV,
 
-    /** Activate */
-    A
+    /** Activate cannon*/
+    AC,
+
+    /** Activate shield*/
+    AS,
+
+    /**Activate engine*/
+    AE
 
 }
