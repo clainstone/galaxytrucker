@@ -2,9 +2,7 @@ package it.polimi.ingsw.controller.playerController;
 
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.ActivatingCannonsState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.ActivatingEnginesState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.TurnCardState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
@@ -187,63 +185,87 @@ public enum PlayerStateName implements Serializable {
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new EndState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Your game has ended";
         }
     },
-    TURN_CARD{
+    TURN_CARD {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new TurnCardState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Turn a card";
         }
     },
-    CHOOSING_PLANET{
+    CHOOSING_PLANET {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ChoosingPlanetState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Choose a planet";
         }
     },
-    MOVING_GOODS{
+    MOVING_GOODS {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new MovingGoodsState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Now you can organize your goods";
         }
     },
-    ACTIVATING_CANNONS{
+    ACTIVATING_CANNONS {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ActivatingCannonsState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Activate your double cannons";
         }
     },
-    ACTIVATING_ENGINES{
+    ACTIVATING_ENGINES {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ActivatingEnginesState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Activate your double engines";
         }
     },
-    REMOVING_CREW{
+    REMOVING_CREW {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RemovingCrewState(game, playerFiniteStateMachine, this);
+        }
 
+        @Override
+        public String getAction() {
+            return "Remove required crew members from your ship";
+        }
+    },
+    FLYING_SHIP_FIX{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new FlyingShipFixState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Fix your ship";
+        }
     }
 
     ;

@@ -8,6 +8,8 @@ import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.model.Player.Player;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
@@ -15,6 +17,8 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+
+import static it.polimi.ingsw.model.Ship.Ship.logger;
 
 @JsonIgnoreProperties(value = {"p1"})
 public class Ship implements Serializable {
@@ -32,6 +36,7 @@ public class Ship implements Serializable {
     private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
     //private AssemblyErrorType type, lo toglierei, pero' lo terrei invece se vogliamo cambiare un po' la logica di correzione errori
 
+    private static Logger logger = LogManager.getLogger(Ship.class);
 
     public Ship() {
     }
@@ -625,6 +630,14 @@ public class Ship implements Serializable {
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
         shipGrid.setComponentAt(coordinates, component);
     }
+
+    /**
+     * Retrieves the ship component located at the specified coordinates.
+     * @param coordinates the coordinates at which to look for the ship component
+     * @return the ship component located at the specified coordinates
+     * @throws EmptyCoordinatesException if no component is found at the given coordinates
+     * @throws InvalidIndexException if the provided coordinates are invalid
+     */
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
         if (shipComponent.isPresent()) {
@@ -731,6 +744,18 @@ public class Ship implements Serializable {
        return shipGrid.isHitShot(direction, coordinate);
     }
 
+    /**
+     * Checks for fragmentation in the current ship and updates the error map accordingly.
+     * @return true if fragmentation errors are detected, false otherwise
+     */
+    public synchronized boolean checkFragmentation(){
+        ErrorMap.clear();
+        new FragmentationChecker(this, ErrorMap).start();
+        HashMap<Coordinates, AssemblyErrorType> tmp = new HashMap<>(ErrorMap);
+        ErrorMap.clear();
+        return !tmp.isEmpty();
+    }
+
 }
 
 /**
@@ -757,21 +782,43 @@ class FragmentationChecker {
      *     Nodo(x=i, y=j) : List(Node(x=i, y=j+1), Node(x=i, y=j-1), Node(x=i+1, y=j),Node(x=i-1, y=j)) generic case
      *    </pre>
      */
-    Map<Node, LinkedList<Node>> adjacencyMap;
+    HashMap<Node, LinkedList<Node>> adjacencyMap;
+
+    HashMap<Coordinates, Node> nodesMap;
+
+    private static Logger logger = LogManager.getLogger(FragmentationChecker.class);
 
     public FragmentationChecker(Ship ship, Map<Coordinates, AssemblyErrorType> errorMap) {
         this.ship = ship;
         this.errorMap = errorMap;
+        adjacencyMap = new HashMap<>();
+        nodesMap = new HashMap<>();
     }
 
     /**
-     * This method is used to create the adjacency map that is the place where BFS algorithm is executed.
-     *
+     * Retrieves a node corresponding to the given ship component. If the node does not yet exist,
+     * it creates a new node, assigns it the specified component, and stores the node in the internal map.
+     * @param component the ShipComponent for which the corresponding node is to be retrieved or created
+     * @return the existing or newly created Node associated with the given component
+     */
+    private Node getNodeOrCreate(ShipComponent component) {
+        if(nodesMap.containsKey(component.getCoordinates())) {
+            return nodesMap.get(component.getCoordinates());
+        }
+        else{
+            Node newNode = new Node(component, NodeColor.WHITE);
+            nodesMap.put(component.getCoordinates(), newNode);
+            return newNode;
+        }
+    }
+
+    /**
+     * This method is used to create the adjacency map that is the place where the BFS algorithm is executed.
+     * Non va assolutamente bene, non ho considerato che bisogna controllare la connessione dei due componenti
      * @author Alessandro Palliccia
      */
     private void createAdjacencyMap() {
         ShipGrid shipGrid = ship.getShipgrid(); //takes a reference to the current shipgrid
-        adjacencyMap = new HashMap<>(); //create the new adjacencyMap(explanation above)
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration(); //get the configuration of the current shipGrid
         Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
         while (iter.hasNext()) {
@@ -780,8 +827,11 @@ class FragmentationChecker {
                 Optional<ShipComponent> opt = iter2.next();
                 if (opt.isPresent()) {
                     ShipComponent component = opt.get();
-                    Node node = new Node(component, NodeColor.WHITE); //creates a new node that encapsulate the current component in the iteration
-                    radix = node; //set this node as radix. Every time that an iteration takes out a not empty optional this value is updated, that's not so smart but it's only useful to have a reference to a single node where to start
+                    Node node = getNodeOrCreate(component); //creates a new node that encapsulate the current component in the iteration
+                    if (radix == null) {
+                        radix = node;
+                    }
+                    //set this node as radix. Every time that an iteration takes out a not empty optional this value is updated, that's not so smart but it's only useful to have a reference to a single node where to start
                     //with BFS algorithm
                     adjacencyMap.put(node, new LinkedList<>()); //put this node inside the adjacency map as key, the value is the list of all adjacent nodes(north, south, east, west) to that given node
                     Coordinates coordinates = component.getCoordinates();
@@ -789,59 +839,57 @@ class FragmentationChecker {
                     if (shipGrid.notAdjacentToNorthBorder(component)) { //if the node is node not right to the north border
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
-                            if (adjacent.isPresent()) { //if the node at north is not null
+                            if (adjacent.isPresent() && adjacent.get().getSouth().isConnector() && component.getNorth().isConnector()) { //if the node at north is not null
                                 LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
-                                adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+                                adjacentNodes.add(getNodeOrCreate(adjacent.get()));
                             }
                         } catch (OutOfBoundException e) {
-                            System.out.println(e.getMessage());
+                            logger.error("Invalid behavior");
                         }
                     }
                     //ADDS NODE AT WEST IF PRESENT
                     if (shipGrid.notAdjacentToWestBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
-                            if (adjacent.isPresent()) { //if the node at north is not null
+                            if (adjacent.isPresent() && adjacent.get().getEast().isConnector() && component.getWest().isConnector()) { //if the node at north is not null
                                 LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
-                                adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+                                adjacentNodes.add(getNodeOrCreate(adjacent.get())); //puts that north node into the list of adjacent nodes
                             }
                         } catch (OutOfBoundException e) {
-                            System.out.println(e.getMessage());
+                            logger.error("Invalid behavior");
                         }
                     }
                     //ADDS NODE AT SOUTH IF PRESENT
                     if (shipGrid.notAdjacentToSouthBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
-                            if (adjacent.isPresent()) { //if the node at north is not null
+                            if (adjacent.isPresent() && adjacent.get().getNorth().isConnector() && component.getSouth().isConnector()) { //if the node at north is not null
                                 LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
-                                adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+                                adjacentNodes.add(getNodeOrCreate(adjacent.get())); //puts that north node into the list of adjacent nodes
                             }
                         } catch (OutOfBoundException e) {
-                            System.out.println(e.getMessage());
+                            logger.error("Invalid behavior");
                         }
                     }
                     //ADDS NODE AT EAST IF PRESENT
                     if (shipGrid.notAdjacentToEastBorder(component)) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
-                            if (adjacent.isPresent()) { //if the node at north is not null
+                            if (adjacent.isPresent() && adjacent.get().getWest().isConnector() && component.getEast().isConnector()) { //if the node at north is not null
                                 LinkedList<Node> adjacentNodes = adjacencyMap.get(node); //gets the adjacency list for that node
-                                adjacentNodes.add(new Node(adjacent.get(), NodeColor.WHITE)); //puts that north node into the list of adjacent nodes
+                                adjacentNodes.add(getNodeOrCreate(adjacent.get())); //puts that north node into the list of adjacent nodes
                             }
                         } catch (OutOfBoundException e) {
-                            System.out.println(e.getMessage());
+                            logger.error("Invalid behavior");
                         }
                     }
 
                 }
-
             }
         }
     }
     /**
      * Represents the BFS algorithms application to this scenario, see online documentation.
-     *
      * @author Alessandro Palliccia
      */
     private void search() {
