@@ -5,12 +5,19 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.controller.playerController.Command;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.tui.CommandName;
@@ -235,6 +242,39 @@ public abstract class PlayerState {
                     send(messageBean);
                 }
             }
+        }
+    }
+
+    /**
+     * Delete a ship component from the specified coordinates on the player's ship and places it in the ship discard.
+     * @param inputCommand an InputCommand object containing the attributes of the command.
+     */
+    protected void DeleteComponentCommand(InputCommand inputCommand) {
+        int x;
+        int y;
+        Ship ship = getPlayer().getShip();
+        ShipComponent shipComponent;
+        ShipDiscart shipDiscart = ship.getShipdiscart();
+        try {
+
+            //0
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            x = xConverter(xExt);
+            //1
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            y = yConverter(yExt);
+
+            Coordinates coordinates = new Coordinates(x, y);
+            ShipComponent component = getPlayer().getShip().getComponentAt(coordinates);
+            component.setIsSoldered(false);
+            shipComponent = ship.removeComponentAt(coordinates);
+            shipDiscart.addComponent(shipComponent);
+            messageBean.setPlayer(getPlayer());
+            sendMessage("You removed the component, now has been placed in your ship discard");
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid input");
+        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
+            sendErrorMessage(e.getMessage());
         }
     }
 

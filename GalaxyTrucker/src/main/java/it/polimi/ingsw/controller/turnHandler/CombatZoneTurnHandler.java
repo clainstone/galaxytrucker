@@ -39,7 +39,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     @Override
     protected void handle() {
         switch(playerState) {
-            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS -> applyShotsPenalty();
+            case FLYING_SHIP_FIX , ACTIVATING_SHIELDS -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
         }

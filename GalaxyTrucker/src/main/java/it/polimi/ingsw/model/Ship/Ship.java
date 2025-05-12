@@ -633,32 +633,6 @@ public class Ship implements Serializable {
         shipGrid.rotateComponentAt(coordinates, direction, angle);
     }
 
-    // Li raggrupperei con un get unico di LoadType che poi richiama le funzioni
-    public ArrayList<Cabin> getCabins() {
-        return shipGrid.getCabins();
-    }
-
-    public ArrayList<CargoBay> getCargoBays() {
-        return shipGrid.getCargoBays();
-    }
-
-    public ArrayList<Battery> getBattery() {
-        return shipGrid.getBatteriesContainer();
-    }
-
-    public ArrayList<Engine> getEngine() {
-        return shipGrid.getEngines();
-    }
-
-    public ArrayList<Shield> getShield() {
-        return shipGrid.getShields();
-    }
-
-    public ArrayList<Cannon> getCannon() {
-        return shipGrid.getCannons();
-    }
-
-
     /**
      * Retrieves the total number of components present in the ship's grid.
      *

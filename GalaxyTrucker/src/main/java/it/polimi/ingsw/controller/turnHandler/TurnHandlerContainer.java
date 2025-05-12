@@ -1,8 +1,7 @@
 package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.model.Game.Game;
+
 
 /**
  * The TurnHandlerContainer class acts as a wrapper for managing an instance of {@link TurnHandler}.
@@ -13,11 +12,10 @@ import it.polimi.ingsw.model.Game.Game;
  */
 public class TurnHandlerContainer {
     private TurnHandler turnHandler;
-    private GameController gameController;
+
 
 
     public TurnHandlerContainer(GameController gameController) {
-        this.gameController = gameController;
         this.turnHandler = new ChoosingRocketTurnHandler(gameController, this);
     }
 
@@ -40,10 +38,5 @@ public class TurnHandlerContainer {
         turnHandler.handleTurn();
     }
 
-    /**
-     * Executes the timer action for all active players in the game in a synchronized manner.
-     */
-    public synchronized void handleTimerAction() {
-        turnHandler.handleTimerAction();
-    }
+
 }

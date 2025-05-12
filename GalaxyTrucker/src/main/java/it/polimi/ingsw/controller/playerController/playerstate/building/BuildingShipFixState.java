@@ -1,22 +1,11 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.exceptions.OutOfBoundException;
-import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Ship.ShipDiscart;
-import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -38,43 +27,7 @@ public class BuildingShipFixState extends PlayerState {
 
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(4-10), <y>(5-9)",
-                "remove a component"), this::RemoveComponentCommand);
-    }
-
-    /**
-     * Executes the process of removing a component from the player's ship at specified coordinates
-     * and adding it to the ship's discard pile. The method handles various conditions, such as
-     * invalid input, empty coordinates, and soldered components
-     *
-     * @param inputCommand an InputCommand object containing the attributes of the command.
-     */
-    private void RemoveComponentCommand(InputCommand inputCommand) {
-        int x;
-        int y;
-        Ship ship = getPlayer().getShip();
-        ShipComponent shipComponent;
-        ShipDiscart shipDiscart = ship.getShipdiscart();
-        try {
-
-            //0
-            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            x = xConverter(xExt);
-            //1
-            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
-            y = yConverter(yExt);
-
-            Coordinates coordinates = new Coordinates(x, y);
-            ShipComponent component = getPlayer().getShip().getComponentAt(coordinates);
-            component.setIsSoldered(false);
-            shipComponent = ship.removeComponentAt(coordinates);
-            shipDiscart.addComponent(shipComponent);
-            messageBean.setPlayer(getPlayer());
-            sendMessage("You removed the component, now has been placed in your ship discard");
-        } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            sendErrorMessage("Invalid input");
-        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
-            sendErrorMessage(e.getMessage());
-        }
+                "remove a component"), this::DeleteComponentCommand);
     }
 
     /**

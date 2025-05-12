@@ -248,7 +248,6 @@ public class EmptyHandState extends PlayerState {
     /**
      * Removes a ship component from the specified coordinates on the player's ship and places it back
      * into the player's hand.
-     *
      * @param inputCommand the input command containing attributes for executing the remove action,
      *                     including the "x" and "y" coordinates specifying the component's position
      */
