@@ -346,6 +346,16 @@ public abstract class PlayerState {
     }
 
     /**
+     * Converts the given x-coordinate from the server's internal representation
+     * back to the player's input representation.
+     * @param x the x-coordinate (server representation) to be transformed
+     * @return the x-coordinate in the player's input representation (4-based)
+     */
+    protected int xConverterReverse(int x){
+        return x+X_OFFSET;
+    }
+
+    /**
      * Converts the y-coordinate from the player's input representation to the server's internal
      * representation.
      * @param y the y-coordinate (input representation) to be transformed
@@ -353,6 +363,16 @@ public abstract class PlayerState {
      */
     protected int yConverter(int y){
         return y-Y_OFFSET;
+    }
+
+    /**
+     * Converts the given y-coordinate from the server's internal representation
+     * back to the player's input representation.
+     * @param y the y-coordinate (server representation) to be transformed
+     * @return the y-coordinate in the player's input representation
+     */
+    protected int yConverterReverse(int y){
+        return y+Y_OFFSET;
     }
 
 }

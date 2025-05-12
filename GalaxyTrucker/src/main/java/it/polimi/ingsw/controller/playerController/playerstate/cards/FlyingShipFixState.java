@@ -4,27 +4,32 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
-import org.apache.logging.log4j.message.Message;
+
+import java.util.ArrayList;
 
 public class FlyingShipFixState extends PlayerState {
 
     public FlyingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+
+        //Computes connected components of this ship.
+        getPlayer().getShip().calculateConnectedComponents();
     }
 
     @Override
     protected void initializeCommands(MessageBean messageBean) {
-        initializeCommand(new CommandDefinition(CommandName.CS,
-                "",
-                "check your ship"), this::CheckShipCommand);
-
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(4-10), <y>(5-9)",
-                "remove a component"), this::DeleteComponentCommand);
+                "select a component of the ship segment you intend to preserve"), this::selectSegmentCommand);
     }
 
     @Override
@@ -32,13 +37,110 @@ public class FlyingShipFixState extends PlayerState {
 
     }
 
-    private void CheckShipCommand(InputCommand message) {
-        if(getPlayer().getShip().checkFragmentation()){
-            sendMessage("Your ship is fragmented");
+    private void selectSegmentCommand(InputCommand inputCommand) {
+        try {
+            //0
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int x = xConverter(xExt);
+
+            //1
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int y = yConverter(yExt);
+
+            Coordinates coordinates = new Coordinates(x, y);
+            if(isPresent(coordinates)) {
+
+                //Gets the list of coordinates of other connected components
+                ArrayList<Coordinates> toBeRemoved = coordinatesToBeRemoved(coordinates);
+
+                //Removes all ship component not contained in the fragment of the ship that the player desires to keep
+                removeAllComponents(toBeRemoved);
+                messageBean.setPlayer(getPlayer());
+                String prompt = "You removed components at:";
+                StringBuilder message = new StringBuilder(prompt);
+                for(Coordinates c : toBeRemoved) {
+                    int xCord = xConverterReverse(c.getX());
+                    int yCord = yConverterReverse(c.getY());
+                    message.append("(").append(xCord).append(",").append(yCord).append(")");
+                }
+                sendMessage(message.toString());
+                handleTurn();
+            }
+            else{
+                sendErrorMessage("Invalid coordinates, there is no component at that coordinates");
+            }
         }
-        else{
-            sendMessage("Your ship is not fragmented anymore");
-            handleTurn();
+        catch (NumberFormatException | IndexOutOfBoundsException e) {
+
+
         }
     }
+
+    /**
+     * Determines the list of coordinates to be removed based on the provided coordinate.
+     * The method examines connected components of the player's ship and identifies
+     * all components that do not contain the given coordinate.
+     * @param coordinate the coordinate to check against the ship's connected components
+     * @return an ArrayList of Coordinates representing the components to be removed,
+     *         or null if an error occurred
+     */
+    private ArrayList<Coordinates> coordinatesToBeRemoved(Coordinates coordinate){
+        ArrayList<Coordinates> tmp = new ArrayList<>();
+        ArrayList<ArrayList<Coordinates>> components = getPlayer().getShip().getConnectedComponent();
+        if(components!=null && components.size()>1){
+            for(ArrayList<Coordinates> component: components){
+                if(!component.contains(coordinate)){
+                    tmp.addAll(component);
+                }
+            }
+            return tmp;
+        }
+        else{
+            logger.error("Invalid behavior");
+            return null;
+        }
+    }
+
+    /**
+     * Checks whether the given coordinate is present in any of the connected components
+     * of the player's ship or not.
+     * @param coordinate the Coordinates object to check for presence in the connected components
+     * @return true if the given coordinate is found in any of the connected components;
+     *         false if it is not found
+     * @throws NullPointerException if the connected components list is null
+     */
+    private boolean isPresent(Coordinates coordinate){
+        ArrayList<ArrayList<Coordinates>> components = getPlayer().getShip().getConnectedComponent();
+        if(components!=null && components.size()>1){
+            for(ArrayList<Coordinates> component: components){
+                if(component.contains(coordinate)){
+                    return true;
+                }
+            }
+            return false;
+        }
+        else{
+            throw new NullPointerException();
+        }
+    }
+
+    /**
+     * Removes all components from the player's ship at the specified coordinates.
+     * Each component at the provided coordinates is set to a non-soldered state
+     * and then removed from the ship.
+     * @param coordinates the list of coordinates on the ship where components will be removed
+     */
+    private void removeAllComponents(ArrayList<Coordinates> coordinates){
+        try{
+            for(Coordinates coordinate: coordinates){
+                ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinate);
+                shipComponent.setIsSoldered(false);
+                getPlayer().getShip().removeComponentAt(coordinate);
+                getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
+            }
+        } catch (InvalidIndexException | SolderedComponentException | EmptyCoordinatesException e) {
+            logger.error("Invalid behavior");
+        }
+    }
+
 }

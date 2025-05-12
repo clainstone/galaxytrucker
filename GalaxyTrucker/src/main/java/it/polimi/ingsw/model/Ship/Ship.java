@@ -810,6 +810,15 @@ public class Ship implements Serializable {
     public void setConnectedComponent(ArrayList<ArrayList<Coordinates>> connectedComponents) {
         this.connectedComponents = connectedComponents;
     }
+
+    /**
+     * Computes the connected components of the ship structure using a FragmentationChecker.
+     * and saves it in Ship class attributes. Those connected components can be retrieved using
+     * {@code getConnectedComponents} method.
+     */
+    public void calculateConnectedComponents(){
+        new FragmentationChecker(this, ErrorMap).getConnectedComponents();
+    }
 }
 
 /**
