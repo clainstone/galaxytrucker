@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
@@ -39,7 +40,8 @@ public class Player implements Serializable {
     private ArrayList<Goods> temporaryGoods;
     private boolean hasLost;
 
-
+    private int shotsCoordinate;
+    private Direction shotsDirection;
 
     /**
      * Class constructor
@@ -309,6 +311,38 @@ public class Player implements Serializable {
      */
     public ArrayList<Goods> getTemporaryGoods() {
         return temporaryGoods;
+    }
+
+    /**
+     * Retrieves the shot coordinate, from planets or enemies shots.
+     * @return the coordinate (x or y) not the couple.
+     */
+    public int getShotsCoordinate() {
+        return shotsCoordinate;
+    }
+
+    /**
+     * Sets the coordinate (x or y) representing shot position(planet or enemies shots).
+     * @param shotsCoordinate the shot coordinate to be assigned
+     */
+    public void setShotsCoordinate(int shotsCoordinate) {
+        this.shotsCoordinate = shotsCoordinate;
+    }
+
+    /**
+     * Retrieves the direction of the shot.
+     * @return the direction of the shots, represented by a value of the Direction enum
+     */
+    public Direction getShotsDirection() {
+        return shotsDirection;
+    }
+
+    /**
+     * Updates the direction of the shots associated with the player.
+     * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
+     */
+    public void setShotsDirection(Direction shotsDirection) {
+        this.shotsDirection = shotsDirection;
     }
 
 }

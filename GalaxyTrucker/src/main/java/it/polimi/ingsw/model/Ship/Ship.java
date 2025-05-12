@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import static it.polimi.ingsw.model.Ship.Ship.logger;
 
 @JsonIgnoreProperties(value = {"p1"})
 public class Ship implements Serializable {
@@ -59,19 +58,11 @@ public class Ship implements Serializable {
     public void setFirePower(int firePower) {
         this.firePower = firePower;
     }
+
     public void setEnginePower(int enginePower) {
         this.enginePower = enginePower;
     }
-    /**
-     * this method add a crewMember to a cabin
-     *
-     * @param cabin
-     * @param crewMember
-     * @author Pietro Pallotta
-     */
-    public void setCrewMembers(Cabin cabin, CrewMember crewMember) {
-        cabin.addCrewMember(crewMember);
-    }
+
 
     /**
      * this method returns the total firepower of the ship
@@ -87,6 +78,7 @@ public class Ship implements Serializable {
         }
         return firePower;
     }
+
     /**
      * this method returns the total engine power of the sbip
      *
@@ -109,9 +101,10 @@ public class Ship implements Serializable {
      * @author Pietro Pallotta
      */
     public int getCrewMembers() {
-       return shipGrid.getNumOfCrewMembers();
+        return shipGrid.getNumOfCrewMembers();
     }
     //Unirei questi due metodi mettendoci un parametro per contare o meno gli alieni
+
     /**
      * this method sum up all the HumanCrewMembers inside the ship
      *
@@ -128,18 +121,7 @@ public class Ship implements Serializable {
             }
         }
     }
-    /**
-     * this method add a HumancrewMember to a cabin
-     *
-     * @param cabin
-     * @param crewMember
-     * @author Pietro Pallotta
-     */
-    public void setHumanCrewMembers(Cabin cabin, CrewMember crewMember) {
-        if (!crewMember.isAlien()) {
-            cabin.addCrewMember(crewMember);
-        }
-    }
+
     /**
      * this method returns the number of HumanCrewMembers
      *
@@ -170,6 +152,7 @@ public class Ship implements Serializable {
         isPurpleAlienPresent = false;
         return false;
     }
+
     /**
      * this method check if a Purple Alien is present in a cabin
      *
@@ -187,6 +170,7 @@ public class Ship implements Serializable {
         isPurpleAlienPresent = false;
         return false;
     }
+
     /**
      * this method check if a brown Alien is present
      *
@@ -207,6 +191,7 @@ public class Ship implements Serializable {
         isBrownAlienPresent = false;
         return false;
     }
+
     /**
      * this method check if a brown Alien is present in a cabin
      *
@@ -250,6 +235,7 @@ public class Ship implements Serializable {
         }
         return batteryCharges;
     }
+
     /**
      * Returns the list of all battery containers of the ship
      */
@@ -384,6 +370,7 @@ public class Ship implements Serializable {
     public void setP1(Player player) {
         p1 = player;
     }
+
     public Player getP1() {
         return p1;
     }
@@ -391,6 +378,7 @@ public class Ship implements Serializable {
     public ShipGrid getShipgrid() {
         return shipGrid;
     }
+
     public ShipDiscart getShipdiscart() {
         return shipDiscart;
     }
@@ -451,6 +439,7 @@ public class Ship implements Serializable {
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
      *
@@ -517,6 +506,7 @@ public class Ship implements Serializable {
         }
 
     }
+
     /**
      * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType .
      *
@@ -538,6 +528,7 @@ public class Ship implements Serializable {
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType .
      *
@@ -551,6 +542,7 @@ public class Ship implements Serializable {
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType .
      *
@@ -603,6 +595,7 @@ public class Ship implements Serializable {
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType .
      *
@@ -633,10 +626,11 @@ public class Ship implements Serializable {
 
     /**
      * Retrieves the ship component located at the specified coordinates.
+     *
      * @param coordinates the coordinates at which to look for the ship component
      * @return the ship component located at the specified coordinates
      * @throws EmptyCoordinatesException if no component is found at the given coordinates
-     * @throws InvalidIndexException if the provided coordinates are invalid
+     * @throws InvalidIndexException     if the provided coordinates are invalid
      */
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
@@ -645,9 +639,11 @@ public class Ship implements Serializable {
         }
         throw new EmptyCoordinatesException("Empty coordinates");
     }
+
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
         return shipGrid.removeComponentAt(coordinates);
     }
+
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
         shipGrid.rotateComponentAt(coordinates, direction, angle);
     }
@@ -656,18 +652,23 @@ public class Ship implements Serializable {
     public ArrayList<Cabin> getCabins() {
         return shipGrid.getCabins();
     }
+
     public ArrayList<CargoBay> getCargoBays() {
         return shipGrid.getCargoBays();
     }
+
     public ArrayList<Battery> getBattery() {
         return shipGrid.getBatteriesContainer();
     }
+
     public ArrayList<Engine> getEngine() {
         return shipGrid.getEngines();
     }
+
     public ArrayList<Shield> getShield() {
         return shipGrid.getShields();
     }
+
     public ArrayList<Cannon> getCannon() {
         return shipGrid.getCannons();
     }
@@ -675,15 +676,17 @@ public class Ship implements Serializable {
 
     /**
      * Retrieves the total number of components present in the ship's grid.
+     *
      * @return the total number of components in the ship's grid
      */
-    public synchronized int getNumOfComponents(){
+    public synchronized int getNumOfComponents() {
         return shipGrid.getNumOfComponents();
     }
 
 
     /**
      * Adds a human crew member at the specified coordinates on the ship's grid.
+     *
      * @param coordinates the position where the human crew member will be added
      */
     public synchronized void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
@@ -692,11 +695,12 @@ public class Ship implements Serializable {
 
     /**
      * Adds an alien of the specified color at the given coordinates on the ship's grid.
+     *
      * @param coordinates the position where the alien will be added
-     * @param alienColor the color of the alien to be added
-     * @throws InvalidIndexException if the specified coordinates are invalid
+     * @param alienColor  the color of the alien to be added
+     * @throws InvalidIndexException       if the specified coordinates are invalid
      * @throws CollectionSizeLimitExceeded if the addition exceeds the maximum allowed size of the collection
-     * @throws EmptyCoordinatesException if the specified coordinates are empty
+     * @throws EmptyCoordinatesException   if the specified coordinates are empty
      */
     public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
         shipGrid.addAlienAt(coordinates, alienColor);
@@ -704,10 +708,11 @@ public class Ship implements Serializable {
 
     /**
      * Adds a good object at the specified coordinates on the ship's grid.
+     *
      * @param coordinates the position where the good will be placed
-     * @param good the good to be added at the specified position
-     * @throws InvalidIndexException if the provided coordinates are invalid
-     * @throws BusyException if the target position is already occupied
+     * @param good        the good to be added at the specified position
+     * @throws InvalidIndexException     if the provided coordinates are invalid
+     * @throws BusyException             if the target position is already occupied
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public synchronized void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
@@ -715,18 +720,19 @@ public class Ship implements Serializable {
     }
 
     public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
-       return shipGrid.removeGoodAt(coordinates, index);
+        return shipGrid.removeGoodAt(coordinates, index);
     }
 
     /**
      * Fills all the batteries of the ship to their maximum charge.
      */
-    public synchronized void fillBatteries(){
+    public synchronized void fillBatteries() {
         shipGrid.fillBatteries();
     }
 
     /**
      * Returns the total number of crew members currently present in the ship.
+     *
      * @return the total number of crew members in the ship
      */
     public synchronized int getNumOfCrewMembers() {
@@ -736,19 +742,21 @@ public class Ship implements Serializable {
     /**
      * Determines whether a shot in the specified direction and coordinate hits a target
      * on the ship's grid.
-     * @param direction the direction in which the shot is fired
+     *
+     * @param direction  the direction in which the shot is fired
      * @param coordinate the specific coordinate along the given direction to check for a hit
      * @return the coordinates of the hit if a target is present, or null if no target is hit
      */
     public synchronized Coordinates isHitShot(Direction direction, int coordinate) {
-       return shipGrid.isHitShot(direction, coordinate);
+        return shipGrid.isHitShot(direction, coordinate);
     }
 
     /**
      * Checks for fragmentation in the current ship and updates the error map accordingly.
+     *
      * @return true if fragmentation errors are detected, false otherwise
      */
-    public synchronized boolean checkFragmentation(){
+    public synchronized boolean checkFragmentation() {
         ErrorMap.clear();
         new FragmentationChecker(this, ErrorMap).start();
         HashMap<Coordinates, AssemblyErrorType> tmp = new HashMap<>(ErrorMap);
@@ -758,20 +766,44 @@ public class Ship implements Serializable {
 
     /**
      * Calculates the firepower of the ship based on its grid configuration.
+     *
      * @return the calculated firepower of the ship as a double value
      */
-    public synchronized double calculateFirePower(){
-       return shipGrid.calculateFirePower();
+    public synchronized double calculateFirePower() {
+        return shipGrid.calculateFirePower();
     }
 
     /**
      * Calculates and returns the engine power of the ship.
+     *
      * @return the calculated engine power as a double value
      */
-    public synchronized double calculateEnginePower(){
+    public synchronized double calculateEnginePower() {
         return shipGrid.calculateEnginePower();
     }
 
+    /**
+     * Activates the shield of the ship using coordinates of the engine and battery components.
+     *
+     * @param shieldCoordinates  the coordinates of the shield
+     * @param batteryCoordinates the coordinates of the battery component providing charge for the shield
+     * @throws InvalidIndexException     if the shield is already active, the battery is empty, or the
+     *                                   provided coordinates do not correspond to a valid shield and battery
+     * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
+     */
+    public synchronized void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
+    }
+
+    /**
+     * Calculates and returns a list of directions that are protected by active shields.
+     * Once a shield's directions are added, it is deactivated.
+     *
+     * @return an ArrayList of unique directions that are protected by active shields
+     */
+    public ArrayList<Direction> calculateProtectedDirection() {
+        return shipGrid.calculateProtectedDirections();
+    }
 
 }
 
@@ -815,14 +847,14 @@ class FragmentationChecker {
     /**
      * Retrieves a node corresponding to the given ship component. If the node does not yet exist,
      * it creates a new node, assigns it the specified component, and stores the node in the internal map.
+     *
      * @param component the ShipComponent for which the corresponding node is to be retrieved or created
      * @return the existing or newly created Node associated with the given component
      */
     private Node getNodeOrCreate(ShipComponent component) {
-        if(nodesMap.containsKey(component.getCoordinates())) {
+        if (nodesMap.containsKey(component.getCoordinates())) {
             return nodesMap.get(component.getCoordinates());
-        }
-        else{
+        } else {
             Node newNode = new Node(component, NodeColor.WHITE);
             nodesMap.put(component.getCoordinates(), newNode);
             return newNode;
@@ -832,6 +864,7 @@ class FragmentationChecker {
     /**
      * This method is used to create the adjacency map that is the place where the BFS algorithm is executed.
      * Non va assolutamente bene, non ho considerato che bisogna controllare la connessione dei due componenti
+     *
      * @author Alessandro Palliccia
      */
     private void createAdjacencyMap() {
@@ -905,8 +938,10 @@ class FragmentationChecker {
             }
         }
     }
+
     /**
      * Represents the BFS algorithms application to this scenario, see online documentation.
+     *
      * @author Alessandro Palliccia
      */
     private void search() {
@@ -924,6 +959,7 @@ class FragmentationChecker {
             currNode.color = NodeColor.BLACK;
         }
     }
+
     /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
      *
@@ -939,6 +975,7 @@ class FragmentationChecker {
         }
         checkFinalOutcome(componentsFounded);
     }
+
     /**
      * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
      *
@@ -950,6 +987,7 @@ class FragmentationChecker {
         if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) return;
         errorMap.put(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED);
     }
+
     /**
      * This function is used to convert the two-dimensional ArrayList(arrayList of arrayList) into a one dimensional one
      *
@@ -971,6 +1009,7 @@ class FragmentationChecker {
         search();
         confrontation();
     }
+
     /**
      * this method returns the object ship that was searched for fragmentation
      *
@@ -980,6 +1019,7 @@ class FragmentationChecker {
     public Ship getShip() {
         return ship;
     }
+
     public Node getRadix() {
         return radix;
     }
@@ -1011,13 +1051,16 @@ class Node {
      * Every node has one color, this can change during his lifetime thanks to BFS algorithm
      */
     protected NodeColor color;
+
     public Node(ShipComponent component, NodeColor color) {
         this.component = component;
         this.color = color;
     }
+
     public ShipComponent getComponent() {
         return component;
     }
+
     public NodeColor getColor() {
         return color;
     }

@@ -4,77 +4,79 @@ import java.io.Serializable;
 
 public enum CommandName implements Serializable {
 
-    //Help command
+    /** Help command */
     H,
 
-    //Connect command
+    /** Connect command */
     CONN,
 
-    //Select network
+    /** Select network */
     NET,
 
-    //Choose command
+    /** Choose command */
     CH,
 
-    //Disconnect command
+    /** Disconnect command */
     DIS,
 
-    //To start the game
+    /** To start the game */
     S,
 
-    //Draw a covered tile
+    /** Draw a covered tile */
     DC,
 
-    //Draw an uncovered tile
+    /** Draw an uncovered tile */
     DU,
 
-    //Place rocket
+    /** Place rocket */
     PR,
 
-    //Peek pile
+    /** Peek pile */
     PP,
 
-    //Place a booked component
+    /** Place a booked component */
     PBC,
 
-    //Remove
+    /** Remove */
     RM,
 
-    //Rotate
+    /** Rotate */
     RT,
 
-    //Start the timer
+    /** Start the timer */
     T,
 
-    //Check ship
+    /** Check ship */
     CS,
 
-    //Place human
+    /** Place human */
     HUM,
 
-    //Place alien
+    /** Place alien */
     AL,
 
-    //Stop
+    /** Stop */
     ST,
 
-    //Set command
+    /** Set command */
     SET,
 
-    //Book component
+    /** Book component */
     BOOK,
 
-    //Discard pile
+    /** Discard pile */
     DP,
 
-    //Draw a card
+    /** Draw a card */
     D,
 
-    //Shuffle the deck
+    /** Shuffle the deck */
     MIX,
 
-    //Move
-    MV;
+    /** Move */
+    MV,
 
+    /** Activate */
+    A
 
 }

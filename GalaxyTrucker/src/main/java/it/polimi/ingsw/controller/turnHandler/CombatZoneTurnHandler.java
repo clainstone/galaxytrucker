@@ -2,7 +2,6 @@ package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
@@ -40,7 +39,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     @Override
     protected void handle() {
         switch(playerState) {
-            case FLYING_SHIP_FIX -> applyShotsPenalty();
+            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
         }
@@ -276,10 +275,13 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         //Removes the component at that coordinate
                         playerInTurn.getShip().removeComponentAt(coordinates);
 
+                        //Adds the removed component to the ship discard
+                        playerInTurn.getShip().getShipdiscart().addComponent(destroyed);
+
                         //Updates the player
                         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                         messageBean.setPlayer(playerInTurn);
-                        messageBean.setPrompt("You lost a component at" + coordinates.toString());
+                        messageBean.setPrompt("You lost a component at" + coordinates);
                         send(messageBean);
 
                         if (playerInTurn.getShip().checkFragmentation()) {
@@ -293,6 +295,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         logger.error("Invalid behaviour");
                     }
                 } else {
+                    //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
+                    playerInTurn.setShotsDirection(direction);
+                    playerInTurn.setShotsCoordinate(coordinate);
+
                     //Transitions to the state where he can activate shields
                     playerState = PlayerStateName.ACTIVATING_SHIELDS;
                     gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
@@ -321,7 +327,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
         //Choose the function that calculates the metric
         Function<Player, Double> function = chooseMetric(criterion);
-        ;
+
         for (Player player : game.getActivePlayerList()) {
             if (winner == null) {
 
