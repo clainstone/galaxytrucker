@@ -266,6 +266,16 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Fix your ship";
         }
+    },
+    ACTIVATING_SHIELDS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingShields(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Activate your shield";
+        }
     }
 
     ;

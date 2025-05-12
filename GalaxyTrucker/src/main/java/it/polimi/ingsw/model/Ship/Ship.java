@@ -756,6 +756,23 @@ public class Ship implements Serializable {
         return !tmp.isEmpty();
     }
 
+    /**
+     * Calculates the firepower of the ship based on its grid configuration.
+     * @return the calculated firepower of the ship as a double value
+     */
+    public synchronized double calculateFirePower(){
+       return shipGrid.calculateFirePower();
+    }
+
+    /**
+     * Calculates and returns the engine power of the ship.
+     * @return the calculated engine power as a double value
+     */
+    public synchronized double calculateEnginePower(){
+        return shipGrid.calculateEnginePower();
+    }
+
+
 }
 
 /**

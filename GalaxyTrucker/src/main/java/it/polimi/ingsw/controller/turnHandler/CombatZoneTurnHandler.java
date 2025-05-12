@@ -10,19 +10,18 @@ import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.function.Function;
 
 public class CombatZoneTurnHandler extends TurnHandler {
     private int criterionIndex;
     private Criterion currentCriterion;
     private Penalty currentPenalty;
-    private CombatZonePhase currentPhase;
 
     private Player playerInTurn;
     private PlayerStateName playerState;
@@ -30,17 +29,21 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private ArrayList<CannonFire> shotsList;
     private int shotIndex;
 
-    private static Logger logger = LogManager.getLogger(LobbyController.class);
+    private static final Logger logger = LogManager.getLogger(CombatZoneTurnHandler.class);
 
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         criterionIndex = 0;
-        currentPhase = CombatZonePhase.FIND_TARGET_PLAYER;
+
     }
 
     @Override
     protected void handle() {
-
+        switch(playerState) {
+            case FLYING_SHIP_FIX -> applyShotsPenalty();
+            case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
+            case ACTIVATING_CANNONS -> firePowerCriterionLogic();
+        }
     }
 
     @Override
@@ -55,12 +58,21 @@ public class CombatZoneTurnHandler extends TurnHandler {
         nextCriterionLogic();
     }
 
-
+    /**
+     * This method progresses the game by updating the criterion and corresponding penalty
+     * for the players. If the current criterion being processed is the last in the list,
+     * it triggers the core functionality to check if the game should progress or end, or
+     * change the context to extract a new card.
+     * Otherwise, it updates the current criterion and penalty, then delegates the logic
+     * execution based on the specific criterion type.
+     */
     private void nextCriterionLogic() {
         criterionIndex++;
+        playerInTurn = null;
+        playerState = null;
         if (criterionIndex == game.getAttributeExtractorVisitor().getCriterionList().size()) {
 
-            //The last criterion was the last in the list, so the processing of this card has ended
+            //The last criterion was the last in the list, so the processing of this card has ended.
             coreFunction();
         } else {
 
@@ -75,8 +87,12 @@ public class CombatZoneTurnHandler extends TurnHandler {
         }
     }
 
-    private void crewCriterionLogic() {
-        playerInTurn = lessCrewPlayer();
+    /**
+     * Handles the logic associated with progressing the penalty phase for the current player
+     * based on the type of penalty. This method delegates the penalty-specific behavior to
+     * individual methods corresponding to the penalty type
+     */
+    private void nextPenaltyLogic() {
         switch (currentPenalty.getType()) {
             case CREW -> applyCrewPenalty();
             case SHOTS -> applyShotsPenalty();
@@ -84,17 +100,86 @@ public class CombatZoneTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * Executes the logic associated with the criterion "CREW" during a game turn.
+     * After determining the player, it progresses to handle the logic for the penalty phase
+     * by invoking the nextPenaltyLogic method, which manages penalty-related actions based on their type.
+     */
+    private void crewCriterionLogic() {
+        playerInTurn = lessMetricPlayer(Criterion.CREW);
+        nextPenaltyLogic();
+    }
+
+    /**
+     * Executes the logic associated with the "FIREPOWER" criterion
+     */
     private void firePowerCriterionLogic() {
+        String playerInTurnNick;
+        if (playerInTurn == null) {
 
+            //If the player in turn is null means that this is the start of the logic of this function
+            playerInTurnNick = game.getFlightRoute().getFirstPlayer();
+            playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+        } else {
+            playerInTurnNick = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+        }
+        if (playerInTurnNick != null) {
+
+            //Sets the current player state to ACTIVATING_CANNONS
+            playerState = PlayerStateName.ACTIVATING_CANNONS;
+
+            //executes the transition
+            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_CANNONS);
+        } else {
+            //means that the last player was reached
+
+            //Updates the player in turn with who has less engine power
+            playerInTurn = lessMetricPlayer(Criterion.FIREPOWER);
+
+            //Steps forward to penalty apply
+            nextPenaltyLogic();
+        }
     }
 
+    /**
+     * Executes the logic associated with the "ENGINEPOWER" criterion
+     */
     private void enginePowerCriterionLogic() {
+        String playerInTurnNick;
+        if (playerInTurn == null) {
 
+            //If the player in turn is null means that this is the start of the logic of this function
+            playerInTurnNick = game.getFlightRoute().getFirstPlayer();
+            playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+        } else {
+            playerInTurnNick = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+        }
+        if (playerInTurnNick != null) {
+
+            //Sets the current player state to ACTIVATING_ENGINES
+            playerState = PlayerStateName.ACTIVATING_ENGINES;
+
+            //executes the transition
+            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
+        } else {
+            //means that the last player was reached
+
+            //Updates the player in turn with who has less engine power
+            playerInTurn = lessMetricPlayer(Criterion.ENGINEPOWER);
+
+            //Steps forward to penalty apply
+            nextPenaltyLogic();
+        }
     }
 
+    /**
+     * Applies the penalty related to 'LOSTDAYS' penalty to the chosen player by the criterion logic
+     */
     private void applyDaysPenalty() {
         //This should always be true
-        if (currentPenalty.getLostItems().isEmpty()) {
+        if (currentPenalty.getLostItems().isPresent()) {
             int lostDays = currentPenalty.getLostItems().get();
 
             //Moves back the player on the flight route
@@ -108,15 +193,18 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
             //Pass to the next criterion
             nextCriterionLogic();
+        } else {
+            logger.error("Invalid behaviour");
         }
     }
 
+    /**
+     * Applies the penalty related to 'CREW' penalty to the chosen player by the criterion logic
+     */
     private void applyCrewPenalty() {
 
-        //This is always false because of the switch in the caller function
-        if (currentPenalty.getLostItems().isEmpty()) {
-            logger.error("Error, crew members to be lost can't be null in this state");
-        } else {
+        //This is always true because of the switch in the caller function
+        if (currentPenalty.getLostItems().isPresent()) {
 
             //Now "getLostItems" is referring to crew members
             int lostMembers = currentPenalty.getLostItems().get();
@@ -133,27 +221,33 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 messageBean.setPlayer(playerInTurn);
                 messageBean.setPrompt("You have lost because you don't have enough crew members");
                 send(messageBean);
-
-                //Pass to the next criterion
-                nextCriterionLogic();
             } else {
 
                 //If the player has enough crew members to remove
                 playerState = PlayerStateName.REMOVING_CREW;
-                gameController.getPlayerFiniteStateMachine(playerInTurn);
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_CREW);
+
             }
+        } else {
+            logger.error("Error, crew members to be lost can't be null in this state");
         }
+        nextCriterionLogic();
     }
 
+    /**
+     * Applies the penalty related to 'SHOTS' penalty to the chosen player by the criterion logic
+     */
     private void applyShotsPenalty() {
 
         //Memorize shots
-        shotsList = currentPenalty.getShotsList();
-        shotIndex = 0;
+        if (shotsList == null) {
+            shotsList = currentPenalty.getShotsList();
+            shotIndex = 0;
+        }
         Dice dice = game.getFlightBoard().getDice();
         dice.rollDice();
         int result = dice.getCurrValue();
-        for (shotIndex = 0; shotIndex < shotsList.size(); shotIndex++) {
+        while (shotIndex < shotsList.size()) {
             int coordinate = 0;
 
             //Gets the shots
@@ -164,14 +258,15 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
             //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
             if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM)) coordinate = xConverter(result);
-            else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) coordinate = yConverter(result);
+            else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
+                coordinate = yConverter(result);
 
             //Retrieves if the ship is hit
             Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
             if (coordinates != null) {
 
                 //If the shot is big, the component is always destroyed
-                if(currentCannonFire.getSize().equals(Size.BIG)){
+                if (currentCannonFire.getSize().equals(Size.BIG)) {
                     try {
 
                         //Unsolder the component, so it can be removed
@@ -181,16 +276,26 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         //Removes the component at that coordinate
                         playerInTurn.getShip().removeComponentAt(coordinates);
 
-                        playerState
+                        //Updates the player
+                        MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                        messageBean.setPlayer(playerInTurn);
+                        messageBean.setPrompt("You lost a component at" + coordinates.toString());
+                        send(messageBean);
 
-                        //Catch clause should be impossible due to checks that has been done before
+                        if (playerInTurn.getShip().checkFragmentation()) {
+
+                            //The ship has been fragmented, so the player needs to remove tiles.
+                            playerState = PlayerStateName.FLYING_SHIP_FIX;
+                            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
+                        }
                     } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
+                        //Catch clause should be impossible due to checks that has been done before
                         logger.error("Invalid behaviour");
                     }
-                }
-                else{
-                 //If the shot is small the player can choose to activate a shield
-
+                } else {
+                    //Transitions to the state where he can activate shields
+                    playerState = PlayerStateName.ACTIVATING_SHIELDS;
+                    gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
                 }
             } else {
                 //The player is safe because the shot missed his ship
@@ -198,31 +303,45 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 messageBean.setPrompt("Shots from the" + direction + "missed your ship");
                 send(messageBean);
             }
+            shotIndex++;
         }
-
+        nextCriterionLogic();
     }
 
 
     /**
-     * Determines the player with the fewest crew members on their ship.
-     * @return the player with the fewest crew members.
+     * Determines the player with the lowest value for a specified metric as defined
+     * by the provided criterion.
+     * @param criterion the criterion to evaluate the metric for each player
+     * @return the player with the minimum value for the specified metric
      */
-    private Player lessCrewPlayer() {
+    private Player lessMetricPlayer(Criterion criterion) {
         Player winner = null;
-        float minHumans = Float.POSITIVE_INFINITY;
+        double min = Float.POSITIVE_INFINITY;
 
+        //Choose the function that calculates the metric
+        Function<Player, Double> function = chooseMetric(criterion);
+        ;
         for (Player player : game.getActivePlayerList()) {
             if (winner == null) {
+
+                // Initialize winner with first player
                 winner = player;
-                minHumans = player.getShip().getNumOfCrewMembers();
+                min = function.apply(player);
             } else {
-                if (player.getShip().getNumOfCrewMembers() < minHumans) {
+                if (function.apply(player) < min) {
+
+                    // Update winner if lower value found
                     winner = player;
-                    minHumans = player.getShip().getNumOfCrewMembers();
-                } else if (player.getShip().getNumOfCrewMembers() == minHumans) {
+                    min = function.apply(player);
+                } else if (function.apply(player) == min) {
+
+                    // Tiebreaker: use player positions in flight route
                     int winnerPos = game.getFlightRoute().getPlayerPosition(winner.getNickname());
                     int playerPos = game.getFlightRoute().getPlayerPosition(player.getNickname());
                     if (winnerPos < playerPos) {
+
+                        // Player with higher position wins tie
                         winner = player;
                     }
                 }
@@ -231,9 +350,35 @@ public class CombatZoneTurnHandler extends TurnHandler {
         return winner;
     }
 
+    /**
+     * Determines the function to be used for evaluating a specific metric of a player
+     * based on the given game criterion.
+     * @param criterion the game criterion used to evaluate players' metrics
+     * @return a function that maps a Player to a Double, representing the specified metric for evaluation
+     */
+    private Function<Player, Double> chooseMetric(Criterion criterion) {
+        switch (criterion) {
+            case CREW -> {
+                return this::getCrewMembers;
+            }
+            case FIREPOWER -> {
+                return this::calculateFirePower;
+            }
+            default -> {
+                return this::calculateEnginePower;
+            }
+        }
+    }
 
-    private enum CombatZonePhase {
-        FIND_TARGET_PLAYER,
-        APPLYING
+    private double getCrewMembers(Player player) {
+        return player.getShip().getNumOfCrewMembers();
+    }
+
+    private double calculateFirePower(Player player) {
+        return player.getShip().calculateFirePower();
+    }
+
+    private double calculateEnginePower(Player player) {
+        return player.getShip().calculateEnginePower();
     }
 }
