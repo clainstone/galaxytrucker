@@ -124,60 +124,6 @@ public class ShipGrid implements Serializable {
     }
 
     /**
-     * Returns all cabin components installed on the ship.
-     *
-     * @return ArrayList containing all cabins on the ship
-     */
-    public ArrayList<Cabin> getCabins() {
-        return cabins;
-    }
-
-    /**
-     * Returns all cargo bay components installed on the ship.
-     *
-     * @return ArrayList containing all cargo bays on the ship
-     */
-    public ArrayList<CargoBay> getCargoBays() {
-        return cargoBayes;
-    }
-
-    /**
-     * Returns all battery components installed on the ship.
-     *
-     * @return ArrayList containing all batteries on the ship
-     */
-    public ArrayList<Battery> getBatteriesContainer() {
-        return batteries;
-    }
-
-    /**
-     * Returns all engine components installed on the ship.
-     *
-     * @return ArrayList containing all engines on the ship
-     */
-    public ArrayList<Engine> getEngines() {
-        return engines;
-    }
-
-    /**
-     * Returns all shield components installed on the ship.
-     *
-     * @return ArrayList containing all shields on the ship
-     */
-    public ArrayList<Shield> getShields() {
-        return shields;
-    }
-
-    /**
-     * Returns all cannon components installed on the ship.
-     *
-     * @return ArrayList containing all cannons on the ship
-     */
-    public ArrayList<Cannon> getCannons() {
-        return cannons;
-    }
-
-    /**
      * Computes the total number of humans across all cabins.
      * @return the number of humans present in all cabins
      */
@@ -316,29 +262,23 @@ public class ShipGrid implements Serializable {
     private void handleListsRemoval(ShipComponent component) {
         switch (component.getLoadType()) {
             case HUMAN:
-                Cabin cabin = (Cabin) component;
-                cabins.remove(cabin);
-                handleAlienRemoval(cabin);
+                cabins.remove((Cabin) component);
+                handleAlienRemoval((Cabin) component);
                 break;
             case CANNON:
-                Cannon cannon = (Cannon) component;
-                cannons.remove(cannon);
+                cannons.remove((Cannon) component);
                 break;
             case SHIELD:
-                Shield shield = (Shield) component;
-                shields.remove(shield);
+                shields.remove((Shield) component);
                 break;
             case ENGINE:
-                Engine engine = (Engine) component;
-                engines.remove(engine);
+                engines.remove((Engine) component);
                 break;
             case BATTERY:
-                Battery battery = (Battery) component;
-                batteries.remove(battery);
+                batteries.remove((Battery) component);
                 break;
             case GOODS:
-                CargoBay cargoBay = (CargoBay) component;
-                cargoBayes.remove(cargoBay);
+                cargoBayes.remove((CargoBay) component);
                 break;
         }
     }
@@ -349,28 +289,22 @@ public class ShipGrid implements Serializable {
     private void handleListAddition(ShipComponent component) {
         switch (component.getLoadType()) {
             case HUMAN:
-                Cabin cabin = (Cabin) component;
-                cabins.add(cabin);
+                cabins.add((Cabin) component);
                 break;
             case CANNON:
-                Cannon cannon = (Cannon) component;
-                cannons.add(cannon);
+                cannons.add((Cannon) component);
                 break;
             case SHIELD:
-                Shield shield = (Shield) component;
-                shields.add(shield);
+                shields.add((Shield) component);
                 break;
             case ENGINE:
-                Engine engine = (Engine) component;
-                engines.add(engine);
+                engines.add((Engine) component);
                 break;
             case BATTERY:
-                Battery battery = (Battery) component;
-                batteries.add(battery);
+                batteries.add((Battery) component);
                 break;
             case GOODS:
-                CargoBay cargoBay = (CargoBay) component;
-                cargoBayes.add(cargoBay);
+                cargoBayes.add((CargoBay) component);
                 break;
         }
     }

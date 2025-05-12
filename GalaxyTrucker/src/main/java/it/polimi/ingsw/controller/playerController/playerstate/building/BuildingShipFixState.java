@@ -64,6 +64,8 @@ public class BuildingShipFixState extends PlayerState {
             y = yConverter(yExt);
 
             Coordinates coordinates = new Coordinates(x, y);
+            ShipComponent component = getPlayer().getShip().getComponentAt(coordinates);
+            component.setIsSoldered(false);
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());

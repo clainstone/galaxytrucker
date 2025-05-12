@@ -65,21 +65,6 @@ public class Ship implements Serializable {
 
 
     /**
-     * this method returns the total firepower of the ship
-     *
-     * @return firepower
-     * @author Pietro Pallotta
-     */
-    public float getFirePower() {
-        firePower = 0; // se non veniva resettato, dopo piu' chiamate incrementava
-        ArrayList<Cannon> listOfCannons = shipGrid.getCannons();
-        for (Cannon cannon : listOfCannons) {
-            firePower += cannon.calculateFirepower();
-        }
-        return firePower;
-    }
-
-    /**
      * this method returns the total engine power of the sbip
      *
      * @return enginepower
