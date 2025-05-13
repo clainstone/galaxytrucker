@@ -279,6 +279,41 @@ public abstract class PlayerState {
     }
 
     /**
+     * Activates the ship's cannons based on the provided command attributes.
+     * The method interprets coordinates given in the input command, converts
+     * them to the server's representation, and triggers the cannon activation
+     * at the specified coordinates.
+     * @param inputCommand the InputCommand object containing attributes
+     */
+    protected void activateCannonCommand(InputCommand inputCommand) {
+        try{
+            //0
+            int xCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xCannon = xConverter(xCannonExt);
+
+            //1
+            int yCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yCannon = yConverter(yCannonExt);
+
+            //2
+            int xBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            int xBattery = xConverter(xBatteryExt);
+
+            //3
+            int yBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(3));
+            int yBattery = yConverter(yBatteryExt);
+
+            getPlayer().getShip().activateCannon(new Coordinates(xCannon, yCannon), new Coordinates(xBattery, yBattery));
+
+            messageBean.setPlayer(getPlayer());
+            sendMessage("You activated the Cannons at " + xCannonExt + " and " + yCannonExt);
+        } catch (InvalidIndexException | EmptyCoordinatesException e) {
+            sendErrorMessage(e.getMessage());
+        } catch(NumberFormatException | IndexOutOfBoundsException e){}
+        sendErrorMessage("Invalid attributes");
+    }
+
+    /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
      * This message is sent synchronously in direct response to a player's message, providing

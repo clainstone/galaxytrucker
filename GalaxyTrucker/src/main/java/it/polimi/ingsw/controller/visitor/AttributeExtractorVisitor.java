@@ -146,5 +146,9 @@ public class AttributeExtractorVisitor implements Serializable {
         return penaltyList;
     }
 
+    public ArrayList<Meteor> getMeteorList(){
+        return meteorList;
+    }
+
 
 }

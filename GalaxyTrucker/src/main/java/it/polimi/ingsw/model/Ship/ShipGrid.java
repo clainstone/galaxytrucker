@@ -224,7 +224,7 @@ public class ShipGrid implements Serializable {
      * Once a shield's directions are added, it is deactivated.
      * @return an ArrayList of unique directions that are protected by active shields
      */
-    public ArrayList<Direction> calculateProtectedDirections() {
+    public ArrayList<Direction> calcShieldProtectedDirections() {
         ArrayList<Direction> directions = new ArrayList<>();
         for(Shield shield : shields) {
             if(shield.isActive()){
@@ -233,6 +233,47 @@ public class ShipGrid implements Serializable {
                     if(!directions.contains(direction)) directions.add(direction);
                 }
                 shield.deactivate();
+            }
+        }
+        this.protectedDirections = directions;
+        return directions;
+    }
+
+    /**
+     * Calculates and returns a list of directions that are protected by active cannons.
+     * The method checks the state and orientation of each cannon to determine the directions
+     * they protect.
+     * @return an ArrayList of {@code Direction} objects representing the directions
+     *         protected by the cannons based on their states and configurations.
+     *         Returns an empty list if no directions are protected.
+     */
+    public ArrayList<Direction> calcCannonProtectedDirections() {
+        ArrayList<Direction> directions = new ArrayList<>();
+        for(Cannon cannon : cannons) {
+            if(!cannon.getNorth().getType().equals(SideType.CANNON_HEAD)){
+                if(cannon.isDouble() && cannon.isActive()){
+                    if(cannon.getEast().getType().equals(SideType.CANNON_HEAD)){
+                        if(!directions.contains(Direction.LEFT)) directions.add(Direction.LEFT);
+                    }
+                    else if(cannon.getSouth().getType().equals(SideType.CANNON_HEAD)){
+                        if(!directions.contains(Direction.BOTTOM)) directions.add(Direction.BOTTOM);
+                    }
+                    else{
+                        if(!directions.contains(Direction.RIGHT)) directions.add(Direction.RIGHT);
+                    }
+                    cannon.deactivate();
+                }
+                else{
+                    if(cannon.getEast().getType().equals(SideType.CANNON_HEAD)){
+                        if(!directions.contains(Direction.LEFT)) directions.add(Direction.LEFT);
+                    }
+                    else if(cannon.getSouth().getType().equals(SideType.CANNON_HEAD)){
+                        if(!directions.contains(Direction.BOTTOM)) directions.add(Direction.BOTTOM);
+                    }
+                    else{
+                        if(!directions.contains(Direction.RIGHT)) directions.add(Direction.RIGHT);
+                    }
+                }
             }
         }
         this.protectedDirections = directions;

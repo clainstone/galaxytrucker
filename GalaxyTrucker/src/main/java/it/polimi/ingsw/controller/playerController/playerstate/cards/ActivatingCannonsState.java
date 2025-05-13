@@ -28,33 +28,7 @@ public class ActivatingCannonsState extends PlayerState {
                 "stop activating your cannons"), this::stopActivatingCannons);
     }
     
-    private void activateCannonCommand(InputCommand inputCommand) {
-        try{
-            //0
-            int xCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            int xCannon = xConverter(xCannonExt);
 
-            //1
-            int yCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
-            int yCannon = yConverter(yCannonExt);
-
-            //2
-            int xBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
-            int xBattery = xConverter(xBatteryExt);
-
-            //3
-            int yBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(3));
-            int yBattery = yConverter(yBatteryExt);
-
-            getPlayer().getShip().activateCannon(new Coordinates(xCannon, yCannon), new Coordinates(xBattery, yBattery));
-
-            messageBean.setPlayer(getPlayer());
-            sendMessage("You activated the Cannons at " + xCannonExt + " and " + yCannonExt);
-        } catch (InvalidIndexException | EmptyCoordinatesException e) {
-            sendErrorMessage(e.getMessage());
-        } catch(NumberFormatException | IndexOutOfBoundsException e){}
-        sendErrorMessage("Invalid attributes");
-    }
     
     private void stopActivatingCannons(InputCommand command) {
         sendMessage("You stopped activating your cannons");

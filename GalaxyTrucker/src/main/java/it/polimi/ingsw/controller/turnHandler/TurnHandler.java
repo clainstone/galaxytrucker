@@ -4,9 +4,12 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
@@ -25,6 +28,8 @@ public abstract class TurnHandler {
     protected int startingPlayers;
     protected int registeredPlayers;
     protected String currentPlayerName;
+    private static final Logger logger = LogManager.getLogger(TurnHandler.class);
+
 
     private static int X_OFFSET = 4;
     private static int Y_OFFSET = 5;
@@ -231,5 +236,19 @@ public abstract class TurnHandler {
         return y-Y_OFFSET;
     }
 
+    /**
+     * Executes the dice roll operation for a given player. This method triggers
+     * the player's state transition to the "ROLL_DICE" state and waits for
+     * the game controller's countdown latch to resume execution.
+     * @param player the current player initiating the dice roll
+     */
+    protected void rollDice(Player player) {
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ROLL_DICE);
+        try {
+            gameController.getCountDownLatch().await();
+        } catch (InterruptedException e) {
+           logger.error("Thread interrupted while waiting for roll dice", e);
+        }
+    }
 
 }

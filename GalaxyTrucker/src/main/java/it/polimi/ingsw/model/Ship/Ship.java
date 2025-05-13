@@ -765,9 +765,19 @@ public class Ship implements Serializable {
      *
      * @return an ArrayList of unique directions that are protected by active shields
      */
-    public ArrayList<Direction> calculateProtectedDirection() {
-        return shipGrid.calculateProtectedDirections();
+    public ArrayList<Direction> calcShieldProtectedDirection() {
+        return shipGrid.calcShieldProtectedDirections();
     }
+
+    /**
+     * Calculates and retrieves the list of directions covered by cannons.
+     *
+     * @return An ArrayList of Direction objects representing the protected directions.
+     */
+    public ArrayList<Direction> calcCannonProtectedDirection() {
+        return shipGrid.calcCannonProtectedDirections();
+    }
+
 
     /**
      * Activates a cannon at the specified coordinates.
@@ -818,6 +828,18 @@ public class Ship implements Serializable {
      */
     public void calculateConnectedComponents(){
         new FragmentationChecker(this, ErrorMap).getConnectedComponents();
+    }
+
+    /**
+     * Calculates and returns a list of directions that are protected by active cannons.
+     * The method checks the state and orientation of each cannon to determine the directions
+     * they protect.
+     * @return an ArrayList of {@code Direction} objects representing the directions
+     *         protected by the cannons based on their states and configurations.
+     *         Returns an empty list if no directions are protected.
+     */
+    public ArrayList<Direction> calcCannonProtectedDirections() {
+        return shipGrid.calcCannonProtectedDirections();
     }
 }
 

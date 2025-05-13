@@ -83,6 +83,9 @@ public enum CommandName implements Serializable {
     AS,
 
     /**Activate engine*/
-    AE
+    AE,
+
+    /**Roll dice*/
+    R
 
 }

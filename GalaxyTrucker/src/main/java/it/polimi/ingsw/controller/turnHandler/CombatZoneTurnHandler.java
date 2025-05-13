@@ -244,7 +244,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             shotIndex = 0;
         }
         Dice dice = game.getFlightBoard().getDice();
-        dice.rollDice();
+        rollDice(playerInTurn);
         int result = dice.getCurrValue();
         while (shotIndex < shotsList.size()) {
             int coordinate = 0;

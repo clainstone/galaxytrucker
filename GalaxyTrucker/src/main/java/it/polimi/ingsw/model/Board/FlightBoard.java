@@ -25,7 +25,7 @@ public class FlightBoard implements Serializable {
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
     private int timerMaxSlots;
-    private Dice dice;
+    private final Dice dice = new Dice();
     private int timerPosition;
     private Optional<Card> currentCard;
     private boolean isTrialRunFlightBoard;
@@ -36,14 +36,12 @@ public class FlightBoard implements Serializable {
     private final int TRIALGAMEDECKSIZE=8;
     /**
      * FlightBoard constructor
-     *
      * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
         //it creates all game's cards
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
-        dice = new Dice();
         currentCard = Optional.empty();
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
@@ -174,15 +172,6 @@ public class FlightBoard implements Serializable {
      */
     public Dice getDice() {
         return dice;
-    }
-
-    /**
-     * Sets the dice for the FlightBoard.
-     *
-     * @param dice the Dice instance to set for the FlightBoard
-     */
-    public void setDice(Dice dice) {
-        this.dice = dice;
     }
 
     /**

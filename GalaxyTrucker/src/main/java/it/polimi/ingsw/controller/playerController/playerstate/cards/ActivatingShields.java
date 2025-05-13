@@ -4,7 +4,6 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.controller.turnHandler.CombatZoneTurnHandler;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
@@ -76,7 +75,7 @@ public class ActivatingShields extends PlayerState {
     }
 
     private void stopActivatingShields(InputCommand inputCommand) {
-        ArrayList<Direction> protectedDirections = getPlayer().getShip().calculateProtectedDirection();
+        ArrayList<Direction> protectedDirections = getPlayer().getShip().calcShieldProtectedDirection();
         if(protectedDirections.contains(shotDirection)){
             messageBean.setPlayer(getPlayer());
             sendMessage("Your shield worked correctly, the shot didn't hit you");
@@ -92,7 +91,6 @@ public class ActivatingShields extends PlayerState {
                     shipComponent.setIsSoldered(false);
                     getPlayer().getShip().removeComponentAt(coordinates);
                     getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
-
                     if(getPlayer().getShip().checkFragmentation()){
                         //The ship has been fragmented
 

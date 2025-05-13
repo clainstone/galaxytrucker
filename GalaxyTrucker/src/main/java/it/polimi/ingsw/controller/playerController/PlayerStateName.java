@@ -276,8 +276,17 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Activate your shield";
         }
+    },
+ROLL_DICE{
+    @Override
+    public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+        return new RollDiceOneTimeState(game, playerFiniteStateMachine, this);
     }
-
+    @Override
+    public String getAction() {
+        return "Roll the dice";
+    }
+}
     ;
 
 

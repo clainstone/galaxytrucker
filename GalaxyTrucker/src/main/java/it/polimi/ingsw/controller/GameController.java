@@ -14,10 +14,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.HashMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Phaser;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 public class GameController implements Controller {
     /*
@@ -31,6 +28,9 @@ public class GameController implements Controller {
     private TurnHandlerContainer turnHandlerContainer;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
+
+    private final CountDownLatch countDownLatch= new CountDownLatch(1);
+
     private static Logger logger = LogManager.getLogger(GameController.class);
 
 
@@ -133,6 +133,15 @@ public class GameController implements Controller {
      */
     public void handleTurn(){
         turnHandlerContainer.handleTurn();
+    }
+
+    /**
+     * Retrieves the current instance of the {@link CountDownLatch} associated with the {@code GameController}.
+     * The {@code CountDownLatch} is used to synchronize game-related threads by coordinating their access to shared resources.
+     * @return the {@link CountDownLatch} instance used for synchronizing game operations.
+     */
+    public CountDownLatch getCountDownLatch() {
+        return countDownLatch;
     }
 
 }
