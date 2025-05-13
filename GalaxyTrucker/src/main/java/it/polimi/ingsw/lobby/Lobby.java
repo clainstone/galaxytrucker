@@ -52,8 +52,8 @@ public class Lobby {
 
         //Creates the corresponding command
         CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH,
-                "[num_of_players : NUMBER],[trial_game : BOOLEAN]",
-                new ArrayList<>(List.of("num_of_players", "trial_game")));
+                "<num_of_players(2-4), <trial_game>(true|false)>",
+                "choose number of players and type of the game");
 
         //Adds the command to his registry
         commandRegistry.addCommand(commandDefinition);
@@ -129,8 +129,14 @@ public class Lobby {
         if (maxPlayers == null) {
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             try {
-                int num = Integer.parseInt(inputCommand.getAttributesMap().get("num_of_players"));
-                gameType = Parser.parseToBoolean(inputCommand.getAttributesMap().get("trial_game"));
+
+                //0
+                int num = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+                //1
+                gameType = Parser.parseToBoolean(inputCommand.getAttributesList().get(1));
+
+
                 if (num > 4 || num < 2) {
                     messageBean.setPrompt("Please enter a number between 2 and 4");
                     send(messageBean);
@@ -140,7 +146,7 @@ public class Lobby {
                 isOpen = true;
                 stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
                 send(messageBean);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
                 send(messageBean);
                 return;
