@@ -319,6 +319,7 @@ public class Player implements Serializable {
      */
     public int getShotsCoordinate() {
         return shotsCoordinate;
+
     }
 
     /**

@@ -51,7 +51,11 @@ public class Cannon extends ShipComponent implements Serializable {
         isActive = false;
     }
 
+    /**
+     * Determines if the Cannon is active and is configured as a double cannon.
+     * @return true if the Cannon is both active and double, false otherwise.
+     */
     public boolean isActive() {
-        return this.isActive && this.isDouble;
+        return this.isActive;
     }
 }

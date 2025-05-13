@@ -10,6 +10,7 @@ import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -40,97 +41,56 @@ public class MeteorActivatingCannonState extends PlayerState {
                 "stop activating your cannons"), this::stopActivatingCannons);
     }
 
+    /**
+     * Stops the activation process of the cannons by determining if a shot has hit a target,
+     * if the ship is protected by active cannons.
+     * @param inputCommand the command received.
+     */
     private void stopActivatingCannons(InputCommand inputCommand) {
         try {
-            ArrayList<Direction> protectedDirections = getPlayer().getShip().calcCannonProtectedDirections();
+
+            //Gets the protected coordinate by cannons given the direction of the meteor
+            ArrayList<Integer> protectedCoordinates = getPlayer().getShip().calcCannonProtectedCoordinates(shotDirection);
+
+            //Gets the coordinate of the component that could be hit.
             Coordinates coordinates = getPlayer().getShip().isHitShot(shotDirection, shotCoordinate);
-            if (shotDirection.equals(Direction.TOP)) {
-                if (coordinates != null) {
-
-                    ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinates);
-                    if (shipComponent.getNorth().getType().equals(SideType.CANNON_HEAD)) {
-                        Cannon cannon = (Cannon) shipComponent;
-                        if (cannon.isDouble() && cannon.isActive()) {
-                            survived();
-                        } else if (!cannon.isDouble()) {
-                            survived();
-                        } else {
-                            shipComponent.setIsSoldered(false);
-                            getPlayer().getShip().removeComponentAt(coordinates);
-                            getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
-                            messageBean.setPlayer(getPlayer());
-                            if (getPlayer().getShip().checkFragmentation()) {
-                                fragmentationLogic();
-                            } else {
-                                messageBean.setPlayer(getPlayer());
-                                sendMessage("Your ship has not been fragmented");
-                                handleTurn();
-                            }
-                        }
-
-                    } else {
-                        shipComponent.setIsSoldered(false);
-                        getPlayer().getShip().removeComponentAt(coordinates);
-                        getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
-                        messageBean.setPlayer(getPlayer());
-                        if (getPlayer().getShip().checkFragmentation()) {
-                            fragmentationLogic();
-                        } else {
-                            messageBean.setPlayer(getPlayer());
-                            sendMessage("Your ship has not been fragmented");
-                            handleTurn();
-                        }
-                    }
-
-                } else {
-                    logger.error("Invalid behaviour");
+            if(coordinates!=null){
+                //OK
+                ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinates);
+                if(protectedCoordinates.contains(shotCoordinate)){
+                   //Cannon worked correctly and destroyed the meteor.
+                    messageBean.setPlayer(getPlayer());
+                    sendMessage("Your ship has not been hit");
+                    handleTurn();
                 }
-            } else {
-                if(coordinates != null) {
-                    if(protectedDirections.contains(shotDirection)){
-                        messageBean.setPlayer(getPlayer());
-                        sendMessage("Your shield worked correctly, the shot didn't hit you");
-                        handleTurn();
+
+                else{
+                    //KO
+                    shipComponent.setIsSoldered(false);
+                    getPlayer().getShip().removeComponentAt(coordinates);
+                    getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
+                    messageBean.setPlayer(getPlayer());
+                    if(getPlayer().getShip().checkFragmentation()){
+                        sendMessage("You ship has been fragmented");
+                        playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
                     }
                     else{
-                        ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinates);
-                        shipComponent.setIsSoldered(false);
-                        getPlayer().getShip().removeComponentAt(coordinates);
-                        getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
-                        if(getPlayer().getShip().checkFragmentation()){
-                            //The ship has been fragmented
-
-                            messageBean.setPlayer(getPlayer());
-                            sendMessage("You ship has been fragmented");
-                            playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
-                        }
-                        else{
-                            messageBean.setPlayer(getPlayer());
-                            sendMessage("Your ship has not been fragmented");
-                            handleTurn();
-                        }
+                        messageBean.setPlayer(getPlayer());
+                        sendMessage("Your ship has not been fragmented");
+                        handleTurn();
                     }
                 }
-                else{
-                    logger.error("Invalid behaviour");
-                }
             }
-
-        } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
-            logger.error("Invalid behaviour");
+            else{
+                logger.error("Invalid behaviour");
+            }
+        }
+        catch(InvalidIndexException | EmptyCoordinatesException | SolderedComponentException e) {
+            logger.error("This should not happen");
         }
     }
 
-    private void fragmentationLogic() {
-        sendMessage("You ship has been fragmented");
-        playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
-    }
 
-    private void survived() {
-        messageBean.setPlayer(getPlayer());
-        sendMessage("Your ship has not been fragmented");
-        handleTurn();
-    }
 
     @Override
     protected void automaticAction() {

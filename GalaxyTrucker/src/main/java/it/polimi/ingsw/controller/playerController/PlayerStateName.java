@@ -3,6 +3,7 @@ package it.polimi.ingsw.controller.playerController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard.MeteorActivatingCannonState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
@@ -228,6 +229,17 @@ public enum PlayerStateName implements Serializable {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ActivatingCannonsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Activate your double cannons";
+        }
+    },
+    METEOR_ACTIVATING_CANNONS {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new MeteorActivatingCannonState(game, playerFiniteStateMachine, this);
         }
 
         @Override

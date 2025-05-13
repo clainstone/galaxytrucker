@@ -774,8 +774,8 @@ public class Ship implements Serializable {
      *
      * @return An ArrayList of Direction objects representing the protected directions.
      */
-    public ArrayList<Direction> calcCannonProtectedDirection() {
-        return shipGrid.calcCannonProtectedDirections();
+    public ArrayList<Integer> calcCannonProtectedDirection(Direction direction) {
+        return shipGrid.calcCannonProtectedCoordinates(direction);
     }
 
 
@@ -833,13 +833,13 @@ public class Ship implements Serializable {
     /**
      * Calculates and returns a list of directions that are protected by active cannons.
      * The method checks the state and orientation of each cannon to determine the directions
-     * they protect.
+     * they protect, then shutdown all double cannons
      * @return an ArrayList of {@code Direction} objects representing the directions
      *         protected by the cannons based on their states and configurations.
      *         Returns an empty list if no directions are protected.
      */
-    public ArrayList<Direction> calcCannonProtectedDirections() {
-        return shipGrid.calcCannonProtectedDirections();
+    public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
+        return shipGrid.calcCannonProtectedCoordinates(direction);
     }
 }
 
@@ -869,9 +869,16 @@ class FragmentationChecker {
      */
     HashMap<Node, LinkedList<Node>> adjacencyMap;
 
+    /**
+     * A map that associates specific coordinates in the ship's grid to corresponding nodes
+     * representing ship components within a graph structure.
+     */
     HashMap<Coordinates, Node> nodesMap;
 
     //This list is updated every time that a search has done
+    /**
+     * A collection of nodes that are marked as "black" during the graph BFS search() method.
+     */
     HashSet<Node> blackNodes;
 
     private static Logger logger = LogManager.getLogger(FragmentationChecker.class);

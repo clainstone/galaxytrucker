@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 /*
 Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzione a quella delle carte),
- il gameContexBean viene inizializzato con tutti valori null, é tipo una cache
+ il gameContextBean viene inizializzato con tutti valori null, é tipo una cache
  */
 
 /**

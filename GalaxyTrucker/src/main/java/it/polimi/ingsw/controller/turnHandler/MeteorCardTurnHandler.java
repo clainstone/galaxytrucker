@@ -31,11 +31,16 @@ public class MeteorCardTurnHandler extends TurnHandler {
         meteorList = new ArrayList<>();
         meteorIndex = 0;
         playersActivating = 0;
+        registeredPlayers=0;
     }
 
     @Override
     protected void handle() {
-
+        registeredPlayers++;
+        if(registeredPlayers==playersActivating) {
+            meteorIndex++;
+            meteorCardLogic();
+        }
     }
 
     @Override
@@ -85,15 +90,20 @@ public class MeteorCardTurnHandler extends TurnHandler {
                             }
                         }
                         else{
-
+                            playersActivating++;
+                            player.setShotsCoordinate(coordinate);
+                            player.setShotsDirection(direction);
+                            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACTIVATING_CANNONS);
                         }
                     } catch (EmptyCoordinatesException | InvalidIndexException e) {
                        logger.error("Invalid behaviour");
                     }
 
                 }
-
-
+            }
+            if(playersActivating==0) {
+                registeredPlayers=-1;
+                handle();
             }
         }
     }
