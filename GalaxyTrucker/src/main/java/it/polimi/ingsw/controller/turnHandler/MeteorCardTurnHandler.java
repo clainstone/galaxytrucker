@@ -50,6 +50,8 @@ public class MeteorCardTurnHandler extends TurnHandler {
     }
 
     private void meteorCardLogic() {
+        registeredPlayers=0;
+        playersActivating=0;
         if (meteorIndex >= meteorList.size()) {
             coreFunction();
         } else {
@@ -67,7 +69,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
                 coordinate = yConverter(result);
 
             for (Player player : game.getActivePlayerList()) {
-                Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
+                Coordinates coordinates = player.getShip().isHitShot(direction, coordinate);
 
                 //The ship has been hit
                 if(coordinates!=null){
@@ -76,7 +78,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
                         if (meteor.getMeteorSize().equals(Size.SMALL)) {
                             if(direction.equals(Direction.LEFT) && shipComponent.getWest().isConnector() ||
                                     direction.equals(Direction.BOTTOM) && shipComponent.getSouth().isConnector() ||
-                                    direction.equals(Direction.LEFT) && shipComponent.getEast().isConnector() ||
+                                    direction.equals(Direction.RIGHT) && shipComponent.getEast().isConnector() ||
                                     direction.equals(Direction.TOP) && shipComponent.getNorth().isConnector()){
                                 playersActivating++;
                                 player.setShotsCoordinate(coordinate);
