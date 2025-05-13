@@ -36,6 +36,7 @@ public class AttributeExtractorVisitor implements Serializable {
     private ArrayList<Criterion> criterionList;
     private ArrayList<Penalty> penaltyList;
     private ArrayList<CannonFire> shotsList;
+    private ArrayList<Meteor> meteorList;
 
 
     public AttributeExtractorVisitor(Game game) {
@@ -79,7 +80,11 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(MeteorCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.meteorList = card.getMeteorsList();
     }
 
     public void visit(OpenSpaceCard card) {

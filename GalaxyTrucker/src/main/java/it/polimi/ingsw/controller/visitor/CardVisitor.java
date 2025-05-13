@@ -9,6 +9,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.turnHandler.CombatZoneTurnHandler;
+import it.polimi.ingsw.controller.turnHandler.MeteorCardTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.model.Game.Game;
@@ -47,7 +48,8 @@ public class CardVisitor {
     }
 
     public void visit(MeteorCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new MeteorCardTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(OpenSpaceCard card) {

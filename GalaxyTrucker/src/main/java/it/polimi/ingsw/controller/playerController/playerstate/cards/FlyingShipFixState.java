@@ -71,8 +71,7 @@ public class FlyingShipFixState extends PlayerState {
             }
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
-
-
+            sendErrorMessage("Invalid input");
         }
     }
 
@@ -120,7 +119,7 @@ public class FlyingShipFixState extends PlayerState {
             return false;
         }
         else{
-            throw new NullPointerException();
+            throw new IllegalStateException();
         }
     }
 

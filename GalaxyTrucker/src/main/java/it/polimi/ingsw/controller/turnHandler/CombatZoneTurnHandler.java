@@ -48,7 +48,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     @Override
     public void start() {
 
-        criterionIndex = 0;
+        criterionIndex = -1;
         //Gets the first criterion from the criterion list in the attributes extractor
         currentCriterion = game.getAttributeExtractorVisitor().getCriterionList().get(criterionIndex);
         currentPenalty = game.getAttributeExtractorVisitor().getPenaltyList().get(criterionIndex);
@@ -289,6 +289,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
                             //The ship has been fragmented, so the player needs to remove tiles.
                             playerState = PlayerStateName.FLYING_SHIP_FIX;
                             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
+                            shotIndex++;
+                            return;
                         }
                     } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
                         //Catch clause should be impossible due to checks that has been done before
@@ -302,6 +304,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
                     //Transitions to the state where he can activate shields
                     playerState = PlayerStateName.ACTIVATING_SHIELDS;
                     gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
+                    shotIndex++;
+                    return;
                 }
             } else {
                 //The player is safe because the shot missed his ship
