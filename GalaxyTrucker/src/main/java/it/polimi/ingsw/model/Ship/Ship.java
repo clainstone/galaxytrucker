@@ -219,18 +219,42 @@ public class Ship implements Serializable {
      */
     public int getBatteryCharges() {
         batteryCharges = 0; // stesso ragionamento per degli altri casi
-        ArrayList<Battery> list = shipGrid.getBatteriesContainer();
+        ArrayList<Battery> list = shipGrid.getBatteries();
         for (Battery battery : list) {
             batteryCharges += battery.getCurrentCharge();
         }
         return batteryCharges;
     }
 
+    public ArrayList<Battery> getBatteries() {
+        return shipGrid.getBatteries();
+    }
+
+    public ArrayList<Engine> getEngines() {
+        return shipGrid.getEngines();
+    }
+
+    public ArrayList<Cabin> getCabins() {
+        return shipGrid.getCabins();
+    }
+
+    public ArrayList<Cannon> getCannons() {
+        return shipGrid.getCannons();
+    }
+
+    public ArrayList<Shield> getShields() {
+        return shipGrid.getShields();
+    }
+
+    public ArrayList<CargoBay> getCargoBays() {
+        return shipGrid.getCargoBayes();
+    }
+
     /**
      * Returns the list of all battery containers of the ship
      */
     public ArrayList<Battery> getBatteriesContainer() {
-        return shipGrid.getBatteriesContainer();
+        return shipGrid.getBatteries();
     }
 
     //public ArrayList<Cabin> getCabins() {}

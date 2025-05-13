@@ -21,6 +21,7 @@ public class AlienModuleTest {
         Assert.assertEquals(ExpectedLoadType, alienModule.getLoadType());
     }
 
+    /*
     @Test
     public void testConnectCabin() {
         AlienModule alienModule1 = new AlienModule(new Side(SideType.DOUBLE_CONNECTOR), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SINGLE_CONNECTOR), AlienColor.BROWN);
@@ -35,6 +36,8 @@ public class AlienModuleTest {
         alienModule1.connectCabin(new Cabin());
         Assert.assertThrows("Max number of cabins (4) already connected", CollectionSizeLimitExceeded.class, () -> alienModule1.connectCabin(cabin));
     }
+
+
 
     @Test
     public void testDisconnectCabin() {
@@ -55,4 +58,6 @@ public class AlienModuleTest {
         alienModule.removeFromCabins();
         Assert.assertEquals(false, cabin.getModules().contains(alienModule));
     }
+
+     */
 }

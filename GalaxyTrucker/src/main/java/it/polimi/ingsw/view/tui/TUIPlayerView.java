@@ -52,7 +52,7 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
-        lightPlayerState = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY.createLightState(this, null);
+        lightPlayerState = new LightPlayerState(this);
         runCli();
     }
 
@@ -119,6 +119,11 @@ public class TUIPlayerView implements PlayerView {
     @Override
     public PlayerStateName getPlayerState() {
         return lightPlayerState.getPlayerStateName();
+    }
+
+    @Override
+    public void setCommandRegistry(CommandRegistry commandRegistry) {
+
     }
 
     /**

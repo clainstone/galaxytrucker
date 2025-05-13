@@ -104,17 +104,6 @@ public enum PlayerStateName implements Serializable {
             return "Now you hand is free";
         }
     },
-    EMPTY_HAND_TRIAL {
-        @Override
-        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new EmptyHandTrialState(game, playerFiniteStateMachine);
-        }
-
-        @Override
-        public String getAction() {
-            return "Now you hand is free";
-        }
-    },
     BUSY_HAND {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {

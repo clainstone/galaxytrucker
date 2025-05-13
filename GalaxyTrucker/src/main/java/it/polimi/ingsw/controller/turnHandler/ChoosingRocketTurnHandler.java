@@ -5,8 +5,6 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandTrialState;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 

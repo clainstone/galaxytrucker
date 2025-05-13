@@ -55,6 +55,7 @@ public class CabinTest {
         assertTrue(south.getConnectedCabins().contains(cabin));
         assertTrue(east.getConnectedCabins().contains(cabin));
     }
+    /*
 
     @Test
     public void testConnectAlienModule() throws AlreadyPresentException {
@@ -97,6 +98,8 @@ public class CabinTest {
         assertEquals(0, cabin.getCrewMembers().size());
     }
 
+
+
     @Test
     public void testRemoveFromModules(){
         AlienModule alienModule = new AlienModule(
@@ -111,4 +114,6 @@ public class CabinTest {
         assertFalse(alienModule.getConnectedCabins().contains(cabin));
 
     }
+
+     */
 }

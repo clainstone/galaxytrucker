@@ -72,7 +72,7 @@ public class CargoBay extends ShipComponent implements Serializable {
 
     public boolean isEmpty(){return this.goods.isEmpty();}
 
-    public boolean addGoods(Goods good) throws BusyException {
+    public void addGoods(Goods good) throws BusyException {
         if((goods.size() < this.capacity)){
             this.goods.add(good);
         }

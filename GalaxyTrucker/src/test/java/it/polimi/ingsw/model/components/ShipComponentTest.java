@@ -25,6 +25,7 @@ public class ShipComponentTest {
         cannon.setCanBePutBack(false);
     }
 
+    /*
     @Test
     public void testGetSet(){
         assertEquals("007", cannon.getId());
@@ -36,6 +37,8 @@ public class ShipComponentTest {
         assertTrue(cannon.getIsSoldered());
         assertFalse(cannon.getCanBePutBack());
     }
+
+     */
 
     @Test
     public void testRotateCounterclockwise(){

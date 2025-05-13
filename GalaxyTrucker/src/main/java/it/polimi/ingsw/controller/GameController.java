@@ -10,6 +10,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.network.Server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,19 +24,19 @@ public class GameController implements Controller {
      * including game state, players, and flight board operations.
      */
     private Game game;
-    private final LinkedBlockingQueue<MessageBean> outboundQueue;
     private ConcurrentHashMap<String, PlayerFiniteStateMachine> playersControllerMap;
     private TurnHandlerContainer turnHandlerContainer;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
+    private Server server;
 
-    private final CountDownLatch countDownLatch= new CountDownLatch(1);
+    private final CountDownLatch countDownLatch = new CountDownLatch(1);
 
     private static Logger logger = LogManager.getLogger(GameController.class);
 
 
-    public GameController(LinkedBlockingQueue<MessageBean> outboundQueue) {
-        this.outboundQueue = outboundQueue;
+    public GameController(Server server) {
+        this.server = server;
     }
 
     /**
@@ -47,7 +48,7 @@ public class GameController implements Controller {
     public void start(InputCommand startMessage) {
         cardVisitor = new CardVisitor(game, this);
         timer = new CustomTimer(this, 30000);
-        this.game = new Game(startMessage, outboundQueue);
+        this.game = new Game(startMessage);
         playersControllerMap = new ConcurrentHashMap<>();
         turnHandlerContainer = new TurnHandlerContainer(this);
         createPlayersController();
@@ -75,17 +76,17 @@ public class GameController implements Controller {
 
     /**
      * Sends a message to the outbound message queue.
+     *
      * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
-        synchronized (outboundQueue) {
-            outboundQueue.offer(message);
-            logger.debug("Sending message: {}", message.getPrompt());
-        }
+        server.processGameMessages(message, this);
+        logger.debug("Sending message: {}", message.getPrompt());
     }
 
     /**
      * Retrieves the current game instance managed by the GameController.
+     *
      * @return the current instance of the Game object.
      */
     public Game getGame() {
@@ -94,12 +95,13 @@ public class GameController implements Controller {
 
     /**
      * Retrieves the {@link PlayerFiniteStateMachine} instance associated with the specified player.
+     *
      * @param player the {@link Player} instance for which the finite state machine is to be retrieved
      * @return the {@link PlayerFiniteStateMachine} associated with the given player, or null if no finite state machine exists for the player
      */
     public PlayerFiniteStateMachine getPlayerFiniteStateMachine(Player player) {
         PlayerFiniteStateMachine playerFiniteStateMachine = playersControllerMap.get(player.getNickname());
-        if(playerFiniteStateMachine == null) logger.error("PlayerFiniteStateMachine should not be null");
+        if (playerFiniteStateMachine == null) logger.error("PlayerFiniteStateMachine should not be null");
         return playerFiniteStateMachine;
     }
 
@@ -114,6 +116,7 @@ public class GameController implements Controller {
 
     /**
      * Retrieves the {@link CustomTimer} instance associated with the {@code GameController}.
+     *
      * @return the {@link CustomTimer} instance used to manage the game timer.
      */
     public CustomTimer getTimer() {
@@ -131,13 +134,14 @@ public class GameController implements Controller {
     /**
      * Handles the current player's turn by delegating the execution to the {@link TurnHandlerContainer}.
      */
-    public void handleTurn(){
+    public void handleTurn() {
         turnHandlerContainer.handleTurn();
     }
 
     /**
      * Retrieves the current instance of the {@link CountDownLatch} associated with the {@code GameController}.
      * The {@code CountDownLatch} is used to synchronize game-related threads by coordinating their access to shared resources.
+     *
      * @return the {@link CountDownLatch} instance used for synchronizing game operations.
      */
     public CountDownLatch getCountDownLatch() {

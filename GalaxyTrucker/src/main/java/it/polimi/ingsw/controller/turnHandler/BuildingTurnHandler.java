@@ -48,9 +48,7 @@ public class BuildingTurnHandler extends TurnHandler {
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
             for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-                if (gameController.getGame().isTrial()) {
-                    finiteStateMachine.transition(PlayerStateName.EMPTY_HAND_TRIAL);
-                } else finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+                finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             }
         } catch (StillRunningTimerException e) {
             logger.error("Can't start an already running timer.");

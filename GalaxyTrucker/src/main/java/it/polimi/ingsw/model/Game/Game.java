@@ -32,7 +32,6 @@ public class Game implements Serializable {
     private transient GameState gameState;
     private FlightBoard flightBoard;
 
-    //REFACTORING : Devi rendere atomiche le transazioni su activePlayerList e defeatedPlayerList e playerNickList.
     private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
@@ -47,29 +46,10 @@ public class Game implements Serializable {
     private int numOfPlayers;
     private static Logger logger = LogManager.getLogger(Game.class);
 
-    /**
-     * @deprecated
-     */
-    public Game(InputCommand startMessage, LinkedBlockingQueue<MessageBean> outboundQueue) {
-        //this.outboundQueue = outboundQueue;
-        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
-        getPlayerNames(startMessage);
-        randomlySetSuperUser();
-        Phaser phaser = new Phaser(0);
-        createPlayers(phaser);
-        flightBoard = new FlightBoard(isTrial, this);
-        gameContextBean = new GameContextBean();
-        attributeExtractorVisitor = new AttributeExtractorVisitor(this);
-        numOfPlayers = activePlayerList.size();
-        logger.debug("The game has been created");
-    }
-
     public Game(InputCommand startMessage) {
-        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
+        isTrial = Parser.parseToBoolean(startMessage.getAttributesList().get(0)); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
-        randomlySetSuperUser();
-        Phaser phaser = new Phaser(0);
-        createPlayers(phaser);
+        createPlayers();
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
@@ -116,33 +96,36 @@ public class Game implements Serializable {
     }
 
     /**
-     * Retrieves the player names from the given message and return the list of such names to the caller
-     *
-     * @param inputCommand the message from which retrieves name
+     * Extracts player nicknames from the provided {@code InputCommand} object
+     * and populates the {@code playerNickList} with the extracted names.
+     * @param inputCommand the {@code InputCommand} object containing the attributes list
      */
     private void getPlayerNames(InputCommand inputCommand) {
-        playerNickList = new ArrayList<String>();
-        HashMap<String, String> attributesMap;
-        attributesMap = inputCommand.getAttributesMap();
+        playerNickList = new ArrayList<>();
+        ArrayList<String> attributesList;
+        attributesList = inputCommand.getAttributesList();
         activePlayerList = new ArrayList<>();
-        if (attributesMap.containsKey("FirstPlayerNick")) {
-            playerNickList.add(attributesMap.get("FirstPlayerNick"));
+        if(attributesList.size() ==3) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
         }
-        if (attributesMap.containsKey("SecondPlayerNick")) {
-            playerNickList.add(attributesMap.get("SecondPlayerNick"));
+        else if(attributesList.size() == 4) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
         }
-        if (attributesMap.containsKey("ThirdPlayerNick")) {
-            playerNickList.add(attributesMap.get("ThirdPlayerNick"));
-        }
-        if (attributesMap.containsKey("FourthPlayerNick")) {
-            playerNickList.add(attributesMap.get("FourthPlayerNick"));
+        else if(attributesList.size() == 5) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
+            playerNickList.add(attributesList.get(4));
         }
     }
 
     /**
      * Creates player objects used in this game.
      */
-    private void createPlayers(Phaser phaser) {
+    private void createPlayers() {
         activePlayerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             new Thread(() -> {

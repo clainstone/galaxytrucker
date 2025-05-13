@@ -87,6 +87,30 @@ public class ShipGrid implements Serializable {
         initializeForbiddenCoordinates(false); //di default e' falso
     }
 
+    public ArrayList<Cabin> getCabins() {
+        return cabins;
+    }
+
+    public ArrayList<CargoBay> getCargoBayes() {
+        return cargoBayes;
+    }
+
+    public ArrayList<Engine> getEngines() {
+        return engines;
+    }
+
+    public ArrayList<Battery> getBatteries() {
+        return batteries;
+    }
+
+    public ArrayList<Cannon> getCannons() {
+        return cannons;
+    }
+
+    public ArrayList<Shield> getShields() {
+        return shields;
+    }
+
     public int getNumOfComponents() {
         int counter = 0;
         for (ArrayList<Optional<ShipComponent>> row : configuration) {

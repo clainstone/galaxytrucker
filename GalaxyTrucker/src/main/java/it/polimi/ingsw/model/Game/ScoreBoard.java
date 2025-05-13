@@ -41,7 +41,7 @@ public class ScoreBoard {
 
     public void sellGoods(Player player){
         int tot = 0;
-        ArrayList<CargoBay>list = player.getShip().getShipgrid().getCargoBays();
+        ArrayList<CargoBay>list = player.getShip().getCargoBays();
         Iterator<CargoBay> iter = list.iterator();
         while(iter.hasNext()){
             ArrayList<Goods> list1 = iter.next().getGoods();

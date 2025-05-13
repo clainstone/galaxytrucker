@@ -9,13 +9,16 @@ import it.polimi.ingsw.model.Game.Game;
 public class WaitState extends PlayerState {
 
     public WaitState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        setName("WAIT_STATE", messageBean);
-        messageBean.setPrompt("Wait for other players moves");
-        clearCommandMap();
+        super(game, playerFiniteStateMachine, playerStateName);
+    }
 
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
 
+    }
+
+    @Override
+    protected void automaticAction() {
 
     }
 }
