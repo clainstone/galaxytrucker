@@ -102,8 +102,10 @@ public abstract class PlayerState {
             this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
             this.messageBean.setMessageId(message.getMessageId());
 
-            //Executes the command
+            //Gets the command from the command map
             Command command = commandByName.get(message.getCommand());
+
+            //executes the command
             command.execute(message);
         } else {
             MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
@@ -260,6 +262,7 @@ public abstract class PlayerState {
             //0
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
             x = xConverter(xExt);
+
             //1
             int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
             y = yConverter(yExt);

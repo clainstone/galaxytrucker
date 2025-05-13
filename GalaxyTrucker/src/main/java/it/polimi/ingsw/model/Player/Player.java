@@ -35,6 +35,9 @@ public class Player implements Serializable {
     private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
+    private int crewMembersToBeRemoved;
+
+    private boolean decidedToLand;
 
     //This is used to store goods that can be take from a planet or for other cards effects
     private ArrayList<Goods> temporaryGoods;
@@ -297,6 +300,7 @@ public class Player implements Serializable {
      * Updates the temporary goods associated with the player.
      * These goods remain in this temporary storage until the player decides how to arrange them
      * in the available cargo bays or until they are lost due to insufficient storage capacity.
+     *
      * @param temporaryGoods the list of goods to be temporarily assigned to the player
      */
     public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
@@ -307,6 +311,7 @@ public class Player implements Serializable {
      * Retrieves the list of temporary goods associated with the player.
      * Temporary goods are items that the player has not yet placed
      * in their available storage or allocated within their spaceship.
+     *
      * @return the list of temporary goods associated with the player
      */
     public ArrayList<Goods> getTemporaryGoods() {
@@ -315,6 +320,7 @@ public class Player implements Serializable {
 
     /**
      * Retrieves the shot coordinate, from planets or enemies shots.
+     *
      * @return the coordinate (x or y) not the couple.
      */
     public int getShotsCoordinate() {
@@ -324,6 +330,7 @@ public class Player implements Serializable {
 
     /**
      * Sets the coordinate (x or y) representing shot position(planet or enemies shots).
+     *
      * @param shotsCoordinate the shot coordinate to be assigned
      */
     public void setShotsCoordinate(int shotsCoordinate) {
@@ -332,6 +339,7 @@ public class Player implements Serializable {
 
     /**
      * Retrieves the direction of the shot.
+     *
      * @return the direction of the shots, represented by a value of the Direction enum
      */
     public Direction getShotsDirection() {
@@ -340,10 +348,44 @@ public class Player implements Serializable {
 
     /**
      * Updates the direction of the shots associated with the player.
+     *
      * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
      */
     public void setShotsDirection(Direction shotsDirection) {
         this.shotsDirection = shotsDirection;
     }
+
+    /**
+     * Retrieves the number of remaining crew members to be removed as a penalty for the player.
+     * @return the number of crew members to be removed
+     */
+    public int getCrewMembersToBeRemoved() {
+        return crewMembersToBeRemoved;
+    }
+
+    /**
+     * Sets the number of crew members to be removed for the player due to a penalty.
+     * @param crewMembersToBeRemoved the number of crew members to be removed
+     */
+    public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
+        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
+    }
+
+    /**
+     * Determines whether the player has decided to land.
+     * @return true if the player has decided to land, false otherwise
+     */
+    public boolean decidedToLand() {
+        return decidedToLand;
+    }
+
+    /**
+     * Updates the status indicating whether the player has decided to land.
+     * @param decidedToLand the new status; true if the player has decided to land, false otherwise
+     */
+    public void setDecidedToLand(boolean decidedToLand) {
+        this.decidedToLand = decidedToLand;
+    }
+
 
 }

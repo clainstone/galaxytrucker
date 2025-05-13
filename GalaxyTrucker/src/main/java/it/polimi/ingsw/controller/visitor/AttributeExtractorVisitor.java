@@ -55,7 +55,13 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(AbandonedShipCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.gainedCredits = card.getGainedCredits().get();
+        this.lostCrewMembers = card.getLostCrewMembers().get();
+        this.lostDays = card.getLostDays().get();
     }
 
     public void visit(AbandonedStationCard card) {
@@ -148,6 +154,14 @@ public class AttributeExtractorVisitor implements Serializable {
 
     public ArrayList<Meteor> getMeteorList(){
         return meteorList;
+    }
+
+    public int getLostCrewMembers(){
+        return lostCrewMembers;
+    }
+
+    public int getCredits(){
+        return gainedCredits;
     }
 
 

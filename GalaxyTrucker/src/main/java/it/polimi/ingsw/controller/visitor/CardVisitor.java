@@ -8,10 +8,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
-import it.polimi.ingsw.controller.turnHandler.CombatZoneTurnHandler;
-import it.polimi.ingsw.controller.turnHandler.MeteorCardTurnHandler;
-import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
-import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
+import it.polimi.ingsw.controller.turnHandler.*;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -31,7 +28,8 @@ public class CardVisitor {
     }
 
     public void visit(AbandonedShipCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new AbandonedShipTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(AbandonedStationCard card) {

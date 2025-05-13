@@ -27,7 +27,7 @@ public class ChoosingPlanetState extends PlayerState {
 
     @Override
     protected void initializeCommands(MessageBean messageBean) {
-        initializeCommand(new CommandDefinition(CommandName.CH, "<index>", "choose a planet"), this::choosePlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.CH, "<index>(1-5)", "choose a planet"), this::choosePlanetCommand);
         initializeCommand(new CommandDefinition(CommandName.S, "", "stop choosing planet"), this::stopChoosingPlanetCommand);
     }
 
@@ -45,14 +45,16 @@ public class ChoosingPlanetState extends PlayerState {
     private void choosePlanetCommand(InputCommand inputCommand) {
         try {
 
-            //0(index shown to players are always 1-based)
+            //0
             int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //Conversion from 1-based to 0-based
             int index = indexExt - 1;
 
             GameContextBean gameContextBean = game.getGameContextBean();
             synchronized (gameContextBean) {
                 HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
-                if (planetMap.get(index) != null) {
+                if ( planetMap.containsKey(index) && planetMap.get(index) != null) {
                     getPlayer().setPlanetChosen(planetMap.get(index));
                     getPlayer().setTemporaryGoods(planetMap.get(index).getGoodsList());
                     planetMap.put(index, null);

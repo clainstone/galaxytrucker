@@ -53,6 +53,8 @@ public class MovingGoodsState extends PlayerState {
         try {
             //0
             int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //conversion from 1-based to 0-based
             int index = indexExt - 1;
 
             //1
@@ -64,6 +66,8 @@ public class MovingGoodsState extends PlayerState {
             int y = yConverter(yExt);
 
             ArrayList<Goods> goodsList = getPlayer().getTemporaryGoods();
+
+            //Removes the good from the temporary list
             Goods good = goodsList.remove(index);
             getPlayer().getShip().addGoodAt(new Coordinates(x, y), good);
             messageBean.setPlayer(getPlayer());
