@@ -157,6 +157,7 @@ public abstract class PlayerState {
         initializeCommands(messageBean);
         setStateName(messageBean);
         setCommandRegistry(messageBean);
+        updatePlayerField(messageBean);
         send(messageBean);
     }
 
@@ -179,6 +180,15 @@ public abstract class PlayerState {
     protected void initializeCommand(CommandDefinition commandDefinition, Command command) {
         commandRegistry.addCommand(commandDefinition);
         commandByName.put(commandDefinition.getName(), command);
+    }
+
+    /**
+     * Updates the player information in the specified MessageBean instance by
+     * associating it with the player instance in the server
+     * @param messageBean the MessageBean instance to be sent to the player as a delta
+     */
+    protected void updatePlayerField(MessageBean messageBean) {
+        messageBean.setPlayer(getPlayer());
     }
 
     /**

@@ -10,6 +10,9 @@ import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 public class ChoosingToLandState extends PlayerState {
+    private final String ABANDONED_SHIP_CARD_NAME = "ABANDONED_SHIP_CARD";
+    private final String ABANDONED_STATION_CARD_NAME = "ABANDONED_STATION_CARD";
+
 
     public ChoosingToLandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -34,7 +37,13 @@ public class ChoosingToLandState extends PlayerState {
                 getPlayer().setDecidedToLand(true);
                 messageBean.setPlayer(getPlayer());
                 sendMessage("You decided to land");
-                playerFiniteStateMachine.transition(PlayerStateName.REMOVING_CREW);
+                if(game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)){
+                    playerFiniteStateMachine.transition(PlayerStateName.REMOVING_CREW);
+                }
+                else if(game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)){
+                    playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
+                }
+
             }
             else if(attribute.equals("no")){
                 sendMessage("You decided to not land");

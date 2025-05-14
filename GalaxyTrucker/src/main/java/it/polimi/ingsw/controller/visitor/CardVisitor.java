@@ -33,7 +33,8 @@ public class CardVisitor {
     }
 
     public void visit(AbandonedStationCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new AbandonedStationTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(CombatZoneCard card) {
