@@ -50,11 +50,6 @@ public class TUIPlayerView implements PlayerView {
     private String lastPromptArrivedFromServer;
 
     public static void main(String[] args) {
-        String leftAligned = String.format("|%10s %-10s|", "\u001B[31m" + "STAZIONE" + "\u001B[0m", "Abba");
-        String rightAligned = String.format("|%-10s|", "Travel days lost: 1");
-        System.out.println(leftAligned);
-        System.out.println(rightAligned);
-
         new TUIPlayerView();
     }
 
