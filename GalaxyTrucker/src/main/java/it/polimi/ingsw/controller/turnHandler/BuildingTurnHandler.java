@@ -4,56 +4,28 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.DrawCardShuffleState;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.ArrayList;
 
 public class BuildingTurnHandler extends TurnHandler {
 
-    private int startingPlayers;
-    private int registeredPlayers;
+    private static Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
 
-
-    public BuildingTurnHandler(GameController gameController) {
-        super(gameController);
-        startingPlayers=game.getActivePlayerList().size();
+    public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
+        super(gameController, turnHandlerContainer);
         registeredPlayers=0;
     }
 
-//COSA STAVO FACENDO : STO LEVANDO OGNI SINGOLA TRANSIZIONE ALLO STATO DI WAIT, SI FA PRIMA A LEVARI I COMANDI, COSI LA IL VIEWMODEL RIMANE IN QUELLO STATO
-    //E NON DEVO CAMBIARE LA LOGICA DI VISUALIZZAZIONE PER OGNI STATO DI WAIT, INOLTRE SI EVITANO SPAM DI CAMBI DI STATO DA WAIT A NON WAIT
-
-
-
-
-
-
-    //GUARDA QUI----------------------------------
-    //queste qui sotto sono tutte cose che sono fatte dal turnHandler
-                /*
-                if(!getGame().isTrial()) {gameContextBean.setCurrentTimerPosition(1);}
-                gameContextBean.setFirstDeckHolder("null");
-                gameContextBean.setSecondDeckHolder("null");
-                gameContextBean.setThirdDeckHolder("null");
-                initializeLastPlacedComponents(gameContextBean);
-                */
-    //playerFiniteStateMachine.getGameController().getTimer().start(); NON VA BENE, VIENE FATTO DIRETTAMENTE DAL TURNHANDLER
-
-    //É QUESTO STATO CHE GESTISCE LE CALLBACK DEI VARI TIMER, MOLTO PIÚ COMODO E CENTRALIZZATO.
-
     @Override
-    public synchronized void handleTurn() {
-        Game game = getGameController().getGame();
-        Player firstPlayer;
+    protected void handle() {
         registeredPlayers++;
         if(registeredPlayers==startingPlayers){
-            firstPlayer = game.getFlightRoute().getFirstPlayer();
-            firstPlayer.getLock().lock();
-            PlayerFiniteStateMachine finiteStateMachine = getGameController().getPlayerFiniteStateMachine(firstPlayer);
-            //il prossimo turnHandler viene settato non appena la carta viene girata
-            finiteStateMachine.transition(new DrawCardShuffleState(getGameController().getGame(), finiteStateMachine));
-            firstPlayer.getLock().unlock();
+            coreFunction();
         }
     }
 
@@ -62,18 +34,25 @@ public class BuildingTurnHandler extends TurnHandler {
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean();
         synchronized (gameContextBean) {
-            gameContextBean.setCurrentTimerPosition(1);
-            gameContextBean.setFirstDeckHolder("null");
-            gameContextBean.setSecondDeckHolder("null");
-            gameContextBean.setThirdDeckHolder("null");
+
+            //Timer position starts from zero and increase every time it is started.
+            gameContextBean.setCurrentTimerPosition(0);
+            gameContextBean.setFirstDeckHolder(null);
+            gameContextBean.setSecondDeckHolder(null);
+            gameContextBean.setThirdDeckHolder(null);
         }
         try {
             messageBean.setTriggerTimer(true);
-            messageBean.setPrompt("Someone said Start, game has started.");
-            sendToAll(messageBean);
-            getGameController().getTimer().start();
+            send(messageBean);
+            gameController.getTimer().start();
+            ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
+            for (Player player : activePlayers) {
+                PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
+                finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+            }
         } catch (StillRunningTimerException e) {
-            throw new RuntimeException(e);
+            logger.error("Can't start an already running timer.");
         }
+
     }
 }

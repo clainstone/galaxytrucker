@@ -1,7 +1,11 @@
 package it.polimi.ingsw.model.Board;
 
+import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.model.Player.Player;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import javax.swing.text.Position;
 import java.io.Serializable;
@@ -14,7 +18,9 @@ import java.util.*;
  */
 
 public class FlightRoute implements Serializable {
-    private int sizeroute;
+
+    private static Logger logger = LogManager.getLogger(FlightRoute.class);
+
     /**
      * Represents the first starting position on this level game
      */
@@ -36,7 +42,7 @@ public class FlightRoute implements Serializable {
      * * player1 has an advantage over the player2. Positions of players are changed dynamically by
      * function. Every position in the route is not module maxPos, so it can theoretically go from minus infinite to plus infinite
      */
-    private ArrayList<Player> playersOrderList;
+    private ArrayList<LightPlayer> playersOrderList;
     /**
      * Represents the maximum number of slots of the flight route considering the level
      * of the game
@@ -49,7 +55,6 @@ public class FlightRoute implements Serializable {
      * @param trialRun is true if this is a trialRun
      */
     public FlightRoute(boolean trialRun) {
-        sizeroute = 0;
         firstStartingPos = 0;
         if (trialRun) {
             secondStartingPos = -2;
@@ -63,11 +68,6 @@ public class FlightRoute implements Serializable {
             maxPos = 24;
         }
         playersOrderList = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            playersOrderList.add(null);
-        }
-
-
     }
 
     /**
@@ -78,14 +78,15 @@ public class FlightRoute implements Serializable {
 
 
     /**
-     * Sets the starting position of a player right after he ended building his ship; it is invoked once for
-     * each player.
-     *
-     * @param player         the player that is choosing his position
-     * @param positionChosen the position that the player wants to occupy in the flightRoute, this value can go from 1 to 4
-     * @throws AlreadyTakenPositionException if the player has chosen an occupied position in the flightRoute
+     * Sets the starting position for a player in the flight route. This method ensures that
+     * the position chosen is valid and not already occupied by another player. If the position
+     * is available, the player is added to the flight route, and the list of players is sorted
+     * based on their positions.
+     * @param nick the nickname of the player who is choosing a starting position
+     * @param positionChosen the desired starting position for the player (1-based index)
+     * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
      */
-    public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
+    public synchronized void setStartingPos(String nick, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
         // the first player that has finished to build can either choose to be in the last position
         int effectivePositionChosen;
         if (positionChosen == 1)
@@ -93,11 +94,11 @@ public class FlightRoute implements Serializable {
         else if (positionChosen == 2) effectivePositionChosen = secondStartingPos;
         else if (positionChosen == 3) effectivePositionChosen = thirdStartingPos;
         else effectivePositionChosen = fourthStartingPos;
-        if(playersOrderList.get(positionChosen-1) != null) {
-            throw new AlreadyTakenPositionException("You can't start from this position, its occupied");}
-        playersOrderList.set(positionChosen - 1, player);
-        sizeroute++;
-        player.setPlayerPos(effectivePositionChosen);
+        if(!findPositionConflicts(effectivePositionChosen)) {
+            playersOrderList.add(new LightPlayer(nick, effectivePositionChosen));
+            playersOrderList.sort(new PositionComparator());
+        }
+        else throw new AlreadyTakenPositionException("That position on the flight route is busy");
     }
 
     /**
@@ -107,14 +108,14 @@ public class FlightRoute implements Serializable {
      * @param steps  number of forward or backward steps in the FlightRoute
      * @return the index of the next empty box reachable considering other player's position
      */
-    protected int nextEmptyPosition(Player player, int steps) {
+    int nextEmptyPosition(LightPlayer player, int steps) {
         int counter = steps; //counter variables represents how many steps are needed to move the player forward according to game's rules
         boolean isSomeonePresent = false; //this is used in the next for loop to indicate if there is another player in startPos position
         if (steps > 0) {
             int startPos = player.getPlayerPos() + 1;//to start the player is temporary moved forward of one position
             while (counter > 0) {
                 isSomeonePresent = false;
-                for (int i = 0; i < sizeroute; i++) {
+                for (int i = 0; i < playersOrderList.size(); i++) {
                     if (i != playersOrderList.indexOf(player)) {
                         if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                             startPos++;
@@ -134,7 +135,7 @@ public class FlightRoute implements Serializable {
             counter = -counter;
             while (counter > 0) {
                 isSomeonePresent = false;
-                for (int i = 0; i < sizeroute; i++) {
+                for (int i = 0; i < playersOrderList.size(); i++) {
                     if (i != playersOrderList.indexOf(player)) {
                         if (Math.floorMod(startPos, maxPos) == Math.floorMod((playersOrderList.get(i).getPlayerPos()), maxPos)) {
                             startPos--;
@@ -155,8 +156,8 @@ public class FlightRoute implements Serializable {
     /**
      * This method is used to check if a player has been doubled
      */
-    public boolean checkDoubled(Player player) {
-        int index = playersOrderList.indexOf(player);
+    public synchronized boolean checkDoubled(String playerNick) {
+        int index = playersOrderList.indexOf(getLightPlayer(playerNick));
         if (index == 0) return false;
         for (int i = 0; i < index; i++) {
             if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(index).getPlayerPos() > maxPos)
@@ -165,96 +166,129 @@ public class FlightRoute implements Serializable {
         return false;
     }
 
-    /**
-     * This method is used to set the firstPlayer attribute
-     */
-    private void setFirstPlayer() {
-        playersOrderList.getFirst().setFirstPlayer(true);
-        for (int i = 1; i < sizeroute; i++) {
-            playersOrderList.get(i).setFirstPlayer(false);
-        }
-    }
 
     /**
-     * Modify player's position in the flightRoute.
+     * Updates the position of a player in the flight route based on the given steps.
+     * Sorts the list of players in descending order of their positions after updating.
+     * Throws an IllegalStateException if there are no players in the flight route.
      *
-     * @param player the player whose position I want to modify
-     * @param steps  number of forward or backward steps in the FlightRoute
-     * @throws IllegalStateException if the flight route has no players.
+     * @param nick  the nickname of the player whose position needs to be updated
+     * @param steps the number of steps to move the player forward or backward in the flight route
+     * @throws IllegalStateException if there are no players in the flight route
      */
-    public void addPlayerPos(Player player, int steps) throws IllegalStateException {
+    public synchronized void addPlayerPos(String nick, int steps) throws IllegalStateException {
         if (playersOrderList.isEmpty()) {
             throw new IllegalStateException("There are no players in this route");
         }
-        int tmp = nextEmptyPosition(player, steps);
-        player.setPlayerPos(tmp);
-        playersOrderList.sort(new PositionComparator());
+        LightPlayer lightPlayer = getLightPlayer(nick);
+        int tmp = nextEmptyPosition(lightPlayer, steps);
+        if (lightPlayer != null) {
+            lightPlayer.setPlayerPos(tmp);
+            playersOrderList.sort(new PositionComparator());
+        } else logger.error("No players in this route");
     }
 
-    public boolean isLastPlayer(Player player) {
-        return playersOrderList.indexOf(player) == sizeroute - 1;
+    /**
+     * Determines whether the given player is the last player in the flight route.
+     *
+     * @param nick the nickname of the player to be checked
+     * @return true if the player is the last player in the flight route; false otherwise
+     */
+    public synchronized boolean isLastPlayer(String nick) {
+        return playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1;
     }
 
-    public boolean isFirstPlayer(Player player) {
-        return playersOrderList.indexOf(player) == 0;
+    /**
+     * Checks if the player with the given nickname is the first player in the flight route.
+     * @param nick the nickname of the player to be checked
+     * @return true if the player is the first player in the flight route; false otherwise
+     */
+    public synchronized boolean isFirstPlayer(String nick) {
+        return playersOrderList.indexOf(getLightPlayer(nick)) == 0;
     }
 
-    public Player getNextPlayer(Player player) throws IndexOutOfBoundsException {
-        if(playersOrderList.indexOf(player) == sizeroute - 1) {
-            throw new IndexOutOfBoundsException("This is the last player");
+    /**
+     * Retrieves the name of the player who is next in order after the specified player.
+     * @param nick the nickname of the current player
+     * @return the nickname of the next player in the order, null if the player is the last one
+     */
+    public synchronized String getNextPlayer(String nick)  {
+        if (playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1) {
+            return null;
         }
-        int index = playersOrderList.indexOf(player);
-        return playersOrderList.get(index + 1);
+        int index = playersOrderList.indexOf(getLightPlayer(nick));
+        return playersOrderList.get(index + 1).getPlayerName();
     }
 
-    public Player getPreviousPlayer(Player player) throws IndexOutOfBoundsException {
-        if(playersOrderList.indexOf(player) == 0) {
-            throw new IndexOutOfBoundsException("This is the first player");
+    /**
+     * Retrieves the name of the player who is immediately prior to the specified player
+     * in the order of play.
+     * @param nick the nickname of the current player for whom the previous player is to be retrieved
+     * @return the nickname of the player who precedes the specified player in the order, null if the
+     * player is the first one
+     */
+    public synchronized String getPreviousPlayer(String nick)  {
+        if (playersOrderList.indexOf(getLightPlayer(nick)) == 0) {
+            return null;
         }
-        int index = playersOrderList.indexOf(player);
-        return playersOrderList.get(index - 1);
+        int index = playersOrderList.indexOf(getLightPlayer(nick));
+        return playersOrderList.get(index - 1).getPlayerName();
     }
 
-    public void removePlayer(Player player) {
-        playersOrderList.remove(player);
-        sizeroute-=1;
+    /**
+     * Removes a player from the flight route by their nickname.
+     * Decrements the size of the flight route to reflect the removal.
+     * @param nick the nickname of the player to be removed
+     */
+    public synchronized void removePlayer(String nick) {
+        playersOrderList.remove(getLightPlayer(nick));
     }
 
-    public Player getFirstPlayer() {
-        return playersOrderList.getFirst();
+    /**
+     * Retrieves the name of the first player in the players order list.
+     * @return the name of the first player in the players order list
+     */
+    public synchronized String getFirstPlayer() {
+        return playersOrderList.getFirst().getPlayerName();
     }
 
-    public int getPlayerPosition(Player player) {
-        return playersOrderList.indexOf(player)+1;
+    /**
+     * Retrieves the name of the last player in the players order list.
+     * @return the name of the last player in the players order list
+     */
+    public synchronized String getLastPlayer() {
+        return playersOrderList.getLast().getPlayerName();
+    }
+
+    /**
+     * Retrieves the current position of a player within the flight route based on their nickname.
+     * Positions are determined by the order in the players' list, adjusted to be 1-based.
+     * @param nick the nickname of the player whose position is to be retrieved
+     * @return the 1-based index of the player's position in the flight route,
+     *         or 0 if the player does not exist in the list
+     */
+    public synchronized int getPlayerPosition(String nick) {
+        return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
     }
 
     /**
      * Method used for testing purposes
-     *
      * @return a copy of the Collection containing players references
      */
-    public ArrayList<Player> getPlayersOrderList() {
+    public ArrayList<LightPlayer> getPlayersOrderList() {
         return new ArrayList<>(playersOrderList);
-    }
-
-    public ArrayList<Player> getReversedPlayersOrderList() {
-        ArrayList<Player> copy = new ArrayList<>(playersOrderList);
-        Collections.reverse(copy);
-        return copy;
     }
 
     /**
      * Sets the list of players in a specified order for the game.
-     *
      * @param playersOrderList the list of players in the desired order
      */
-    public void setPlayersOrderList(ArrayList<Player> playersOrderList) {
+    public synchronized void setPlayersOrderList(ArrayList<LightPlayer> playersOrderList) {
         this.playersOrderList = new ArrayList<>(playersOrderList);
     }
 
     /**
      * Gets the first starting position in the flight route.
-     *
      * @return the value of the first starting position
      */
     public int getFirstStartingPos() {
@@ -264,7 +298,6 @@ public class FlightRoute implements Serializable {
 
     /**
      * Gets the second starting position for the flight route.
-     *
      * @return the value of the second starting position
      */
     public int getSecondStartingPos() {
@@ -274,7 +307,6 @@ public class FlightRoute implements Serializable {
 
     /**
      * Gets the value of the third starting position in the flight route.
-     *
      * @return the value of the third starting position
      */
     public int getThirdStartingPos() {
@@ -284,49 +316,69 @@ public class FlightRoute implements Serializable {
 
     /**
      * Gets the value of the fourth starting position in the flight route.
-     *
      * @return the value of the fourth starting position
      */
     public int getFourthStartingPos() {
         return fourthStartingPos;
     }
 
-    public int getSizeroute(){
-        return this.sizeroute;
-    }
     /**
-     * Gets the maximum number of steps in the flightroute
-     *
+     * Gets the maximum number of steps in the flight route
      * @return the value of maxPos
      */
     public int getMaxPos() {
         return maxPos;
     }
 
-
-    /**
-     * Updates the reference of a specific player in the playersOrderList.
-     * @param player the player whose reference needs to be updated in the playersOrderList
-     */
-    public void updatePlayerReference(Player player) {
-        int i=0;
-        for(Player p : playersOrderList) {
-            if(p.getNickname().equals(player.getNickname())) {
-                playersOrderList.set(i, player);
-            }
-            i++;
-        }
-    }
-
     /**
      * PositionComparator is a utility class that implements the Comparator interface
      * to compare two Player objects based on their position in descending order.
      */
-    class PositionComparator implements Comparator<Player> {
+    static class PositionComparator implements Comparator<LightPlayer> {
         @Override
-        public int compare(Player o1, Player o2) {
+        public int compare(LightPlayer o1, LightPlayer o2) {
             return o2.getPlayerPos() - o1.getPlayerPos();
         }
     }
+
+    /**
+     * Retrieves the corresponding LightPlayer associated with the given Player.
+     *
+     * @param player the Player object for which the corresponding LightPlayer is to be retrieved
+     * @return the LightPlayer object that matches the given Player, or null if no match is found
+     */
+    private LightPlayer getLightPlayer(Player player) {
+        for (LightPlayer lightPlayer : playersOrderList) {
+            if (player.getNickname().equals(lightPlayer.getPlayerName())) return lightPlayer;
+        }
+        return null;
+    }
+
+    /**
+     * Retrieves the LightPlayer object associated with the given player nickname.
+     * Searches through the list of players to find a match based on the provided nickname.
+     *
+     * @param nick the nickname of the player whose corresponding LightPlayer is to be retrieved
+     * @return the LightPlayer object that matches the given nickname, or null if no match is found
+     */
+    private LightPlayer getLightPlayer(String nick) {
+        for (LightPlayer lightPlayer : playersOrderList) {
+            if (nick.equals(lightPlayer.getPlayerName())) return lightPlayer;
+        }
+        return null;
+    }
+
+    /**
+     * Checks if the given position conflicts with any player's current position in the flight route.
+     * @param position the position to be checked for conflicts
+     * @return true if the position is already occupied by any player, false otherwise
+     */
+    private boolean findPositionConflicts(int position){
+        for(LightPlayer lightPlayer : playersOrderList){
+            if(position== lightPlayer.getPlayerPos()) return true;
+        }
+        return false;
+    }
+
 
 }

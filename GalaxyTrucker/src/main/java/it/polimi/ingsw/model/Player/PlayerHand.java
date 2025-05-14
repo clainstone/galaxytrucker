@@ -39,11 +39,21 @@ public class PlayerHand implements Serializable {
     }
 
     /**
-     *
-     * @param tile used to put the tile that the player has just collected in his hand
+     * Sets the current tile in the player's hand to the specified ship component.
+     * If the provided tile is null, the current tile is set to an empty {@link Optional}.
+     * @param tile the {@link ShipComponent} to set as the current tile; can be null
      */
     public void setCurrentTile(ShipComponent tile){
         currentTile=Optional.ofNullable(tile);
+    }
+
+    /**
+     * Sets the watched small deck for the player hand to the specified {@link SmallDeck}.
+     * If the provided small deck is null, the watched small deck is set to an empty {@link Optional}.
+     * @param smalldeck the {@link SmallDeck} to set as the watched small deck; can be null
+     */
+    public void setWatchedSmallDeck(SmallDeck smalldeck){
+        watchedSmalldeck=Optional.ofNullable(smalldeck);
     }
 
     /**
@@ -63,7 +73,5 @@ public class PlayerHand implements Serializable {
         return watchedSmalldeck;
     }
 
-    public void setWatchedSmallDeck(SmallDeck smalldeck){
-        watchedSmalldeck=Optional.ofNullable(smalldeck);
-    }
+
 }

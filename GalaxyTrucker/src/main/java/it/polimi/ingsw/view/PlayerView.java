@@ -19,12 +19,13 @@ public interface PlayerView {
     public void disconnectFromServerRMI(InputCommand command) throws RemoteException;
     public String getLastPromptArrivedFromServer();
     public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer);
-    public void transition(LightPlayerState lightPlayerState);
+    public void transition(PlayerStateName playerStateName);
     public void createRMIClient()throws RemoteException, NotBoundException;
     public void setNickname(String nickname);
     public void setNetworkTechnology(NetworkTechnology network);
     public void connect(InputCommand command) throws RemoteException;
     public void disconnect(InputCommand command) throws RemoteException;
     public PlayerStateName getPlayerState();
+    public void setCommandRegistry(CommandRegistry commandRegistry);
 
 }

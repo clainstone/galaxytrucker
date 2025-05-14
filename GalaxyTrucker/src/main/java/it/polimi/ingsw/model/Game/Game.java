@@ -32,7 +32,6 @@ public class Game implements Serializable {
     private transient GameState gameState;
     private FlightBoard flightBoard;
 
-    //REFACTORING : Devi rendere atomiche le transazioni su activePlayerList e defeatedPlayerList e playerNickList.
     private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
@@ -44,35 +43,17 @@ public class Game implements Serializable {
     private final int shipHeight = 5;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+    private int numOfPlayers;
     private static Logger logger = LogManager.getLogger(Game.class);
 
-    /**
-     * @deprecated
-     */
-    public Game(InputCommand startMessage, LinkedBlockingQueue<MessageBean> outboundQueue) {
-        //this.outboundQueue = outboundQueue;
-        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
-        getPlayerNames(startMessage);
-        randomlySetSuperUser();
-        Phaser phaser = new Phaser(0);
-        createPlayers(phaser);
-        flightBoard = new FlightBoard(isTrial, this);
-        gameContextBean = new GameContextBean();
-        attributeExtractorVisitor = new AttributeExtractorVisitor(this);
-
-        logger.debug("The game has been created");
-    }
-
     public Game(InputCommand startMessage) {
-        isTrial = Parser.parseToBoolean(startMessage.getAttributesMap().get("isTrial")); //se non é un boolean lancia IllegalArgumentException
+        isTrial = Parser.parseToBoolean(startMessage.getAttributesList().get(0)); //se non é un boolean lancia IllegalArgumentException
         getPlayerNames(startMessage);
-        randomlySetSuperUser();
-        Phaser phaser = new Phaser(0);
-        createPlayers(phaser);
+        createPlayers();
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
         attributeExtractorVisitor = new AttributeExtractorVisitor(this);
-
+        numOfPlayers = activePlayerList.size();
         logger.debug("The game has been created");
     }
 
@@ -84,7 +65,7 @@ public class Game implements Serializable {
         return flightBoard;
     }
 
-    public ArrayList<Player> getActivePlayerList() {
+    public synchronized ArrayList<Player> getActivePlayerList() {
         return activePlayerList;
     }
 
@@ -115,33 +96,36 @@ public class Game implements Serializable {
     }
 
     /**
-     * Retrieves the player names from the given message and return the list of such names to the caller
-     *
-     * @param inputCommand the message from which retrieves name
+     * Extracts player nicknames from the provided {@code InputCommand} object
+     * and populates the {@code playerNickList} with the extracted names.
+     * @param inputCommand the {@code InputCommand} object containing the attributes list
      */
     private void getPlayerNames(InputCommand inputCommand) {
-        playerNickList = new ArrayList<String>();
-        HashMap<String, String> attributesMap;
-        attributesMap = inputCommand.getAttributesMap();
+        playerNickList = new ArrayList<>();
+        ArrayList<String> attributesList;
+        attributesList = inputCommand.getAttributesList();
         activePlayerList = new ArrayList<>();
-        if (attributesMap.containsKey("FirstPlayerNick")) {
-            playerNickList.add(attributesMap.get("FirstPlayerNick"));
+        if(attributesList.size() ==3) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
         }
-        if (attributesMap.containsKey("SecondPlayerNick")) {
-            playerNickList.add(attributesMap.get("SecondPlayerNick"));
+        else if(attributesList.size() == 4) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
         }
-        if (attributesMap.containsKey("ThirdPlayerNick")) {
-            playerNickList.add(attributesMap.get("ThirdPlayerNick"));
-        }
-        if (attributesMap.containsKey("FourthPlayerNick")) {
-            playerNickList.add(attributesMap.get("FourthPlayerNick"));
+        else if(attributesList.size() == 5) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
+            playerNickList.add(attributesList.get(4));
         }
     }
 
     /**
      * Creates player objects used in this game.
      */
-    private void createPlayers(Phaser phaser) {
+    private void createPlayers() {
         activePlayerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             new Thread(() -> {
@@ -226,12 +210,19 @@ public class Game implements Serializable {
     /**
      * Gets the reference to the list of defeated players
      */
-    public ArrayList<Player> getDefeatedPlayersList() {
+    public synchronized ArrayList<Player> getDefeatedPlayersList() {
         return defeatedPlayersList;
     }
 
-
-    public Player getPlayerByNickname(String nickname) {
+    /**
+     * Retrieves a Player instance by its nickname. Searches both the list of active
+     * players and the list of defeated players. If no player with the given nickname
+     * is found, logs an error message and returns null.
+     * @param nickname the unique nickname identifying the player to be retrieved
+     * @return the Player instance corresponding to the specified nickname, or null
+     *         if no such player is found
+     */
+    public synchronized Player getPlayerByNickname(String nickname) {
         for (Player player : activePlayerList) {
             if (player.getNickname().equals(nickname)) {
                 return player;
@@ -242,7 +233,8 @@ public class Game implements Serializable {
                 return player;
             }
         }
-        throw new IllegalArgumentException("ERROR : Player not found");
+        logger.error("Player with Nickname " + nickname + " not found");
+        return null;
     }
 
     public int getShipWidth() {
@@ -272,9 +264,8 @@ public class Game implements Serializable {
         activePlayerList.remove(player);
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
-        randomlySetSuperUser();
         FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-        flightRoute.removePlayer(player);
+        flightRoute.removePlayer(player.getNickname());
     }
 
     public AttributeExtractorVisitor getAttributeExtractorVisitor() {
@@ -310,6 +301,14 @@ public class Game implements Serializable {
         return getFlightBoard().checkDoubled(player);
     }
 
+    /**
+     * Retrieves the number of players participating in the game.
+     * @return the total count of players in the game
+     */
+    public int getNumOfPlayers(){
+        return numOfPlayers;
+    }
+
     public void computeFinalScore() {
         ArrayList<Player> playersWithLessExposedConnectors = new ArrayList<>();
         int minimumExposedConnectors = 0;
@@ -321,7 +320,7 @@ public class Game implements Serializable {
 
             //checks arrival order
             FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-            int position = flightRoute.getPlayerPosition(player);
+            int position = flightRoute.getPlayerPosition(player.getNickname());
             player.addCredits(5 - position);
 
             //checks num of exposed connectors, only players that are still in game can obtain credits from arrival order
@@ -374,6 +373,15 @@ public class Game implements Serializable {
         for (Player player : playersWithLessExposedConnectors) {
             player.addCredits(2);
         }
+    }
+
+    /**
+     * Retrieves the name of the first player in the current game's player order list.
+     * This name represents the initial player for the game session.
+     * @return the name of the first player in the players order list
+     */
+    public String getFirstPlayerName() {
+      return getFlightRoute().getFirstPlayer();
     }
 
 

@@ -1,14 +1,65 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.model.components.RotateDirection;
+import javafx.scene.transform.Rotate;
+
 import java.io.Serializable;
 
 /**
- * @author alessandro
- * @date 3/25/25
+ * Represents the four cardinal directions (TOP, BOTTOM, LEFT, RIGHT) and provides methods to handle rotations.
+ * Each direction can be rotated either clockwise or counterclockwise to determine the next respective direction.
  */
 public enum Direction implements Serializable {
-    TOP,
-    BOTTOM,
-    LEFT,
-    RIGHT,
+    TOP {
+        public Direction rotateClockwise() {
+            return Direction.RIGHT;
+        }
+
+        public Direction rotateCounterClockwise() {
+            return Direction.LEFT;
+        }
+    },
+    BOTTOM {
+        public Direction rotateClockwise() {
+            return Direction.LEFT;
+        }
+
+        public Direction rotateCounterClockwise() {
+            return Direction.RIGHT;
+        }
+    },
+    LEFT {
+        public Direction rotateClockwise() {
+            return Direction.TOP;
+        }
+
+        public Direction rotateCounterClockwise() {
+            return Direction.BOTTOM;
+        }
+    },
+    RIGHT {
+        public Direction rotateClockwise() {
+            return Direction.BOTTOM;
+        }
+
+        public Direction rotateCounterClockwise() {
+            return Direction.TOP;
+        }
+    };
+
+    /**
+     * Rotates the current direction based on the specified rotation direction.
+     * @param direction the direction to rotate towards, either CLOCKWISE or COUNTERCLOCKWISE
+     * @return the resulting Direction after applying the rotation
+     */
+    public Direction rotate(RotateDirection direction) {
+        return switch (direction) {
+            case CLOCKWISE -> rotateClockwise();
+            case COUNTERCLOCKWISE -> rotateCounterClockwise();
+        };
+    }
+
+    abstract Direction rotateClockwise();
+
+    abstract Direction rotateCounterClockwise();
 }

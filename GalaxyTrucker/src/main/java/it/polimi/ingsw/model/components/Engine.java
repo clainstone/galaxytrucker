@@ -53,5 +53,6 @@ public class Engine extends ShipComponent implements Serializable {
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
-    public boolean IsDouble() { return isDouble; }
+    public boolean isDouble() { return isDouble; }
+
 }

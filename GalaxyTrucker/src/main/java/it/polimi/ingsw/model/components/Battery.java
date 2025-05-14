@@ -42,17 +42,9 @@ public class Battery extends ShipComponent implements Serializable {
         this.currentCharge = currentCharge;
     }
 
-    /**
-     * Method private for consumeCharges of the Battery.
-     * Activate Shield - Double Cannon - Double Engine consume 1 charge.
-     */
-    private void consumeCharges() {
-        if (currentCharge >= 1) {
-            currentCharge -= 1;
-        }
-    }
+
     public void consumeOneCharge() {
-        this.consumeCharges();
+        currentCharge--;
     }
     public boolean hasCharge() {
         return currentCharge > 0;
@@ -62,5 +54,12 @@ public class Battery extends ShipComponent implements Serializable {
     }
     public boolean isEmpty() {
         return currentCharge == 0;
+    }
+
+    /**
+     * Recharges the battery to its maximum capacity.
+     */
+    public void fillToMaxCharge() {
+        currentCharge = maxCharge;
     }
 }

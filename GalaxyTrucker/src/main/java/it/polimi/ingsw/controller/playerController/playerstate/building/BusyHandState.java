@@ -2,226 +2,237 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.exceptions.BusyCoordinatesException;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
-import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Player.PlayerHand;
-import it.polimi.ingsw.controller.visitor.TimerVisitor;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 public class BusyHandState extends PlayerState {
-    public BusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-        setName("BUILDING_BUSY_HAND_STATE", messageBean);
-        GameContextBean gameContextBean = game.getGameContextBean();
-        grantCommand("PLACE_COMPONENT_AT", this::PlaceComponentAtCommand);
-        messageBean.addCommand("PLACE_COMPONENT_AT");
-        grantCommand("BOOK_COMPONENT", this::BookComponentCommand);
-        messageBean.addCommand("BOOK_COMPONENT");
-        grantCommand("LEAVE_COMPONENT", this::LeaveComponentCommand);
-        messageBean.addCommand("LEAVE_COMPONENT");
-        grantCommand("START_TIMER", this::StartNewTimerCommand);
-        messageBean.addCommand("START_TIMER");
-        grantCommand("LEAVE_DECK_COMMAND", this::LeaveDeckCommand);
-        messageBean.addCommand("LEAVE_DECK_COMMAND");
-        messageBean.setPrompt("Now your hand is busy");
-        send(messageBean);
+    public BusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
+
     }
 
-
-    public void acceptTimerVisitor(TimerVisitor timerVisitor) {
-        timerVisitor.visit(this);
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.SET,
+                "<x>(4-10), <y>(5-9)",
+                "place component"), this::PlaceComponentAtCommand);
+        initializeCommand(new CommandDefinition(CommandName.BOOK,
+                "",
+                "book this tile"), this::BookComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM,
+                "",
+                "leave this component"), this::LeaveComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.ST,
+                "",
+                "start the timer"), this::StartNewTimerCommand);
+        initializeCommand(new CommandDefinition(CommandName.DP,
+                "",
+                "discard the pile in your hand"), this::DiscardDeckCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR,
+                "<index>(1-4)",
+                "place your rocket"), this::PlaceRocketCommand);
     }
 
+    /**
+     * Handles the placement of a ship component at specified coordinates provided as attributes
+     * in the input command. If the player currently holds a component, it attempts to place it
+     * at the coordinates contained in the command attributes (x, y). When successful, the component
+     * is placed at the specified location, and the player's hand is updated. If the player does not
+     * hold a tile, or if the input command contains invalid coordinates, appropriate error messages
+     * are sent to the player.
+     *
+     * @param inputCommand the input command containing the coordinates (as attributes) where the
+     *                     component should be placed. The first two attributes in the list should
+     *                     represent the X and Y coordinates respectively.
+     */
     private void PlaceComponentAtCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        int x;
-        int y;
-        int height = game.getShipHeight();
-        int width = game.getShipWidth();
-        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
-        PlayerHand playerHand = getPlayerHand();
-        GameContextBean gameContextBean = game.getGameContextBean();
         try {
-            x = Integer.parseInt(attributesMap.get("x"));
-            y = Integer.parseInt(attributesMap.get("y"));
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid input parameter format");
-            send(messageBean);
-            return;
-        }
-        Ship ship = game.getShipByPlayer(playerFiniteStateMachine.getPlayer());
-        Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-        if (heldTile.isPresent()) {
-            try { //success
-                Coordinates coordinates = new Coordinates(x, y);
-                ship.setComponentAt(coordinates, heldTile.get());
-                playerHand.setCurrentTile(null);
-               // messageBean.setNewlyPlacedComponent(heldTile.get());
-                if(getPlayer().getLastPlacedComponent()!=null) getPlayer().getLastPlacedComponent().setIsSoldered(true);
-                getPlayer().setLastPlacedComponent(heldTile.get());
-                messageBean.setPlayer(getPlayer()); //ricordati di impostarlo anche negli altri stati
-                messageBean.setPrompt("Placed component at " + x + "," + y);
-                send(messageBean);
-                playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
-            } catch (BusyCoordinatesException e) {
-                messageBean.setPrompt("Busy coordinates, try again with other values");
-                send(messageBean);
-                return;
-            }
-            catch (InvalidIndexException e){
-                messageBean.setPrompt("Invalid index");
-                send(messageBean);
-                return;
-            }
-        } else {
-            throw new IllegalStateException("Illegal state, a player should held a tile now");
-        }
+            //0
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int x = xConverter(xExt);
 
+            //1
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int y = yConverter(yExt);
+
+            Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
+            if (heldTile.isPresent()) {
+
+                //Sets the component at the given position
+                game.getShipByPlayer(getPlayer()).setComponentAt(new Coordinates(x, y), heldTile.get());
+                getPlayer().getPlayerHand().setCurrentTile(null);
+                getPlayer().setLastPlacedComponent(heldTile.get());
+                messageBean.setPlayer(getPlayer());
+                sendMessage("You have correctly placed component");
+                playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+            } else {
+                sendErrorMessage("You don't have a tile in your hand");
+            }
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("invalid attribute");
+        } catch (BusyException | InvalidIndexException e) {
+            sendErrorMessage(e.getMessage());
+        }
 
     }
 
+    /**
+     * Handles the booking of a ship component by the player. If the player is holding a component
+     * and the ship discard area is not full, the component is added to the ship discard area and
+     * the player's hand is updated to reflect the absence of the held component. If the player is
+     * not holding a component or the discard area is full, an appropriate error message is sent.
+     *
+     * @param inputCommand the input command provided by the player for booking a component.
+     */
     private void BookComponentCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        ShipDiscart shipDiscart = getShipDiscart();
-        PlayerHand playerHand = getPlayerHand();
-        GameContextBean gameContextBean = game.getGameContextBean();
-        if (shipDiscart.isFull()) {
-            messageBean.setPrompt("Your ship discard is full, you can't book any component");
-            send(messageBean);
-            return;
-        } else {
-            Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
+        ShipDiscart shipDiscart = getPlayer().getShip().getShipdiscart();
+        Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
+        if (!shipDiscart.isFull()) {
             if (heldTile.isPresent()) {
                 shipDiscart.addComponent(heldTile.get());
+                heldTile.get().setCanBePutBack(false);
+                getPlayer().getPlayerHand().setCurrentTile(null);
                 messageBean.setPlayer(getPlayer());
-                heldTile.get().setCanBePutBack(false); //this attribute is initialized as true in EmptyHandState
-                messageBean.setPlayer(getPlayer());
-                playerHand.setCurrentTile(null);
-                messageBean.setPrompt("You have booked a component");
-                send(messageBean);
-                playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
+                sendMessage("You have booked a component");
+                playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
-                messageBean.setPrompt("You don't have any component in your hand");
-                send(messageBean);
-                return;
-            }
-        }
-    }
-
-    private void LeaveComponentCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        PlayerHand playerHand = getPlayerHand();
-        ComponentPool componentPool = game.getComponentPool();
-        GameContextBean gameContextBean = game.getGameContextBean();
-        Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-        if (heldTile.isPresent() && heldTile.get().getCanBePutBack()) {
-            ShipComponent leftComponent = heldTile.get();
-            playerHand.setCurrentTile(null);
-            messageBean.setPlayer(getPlayer());
-            synchronized (componentPool) {
-                componentPool.addUncoveredTile(leftComponent);
-            }
-            messageBean.setLeftComponent(leftComponent);
-            messageBean.setPrompt("You left a component");
-            send(messageBean);
-            playerFiniteStateMachine.transition(new EmptyHandState(game, playerFiniteStateMachine));
-        } else if(heldTile.isEmpty()) {
-            messageBean.setPrompt("You have no tile in your hand");
-            send(messageBean);
-        }
-        else{
-            messageBean.setPrompt("A booked component can't be placed back");
-            send(messageBean);
-        }
-    }
-
-
-
-    private void LeaveDeckCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        PlayerHand playerHand = getPlayerHand();
-        ComponentPool componentPool = game.getComponentPool();
-        GameContextBean gameContextBean = game.getGameContextBean();
-        Optional<SmallDeck> heldDeck = playerHand.getWatchedSmallDeck();
-        int count = 0;
-        if (heldDeck.isPresent()) {
-            synchronized (gameContextBean) {
-                if (gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
-                    playerHand.setWatchedSmallDeck(null);
-                    messageBean.setPlayer(getPlayer());
-                    gameContextBean.setFirstDeckHolder("null");
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPrompt("You left the first deck");
-                    send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
-                } else if (gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
-                    playerHand.setWatchedSmallDeck(null);
-                    messageBean.setPlayer(getPlayer());
-                    gameContextBean.setSecondDeckHolder("null");
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPrompt("You left the second deck");
-                    send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
-                } else if (gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
-                    playerHand.setWatchedSmallDeck(null);
-                    messageBean.setPlayer(getPlayer());
-                    gameContextBean.setThirdDeckHolder("null");
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPrompt("You left the third deck");
-                    send(messageBean);
-                    playerFiniteStateMachine.setCurrentState(new EmptyHandState(game, playerFiniteStateMachine));
-                } else {
-                    messageBean.setPrompt("You don't have any deck in your hand");
-                    send(messageBean);
-                    return;
-                }
+                sendErrorMessage("You don't have a tile in your hand");
             }
         } else {
-            messageBean.setPrompt("You have no deck");
-            send(messageBean);
+            sendErrorMessage("You can't book a tile now");
         }
     }
 
-    public void TimerCallBack() {
-        GameContextBean gameContextBean = getGame().getGameContextBean();
-        MessageBean messageBean = new MessageBean(getPlayer());
-        PlayerFiniteStateMachine playerFiniteStateMachine = getPlayerFiniteStateMachine();
-        PlayerHand playerHand = getPlayerHand();
-        Optional<ShipComponent> heldTile = playerHand.getCurrentTile();
-        ShipDiscart shipDiscart = getShipDiscart();
+    /**
+     * Handles the action of leaving a ship component that the player is currently holding.
+     * If the held component is valid and can be returned, it is removed from the player's hand
+     * and placed back into the component pool, and a success message is sent to the player.
+     * If the player is not holding a component, or if the held component cannot be returned,
+     * appropriate error messages are sent to the player.
+     *
+     * @param inputCommand the input command object that triggers the action of leaving a component.
+     */
+    private void LeaveComponentCommand(InputCommand inputCommand) {
+        Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
+        if (heldTile.isPresent() && heldTile.get().canBePutBack()) {
+            ShipComponent leftTile = heldTile.get();
+            getPlayer().getPlayerHand().setCurrentTile(null);
+            game.getComponentPool().addUncoveredTile(leftTile);
+            messageBean.setPlayer(getPlayer());
+            messageBean.setLeftComponent(leftTile);
+            sendMessage("You have correctly left a component");
+            playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+        } else if (heldTile.isEmpty()) {
+            sendErrorMessage("You don't have a tile in your hand");
+        } else {
+            sendErrorMessage("You can't put back this tile because has been booked before");
+        }
+    }
+
+    /**
+     * Executes the command to discard or leave the deck currently held by the player.
+     * If the player is holding a deck, this method checks which specific deck slot the
+     * player occupies (first, second, or third) and clears the corresponding holder.
+     * It then updates the {@code gameContextBean} and notifies the player of the action.
+     * If the player is not holding any deck, an error message is sent.
+     *
+     * @param inputCommand the input command
+     */
+    private void DiscardDeckCommand(InputCommand inputCommand) {
+        Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
+        GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
-            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                messageBean.setPrompt("Timer elapsed, your building phase has ended");
+            if (heldDeck.isPresent()) {
+                if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
+                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                    gameContextBean.setFirstDeckHolder(null);
+                    messageBean.setGameContextBean(gameContextBean);
+                    messageBean.setPlayer(getPlayer());
+                    sendMessage("You left that deck");
+                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                    gameContextBean.setSecondDeckHolder(null);
+                    messageBean.setGameContextBean(gameContextBean);
+                    messageBean.setPlayer(getPlayer());
+                    sendMessage("You left that deck");
+                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                    gameContextBean.setThirdDeckHolder(null);
+                    messageBean.setGameContextBean(gameContextBean);
+                    messageBean.setPlayer(getPlayer());
+                    sendMessage("You left that deck");
+                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+                } else {
+                    logger.error("Illegal behavior");
+                }
             } else {
-                messageBean.setPrompt("Timer elapsed, but you can continue building your ship");
-                send(messageBean);
-                return;
+                sendErrorMessage("You don't have a deck in your hand");
             }
         }
-        if (heldTile.isPresent()) {
-            shipDiscart.addComponent(heldTile.get());
-            playerHand.setCurrentTile(null);
-            messageBean.setPlayer(getPlayer());
+    }
+
+    /**
+     * Executes the action of placing a rocket on the player's ship.
+     * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
+     * and processes the input command related to the rocket placement.
+     * @param inputCommand the input command containing the necessary attributes
+     */
+    private void PlaceRocketCommand(InputCommand inputCommand) {
+        playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+        playerFiniteStateMachine.acceptMessage(inputCommand);
+    }
+
+
+    @Override
+    public void timerCallBack() {
+        generateAsynchronousMessage();
+        GameContextBean gameContextBean = game.getGameContextBean();
+        Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
+        Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
+        synchronized (gameContextBean) {
+
+            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+                //If the player is holding a tile, he puts it back in his ship discard area.
+                if (heldTile.isPresent()) {
+                    getPlayer().getShip().getShipdiscart().addComponent(heldTile.get());
+                    getPlayer().getPlayerHand().setCurrentTile(null);
+                }
+
+                //If the player is holding a deck, he puts it back on the flight board.
+                if (heldDeck.isPresent()) {
+                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                }
+                gameContextBean.setFirstDeckHolder(null);
+                gameContextBean.setSecondDeckHolder(null);
+                gameContextBean.setThirdDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
+                messageBean.setPlayer(getPlayer());
+                sendAsynchronousMessage("Timer has elapsed");
+                playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+            } else {
+                sendAsynchronousMessage("Timer elapsed, but it's not on the last slot");
+            }
         }
-        send(messageBean);
-        playerFiniteStateMachine.transition(new PlacingRocketState(getGame(), getPlayerFiniteStateMachine()));
+    }
+
+    @Override
+    protected void automaticAction() {
+
     }
 
 

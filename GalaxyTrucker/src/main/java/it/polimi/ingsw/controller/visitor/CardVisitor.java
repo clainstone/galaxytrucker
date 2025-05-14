@@ -8,7 +8,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
-import it.polimi.ingsw.controller.turnHandler.PlanetCardTurnHandler;
+import it.polimi.ingsw.controller.turnHandler.*;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -28,15 +28,18 @@ public class CardVisitor {
     }
 
     public void visit(AbandonedShipCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new AbandonedShipTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(AbandonedStationCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new AbandonedStationTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(CombatZoneCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new CombatZoneTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(EpidemicCard card) {
@@ -44,7 +47,8 @@ public class CardVisitor {
     }
 
     public void visit(MeteorCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new MeteorCardTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(OpenSpaceCard card) {
@@ -56,7 +60,9 @@ public class CardVisitor {
     }
 
     public void visit(PlanetCard card) {
-        gameController.setTurnHandler(new PlanetCardTurnHandler(gameController));
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new PlanetCardTurnHandler(gameController, turnHandlerContainer));
+
     }
 
     public void visit(SlaversCard card) {

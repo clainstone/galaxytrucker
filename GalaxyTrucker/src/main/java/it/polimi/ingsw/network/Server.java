@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.network.networkSocket.SocketServer;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.tui.CommandName;
@@ -38,7 +39,7 @@ problema delle password
  */
 public class Server {
     // Extracted constants
-    private static final int RMI_REGISTRY_PORT = 1234;
+    private static final int REGISTRY_PORT = 1234;
     private static final String SERVER_NAME = "Server";
 
     // Class fields
@@ -70,11 +71,17 @@ public class Server {
         crashedPlayers = new CopyOnWriteArrayList<>();
     }
 
+    private void setupSocketServer(){
+        SocketServer listenSocket = new SocketServer(REGISTRY_PORT);
+        //new SocketServer(listenSocket)
+
+    }
+
     private void setupRMIServer() {
         try {
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
-            Registry registry = LocateRegistry.createRegistry(RMI_REGISTRY_PORT);
+            Registry registry = LocateRegistry.createRegistry(REGISTRY_PORT);
             registry.rebind(SERVER_NAME, stub);
             System.out.println("Server bound.");
             this.serverRMI = server;
@@ -92,35 +99,35 @@ public class Server {
      * Performs actions on the model,
      * or lobbies while waiting for the game to start.
      * It is performed exclusively for incoming messages via the RMI framework
+     *
      * @param inputCommand the command to be executed
      */
     public void executeRMICommand(InputCommand inputCommand) {
         String sender = inputCommand.getSender();
         Controller controller;
-        boolean nicknameTaken=false;
+        boolean nicknameTaken = false;
         // Register new player if needed
         synchronized (mapsLock) {
             //if the player has no entries of his nickname in the server and wants to connect
-            if (inputCommand.getCommand().equals(CommandName.CONNECT) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
+            if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
                 playerToControllers.put(sender, lobbyController);
             }
             //if the player has an entry of the chosen nickname in the server and wants to connect
-            else if(inputCommand.getCommand().equals(CommandName.CONNECT) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))){
-                logger.debug("Player:"+inputCommand.getSender()+"can't connect because his nickname is not unique");
-                nicknameTaken=true;
+            else if (inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))) {
+                logger.debug("Player:" + inputCommand.getSender() + "can't connect because his nickname is not unique");
+                nicknameTaken = true;
             }
             controller = playerToControllers.get(sender);
         }
-        if(nicknameTaken) {
+        if (nicknameTaken) {
             //If the nickname is taken the player should have the opportunity to choose another one
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             messageBean.setPoison(true);
             messageBean.setPrompt("Invalid nickname");
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
             serverRMI.sendUpdate(messageBean);
-        }
-       else if (controller != null) {
+        } else if (controller != null) {
             controller.acceptMessage(inputCommand);
         } else {
 
@@ -180,33 +187,23 @@ public class Server {
      */
     public void startGame(ArrayList<String> players, boolean isTrial) {
         // Create command with game attributes
-        HashMap<String, String> attributesMap = createGameAttributesMap(players, isTrial);
+        ArrayList<String> attributesList = createGameAttributesList(players, isTrial);
         InputCommand inputCommand = new InputCommand();
-        inputCommand.setAttributesMap(attributesMap);
-
-        // Start game thread
-        Thread gameThread = new Thread(() -> manageGameSession(players, inputCommand));
-        gameThread.setName("GameSession-" + System.currentTimeMillis());
-        gameThread.start();
-
+        inputCommand.setAttributes(String.join(" ", attributesList)
+        );
+        manageGameSession(players, inputCommand);
     }
 
     /**
      * Manages the lifecycle of a game session including controller setup,
      * player registration and message handling.
+     *
      * @param players list of player names participating in the game
      */
     private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) {
-        LinkedBlockingQueue<InputCommand> inboundQueue = new LinkedBlockingQueue<>();
-        LinkedBlockingQueue<MessageBean> outboundQueue = new LinkedBlockingQueue<>();
-        GameController gameController = new GameController(inboundQueue, outboundQueue);
-        gameController.start(inputCommand);
-        // Register controller and players
+        GameController gameController = new GameController(this);
         registerPlayersWithController(gameController, players);
-
-        // Process messages from the game
-        processGameMessages(outboundQueue, gameController);
-
+        gameController.start(inputCommand);
     }
 
     /**
@@ -226,59 +223,61 @@ public class Server {
     }
 
     /**
-     * Processes messages coming from the game controller and sends updates.
+     * Processes incoming game messages and takes appropriate actions based on the message content.
+     * This method handles game-related updates or removes all player occurrences for a game controller
+     * when a poison message is received.
      *
-     * @param outboundQueue  the queue with messages from the game
-     * @param gameController the game controller
+     * @param messageBean    the message containing details about the action to be updated to players
+     * @param gameController the game controller associated with the players sending this message.
      */
-    private void processGameMessages(LinkedBlockingQueue<MessageBean> outboundQueue, GameController gameController) {
-        try {
-            while (true) {
-                MessageBean messageBean = outboundQueue.take();
-                if (messageBean.getPoison() != null && messageBean.getPoison()) {
-                    synchronized (mapsLock) {
-                        ArrayList<String> players = controllerToPlayers.get(gameController);
-                        if (players != null) {
-                            for (String player : players) {
-                                removePlayerOccurences(player);
-                            }
-                        }
-                        controllerToPlayers.remove(gameController);
+    public void processGameMessages(MessageBean messageBean, GameController gameController) {
+        if (messageBean.getPoison() != null && messageBean.getPoison()) {
+            synchronized (mapsLock) {
+                ArrayList<String> players = controllerToPlayers.get(gameController);
+                if (players != null) {
+                    for (String player : players) {
+                        removePlayerOccurences(player);
                     }
-                    return;
-                } else sendUpdate(messageBean, gameController);
+                }
+                controllerToPlayers.remove(gameController);
             }
-        } catch (InterruptedException e) {
-            logger.error("Game session interrupted: {}", e.getMessage());
-            Thread.currentThread().interrupt();
-        }
+            return;
+        } else sendUpdate(messageBean, gameController);
+
+
     }
 
     /**
-     * Creates a map of game attributes based on players and game type.
+     * Creates a list of game attributes based on the players participating in the game
+     * and whether the game is a trial session or not.
      *
-     * @param players list of player names
-     * @param isTrial whether this is a trial game
-     * @return map of game attributes
+     * @param players a list of player names participating in the game
+     * @param isTrial a boolean flag indicating if the game is a trial session
+     * @return an ArrayList of strings containing game attributes to be passed to the game to be initialized
      */
-    private HashMap<String, String> createGameAttributesMap(List<String> players, boolean isTrial) {
-        HashMap<String, String> attributesMap = new HashMap<>();
-        attributesMap.put("isTrial", String.valueOf(isTrial));
+    private ArrayList<String> createGameAttributesList(List<String> players, boolean isTrial) {
+        ArrayList<String> attributesList = new ArrayList<>();
+        attributesList.add(isTrial ? "true" : "false");
 
-        if (players.size() >= 2) {
-            attributesMap.put("FirstPlayerNick", players.get(0));
-            attributesMap.put("SecondPlayerNick", players.get(1));
+        if (players.size() == 2) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
         }
-        if (players.size() >= 3) {
-            attributesMap.put("ThirdPlayerNick", players.get(2));
+        if (players.size() == 3) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
+            attributesList.add(players.get(2));
         }
-        if (players.size() >= 4) {
-            attributesMap.put("FourthPlayerNick", players.get(3));
+        if (players.size() == 4) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
+            attributesList.add(players.get(2));
+            attributesList.add(players.get(3));
         }
         if (players.size() >= 5) {
-            throw new IllegalStateException("Too many players");
+            logger.error("Invalid number of players: " + players.size());
         }
-        return attributesMap;
+        return attributesList;
     }
 
 

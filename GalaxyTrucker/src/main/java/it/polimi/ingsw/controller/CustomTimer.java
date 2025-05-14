@@ -2,6 +2,7 @@ package it.polimi.ingsw.controller;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.controller.turnHandler.TurnHandler;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -10,6 +11,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.TimerVisitor;
 
+import java.util.ArrayList;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.locks.ReentrantLock;
@@ -39,45 +41,33 @@ public class CustomTimer {
         isRunning = false;
     }
 
-    public void start() throws StillRunningTimerException {
-        lock.lock();
-        try {
-            if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
-            isRunning = true;
-            startTime = System.currentTimeMillis();
-            task = new Task();
-            timer = new Timer(true);
-            timer.scheduleAtFixedRate(task, 0, 1000);
-        } finally {
-            lock.unlock(); //serve per sbloccare il lucchetto in ogni caso
+    public synchronized void start() throws StillRunningTimerException {
+        if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
+        isRunning = true;
+        startTime = System.currentTimeMillis();
+        task = new Task();
+        timer = new Timer(true);
+        timer.scheduleAtFixedRate(task, 0, 1000);
+    }
+
+    public synchronized void stop() {
+        if (isRunning) {
+            isRunning = false;
+            timer.cancel();
         }
     }
 
-    public void stop() {
-        lock.lock();
-        try {
-            if (isRunning) {
-                isRunning = false;
-                timer.cancel();
-            }
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    public class Task extends TimerTask {
+    private class Task extends TimerTask {
         @Override
         public void run() {
             boolean toBeKilled = false;
             boolean expired = System.currentTimeMillis() - startTime > maxTime;
             if (expired) {
-                lock.lock();
                 if (isRunning) {
                     isRunning = false;
                     toBeKilled = true;
                     callback();
                 }
-                lock.unlock();
             }
             if (toBeKilled) {
                 timer.cancel();
@@ -86,20 +76,11 @@ public class CustomTimer {
     }
 
     private void callback() {
-        /*Game game = flightBoard.getGame();
-        for (Player player : game.getPlayerList()) {
-            player.getLock().lock();
-            try {
-                PlayerFiniteStateMachine finiteStateMachine = player.getFiniteStateMachine();
-                PlayerState currentState = finiteStateMachine.getCurrentState();
-                currentState.acceptTimerVisitor(new TimerVisitor());
-            } finally {
-                player.getLock().unlock();
-            }
+        ArrayList<Player> players = new ArrayList<>(gameController.getGame().getActivePlayerList());
+        for (Player player : players) {
+            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
+            finiteStateMachine.timerCallBack();
         }
-         */
-        TurnHandler turnHandler = gameController.getTurnHandler();
-        turnHandler.handleTimerAction();
     }
 
 }

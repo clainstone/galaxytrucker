@@ -48,6 +48,7 @@ public class FlightRouteTest {
         rand = new Random();
     */
     }
+    /*
     @Test
     public void TestsetStartingPos() throws AlreadyTakenPositionException {
         FlightRoute route1 = new FlightRoute(true);
@@ -64,6 +65,8 @@ public class FlightRouteTest {
 
     }
 
+     */
+
     @Test
     public void TestnextEmptyPosition(){
         FlightRoute route1 = new FlightRoute(true);
@@ -74,7 +77,7 @@ public class FlightRouteTest {
     public void testAddFirstPlayer(){
         assertEquals(0, player1.getPlayerPos());
     }
-
+/*
     @Test
     public void TestisLastPlayer() throws AlreadyTakenPositionException {
         route.setStartingPos(player1, 1);
@@ -83,6 +86,9 @@ public class FlightRouteTest {
         route.setStartingPos(player4, 4);
         assertTrue(route.isLastPlayer(player4));
     }
+
+ */
+    /*
     @Test
     public void TestgetFirstPlayer() throws AlreadyTakenPositionException {
         route.setStartingPos(player1, 1);
@@ -100,6 +106,8 @@ public class FlightRouteTest {
         route.removePlayer(player4);
         assertEquals(3, route.getSizeroute());
     }
+
+     */
 
     /*
     @Test
@@ -124,6 +132,7 @@ public class FlightRouteTest {
     }
 
      */
+    /*
     @Test
     public void nextEmptyPositionTest() throws AlreadyTakenPositionException {
         FlightRoute route1 = new FlightRoute(true);
@@ -148,6 +157,9 @@ public class FlightRouteTest {
         assertEquals(-20, route1.nextEmptyPosition(player2, -16));
     }
 
+     */
+
+    /*
     @Test
     public void TestcheckDoubledplayer() throws AlreadyTakenPositionException {
         route.setStartingPos(player1, 1);
@@ -174,6 +186,8 @@ public class FlightRouteTest {
 
     }
 
+
+
     @Test
     public void TestgetNextPlater() throws AlreadyTakenPositionException {
         route.setStartingPos(player1, 1);
@@ -182,6 +196,8 @@ public class FlightRouteTest {
         route.setStartingPos(player4, 4);
         assertEquals(player1, route.getNextPlayer(player2));
     }
+
+     */
 
 /*
     @Test

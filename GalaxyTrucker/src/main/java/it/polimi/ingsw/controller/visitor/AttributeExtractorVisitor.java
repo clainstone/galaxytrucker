@@ -3,7 +3,10 @@ package it.polimi.ingsw.controller.visitor;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.components.Cannon;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -15,7 +18,7 @@ import java.util.Optional;
  * It implements the Visitor pattern. When a Card object accepts this visitor,
  * the corresponding visit method is called, populating the visitor's fields
  * with attributes extracted from that Card.
- * This is usually used to store information about current the current card.
+ * This is usually used to store information about the current card.
  */
 @JsonIgnoreProperties(value = {"game"})
 public class AttributeExtractorVisitor implements Serializable {
@@ -31,6 +34,11 @@ public class AttributeExtractorVisitor implements Serializable {
     private int requiredCrewMembers;
     private int lostGoods;
     private ArrayList<Planet> planetList;
+    private ArrayList<Criterion> criterionList;
+    private ArrayList<Penalty> penaltyList;
+    private ArrayList<CannonFire> shotsList;
+    private ArrayList<Meteor> meteorList;
+    private ArrayList<Goods> goodsList;
 
 
     public AttributeExtractorVisitor(Game game) {
@@ -45,27 +53,40 @@ public class AttributeExtractorVisitor implements Serializable {
         this.lostDays = planetCard.getLostDays().get();
         this.planetList = planetCard.getPlanets();
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
-            HashMap<Integer, Planet> remainingPlanet = new HashMap<>();
-            int i=0;
-            for(Planet planet : planetList) {
-                remainingPlanet.put(i, planet);
-                i++;
-            }
-            gameContextBean.setRemainingPlanet(remainingPlanet);
-        }
+
     }
 
     public void visit(AbandonedShipCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.gainedCredits = card.getGainedCredits().get();
+        this.lostCrewMembers = card.getLostCrewMembers().get();
+        this.lostDays = card.getLostDays().get();
     }
 
     public void visit(AbandonedStationCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.requiredCrewMembers = card.getRequiredCrewMembers().get();
+        this.lostDays = card.getLostDays().get();
+        this.goodsList = card.getGoodsList();
     }
 
-    public void visit(CombatZoneCard card) {
-
+    public void visit(CombatZoneCard combatZoneCard) {
+        this.name = combatZoneCard.getName();
+        this.level = combatZoneCard.getLevel();
+        this.uniqueID = combatZoneCard.getUniqueID();
+        this.isTrialRunCard = combatZoneCard.isTrialRunCard();
+        this.criterionList.add(combatZoneCard.getFirstCriterion());
+        this.criterionList.add(combatZoneCard.getSecondCriterion());
+        this.criterionList.add(combatZoneCard.getThirdCriterion());
+        this.penaltyList.add(combatZoneCard.getFirstPenalty());
+        this.penaltyList.add(combatZoneCard.getSecondPenalty());
+        this.penaltyList.add(combatZoneCard.getThirdPenalty());
     }
 
     public void visit(EpidemicCard card) {
@@ -73,7 +94,11 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(MeteorCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.meteorList = card.getMeteorsList();
     }
 
     public void visit(OpenSpaceCard card) {
@@ -126,6 +151,35 @@ public class AttributeExtractorVisitor implements Serializable {
     public ArrayList<Planet> getPlanetList(){
         return planetList;
     }
+
+    public ArrayList<Criterion> getCriterionList(){
+        return criterionList;
+    }
+
+    public ArrayList<Penalty> getPenaltyList(){
+        return penaltyList;
+    }
+
+    public ArrayList<Meteor> getMeteorList(){
+        return meteorList;
+    }
+
+    public int getLostCrewMembers(){
+        return lostCrewMembers;
+    }
+
+    public int getCredits(){
+        return gainedCredits;
+    }
+
+    public ArrayList<Goods> getGoodsList(){
+        return goodsList;
+    }
+
+    public int getRequiredCrewMembers(){
+        return requiredCrewMembers;
+    }
+
 
 
 }

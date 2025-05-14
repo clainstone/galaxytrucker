@@ -2,218 +2,158 @@ package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.model.Goods.GoodsColor;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 public class MovingGoodsState extends PlayerState {
 
-    private ArrayList<CargoBay> cargoBayList;
+    public MovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
 
-    public MovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        cargoBayList = getPlayer().getShip().getCargoBays();
-        setName("MOVING_GOODS_STATE", messageBean);
-        grantCommand("PLACE", this::PlaceCommodityCommand);
-        messageBean.addCommand("PLACE");
-        grantCommand("REMOVE", this::RemoveCommodityCommand);
-        messageBean.addCommand("REMOVE");
-        grantCommand("MOVE", this::MoveCommodityCommand);
-        messageBean.addCommand("MOVE");
-        grantCommand("STOP", this::MoveCommodityCommand);
-        messageBean.addCommand("STOP");
-        messageBean.setPrompt("Now you can load commodities on your ship from the chosen planet");
-        send(messageBean);
+    }
+
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.SET, "<index_on_the_planet>, <x>(4-10), <y>(5-9)"
+                , "move the good from the given position to given coordinates"), this::placeCommodityCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<index_on_cargo_bay>,<x>(4-10), <y>(5-9)",
+                "remove a goods from you ship"), this::removeCommodityCommand);
+        initializeCommand(new CommandDefinition(CommandName.MV, "<index_on_cargo_bay>,<xStart>(4-10), <yStart>(5-9), <xEnd>(4-10), <yEnd>(5-9)",
+                "swap two goods"), this::moveCommodityCommand);
+        initializeCommand(new CommandDefinition(CommandName.S, "",
+                "stop moving goods"), this::stopMovingGoodsCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+
     }
 
 
-    /*
-    This command is used to place a commodity from chosen planet to player ship. If the cargo bay is full the command is stopped
+    /**
+     * Handles the placement of a commodity from the player's temporary goods into a specific position
+     * on the player's ship. The method processes the position and commodity details provided in the
+     * input command and performs the placement if the input is valid.
+     *
+     * @param inputCommand the input command containing the index of the commodity, and the x and y
+     *                     coordinates
      */
-    private void PlaceCommodityCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        int indexOnTheCard, x, y;
-        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
-        Planet planet = getPlayer().getChosenPlanet();
-        Ship ship = getPlayer().getShip();
+    private void placeCommodityCommand(InputCommand inputCommand) {
         try {
-            indexOnTheCard = Integer.parseInt(attributesMap.get("indexOnTheCard"));
-            x = Integer.parseInt(attributesMap.get("x"));
-            y = Integer.parseInt(attributesMap.get("y"));
-            Goods goodFromPlanet = planet.getGood(indexOnTheCard);
-            Coordinates coordinates = new Coordinates(x, y);
-            ShipComponent shipComponent = ship.getComponentAt(coordinates);
-            //OK
-            if (shipComponent.getLoadType().equals(LoadType.GOODS)) {
-                CargoBay cargoBay = (CargoBay) shipComponent;
-                //KO
-                if (goodFromPlanet.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL)) {
-                    messageBean.setPrompt("You can't put a red good inside a normal cargo bay");
-                    send(messageBean);
-                    return;
-                }
-                //KO
-                else if (cargoBay.getGoods().size() == cargoBay.getCapacity()) {
-                    messageBean.setPrompt("Cargo bay at given coordinates is full");
-                    send(messageBean);
-                    return;
-                }
-                //OK
-                else {
-                    planet.removeGood(indexOnTheCard);
-                    cargoBay.addGoods(goodFromPlanet);
-                    messageBean.setPlayer(getPlayer());
-                    send(messageBean);
-                    return;
-                }
-            }
-            //KO
-            else {
-                messageBean.setPrompt("Component at given coordinates is not a cargo bay");
-                send(messageBean);
-                return;
-            }
-        }
-        //KO
-        catch (NumberFormatException e) {
-            messageBean.setPrompt("Please enter valid parameters");
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Please enter a valid index of a good on the planet that you have chosen");
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (InvalidIndexException | EmptyCoordinatesException e) {
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
+            //0
+            int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //conversion from 1-based to 0-based
+            int index = indexExt - 1;
+
+            //1
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int x = xConverter(xExt);
+
+            //2
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            int y = yConverter(yExt);
+
+            ArrayList<Goods> goodsList = getPlayer().getTemporaryGoods();
+
+            //Removes the good from the temporary list
+            Goods good = goodsList.remove(index);
+            getPlayer().getShip().addGoodAt(new Coordinates(x, y), good);
+            messageBean.setPlayer(getPlayer());
+            sendMessage("You correctly placed a good from the planet to your ship");
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid attributes");
+        } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
+            sendErrorMessage(e.getMessage());
         }
     }
 
-    /*
-    This command is used to remove a commodity from your ship and lose it forever
+    /**
+     * Handles the removal of a commodity from the player's ship.
+     * The method processes the index of the commodity and its coordinates
+     * provided in the input command and performs the removal if valid.
+     *
+     * @param inputCommand the input command containing the index of the commodity,
+     *                     and the x and y coordinates where the commodity is located.
      */
-    private void RemoveCommodityCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        int index, x, y;
-        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
-        Ship ship = getPlayer().getShip();
+    private void removeCommodityCommand(InputCommand inputCommand) {
         try {
-            index = Integer.parseInt(attributesMap.get("index"));
-            x = Integer.parseInt(attributesMap.get("x"));
-            y = Integer.parseInt(attributesMap.get("y"));
-            Coordinates coordinates = new Coordinates(x, y);
-            ShipComponent shipComponent = ship.getComponentAt(coordinates);
-            //OK
-            if (shipComponent.getLoadType().equals(LoadType.GOODS)) {
-                CargoBay cargoBay = (CargoBay) shipComponent;
-                cargoBay.removeGoods(index);
-                messageBean.setPlayer(getPlayer());
-            }
-            //KO
-            else {
-                messageBean.setPrompt("Component at given coordinates is not a cargo bay");
-            }
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (NumberFormatException e) {
-            messageBean.setPrompt("Please enter valid parameters");
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (InvalidIndexException | EmptyCoordinatesException e) {
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Please enter a valid index");
-            send(messageBean);
-            return;
+            //0
+            int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int index = indexExt - 1;
+
+            //1
+            int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int x = xConverter(xExt);
+
+            //2
+            int yExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            int y = yConverter(yExt);
+
+            getPlayer().getShip().removeGoodAt(new Coordinates(x, y), index);
+            messageBean.setPlayer(getPlayer());
+            sendMessage("You correctly removed a good from your ship");
+        } catch (IndexOutOfBoundsException | NumberFormatException e) {
+            sendErrorMessage("Invalid attributes");
+        } catch (EmptyCoordinatesException | InvalidIndexException e) {
+            sendErrorMessage(e.getMessage());
         }
     }
 
 
-    /*
-     * This command is used to move commodities inside your ship from a starting
-     * position x,y to an end position x', y'.
+    /**
+     * Handles the movement of a commodity within the player's ship.
+     *
+     * @param inputCommand containing :
+     *                     1. index of the commodity to be moved,
+     *                     2. x-coordinate of the start position,
+     *                     3. y-coordinate of the start position,
+     *                     4. x-coordinate of the end position,
+     *                     5. y-coordinate of the end position.
+     *                     This command successes only if the cargo bay
+     *                     at xEnd, yEnd has enough space
      */
-    private void MoveCommodityCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        int index, xStart, yStart, xEnd, yEnd;
-        HashMap<String, String> attributesMap = inputCommand.getAttributesMap();
-        Ship ship = getPlayer().getShip();
+    private void moveCommodityCommand(InputCommand inputCommand) {
         try {
-            index = Integer.parseInt(attributesMap.get("index"));
-            xStart = Integer.parseInt(attributesMap.get("xStart"));
-            yStart = Integer.parseInt(attributesMap.get("yStart"));
-            xEnd = Integer.parseInt(attributesMap.get("xEnd"));
-            yEnd = Integer.parseInt(attributesMap.get("yEnd"));
-            Coordinates coordinatesStart = new Coordinates(xStart, yStart);
-            Coordinates coordinatesEnd = new Coordinates(xEnd, yEnd);
-            ShipComponent shipComponentStart = ship.getComponentAt(coordinatesStart);
-            ShipComponent shipComponentEnd = ship.getComponentAt(coordinatesEnd);
-            if (shipComponentStart.getLoadType().equals(LoadType.GOODS) && shipComponentEnd.getLoadType().equals(LoadType.GOODS)) {
-                CargoBay cargoBayStart = (CargoBay) shipComponentStart;
-                CargoBay cargoBayEnd = (CargoBay) shipComponentEnd;
-                Goods goodToMove = cargoBayStart.getGood(index);
-                //KO
-                if (!cargoBayEnd.hasFreeSpace()) {
-                    messageBean.setPrompt("Destination cargo bay has no free space");
-                    send(messageBean);
-                    return;
-                }
-                //KO
-                else if (goodToMove.getColor().equals(GoodsColor.RED) && !cargoBayEnd.getCargoHoldType().equals(CargoHoldType.SPECIAL)) {
-                    messageBean.setPrompt("You can't move a red good inside a non special cargo bay");
-                    send(messageBean);
-                    return;
-                }
-                //OK
-                else {
-                    cargoBayStart.removeGood(index);
-                    cargoBayEnd.addGoods(goodToMove);
-                    messageBean.setPlayer(getPlayer());
-                    send(messageBean);
-                    return;
-                }
-            }
-        }
-        //KO
-        catch (NumberFormatException e) {
-            messageBean.setPrompt("Please enter valid parameters");
-            send(messageBean);
-            return;
-        }
-        //KO
-        catch (InvalidIndexException | EmptyCoordinatesException e) {
-            messageBean.setPrompt(e.getMessage());
-            send(messageBean);
-        }
-        //KO
-        catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Please enter a valid index");
+            //0
+            int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int index = indexExt - 1;
+
+            //1
+            int xStartExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int xStart = xConverter(xStartExt);
+
+            //2
+            int yStartExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            int yStart = yConverter(yStartExt);
+
+            //4
+            int xEndExt = Integer.parseInt(inputCommand.getAttributesList().get(3));
+            int xEnd = xConverter(xEndExt);
+
+            //5
+            int yEndExt = Integer.parseInt(inputCommand.getAttributesList().get(4));
+            int yEnd = yConverter(yEndExt);
+
+            Goods good = getPlayer().getShip().removeGoodAt(new Coordinates(xStart, yStart), index);
+            getPlayer().getShip().addGoodAt(new Coordinates(xEnd, yEnd), good);
+            messageBean.setPlayer(getPlayer());
+            sendMessage("You correctly moved a good inside your ship");
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid attributes");
+        } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
+            sendErrorMessage(e.getMessage());
         }
     }
 
@@ -221,14 +161,9 @@ public class MovingGoodsState extends PlayerState {
     /*
     This command is used to exit from this state
      */
-    private void StopMovingGoodsCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        messageBean.setPrompt("You decided to stop moving goods");
-        send(messageBean);
-        getCommandMap().clear();
-        getTurnHandler().handleTurn();
-        return;
+    private void stopMovingGoodsCommand(InputCommand inputCommand) {
+        sendMessage("You stopped moving goods from your ship");
+        handleTurn();
     }
 
 }

@@ -3,59 +3,73 @@ package it.polimi.ingsw.controller.playerController.playerstate.start;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
+/**
+ * Represents the state in which a player selects their rocket's color. This state
+ * handles the player's input for choosing a rocket, validates the selection
+ */
 public class ChoosingRocketState extends PlayerState {
-    public ChoosingRocketState() {
+
+    public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
     }
 
-    public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        //each time the state changes the name to be sent to the views is set
-        setName("CHOOSING_ROCKET", messageBean);
-        grantCommand("CHOOSE_ROCKET_COMMAND", this::ChooseRocketCommand);
-        messageBean.addCommand("CHOOSE_ROCKET_COMMAND");
-        messageBean.setPrompt("Choose a rocket");
-        synchronized (getGame().getGameContextBean()) {
-            messageBean.setGameContextBean(getGame().getGameContextBean());
-        }
-        send(messageBean);
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.CH,
+                "<color>(yellow|red|blue|green)",
+                "choose the color of your rocket"), this::chooseRocketCommand);
     }
 
-    private void ChooseRocketCommand(InputCommand inputCommand) {
+    @Override
+    protected void automaticAction() {
+
+    }
+
+    /**
+     * Handles the player's rocket selection process by validating the input color
+     * and assigning it to the player if available. Provides appropriate feedback
+     * messages depending on the success or failure of the operation.
+     * @param inputCommand the command object containing details about the player's
+     *                     input, including the rocket color
+     */
+    private void chooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId()); //is useful to enable/disable the ability for the player to enter or not enter commands
         try {
-            rocketColor = RocketColor.valueOf(inputCommand.getAttributesMap().get("color"));
-        } catch (IllegalArgumentException e) {
-            messageBean.setPrompt("This rocket color does not exist, try again");
-            send(messageBean);
-            return;
-        }
-        GameContextBean gameContextBean = getGame().getGameContextBean();
-        synchronized (gameContextBean) {
-            if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
-                gameContextBean.getRemainingRocketColor().remove(rocketColor);
-                messageBean.setGameContextBean(gameContextBean);
-                Player player = getPlayer();
-                player.setRocketColor(rocketColor);
-                messageBean.setPrompt("You have selected rocket color :" + rocketColor.toString());
-                messageBean.setPlayer(player);
-                send(messageBean);
-            } else {
-                messageBean.setPrompt("This rocket has already been taken, try again");
-                send(messageBean);
-                return;
+
+            //0
+            rocketColor = RocketColor.valueOf(inputCommand.getAttributesList().get(0).toUpperCase());
+
+
+            GameContextBean gameContextBean = game.getGameContextBean();
+            synchronized (gameContextBean) {
+                if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
+                    gameContextBean.getRemainingRocketColor().remove(rocketColor);
+                    messageBean.setGameContextBean(gameContextBean);
+                    Player player = getPlayer();
+                    player.setRocketColor(rocketColor);
+                    messageBean.setPlayer(player);
+                    sendMessage("You have selected a rocket");
+                    handleTurn();
+                } else {
+                    sendErrorMessage("This rocket has already been taken, try again");
+                }
+
             }
-            getCommandMap().clear();
-            getTurnHandler().handleTurn();
+        } catch (IllegalArgumentException e) {
+            sendErrorMessage("This rocket color does not exist, try again");
+        }catch(IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid rocket color");
         }
+
 
     }
 }

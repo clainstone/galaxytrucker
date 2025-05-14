@@ -1,0 +1,42 @@
+package it.polimi.ingsw.controller.turnHandler;
+
+import it.polimi.ingsw.controller.GameController;
+
+
+/**
+ * The TurnHandlerContainer class acts as a wrapper for managing an instance of {@link TurnHandler}.
+ * It provides synchronized access to handle turns and timer actions while facilitating the dynamic
+ * replacement of the current {@code TurnHandler}.
+ * This class ensures thread-safe operations related to turn handling and timer actions by synchronizing
+ * the methods that interact with the underlying {@code TurnHandler}.
+ */
+public class TurnHandlerContainer {
+    private TurnHandler turnHandler;
+
+
+
+    public TurnHandlerContainer(GameController gameController) {
+        this.turnHandler = new ChoosingRocketTurnHandler(gameController, this);
+    }
+
+    /**
+     * Updates the current {@code TurnHandler} with a new instance.
+     * This method shuts down the executor of the current {@code TurnHandler},
+     * replaces it with the provided one, and then initializes and starts the new {@code TurnHandler}.
+     * @param turnHandler the new {@code TurnHandler} instance to set and start
+     */
+    public synchronized void setTurnHandler(TurnHandler turnHandler) {
+        this.turnHandler.shutDownExecutor();
+        this.turnHandler = turnHandler;
+        this.turnHandler.start();
+    }
+
+    /**
+     * Handles the execution of the current turn's logic in a thread-safe manner.
+     */
+    public synchronized void handleTurn() {
+        turnHandler.handleTurn();
+    }
+
+
+}

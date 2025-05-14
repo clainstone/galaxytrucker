@@ -49,7 +49,7 @@ public class DrawTUI implements Draw {
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
      */
-    private HashMap<PlayerStateName, HashMap<CommandName, DrawCommand>> drawCommands;
+    private HashMap<CommandName, DrawCommand> drawCommands;
 
     /*
      * A mapping between state names and their corresponding default draw commands.
@@ -66,34 +66,8 @@ public class DrawTUI implements Draw {
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
 
-        //Create commands mapping
+        //Create command mappings
         new DrawTUICommandMapper(drawCommands, stateDefaultDrawCommands, this).start();
-    }
-
-    /**
-     * Merges the provided visual content with the action prompt associated with the current player state.
-     * If the player's state provides a valid action prompt, the visual content is augmented with newline
-     * separators followed by the action prompt. Otherwise, the original visual content is returned unchanged.
-     * @param visual the visual content to be merged with the player state's action prompt
-     * @return a string representing the merged content if an action prompt exists, or the original visual content if no prompt is available
-     */
-    private String mergeStateActionWithVisual(String visual) {
-        PlayerStateName playerStateName = playerView.getPlayerState();
-        String prompt = playerStateName.getAction();
-        if (prompt != null) {
-            StringBuilder mergedContent = new StringBuilder(prompt);
-
-            // Add a specified number of newline characters for separation
-            mergedContent.append(NEWLINE.repeat(OUTPUT_TO_PROMPT_SPACE));
-
-            // Append the prompt content after the newlines
-            mergedContent.append(visual);
-
-            // Return the final combined string
-            return mergedContent.toString();
-        } else {
-            return visual;
-        }
     }
 
     /**
@@ -104,8 +78,6 @@ public class DrawTUI implements Draw {
     @Override
     public void showError(String error) {
         String errorRed = RED + error + RESET;
-        //Merges the renderedView(concatenate with some carriage returns) with the prompt to be visualized.
-        //String mergedString = mergeStateActionWithVisual(errorRed);
         updatePlayerView(errorRed);
     }
 
@@ -117,37 +89,27 @@ public class DrawTUI implements Draw {
      */
     @Override
     public void renderCurrentState(PlayerStateName lightPlayerStateName) {
-
-        //The default command depends only on the state of the player. Every default draw command is associated
-        //with only one state(for this reason the map). A state cannot be associated with a default draw command,
-        //that's not mandatory.
         if (stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
             DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
-
-            //Note : every default command always accept null as attributes, it doesn't use it
             String renderedView = defaultCommand.execute(null);
-
-            //String mergedVisualWithPrompt = mergeStateActionWithVisual(renderedView);
             updatePlayerView(renderedView);
         }
     }
 
     /**
-     * Executes the specified draw command for the current light player state.
-     * This method assumes that security validation of the command name has already been performed
-     * by the calling method, and therefore doesn't perform additional checks.
-     *
-     * @param lightPlayerStateName the name of the current light player state
-     * @param command              the full command string to execute (command name + attributes)
+     * Executes a drawing command based on the provided input string. The input command string
+     * is parsed to identify the command name and its associated attributes. The appropriate draw
+     * command is then executed with the parsed attributes, and the resulting output is sent
+     * to the player's view.
+     * @param command the input string representing the drawing command to be executed. The string
+     *                includes a command name as its first token followed by the attributes.
      */
     @Override
-    public void executeDrawCommand(PlayerStateName lightPlayerStateName, String command) {
+    public void executeDrawCommand(String command) {
 
-        //Il controllo se il tipo di comando inserito é uno di quelli presenti
-        //dovrebbe essere fatto dal chiamante, non viene inserito un blocco try catch apposta.
-        //The first token is the command name
+        //The control about the presence of the first token is done by the caller
         CommandName commandName = CommandName.valueOf(new Scanner(command).next());
-        DrawCommand drawCommand = drawCommands.get(lightPlayerStateName).get(commandName);
+        DrawCommand drawCommand = drawCommands.get(commandName);
 
         //Removes first token(the command name).
         String attributes = Parser.removeFirstToken(command);
@@ -169,9 +131,8 @@ public class DrawTUI implements Draw {
     }
 
     @Override
-    public void showHelpMessage(CommandRegistry commandRegistry) {
-        String string = printHelpMessage(commandRegistry);
-        //String mergedString = mergeStateActionWithVisual(string);
+    public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+        String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
         updatePlayerView(string);
     }
 
@@ -184,36 +145,34 @@ public class DrawTUI implements Draw {
 
 
     /**
-     * Constructs and returns a string representation of network technology choices for selection.
-     *
-     * @return a string representing the network technology choices available to the user.
+     * Generates and returns a formatted help message that includes information about
+     * the current player state and available commands. The message is constructed
+     * by combining commands from both local and remote command registries, if available.
+     * @param localCommandRegistry the local command registry containing commands specific to the local context
+     * @param remoteCommandRegistry the remote command registry containing commands accessible through remote interactions
+     * @param playerStateName the current player state name used to provide context in the help message
+     * @return a formatted string representing the help message with command details
      */
-    String printNetworkChoice(String attributes) {
-        String string = "Select the network technology:" +
-                NEWLINE +
-                "1 : Remote method invocation (RMI)" +
-                NEWLINE +
-                "2 : Socket";
-        return string;
-    }
-
-    String printNickChoice(String attributes) {
-        String string = "Select your nickname :";
-        return string;
-    }
-
-    String printHelpMessage(CommandRegistry commandRegistry) {
+    String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
         builder.append(CYAN);
         builder.append("-".repeat(10)).append(NEWLINE);
         builder.append("Info : ").append(playerView.getPlayerState().getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
-        builder.append("h : help").append(NEWLINE);
-        builder.append("dis : disconnect").append(NEWLINE);
-        if(commandRegistry!=null) {
-            ArrayList<CommandDefinition> commands = commandRegistry.getCommands();
+        builder.append(">h : help").append(NEWLINE);
+        builder.append(">dis : disconnect").append(NEWLINE);
+        if(localCommandRegistry!=null) {
+            ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(command.getName()).append(":").append(SPACE).append(command.getHints()).append(NEWLINE);
+                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
+            }
+        }
+        if(remoteCommandRegistry!=null) {
+            ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
+            for (CommandDefinition command : commands) {
+                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
         builder.append("-".repeat(10));

@@ -1,13 +1,18 @@
 package it.polimi.ingsw.controller.playerController;
 
-import it.polimi.ingsw.view.CommandRegistry;
-import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.controller.playerController.playerstate.building.*;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard.MeteorActivatingCannonState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
+import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
+import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
-import it.polimi.ingsw.view.lightplayerstate.lobby.ChooseNumOfPlayers;
-import it.polimi.ingsw.view.lightplayerstate.lobby.WaitLobby;
-import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNetworkTechnology;
-import it.polimi.ingsw.view.lightplayerstate.offline.ChooseNickname;
-import it.polimi.ingsw.view.lightplayerstate.wait.WaitStateLight;
 
 import java.io.Serializable;
 
@@ -21,9 +26,10 @@ public enum PlayerStateName implements Serializable {
     //Offline states
     CHOOSE_NETWORK_TECHNOLOGY {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNetworkTechnology(playerView, commandRegistry, this);
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
         }
+
         @Override
         public String getAction() {
             return "Now you can choose network technology";
@@ -31,9 +37,10 @@ public enum PlayerStateName implements Serializable {
     },
     CHOOSE_NICKNAME {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNickname(playerView, commandRegistry, this);
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
         }
+
         @Override
         public String getAction() {
             return "Now you can choose nickname";
@@ -44,40 +51,269 @@ public enum PlayerStateName implements Serializable {
     //Lobby states
     CHOOSE_NUM_OF_PLAYERS {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new ChooseNumOfPlayers(playerView, commandRegistry, this);
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return null;
         }
+
         @Override
         public String getAction() {
             return "Choose number of players, and type of the game";
         }
     },
-    WAIT{
+    WAIT {
         @Override
-        public LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry) {
-            return new WaitStateLight(playerView, commandRegistry, this);
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new WaitState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Wait...";
         }
-    };
+    },
+    CHOOSING_ROCKET {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingRocketState(game, playerFiniteStateMachine, this);
+        }
 
+        @Override
+        public String getAction() {
+            return "Choose the color of your rocket";
+        }
+    },
+    START {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new StartState(game, playerFiniteStateMachine, this);
+        }
 
+        @Override
+        public String getAction() {
+            return "Start the game";
+        }
+    },
+    EMPTY_HAND {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new EmptyHandState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you hand is free";
+        }
+    },
+    BUSY_HAND {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new BusyHandState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you hand is busy";
+        }
+    },
+    CHECK_SHIP {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ShipCheckState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Check your ship";
+        }
+    },
+    LOST {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new LostState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "You have lost the game, you can't perform any action";
+        }
+    },
+    POPULATING_SHIP {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ShipPopulatingState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Populate your ship with humans and aliens";
+        }
+    },
+    BUILDING_SHIP_FIX {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new BuildingShipFixState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Fix your ship";
+        }
+    },
+    PLACING_ROCKET {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new PlacingRocketState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Place your rocket on the flight route";
+        }
+    },
+    END {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new EndState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Your game has ended";
+        }
+    },
+    TURN_CARD {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new TurnCardState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Turn a card";
+        }
+    },
+    CHOOSING_PLANET {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingPlanetState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Choose a planet";
+        }
+    },
+    MOVING_GOODS {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new MovingGoodsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Now you can organize your goods";
+        }
+    },
+    ACTIVATING_CANNONS {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingCannonsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Activate your double cannons";
+        }
+    },
+    METEOR_ACTIVATING_CANNONS {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new MeteorActivatingCannonState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Activate your double cannons";
+        }
+    },
+    ACTIVATING_ENGINES {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingEnginesState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Activate your double engines";
+        }
+    },
+    REMOVING_CREW {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RemovingCrewState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Remove required crew members from your ship";
+        }
+    },
+    FLYING_SHIP_FIX{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new FlyingShipFixState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Fix your ship";
+        }
+    },
+    ACTIVATING_SHIELDS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ActivatingShields(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Activate your shield";
+        }
+    },
+ROLL_DICE{
+    @Override
+    public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+        return new RollDiceOneTimeState(game, playerFiniteStateMachine, this);
+    }
+    @Override
+    public String getAction() {
+        return "Roll the dice";
+    }
+},
+    CHOOSING_TO_LAND{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingToLandState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Now you can choose to land";
+        }
+    }
+    ;
 
 
     /**
-     * Creates and returns a new instance of a specific LightPlayerState
-     * corresponding to the current PlayerStateName.
-     * @param playerView      the  PlayerView instance associated with the player's view logic
-     * @param commandRegistry the CommandRegistry instance managing the player's remote commands and actions
-     * @return a new instance of  LightPlayerState associated with the current state
+     * Creates and returns a specific instance of {@link PlayerState}
+     *
+     * @param playerFiniteStateMachine the finite state machine associated with the player, managing state transitions
+     * @param game                     the game context in which the player's state is being created
+     * @return an instance of {@link PlayerState} corresponding to the current player state
      */
-    public abstract LightPlayerState createState(PlayerView playerView, CommandRegistry commandRegistry);
+    public abstract PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game);
 
     /**
      * Provides a textual description or prompt that represents the action
      * associated with a specific player state.
+     *
      * @return a string containing the action description for the current player state
      */
     public abstract String getAction();

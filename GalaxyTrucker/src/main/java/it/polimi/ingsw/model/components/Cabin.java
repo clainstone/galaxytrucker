@@ -92,9 +92,9 @@ public class Cabin extends ShipComponent implements Serializable {
      * If there are no CrewMembers on board, it throws an error line.
      * @throws NoSuchElementException if there are no CrewMembers to be removed
      */
-    public void removeCrewMember() throws NoSuchElementException {
+    public CrewMember removeCrewMember() throws NoSuchElementException {
         try{
-            crewMembers.removeFirst();
+           return crewMembers.removeFirst();
         } catch(NoSuchElementException e) {
             throw new NoSuchElementException("No CrewMembers found in this cabin");
         }
@@ -104,7 +104,7 @@ public class Cabin extends ShipComponent implements Serializable {
      * Checks if the cabin can hold any extra CrewMembers.
      * @return the answer to the question "Is this cabin full?" as a boolean
      */
-    private boolean isFull() {
+    public boolean isFull() {
         if(crewMembers.isEmpty()) return false;
         return crewMembers.getFirst().isAlien() || crewMembers.size() >= 2;
     }
@@ -202,28 +202,15 @@ public class Cabin extends ShipComponent implements Serializable {
         }
     }
 
-    public boolean isPurpleCabinPresent(){
-        for(AlienModule alienModule : connectedAlienModules) {
-            if(alienModule.getColor() == AlienColor.PURPLE) {
-                return true;
-            }
-        }
-        return false;
+    /**
+     * Retrieves the number of human crew members currently on board the cabin.
+     * @return the total number of human crew members.
+     */
+    public int getNumOfHumans(){
+        if(crewMembers.getFirst().isAlien()) return 0;
+        else return crewMembers.size();
     }
 
-    public boolean isBrownCabinPresent(){
-        for(AlienModule alienModule : connectedAlienModules) {
-            if(alienModule.getColor() == AlienColor.BROWN) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean isCertainModulePresent(AlienColor alienColor){
-        if(alienColor.equals(AlienColor.BROWN)) return isBrownCabinPresent();
-        else return isPurpleCabinPresent();
-    }
 
 
 }

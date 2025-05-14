@@ -4,16 +4,18 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandler;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.network.Server;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.HashMap;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Phaser;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 public class GameController implements Controller {
     /*
@@ -22,58 +24,43 @@ public class GameController implements Controller {
      * including game state, players, and flight board operations.
      */
     private Game game;
-    private GameState gameState;
-    private final LinkedBlockingQueue<InputCommand> inboundQueue;
-    private final LinkedBlockingQueue<MessageBean> outboundQueue;
-    private HashMap<String, PlayerFiniteStateMachine> playersControllerMap;
-    private Phaser phaser;
-    private volatile TurnHandler turnHandler;
+    private ConcurrentHashMap<String, PlayerFiniteStateMachine> playersControllerMap;
+    private TurnHandlerContainer turnHandlerContainer;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
+    private Server server;
 
-    public GameController(LinkedBlockingQueue<InputCommand> inboundQueue
-            , LinkedBlockingQueue<MessageBean> outboundQueue) {
-        this.inboundQueue = inboundQueue;
-        this.outboundQueue = outboundQueue;
+    private final CountDownLatch countDownLatch = new CountDownLatch(1);
+
+    private static Logger logger = LogManager.getLogger(GameController.class);
+
+
+    public GameController(Server server) {
+        this.server = server;
     }
 
     /**
      * Starts the game by initializing various components such as the game instance, players' controllers,
      * the game timer, and turn handler. Coordinates the setup required for the game to begin.
+     *
      * @param startMessage the initial input command that contains setup details for starting the game
      */
     public void start(InputCommand startMessage) {
         cardVisitor = new CardVisitor(game, this);
         timer = new CustomTimer(this, 30000);
-        this.game = new Game(startMessage, outboundQueue);
-        playersControllerMap = new HashMap<>();
-        this.phaser = new Phaser(game.getActivePlayerList().size());
-        turnHandler = new ChoosingRocketTurnHandler(this);
+        this.game = new Game(startMessage);
+        playersControllerMap = new ConcurrentHashMap<>();
+        turnHandlerContainer = new TurnHandlerContainer(this);
         createPlayersController();
     }
 
     /**
-     * Used to listen messages coming from network module
+     * Initializes and populates the `playersControllerMap` with PlayerFiniteStateMachine instances for all active players
+     * in the current game.
      */
-    public void listen() {
-        while (true) {
-            try {
-                InputCommand message = inboundQueue.take();
-                if (message.getCommand().equals("POISON")) break;
-                //pericoloso, possibili spam creano una quantitá enorme di thread
-                new Thread(() -> acceptMessage(message)).start();
-                Thread.sleep(1);
-            } catch (InterruptedException e) {
-                System.out.println("ERROR : InterruptedException has been thrown in GameController listener"); //non deve andare al player é di debug
-                e.printStackTrace();
-            }
-
-        }
-    }
-
     private void createPlayersController() {
         for (Player player : game.getActivePlayerList()) {
-            playersControllerMap.put(player.getNickname(), new PlayerFiniteStateMachine(player, game, phaser, this));
+            playersControllerMap.put(player.getNickname(), new PlayerFiniteStateMachine(player, game, this));
         }
     }
 
@@ -84,54 +71,82 @@ public class GameController implements Controller {
      */
     public void acceptMessage(InputCommand message) {
         Player player = game.getPlayerByNickname(message.getSender());
-        player.getLock().lock();
         getPlayerFiniteStateMachine(player).acceptMessage(message);
-        player.getLock().unlock();
     }
 
     /**
-     * Send the message to the network module
+     * Sends a message to the outbound message queue.
      *
-     * @param message the message to be sent
+     * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
-        synchronized (outboundQueue) {
-            try {
-                System.out.println("Tutto ha funzionato"); //debug
-                outboundQueue.offer(message, 1, TimeUnit.DAYS);
-            } catch (InterruptedException e) {
-                System.out.println("ERRORE : sendMessage interruptedexception");
-            }
-        }
+        server.processGameMessages(message, this);
+        logger.debug("Sending message: {}", message.getPrompt());
     }
 
+    /**
+     * Retrieves the current game instance managed by the GameController.
+     *
+     * @return the current instance of the Game object.
+     */
     public Game getGame() {
         return game;
     }
 
+    /**
+     * Retrieves the {@link PlayerFiniteStateMachine} instance associated with the specified player.
+     *
+     * @param player the {@link Player} instance for which the finite state machine is to be retrieved
+     * @return the {@link PlayerFiniteStateMachine} associated with the given player, or null if no finite state machine exists for the player
+     */
     public PlayerFiniteStateMachine getPlayerFiniteStateMachine(Player player) {
-        return playersControllerMap.get(player.getNickname());
+        PlayerFiniteStateMachine playerFiniteStateMachine = playersControllerMap.get(player.getNickname());
+        if (playerFiniteStateMachine == null) logger.error("PlayerFiniteStateMachine should not be null");
+        return playerFiniteStateMachine;
     }
 
-    public TurnHandler getTurnHandler() {
-        return turnHandler;
+    /**
+     * Retrieves the instance of {@link TurnHandlerContainer} associated with the current {@code GameController}.
+     * The {@code TurnHandlerContainer} is responsible for managing the logic of turn handling
+     * and its synchronization to ensure thread-safe operations.
+     */
+    public TurnHandlerContainer getTurnHandlerContainer() {
+        return turnHandlerContainer;
     }
 
+    /**
+     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController}.
+     *
+     * @return the {@link CustomTimer} instance used to manage the game timer.
+     */
     public CustomTimer getTimer() {
         return timer;
     }
 
-    public void setTurnHandler(TurnHandler turnHandler) {
-        this.turnHandler = turnHandler;
-        this.turnHandler.start();
-    }
-
+    /**
+     * Retrieves the current instance of the {@link CardVisitor} associated with this {@code GameController}.
+     * The {@code CardVisitor} is responsible for implementing the visitor pattern for handling specific card logic.
+     */
     public CardVisitor getCardVisitor() {
         return cardVisitor;
     }
 
-    public void setCardVisitor(CardVisitor cardVisitor) {
-        this.cardVisitor = cardVisitor;
+    /**
+     * Handles the current player's turn by delegating the execution to the {@link TurnHandlerContainer}.
+     */
+    public void handleTurn() {
+        turnHandlerContainer.handleTurn();
     }
+
+    /**
+     * Retrieves the current instance of the {@link CountDownLatch} associated with the {@code GameController}.
+     * The {@code CountDownLatch} is used to synchronize game-related threads by coordinating their access to shared resources.
+     *
+     * @return the {@link CountDownLatch} instance used for synchronizing game operations.
+     */
+    public CountDownLatch getCountDownLatch() {
+        return countDownLatch;
+    }
+
 }
 

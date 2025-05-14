@@ -2,117 +2,86 @@ package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.view.CommandDefinition;
+import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.HashMap;
 
-
-
+/**
+ * The ChoosingPlanetState class represents a state within the PlayerFiniteStateMachine in which
+ * the player is selecting a planet to land on.
+ * This state provides the option to either select a planet for landing or stop the selection process.
+ */
 public class ChoosingPlanetState extends PlayerState {
 
-    public ChoosingPlanetState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine) {
-        super(game, playerFiniteStateMachine);
-        MessageBean messageBean = new MessageBean(getPlayer());
-        setName("CHOOSING_PLANET_STATE", messageBean);
-        getPlayer().setPlanetChosen(null);
-        GameContextBean gameContextBean = getGame().getGameContextBean();
-        synchronized (gameContextBean) {
-            if (gameContextBean.getRemainingPlanet().isEmpty()) {
-                messageBean.setPrompt("All planets have been chosen, wait");
-                /*anche in questo caso risulta problematico il fatto che un player potrebbe mandare due comandi di fila e quindi chiamare due volte il turnHandler.
-                se non voglio che un comando possa essere eseguito piú volte di fila é necessario fare un clear della commandMap.
-                Bisogna fare cosí per tutte le classi sennó problemi di race condition.
-                */
-                getCommandMap().clear();
-                getTurnHandler().handleTurn();
-                return;
-            }
-        }
+    public ChoosingPlanetState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
+        super(game, playerFiniteStateMachine, playerStateName);
 
-
-
-        //BISOGNA CREARE UNA FUNZIONE CHE AGGIUNGE COMANDO AL REGISTRY DA INVIARE, AGGIUNGE IL COMANDO ALLA MAPPA COMANDI
-        grantCommand("CHOOSE", this::choosePlanetCommand);
-        messageBean.addCommand("CHOOSE");
-        grantCommand("STOP", this::stopChoosingPlanetCommand);
-        messageBean.addCommand("STOP");
-        messageBean.setPrompt("Choose your planet, or say stop");
-        send(messageBean);
     }
 
+    @Override
+    protected void initializeCommands(MessageBean messageBean) {
+        initializeCommand(new CommandDefinition(CommandName.CH, "<index>(1-5)", "choose a planet"), this::choosePlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.S, "", "stop choosing planet"), this::stopChoosingPlanetCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+
+    }
+
+    /**
+     * Handles the choose planet command by allowing the player to select a planet to land on,
+     * validating the input, and transitioning the player's state accordingly.
+     *
+     * @param inputCommand the input command object
+     */
     private void choosePlanetCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        HashMap<String, String> map = inputCommand.getAttributesMap();
-        GameContextBean gameContextBean = game.getGameContextBean();
-        //si ma se non lo sceglie non entra mai in questo ramo , meglio inserirlo nel costruttore
-        //getPlayer().setPlanetChosen(null);
         try {
-            int index = Integer.parseInt(map.get("index"));
+
+            //0
+            int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            //Conversion from 1-based to 0-based
+            int index = indexExt - 1;
+
+            GameContextBean gameContextBean = game.getGameContextBean();
             synchronized (gameContextBean) {
-                if(gameContextBean.getRemainingPlanet().containsKey(index)) {
-                    Planet planet = gameContextBean.getRemainingPlanet().remove(index);
-                    getPlayer().setPlanetChosen(planet);
+                HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
+                if ( planetMap.containsKey(index) && planetMap.get(index) != null) {
+                    getPlayer().setPlanetChosen(planetMap.get(index));
+                    getPlayer().setTemporaryGoods(planetMap.get(index).getGoodsList());
+                    planetMap.put(index, null);
                     messageBean.setPlayer(getPlayer());
-                    send(messageBean);
-                    getCommandMap().clear();
-                    getTurnHandler().handleTurn();
-                    return;
-                }
-                else{
-                    messageBean.setPrompt("Try another planet");
-                    send(messageBean);
-                    return;
+                    messageBean.setGameContextBean(gameContextBean);
+                    sendMessage("You have correctly landed on a planet");
+                    handleTurn();
+                } else {
+                    sendErrorMessage("You can't land on that planet");
                 }
             }
-
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid index format");
-            send(messageBean);
-            return;
-        }
-        catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid index");
-            send(messageBean);
-            return;
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid attributes");
         }
 
-        /*
-        MessageBean messageBean = new MessageBean(getPlayer());
-        HashMap<String, String> map = message.getAttributesMap();
-        GameContextBean gameContextBean = game.getGameContextBean();
-        try {
-            int index = Integer.parseInt(map.get("index"));
-            synchronized (gameContextBean) {
-                Planet choosenPlanet = gameContextBean.getRemainingPlanet().get(index);
-
-            }
-
-        } catch (NumberFormatException e) {
-            messageBean.setPrompt("Invalid index format");
-            send(messageBean);
-            return;
-        }
-        catch (IndexOutOfBoundsException e) {
-            messageBean.setPrompt("Invalid index");
-            send(messageBean);
-            return;
-        }
-
-         */
     }
 
-
+    /**
+     * Stops the process of selecting a planet to land on and transitions to the next phase
+     * of the player's turn.
+     *
+     * @param inputCommand the input command object
+     */
     private void stopChoosingPlanetCommand(InputCommand inputCommand) {
-        MessageBean messageBean = new MessageBean(getPlayer());
-        messageBean.setMessageId(inputCommand.getMessageId());
-        messageBean.setPrompt("You stopped choosing planet");
-        send(messageBean);
-        getCommandMap().clear();
-        getTurnHandler().handleTurn();
+        sendMessage("You decided to not land on a planet");
+        handleTurn();
     }
+
+
 }

@@ -25,24 +25,23 @@ public class FlightBoard implements Serializable {
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
     private int timerMaxSlots;
-    private Dice dice;
+    private final Dice dice = new Dice();
     private int timerPosition;
     private Optional<Card> currentCard;
     private boolean isTrialRunFlightBoard;
     private FlightRoute flightRoute;
     private transient Game game;
     private ComponentPool componentPool;
-
+    private final int LEVELTWODECKSIZE=12;
+    private final int TRIALGAMEDECKSIZE=8;
     /**
      * FlightBoard constructor
-     *
      * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
         //it creates all game's cards
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
-        dice = new Dice();
         currentCard = Optional.empty();
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
@@ -176,15 +175,6 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Sets the dice for the FlightBoard.
-     *
-     * @param dice the Dice instance to set for the FlightBoard
-     */
-    public void setDice(Dice dice) {
-        this.dice = dice;
-    }
-
-    /**
      * Setter of the current Card
      *
      * @param card represents the Card that has just been drawn
@@ -284,11 +274,16 @@ public class FlightBoard implements Serializable {
         if (!(positionChosen > 0 && positionChosen <= game.getPlayerNickList().size())) {
             throw new InvalidIndexException("Invalid parameter");
         }
-        flightRoute.setStartingPos(player, positionChosen);
+        flightRoute.setStartingPos(player.getNickname(), positionChosen);
+    }
+
+    public int getStartDeckSize(){
+        if(isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
+        else return LEVELTWODECKSIZE;
     }
 
     public boolean checkDoubled(Player player) {
-        return flightRoute.checkDoubled(player);
+        return flightRoute.checkDoubled(player.getNickname());
     }
 }
 

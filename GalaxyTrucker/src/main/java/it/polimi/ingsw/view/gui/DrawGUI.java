@@ -18,7 +18,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void executeDrawCommand(PlayerStateName stateName, String command) {
+    public void executeDrawCommand( String command) {
 
     }
 
@@ -28,7 +28,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void showHelpMessage(CommandRegistry commandRegistry) {
+    public void showHelpMessage(CommandRegistry remoteCommandRegistry, CommandRegistry localCommandRegistry, PlayerStateName stateName) {
 
     }
 }

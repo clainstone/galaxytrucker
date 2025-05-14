@@ -43,4 +43,6 @@ public class Coordinates implements Serializable {
     public String toString() {
         return getX() + " " + getY();
     }
+
+
 }

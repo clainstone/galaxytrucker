@@ -1,3 +1,3 @@
 
-{"type":"INPUT_MESSAGE","sender":"SYSTEM", "attributesMap": { "isTrial" : "false" , "FirstPlayerNick" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2"}, "messageId" :  "1"}
+{"type":"INPUT_MESSAGE","sender":"SYSTEM", "attributesList": { "isTrial" : "false" , "FirstPlayerNick" : "PLAYER1", "SecondPlayerNick" :  "PLAYER2"}, "messageId" :  "1"}
 

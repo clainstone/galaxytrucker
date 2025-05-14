@@ -8,11 +8,9 @@ import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 public class WaitStateLight extends LightPlayerState {
 
     public WaitStateLight(PlayerView playerView, CommandRegistry commandRegistry, PlayerStateName playerStateName) {
-        super(playerView, commandRegistry, playerStateName);
+        super(playerView);
 
     }
 
-    @Override
-    protected void initializeLocalCommands() {}
 
 }

@@ -36,7 +36,6 @@ public abstract class ShipComponent implements Serializable {
      * Void constructor used to deserialize from a json file using Jackson library
      */
     public ShipComponent() {
-        this.canBePutBack = true;
         this.isSoldered = false;
     }
     public ShipComponent(Side north, Side south, Side east, Side west) {
@@ -46,6 +45,7 @@ public abstract class ShipComponent implements Serializable {
         this.west = west;
         this.coordinates = new Coordinates(0, 0);
         isSoldered = false;
+        canBePutBack = true;
     }
 
     public String getId() { return id; }
@@ -106,12 +106,6 @@ public abstract class ShipComponent implements Serializable {
     public void setIsSoldered(Boolean isSoldered){
         this.isSoldered = isSoldered;
     }
-    public Boolean getCanBePutBack(){
-        return canBePutBack;
-    }
-    public void setCanBePutBack(Boolean canBePutBack){
-        this.canBePutBack = canBePutBack;
-    }
 
     /**
      * Rotate the component side clockwise or counterclockwise.<br>
@@ -142,5 +136,21 @@ public abstract class ShipComponent implements Serializable {
             default:
                 throw new IllegalArgumentException("Rotation direction invalid");
         }
+    }
+
+    /**
+     * Retrieves if this ship component can be put back in the component pool
+     * @return {@code true} if it can be put back, {@code false} otherwise
+     */
+    public Boolean canBePutBack() {
+        return canBePutBack;
+    }
+
+    /**
+     * Sets whether the ship component can be returned to the component pool.
+     * @param canBePutBack true if the component can be put back into the pool, false otherwise
+     */
+    public void setCanBePutBack(Boolean canBePutBack) {
+        this.canBePutBack = canBePutBack;
     }
 }

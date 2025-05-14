@@ -38,4 +38,8 @@ public class Side implements Serializable {
      * @param exposed true to mark as exposed, false otherwise.
      */
     public void setExposed(boolean exposed) { this.exposed = exposed; }
+
+    public boolean isConnector(){
+        return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
+    }
 }

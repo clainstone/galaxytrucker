@@ -5,18 +5,18 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.network.networkrmi.ClientRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
-import it.polimi.ingsw.view.Draw;
-import it.polimi.ingsw.view.PlayerView;
-import it.polimi.ingsw.view.ViewModel;
-import it.polimi.ingsw.view.ViewModelUpdater;
+import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -61,7 +61,7 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
-        lightPlayerState = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY.createState(this, null);
+        lightPlayerState = new LightPlayerState(this);
         runCli();
     }
 
@@ -130,6 +130,11 @@ public class TUIPlayerView implements PlayerView {
         return lightPlayerState.getPlayerStateName();
     }
 
+    @Override
+    public void setCommandRegistry(CommandRegistry commandRegistry) {
+
+    }
+
     /**
      * Establishes a connection to the server using RMI
      * This method delegates the connection operation to the {@code clientRMI} instance.
@@ -163,13 +168,11 @@ public class TUIPlayerView implements PlayerView {
     }
 
     /**
-     * Updates the current state of the LightPlayerState for this player view.
-     * This is used by {@code UpdateViewModel} method
-     *
-     * @param nextLightPlayerState the new LightPlayerState to transition into
+     * Transitions the player's state to the specified {@link PlayerStateName}.
+     * @param playerStateName the new state to which the player is transitioning
      */
-    public void transition(LightPlayerState nextLightPlayerState) {
-        this.lightPlayerState = nextLightPlayerState;
+    public void transition(PlayerStateName playerStateName) {
+        lightPlayerState.setPlayerStateName(playerStateName);
     }
 
 
@@ -182,6 +185,15 @@ public class TUIPlayerView implements PlayerView {
      * @throws RemoteException   if a communication error occurs during the RMI connection setup.
      * @throws NotBoundException if the specified server name is not bound in the RMI registry.
      */
+
+    public void createSocketCLient() throws IOException {
+        String SOCKET_IP = "127.0.0.1";
+        int SOCKET_PORT = 1234;
+        Socket serverSocket = new Socket(SOCKET_IP, SOCKET_PORT);
+        InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
+        OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
+    }
+
     public void createRMIClient() throws RemoteException, NotBoundException {
         String RMI_IP = "127.0.0.1";
         int RMI_REGISTRY_PORT = 1234;
@@ -218,6 +230,16 @@ public class TUIPlayerView implements PlayerView {
      */
     public void setNetworkTechnology(NetworkTechnology network) {
         this.network = network;
+    }
+
+    /**
+     * Sets the remote command registry for the player view. Delegates the operation
+     * to the lightPlayerState instance
+     * @param commandRegistry the {@code CommandRegistry} instance to be set
+     *                        as the remote command registry.
+     */
+    public void setRemoteCommandRegistry(CommandRegistry commandRegistry){
+        lightPlayerState.setRemoteCommandRegistry(commandRegistry);
     }
 
 }

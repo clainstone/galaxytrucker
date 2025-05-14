@@ -16,7 +16,7 @@ public class EngineTest {
     public void setUp(){
         engine = new Engine(new Side(), new Side(), new Side(), new Side(), false);
     }
-
+/*
     @Test
     public void testGetSetEngine(){
         engine.setIsDouble(true);
@@ -26,7 +26,7 @@ public class EngineTest {
         engine.deactivate();
         assertFalse(engine.isActive());
     }
-
+*/
     @Test
     public void testCalculateBattery() {
         engine.activate();

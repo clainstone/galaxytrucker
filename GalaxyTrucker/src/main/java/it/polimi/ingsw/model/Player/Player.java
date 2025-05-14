@@ -1,12 +1,15 @@
 package it.polimi.ingsw.model.Player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -15,7 +18,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = { "game" , "isSuperUser" })
+@JsonIgnoreProperties(value = {"game", "isSuperUser"})
 public class Player implements Serializable {
     private String nickname;
     private boolean playerIsOnline;
@@ -23,7 +26,6 @@ public class Player implements Serializable {
     private int credits;
     private boolean firstPlayer;
     private int playerPos;
-    private boolean droppedOut;
     private Ship ship;
     private PlayerHand hand;
     private transient Game game;
@@ -33,6 +35,17 @@ public class Player implements Serializable {
     private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
+    private int crewMembersToBeRemoved;
+
+    private boolean decidedToLand;
+
+    //This is used to store goods that can be take from a planet or for other cards effects
+    private ArrayList<Goods> temporaryGoods;
+    private boolean hasLost;
+
+    private int shotsCoordinate;
+    private Direction shotsDirection;
+
     /**
      * Class constructor
      *
@@ -47,19 +60,17 @@ public class Player implements Serializable {
         lastPlacedComponent = null;
         firstPlayer = false;
         playerPos = 0;
-        droppedOut = false;
         this.game = game;
         isSpectator = false;
         ship = new Ship(this);
         hand = new PlayerHand(this);
     }
+
     /**
      * Default constructor
      */
     public Player() {
     }
-
-
 
 
     /**
@@ -82,11 +93,22 @@ public class Player implements Serializable {
     }
 
     /**
-     * @return if a player is online
+     * Determines whether the player is currently online.
+     *
+     * @return true if the player is online, false otherwise
      */
-    public boolean isOnline() {
+    public synchronized boolean isOnline() {
         if (playerIsOnline) return true;
         else return false;
+    }
+
+    /**
+     * Updates the player's online status.
+     *
+     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
+     */
+    public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
+        this.playerIsOnline = playerIsOnline;
     }
 
     /**
@@ -153,13 +175,6 @@ public class Player implements Serializable {
         return ship;
     }
 
-    /**
-     * @return if the player is not connected to the game right now
-     */
-    public boolean isDroppedOut() {
-        if (droppedOut) return true;
-        else return false;
-    }
 
     /**
      * @return the hand of the player
@@ -167,6 +182,7 @@ public class Player implements Serializable {
     public PlayerHand getPlayerHand() {
         return hand;
     }
+
     /**
      * Gets if the player is online
      *
@@ -211,8 +227,6 @@ public class Player implements Serializable {
     }
 
 
-
-
     public void setRocketColor(RocketColor rocketColor) {
         this.rocketColor = rocketColor;
     }
@@ -236,8 +250,30 @@ public class Player implements Serializable {
         return lastPlacedComponent;
     }
 
+
+    /**
+     * Updates the last placed ship component for the player. If the player already has
+     * a previously placed component, it marks that component as soldered before updating it.
+     *
+     * @param lastPlacedComponent the new ship component to be set as the last placed component
+     */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
+        if (this.lastPlacedComponent != null) {
+            this.lastPlacedComponent.setIsSoldered(true);
+        }
         this.lastPlacedComponent = lastPlacedComponent;
+    }
+
+    /**
+     * Marks the last placed ship component by the player as soldered, if it exists.
+     * This method checks if the lastPlacedComponent is not null and, if so,
+     * sets its "isSoldered" attribute to true to indicate that the component
+     * has been soldered.
+     */
+    public synchronized void solderLastPlacedComponent() {
+        if (lastPlacedComponent != null) {
+            lastPlacedComponent.setIsSoldered(true);
+        }
     }
 
     public Planet getChosenPlanet() {
@@ -251,5 +287,105 @@ public class Player implements Serializable {
     public void setShip(Ship ship) {
         this.ship = ship;
     }
+
+    public boolean hasLost() {
+        return hasLost;
+    }
+
+    public void setHasLost(boolean hasLost) {
+        this.hasLost = hasLost;
+    }
+
+    /**
+     * Updates the temporary goods associated with the player.
+     * These goods remain in this temporary storage until the player decides how to arrange them
+     * in the available cargo bays or until they are lost due to insufficient storage capacity.
+     *
+     * @param temporaryGoods the list of goods to be temporarily assigned to the player
+     */
+    public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
+        this.temporaryGoods = temporaryGoods;
+    }
+
+    /**
+     * Retrieves the list of temporary goods associated with the player.
+     * Temporary goods are items that the player has not yet placed
+     * in their available storage or allocated within their spaceship.
+     *
+     * @return the list of temporary goods associated with the player
+     */
+    public ArrayList<Goods> getTemporaryGoods() {
+        return temporaryGoods;
+    }
+
+    /**
+     * Retrieves the shot coordinate, from planets or enemies shots.
+     *
+     * @return the coordinate (x or y) not the couple.
+     */
+    public int getShotsCoordinate() {
+        return shotsCoordinate;
+
+    }
+
+    /**
+     * Sets the coordinate (x or y) representing shot position(planet or enemies shots).
+     *
+     * @param shotsCoordinate the shot coordinate to be assigned
+     */
+    public void setShotsCoordinate(int shotsCoordinate) {
+        this.shotsCoordinate = shotsCoordinate;
+    }
+
+    /**
+     * Retrieves the direction of the shot.
+     *
+     * @return the direction of the shots, represented by a value of the Direction enum
+     */
+    public Direction getShotsDirection() {
+        return shotsDirection;
+    }
+
+    /**
+     * Updates the direction of the shots associated with the player.
+     *
+     * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
+     */
+    public void setShotsDirection(Direction shotsDirection) {
+        this.shotsDirection = shotsDirection;
+    }
+
+    /**
+     * Retrieves the number of remaining crew members to be removed as a penalty for the player.
+     * @return the number of crew members to be removed
+     */
+    public int getCrewMembersToBeRemoved() {
+        return crewMembersToBeRemoved;
+    }
+
+    /**
+     * Sets the number of crew members to be removed for the player due to a penalty.
+     * @param crewMembersToBeRemoved the number of crew members to be removed
+     */
+    public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
+        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
+    }
+
+    /**
+     * Determines whether the player has decided to land.
+     * @return true if the player has decided to land, false otherwise
+     */
+    public boolean decidedToLand() {
+        return decidedToLand;
+    }
+
+    /**
+     * Updates the status indicating whether the player has decided to land.
+     * @param decidedToLand the new status; true if the player has decided to land, false otherwise
+     */
+    public void setDecidedToLand(boolean decidedToLand) {
+        this.decidedToLand = decidedToLand;
+    }
+
 
 }

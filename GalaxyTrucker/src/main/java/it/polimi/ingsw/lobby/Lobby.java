@@ -4,7 +4,6 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
@@ -12,7 +11,6 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,13 +30,10 @@ public class Lobby {
     private Boolean gameType;
     private boolean isOpen = false;
     private boolean gameCreation = false;
-
     private static Logger logger = LogManager.getLogger(Lobby.class);
-
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
      * where he needs to choose the number of players, and if he desires to start(eventually) a trial game.
-     *
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
@@ -56,9 +51,9 @@ public class Lobby {
         CommandRegistry commandRegistry = new CommandRegistry();
 
         //Creates the corresponding command
-        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CHOOSE_NUM,
-                "[num_of_players : NUMBER],[trial_game : BOOLEAN]",
-                new ArrayList<>(List.of("num_of_players", "trial_game")));
+        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH,
+                "<num_of_players(2-4), <trial_game>(true|false)>",
+                "choose number of players and type of the game");
 
         //Adds the command to his registry
         commandRegistry.addCommand(commandDefinition);
@@ -134,8 +129,14 @@ public class Lobby {
         if (maxPlayers == null) {
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             try {
-                int num = Integer.parseInt(inputCommand.getAttributesMap().get("num_of_players"));
-                gameType = Parser.parseToBoolean(inputCommand.getAttributesMap().get("trial_game"));
+
+                //0
+                int num = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+                //1
+                gameType = Parser.parseToBoolean(inputCommand.getAttributesList().get(1));
+
+
                 if (num > 4 || num < 2) {
                     messageBean.setPrompt("Please enter a number between 2 and 4");
                     send(messageBean);
@@ -145,7 +146,7 @@ public class Lobby {
                 isOpen = true;
                 stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
                 send(messageBean);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
                 send(messageBean);
                 return;

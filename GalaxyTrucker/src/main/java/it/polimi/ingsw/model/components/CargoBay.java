@@ -5,6 +5,7 @@ package it.polimi.ingsw.model.components;
  */
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 
@@ -71,19 +72,15 @@ public class CargoBay extends ShipComponent implements Serializable {
 
     public boolean isEmpty(){return this.goods.isEmpty();}
 
-    public boolean addGoods(Goods good) {
-        if (!hasFreeSpace()) {
-            return false;
+    public void addGoods(Goods good) throws BusyException {
+        if((goods.size() < this.capacity)){
+            this.goods.add(good);
         }
-        if (!isSpecialCargo() && good.getColor() == GoodsColor.RED) {
-            return false;
-        }
-        this.goods.add(good);
-        return true;
+        else throw new BusyException("This cargo bay is full");
     }
 
-    public void removeGoods(int index) throws IndexOutOfBoundsException {
-        goods.remove(index);
+    public Goods removeGoods(int index) throws IndexOutOfBoundsException {
+      return goods.remove(index);
     }
 
     public Goods getGood(int index) throws IndexOutOfBoundsException {

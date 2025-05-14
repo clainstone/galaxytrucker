@@ -9,8 +9,8 @@ import java.io.Serializable;
 
 public class Cannon extends ShipComponent implements Serializable {
 
-    private  boolean isDouble;
-
+    private boolean isDouble;
+    private boolean isActive;
     /**
      * Constructor of Cannon
      * @param north indicates what Side is on the north side of the ShipComponent
@@ -41,5 +41,21 @@ public class Cannon extends ShipComponent implements Serializable {
     public float calculateFirepower() {
         float base = isDouble ? 2.0f : 1.0f;
         return (getNorth().getType() == SideType.CANNON_HEAD) ? base : base /2;
+    }
+
+    public void activate(){
+        isActive = true;
+    }
+
+    public void deactivate(){
+        isActive = false;
+    }
+
+    /**
+     * Determines if the Cannon is active and is configured as a double cannon.
+     * @return true if the Cannon is both active and double, false otherwise.
+     */
+    public boolean isActive() {
+        return this.isActive;
     }
 }

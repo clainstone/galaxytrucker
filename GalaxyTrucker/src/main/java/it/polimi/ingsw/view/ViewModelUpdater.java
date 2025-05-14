@@ -49,9 +49,7 @@ public class ViewModelUpdater {
             //triggerTimer();
             updateAttributeExtractorVisitor();
             updateFlightBoard();
-
-            //Da continuare nel caso venissero aggiunti altri campi nel MessageBean.
-
+            updateCommandRegistry();
             singlePlayerUpdate();
             logger.debug("Updating view model");
         }
@@ -184,9 +182,6 @@ public class ViewModelUpdater {
                 if (p.getNickname().equals(updatedPlayer.getNickname())) {
                     activePlayerList.remove(p);
                     activePlayerList.add(updatedPlayer);
-
-                    //This method also have to update flightBoard, because it has a reference to the player, otherwise aliasing!!
-                    updateFlightRoutePlayersList(updatedPlayer);
                     return;
                 }
             }
@@ -194,25 +189,11 @@ public class ViewModelUpdater {
                 if (p.getNickname().equals(updatedPlayer.getNickname())) {
                     defeatedPlayersList.remove(p);
                     defeatedPlayersList.add(updatedPlayer);
-
-                    //This method also have to update flightBoard, because it has a reference to the player, otherwise aliasing!!
-                    updateFlightRoutePlayersList(updatedPlayer);
                     return;
                 }
             }
             logger.error("Race condition detected, player not found in any list. Player nickname:", updatedPlayer.getNickname());
         }
-    }
-
-
-    /**
-     * Updates flight route player list. This is done because {@code FlightRoute } objects have a reference
-     * to every player in the game.
-     */
-    private void updateFlightRoutePlayersList(Player updatedPlayer) {
-        Game game = viewModel.getGame();
-        FlightRoute flightRoute = game.getFlightRoute();
-        flightRoute.updatePlayerReference(updatedPlayer);
     }
 
 
@@ -235,7 +216,7 @@ public class ViewModelUpdater {
      */
     private void singlePlayerUpdate() {
         if(messageBean.getReceiver()==null) {
-            throw new NullPointerException("The receiver is null");
+            logger.error("Receiver is null");
         }
         if (messageBean.getReceiver().equals(playerView.getNickname())) {
             updateLastArrivedPrompt();
@@ -272,11 +253,19 @@ public class ViewModelUpdater {
         // Get the player state name from the message bean
         PlayerStateName playerStateName = messageBean.getPlayerStateName();
         if (playerStateName != null) {
-            // Create the new state instance, nullity check of the second parameters is done by the state.
-            LightPlayerState newState = playerStateName.createState(playerView, messageBean.getCommandRegistry());
+            playerView.transition(playerStateName);
+        }
+    }
 
-            // Perform the view transition to the new state
-            playerView.transition(newState);
+    /**
+     * Updates the command registry associated with the player's view using the latest data
+     * from the message bean.
+     * This method ensures the player's view remains synchronized with the most recent
+     * command registry provided by the server.
+     */
+    private void updateCommandRegistry(){
+        if(messageBean.getCommandRegistry() != null) {
+            playerView.setCommandRegistry(messageBean.getCommandRegistry());
         }
     }
 

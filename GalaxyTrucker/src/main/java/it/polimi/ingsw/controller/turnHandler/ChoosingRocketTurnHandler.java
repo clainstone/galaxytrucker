@@ -1,11 +1,10 @@
 package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandStateTrial;
-import it.polimi.ingsw.controller.playerController.playerstate.start.StartPlayerState;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 
@@ -17,53 +16,57 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     private boolean startPhase;
     private int choosingRocketRegisteredPlayers;
 
-    public ChoosingRocketTurnHandler(GameController gameController) {
-        super(gameController);
+    public ChoosingRocketTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
+        super(gameController, turnHandlerContainer);
         choosingRocketPhase = true;
         startPhase = false;
         choosingRocketRegisteredPlayers = 0;
     }
 
     @Override
-    public synchronized void handleTurn() {
-        if (choosingRocketPhase) handleChoosingRocketPhase();
+    protected void handle() {
+        if(choosingRocketPhase) handleChoosingRocketPhase();
         else handleStartPhase();
     }
+
     @Override
     public void start(){
         addRocketColors();
         setSomeoneSaidStart();
+        MessageBean messageBean = new MessageBean();
+        messageBean.setGameContextBean(game.getGameContextBean());
+        send(messageBean);
     }
 
+    /**
+     * Handles the start of the game
+     */
     private void handleStartPhase() {
-        GameController gameController = getGameController();
-        gameController.setTurnHandler(new BuildingTurnHandler(gameController));
-        for (Player player : getGameController().getGame().getActivePlayerList()) {
-            player.getLock().lock();
-            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-            if (gameController.getGame().isTrial()) {
-                finiteStateMachine.transition(new EmptyHandStateTrial(game, finiteStateMachine));
-            } else finiteStateMachine.transition(new EmptyHandState(game, finiteStateMachine));
-            player.getLock().unlock();
-        }
+        turnHandlerContainer.setTurnHandler(new BuildingTurnHandler(gameController, turnHandlerContainer));
     }
-    //in generale, prima cambia il turnHandler, poi si effettuano le transizioni per tutti i player
+
+    /**
+     * Handles the phase in which players are choosing their rockets during the game.
+     * This method tracks the progress of players completing the rocket selection phase.
+     */
     private void handleChoosingRocketPhase() {
         choosingRocketRegisteredPlayers++;
-        if (choosingRocketRegisteredPlayers == getGameController().getGame().getActivePlayerList().size()) {
-            for (Player player : getGameController().getGame().getActivePlayerList()) {
-                player.getLock().lock();
+        if (choosingRocketRegisteredPlayers == game.getNumOfPlayers()) {
+            ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
+            for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-                finiteStateMachine.transition(new StartPlayerState(game, finiteStateMachine));
-                player.getLock().unlock();
+                finiteStateMachine.transition(PlayerStateName.START);
             }
             choosingRocketPhase = false;
             startPhase = true;
         } else return;
     }
 
+    /**
+     * Initializes the list of rocket colors available in the game
+     */
     private void addRocketColors() {
-        GameContextBean gameContextBean = getGameController().getGame().getGameContextBean();
+        GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             ArrayList<RocketColor> rocketColors = new ArrayList<>();
             rocketColors.add(RocketColor.BLUE);
@@ -75,11 +78,13 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     }
 
     private void setSomeoneSaidStart() {
-        GameContextBean gameContextBean = getGameController().getGame().getGameContextBean();
+        GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             gameContextBean.setSomeoneSaidStart(false);
         }
     }
+
+
 
 
 
