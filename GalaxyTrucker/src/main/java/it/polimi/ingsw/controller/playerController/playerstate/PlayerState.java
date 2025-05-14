@@ -102,8 +102,10 @@ public abstract class PlayerState {
             this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
             this.messageBean.setMessageId(message.getMessageId());
 
-            //Executes the command
+            //Gets the command from the command map
             Command command = commandByName.get(message.getCommand());
+
+            //executes the command
             command.execute(message);
         } else {
             MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
@@ -155,6 +157,7 @@ public abstract class PlayerState {
         initializeCommands(messageBean);
         setStateName(messageBean);
         setCommandRegistry(messageBean);
+        updatePlayerField(messageBean);
         send(messageBean);
     }
 
@@ -177,6 +180,15 @@ public abstract class PlayerState {
     protected void initializeCommand(CommandDefinition commandDefinition, Command command) {
         commandRegistry.addCommand(commandDefinition);
         commandByName.put(commandDefinition.getName(), command);
+    }
+
+    /**
+     * Updates the player information in the specified MessageBean instance by
+     * associating it with the player instance in the server
+     * @param messageBean the MessageBean instance to be sent to the player as a delta
+     */
+    protected void updatePlayerField(MessageBean messageBean) {
+        messageBean.setPlayer(getPlayer());
     }
 
     /**
@@ -260,6 +272,7 @@ public abstract class PlayerState {
             //0
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
             x = xConverter(xExt);
+
             //1
             int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
             y = yConverter(yExt);

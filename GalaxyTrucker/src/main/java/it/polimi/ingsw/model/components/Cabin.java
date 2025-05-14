@@ -92,9 +92,9 @@ public class Cabin extends ShipComponent implements Serializable {
      * If there are no CrewMembers on board, it throws an error line.
      * @throws NoSuchElementException if there are no CrewMembers to be removed
      */
-    public void removeCrewMember() throws NoSuchElementException {
+    public CrewMember removeCrewMember() throws NoSuchElementException {
         try{
-            crewMembers.removeFirst();
+           return crewMembers.removeFirst();
         } catch(NoSuchElementException e) {
             throw new NoSuchElementException("No CrewMembers found in this cabin");
         }

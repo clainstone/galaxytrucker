@@ -865,6 +865,18 @@ public class Ship implements Serializable {
     public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
         return shipGrid.calcCannonProtectedCoordinates(direction);
     }
+
+    /**
+     * Removes a crew member from the cabin located at the specified coordinates.
+     * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
+     * @param coordinates the coordinates of the cabin from which the crew member is to be removed
+     * @throws InvalidIndexException if the component at the specified coordinates is not a cabin
+     * @throws EmptyCoordinatesException if there is no component at the specified coordinates
+     * @throws NoSuchElementException if there is an attempt to remove a non-existent crew member
+     */
+    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException{
+        shipGrid.removeCrewMember(coordinates);
+    }
 }
 
 /**

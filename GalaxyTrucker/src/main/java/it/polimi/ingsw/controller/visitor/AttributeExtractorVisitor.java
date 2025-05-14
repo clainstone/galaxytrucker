@@ -5,6 +5,7 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.Cannon;
 
 import java.io.Serializable;
@@ -37,6 +38,7 @@ public class AttributeExtractorVisitor implements Serializable {
     private ArrayList<Penalty> penaltyList;
     private ArrayList<CannonFire> shotsList;
     private ArrayList<Meteor> meteorList;
+    private ArrayList<Goods> goodsList;
 
 
     public AttributeExtractorVisitor(Game game) {
@@ -55,11 +57,23 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(AbandonedShipCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.gainedCredits = card.getGainedCredits().get();
+        this.lostCrewMembers = card.getLostCrewMembers().get();
+        this.lostDays = card.getLostDays().get();
     }
 
     public void visit(AbandonedStationCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.requiredCrewMembers = card.getRequiredCrewMembers().get();
+        this.lostDays = card.getLostDays().get();
+        this.goodsList = card.getGoodsList();
     }
 
     public void visit(CombatZoneCard combatZoneCard) {
@@ -149,6 +163,23 @@ public class AttributeExtractorVisitor implements Serializable {
     public ArrayList<Meteor> getMeteorList(){
         return meteorList;
     }
+
+    public int getLostCrewMembers(){
+        return lostCrewMembers;
+    }
+
+    public int getCredits(){
+        return gainedCredits;
+    }
+
+    public ArrayList<Goods> getGoodsList(){
+        return goodsList;
+    }
+
+    public int getRequiredCrewMembers(){
+        return requiredCrewMembers;
+    }
+
 
 
 }

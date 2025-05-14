@@ -287,7 +287,17 @@ ROLL_DICE{
     public String getAction() {
         return "Roll the dice";
     }
-}
+},
+    CHOOSING_TO_LAND{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new ChoosingToLandState(game, playerFiniteStateMachine, this);
+        }
+        @Override
+        public String getAction() {
+            return "Now you can choose to land";
+        }
+    }
     ;
 
 

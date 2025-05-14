@@ -18,10 +18,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Optional;
+import java.util.*;
 
 /**
  *
@@ -139,6 +136,12 @@ public class ShipGrid implements Serializable {
         return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
 
+    /**
+     * Retrieves the ship component located at the specified coordinates.
+     * @param coordinates the coordinates specifying the position of the component to retrieve
+     * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
+     * @throws InvalidIndexException if the provided coordinates are out of bounds
+     */
     public Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
@@ -658,12 +661,21 @@ public class ShipGrid implements Serializable {
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
             if (newComponent.getLoadType().equals(LoadType.HUMAN)) {
-                Cabin cabin = (Cabin) newComponent;
-                cabin.addCrewMember(new CrewMember());
+                ((Cabin) newComponent).addCrewMember(new CrewMember());
             } else throw new InvalidIndexException("Not a cabin");
         } else throw new EmptyCoordinatesException("No such component");
     }
 
+    /**
+     * Adds an alien of the specified color to a cabin located at the given coordinates.
+     * @param coordinates the coordinates where the alien will be added
+     * @param alienColor the color of the alien to be added
+     * @throws InvalidIndexException if the specified location is not suitable for adding an alien,
+     *                                such as an invalid cabin, a starter cabin, or lack of connection to the appropriate alien module
+     * @throws EmptyCoordinatesException if no ship component exists at the specified coordinates
+     * @throws AlreadyPresentException if the specified alien is already present in the location
+     * @throws CollectionSizeLimitExceeded if adding the alien exceeds the maximum allowable size of the collection
+     */
     void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
             InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
@@ -687,6 +699,37 @@ public class ShipGrid implements Serializable {
             }
         } else throw new EmptyCoordinatesException("No such component");
     }
+
+    /**
+     * Removes a crew member from the cabin located at the specified coordinates.
+     * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
+     * @param coordinates the coordinates of the cabin from which the crew member is to be removed
+     * @throws InvalidIndexException if the component at the specified coordinates is not a cabin
+     * @throws EmptyCoordinatesException if there is no component at the specified coordinates
+     * @throws NoSuchElementException if there is an attempt to remove a non-existent crew member
+     */
+    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException {
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if(component.isPresent()) {
+            ShipComponent newComponent = component.get();
+            if(newComponent.getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) newComponent;
+                CrewMember crewMember = cabin.removeCrewMember();
+                if(crewMember.isAlien()){
+                    Alien alien = (Alien) crewMember;
+                    if(alien.getColor().equals(AlienColor.PURPLE)){
+                        isPurpleAlienPresent = false;
+                    }
+                    else{
+                        isBrownAlienPresent = false;
+                    }
+                }
+            }
+            else throw new InvalidIndexException("Not a cabin");
+        }
+        else throw new EmptyCoordinatesException("No such component");
+    }
+
 
     /**
      * Adds goods to a cargo bay on the ship grid at the specified coordinates.
