@@ -2,9 +2,7 @@ package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -12,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -49,18 +48,36 @@ public abstract class TurnHandler {
      * turn-specific logic defined within the runnable task is executed asynchronously.
      */
     public void handleTurn() {
-        executor.execute(runnable);
+        executor.execute(runnable1);
     }
+
+    /**
+     * Starts the execution of a specific runnable task in a separate thread.
+     * This method leverages the {@link ExecutorService} provided in the class
+     * to run the {@code runnable2} task asynchronously.
+     */
+    public void startExecution(){ executor.execute(runnable2); }
+
+
 
     /**
      * A Runnable instance designed to define the execution of turn-specific logic
      * within the {@link TurnHandler}.
      */
-    Runnable runnable = new Runnable() {
+    Runnable runnable1 = new Runnable() {
         @Override
         public void run() {
             handle();
         }
+    };
+    /**
+     * A predefined {@link Runnable} instance that encapsulates the logic for initiating
+     * the execution of a turn-handling process. This runnable is designed to invoke
+     * the {@code start()} method
+     */
+    Runnable runnable2 = new Runnable() {
+        @Override
+        public void run() {start();};
     };
 
     /**
@@ -70,6 +87,10 @@ public abstract class TurnHandler {
      */
     protected abstract void handle();
 
+    /**
+     * Starts the execution of the turn sequence.
+     */
+    public abstract void start();
 
     /**
      * This method performs the following operations:
@@ -96,11 +117,6 @@ public abstract class TurnHandler {
         }
     }
 
-
-    /**
-     * Starts the execution of the turn sequence.
-     */
-    public abstract void start();
 
     /**
      * Retrieves the next player in the flight order, relative to the provided player.
@@ -245,9 +261,11 @@ public abstract class TurnHandler {
     protected void rollDice(Player player) {
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ROLL_DICE);
         try {
-            gameController.getCountDownLatch().await();
+            gameController.getBarrier().await();
         } catch (InterruptedException e) {
            logger.error("Thread interrupted while waiting for roll dice", e);
+        } catch (BrokenBarrierException e) {
+            logger.error(e.getMessage());
         }
     }
 
