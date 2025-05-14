@@ -1,6 +1,10 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.NotFoundException;
+
 import java.io.Serializable;
+import java.util.EmptyStackException;
 
 /**
  * Da rivedere
@@ -68,5 +72,12 @@ public class Battery extends ShipComponent implements Serializable {
      */
     public void reset(){
         currentCharge = 0;
+    }
+
+    public void removeACharge() throws EmptyCoordinatesException {
+        if(currentCharge > 0){
+            currentCharge--;
+        }
+        else throw new EmptyCoordinatesException("This battery container is empty");
     }
 }

@@ -789,6 +789,31 @@ public class ShipGrid implements Serializable {
     }
 
     /**
+     * Removes a charge from a battery at the specified coordinates if a battery is present.
+     *
+     * @param coordinates the coordinates of the component to remove a battery charge from
+     * @throws InvalidIndexException if the component at the given coordinates is not a battery
+     * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
+     *                                   is empty
+     */
+    void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException{
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if (component.isPresent()) {
+            ShipComponent newComponent = component.get();
+            if(newComponent.getLoadType().equals(LoadType.BATTERY)) {
+                Battery battery = (Battery) newComponent;
+                battery.removeACharge();
+            }
+            else{
+                throw new InvalidIndexException("Not a battery");
+            }
+        }
+        else{
+            throw new EmptyCoordinatesException("No such component");
+        }
+    }
+
+    /**
      * Activates a cannon if it meets the required conditions and uses a charge from the corresponding battery.
      * This operation ensures the cannon and battery have valid configurations and that sufficient resources are available.
      *

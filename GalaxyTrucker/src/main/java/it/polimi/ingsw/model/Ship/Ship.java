@@ -916,6 +916,18 @@ public class Ship implements Serializable {
     public void removeAllBatteries(){
         shipGrid.removeAllBatteries();
     }
+
+    /**
+     * Removes a charge from a battery at the specified coordinates if a battery is present.
+     *
+     * @param coordinates the coordinates of the component to remove a battery charge from
+     * @throws InvalidIndexException if the component at the given coordinates is not a battery
+     * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
+     *                                   is empty
+     */
+    public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        shipGrid.removeBatteryAt(coordinates);
+    }
 }
 
 /**
