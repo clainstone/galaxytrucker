@@ -1036,8 +1036,78 @@ public class ShipGrid implements Serializable {
 
         // No purple alien modules connected
         return false;
+    }
 
+    /**
+     * Retrieves the most valuable goods from all cargo bays, categorized by their colors.
+     * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
+     * Goods at the top of the arrayList are more valuable
+     * @return a list of Goods objects, sorted by their prioritization based on color categories.
+     */
+    public ArrayList<Goods> getMostValuableGoods() {
+        ArrayList<Goods> redList = new ArrayList<>();
+        ArrayList<Goods> yellowList = new ArrayList<>();
+        ArrayList<Goods> greenList = new ArrayList<>();
+        ArrayList<Goods> blueList = new ArrayList<>();
+        ArrayList<Goods> result = new ArrayList<>();
 
+        for (CargoBay cargoBay : cargoBayes) {
+            ArrayList<Goods> goods = cargoBay.getGoods();
+            for (Goods good : goods) {
+                switch (good.getColor()) {
+                    case RED:
+                        redList.add(good);
+                        break;
+                    case YELLOW:
+                        yellowList.add(good);
+                        break;
+                    case GREEN:
+                        greenList.add(good);
+                        break;
+                    case BLUE:
+                        blueList.add(good);
+                        break;
+                }
+            }
+        }
+
+        result.addAll(redList);
+        result.addAll(yellowList);
+        result.addAll(greenList);
+        result.addAll(blueList);
+
+        return result;
+    }
+
+    /**
+     * Retrieves the total number of batteries' current charge.
+     * @return the sum of current charges of all batteries
+     */
+    public int getNumOfBatteries(){
+        int tmp=0;
+        for(Battery battery : batteries){
+            tmp=+battery.getCurrentCharge();
+        }
+        return tmp;
+    }
+
+    /**
+     * Removes all goods from the cargo bays by resetting each cargo bay.
+     */
+    public void removeAllGoods(){
+        for(CargoBay cargoBay : cargoBayes){
+            cargoBay.reset();
+        }
+    }
+
+    /**
+     * Removes all batteries from the collection by iterating through them
+     * and calling the reset method on each battery.
+     */
+    public void removeAllBatteries(){
+        for(Battery battery : batteries){
+            battery.reset();
+        }
     }
 
 

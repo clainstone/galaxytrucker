@@ -46,6 +46,10 @@ public class Player implements Serializable {
     private int shotsCoordinate;
     private Direction shotsDirection;
 
+    private ArrayList<Goods> mostValuableGoods;
+
+    private int batteryToBeRemoved;
+
     /**
      * Class constructor
      *
@@ -385,6 +389,35 @@ public class Player implements Serializable {
      */
     public void setDecidedToLand(boolean decidedToLand) {
         this.decidedToLand = decidedToLand;
+    }
+
+    /**
+     * Retrieves the list of the most valuable goods associated with the player.
+     * @return an ArrayList of Goods that represents the most valuable goods of the player
+     */
+    public ArrayList<Goods> getMostValuableGoods() {
+        return mostValuableGoods;
+    }
+
+    public void setMostValuableGoods(ArrayList<Goods> mostValuableGoods) {
+        this.mostValuableGoods = mostValuableGoods;
+    }
+
+    /**
+     * Retrieves the number of batteries that need to be removed for the player.
+     * @return the number of batteries to be removed
+     */
+    public int getBatteryToBeRemoved() {
+        return batteryToBeRemoved;
+    }
+
+    /**
+     * Sets the number of batteries to be removed for the player. This value
+     * is updated to reflect a penalty or reduction in the player's battery count.
+     * @param batteryToBeRemoved the number of batteries to be removed
+     */
+    public void setBatteryToBeRemoved(int batteryToBeRemoved) {
+        this.batteryToBeRemoved = batteryToBeRemoved;
     }
 
 

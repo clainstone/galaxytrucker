@@ -70,7 +70,8 @@ public class CardVisitor {
     }
 
     public void visit(SmugglersCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new SmugglersTurnHandler(gameController, turnHandlerContainer));
     }
     public void visit(StardustCard card) {
 

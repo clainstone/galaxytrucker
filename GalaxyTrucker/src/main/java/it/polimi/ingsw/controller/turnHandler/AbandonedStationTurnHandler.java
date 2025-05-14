@@ -51,8 +51,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
 
         goodsList = game.getAttributeExtractorVisitor().getGoodsList();
 
-        String nextPlayer = firstPlayer;
-        findPlayerWhoCanLand(nextPlayer);
+        findPlayerWhoCanLand(firstPlayer);
     }
 
     private void findPlayerWhoCanLand(String nextPlayer){

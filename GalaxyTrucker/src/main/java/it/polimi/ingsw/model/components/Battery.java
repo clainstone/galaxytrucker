@@ -62,4 +62,11 @@ public class Battery extends ShipComponent implements Serializable {
     public void fillToMaxCharge() {
         currentCharge = maxCharge;
     }
+
+    /**
+     * Resets the battery's current charge to zero.
+     */
+    public void reset(){
+        currentCharge = 0;
+    }
 }
