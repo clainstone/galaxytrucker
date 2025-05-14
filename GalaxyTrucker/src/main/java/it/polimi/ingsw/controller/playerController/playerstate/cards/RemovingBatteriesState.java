@@ -1,4 +1,4 @@
-package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard;
+package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;

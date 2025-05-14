@@ -6,7 +6,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard.MeteorActivatingCannonState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.RemovingBatteriesState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.RemovingBatteriesState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
