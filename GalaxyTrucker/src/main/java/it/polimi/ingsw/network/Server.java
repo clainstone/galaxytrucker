@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.network.networkSocket.SocketServer;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.tui.CommandName;
@@ -38,7 +39,7 @@ problema delle password
  */
 public class Server {
     // Extracted constants
-    private static final int RMI_REGISTRY_PORT = 1234;
+    private static final int REGISTRY_PORT = 1234;
     private static final String SERVER_NAME = "Server";
 
     // Class fields
@@ -70,11 +71,17 @@ public class Server {
         crashedPlayers = new CopyOnWriteArrayList<>();
     }
 
+    private void setupSocketServer(){
+        SocketServer listenSocket = new SocketServer(REGISTRY_PORT);
+        //new SocketServer(listenSocket)
+
+    }
+
     private void setupRMIServer() {
         try {
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
-            Registry registry = LocateRegistry.createRegistry(RMI_REGISTRY_PORT);
+            Registry registry = LocateRegistry.createRegistry(REGISTRY_PORT);
             registry.rebind(SERVER_NAME, stub);
             System.out.println("Server bound.");
             this.serverRMI = server;

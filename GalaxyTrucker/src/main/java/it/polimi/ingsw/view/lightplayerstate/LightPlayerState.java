@@ -139,7 +139,7 @@ public class LightPlayerState {
      * @return true if the input string matches the "disconnect" command identifier; false otherwise
      */
     private boolean canProcessDisconnectCommand(String string) {
-        return string.equals(CommandName.H.toString());
+        return string.equals(CommandName.DIS.toString());
     }
 
     /**

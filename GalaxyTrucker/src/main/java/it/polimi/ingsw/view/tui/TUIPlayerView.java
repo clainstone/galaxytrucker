@@ -13,6 +13,10 @@ import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.Socket;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -176,6 +180,15 @@ public class TUIPlayerView implements PlayerView {
      * @throws RemoteException   if a communication error occurs during the RMI connection setup.
      * @throws NotBoundException if the specified server name is not bound in the RMI registry.
      */
+
+    public void createSocketCLient() throws IOException {
+        String SOCKET_IP = "127.0.0.1";
+        int SOCKET_PORT = 1234;
+        Socket serverSocket = new Socket(SOCKET_IP, SOCKET_PORT);
+        InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
+        OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
+    }
+
     public void createRMIClient() throws RemoteException, NotBoundException {
         String RMI_IP = "127.0.0.1";
         int RMI_REGISTRY_PORT = 1234;
