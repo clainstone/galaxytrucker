@@ -1,11 +1,16 @@
 package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.model.Board.FlightBoard;
+import it.polimi.ingsw.model.Board.FlightRoute;
+import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Optional;
 import java.util.Scanner;
 
 /**
@@ -28,6 +33,18 @@ public class DrawTUI implements Draw {
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
     private final String RESET = "\u001B[0m";
+    private final String YELLOW_CRATE = "\uD83D\uDFE8";
+    private final String BLUE_CRATE = "\uD83D\uDFE6";
+    private final String RED_CRATE = "\uD83D\uDFE5";
+    private final String GREEN_CRATE = "\uD83D\uDFE9";
+    private final String PLANET1 = "\uD83E\uDE90";
+    private final String PLANET2 = "\uD83C\uDF15";
+    private final String PLANET3 = "\uD83C\uDF11";
+    private final String PLANET4 = "\uD83C\uDF0F";
+    private final String SMALL_FIRE = "\uD83E\uDE78";
+    private final String BIG_FIRE = "\uD83D\uDD25";
+    private final String SMALL_METEOR = "\u2604";
+    private final String BIG_METEOR = "\uD83D\uDD25";
 
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
@@ -204,5 +221,293 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
+    String printShip(String attributes) {
+        //devo capire se questo metodo prende in input il nome del giocatore di cui si vuole mostrare la nave o se prende direttamente la nave
+
+        /*
+        faccio la griglia della nave in base al tipo di partita che stiamo facendo.
+        Mi baso sulla dimensione della griglia nel codice, e poi le coordinate "errate" le colorerò di rosso (o magari metto dentro una X rossa)
+
+        Occorre avere una dimensione standard per i quadrati, per cui la loro larghezza non vari in base al tipo di componente.
+
+        */
+        return "per evitare errori";
+    }
+
+
+    String printFlightBoard(String attributes) {
+        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
+        FlightRoute flightroute = viewModel.getGame().getFlightRoute();
+
+        /*
+
+        La posizione effettiva dei giocatori va presa dalla classe player
+
+        nomi: Player1, Player2, Player3, Player4
+
+         ___________            ___________                         ___________                         ___________
+        /           \          /           \                       /           \                       /           \
+        |     0     |          |     1     |                       |     3     |                       |     6     |
+        |  Player1  |   --->   |  Player2  |   --->   ...   --->   |  Player3  |   --->   ...   --->   |  Player4  |
+        |           |          |           |                       |           |                       |           |
+        \___________/          \___________/                       \___________/                       \___________/
+
+        I numeri mostrati non sono le posizioni tipo "primo, secondo, ...", ma le distanze dal chiamante del comando.
+        In questo esempio qua sopra è stato Player1 a chiamare il comando.
+
+        Se uso questa strategia qua sopra, ho bisogno di un altro metodo per stampare le posizioni iniziali vuote.
+
+        Altro tipo di disegno, e altro esempio (le posizioni iniziali):
+
+        |\         |\         |\         |\         |\         |\         |\
+        | \        | \        | \        | \        | \        | \        | \
+        |  \       |  \       |  \       |  \       |  \       |  \       |  \
+        | 4 | ---- | 3 | ---- |   | ---- | 2 | ---- |   | ---- |   | ---- | 1 |
+        |  /       |  /       |  /       |  /       |  /       |  /       |  /
+        | /        | /        | /        | /        | /        | /        | /
+        |/         |/         |/         |/         |/         |/         |/
+      Player1    Player2
+
+
+         */
+
+        return "per evitare errori";
+    }
+
+    String printHand(String attributes) {
+        //devo capire come fa a capire quale mano mostrare (il giocatore chiamante può vedere solo la propria mano?)
+    return "per evitare errori";
+    }
+
+    String printCurrentCard(String attributes) {
+        //non ho ben capito come trovare la carta dalla String attributes. (sinceramente ho copiato dai comandi sopra, ma non usano questa stringa e negli use case loro non viene passata in input)
+/*
+        AttributeExtractorVisitor cardVisitor = viewModel.getAttributeExtractorVisitor();
+
+        Optional<Card> cardToBePrinted = viewModel.getGame().getFlightBoard().getCurrentCard();
+        cardToBePrinted.ifPresent(cardToBePrinted1 -> cardVisitor.visit(cardToBePrinted1));
+//ELSE?
+
+        ArrayList<String> linesList = new ArrayList<>();
+        String cardName = cardVisitor.getName();
+
+ */
+        //come faccio visto che nel visitor non ci sono optional? faccio un if != null?
+
+        //@outdated comment
+        //prima creo la riga con il nome separatamente e capisco la larghezza della carta (potrei fare |, 4 spazi, nome, 4 spazi, |)
+        //poi creo il resto?
+
+        //non riesco a capire come formattare la larghezza in modo che il riquadro della carta sia uniforme.
+        //So farlo se tengo come riferimento un tipo di carta, però poi un'altra carta ha bisogno di larghezze diverse,
+        //e non mi posso basare sulla sola larghezza del nome (magari un attributo dopo è più largo).
+        /*
+        riferimento:
+
+        Il senso è:
+        nome carta
+        giorni persi
+        requisiti
+        potenziali perdite
+        potenziali vincite
+
+         _______________________________
+        /                               \
+        |    STAZIONE ABBANDONATA       |
+        |                               |
+        |    Travel days lost: 1        |
+        |    CrewMembers required: 5    |
+        |    Available goods:           |
+        |    (EMOJI)                    |
+        \_______________________________/
+
+         ___________________________
+        /                           \
+        |    SCHIAVISTI    |
+        |                  |
+        |   Travel days lost: 1     |
+        |   Cannon strength required: 6 |
+        |   Gainable credits: 5     |
+        \___________________________/
+
+
+        Il trucco dovrebbe essere il seguente:
+
+        Scrivo il contenuto delle stringhe che devo stampare
+        Trovo quella più lunga.
+        A lei aggiungo |, 1 spazio, la stringa, 1 spazio, |
+        Conto il numero di caratteri di questa stringa costruita.
+        Uso questa info per creare le altre righe (in base alle regole che avevo scritto e che sono andate cancellate)
+
+        Potrei semplicemente trovare la riga più lunga, tramite un ciclo for?
+
+
+        Adesso provo a scrivere tutte le possibili righe, tramite l'uso di esempi di output
+
+        (Lettera singola sta al posto di una emoji)
+         _________________________
+        /                         \
+        |    ABANDONED STATION    |
+        |                         |
+        | Losable travel days: 1  |
+        | Crewmembers required: 5 |
+        |  Available goods: C C   |
+        \_________________________/
+
+         _____________________________
+        /                             \
+        |           SLAVERS           |
+        |                             |
+        |   Losable travel days: 1    |
+        | Cannon strength required: 6 |
+        |   Losable crewmembers: 3    |
+        |     Earnable credits: 5     |
+        \_____________________________/
+
+         ________________________
+        /                        \
+        |        PLANETS         |
+        |                        |
+        | Losable travel days: 3 |
+        |      P: C C C C C      |
+        |        P: C C C        |
+        |       P: C C C C       |
+        |         P: C C         |
+        \________________________/
+
+         _____________________________
+        /                             \
+        |          SMUGGLERS          |
+        |                             |
+        |   Losable travel days: 1    |
+        | Cannon strength required: 8 |
+        |      Losable goods: 3       |
+        |   Available goods: C C C    |
+        \_____________________________/
+
+         _____________________________
+        /                             \
+        |           PIRATES           |
+        |                             |
+        |   Losable travel days: 1    |
+        | Cannon strength required: 5 |
+        |       Incoming shots:       |
+        |         Top: F F F          |
+        |     Earnable credits: 4     |
+        \_____________________________/
+
+         ________________________
+        /                        \
+        |     ABANDONED SHIP     |
+        |                        |
+        | Losable travel days: 1 |
+        | Losable crewmembers: 4 |
+        |  Earnable credits: 6   |
+        \________________________/
+
+         ____________
+        /            \
+        | OPEN SPACE |
+        |            |
+        \____________/
+
+         __________
+        /          \
+        | EPIDEMIC |
+        |          |
+        \__________/
+
+         __________
+        /          \
+        | STARDUST |
+        |          |
+        \__________/
+
+         ______________
+        /              \
+        | METEOR SWARM |
+        |   Top: M M   |
+        | Left: M M M  |
+        \______________/
+
+        Per la pioggia di meteore è rilevante capire come vengono distribuite dentro la List nella classe MeteorCard, per poterle mostrare a schermo nel giusto ordine
+        Discorso analogo per i proiettili dei pirati e della combat zone
+         ______________________________________
+        /                                      \
+        |             COMBAT ZONE              |
+        |                                      |
+        | First criterion: fewest crewmembers  |
+        |  First penalty: 3 travel days lost   |
+        | Second criterion: lowest enginepower |
+        |  Second penalty: 2 crewmembers lost  |
+        |  Third criterion: lowest firepower   |
+        |   Third penalty: 2 shots incoming    |
+        |             Bottom: F F              |
+        \______________________________________/
+
+
+
+
+         */
+        //inoltre, non riesco a capire come centrare le scritte
+        //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
+
+        return "per evitare errori";
+    }
+
+    String printSpecificCard(String attributes) {
+        return "per evitare errori";
+    }
+
+    String printComponent(String attributes) {
+
+        /*
+        I riquadri vanno fatti grandi uguali di dimensione, in modo che siano compatibili con la griglia della ship poi.
+
+        Ogni nome viene scritto in un colore diverso.
+
+        I tipi sono:                                    colore:
+
+        Brown Life Support System                       Marrone
+        Purple Life Support System                      Viola
+        Battery Component                               Verde chiaro
+        Cabin                                           Bianco
+        Engine                                          Giallo
+        Cannon                                          Rosa
+        Double Engine                                   Giallo
+        Double Cannon                                   Rosa
+        Cargo Hold                                      Azzurro
+        Special Cargo Hold                              Rosso
+        Shield Generator                                Verde scuro
+        Structural Module                               Bianco
+
+        Posso provare ad integrare delle emoji per renderli più facilmente riconoscibili.
+        Mentre per i connettori vorrei provare a fare text art
+
+
+        Il nome più lungo ha 26 caratteri (purple life ...).
+        Occorre poi almeno 2 di distanza dai bordi, e poi i 2 connettori, quindi vediamo:
+
+        |                              |
+        Spazio 30, mancano i connettori laterali.
+        Per lato liscio, lascio comunque lo spazio, ma non disegno niente.
+
+         ______________________________
+        |                              |
+        |                              |
+        |                              |
+        |                              |
+        |  Purple Life Support System  |
+        |              E               |
+        |                              |
+        |                              |
+        |                              |
+        |______________________________|
+
+         */
+
+
+        return "per evitare errori";
+    }
 
 }
