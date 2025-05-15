@@ -1135,5 +1135,27 @@ public class ShipGrid implements Serializable {
         }
     }
 
+    /**
+     * Removes all crew members from all cabins. If a crew member is an alien,
+     * checks the alien's color and updates the corresponding flags
+     * indicating the presence of purple or brown aliens.
+     */
+    public void removeAllCrewMembers(){
+        for(Cabin cabin : cabins){
+            LinkedList<CrewMember> members = cabin.getCrewMembers();
+            if(members.getFirst().isAlien()){
+                Alien alien = (Alien) members.getFirst();
+                if(alien.getColor().equals(AlienColor.PURPLE)){
+                    isPurpleAlienPresent=false;
+                }
+                else if(alien.getColor().equals(AlienColor.BROWN)){
+                    isBrownAlienPresent=false;
+                }
+                members.clear();
+            }
+        }
+    }
+
+
 
 }

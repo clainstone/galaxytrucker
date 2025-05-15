@@ -5,7 +5,6 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
-import org.apache.logging.log4j.message.Message;
 
 import java.util.ArrayList;
 
@@ -55,7 +54,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
 
     private void findPlayerWhoCanLand(String nextPlayer){
         while(nextPlayer!=null){
-            if(playerInTurn.getShip().getCrewMembers() >= requiredCrewMembers){
+            if(playerInTurn.getShip().getNumOfCrewMembers() >= requiredCrewMembers){
                 playerInTurn.setTemporaryGoods(goodsList);
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
                 return;

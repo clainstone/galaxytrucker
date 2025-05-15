@@ -9,6 +9,11 @@ import it.polimi.ingsw.model.Player.Player;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+
+/**
+ * The SmugglersTurnHandler class manages the turn logic specific to smuggler card
+ * in the game.
+ */
 public class SmugglersTurnHandler extends TurnHandler{
     private int requiredCannonStrength;
     private Player playerInTurn;
@@ -108,7 +113,7 @@ public class SmugglersTurnHandler extends TurnHandler{
         //WIN
         else{
             phase = SmugglersPhase.WIN;
-            acceptingReward(playerInTurn);
+            decideRewardAcceptance(playerInTurn);
 
             if(playerInTurn.acceptedReward()) {
 

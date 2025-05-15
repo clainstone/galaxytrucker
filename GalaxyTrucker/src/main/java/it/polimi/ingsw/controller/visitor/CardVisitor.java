@@ -65,7 +65,8 @@ public class CardVisitor {
     }
 
     public void visit(SlaversCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new SlaversTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(SmugglersCard card) {

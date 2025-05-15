@@ -273,7 +273,7 @@ public abstract class TurnHandler {
      * Handles the transition of a player's state to the "ACCEPTING_REWARD" state
      * @param player the player who is transitioning to the "ACCEPTING_REWARD" state
      */
-    protected void acceptingReward(Player player) {
+    protected void decideRewardAcceptance(Player player) {
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
         try{
             gameController.getBarrier().await();

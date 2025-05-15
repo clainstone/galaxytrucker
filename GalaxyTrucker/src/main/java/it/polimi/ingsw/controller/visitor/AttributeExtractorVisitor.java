@@ -120,7 +120,14 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(SlaversCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.gainedCredits = card.getGainedCredits().get();
+        this.lostDays = card.getLostDays().get();
+        this.requiredCannonStrength = card.getRequiredCannonStrength().get();
+        this.lostCrewMembers = card.getLostCrewMembers().get();
     }
 
     public void visit(SmugglersCard card) {

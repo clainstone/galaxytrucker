@@ -84,16 +84,7 @@ public class Ship implements Serializable {
         return enginePower;
     }
 
-    /**
-     * this method get the total number of the crewMembers inside the ship
-     *
-     * @return crewMembers
-     * @author Pietro Pallotta
-     */
-    public int getCrewMembers() {
-        return shipGrid.getNumOfCrewMembers();
-    }
-    //Unirei questi due metodi mettendoci un parametro per contare o meno gli alieni
+
 
     /**
      * this method sum up all the HumanCrewMembers inside the ship
@@ -926,6 +917,15 @@ public class Ship implements Serializable {
      */
     public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
         shipGrid.removeBatteryAt(coordinates);
+    }
+
+    /**
+     * Removes all crew members from all cabins. If a crew member is an alien,
+     * checks the alien's color and updates the corresponding flags
+     * indicating the presence of purple or brown aliens.
+     */
+    public void removeAllCrewMembers(){
+        shipGrid.removeAllCrewMembers();
     }
 }
 

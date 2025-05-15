@@ -78,7 +78,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
         double firePower = playerInTurn.getShip().calculateFirePower();
         if (firePower > requiredCannonStrength) {
             //WON
-            acceptingReward(playerInTurn);
+            decideRewardAcceptance(playerInTurn);
 
             if(playerInTurn.acceptedReward()) {
                 playerInTurn.addCredits(gainedCredits);
@@ -112,10 +112,10 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
 
     private void handleCannonActivationPhase() {
-        String nextPlayer = "";
+        String nextPlayer;
         if (playerInTurn == null) {
-            String firstPlayer = game.getFlightRoute().getFirstPlayer();
-            playerInTurn = game.getPlayerByNickname(firstPlayer);
+            nextPlayer = game.getFlightRoute().getFirstPlayer();
+            playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
             nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
             if (nextPlayer != null) playerInTurn = game.getPlayerByNickname(nextPlayer);
