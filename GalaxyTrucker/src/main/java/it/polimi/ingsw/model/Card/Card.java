@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
 
@@ -85,4 +86,6 @@ public abstract class Card implements Serializable {
     public abstract void accept(CardVisitor visitor);
 
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
+    public abstract void accept(PrintVisitor printVisitor);
+
 }

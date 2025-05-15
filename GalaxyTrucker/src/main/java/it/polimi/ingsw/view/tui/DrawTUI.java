@@ -226,6 +226,9 @@ public class DrawTUI implements Draw {
         | /        | /        | /        | /        | /        | /        | /
         |/         |/         |/         |/         |/         |/         |/
       Player1    Player2
+        2°          1°
+      1 position behind
+      Distance: -1
 
 
          */
@@ -241,25 +244,22 @@ public class DrawTUI implements Draw {
     String printCurrentCard(String attributes) {
         //non ho ben capito come trovare la carta dalla String attributes. (sinceramente ho copiato dai comandi sopra, ma non usano questa stringa e negli use case loro non viene passata in input)
 /*
-        AttributeExtractorVisitor cardVisitor = viewModel.getAttributeExtractorVisitor();
+        PrintVisitor printVisitor = new PrintVisitor();
+        int maxLineLenght = 0;
+        StringBuilder finalOutput = new StringBuilder();
 
         Optional<Card> cardToBePrinted = viewModel.getGame().getFlightBoard().getCurrentCard();
-        cardToBePrinted.ifPresent(cardToBePrinted1 -> cardVisitor.visit(cardToBePrinted1));
-//ELSE?
+        cardToBePrinted.ifPresent(cardToBePrinted1 -> cardToBePrinted1.accept(printVisitor));
 
-        ArrayList<String> linesList = new ArrayList<>();
-        String cardName = cardVisitor.getName();
+        for(String line : printVisitor.getAttributes()) {
+            if(line.length() > maxLineLenght) {
+                maxLineLenght = line.length();
+            }
+        }
+        maxLineLenght = maxLineLenght + 4;
 
- */
-        //come faccio visto che nel visitor non ci sono optional? faccio un if != null?
-
-        //@outdated comment
-        //prima creo la riga con il nome separatamente e capisco la larghezza della carta (potrei fare |, 4 spazi, nome, 4 spazi, |)
-        //poi creo il resto?
-
-        //non riesco a capire come formattare la larghezza in modo che il riquadro della carta sia uniforme.
-        //So farlo se tengo come riferimento un tipo di carta, però poi un'altra carta ha bisogno di larghezze diverse,
-        //e non mi posso basare sulla sola larghezza del nome (magari un attributo dopo è più largo).
+        finalOutput.append(SPACE).append(NEWLINE);
+*/
         /*
         riferimento:
 
@@ -270,31 +270,12 @@ public class DrawTUI implements Draw {
         potenziali perdite
         potenziali vincite
 
-         _______________________________
-        /                               \
-        |    STAZIONE ABBANDONATA       |
-        |                               |
-        |    Travel days lost: 1        |
-        |    CrewMembers required: 5    |
-        |    Available goods:           |
-        |    (EMOJI)                    |
-        \_______________________________/
-
-         ___________________________
-        /                           \
-        |    SCHIAVISTI    |
-        |                  |
-        |   Travel days lost: 1     |
-        |   Cannon strength required: 6 |
-        |   Gainable credits: 5     |
-        \___________________________/
-
 
         Il trucco dovrebbe essere il seguente:
 
         Scrivo il contenuto delle stringhe che devo stampare
         Trovo quella più lunga.
-        A lei aggiungo |, 1 spazio, la stringa, 1 spazio, |
+        A lei aggiungo |, 2 spazi, la stringa, 2 spazi, |
         Conto il numero di caratteri di questa stringa costruita.
         Uso questa info per creare le altre righe (in base alle regole che avevo scritto e che sono andate cancellate)
 
@@ -308,7 +289,7 @@ public class DrawTUI implements Draw {
         /                         \
         |    ABANDONED STATION    |
         |                         |
-        | Losable travel days: 1  |
+        | Lost travel days: 1  |
         | Crewmembers required: 5 |
         |  Available goods: C C   |
         \_________________________/
@@ -317,17 +298,17 @@ public class DrawTUI implements Draw {
         /                             \
         |           SLAVERS           |
         |                             |
-        |   Losable travel days: 1    |
+        |   Lost travel days: 1    |
         | Cannon strength required: 6 |
-        |   Losable crewmembers: 3    |
-        |     Earnable credits: 5     |
+        |   Lost crewmembers: 3    |
+        |     Available credits: 5     |
         \_____________________________/
 
          ________________________
         /                        \
         |        PLANETS         |
         |                        |
-        | Losable travel days: 3 |
+        | Lost travel days: 3 |
         |      P: C C C C C      |
         |        P: C C C        |
         |       P: C C C C       |
@@ -338,9 +319,9 @@ public class DrawTUI implements Draw {
         /                             \
         |          SMUGGLERS          |
         |                             |
-        |   Losable travel days: 1    |
+        |   Lost travel days: 1    |
         | Cannon strength required: 8 |
-        |      Losable goods: 3       |
+        |      Lost goods: 3       |
         |   Available goods: C C C    |
         \_____________________________/
 
@@ -348,20 +329,20 @@ public class DrawTUI implements Draw {
         /                             \
         |           PIRATES           |
         |                             |
-        |   Losable travel days: 1    |
+        |   Lost travel days: 1    |
         | Cannon strength required: 5 |
         |       Incoming shots:       |
         |         Top: F F F          |
-        |     Earnable credits: 4     |
+        |     Available credits: 4     |
         \_____________________________/
 
          ________________________
         /                        \
         |     ABANDONED SHIP     |
         |                        |
-        | Losable travel days: 1 |
-        | Losable crewmembers: 4 |
-        |  Earnable credits: 6   |
+        | Lost travel days: 1 |
+        | Lost crewmembers: 4 |
+        |  Available credits: 6   |
         \________________________/
 
          ____________
