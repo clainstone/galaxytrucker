@@ -9,6 +9,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.*;
@@ -86,7 +87,7 @@ public class LightPlayerState {
      * @param string the command string to be processed; this should include the command name followed
      *               by any optional arguments or attributes separated by a space
      */
-    public void acceptCommand(String string) {
+    public void acceptCommand(String string) throws IOException {
         Scanner scanner = new Scanner(string);
         String commandName;
         String attributes = Parser.removeFirstToken(string);
@@ -180,7 +181,7 @@ public class LightPlayerState {
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
      */
-    private void connect(String attributes) {
+    private void connect(String attributes) throws IOException {
         try {
             Scanner scanner = new Scanner(attributes);
             if(scanner.hasNext()) {
@@ -236,6 +237,7 @@ public class LightPlayerState {
      *                          associated with the command to be executed locally.
      */
     private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
+        localCommandRegistry = new CommandRegistry();
         localCommandRegistry.addCommand(commandDefinition);
         localCommandMap.put(commandDefinition.getName(), command);
     }
@@ -308,7 +310,7 @@ public class LightPlayerState {
      * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed.
      * @param attributes a string containing user input.
      */
-    private void chooseNetworkTechnology(String attributes) {
+    private void chooseNetworkTechnology(String attributes) throws IOException {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
             Scanner scanner = new Scanner(attributes);
             try {
@@ -318,7 +320,10 @@ public class LightPlayerState {
                     playerView.setNetworkTechnology(NetworkTechnology.RMI);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
                 } else if (choice == 2) {
-                    showError("aha you can't, we didn't developed socket yet");
+                    playerView.createSocketCLient();
+                    playerView.setNetworkTechnology(NetworkTechnology.SOCKET);
+                    playerStateName = PlayerStateName.CHOOSE_NICKNAME;
+                    //showError("aha you can't, we didn't developed socket yet");
                 } else {
                     showError("Please enter 1 or 2");
                 }

@@ -8,6 +8,9 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.network.NetworkTechnology;
+import it.polimi.ingsw.network.networkSocket.ClientSocket;
+import it.polimi.ingsw.network.networkSocket.SocketServer;
+import it.polimi.ingsw.network.networkSocket.VIrtualServerSocket;
 import it.polimi.ingsw.network.networkrmi.ClientRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.*;
@@ -45,6 +48,8 @@ public class TUIPlayerView implements PlayerView {
     //Istanza del serverRMI
     private ClientRMI clientRMI;
 
+    private ClientSocket clientSocket;
+
     private NetworkTechnology network;
 
     private String lastPromptArrivedFromServer;
@@ -56,7 +61,7 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
-        lightPlayerState = new LightPlayerState(this);
+        lightPlayerState = new LightPlayerState(this); //initialize Network Technology and Player's nickname
         runCli();
     }
 
@@ -108,14 +113,14 @@ public class TUIPlayerView implements PlayerView {
     }
 
     @Override
-    public void connect(InputCommand command) throws RemoteException {
+    public void connect(InputCommand command) throws IOException, RemoteException {
         if(network.equals(NetworkTechnology.RMI)) connectToServerRMI(command);
         else connectToSocket(command);
     }
 
 
     @Override
-    public void disconnect(InputCommand command) throws RemoteException {
+    public void disconnect(InputCommand command) throws IOException {
         if(network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
         else disconnectFromSocket(command);
     }
@@ -150,15 +155,16 @@ public class TUIPlayerView implements PlayerView {
         clientRMI.execute(command);
     }
 
-    public void connectToSocket(InputCommand command) {
-
+    public void connectToSocket(InputCommand command) throws IOException {
+        clientSocket.connect(command);
     }
 
-    public void disconnectFromSocket(InputCommand command) {
-
+    public void disconnectFromSocket(InputCommand command) throws IOException {
+        clientSocket.disconnect();
     }
 
     private void executeSocketCommand(InputCommand command) {
+        clientSocket.execute(command);
         //da scrivere quando si scrive socket.
     }
 
@@ -184,9 +190,18 @@ public class TUIPlayerView implements PlayerView {
     public void createSocketCLient() throws IOException {
         String SOCKET_IP = "127.0.0.1";
         int SOCKET_PORT = 1234;
+        /*
+        SocketServer server = new SocketServer(SOCKET_PORT);
+        VIrtualServerSocket virtualServer = (VIrtualServerSocket)server;
+
+
+         */
+        /*
         Socket serverSocket = new Socket(SOCKET_IP, SOCKET_PORT);
         InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
+         */
+        clientSocket = new ClientSocket(SOCKET_IP, SOCKET_PORT);
     }
 
     public void createRMIClient() throws RemoteException, NotBoundException {

@@ -13,6 +13,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -44,6 +45,7 @@ public class Server {
 
     // Class fields
     private final ReentrantLock mapsLock = new ReentrantLock();
+    private SocketServer socketServer;
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
     private ConcurrentHashMap<String, Controller> playerToControllers;
@@ -71,10 +73,8 @@ public class Server {
         crashedPlayers = new CopyOnWriteArrayList<>();
     }
 
-    private void setupSocketServer(){
-        SocketServer listenSocket = new SocketServer(REGISTRY_PORT);
-        //new SocketServer(listenSocket)
-
+    private void setupSOCKETServer() throws IOException {
+        this.socketServer = new SocketServer(REGISTRY_PORT);
     }
 
     private void setupRMIServer() {

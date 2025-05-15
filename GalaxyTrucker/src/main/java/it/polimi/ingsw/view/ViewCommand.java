@@ -2,6 +2,8 @@ package it.polimi.ingsw.view;
 
 import it.polimi.ingsw.messages.InputCommand;
 
+import java.io.IOException;
+
 /**
  * Represents a functional interface for executing a specific action or behavior
  * within the context of the application's view logic.
@@ -13,5 +15,5 @@ import it.polimi.ingsw.messages.InputCommand;
  */
 @java.lang.FunctionalInterface
 public interface ViewCommand {
-    void execute(String message);
+    void execute(String message) throws IOException;
 }
