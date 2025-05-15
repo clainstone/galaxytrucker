@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.NotFoundException;
 
 import java.io.BufferedReader;
@@ -41,18 +42,8 @@ public class ComponentPool implements Serializable {
      *
      * @return an ArrayList of ShipComponents representing the currently covered tiles
      */
-    public synchronized ArrayList<ShipComponent> getCoveredTiles() {
+    public ArrayList<ShipComponent> getCoveredTiles() {
         return coveredTiles;
-    }
-
-    /**
-     * This method is used by Jackson framework to reconstruct this class in the view
-     *
-     * @param coveredTiles parameter to be set
-     * @author Alessandro Palliccia
-     */
-    public synchronized void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
-        this.coveredTiles = coveredTiles;
     }
 
     /**
@@ -61,26 +52,18 @@ public class ComponentPool implements Serializable {
      * @return an ArrayList of ShipComponents representing the currently uncovered tiles
      * @author Alessandro Palliccia
      */
-    public synchronized ArrayList<ShipComponent> getUncoveredTiles() {
+    public ArrayList<ShipComponent> getUncoveredTiles() {
         return uncoveredTiles;
     }
 
-    /**
-     * This method is used by Jackson framework to deserialize the state message used to display the view
-     *
-     * @param uncoveredTiles parameter to be set
-     * @author Alessandro Palliccia
-     */
-    public synchronized void setUncoveredTiles(ArrayList<ShipComponent> uncoveredTiles) {
-        this.uncoveredTiles = uncoveredTiles;
-    }
+
 
     /**
      * Adds a specific ShipComponent to the pool of uncovered tiles.
      *
      * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
      */
-    public synchronized void addUncoveredTile(ShipComponent tile) {
+    public void addUncoveredTile(ShipComponent tile) {
         uncoveredTiles.add(tile);
     }
 
@@ -90,7 +73,7 @@ public class ComponentPool implements Serializable {
      * @return the {@link ShipComponent} that was removed from the pool of covered tiles
      * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
      */
-    public synchronized ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException { // meglio lanciare un'eccezione se il componente non c'é
+    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException { // meglio lanciare un'eccezione se il componente non c'é
         if (coveredTiles.isEmpty()) {
             throw new EmptyComponentPoolException();
         }
@@ -102,18 +85,17 @@ public class ComponentPool implements Serializable {
 
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
-     *
      * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
-     * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
+     * @throws InvalidIndexException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
      */
-    public synchronized ShipComponent removeUncoveredComponent(int index) throws IndexOutOfBoundsException {
+    public ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
         for (ShipComponent component : uncoveredTiles) {
             if (Integer.parseInt(component.getId()) == index) {
                 uncoveredTiles.remove(component);
                 return component;
             }
         }
-        throw new IndexOutOfBoundsException("There are not enough covered tiles to uncover");
+        throw new InvalidIndexException("There are not enough covered tiles to uncover");
     }
 
     /**
@@ -121,7 +103,7 @@ public class ComponentPool implements Serializable {
      * This should be only used by the client to update his local model.
      * @param component the shipComponent to be removed from the uncovered tiles pool
      */
-    public synchronized void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
+    public void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
         if(uncoveredTiles.contains(component)) {
             uncoveredTiles.remove(component);
         }
@@ -135,7 +117,7 @@ public class ComponentPool implements Serializable {
      * This should be only used by the client to update his local model.
      * @param component the shipComponent to be removed from the covered tiles pool
      */
-    public synchronized void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
+    public void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
         if(coveredTiles.contains(component)) {
             coveredTiles.remove(component);
         }

@@ -130,7 +130,7 @@ public class BusyHandState extends PlayerState {
         if (heldTile.isPresent() && heldTile.get().canBePutBack()) {
             ShipComponent leftTile = heldTile.get();
             getPlayer().getPlayerHand().setCurrentTile(null);
-            game.getComponentPool().addUncoveredTile(leftTile);
+            game.getFlightBoard().addUncoveredTile(leftTile);
             messageBean.setPlayer(getPlayer());
             messageBean.setLeftComponent(leftTile);
             sendMessage("You have correctly left a component");

@@ -3,6 +3,7 @@ package it.polimi.ingsw.view;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -160,8 +161,8 @@ public class ViewModelUpdater {
     private void updateLeftTileAction() {
         if(messageBean.getLeftComponent() != null) {
             Game game = viewModel.getGame();
-            ComponentPool componentPool = game.getComponentPool();
-            componentPool.addUncoveredTile(messageBean.getLeftComponent());
+            FlightBoard flightBoard = game.getFlightBoard();
+            flightBoard.addUncoveredTile(messageBean.getLeftComponent());
         }
     }
 

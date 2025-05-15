@@ -78,10 +78,9 @@ public class EmptyHandState extends PlayerState {
      * @param inputCommand the input command containing the parameters for executing the draw action
      */
     private void DrawCoveredCardCommand(InputCommand inputCommand) {
-        ComponentPool componentPool = game.getFlightBoard().getComponentPool();
         Player player = getPlayer();
         try {
-            ShipComponent shipComponent = componentPool.uncoverCoveredComponent();
+            ShipComponent shipComponent = game.getFlightBoard().uncoverCoveredComponent();
             player.solderLastPlacedComponent();
             player.getPlayerHand().setCurrentTile(shipComponent);
             messageBean.setPlayer(player);
@@ -104,15 +103,14 @@ public class EmptyHandState extends PlayerState {
      *                     including the "index" key specifying the position of the component.
      */
     private void DrawUncoveredCardCommand(InputCommand inputCommand) {
-        ComponentPool componentPool = game.getFlightBoard().getComponentPool();
         Player player = getPlayer();
         int id;
         try {
 
-            //0(tiles ind are 1-based)
+            //0(tiles id are 1-based, conversion is not necessary)
             id = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
-            ShipComponent shipComponent = componentPool.removeUncoveredComponent(id);
+            ShipComponent shipComponent = game.getFlightBoard().removeUncoveredComponent(id);
             PlayerHand playerHand = player.getPlayerHand();
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(player);
@@ -120,7 +118,7 @@ public class EmptyHandState extends PlayerState {
             player.solderLastPlacedComponent();
             sendMessage("You have uncovered " + shipComponent.getName() + " tile");
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-        } catch (IndexOutOfBoundsException | NumberFormatException e) {
+        } catch (IndexOutOfBoundsException | NumberFormatException | InvalidIndexException e) {
             sendErrorMessage("Invalid attributes");
         }
     }

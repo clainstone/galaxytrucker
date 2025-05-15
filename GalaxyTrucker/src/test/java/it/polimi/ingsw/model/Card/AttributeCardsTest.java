@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -19,6 +20,11 @@ public class AttributeCardsTest {
 
         @Override
         public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
+
+        }
+
+        @Override
+        public void accept(PrintVisitor printVisitor) {
 
         }
     }

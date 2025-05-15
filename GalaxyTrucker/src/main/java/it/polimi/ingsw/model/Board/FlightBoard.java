@@ -2,12 +2,14 @@ package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.Deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
 import java.util.*;
@@ -24,7 +26,7 @@ public class FlightBoard implements Serializable {
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
 
-    private final int timerMaxSlots=3;
+    private final int timerMaxSlots = 3;
 
     private final Dice dice = new Dice(0);
 
@@ -37,10 +39,12 @@ public class FlightBoard implements Serializable {
     private ComponentPool componentPool;
 
 
-    private final int LEVELTWODECKSIZE=12;
-    private final int TRIALGAMEDECKSIZE=8;
+    private final int LEVELTWODECKSIZE = 12;
+    private final int TRIALGAMEDECKSIZE = 8;
+
     /**
      * FlightBoard constructor
+     *
      * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
@@ -109,22 +113,23 @@ public class FlightBoard implements Serializable {
 
     /**
      * Retrieves the current value of the dice associated with the FlightBoard.
+     *
      * @return the current value of the dice as an integer
      */
-    public synchronized int getDiceValue(){
-       return dice.getCurrValue();
+    public synchronized int getDiceValue() {
+        return dice.getCurrValue();
     }
 
     /**
      * Rolls the dice associated with the FlightBoard.
      * This initiates a roll action on the dice object, updating its current state.
      */
-    public synchronized void rollDice(){
+    public synchronized void rollDice() {
         dice.rollDice();
     }
 
 
-    public Dice getDice(){
+    public Dice getDice() {
         return dice;
     }
 
@@ -165,8 +170,6 @@ public class FlightBoard implements Serializable {
     }
 
 
-
-
     /**
      * Getter of isTrialRunFlightBoard attribute
      */
@@ -192,7 +195,7 @@ public class FlightBoard implements Serializable {
 
     public synchronized void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
         if (!(positionChosen > 0 && positionChosen <= game.getPlayerNickList().size())) {
-            throw new InvalidIndexException("Invalid parameter");
+            throw new InvalidIndexException("Invalid attribute");
         }
         flightRoute.setStartingPos(player.getNickname(), positionChosen);
     }
@@ -202,75 +205,109 @@ public class FlightBoard implements Serializable {
      * Sorts the list of players in descending order of their positions after updating.
      * Throws an IllegalStateException if there are no players in the flight route.
      *
-     * @param playerNick  the nickname of the player whose position needs to be updated
-     * @param pos the number of steps to move the player forward or backward in the flight route
+     * @param playerNick the nickname of the player whose position needs to be updated
+     * @param pos        the number of steps to move the player forward or backward in the flight route
      */
-    public synchronized void addPlayerPos(String playerNick, int pos){
+    public synchronized void addPlayerPos(String playerNick, int pos) {
         flightRoute.addPlayerPos(playerNick, pos);
     }
 
     /**
      * Retrieves the name of the player who is next in order after the specified player.
+     *
      * @param nick the nickname of the current player
      * @return the nickname of the next player in the order, null if the player is the last one
      */
-    public synchronized String getNextPlayer(String nick){
+    public synchronized String getNextPlayer(String nick) {
         return flightRoute.getNextPlayer(nick);
     }
+
     /**
      * Retrieves the name of the player who is immediately prior to the specified player
      * in the order of play.
+     *
      * @param nick the nickname of the current player for whom the previous player is to be retrieved
      * @return the nickname of the player who precedes the specified player in the order, null if the
      * player is the first one
      */
-    public synchronized String getPreviousPlayer(String nick){
+    public synchronized String getPreviousPlayer(String nick) {
         return flightRoute.getPreviousPlayer(nick);
     }
 
     /**
      * Removes a player from the flight route by their nickname.
      * Decrements the size of the flight route to reflect the removal.
+     *
      * @param nick the nickname of the player to be removed
      */
-    public synchronized void removePlayer(String nick){
+    public synchronized void removePlayer(String nick) {
         flightRoute.removePlayer(nick);
     }
 
     /**
      * Retrieves the name of the first player in the players order list.
+     *
      * @return the name of the first player in the players order list
      */
-    public synchronized String getFirstPlayer(){
+    public synchronized String getFirstPlayer() {
         return flightRoute.getFirstPlayer();
     }
 
     /**
      * Retrieves the name of the last player in the players order list.
+     *
      * @return the name of the last player in the players order list
      */
-    public synchronized String getLastPlayer(){
+    public synchronized String getLastPlayer() {
         return flightRoute.getLastPlayer();
     }
 
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
+     *
      * @param nick the nickname of the player whose position is to be retrieved
      * @return the 1-based index of the player's position in the flight route,
-     *         or 0 if the player does not exist in the list
+     * or 0 if the player does not exist in the list
      */
-    public synchronized int getPlayerPosition(String nick){
+    public synchronized int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
     }
 
-    public int getStartDeckSize(){
-        if(isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
+    public int getStartDeckSize() {
+        if (isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
         else return LEVELTWODECKSIZE;
     }
 
     public synchronized boolean checkDoubled(Player player) {
         return flightRoute.checkDoubled(player.getNickname());
+    }
+
+
+    /**
+     * Removes a specific ShipComponent from the pool of uncovered tiles.
+     * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
+     * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
+     */
+    public synchronized ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
+        return componentPool.removeUncoveredComponent(index);
+    }
+    /**
+     * Uncovers a randomly selected component from the pool of covered tiles.
+     *
+     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
+     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
+     */
+    public synchronized ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException{
+        return componentPool.uncoverCoveredComponent();
+    }
+    /**
+     * Adds a specific ShipComponent to the pool of uncovered tiles.
+     *
+     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
+     */
+    public synchronized void addUncoveredTile(ShipComponent tile){
+        componentPool.addUncoveredTile(tile);
     }
 }
 
