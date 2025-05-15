@@ -50,6 +50,8 @@ public class Player implements Serializable {
 
     private int batteryToBeRemoved;
 
+    private boolean acceptedReward;
+
     /**
      * Class constructor
      *
@@ -418,6 +420,23 @@ public class Player implements Serializable {
      */
     public void setBatteryToBeRemoved(int batteryToBeRemoved) {
         this.batteryToBeRemoved = batteryToBeRemoved;
+    }
+
+    /**
+     * Determines whether the player has accepted a reward, this is used in Enemies cards
+     * @return true if the player has accepted the reward, false otherwise.
+     */
+    public boolean acceptedReward() {
+        return acceptedReward;
+    }
+
+    /**
+     * Updates the player's status regarding whether they have accepted a reward.
+     * @param acceptedReward the new status indicating if the player has accepted the reward;
+     *
+     */
+    public void setAcceptedReward(boolean acceptedReward) {
+        this.acceptedReward = acceptedReward;
     }
 
 

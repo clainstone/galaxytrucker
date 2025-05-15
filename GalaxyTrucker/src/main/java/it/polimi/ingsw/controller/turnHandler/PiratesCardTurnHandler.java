@@ -1,11 +1,8 @@
-package it.polimi.ingsw.controller.playerController.playerstate.cards;
+package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.turnHandler.CombatZoneTurnHandler;
-import it.polimi.ingsw.controller.turnHandler.TurnHandler;
-import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
@@ -17,7 +14,6 @@ import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.message.Message;
 
 import java.util.ArrayList;
 

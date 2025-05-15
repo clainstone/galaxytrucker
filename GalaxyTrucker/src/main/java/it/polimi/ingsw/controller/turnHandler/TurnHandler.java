@@ -269,4 +269,15 @@ public abstract class TurnHandler {
         }
     }
 
+    protected void acceptingReward(Player player) {
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
+        try{
+            gameController.getBarrier().await();
+        } catch (BrokenBarrierException e) {
+            logger.error(e.getMessage());
+        } catch (InterruptedException e) {
+            logger.error("Thread interrupted while waiting for roll dice", e);
+        }
+    }
+
 }

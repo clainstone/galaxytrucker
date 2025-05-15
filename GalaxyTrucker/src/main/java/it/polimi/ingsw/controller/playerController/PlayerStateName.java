@@ -335,6 +335,17 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Calculate exposed connectors";
         }
+    },
+    ACCEPTING_REWARD{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new AcceptingRewardState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Decide if you want to accept the reward";
+        }
     }
     ;
 
