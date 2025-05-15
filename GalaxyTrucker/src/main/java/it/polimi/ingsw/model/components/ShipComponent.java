@@ -35,9 +35,7 @@ public abstract class ShipComponent implements Serializable {
     /**
      * Void constructor used to deserialize from a json file using Jackson library
      */
-    public ShipComponent() {
-        this.isSoldered = false;
-    }
+    public ShipComponent() {}
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
         this.south = south;

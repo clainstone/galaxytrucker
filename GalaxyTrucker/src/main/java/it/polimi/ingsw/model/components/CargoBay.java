@@ -6,6 +6,7 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.exceptions.BusyException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 
@@ -35,13 +36,15 @@ public class CargoBay extends ShipComponent implements Serializable {
         this.setLoadType(LoadType.GOODS);
     }
 
+    /**
+     * Retrieves the maximum capacity of this cargo bay.
+     * @return the capacity of the cargo bay as an integer
+     */
     public int getCapacity() {
         return this.capacity;
     }
 
-    /**
-     * @param capacity 1-X-3 if NORMAL, 1-X-2 SPECIAL
-     */
+
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
@@ -62,16 +65,14 @@ public class CargoBay extends ShipComponent implements Serializable {
         this.type = type;
     }
 
-    public boolean isSpecialCargo() {
-        return type == CargoHoldType.SPECIAL;
-    }
-
-    public boolean hasFreeSpace() {
-        return this.goods.size() < this.capacity;
-    }
 
     public boolean isEmpty(){return this.goods.isEmpty();}
 
+    /**
+     * Adds a goods object to the cargo bay if there's available capacity.
+     * @param good the goods object to be added to the cargo bay
+     * @throws BusyException if the cargo bay is already full
+     */
     public void addGoods(Goods good) throws BusyException {
         if((goods.size() < this.capacity)){
             this.goods.add(good);
@@ -79,17 +80,16 @@ public class CargoBay extends ShipComponent implements Serializable {
         else throw new BusyException("This cargo bay is full");
     }
 
-    public Goods removeGoods(int index) throws IndexOutOfBoundsException {
-      return goods.remove(index);
+
+    public Goods removeGoods(int index) throws InvalidIndexException {
+        if((index < 0) || (index >= this.goods.size())) throw new InvalidIndexException("Index out of bounds");
+        return goods.remove(index);
     }
 
     public Goods getGood(int index) throws IndexOutOfBoundsException {
         return goods.get(index);
     }
 
-    public Goods removeGood(int index) throws IndexOutOfBoundsException {
-        return goods.remove(index);
-    }
 
     /**
      * Resets the state of the cargo bay by clearing its contents.

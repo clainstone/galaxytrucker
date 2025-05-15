@@ -869,7 +869,7 @@ public class Ship implements Serializable {
      * @throws EmptyCoordinatesException if there is no component at the specified coordinates
      * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
-    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException {
+    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException, NotFoundException {
         shipGrid.removeCrewMember(coordinates);
     }
 
@@ -916,7 +916,7 @@ public class Ship implements Serializable {
      *                                   is empty
      */
     public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        shipGrid.removeBatteryAt(coordinates);
+        shipGrid.removeBatterChargeAt(coordinates);
     }
 
     /**

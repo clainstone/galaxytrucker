@@ -1,10 +1,8 @@
 package it.polimi.ingsw.model.components;
-
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.NotFoundException;
-
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import java.io.Serializable;
-import java.util.EmptyStackException;
+
 
 /**
  * Da rivedere
@@ -14,6 +12,7 @@ import java.util.EmptyStackException;
 public class Battery extends ShipComponent implements Serializable {
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
+    private final static Logger logger = LogManager.getLogger(Battery.class);
 
     public Battery(Side north, Side south, Side east, Side west, int maxCharge) {
         super(north, south, east, west);
@@ -22,7 +21,6 @@ public class Battery extends ShipComponent implements Serializable {
         this.setLoadType(LoadType.BATTERY);
     }
     public Battery(){
-        this.setLoadType(LoadType.BATTERY);
     }
 
     /**
@@ -32,9 +30,6 @@ public class Battery extends ShipComponent implements Serializable {
     public int getMaxCharge() {
         return maxCharge;
     }
-    public void setMaxCharge(int maxCharge) {
-        this.maxCharge = maxCharge;
-    }
     /**
      * Getter of the CurrentCharge
      * @return the currentCharge
@@ -42,20 +37,36 @@ public class Battery extends ShipComponent implements Serializable {
     public int getCurrentCharge() {
         return currentCharge;
     }
-    public void setCurrentCharge(int currentCharge) {
-        this.currentCharge = currentCharge;
-    }
 
-
+    /**
+     * Decreases the current charge of the battery by one unit.
+     * If the current charge becomes negative after decrementing, an error is logged.
+     */
     public void consumeOneCharge() {
         currentCharge--;
+        if(currentCharge < 0) logger.error("Charge can't be negative");
     }
+
+    /**
+     * Determines if the battery currently has any charge remaining.
+     * @return true if the battery's current charge is greater than zero, false otherwise.
+     */
     public boolean hasCharge() {
         return currentCharge > 0;
     }
+
+    /**
+     * Checks if the battery is fully charged.
+     * @return true if the current charge equals the maximum charge, false otherwise.
+     */
     public boolean isFull() {
         return currentCharge == maxCharge;
     }
+
+    /**
+     * Checks if the battery is empty, meaning it has no remaining charge.
+     * @return true if the current charge of the battery is zero, false otherwise.
+     */
     public boolean isEmpty() {
         return currentCharge == 0;
     }
@@ -72,12 +83,5 @@ public class Battery extends ShipComponent implements Serializable {
      */
     public void reset(){
         currentCharge = 0;
-    }
-
-    public void removeACharge() throws EmptyCoordinatesException {
-        if(currentCharge > 0){
-            currentCharge--;
-        }
-        else throw new EmptyCoordinatesException("This battery container is empty");
     }
 }

@@ -21,9 +21,7 @@ public class Shield extends ShipComponent implements Serializable {
         this.active = false;
         this.setLoadType(LoadType.SHIELD);
     }
-    public Shield(){
-        this.setLoadType(LoadType.SHIELD);
-    }
+    public Shield(){}
 
     /**
      * Activate the Shield
@@ -38,8 +36,6 @@ public class Shield extends ShipComponent implements Serializable {
      * @return true if Shield it's active, false otherwise
      */
     public boolean isActive() { return active; }
-
-    public ArrayList<Direction> getProtectedDirections() { return protectedDirections; }
 
 
     @Override

@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Cabin;
@@ -65,8 +66,8 @@ public class RemovingCrewEpidemicState extends PlayerState {
         }
         catch(NumberFormatException | IndexOutOfBoundsException e){
             sendErrorMessage("Invalid attributes");
-        } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
-            logger.error("Invalid behaviour because of the check done by the caller");
+        } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
+            logger.error("Invalid behaviour because of the check done by the caller", e);
         }
     }
 

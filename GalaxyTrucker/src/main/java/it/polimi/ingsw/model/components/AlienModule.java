@@ -18,14 +18,12 @@ import java.util.Optional;
  */
 public class AlienModule extends ShipComponent implements Serializable {
     private AlienColor color;
-    private final LinkedList<Cabin> connectedCabins;
+    private LinkedList<Cabin> connectedCabins;
 
     /**
      * Class constructor.
      */
-    public AlienModule(){
-        connectedCabins = new LinkedList<>();
-    }
+    public AlienModule(){}
     public AlienModule(Side north, Side south, Side east, Side west, AlienColor color) {
         super(north, south, east, west);
         this.color = color;
@@ -40,12 +38,11 @@ public class AlienModule extends ShipComponent implements Serializable {
     public AlienColor getColor() {
         return color;
     }
-    public void setColor(AlienColor color) {
-        this.color = color;
-    }
+
     /**
      * Gives access to the LinkedList of Cabins connected to the AlienModule.
      * @return a LinkedList of Cabins connected to the AlienModule
+     * @deprecated
      */
     public LinkedList<Cabin> getConnectedCabins() {
         return connectedCabins;
@@ -57,6 +54,7 @@ public class AlienModule extends ShipComponent implements Serializable {
      * @param cabin the Cabin to be connected
      * @throws AlreadyPresentException if the Cabin is already connected to the AlienModule
      * @throws CollectionSizeLimitExceeded if there are already 4 Cabins connected
+     * @deprecated
      */
     public void connectCabin(Cabin cabin) throws AlreadyPresentException, CollectionSizeLimitExceeded {
         int numMaxConnectedCabins = 4;
@@ -76,6 +74,7 @@ public class AlienModule extends ShipComponent implements Serializable {
      * If the Cabin is not found, it throws an error line.
      * @param cabin the Cabin to be disconnected
      * @throws NoSuchElementException if the Cabin to be disconnected is not found connected to the AlienModule
+     * @deprecated
      */
     public void disconnectCabin(Cabin cabin) throws NoSuchElementException {
         boolean cabinRemoved = connectedCabins.remove(cabin);
@@ -86,6 +85,7 @@ public class AlienModule extends ShipComponent implements Serializable {
     }
     /**
      * This method removes every reference to the AlienModule that connected Cabins may have.
+     * @deprecated
      */
     public void removeFromCabins() {
         for(Cabin connectedCabin: connectedCabins) {
@@ -96,6 +96,7 @@ public class AlienModule extends ShipComponent implements Serializable {
     /**
      * connects eventual nearby Cabins to the AlienModule
      * @param grid the grid in which the AlienModule is located
+     *
      */
     public void connectToNearbyCabins(ShipGrid grid) {
         try {

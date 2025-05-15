@@ -33,6 +33,7 @@ public class Cannon extends ShipComponent implements Serializable {
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
+
     /**
      * Check if the Cannon is active
      * Check if the Cannon is double
@@ -43,10 +44,16 @@ public class Cannon extends ShipComponent implements Serializable {
         return (getNorth().getType() == SideType.CANNON_HEAD) ? base : base /2;
     }
 
+    /**
+     * Activates the cannon, setting it to an active state.
+     */
     public void activate(){
         isActive = true;
     }
 
+    /**
+     * Deactivates the cannon by setting its state to inactive.
+     */
     public void deactivate(){
         isActive = false;
     }

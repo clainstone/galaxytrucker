@@ -11,7 +11,7 @@ import static java.lang.Integer.parseInt;
  * Abstraction that describes cards that have attributes in common
  * @author Alessandro Palliccia
  */
-//{"uniqueID": "3", "name" : "Abandoned Ship", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "3", "lostCrewMembers": "2", "requiredCrewMembers": "", "lostGoods" : ""}
+
 public abstract class AttributeCards extends Card implements Serializable {
     private Optional<Integer> lostDays;
     private Optional<Integer> gainedCredits;

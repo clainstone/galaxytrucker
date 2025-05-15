@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
@@ -52,7 +53,7 @@ public class RemovingCrewState extends PlayerState {
             else{
                 sendMessage("You removed a crew member at" + new Coordinates(xConverterReverse(x),yConverterReverse(y)));
             }
-        } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
+        } catch (InvalidIndexException | EmptyCoordinatesException  | NotFoundException e) {
             sendErrorMessage(e.getMessage());
         }catch(NumberFormatException | IndexOutOfBoundsException e){
             sendErrorMessage("Invalid attributes");

@@ -5,6 +5,7 @@ import java.util.*;
 
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.Alien;
@@ -46,6 +47,7 @@ public class Cabin extends ShipComponent implements Serializable {
      * If the module is not found, it throws an error line.
      * @param module the AlienModule to be disconnected
      * @throws NoSuchElementException if the AlienModule to be disconnected is not found connected to the Cabin
+     * @deprecated
      */
     public void disconnectAlienModule(AlienModule module) throws NoSuchElementException {
         boolean moduleRemoved = connectedAlienModules.remove(module);
@@ -90,13 +92,13 @@ public class Cabin extends ShipComponent implements Serializable {
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
 
-     * @throws NoSuchElementException if there are no CrewMembers to be removed
+     * @throws NotFoundException if there are no CrewMembers to be removed
      */
-    public CrewMember removeCrewMember() throws NoSuchElementException {
+    public CrewMember removeCrewMember() throws NotFoundException {
         try{
            return crewMembers.removeFirst();
         } catch(NoSuchElementException e) {
-            throw new NoSuchElementException("No CrewMembers found in this cabin");
+            throw new NotFoundException("No CrewMembers found in this cabin");
         }
     }
 
@@ -138,18 +140,11 @@ public class Cabin extends ShipComponent implements Serializable {
     public LinkedList<AlienModule> getModules() {
         return connectedAlienModules;
     }
-    /**
-     * This method removes every reference to the Cabin that connected AlienModules may have.
-     */
-    public void removeFromModules() {
-        for(AlienModule connectedAlienModule : connectedAlienModules) {
-            connectedAlienModule.disconnectCabin(this);
-        }
-    }
 
     /**
      * Connects eventual nearby AlienModules to the Cabin.
      * @param grid the grid in which the Cabin is located
+     * @deprecated
      */
     public void connectToNearbyModules(ShipGrid grid) {
         //NORTH CHECK
@@ -176,6 +171,7 @@ public class Cabin extends ShipComponent implements Serializable {
      * @param module the AlienModule to be connected
      * @throws AlreadyPresentException if the AlienModule is already connected to the Cabin
      * @throws CollectionSizeLimitExceeded if there are already 4 AlienModules connected
+     * @deprecated
      */
     public void connectAlienModule(AlienModule module) throws AlreadyPresentException, CollectionSizeLimitExceeded {
         int numMaxConnectedAlienModules = 4;

@@ -25,7 +25,7 @@ public class Engine extends ShipComponent implements Serializable {
         this.setLoadType(LoadType.ENGINE);
     }
     public Engine(){
-        setLoadType(LoadType.ENGINE);
+
     }
 
     /**

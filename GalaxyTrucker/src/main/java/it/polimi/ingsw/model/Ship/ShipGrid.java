@@ -707,7 +707,7 @@ public class ShipGrid implements Serializable {
      * @throws EmptyCoordinatesException if there is no component at the specified coordinates
      * @throws NoSuchElementException if there is an attempt to remove a non-existent crew member
      */
-    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException {
+    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException,  NotFoundException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if(component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -789,19 +789,19 @@ public class ShipGrid implements Serializable {
 
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
-     *
      * @param coordinates the coordinates of the component to remove a battery charge from
      * @throws InvalidIndexException if the component at the given coordinates is not a battery
      * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
      *                                   is empty
      */
-    void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException{
+    void removeBatterChargeAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException{
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
             if(newComponent.getLoadType().equals(LoadType.BATTERY)) {
                 Battery battery = (Battery) newComponent;
-                battery.removeACharge();
+                if(battery.hasCharge()) battery.consumeOneCharge();
+                else throw new EmptyCoordinatesException("That battery is out of charge");
             }
             else{
                 throw new InvalidIndexException("Not a battery");
