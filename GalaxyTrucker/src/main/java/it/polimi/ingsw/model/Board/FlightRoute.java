@@ -1,13 +1,7 @@
 package it.polimi.ingsw.model.Board;
-
-import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
-import it.polimi.ingsw.exceptions.NotFoundException;
-import it.polimi.ingsw.model.Player.Player;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import javax.swing.text.Position;
 import java.io.Serializable;
 import java.util.*;
 
@@ -19,7 +13,7 @@ import java.util.*;
 
 public class FlightRoute implements Serializable {
 
-    private static Logger logger = LogManager.getLogger(FlightRoute.class);
+    private final Logger logger = LogManager.getLogger(FlightRoute.class);
 
     /**
      * Represents the first starting position on this level game
@@ -111,7 +105,7 @@ public class FlightRoute implements Serializable {
      */
   private int nextEmptyPosition(LightPlayer player, int steps) {
         int counter = steps; //counter variables represents how many steps are needed to move the player forward according to game's rules
-        boolean isSomeonePresent = false; //this is used in the next for loop to indicate if there is another player in startPos position
+        boolean isSomeonePresent; //this is used in the next for loop to indicate if there is another player in startPos position
         if (steps > 0) {
             int startPos = player.getPlayerPos() + 1;//to start the player is temporary moved forward of one position
             while (counter > 0) {
