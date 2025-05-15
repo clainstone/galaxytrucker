@@ -107,7 +107,7 @@ public class TUIPlayerView implements PlayerView {
      *                to be sent to the server.
      * @throws RemoteException if an error occurs during the RMI execution.
      */
-    public void sendCommand(InputCommand command) throws RemoteException {
+    public void sendCommand(InputCommand command) throws IOException {
         if (network.equals(NetworkTechnology.RMI)) executeRMICommand(command);
         else executeSocketCommand(command);
     }
@@ -156,6 +156,7 @@ public class TUIPlayerView implements PlayerView {
     }
 
     public void connectToSocket(InputCommand command) throws IOException {
+
         clientSocket.connect(command);
     }
 
@@ -163,7 +164,7 @@ public class TUIPlayerView implements PlayerView {
         clientSocket.disconnect();
     }
 
-    private void executeSocketCommand(InputCommand command) {
+    private void executeSocketCommand(InputCommand command) throws IOException {
         clientSocket.execute(command);
         //da scrivere quando si scrive socket.
     }
@@ -193,15 +194,13 @@ public class TUIPlayerView implements PlayerView {
         /*
         SocketServer server = new SocketServer(SOCKET_PORT);
         VIrtualServerSocket virtualServer = (VIrtualServerSocket)server;
-
-
          */
         /*
         Socket serverSocket = new Socket(SOCKET_IP, SOCKET_PORT);
         InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
          */
-        clientSocket = new ClientSocket(SOCKET_IP, SOCKET_PORT);
+        clientSocket = new ClientSocket(this, SOCKET_IP, SOCKET_PORT);
     }
 
     public void createRMIClient() throws RemoteException, NotBoundException {

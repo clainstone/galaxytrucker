@@ -6,4 +6,6 @@ import java.io.IOException;
 
 public interface VIrtualServerSocket {
     void connect(InputCommand command) throws IOException;
+
+    void execute(InputCommand command);
 }

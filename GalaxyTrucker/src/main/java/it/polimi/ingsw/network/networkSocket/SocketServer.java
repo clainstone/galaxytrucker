@@ -1,6 +1,7 @@
 package it.polimi.ingsw.network.networkSocket;
 
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.networkrmi.VirtualViewRMI;
 
 import java.io.*;
@@ -12,11 +13,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SocketServer implements VIrtualServerSocket {
     private ConcurrentHashMap<String, VirtualViewSocket> viewMap;
+    private Server server;
     private List<SocketClientHandler> clients = new ArrayList<>();
     private ServerSocket listenSocket;
     private InputStreamReader Reader;
     private OutputStreamWriter Writer;
-    public SocketServer(int port) throws IOException {
+    public SocketServer(Server server, int port) throws IOException {
+        this.server = server;
         this.listenSocket = new ServerSocket(port);
         run();
     }
@@ -27,7 +30,7 @@ public class SocketServer implements VIrtualServerSocket {
             InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
 
-            SocketClientHandler handler = new SocketClientHandler(new BufferedReader(socketRx), new PrintWriter(socketTx));
+            SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(socketRx), new PrintWriter(socketTx));
 
             synchronized (this.clients) {
                 clients.add(handler);
@@ -50,11 +53,15 @@ public class SocketServer implements VIrtualServerSocket {
     }
 
     @Override
-    public void connect(InputCommand command) throws IOException{
+    public void connect(InputCommand command) throws IOException{ //it should be unused but i'll check
         String sender = command.getSender();
         Socket socket = this.listenSocket.accept();
         this.Reader = new InputStreamReader(socket.getInputStream());
         this.Writer = new OutputStreamWriter(socket.getOutputStream());
     }
 
+    @Override
+    public void execute(InputCommand command) {
+
+    }
 }

@@ -166,7 +166,7 @@ public class LightPlayerState {
      *
      * @param command the {@code InputCommand} object representing the command to be sent to the server.
      */
-    private void sendCommand(InputCommand command) {
+    private void sendCommand(InputCommand command) throws IOException {
         try {
             //Sends the command to the server
             playerView.sendCommand(command);

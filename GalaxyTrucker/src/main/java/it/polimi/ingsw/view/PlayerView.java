@@ -14,7 +14,7 @@ import java.rmi.RemoteException;
 public interface PlayerView {
     public void updateViewModel(MessageBean message);
     public void printOut(String message);
-    public void sendCommand(InputCommand command) throws RemoteException;
+    public void sendCommand(InputCommand command) throws IOException;
     public Draw getDrawer();
     public String getNickname();
     public void disconnectFromServerRMI(InputCommand command) throws RemoteException;

@@ -74,7 +74,7 @@ public class Server {
     }
 
     private void setupSOCKETServer() throws IOException {
-        this.socketServer = new SocketServer(REGISTRY_PORT);
+        this.socketServer = new SocketServer(this, REGISTRY_PORT);
     }
 
     private void setupRMIServer() {
