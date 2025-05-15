@@ -1058,13 +1058,11 @@ public class ShipGrid implements Serializable {
                 }
             }
         }
-
-        // No purple alien modules connected
         return false;
     }
 
     /**
-     * Retrieves the most valuable goods from all cargo bays, categorized by their colors.
+     * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
      * Goods at the top of the arrayList are more valuable
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
@@ -1156,6 +1154,66 @@ public class ShipGrid implements Serializable {
         }
     }
 
+    /**
+     * Retrieves a list of cabins that are connected to another cabin.
+     * @return an ArrayList of Cabin objects that are connected to another cabin
+     */
+    public ArrayList<Cabin> getCommunicatingCabins() {
+        ArrayList<Cabin> communicatingCabins = new ArrayList<>();
+        for(Cabin cabin : cabins){
+            try {
+                if(isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid behaviour");
+            }
+        }
+        return communicatingCabins;
+    }
+
+    /**
+     * Determines whether the given ship component is directly connected to a cabin.
+     * The method checks all four cardinal directions (north, west, east, and south) to find an adjacent cabin.
+     * @param component the ship component to be checked for adjacency to a cabin
+     * @return true if the given component is adjacent to a cabin; false otherwise
+     * @throws OutOfBoundException if the component is outside the bounds of the ship grid
+     */
+    private boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
+        //NORTH CHECK
+        if (notAdjacentToNorthBorder(component)) {
+            Optional<ShipComponent> adjacent = getNorthComponent(component);
+            if (adjacent.isPresent()) {
+                ShipComponent ajdacentComponent = adjacent.get();
+                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+            }
+        }
+        //WEST CHECK
+        if (notAdjacentToWestBorder(component)) {
+            Optional<ShipComponent> adjacent = getWestComponent(component);
+            if (adjacent.isPresent()) {
+                ShipComponent ajdacentComponent = adjacent.get();
+                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+            }
+        }
+
+        //EAST CHECK
+        if (notAdjacentToEastBorder(component)) {
+            Optional<ShipComponent> adjacent = getEastComponent(component);
+            if (adjacent.isPresent()) {
+                ShipComponent ajdacentComponent = adjacent.get();
+                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+            }
+        }
+
+        //SOUTH CHECK
+        if (notAdjacentToSouthBorder(component)) {
+            Optional<ShipComponent> adjacent = getSouthComponent(component);
+            if (adjacent.isPresent()) {
+                ShipComponent ajdacentComponent = adjacent.get();
+                if(ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+            }
+        }
+        return false;
+    }
 
 
 }

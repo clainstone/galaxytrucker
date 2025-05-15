@@ -89,7 +89,7 @@ public class Cabin extends ShipComponent implements Serializable {
     /**
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
-     * If there are no CrewMembers on board, it throws an error line.
+
      * @throws NoSuchElementException if there are no CrewMembers to be removed
      */
     public CrewMember removeCrewMember() throws NoSuchElementException {
@@ -209,6 +209,14 @@ public class Cabin extends ShipComponent implements Serializable {
     public int getNumOfHumans(){
         if(crewMembers.getFirst().isAlien()) return 0;
         else return crewMembers.size();
+    }
+
+    /**
+     * Determines whether the cabin currently has no CrewMembers on board.
+     * @return true if the list of CrewMembers is empty, false otherwise.
+     */
+    public boolean isEmpty() {
+        return crewMembers.isEmpty();
     }
 
 

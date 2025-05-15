@@ -927,6 +927,10 @@ public class Ship implements Serializable {
     public void removeAllCrewMembers(){
         shipGrid.removeAllCrewMembers();
     }
+
+    public ArrayList<Cabin> getCommunicatingCabins() {
+        return shipGrid.getCommunicatingCabins();
+    }
 }
 
 /**

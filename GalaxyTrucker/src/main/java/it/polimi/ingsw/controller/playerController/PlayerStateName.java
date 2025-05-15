@@ -346,6 +346,17 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Decide if you want to accept the reward";
         }
+    },
+    REMOVING_CREW_EPIDEMIC{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RemovingCrewEpidemicState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Remove a crew member for every cabin that is connected to another cabin";
+        }
     }
     ;
 
