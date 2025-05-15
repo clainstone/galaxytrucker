@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -16,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class CombatZoneTurnHandler extends TurnHandler {
     private int criterionIndex;
@@ -42,6 +44,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             case FLYING_SHIP_FIX , ACTIVATING_SHIELDS -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
+            case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
         }
     }
 
@@ -68,7 +71,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
         playerState = null;
         if (criterionIndex == game.getAttributeExtractorVisitor().getCriterionList().size()) {
 
-            //The last criterion was the last in the list, so the processing of this card has ended.
+            //The last criterion has been reached, so the processing of this card has ended.
             coreFunction();
         } else {
 
@@ -93,6 +96,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             case CREW -> applyCrewPenalty();
             case SHOTS -> applyShotsPenalty();
             case DAYS -> applyDaysPenalty();
+            case GOODS -> applyGoodsPenalty();
         }
     }
 
@@ -130,7 +134,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
         } else {
             //means that the last player was reached
 
-            //Updates the player in turn with who has less engine power
+            //Updates the player in turn with who has less firepower
             playerInTurn = lessMetricPlayer(Criterion.FIREPOWER);
 
             //Steps forward to penalty apply
@@ -230,6 +234,62 @@ public class CombatZoneTurnHandler extends TurnHandler {
         nextCriterionLogic();
     }
 
+    private void applyGoodsPenalty(){
+        int lostGoods = currentPenalty.getLostItems().get();
+        ArrayList<Goods> mostValuable = playerInTurn.getShip().getMostValuableGoods();
+        ArrayList<Goods> mostValuableTruncated = mostValuable
+                .stream().limit(lostGoods).collect(Collectors.toCollection(ArrayList::new));
+
+        if(mostValuable.size() == lostGoods){
+
+            //Removes all goods from the ship
+            playerInTurn.getShip().removeAllGoods();
+
+            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            messageBean.setPlayer(playerInTurn);
+            messageBean.setPrompt("You have lost " + mostValuable.size() + " goods");
+            send(messageBean);
+            nextCriterionLogic();
+        }
+        else if(mostValuable.size() > lostGoods){
+
+            //He can choose what goods to remove
+            playerInTurn.setMostValuableGoods(mostValuableTruncated);
+            playerState = PlayerStateName.REMOVING_GOODS;
+            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_GOODS);
+            return;
+        }
+        else{
+            //Not enough goods,remove all of them if presents, remove batteries if presents
+
+            //Removes all goods from the ship
+            playerInTurn.getShip().removeAllGoods();
+
+            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            int delta = lostGoods - mostValuable.size();
+            int numOfBatteries = playerInTurn.getShip().getNumOfBatteries();
+
+            if(numOfBatteries<=delta){
+                //Removes all batteries
+                playerInTurn.getShip().removeAllBatteries();
+                messageBean.setPlayer(playerInTurn);
+                messageBean.setPrompt("You have lost " + mostValuable.size() + " goods, and " + numOfBatteries + " batteries");
+                send(messageBean);
+                nextCriterionLogic();
+            }
+            else{
+                //He can choose what batteries to remove
+
+                playerInTurn.setBatteryToBeRemoved(delta);
+                messageBean.setPlayer(playerInTurn);
+                send(messageBean);
+                playerState = PlayerStateName.REMOVING_BATTERIES;
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_BATTERIES);
+                return;
+            }
+        }
+    }
+
     /**
      * Applies the penalty related to 'SHOTS' penalty to the chosen player by the criterion logic
      */
@@ -306,7 +366,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             } else {
                 //The player is safe because the shot missed his ship
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                messageBean.setPrompt("Shots from the" + direction + "missed your ship");
+                messageBean.setPrompt("Shots from the" + direction.toString().toLowerCase() + "missed your ship");
                 send(messageBean);
             }
             shotIndex++;
