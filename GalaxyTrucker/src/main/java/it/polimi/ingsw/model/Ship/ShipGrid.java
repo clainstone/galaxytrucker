@@ -221,8 +221,8 @@ public class ShipGrid implements Serializable {
      *
      * @return the total computed firepower as a double value
      */
-    public double calculateEnginePower() {
-        double tmp = 0;
+    public int calculateEnginePower() {
+        int tmp = 0;
         for (Engine engine : engines) {
             if (!engine.isDouble()) {
                 tmp = +1;

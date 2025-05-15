@@ -53,7 +53,8 @@ public class CardVisitor {
     }
 
     public void visit(OpenSpaceCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new OpenSpaceTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(PiratesCard card) {

@@ -324,6 +324,17 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Remove necessary batteries";
         }
+    },
+    CALCULATING_EXPOSED_CONNECTORS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new CalculatingExposedConnectorsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Calculate exposed connectors";
+        }
     }
     ;
 

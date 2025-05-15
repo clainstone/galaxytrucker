@@ -331,7 +331,7 @@ public class Ship implements Serializable {
                 if (opt.isPresent()) {
                     ShipComponent componente = opt.get();
                     Side side = componente.getNorth();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -341,7 +341,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getSouth();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -351,7 +351,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getEast();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -361,7 +361,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getWest();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -766,7 +766,7 @@ public class Ship implements Serializable {
      *
      * @return the calculated engine power as a double value
      */
-    public synchronized double calculateEnginePower() {
+    public synchronized int calculateEnginePower() {
         return shipGrid.calculateEnginePower();
     }
 

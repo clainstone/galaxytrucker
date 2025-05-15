@@ -102,7 +102,10 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(OpenSpaceCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
     }
 
     public void visit(PiratesCard card) {
