@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Deck;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.model.Card.*;
 
 import java.io.BufferedReader;
@@ -19,13 +20,12 @@ import java.util.stream.Stream;
  * @author Alessandro Palliccia
  */
 public class DeckMaster extends Deck implements Serializable {
-    private int currentNumOfCards;
     /**
      * DeckMaster constructor, it creates all cards instances
      */
+
+
     public DeckMaster(){
-        numOfCards=34;
-        currentNumOfCards=numOfCards;
         cards = new ArrayList<>();
         createCards();
     }
@@ -36,26 +36,34 @@ public class DeckMaster extends Deck implements Serializable {
      * @return a SmallDeck
      */
     public SmallDeck generateSmallDeck(){
-        int count1=0;
-        int count2=0;
         ArrayList<Card> tmp = new ArrayList<>();
         Card tmpCard;
-        while(count1<1){ //generates one Card of level ONE according to level two game rules
-            tmpCard = cards.get(new Random().nextInt(currentNumOfCards));
+
+        //generates one Card of level ONE according to level two game rules
+        while(true){
+            tmpCard = cards.get(new Random().nextInt(cards.size()));
             if(tmpCard.getLevel().equals(CardLevel.ONE)){
-                count1++;
-                currentNumOfCards--;
                 cards.remove(tmpCard);
                 tmp.add(tmpCard);
+                break;
             }
         }
-        while(count2<2){ //generates two Card of level TWO according to level two game rules
-            tmpCard = cards.get(new Random().nextInt(currentNumOfCards));
+
+        //generates two Card of level TWO according to level two game rules
+        while(true){
+            tmpCard = cards.get(new Random().nextInt(cards.size()));
             if(tmpCard.getLevel().equals(CardLevel.TWO)){
-                count2++;
-                currentNumOfCards--;
                 cards.remove(tmpCard);
                 tmp.add(tmpCard);
+                break;
+            }
+        }
+        while(true){
+            tmpCard = cards.get(new Random().nextInt(cards.size()));
+            if(tmpCard.getLevel().equals(CardLevel.TWO)){
+                cards.remove(tmpCard);
+                tmp.add(tmpCard);
+                break;
             }
         }
         return new SmallDeck(tmp);
@@ -70,22 +78,24 @@ public class DeckMaster extends Deck implements Serializable {
         for(Card card : cards){
             if(card.isTrialRunCard()) tmp.add(card);
         }
+        cards.removeAll(tmp);
         return new SmallDeck(tmp);
     }
 
     /**
-     * Getter of attribute CurrentNumOfCards
-     * @return the value of currentNumOfCards
+     * Initializes and populates the `cards` field by reading card data from JSON files
+     * located in a specific directory. The method processes each file in the directory,
+     * deserializes its content into `Card` objects, and aggregates the cards into the `cards` list.
      */
-    public int getCurrentNumOfCards(){
-        return currentNumOfCards;
-    }
-
     private void createCards(){
         String stdPath = "src/main/resources/cards";
         Set<String> fileSet = listFilesUsingJavaIO(stdPath);
         ArrayList<Card> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
+
+        //Registers java8 module
+        mapper.registerModule(new Jdk8Module());
+
         for(String file : fileSet){
             try(
                     FileReader reader = new FileReader(stdPath + "/" + file);
@@ -100,7 +110,13 @@ public class DeckMaster extends Deck implements Serializable {
         cards = new ArrayList<>(tmp);
     }
 
-    public Set<String> listFilesUsingJavaIO(String dir) {
+
+    /**
+     * Lists all file names (excluding directories) in the specified directory.
+     * @param dir The path of the directory to scan for files.
+     * @return A set of strings containing the names of all files in the specified directory.
+     */
+    private Set<String> listFilesUsingJavaIO(String dir) {
         return Stream.of(new File(dir).listFiles())
                 .filter(file -> !file.isDirectory())
                 .map(File::getName)

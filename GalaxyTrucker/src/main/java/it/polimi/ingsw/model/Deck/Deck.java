@@ -12,20 +12,13 @@ import java.util.*;
  */
 public class Deck implements Serializable {
     ArrayList<Card> cards;
-    int numOfCards;
     private final int MIXTIMES = 2;
 
     /**
      * Default constructor
      */
     public Deck() {}
-    /**
-     * Getter of the number of cards
-     * @return the number of cards
-     */
-    public int getNumOfCards(){
-        return numOfCards;
-    }
+
 
     /**
      * Method used to mix the Deck
@@ -44,29 +37,12 @@ public class Deck implements Serializable {
         return cards.getFirst();
     }
 
+    /**
+     * Removes the first card from the deck. This method modifies the current state of the deck
+     * by eliminating the card at the first position in the list of cards.
+     */
     public void removeFirstCard(){
         cards.removeFirst();
-    }
-
-    /**
-     * Draw a random Card from the deck
-     * @return a random Card
-     */
-    public Card drawACard() throws EmptyDeckException {
-        if(cards.isEmpty()){
-            throw new EmptyDeckException("Deck is empty");
-        }
-        return cards.removeFirst();
-    }
-
-    /**
-     * Removes and returns the first card from the deck.
-     * @return the first card from the deck
-     * @throws EmptyDeckException if the deck is empty
-     */
-    public Card drawFirstCard() throws EmptyDeckException {
-        if(cards.isEmpty())throw new EmptyDeckException("Deck is empty");
-        return cards.removeFirst();
     }
 
     /**
@@ -77,6 +53,11 @@ public class Deck implements Serializable {
         return new ArrayList<>(cards);
     }
 
+    /**
+     * Checks if the deck is empty by verifying if the internal list of cards has no elements.
+     * This method determines if the deck contains any cards or not.
+     * @return true if the deck has no cards, false otherwise
+     */
     public boolean isEmpty(){
         return cards.isEmpty();
     }
