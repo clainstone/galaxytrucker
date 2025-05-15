@@ -202,7 +202,7 @@ public class LightPlayerState {
      * Disconnects the player from the server by invoking the {@code disconnect} method
      * of the associated {@code PlayerView} instance.
      */
-    private void disconnect() {
+    private void disconnect() throws IOException {
         try {
             playerView.disconnect(createInputCommand(CommandName.DIS, ""));
         } catch (RemoteException e) {

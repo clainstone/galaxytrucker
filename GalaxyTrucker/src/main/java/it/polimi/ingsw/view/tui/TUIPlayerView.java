@@ -54,18 +54,18 @@ public class TUIPlayerView implements PlayerView {
 
     private String lastPromptArrivedFromServer;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         new TUIPlayerView();
     }
 
-    public TUIPlayerView() {
+    public TUIPlayerView() throws IOException {
         localGame = new ViewModel(new Game());
         drawTui = new DrawTUI(localGame, this);
         lightPlayerState = new LightPlayerState(this); //initialize Network Technology and Player's nickname
         runCli();
     }
 
-    private void runCli() {
+    private void runCli() throws IOException {
         Scanner scan = new Scanner(System.in);
         while (true) {
             String string = scan.nextLine();

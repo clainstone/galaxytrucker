@@ -24,6 +24,7 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public ClientSocket(String SOCKET_IP, int SOCKET_PORT) throws IOException {
+        this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
     }
@@ -38,5 +39,8 @@ public class ClientSocket implements VirtualViewSocket{
         socket.close();
         inputStream.close();
         outputStream.close();
+    }
+    @Override
+    public void execute(InputCommand command) {
     }
 }
