@@ -34,11 +34,7 @@ public class ComponentPool implements Serializable {
         createComponents();
     }
 
-    public ComponentPool() {
-        coveredTiles = new ArrayList<>();
-        uncoveredTiles = new ArrayList<>();
-        createComponents();
-    }
+    public ComponentPool() {}
 
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.

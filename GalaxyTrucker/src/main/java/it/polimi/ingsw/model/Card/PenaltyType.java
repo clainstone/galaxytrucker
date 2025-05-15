@@ -10,4 +10,5 @@ public enum PenaltyType implements Serializable {
     CREW,
     DAYS,
     SHOTS,
+    GOODS
 }

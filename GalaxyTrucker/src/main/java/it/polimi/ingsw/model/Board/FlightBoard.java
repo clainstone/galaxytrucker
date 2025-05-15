@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
@@ -24,14 +23,20 @@ public class FlightBoard implements Serializable {
     private SmallDeck fourthDeck;
     private SmallDeck gameDeck;
     private DeckMaster deckMaster;
-    private int timerMaxSlots;
+
+    private final int timerMaxSlots=3;
+
     private final Dice dice = new Dice(0);
-    private int timerPosition;
-    private Optional<Card> currentCard;
+
     private boolean isTrialRunFlightBoard;
+
     private FlightRoute flightRoute;
+
     private transient Game game;
+
     private ComponentPool componentPool;
+
+
     private final int LEVELTWODECKSIZE=12;
     private final int TRIALGAMEDECKSIZE=8;
     /**
@@ -42,12 +47,11 @@ public class FlightBoard implements Serializable {
         //it creates all game's cards
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
-        currentCard = Optional.empty();
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
         //it creates all components
-        componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>()); //to be modified, it's not elegant
+        componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
         if (!isTrialRunFlightBoard) {
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();
@@ -56,8 +60,6 @@ public class FlightBoard implements Serializable {
             gameDeck = firstDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
-            timerPosition = 1;
-            timerMaxSlots = 3;
         } else {
             // if the game is a trial game smallDecks and timer are not used
             gameDeck = deckMaster.generateTrialDeck();
@@ -83,30 +85,12 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * Sets the first deck used in the flight board.
-     *
-     * @param firstDeck the SmallDeck instance to set as the first deck
-     */
-    public void setFirstDeck(SmallDeck firstDeck) {
-        this.firstDeck = firstDeck;
-    }
-
-    /**
      * Getter of the secondDeck
      *
      * @return the second deck
      */
     public SmallDeck getSecondDeck() {
         return secondDeck;
-    }
-
-    /**
-     * Sets the second deck used in the flight board.
-     *
-     * @param secondDeck the SmallDeck instance to set as the second deck
-     */
-    public void setSecondDeck(SmallDeck secondDeck) {
-        this.secondDeck = secondDeck;
     }
 
     /**
@@ -118,53 +102,9 @@ public class FlightBoard implements Serializable {
         return thirdDeck;
     }
 
-    /**
-     * Sets the third deck used in the FlightBoard.
-     *
-     * @param thirdDeck the SmallDeck instance to set as the third deck
-     */
-    public void setThirdDeck(SmallDeck thirdDeck) {
-        this.thirdDeck = thirdDeck;
-    }
-
-    /**
-     * Gettter of the fourthDeck
-     *
-     * @return the fourth deck
-     */
-    public SmallDeck getFourthDeck() {
-        return fourthDeck;
-    }
-
-    /**
-     * Sets the fourth deck used in the FlightBoard.
-     *
-     * @param fourthDeck the SmallDeck instance to set as the fourth deck
-     */
-    public void setFourthDeck(SmallDeck fourthDeck) {
-        this.fourthDeck = fourthDeck;
-    }
-
 
     public SmallDeck getGameDeck() {
         return gameDeck;
-    }
-
-    /**
-     * @return the position of the timer on the FlightBoard
-     */
-    public int getTimerPosition() {
-        return timerPosition;
-    }
-
-    /**
-     * Sets the position of the timer on the FlightBoard
-     *
-     * @param timerPosition the position to set the timer to
-     */
-
-    public void setTimerPosition(int timerPosition) {
-        this.timerPosition = timerPosition;
     }
 
     /**
@@ -179,32 +119,13 @@ public class FlightBoard implements Serializable {
      * Rolls the dice associated with the FlightBoard.
      * This initiates a roll action on the dice object, updating its current state.
      */
-    public void rollDice(){
+    public synchronized void rollDice(){
         dice.rollDice();
     }
 
 
     public Dice getDice(){
         return dice;
-    }
-
-
-    /**
-     * Setter of the current Card
-     *
-     * @param card represents the Card that has just been drawn
-     */
-    public void setCurrentCard(Card card) {
-        currentCard = Optional.of(card);
-    }
-
-    /**
-     * Getter of the current Card
-     *
-     * @return the optional of the current Card
-     */
-    public Optional<Card> getCurrentCard() {
-        return currentCard;
     }
 
     /**
@@ -214,15 +135,6 @@ public class FlightBoard implements Serializable {
      */
     public FlightRoute getFlightRoute() {
         return flightRoute;
-    }
-
-    /**
-     * Sets the flight route for the current FlightBoard instance.
-     *
-     * @param flightRoute the FlightRoute instance to be set for this FlightBoard
-     */
-    public void setFlightRoute(FlightRoute flightRoute) {
-        this.flightRoute = flightRoute;
     }
 
     /**
@@ -252,14 +164,7 @@ public class FlightBoard implements Serializable {
         return timerMaxSlots;
     }
 
-    /**
-     * Sets the maximum number of slots available for the timer on the FlightBoard.
-     *
-     * @param timerMaxSlots the maximum number of slots to be set for the timer
-     */
-    public void setTimerMaxSlots(int timerMaxSlots) {
-        this.timerMaxSlots = timerMaxSlots;
-    }
+
 
 
     /**

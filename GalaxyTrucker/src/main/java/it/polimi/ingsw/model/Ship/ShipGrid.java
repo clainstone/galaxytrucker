@@ -673,11 +673,10 @@ public class ShipGrid implements Serializable {
      * @throws InvalidIndexException if the specified location is not suitable for adding an alien,
      *                                such as an invalid cabin, a starter cabin, or lack of connection to the appropriate alien module
      * @throws EmptyCoordinatesException if no ship component exists at the specified coordinates
-     * @throws AlreadyPresentException if the specified alien is already present in the location
      * @throws CollectionSizeLimitExceeded if adding the alien exceeds the maximum allowable size of the collection
      */
     void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
-            InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
+            InvalidIndexException, EmptyCoordinatesException,  CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             try {

@@ -681,7 +681,7 @@ public class Ship implements Serializable {
      * @throws CollectionSizeLimitExceeded if the addition exceeds the maximum allowed size of the collection
      * @throws EmptyCoordinatesException   if the specified coordinates are empty
      */
-    public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
+    public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException{
         shipGrid.addAlienAt(coordinates, alienColor);
     }
 
