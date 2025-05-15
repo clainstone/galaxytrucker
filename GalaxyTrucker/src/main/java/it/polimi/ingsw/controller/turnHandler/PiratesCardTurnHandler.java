@@ -78,15 +78,18 @@ public class PiratesCardTurnHandler extends TurnHandler {
         double firePower = playerInTurn.getShip().calculateFirePower();
         if (firePower > requiredCannonStrength) {
             //WON
-            playerInTurn.addCredits(gainedCredits);
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+            acceptingReward(playerInTurn);
 
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-            messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setPlayer(playerInTurn);
-            messageBean.setPrompt("You gained " + gainedCredits + " credits, but you lost " + lostDays + " days");
-            send(messageBean);
+            if(playerInTurn.acceptedReward()) {
+                playerInTurn.addCredits(gainedCredits);
+                game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
+                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                messageBean.setFlightBoard(game.getFlightBoard());
+                messageBean.setPlayer(playerInTurn);
+                messageBean.setPrompt("You gained " + gainedCredits + " credits, but you lost " + lostDays + " days");
+                send(messageBean);
+            }
             handleFiringPhase();
         } else if (firePower == requiredCannonStrength) {
             //DRAW

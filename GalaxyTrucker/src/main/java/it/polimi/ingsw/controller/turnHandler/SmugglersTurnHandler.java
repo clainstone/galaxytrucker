@@ -24,7 +24,8 @@ public class SmugglersTurnHandler extends TurnHandler{
     protected void handle() {
         switch (phase) {
             case ATTACKING -> handleAttackingPhase();
-            case WIN, LOSE -> nextPlayer();
+            case  LOSE -> nextPlayer();
+            case WIN -> end();
         }
     }
 
@@ -59,7 +60,7 @@ public class SmugglersTurnHandler extends TurnHandler{
                 messageBean.setPlayer(playerInTurn);
                 messageBean.setPrompt("You have lost " + mostValuable.size() + " goods");
                 send(messageBean);
-
+                nextPlayer();
             }
             else if(mostValuable.size() > lostGoods){
 
@@ -84,6 +85,7 @@ public class SmugglersTurnHandler extends TurnHandler{
                     messageBean.setPlayer(playerInTurn);
                     messageBean.setPrompt("You have lost " + mostValuable.size() + " goods, and " + numOfBatteries + " batteries");
                     send(messageBean);
+                    nextPlayer();
                 }
                 else{
                     //He can choose what batteries to remove
@@ -95,7 +97,6 @@ public class SmugglersTurnHandler extends TurnHandler{
                     return;
                 }
             }
-            nextPlayer();
         }
         //DRAW
         else if(firePower == requiredCannonStrength){
@@ -107,15 +108,28 @@ public class SmugglersTurnHandler extends TurnHandler{
         //WIN
         else{
             phase = SmugglersPhase.WIN;
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
-            playerInTurn.setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
+            acceptingReward(playerInTurn);
 
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-            messageBean.setPlayer(playerInTurn);
-            messageBean.setPrompt("You have lost " + lostDays + " days");
-            send(messageBean);
+            if(playerInTurn.acceptedReward()) {
 
-            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.MOVING_GOODS);
+                game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+                playerInTurn.setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
+
+                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                messageBean.setPlayer(playerInTurn);
+                messageBean.setPrompt("You have lost " + lostDays + " days");
+                send(messageBean);
+
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.MOVING_GOODS);
+            }
+            else{
+                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                messageBean.setPlayer(playerInTurn);
+                messageBean.setPrompt("You decided to not accept the reward");
+                send(messageBean);
+
+                end();
+            }
         }
     }
 
@@ -130,6 +144,14 @@ public class SmugglersTurnHandler extends TurnHandler{
             playerInTurn = game.getPlayerByNickname(nextPlayer);
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_CANNONS);
         }
+    }
+
+    private void end(){
+        MessageBean messageBean = new MessageBean();
+        messageBean.setPrompt("The enemy has been defeated");
+        sendToAll(messageBean);
+
+        coreFunction();
     }
 
     enum SmugglersPhase{

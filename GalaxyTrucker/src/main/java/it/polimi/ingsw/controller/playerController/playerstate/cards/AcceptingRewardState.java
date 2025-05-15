@@ -11,6 +11,9 @@ import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.concurrent.BrokenBarrierException;
 
+/**
+ * Represent a state in which a player has the option to accept or decline a reward in the game.
+ */
 public class AcceptingRewardState extends PlayerState {
 
     public AcceptingRewardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -26,8 +29,10 @@ public class AcceptingRewardState extends PlayerState {
 
     private void acceptRewardCommand(InputCommand inputCommand){
         try{
+
             //0
             String attribute = inputCommand.getAttributesList().get(0);
+
             if(attribute.equals("yes")){
                 getPlayer().setAcceptedReward(true);
                 messageBean.setPlayer(getPlayer());

@@ -883,10 +883,9 @@ public class Ship implements Serializable {
     }
 
     /**
-     * Retrieves the most valuable goods from all cargo bays, categorized by their colors.
+     * Retrieves goods from all cargo bays, categorized by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
      * Goods at the top of the arrayList are more valuable
-     *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
     public synchronized ArrayList<Goods> getMostValuableGoods() {
