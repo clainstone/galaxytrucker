@@ -10,6 +10,8 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.util.concurrent.BrokenBarrierException;
+
 public class RollDiceOneTimeState extends PlayerState {
 
     public RollDiceOneTimeState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -33,6 +35,10 @@ public class RollDiceOneTimeState extends PlayerState {
         dice.rollDice();
         messageBean.setFlightBoard(game.getFlightBoard());
         sendMessage("You rolled the dice, the result is: " + dice.toString());
-        gameController.getCountDownLatch().countDown();
+        try {
+            gameController.getBarrier().await();
+        } catch (InterruptedException | BrokenBarrierException e) {
+            logger.error(e.getMessage());
+        }
     }
 }

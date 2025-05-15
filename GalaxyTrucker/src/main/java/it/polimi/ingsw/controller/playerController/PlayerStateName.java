@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard.MeteorActivatingCannonState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
+import it.polimi.ingsw.controller.playerController.playerstate.cards.RemovingBatteriesState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
@@ -258,44 +259,92 @@ public enum PlayerStateName implements Serializable {
             return "Remove required crew members from your ship";
         }
     },
-    FLYING_SHIP_FIX{
+    FLYING_SHIP_FIX {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new FlyingShipFixState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Fix your ship";
         }
     },
-    ACTIVATING_SHIELDS{
+    ACTIVATING_SHIELDS {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ActivatingShields(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Activate your shield";
         }
     },
-ROLL_DICE{
-    @Override
-    public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-        return new RollDiceOneTimeState(game, playerFiniteStateMachine, this);
-    }
-    @Override
-    public String getAction() {
-        return "Roll the dice";
-    }
-},
-    CHOOSING_TO_LAND{
+    ROLL_DICE {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RollDiceOneTimeState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Roll the dice";
+        }
+    },
+    CHOOSING_TO_LAND {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new ChoosingToLandState(game, playerFiniteStateMachine, this);
         }
+
         @Override
         public String getAction() {
             return "Now you can choose to land";
+        }
+    },
+    REMOVING_GOODS {
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RemovingGoodsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Remove your most valuable goods";
+        }
+    },
+    REMOVING_BATTERIES{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new RemovingBatteriesState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Remove necessary batteries";
+        }
+    },
+    CALCULATING_EXPOSED_CONNECTORS{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new CalculatingExposedConnectorsState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Calculate exposed connectors";
+        }
+    },
+    ACCEPTING_REWARD{
+        @Override
+        public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
+            return new AcceptingRewardState(game, playerFiniteStateMachine, this);
+        }
+
+        @Override
+        public String getAction() {
+            return "Decide if you want to accept the reward";
         }
     }
     ;

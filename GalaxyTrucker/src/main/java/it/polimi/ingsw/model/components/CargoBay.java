@@ -91,4 +91,11 @@ public class CargoBay extends ShipComponent implements Serializable {
         return goods.remove(index);
     }
 
+    /**
+     * Resets the state of the cargo bay by clearing its contents.
+     */
+    public void reset(){
+        this.goods = new ArrayList<>();
+    }
+
 }

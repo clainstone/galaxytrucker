@@ -28,8 +28,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
             MessageBean messageBean2 = new MessageBean();
             messageBean2.setPrompt("A player decided to land");
-            messageBean2.setPromptForAll(true);
-            send(messageBean2);
+            sendToAll(messageBean2);
 
             coreFunction();
         }

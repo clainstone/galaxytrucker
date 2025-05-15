@@ -331,7 +331,7 @@ public class Ship implements Serializable {
                 if (opt.isPresent()) {
                     ShipComponent componente = opt.get();
                     Side side = componente.getNorth();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -341,7 +341,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getSouth();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -351,7 +351,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getEast();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -361,7 +361,7 @@ public class Ship implements Serializable {
                         }
                     }
                     side = componente.getWest();
-                    if (side.getType().equals(SideType.SINGLE_CONNECTOR) || side.getType().equals(SideType.DOUBLE_CONNECTOR) || side.getType().equals(SideType.UNIVERSAL_CONNECTOR)) {
+                    if (side.isConnector()) {
                         try {
                             Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
                             if (adjacent.isEmpty()) numOfExsposedConnectors++;
@@ -766,7 +766,7 @@ public class Ship implements Serializable {
      *
      * @return the calculated engine power as a double value
      */
-    public synchronized double calculateEnginePower() {
+    public synchronized int calculateEnginePower() {
         return shipGrid.calculateEnginePower();
     }
 
@@ -829,15 +829,17 @@ public class Ship implements Serializable {
 
     /**
      * Retrieves the list of connected components.
+     *
      * @return An ArrayList of ArrayLists, where each inner list contains
-     *         Coordinates objects representing a connected component.
+     * Coordinates objects representing a connected component.
      */
-    public ArrayList<ArrayList<Coordinates>> getConnectedComponent(){
+    public ArrayList<ArrayList<Coordinates>> getConnectedComponent() {
         return this.connectedComponents;
     }
 
     /**
      * Sets the list of connected components.
+     *
      * @param connectedComponents the list of connected components, where each connected component
      *                            is represented as a list of Coordinates.
      */
@@ -850,7 +852,7 @@ public class Ship implements Serializable {
      * and saves it in Ship class attributes. Those connected components can be retrieved using
      * {@code getConnectedComponents} method.
      */
-    public void calculateConnectedComponents(){
+    public void calculateConnectedComponents() {
         new FragmentationChecker(this, ErrorMap).getConnectedComponents();
     }
 
@@ -858,9 +860,10 @@ public class Ship implements Serializable {
      * Calculates and returns a list of directions that are protected by active cannons.
      * The method checks the state and orientation of each cannon to determine the directions
      * they protect, then shutdown all double cannons
+     *
      * @return an ArrayList of {@code Direction} objects representing the directions
-     *         protected by the cannons based on their states and configurations.
-     *         Returns an empty list if no directions are protected.
+     * protected by the cannons based on their states and configurations.
+     * Returns an empty list if no directions are protected.
      */
     public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
         return shipGrid.calcCannonProtectedCoordinates(direction);
@@ -869,13 +872,60 @@ public class Ship implements Serializable {
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
+     *
      * @param coordinates the coordinates of the cabin from which the crew member is to be removed
-     * @throws InvalidIndexException if the component at the specified coordinates is not a cabin
+     * @throws InvalidIndexException     if the component at the specified coordinates is not a cabin
      * @throws EmptyCoordinatesException if there is no component at the specified coordinates
-     * @throws NoSuchElementException if there is an attempt to remove a non-existent crew member
+     * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
-    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException{
+    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException {
         shipGrid.removeCrewMember(coordinates);
+    }
+
+    /**
+     * Retrieves goods from all cargo bays, categorized by their colors.
+     * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
+     * Goods at the top of the arrayList are more valuable
+     * @return a list of Goods objects, sorted by their prioritization based on color categories.
+     */
+    public synchronized ArrayList<Goods> getMostValuableGoods() {
+        return shipGrid.getMostValuableGoods();
+    }
+
+    /**
+     * Retrieves the total number of batteries' current charge.
+     *
+     * @return the sum of current charges of all batteries
+     */
+    public int getNumOfBatteries() {
+        return shipGrid.getNumOfBatteries();
+    }
+
+    /**
+     * Removes all goods from the ship grid.
+     */
+    public synchronized void removeAllGoods(){
+        shipGrid.removeAllGoods();
+    }
+
+    /**
+     * Removes all batteries from the collection by iterating through them
+     * and calling the reset method on each battery.
+     */
+    public void removeAllBatteries(){
+        shipGrid.removeAllBatteries();
+    }
+
+    /**
+     * Removes a charge from a battery at the specified coordinates if a battery is present.
+     *
+     * @param coordinates the coordinates of the component to remove a battery charge from
+     * @throws InvalidIndexException if the component at the given coordinates is not a battery
+     * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
+     *                                   is empty
+     */
+    public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        shipGrid.removeBatteryAt(coordinates);
     }
 }
 
@@ -946,6 +996,7 @@ class FragmentationChecker {
 
     /**
      * This method is used to create the adjacency map that is the place where the BFS algorithm is executed.
+     *
      * @author Alessandro Palliccia
      */
     private void createAdjacencyMap() {
@@ -1022,6 +1073,7 @@ class FragmentationChecker {
 
     /**
      * Represents the BFS algorithms.
+     *
      * @author Alessandro Palliccia
      */
     private void search() {
@@ -1046,8 +1098,8 @@ class FragmentationChecker {
      * Resets the color of all nodes in the adjacency map to WHITE and clears the list of black nodes.
      * This method prepares the graph for a new traversal or state reset.
      */
-    public void resetColor(){
-        for(Node node : adjacencyMap.keySet()){
+    public void resetColor() {
+        for (Node node : adjacencyMap.keySet()) {
             node.color = NodeColor.WHITE;
         }
         blackNodes.clear();
@@ -1055,6 +1107,7 @@ class FragmentationChecker {
 
     /**
      * This function is used to confront the result of the search algorithms with the memorized shipgrid configuration.
+     *
      * @author Alessandro Palliccia
      */
     private void confrontation() {
@@ -1070,6 +1123,7 @@ class FragmentationChecker {
 
     /**
      * This function is used to compare the current array of the ship grid and the one's that is the result of BFS algorithm
+     *
      * @param componentsFounded the result of BFS algorithm
      * @author Alessandro Palliccia
      */
@@ -1081,6 +1135,7 @@ class FragmentationChecker {
 
     /**
      * This function is used to convert the two-dimensional ArrayList(arrayList of arrayList) into a one dimensional one
+     *
      * @param toFlatten the arrayList that has to be flattened
      * @return the flattened arrayList
      * @author Alessandro Palliccia
@@ -1105,8 +1160,9 @@ class FragmentationChecker {
      * is defined as a group of ship components that are directly or indirectly connected
      * through adjacent connectors. The method constructs an adjacency map and uses a search
      * algorithm to find and group these connected components.
+     *
      * @return An ArrayList of connected components, where each connected component is represented
-     *         as an ArrayList of Coordinates.
+     * as an ArrayList of Coordinates.
      */
     public ArrayList<ArrayList<Coordinates>> getConnectedComponents() {
         createAdjacencyMap();
@@ -1122,11 +1178,11 @@ class FragmentationChecker {
                 if (opt.isPresent()) {
                     ShipComponent component = opt.get();
 
-                    if(!foundComponents.contains(component.getCoordinates())) {
+                    if (!foundComponents.contains(component.getCoordinates())) {
                         radix = new Node(component, NodeColor.WHITE);
                         search();
                         ArrayList<Coordinates> foundCoordinates = new ArrayList<>();
-                        for(Node node : blackNodes){
+                        for (Node node : blackNodes) {
                             foundCoordinates.add(node.getCoordinates());
                         }
                         connectedComponents.add(foundCoordinates);
@@ -1138,7 +1194,6 @@ class FragmentationChecker {
         ship.setConnectedComponent(connectedComponents);
         return connectedComponents;
     }
-
 
 
     /**

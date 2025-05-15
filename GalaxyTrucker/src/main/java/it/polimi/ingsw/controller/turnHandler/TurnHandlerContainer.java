@@ -28,7 +28,7 @@ public class TurnHandlerContainer {
     public synchronized void setTurnHandler(TurnHandler turnHandler) {
         this.turnHandler.shutDownExecutor();
         this.turnHandler = turnHandler;
-        this.turnHandler.start();
+        this.turnHandler.startExecution();
     }
 
     /**

@@ -102,11 +102,21 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(OpenSpaceCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
     }
 
     public void visit(PiratesCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.requiredCannonStrength = card.getRequiredCannonStrength().get();
+        this.gainedCredits = card.getGainedCredits().get();
+        this.lostDays = card.getLostDays().get();
+        this.shotsList = card.getShotsList();
     }
 
     public void visit(SlaversCard card) {
@@ -114,7 +124,14 @@ public class AttributeExtractorVisitor implements Serializable {
     }
 
     public void visit(SmugglersCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
+        this.requiredCannonStrength = card.getRequiredCannonStrength().get();
+        this.lostGoods = card.getLostGoods().get();
+        this.goodsList = card.getRewardGoodsList();
+        this.lostDays = card.getLostDays().get();
     }
     public void visit(StardustCard card) {
 
@@ -180,6 +197,16 @@ public class AttributeExtractorVisitor implements Serializable {
         return requiredCrewMembers;
     }
 
+    public int getRequireCannonStrength(){
+        return requiredCannonStrength;
+    }
 
+    public int getLostGoods(){
+        return lostGoods;
+    }
+
+    public ArrayList<CannonFire> getShotsList(){
+        return shotsList;
+    }
 
 }

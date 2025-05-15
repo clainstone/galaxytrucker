@@ -86,6 +86,9 @@ public enum CommandName implements Serializable {
     AE,
 
     /**Roll dice*/
-    R
+    R,
+
+    /**Calculate*/
+    C;
 
 }

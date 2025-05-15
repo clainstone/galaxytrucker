@@ -4,14 +4,11 @@ package it.polimi.ingsw.controller.visitor;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
+import it.polimi.ingsw.controller.turnHandler.PiratesCardTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.*;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Card.*;
-import it.polimi.ingsw.model.Player.Player;
 
 /** @author Alessandro Palliccia
  * Implementation of the visitor pattern. Every visit method overload implementation is specific to a single kind
@@ -52,11 +49,13 @@ public class CardVisitor {
     }
 
     public void visit(OpenSpaceCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new OpenSpaceTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(PiratesCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new PiratesCardTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(PlanetCard card) {
@@ -70,7 +69,8 @@ public class CardVisitor {
     }
 
     public void visit(SmugglersCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new SmugglersTurnHandler(gameController, turnHandlerContainer));
     }
     public void visit(StardustCard card) {
 

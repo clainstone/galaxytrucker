@@ -49,9 +49,6 @@ public class CombatZoneTurnHandler extends TurnHandler {
     public void start() {
 
         criterionIndex = -1;
-        //Gets the first criterion from the criterion list in the attributes extractor
-        currentCriterion = game.getAttributeExtractorVisitor().getCriterionList().get(criterionIndex);
-        currentPenalty = game.getAttributeExtractorVisitor().getPenaltyList().get(criterionIndex);
 
         //Starts processing card logic
         nextCriterionLogic();
@@ -225,7 +222,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 //If the player has enough crew members to remove
                 playerState = PlayerStateName.REMOVING_CREW;
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_CREW);
-
+                return;
             }
         } else {
             logger.error("Error, crew members to be lost can't be null in this state");
@@ -369,7 +366,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private Function<Player, Double> chooseMetric(Criterion criterion) {
         switch (criterion) {
             case CREW -> {
-                return this::getCrewMembers;
+                return this::getNumOfCrewMembers;
             }
             case FIREPOWER -> {
                 return this::calculateFirePower;
@@ -380,7 +377,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
         }
     }
 
-    private double getCrewMembers(Player player) {
+    private double getNumOfCrewMembers(Player player) {
         return player.getShip().getNumOfCrewMembers();
     }
 

@@ -2,19 +2,15 @@ package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
-import it.polimi.ingsw.controller.turnHandler.TurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Game.GameState;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.network.Server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.HashMap;
 import java.util.concurrent.*;
 
 public class GameController implements Controller {
@@ -30,7 +26,7 @@ public class GameController implements Controller {
     private CustomTimer timer;
     private Server server;
 
-    private final CountDownLatch countDownLatch = new CountDownLatch(1);
+    private final CyclicBarrier barrier = new CyclicBarrier(2);
 
     private static Logger logger = LogManager.getLogger(GameController.class);
 
@@ -139,13 +135,11 @@ public class GameController implements Controller {
     }
 
     /**
-     * Retrieves the current instance of the {@link CountDownLatch} associated with the {@code GameController}.
-     * The {@code CountDownLatch} is used to synchronize game-related threads by coordinating their access to shared resources.
-     *
-     * @return the {@link CountDownLatch} instance used for synchronizing game operations.
+     * Retrieves the {@link CyclicBarrier} instance used by the {@code GameController}.
+     * @return the {@link CyclicBarrier} instance utilized by the {@code GameController}.
      */
-    public CountDownLatch getCountDownLatch() {
-        return countDownLatch;
+    public CyclicBarrier getBarrier() {
+        return barrier;
     }
 
 }
