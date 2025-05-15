@@ -7,28 +7,15 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Game.GameState;
-import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Ship.ShipDiscart;
-import it.polimi.ingsw.model.Board.Dice;
-import it.polimi.ingsw.model.Card.Card;
-import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.view.CommandRegistry;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 //Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
 //La lista di PromptReceivers serve per indicare coloro che devono vedere il prompt
