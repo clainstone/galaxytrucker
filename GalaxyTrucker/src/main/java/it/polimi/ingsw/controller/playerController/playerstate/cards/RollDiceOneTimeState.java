@@ -31,10 +31,9 @@ public class RollDiceOneTimeState extends PlayerState {
     }
 
     private void rollDiceCommand(InputCommand inputCommand) {
-        Dice dice = game.getFlightBoard().getDice();
-        dice.rollDice();
+        game.getFlightBoard().rollDice();
         messageBean.setFlightBoard(game.getFlightBoard());
-        sendMessage("You rolled the dice, the result is: " + dice.toString());
+        sendMessage("You rolled the dice, the result is: " + game.getFlightBoard().getDiceValue());
         try {
             gameController.getBarrier().await();
         } catch (InterruptedException | BrokenBarrierException e) {

@@ -67,7 +67,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
         gainedCredits = game.getAttributeExtractorVisitor().getCredits();
         requiredCannonStrength = game.getAttributeExtractorVisitor().getRequireCannonStrength();
 
-        String firstPlayer = game.getFlightRoute().getFirstPlayer();
+        String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         handleCannonActivationPhase();
@@ -82,7 +82,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
             if(playerInTurn.acceptedReward()) {
                 playerInTurn.addCredits(gainedCredits);
-                game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+                game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                 messageBean.setFlightBoard(game.getFlightBoard());
@@ -114,10 +114,10 @@ public class PiratesCardTurnHandler extends TurnHandler {
     private void handleCannonActivationPhase() {
         String nextPlayer;
         if (playerInTurn == null) {
-            nextPlayer = game.getFlightRoute().getFirstPlayer();
+            nextPlayer = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
-            nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if (nextPlayer != null) playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
         if (nextPlayer != null) {
@@ -159,7 +159,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
     private void applyShotPenalty(Player player) {
 
-        int result = game.getFlightBoard().getDice().getCurrValue();
+        int result = game.getFlightBoard().getDiceValue();
 
         int coordinate = 0;
 

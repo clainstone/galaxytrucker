@@ -38,7 +38,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
     @Override
     public void start() {
         cleanupPlanetInfos();
-        String firstPlayerNick = game.getFlightRoute().getFirstPlayer();
+        String firstPlayerNick = game.getFlightBoard().getFirstPlayer();
         currentPlayerName = firstPlayerNick;
         Player player = game.getPlayerByNickname(firstPlayerNick);
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.CHOOSING_PLANET);
@@ -71,14 +71,14 @@ public class PlanetCardTurnHandler extends TurnHandler {
      * based on the number of lost days specified in the planet card
      */
     private void moveBackPlayers(){
-        String currentPlayerNick = game.getFlightRoute().getLastPlayer();
+        String currentPlayerNick = game.getFlightBoard().getLastPlayer();
         while(currentPlayerNick != null){
             Player player = game.getPlayerByNickname(currentPlayerNick);
             if(player.getChosenPlanet()!=null){
                 int lostDays = game.getAttributeExtractorVisitor().getLostDays();
-                game.getFlightRoute().addPlayerPos(currentPlayerNick, -lostDays);
+                game.getFlightBoard().addPlayerPos(currentPlayerNick, -lostDays);
             }
-            currentPlayerNick = game.getFlightRoute().getPreviousPlayer(currentPlayerNick);
+            currentPlayerNick = game.getFlightBoard().getPreviousPlayer(currentPlayerNick);
         }
     }
 
@@ -87,7 +87,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
      * players select planets.
      */
     private void handleChoosingPlanetPhase() {
-        String nextPlayerName = game.getFlightRoute().getNextPlayer(currentPlayerName);
+        String nextPlayerName = game.getFlightBoard().getNextPlayer(currentPlayerName);
         if (nextPlayerName != null) {
             currentPlayerName = nextPlayerName;
             Player nextPlayer = game.getPlayerByNickname(nextPlayerName);

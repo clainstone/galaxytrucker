@@ -93,7 +93,7 @@ public class SlaversTurnHandler extends TurnHandler {
         decideRewardAcceptance(playerInTurn);
         if(playerInTurn.acceptedReward()){
             playerInTurn.addCredits(gainedCredits);
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
             messageBean.setPlayer(playerInTurn);
@@ -124,10 +124,10 @@ public class SlaversTurnHandler extends TurnHandler {
         slaversPhase = SlaversPhase.ATTACKING;
         String nextPlayer;
         if (playerInTurn == null) {
-            nextPlayer = game.getFlightRoute().getFirstPlayer();
+            nextPlayer = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
-            nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
           if(nextPlayer != null)  playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
         if (nextPlayer != null) {

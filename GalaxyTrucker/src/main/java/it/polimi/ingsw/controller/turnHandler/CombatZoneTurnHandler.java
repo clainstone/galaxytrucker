@@ -114,10 +114,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightRoute().getFirstPlayer();
+            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
@@ -146,10 +146,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightRoute().getFirstPlayer();
+            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
@@ -179,7 +179,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             int lostDays = currentPenalty.getLostItems().get();
 
             //Moves back the player on the flight route
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
             //Sends an update to the client
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -240,9 +240,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
             shotsList = currentPenalty.getShotsList();
             shotIndex = 0;
         }
-        Dice dice = game.getFlightBoard().getDice();
         rollDice(playerInTurn);
-        int result = dice.getCurrValue();
+        int result = game.getFlightBoard().getDiceValue();
         while (shotIndex < shotsList.size()) {
             int coordinate = 0;
 
@@ -344,8 +343,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 } else if (function.apply(player) == min) {
 
                     // Tiebreaker: use player positions in flight route
-                    int winnerPos = game.getFlightRoute().getPlayerPosition(winner.getNickname());
-                    int playerPos = game.getFlightRoute().getPlayerPosition(player.getNickname());
+                    int winnerPos = game.getFlightBoard().getPlayerPosition(winner.getNickname());
+                    int playerPos = game.getFlightBoard().getPlayerPosition(player.getNickname());
                     if (winnerPos < playerPos) {
 
                         // Player with higher position wins tie

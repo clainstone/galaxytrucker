@@ -21,7 +21,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
     protected void handle() {
         if(playerInTurn.decidedToLand()) {
             int lostDays = game.getAttributeExtractorVisitor().getLostDays();
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
             messageBean.setPlayer(playerInTurn);
             messageBean.setFlightBoard(game.getFlightBoard());
@@ -35,7 +35,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
             coreFunction();
         }
         else{
-            String nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if(nextPlayer!=null) playerInTurn = game.getPlayerByNickname(nextPlayer);
             findPlayerWhoCanLand(nextPlayer);
         }
@@ -44,7 +44,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
     @Override
     public void start() {
         requiredCrewMembers = game.getAttributeExtractorVisitor().getRequiredCrewMembers();
-        String firstPlayer = game.getFlightRoute().getFirstPlayer();
+        String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         goodsList = game.getAttributeExtractorVisitor().getGoodsList();
@@ -64,7 +64,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
                 messageBean.setPrompt("You can't land on this planet");
                 send(messageBean);
             }
-            nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if(nextPlayer!=null) playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
         MessageBean messageBean = new MessageBean();

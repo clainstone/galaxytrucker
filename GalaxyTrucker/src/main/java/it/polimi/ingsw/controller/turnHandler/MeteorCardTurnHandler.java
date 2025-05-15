@@ -55,11 +55,11 @@ public class MeteorCardTurnHandler extends TurnHandler {
         if (meteorIndex >= meteorList.size()) {
             coreFunction();
         } else {
-            String playerInTurnNick = game.getFlightRoute().getFirstPlayer();
+            String playerInTurnNick = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ROLL_DICE);
             rollDice(playerInTurn);
-            int result = game.getFlightBoard().getDice().getCurrValue();
+            int result = game.getFlightBoard().getDiceValue();
             Meteor meteor = meteorList.get(meteorIndex);
             int coordinate = 0;
             Direction direction = meteor.getMeteorDirection();

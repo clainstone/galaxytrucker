@@ -39,7 +39,7 @@ public class SmugglersTurnHandler extends TurnHandler{
         requiredCannonStrength = game.getAttributeExtractorVisitor().getRequireCannonStrength();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostGoods = game.getAttributeExtractorVisitor().getLostGoods();
-        String firstPlayer = game.getFlightRoute().getFirstPlayer();
+        String firstPlayer = game.getFlightBoard().getFirstPlayer();
 
         phase = SmugglersPhase.ATTACKING;
 
@@ -117,7 +117,7 @@ public class SmugglersTurnHandler extends TurnHandler{
 
             if(playerInTurn.acceptedReward()) {
 
-                game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+                game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
                 playerInTurn.setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
 
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -141,7 +141,7 @@ public class SmugglersTurnHandler extends TurnHandler{
     private void nextPlayer(){
         phase = SmugglersPhase.ATTACKING;
 
-        String nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+        String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
         if(nextPlayer == null){
             coreFunction();
         }

@@ -29,7 +29,7 @@ public class CalculatingExposedConnectorsState extends PlayerState {
             handleTurn();
         }
         else{
-            game.getFlightRoute().addPlayerPos(getPlayer().getNickname(), -exposedConnectors);
+            game.getFlightBoard().addPlayerPos(getPlayer().getNickname(), -exposedConnectors);
             messageBean.setPlayer(getPlayer());
             messageBean.setFlightBoard(game.getFlightBoard());
 

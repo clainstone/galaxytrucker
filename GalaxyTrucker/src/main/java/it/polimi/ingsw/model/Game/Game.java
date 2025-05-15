@@ -264,8 +264,8 @@ public class Game implements Serializable {
         activePlayerList.remove(player);
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
-        FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-        flightRoute.removePlayer(player.getNickname());
+
+        flightBoard.removePlayer(player.getNickname());
     }
 
     public AttributeExtractorVisitor getAttributeExtractorVisitor() {
@@ -319,8 +319,8 @@ public class Game implements Serializable {
         for (Player player : allPlayersThatHavePlayed) {
 
             //checks arrival order
-            FlightRoute flightRoute = getFlightBoard().getFlightRoute();
-            int position = flightRoute.getPlayerPosition(player.getNickname());
+
+            int position = flightBoard.getPlayerPosition(player.getNickname());
             player.addCredits(5 - position);
 
             //checks num of exposed connectors, only players that are still in game can obtain credits from arrival order
@@ -381,7 +381,7 @@ public class Game implements Serializable {
      * @return the name of the first player in the players order list
      */
     public String getFirstPlayerName() {
-      return getFlightRoute().getFirstPlayer();
+      return getFlightBoard().getFirstPlayer();
     }
 
 

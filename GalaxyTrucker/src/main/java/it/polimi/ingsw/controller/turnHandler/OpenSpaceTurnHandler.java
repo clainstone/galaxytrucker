@@ -17,7 +17,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
     protected void handle() {
         stepForward();
 
-        String nextPlayer = game.getFlightRoute().getNextPlayer(playerInTurn.getNickname());
+        String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
@@ -32,7 +32,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        String firstPlayer = game.getFlightRoute().getFirstPlayer();
+        String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
@@ -40,7 +40,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
     private void stepForward() {
         int enginePower = playerInTurn.getShip().calculateEnginePower();
-        game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), enginePower);
+        game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), enginePower);
 
         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
         messageBean.setPlayer(playerInTurn);

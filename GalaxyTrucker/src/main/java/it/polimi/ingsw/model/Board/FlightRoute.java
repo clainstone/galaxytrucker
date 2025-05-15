@@ -86,7 +86,8 @@ public class FlightRoute implements Serializable {
      * @param positionChosen the desired starting position for the player (1-based index)
      * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
      */
-    public synchronized void setStartingPos(String nick, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
+    public void setStartingPos(String nick, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa
+
         // the first player that has finished to build can either choose to be in the last position
         int effectivePositionChosen;
         if (positionChosen == 1)
@@ -108,7 +109,7 @@ public class FlightRoute implements Serializable {
      * @param steps  number of forward or backward steps in the FlightRoute
      * @return the index of the next empty box reachable considering other player's position
      */
-    int nextEmptyPosition(LightPlayer player, int steps) {
+  private int nextEmptyPosition(LightPlayer player, int steps) {
         int counter = steps; //counter variables represents how many steps are needed to move the player forward according to game's rules
         boolean isSomeonePresent = false; //this is used in the next for loop to indicate if there is another player in startPos position
         if (steps > 0) {
@@ -156,7 +157,7 @@ public class FlightRoute implements Serializable {
     /**
      * This method is used to check if a player has been doubled
      */
-    public synchronized boolean checkDoubled(String playerNick) {
+    boolean checkDoubled(String playerNick) {
         int index = playersOrderList.indexOf(getLightPlayer(playerNick));
         if (index == 0) return false;
         for (int i = 0; i < index; i++) {
@@ -174,37 +175,17 @@ public class FlightRoute implements Serializable {
      *
      * @param nick  the nickname of the player whose position needs to be updated
      * @param steps the number of steps to move the player forward or backward in the flight route
-     * @throws IllegalStateException if there are no players in the flight route
      */
-    public synchronized void addPlayerPos(String nick, int steps) throws IllegalStateException {
+     void addPlayerPos(String nick, int steps)  {
         if (playersOrderList.isEmpty()) {
-            throw new IllegalStateException("There are no players in this route");
+            logger.error("Flight board can't be empty");
         }
         LightPlayer lightPlayer = getLightPlayer(nick);
-        int tmp = nextEmptyPosition(lightPlayer, steps);
         if (lightPlayer != null) {
+            int tmp = nextEmptyPosition(lightPlayer, steps);
             lightPlayer.setPlayerPos(tmp);
             playersOrderList.sort(new PositionComparator());
         } else logger.error("No players in this route");
-    }
-
-    /**
-     * Determines whether the given player is the last player in the flight route.
-     *
-     * @param nick the nickname of the player to be checked
-     * @return true if the player is the last player in the flight route; false otherwise
-     */
-    public synchronized boolean isLastPlayer(String nick) {
-        return playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1;
-    }
-
-    /**
-     * Checks if the player with the given nickname is the first player in the flight route.
-     * @param nick the nickname of the player to be checked
-     * @return true if the player is the first player in the flight route; false otherwise
-     */
-    public synchronized boolean isFirstPlayer(String nick) {
-        return playersOrderList.indexOf(getLightPlayer(nick)) == 0;
     }
 
     /**
@@ -212,7 +193,7 @@ public class FlightRoute implements Serializable {
      * @param nick the nickname of the current player
      * @return the nickname of the next player in the order, null if the player is the last one
      */
-    public synchronized String getNextPlayer(String nick)  {
+    String getNextPlayer(String nick)  {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1) {
             return null;
         }
@@ -227,7 +208,7 @@ public class FlightRoute implements Serializable {
      * @return the nickname of the player who precedes the specified player in the order, null if the
      * player is the first one
      */
-    public synchronized String getPreviousPlayer(String nick)  {
+    String getPreviousPlayer(String nick)  {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == 0) {
             return null;
         }
@@ -240,7 +221,7 @@ public class FlightRoute implements Serializable {
      * Decrements the size of the flight route to reflect the removal.
      * @param nick the nickname of the player to be removed
      */
-    public synchronized void removePlayer(String nick) {
+    void removePlayer(String nick) {
         playersOrderList.remove(getLightPlayer(nick));
     }
 
@@ -248,7 +229,11 @@ public class FlightRoute implements Serializable {
      * Retrieves the name of the first player in the players order list.
      * @return the name of the first player in the players order list
      */
-    public synchronized String getFirstPlayer() {
+    String getFirstPlayer() {
+        if(playersOrderList.isEmpty()) {
+            logger.error("Flight board can't be empty");
+            return null;
+        }
         return playersOrderList.getFirst().getPlayerName();
     }
 
@@ -256,7 +241,11 @@ public class FlightRoute implements Serializable {
      * Retrieves the name of the last player in the players order list.
      * @return the name of the last player in the players order list
      */
-    public synchronized String getLastPlayer() {
+    String getLastPlayer() {
+        if(playersOrderList.isEmpty()) {
+            logger.error("Flight board can't be empty");
+            return null;
+        }
         return playersOrderList.getLast().getPlayerName();
     }
 
@@ -267,7 +256,7 @@ public class FlightRoute implements Serializable {
      * @return the 1-based index of the player's position in the flight route,
      *         or 0 if the player does not exist in the list
      */
-    public synchronized int getPlayerPosition(String nick) {
+    int getPlayerPosition(String nick) {
         return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
     }
 
@@ -279,13 +268,7 @@ public class FlightRoute implements Serializable {
         return new ArrayList<>(playersOrderList);
     }
 
-    /**
-     * Sets the list of players in a specified order for the game.
-     * @param playersOrderList the list of players in the desired order
-     */
-    public synchronized void setPlayersOrderList(ArrayList<LightPlayer> playersOrderList) {
-        this.playersOrderList = new ArrayList<>(playersOrderList);
-    }
+
 
     /**
      * Gets the first starting position in the flight route.
@@ -339,19 +322,6 @@ public class FlightRoute implements Serializable {
         public int compare(LightPlayer o1, LightPlayer o2) {
             return o2.getPlayerPos() - o1.getPlayerPos();
         }
-    }
-
-    /**
-     * Retrieves the corresponding LightPlayer associated with the given Player.
-     *
-     * @param player the Player object for which the corresponding LightPlayer is to be retrieved
-     * @return the LightPlayer object that matches the given Player, or null if no match is found
-     */
-    private LightPlayer getLightPlayer(Player player) {
-        for (LightPlayer lightPlayer : playersOrderList) {
-            if (player.getNickname().equals(lightPlayer.getPlayerName())) return lightPlayer;
-        }
-        return null;
     }
 
     /**

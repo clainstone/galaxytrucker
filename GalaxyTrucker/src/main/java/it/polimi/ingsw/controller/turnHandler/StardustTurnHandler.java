@@ -14,7 +14,7 @@ public class StardustTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        String nextPlayer = game.getFlightRoute().getPreviousPlayer(playerInTurn.getNickname());
+        String nextPlayer = game.getFlightBoard().getPreviousPlayer(playerInTurn.getNickname());
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);
@@ -30,7 +30,7 @@ public class StardustTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        String lastPlayer = game.getFlightRoute().getLastPlayer();
+        String lastPlayer = game.getFlightBoard().getLastPlayer();
         playerInTurn = game.getPlayerByNickname(lastPlayer);
 
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);

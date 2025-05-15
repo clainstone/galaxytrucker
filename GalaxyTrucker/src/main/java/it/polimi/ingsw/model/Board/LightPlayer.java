@@ -12,15 +12,16 @@ public class LightPlayer {
         this.playerPosition = playerPosition;
     }
 
-    public synchronized String getPlayerName() {
+    public String getPlayerName() {
         return playerName;
     }
 
-    public synchronized int getPlayerPos() {
+    public int getPlayerPos() {
         return playerPosition;
     }
 
-    public synchronized void setPlayerPos(int playerPosition) {
+    public void setPlayerPos(int playerPosition) {
         this.playerPosition = playerPosition;
     }
+
 }

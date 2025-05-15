@@ -125,8 +125,7 @@ public abstract class TurnHandler {
      * @return the next player in the flight order, null if the player is the first one
      */
     protected Player getNextPlayerInFlightOrder(Player player) {
-        FlightRoute flightRoute = game.getFlightRoute();
-        String nick = flightRoute.getNextPlayer(player.getNickname());
+        String nick = game.getFlightBoard().getNextPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 
@@ -137,8 +136,8 @@ public abstract class TurnHandler {
      * @return the previous player in the flight order, null if the player is the first one
      */
     protected Player getPreviousPlayerInFlightOrder(Player player) {
-        FlightRoute flightRoute = game.getFlightRoute();
-        String nick = flightRoute.getPreviousPlayer(player.getNickname());
+
+        String nick = game.getFlightBoard().getPreviousPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 

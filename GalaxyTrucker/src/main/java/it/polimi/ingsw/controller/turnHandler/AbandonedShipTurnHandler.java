@@ -19,7 +19,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
             int lostDays = game.getAttributeExtractorVisitor().getLostDays();
             int gainedCredits = game.getAttributeExtractorVisitor().getCredits();
             playerInTurn.addCredits(gainedCredits);
-            game.getFlightRoute().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
             messageBean.setPlayer(playerInTurn);
             messageBean.setFlightBoard(game.getFlightBoard());
@@ -33,7 +33,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
             coreFunction();
         }
         else{
-            String nextPlayerNick = game.getFlightRoute().getNextPlayer(playerInTurn.getPlayerState());
+            String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getPlayerState());
             if(nextPlayerNick==null){
                 MessageBean messageBean = new MessageBean();
                 messageBean.setPrompt("No one decided to land");
@@ -53,7 +53,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
     @Override
     public void start() {
         int lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
-        String firstPlayer = game.getFlightRoute().getFirstPlayer();
+        String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
 
