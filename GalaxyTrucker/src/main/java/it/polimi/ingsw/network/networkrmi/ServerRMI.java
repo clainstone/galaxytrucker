@@ -67,6 +67,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     }
 
     /**
+     *
      * Disconnects the player from this server and sends the disconnection message to the main server.
      *
      * @param inputCommand the command containing disconnection information

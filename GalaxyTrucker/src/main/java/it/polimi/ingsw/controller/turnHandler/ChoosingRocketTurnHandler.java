@@ -51,7 +51,7 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
      */
     private void handleChoosingRocketPhase() {
         choosingRocketRegisteredPlayers++;
-        if (choosingRocketRegisteredPlayers == game.getNumOfPlayers()) {
+        if (choosingRocketRegisteredPlayers == game.getActivePlayerList().size()) {
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
             for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);

@@ -1,39 +1,54 @@
 package it.polimi.ingsw.network.networkSocket;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
-import it.polimi.ingsw.network.networkrmi.VirtualViewRMI;
+import it.polimi.ingsw.network.networkrmi.ServerRMI;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class SocketServer implements VIrtualServerSocket {
-    private ConcurrentHashMap<String, VirtualViewSocket> viewMap;
+    //private ConcurrentHashMap<String, VirtualViewSocket> nick_of_players;
+    private ArrayList<String>nick_of_players;
     private Server server;
+    private Object lock = new Object();
     private List<SocketClientHandler> clients = new ArrayList<>();
     private ServerSocket listenSocket;
     private InputStreamReader Reader;
     private OutputStreamWriter Writer;
+    private ConcurrentHashMap<String, ExecutorService> executorsMap;
+    private HashMap<String, SocketClientHandler>Map_of_clients_handler;
+    private static final Logger logger = LogManager.getLogger(ServerRMI.class);
+
     public SocketServer(Server server, int port) throws IOException {
         this.server = server;
         this.listenSocket = new ServerSocket(port);
+        nick_of_players = new ArrayList<>();
         run();
     }
 
     private void run() throws IOException {
         Socket clientSocket = null;
         while ((clientSocket = this.listenSocket.accept()) != null) {
-            InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
-            OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
+            InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
+            OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
 
-            SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(socketRx), new PrintWriter(socketTx));
+            SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(Reader), new PrintWriter(Writer));
 
             synchronized (this.clients) {
                 clients.add(handler);
+                nick_of_players.add(handler.getNickname());
+
             }
 
             new Thread(() -> {
@@ -54,10 +69,61 @@ public class SocketServer implements VIrtualServerSocket {
 
     @Override
     public void connect(InputCommand command) throws IOException{ //it should be unused but i'll check
+       /*
         String sender = command.getSender();
         Socket socket = this.listenSocket.accept();
         this.Reader = new InputStreamReader(socket.getInputStream());
         this.Writer = new OutputStreamWriter(socket.getOutputStream());
+        */
+        boolean found = false;
+        /*every player is associated with a single thread executor, that maintains an internal queue to handle
+           submitted tasks
+           */
+        String sender = command.getSender();
+
+        //Lookup for duplicate name in main server and in this server.
+        logger.debug("Nickname not taken");
+
+        synchronized (lock) {
+            if(nick_of_players.contains(sender)) {
+                found = true;
+            }
+            else {
+                nick_of_players.add(sender);
+                //Assign an executor to this player
+                executorsMap.put(command.getSender(), Executors.newSingleThreadExecutor());
+                ExecutorService myExecutor = executorsMap.get(sender);
+                myExecutor.execute(() -> {
+                    server.executeRMICommand(command);
+                });
+            }
+        }
+        if(found) handleInvalidName(command);
+    }
+
+    public void disconnect(InputCommand command) throws IOException{
+        synchronized (this.clients) {
+              nick_of_players.remove(command.getSender());
+        }
+    }
+
+    public ArrayList<String> getnick_of_players(){
+        return nick_of_players;
+
+    }
+    private void handleInvalidName(InputCommand inputCommand) throws JsonProcessingException {
+        String nickname = inputCommand.getSender();
+        MessageBean messageBean = new MessageBean(nickname);
+        messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
+
+        //Set again the state on the client.
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+        try {
+            Map_of_clients_handler.get(inputCommand.getSender()).updateViewModel(messageBean);
+            logger.debug(nickname + " is an invalid nickname");
+        } catch (JsonProcessingException e) {//this could be wrong, it needs to get checked
+            logger.debug("A player chosen an already taken nickname, then crashed");
+        }
     }
 
     @Override

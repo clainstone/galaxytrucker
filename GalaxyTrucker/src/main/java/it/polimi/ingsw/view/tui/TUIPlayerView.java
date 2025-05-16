@@ -161,7 +161,7 @@ public class TUIPlayerView implements PlayerView {
     }
 
     public void disconnectFromSocket(InputCommand command) throws IOException {
-        clientSocket.disconnect();
+        clientSocket.disconnect(command);
     }
 
     private void executeSocketCommand(InputCommand command) throws IOException {

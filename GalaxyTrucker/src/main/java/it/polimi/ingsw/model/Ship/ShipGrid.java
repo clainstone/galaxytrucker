@@ -159,7 +159,7 @@ public class ShipGrid implements Serializable {
     public int getNumOfHumans() {
         int tmp = 0;
         for (Cabin cabin : cabins) {
-            tmp = +cabin.getNumOfHumans();
+            tmp +=cabin.getNumOfHumans();
         }
         return tmp;
     }
@@ -188,19 +188,19 @@ public class ShipGrid implements Serializable {
         double tmp = 0;
         for (Cannon cannon : cannons) {
             if (!cannon.isDouble()) {
-                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp = +1;
-                else tmp = +0.5;
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp +=1;
+                else tmp +=0.5;
             } else {
                 if (cannon.isActive()) {
-                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp = +2;
-                    else tmp = +1;
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp +=2;
+                    else tmp +=1;
 
                     //Means that every time that firepower has calculated, all double cannons were shut down
                     cannon.deactivate();
                 }
             }
         }
-        if (tmp > 0 && isPurpleAlienPresent) tmp = +PURPLE_ALIEN_BONUS;
+        if (tmp > 0 && isPurpleAlienPresent) tmp +=PURPLE_ALIEN_BONUS;
         this.firePower = tmp;
         return tmp;
     }
@@ -225,17 +225,17 @@ public class ShipGrid implements Serializable {
         int tmp = 0;
         for (Engine engine : engines) {
             if (!engine.isDouble()) {
-                tmp = +1;
+                tmp +=1;
             } else {
                 if (engine.isActive()) {
-                    tmp = +2;
+                    tmp +=2;
 
                     //Means that every time that engine power has calculated, all double engines were shut down
                     engine.deactivate();
                 }
             }
         }
-        if (tmp > 0 && isBrownAlienPresent) tmp = +BROWN_ALIEN_BONUS;
+        if (tmp > 0 && isBrownAlienPresent) tmp +=BROWN_ALIEN_BONUS;
         this.enginePower = tmp;
         return tmp;
     }
@@ -1108,7 +1108,7 @@ public class ShipGrid implements Serializable {
     public int getNumOfBatteries(){
         int tmp=0;
         for(Battery battery : batteries){
-            tmp=+battery.getCurrentCharge();
+            tmp+=battery.getCurrentCharge();
         }
         return tmp;
     }
