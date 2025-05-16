@@ -1,4 +1,4 @@
-package it.polimi.ingsw.model.Board;
+package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
