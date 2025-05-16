@@ -7,6 +7,7 @@ import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -459,23 +460,23 @@ public class DrawTUI implements Draw {
 
     //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
     String printHandCard(String attributes) {
-
-        PrintVisitor printVisitor = new PrintVisitor();
-        int maxLineLenght = 0;
+        ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
+        ArrayList<Integer> maxLineLenghts = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
-        ArrayList<String> finalAttributes;
         int currentLineLength;
         int totalSpace;
-        Card cardToBePrinted;
 
         ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
         for(int i = 0; i < playerList.size(); i++) {
-            //NOTA: NON SONO SICURO SIA IL RAGIONAMENTO GIUSTO
+            //NOTA: NON SONO SICURO SIA IL MODO GIUSTO DI LEGGERE "attributes"
             if(playerList.get(i).getNickname() == attributes) {
-
                 //NOTA: VA SISTEMATO IL CASO IN CUI OPTIONAL VUOTO
-                cardToBePrinted = playerList.get(i).getPlayerHand().getWatchedSmallDeck().get().getFirstCard();
-                cardToBePrinted.accept(printVisitor);
+                for(Card currentCard : playerList.get(i).getPlayerHand().getWatchedSmallDeck().get().getCards()) {
+                    PrintVisitor currentPrintVisitor = new PrintVisitor();
+                    currentCard.accept(currentPrintVisitor);
+                    ArrayList<String> finalAttributes = currentPrintVisitor.getAttributes();
+                    multipleFinalAttributes.add(finalAttributes);
+                }
             }
 
             if(i == playerList.size()-1 && playerList.get(i).getNickname() != attributes) {
@@ -483,48 +484,63 @@ public class DrawTUI implements Draw {
             }
         }
 
-
-        finalAttributes = printVisitor.getAttributes();
-        //calcolo la larghezza massima della carta
-        for(String line : finalAttributes) {
-            if(line.length() > maxLineLenght) {
-                maxLineLenght = line.length();
+        //calcolo la larghezza massima delle carte
+        for(ArrayList<String> finalAttributes : multipleFinalAttributes) {
+            maxLineLenghts.add(0);
+            for(String line : finalAttributes) {
+                if(line.length() > maxLineLenghts.getLast()) {
+                    maxLineLenghts.set(maxLineLenghts.size()-1, line.length()+4);
+                }
             }
         }
-        maxLineLenght = maxLineLenght + 4;
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
-        finalOutput.append(SPACE);
-        for(int i = 0; i < maxLineLenght; i++) {
-            finalOutput.append(UNDERLINE);
-        }
-        finalOutput.append(SPACE).append(NEWLINE);
 
-        finalOutput.append(SLASH);
-        for(int i = 0; i < maxLineLenght; i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(BACKSLASH).append(NEWLINE);
 
-        finalOutput.append(VERTICAL_LINE);
-        currentLineLength = finalAttributes.getFirst().length();
-        totalSpace = maxLineLenght - currentLineLength;
-        for(int i = 0; i < totalSpace/2; i++) {
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SPACE);
+            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+                finalOutput.append(UNDERLINE);
+            }
+            finalOutput.append(SPACE).append(SPACE + SPACE);
         }
-        finalOutput.append(finalAttributes.getFirst());
-        for(int i = 0; i < totalSpace-(totalSpace/2); i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(VERTICAL_LINE);
         finalOutput.append(NEWLINE);
 
-        finalOutput.append(VERTICAL_LINE);
-        for(int i = 0; i < maxLineLenght; i++) {
-            finalOutput.append(SPACE);
+
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+            finalOutput.append(SLASH);
+            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(BACKSLASH).append(SPACE + SPACE);
         }
-        finalOutput.append(VERTICAL_LINE);
         finalOutput.append(NEWLINE);
+
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+            finalOutput.append(VERTICAL_LINE);
+            currentLineLength = multipleFinalAttributes.get(i).getFirst().length();
+            totalSpace = maxLineLenghts.get(i) - currentLineLength;
+            for(int j = 0; j < totalSpace/2; j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(multipleFinalAttributes.get(i).getFirst());
+            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+        }
+        finalOutput.append(NEWLINE);
+
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+            finalOutput.append(VERTICAL_LINE);
+            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+        }
+        finalOutput.append(NEWLINE);
+
+        /*
 
         for(int i = 1; i < finalAttributes.size(); i++) {
             String currentLine = finalAttributes.get(i);
@@ -551,7 +567,7 @@ public class DrawTUI implements Draw {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SLASH).append(NEWLINE);
-
+*/
         return finalOutput.toString();
     }
 
