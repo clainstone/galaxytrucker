@@ -17,7 +17,7 @@ public class SmallDeck extends Deck implements Serializable {
     /**
      * SmallDeck constructor
      *
-     * @param cards
+     * @param cards card to be used to populate the {@code SmallDeck}.
      */
     public SmallDeck(ArrayList<Card> cards) {
         this.cards = new ArrayList<>(cards);

@@ -2,9 +2,12 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.exceptions.NotFoundException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -24,7 +27,7 @@ import java.util.stream.Stream;
 public class ComponentPool implements Serializable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
-
+    private static Logger logger = LogManager.getLogger(ComponentPool.class);
 
     /**
      * Class constructor.
@@ -144,7 +147,7 @@ public class ComponentPool implements Serializable {
                 tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
                 }));
             } catch (Exception e) {
-                e.printStackTrace();
+                logger.error(e);
             }
         }
         coveredTiles = new ArrayList<>(tmp);

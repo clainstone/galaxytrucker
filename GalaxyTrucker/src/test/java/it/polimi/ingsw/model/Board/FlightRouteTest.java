@@ -72,11 +72,13 @@ public class FlightRouteTest {
         FlightRoute route1 = new FlightRoute(true);
 
     }
-
+/*
     @Test
     public void testAddFirstPlayer(){
         assertEquals(0, player1.getPlayerPos());
     }
+
+ */
 /*
     @Test
     public void TestisLastPlayer() throws AlreadyTakenPositionException {

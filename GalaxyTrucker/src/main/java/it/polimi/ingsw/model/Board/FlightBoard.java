@@ -7,7 +7,6 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.Deck.*;
 import it.polimi.ingsw.model.Game.*;
-import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.ShipComponent;
 
@@ -178,7 +177,8 @@ public class FlightBoard implements Serializable {
     }
 
     /**
-     * @return
+     * Retrieves the component pool associated with the FlightBoard.
+     * @return the ComponentPool instance that is part of this FlightBoard
      */
     public ComponentPool getComponentPool() {
         return componentPool;

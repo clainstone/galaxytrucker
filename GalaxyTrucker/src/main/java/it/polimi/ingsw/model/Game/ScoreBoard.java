@@ -13,6 +13,7 @@ import java.util.Iterator;
 
 @JsonIgnoreProperties(value = {"game"})
 
+
 public class ScoreBoard {
     private transient Game game;
 
@@ -23,10 +24,10 @@ public class ScoreBoard {
     public void showScore(){
 
     }
-
+/*
     public int calculateScore(Player currentPlayer, Ship ship){
         //qui sarebbe da fare sellgoods +
-        int pos = currentPlayer.getPlayerPos();
+        //int pos = currentPlayer.getPlayerPos();
         switch (pos){
             case 1 -> currentPlayer.addCredits(4);
             case 2 -> currentPlayer.addCredits(3);
@@ -38,6 +39,8 @@ public class ScoreBoard {
         //+1 if getNumOfExposedConnectors is the lowest
         //- paylosses
     }
+
+ */
 
     public void sellGoods(Player player){
         int tot = 0;

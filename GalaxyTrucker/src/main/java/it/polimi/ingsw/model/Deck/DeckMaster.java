@@ -4,7 +4,10 @@ package it.polimi.ingsw.model.Deck;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.model.Card.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -23,6 +26,7 @@ public class DeckMaster extends Deck implements Serializable {
     /**
      * DeckMaster constructor, it creates all cards instances
      */
+    private static final Logger logger = LogManager.getLogger(LobbyController.class);
 
 
     public DeckMaster(){
@@ -104,7 +108,7 @@ public class DeckMaster extends Deck implements Serializable {
                tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>(){}));
             }
             catch (Exception e){
-                e.printStackTrace();
+                logger.error(e);
             }
         }
         cards = new ArrayList<>(tmp);

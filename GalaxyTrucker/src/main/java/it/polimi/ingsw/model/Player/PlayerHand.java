@@ -1,6 +1,4 @@
 package it.polimi.ingsw.model.Player;
-
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 
@@ -12,30 +10,34 @@ import java.util.Optional;
  * @author alessandro
  *
  */
-@JsonIgnoreProperties(value = {"player"})
 
 public class PlayerHand implements Serializable {
+    private Object LOCK;
+
     private Optional<ShipComponent> currentTile;
-    private transient Player player;
-    private String playerName;
-    private Optional<SmallDeck> watchedSmalldeck;
+    private Optional<SmallDeck> watchedSmallDeck;
+
+
     /**
-     * Used by jackson framework
+     * Used by the jackson framework
      */
     public PlayerHand(){}
 
     /**
      * Class constructor
-     * @param player reference to the player to be initialized
+     * @param lock lock used for synchronization
      */
-    public PlayerHand(Player player){
-        this.player = player;
+    public PlayerHand(Object lock){
+        this.LOCK = lock;
     }
+
     /**
      * Method used to remove the current tile from the player's hand
      */
     public void removeCurrentTile(){
-        currentTile=Optional.empty();
+        synchronized (LOCK) {
+            currentTile = Optional.empty();
+        }
     }
 
     /**
@@ -44,7 +46,9 @@ public class PlayerHand implements Serializable {
      * @param tile the {@link ShipComponent} to set as the current tile; can be null
      */
     public void setCurrentTile(ShipComponent tile){
-        currentTile=Optional.ofNullable(tile);
+        synchronized (LOCK) {
+            currentTile = Optional.ofNullable(tile);
+        }
     }
 
     /**
@@ -53,7 +57,9 @@ public class PlayerHand implements Serializable {
      * @param smalldeck the {@link SmallDeck} to set as the watched small deck; can be null
      */
     public void setWatchedSmallDeck(SmallDeck smalldeck){
-        watchedSmalldeck=Optional.ofNullable(smalldeck);
+        synchronized (LOCK) {
+            watchedSmallDeck = Optional.ofNullable(smalldeck);
+        }
     }
 
     /**
@@ -61,17 +67,21 @@ public class PlayerHand implements Serializable {
      * @return the option of the tile that the player is holding
      */
     public Optional<ShipComponent> getCurrentTile(){
-        return currentTile;
+        synchronized (LOCK) {
+            return currentTile;
+        }
     }
 
 
-    public String getPlayerName() {
-        return playerName;
-    }
-
+    /**
+     * Retrieves the watched small deck
+     * @return the optional of the watched small deck, or an empty optional if there is no watched small deck
+     */
     public Optional<SmallDeck> getWatchedSmallDeck(){
-        return watchedSmalldeck;
-    }
+        synchronized (LOCK) {
+            return watchedSmallDeck;
+        }
+        }
 
 
 }

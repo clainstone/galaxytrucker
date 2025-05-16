@@ -45,7 +45,7 @@ public class Ship implements Serializable {
     public Ship() {
     }
 
-    public Ship(Player player) {
+    public Ship(Player player, boolean isTrialGame) {
         p1 = player;
         this.firePower = 0;
         this.enginePower = 0;
@@ -55,7 +55,7 @@ public class Ship implements Serializable {
         this.isPurpleAlienPresent = false;
         this.numOfGoods = 0;
         this.batteryCharges = 0;
-        this.shipGrid = new ShipGrid(this, p1.getGame().isTrial());
+        this.shipGrid = new ShipGrid(this, isTrialGame);
         this.shipDiscart = new ShipDiscart();
         ErrorMap = new ConcurrentHashMap<>();
     }

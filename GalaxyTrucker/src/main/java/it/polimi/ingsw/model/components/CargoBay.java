@@ -1,8 +1,6 @@
 package it.polimi.ingsw.model.components;
 
-/**
- * @author Giosia Pacilli
- */
+
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.exceptions.BusyException;
@@ -13,6 +11,9 @@ import it.polimi.ingsw.model.Goods.GoodsColor;
 import java.io.Serializable;
 import java.util.ArrayList;
 
+/**
+ * @author Giosia Pacilli
+ */
 public class CargoBay extends ShipComponent implements Serializable {
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one

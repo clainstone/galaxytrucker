@@ -19,7 +19,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        if(playerInTurn.decidedToLand()) {
+        if(playerInTurn.getDecidedToLand()) {
             int lostDays = game.getAttributeExtractorVisitor().getLostDays();
             game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
