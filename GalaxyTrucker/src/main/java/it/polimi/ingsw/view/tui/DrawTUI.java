@@ -1,16 +1,14 @@
 package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
+import it.polimi.ingsw.model.Player.Player;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Optional;
 import java.util.Scanner;
 
 /**
@@ -25,6 +23,10 @@ public class DrawTUI implements Draw {
     //ANSI colors area
     private final String NEWLINE = "\n";
     private final String SPACE = " ";
+    private final String UNDERLINE = "_";
+    private final String SLASH = "/";
+    private final String BACKSLASH = "\\";
+    private final String VERTICAL_LINE = "|";
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
     private final String YELLOW = "\u001B[33m";
@@ -242,24 +244,86 @@ public class DrawTUI implements Draw {
     }
 
     String printCurrentCard(String attributes) {
-        //non ho ben capito come trovare la carta dalla String attributes. (sinceramente ho copiato dai comandi sopra, ma non usano questa stringa e negli use case loro non viene passata in input)
-/*
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLenght = 0;
         StringBuilder finalOutput = new StringBuilder();
+        ArrayList<String> finalAttributes;
+        int currentLineLength;
+        int totalSpace;
 
-        Optional<Card> cardToBePrinted = viewModel.getGame().getFlightBoard().getCurrentCard();
-        cardToBePrinted.ifPresent(cardToBePrinted1 -> cardToBePrinted1.accept(printVisitor));
+        Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
+        cardToBePrinted.accept(printVisitor);
 
-        for(String line : printVisitor.getAttributes()) {
+        finalAttributes = printVisitor.getAttributes();
+        //calcolo la larghezza massima della carta
+        for(String line : finalAttributes) {
             if(line.length() > maxLineLenght) {
                 maxLineLenght = line.length();
             }
         }
         maxLineLenght = maxLineLenght + 4;
 
+        //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
+        finalOutput.append(SPACE);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(UNDERLINE);
+        }
         finalOutput.append(SPACE).append(NEWLINE);
-*/
+
+        finalOutput.append(SLASH);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(BACKSLASH).append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        currentLineLength = finalAttributes.getFirst().length();
+        totalSpace = maxLineLenght - currentLineLength;
+        for(int i = 0; i < totalSpace/2; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(finalAttributes.getFirst());
+        for(int i = 0; i < totalSpace-(totalSpace/2); i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        for(int i = 1; i < finalAttributes.size(); i++) {
+            String currentLine = finalAttributes.get(i);
+            currentLineLength = currentLine.length();
+            totalSpace = maxLineLenght - currentLineLength;
+            finalOutput.append(VERTICAL_LINE);
+
+            for(int j = 0; j < totalSpace/2; j++) {
+                finalOutput.append(SPACE);
+            }
+
+            finalOutput.append(finalAttributes.get(i));
+
+            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+                finalOutput.append(SPACE);
+            }
+
+            finalOutput.append(VERTICAL_LINE);
+            finalOutput.append(NEWLINE);
+        }
+
+        finalOutput.append(BACKSLASH);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SLASH).append(NEWLINE);
+
+        return finalOutput.toString();
+
         /*
         riferimento:
 
@@ -391,12 +455,104 @@ public class DrawTUI implements Draw {
          */
         //inoltre, non riesco a capire come centrare le scritte
         //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
-
-        return "per evitare errori";
     }
 
-    String printSpecificCard(String attributes) {
-        return "per evitare errori";
+    //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
+    String printHandCard(String attributes) {
+
+        PrintVisitor printVisitor = new PrintVisitor();
+        int maxLineLenght = 0;
+        StringBuilder finalOutput = new StringBuilder();
+        ArrayList<String> finalAttributes;
+        int currentLineLength;
+        int totalSpace;
+        Card cardToBePrinted;
+
+        ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
+        for(int i = 0; i < playerList.size(); i++) {
+            //NOTA: NON SONO SICURO SIA IL RAGIONAMENTO GIUSTO
+            if(playerList.get(i).getNickname() == attributes) {
+
+                //NOTA: VA SISTEMATO IL CASO IN CUI OPTIONAL VUOTO
+                cardToBePrinted = playerList.get(i).getPlayerHand().getWatchedSmallDeck().get().getFirstCard();
+                cardToBePrinted.accept(printVisitor);
+            }
+
+            if(i == playerList.size()-1 && playerList.get(i).getNickname() != attributes) {
+                return "Player not found";
+            }
+        }
+
+
+        finalAttributes = printVisitor.getAttributes();
+        //calcolo la larghezza massima della carta
+        for(String line : finalAttributes) {
+            if(line.length() > maxLineLenght) {
+                maxLineLenght = line.length();
+            }
+        }
+        maxLineLenght = maxLineLenght + 4;
+
+        //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
+        finalOutput.append(SPACE);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SPACE).append(NEWLINE);
+
+        finalOutput.append(SLASH);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(BACKSLASH).append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        currentLineLength = finalAttributes.getFirst().length();
+        totalSpace = maxLineLenght - currentLineLength;
+        for(int i = 0; i < totalSpace/2; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(finalAttributes.getFirst());
+        for(int i = 0; i < totalSpace-(totalSpace/2); i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        for(int i = 1; i < finalAttributes.size(); i++) {
+            String currentLine = finalAttributes.get(i);
+            currentLineLength = currentLine.length();
+            totalSpace = maxLineLenght - currentLineLength;
+            finalOutput.append(VERTICAL_LINE);
+
+            for(int j = 0; j < totalSpace/2; j++) {
+                finalOutput.append(SPACE);
+            }
+
+            finalOutput.append(finalAttributes.get(i));
+
+            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+                finalOutput.append(SPACE);
+            }
+
+            finalOutput.append(VERTICAL_LINE);
+            finalOutput.append(NEWLINE);
+        }
+
+        finalOutput.append(BACKSLASH);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SLASH).append(NEWLINE);
+
+        return finalOutput.toString();
     }
 
     String printComponent(String attributes) {
