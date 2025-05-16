@@ -39,7 +39,7 @@ public class ShipCheckState extends PlayerState {
            //Then the turn handler handles how to defeat this player
            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         }
-        if(game.getShipByPlayer(getPlayer()).getErrorMap().isEmpty()){
+        if(game.getShipByPlayer(getPlayer()).isErrorListEmpty()){
             sendMessage("Ship check successful");
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         }

@@ -1,38 +1,25 @@
 package it.polimi.ingsw.model.Ship;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Player.ShipError;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
-import it.polimi.ingsw.model.Player.Player;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 
-@JsonIgnoreProperties(value = {"p1"})
 public class Ship implements Serializable {
-    private transient Player p1; //sarebbe piu' chiaro rinominarlo player
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
-    private float firePower; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private int enginePower; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private int crewMembers;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private int humanCrewMembers;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private boolean isPurpleAlienPresent; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private boolean isBrownAlienPresent; // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private int numOfGoods;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private int batteryCharges;  // lo toglierei perche' ogni volta va ricalcolato per evitare errori -> lascerei il metodo
-    private ConcurrentHashMap<Coordinates, AssemblyErrorType> ErrorMap;
+    private ArrayList<ShipError> errorMap;
+    private Object LOCK;
 
     /**
      * Represents a collection of connected components within a graph structure.
@@ -40,272 +27,110 @@ public class Ship implements Serializable {
      */
     private ArrayList<ArrayList<Coordinates>> connectedComponents;
 
-    private static Logger logger = LogManager.getLogger(Ship.class);
+    private static final Logger logger = LogManager.getLogger(Ship.class);
 
     public Ship() {
     }
 
-    public Ship(Player player, boolean isTrialGame) {
-        p1 = player;
-        this.firePower = 0;
-        this.enginePower = 0;
-        this.crewMembers = 0;
-        this.humanCrewMembers = 0;
-        this.isBrownAlienPresent = false;
-        this.isPurpleAlienPresent = false;
-        this.numOfGoods = 0;
-        this.batteryCharges = 0;
+    public Ship(Object lock, boolean isTrialGame) {
+        this.LOCK = lock;
         this.shipGrid = new ShipGrid(this, isTrialGame);
         this.shipDiscart = new ShipDiscart();
-        ErrorMap = new ConcurrentHashMap<>();
+        errorMap = new ArrayList<>();
     }
 
-    public void setFirePower(int firePower) {
-        this.firePower = firePower;
-    }
-
-    public void setEnginePower(int enginePower) {
-        this.enginePower = enginePower;
-    }
-
-
-    /**
-     * this method returns the total engine power of the sbip
-     *
-     * @return enginepower
-     * @author Pietro Pallotta
-     */
-    public int getEnginePower() {
-        enginePower = 0; // se non veniva resettato, dopo piu' chiamate incrementava
-        ArrayList<Engine> listOfEngines = shipGrid.getEngines();
-        for (Engine engine : listOfEngines) {
-            enginePower += engine.calculatePower();
-        }
-        return enginePower;
-    }
-
-
-
-    /**
-     * this method sum up all the HumanCrewMembers inside the ship
-     *
-     * @author Pietro Pallotta
-     */
-    public void sumHumanCrewMembers() {
-        humanCrewMembers = 0;
-        ArrayList<Cabin> listOfCabin = shipGrid.getCabins();
-        for (Cabin cabin : listOfCabin) {
-            for (CrewMember crewMember : cabin.getCrewMembers()) {
-                if (!crewMember.isAlien()) {
-                    humanCrewMembers++;
-                }
-            }
-        }
+    public Object getLOCK() {
+        return LOCK;
     }
 
     /**
-     * this method returns the number of HumanCrewMembers
+     * Retrieves the reference to the list of battery containers
      *
-     * @return HumanCrewMembers
-     * @author Pietro Pallotta
+     * @return a list containing references to all battery containers of the ship
      */
-    public int getHumanCrewMembers() {
-        return humanCrewMembers; //cosa cambia da prima?
-    }
-
-    /**
-     * this method check if a Purple Alien is present
-     *
-     * @return true or false
-     * @author Pietro Pallotta
-     */
-    public boolean getIsPurplePresent() {
-        ArrayList<Cabin> list = shipGrid.getCabins();
-        for (Cabin cabin : list) {
-            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
-            for (Alien crewMember : listAlien) {
-                if (crewMember.getColor() == AlienColor.PURPLE) {
-                    isPurpleAlienPresent = true;
-                    return true;
-                }
-            }
-        }
-        isPurpleAlienPresent = false;
-        return false;
-    }
-
-    /**
-     * this method check if a Purple Alien is present in a cabin
-     *
-     * @return true or false
-     * @author Pietro Pallotta
-     */
-    public boolean getIsPurplePresent(Cabin cabin) {
-        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
-        for (Alien crewMember : list) {
-            if (crewMember.getColor() == AlienColor.PURPLE) {
-                isPurpleAlienPresent = true;
-                return true;
-            }
-        }
-        isPurpleAlienPresent = false;
-        return false;
-    }
-
-    /**
-     * this method check if a brown Alien is present
-     *
-     * @return true or false
-     * @author Pietro Pallotta
-     */
-    public boolean getIsBrownPresent() {
-        ArrayList<Cabin> list = shipGrid.getCabins();
-        for (Cabin cabin : list) {
-            List<Alien> listAlien = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
-            for (Alien crewMember : listAlien) {
-                if (crewMember.getColor() == AlienColor.BROWN) {
-                    isBrownAlienPresent = true;
-                    return true;
-                }
-            }
-        }
-        isBrownAlienPresent = false;
-        return false;
-    }
-
-    /**
-     * this method check if a brown Alien is present in a cabin
-     *
-     * @return true or false
-     * @author Pietro Pallotta
-     */
-    public boolean getIsBrownPresent(Cabin cabin) {
-        List<Alien> list = (List<Alien>) cabin.getCrewMembers().stream().filter(c -> c.isAlien());
-        for (Alien crewMember : list) {
-            if (crewMember.getColor() == AlienColor.BROWN) {
-                isBrownAlienPresent = true;
-                return true;
-            }
-        }
-        isBrownAlienPresent = false;
-        return false;
-    }
-
-
-    /**
-     * this method returns the num of total goods inside the ship
-     *
-     * @return numOfGoods
-     * @author Pietro Pallotta
-     */
-    public int getNumOfGoods() {
-        return numOfGoods; // sarebbe da ricalcolare ogni volta come negli altri casi
-    }
-
-    /**
-     * this method gives the total charge of the ship
-     *
-     * @return batteryCharges
-     * @author Pietro Pallotta
-     */
-    public int getBatteryCharges() {
-        batteryCharges = 0; // stesso ragionamento per degli altri casi
-        ArrayList<Battery> list = shipGrid.getBatteries();
-        for (Battery battery : list) {
-            batteryCharges += battery.getCurrentCharge();
-        }
-        return batteryCharges;
-    }
-
     public ArrayList<Battery> getBatteries() {
         return shipGrid.getBatteries();
     }
 
+    /**
+     * Retrieves the reference to the list of engines
+     *
+     * @return a list containing references to all engines containers of the ship
+     */
     public ArrayList<Engine> getEngines() {
         return shipGrid.getEngines();
     }
 
+    /**
+     * Retrieves the reference to the list of cabins
+     *
+     * @return a list containing references to all cabins of the ship
+     */
     public ArrayList<Cabin> getCabins() {
         return shipGrid.getCabins();
     }
 
+    /**
+     * Retrieves the reference to the list of cannons
+     *
+     * @return a list containing references to all cannons of the ship
+     */
     public ArrayList<Cannon> getCannons() {
         return shipGrid.getCannons();
     }
 
+    /**
+     * Retrieves the reference to the list of shields
+     *
+     * @return a list containing references to all shields of the ship
+     */
     public ArrayList<Shield> getShields() {
         return shipGrid.getShields();
     }
+
+    /**
+     * Retrieves the reference to the list of cargo bayes
+     *
+     * @return a list containing references to all cargo bayes of the ship
+     */
 
     public ArrayList<CargoBay> getCargoBays() {
         return shipGrid.getCargoBayes();
     }
 
     /**
-     * Returns the list of all battery containers of the ship
-     */
-    public ArrayList<Battery> getBatteriesContainer() {
-        return shipGrid.getBatteries();
-    }
-
-    //public ArrayList<Cabin> getCabins() {}
-
-    // é necessario considerare i casi in cui i componenti limitrofi siano optional vuoti, e quando accedi a tessere fuori la griglia 7x5
-
-    /**
-     * this method checks for Errors inside the ship by using multiples threads and uses a Map ErrorMap to take track of them
+     * Executes the check of the ship controlling for every type of errors specified in game rules.
      *
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
-        ErrorMap = new ConcurrentHashMap<>();
-        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-        AtomicInteger brownAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brown aliens in this ship : ATOMICINTEGER because I want to upload this value inside globalAlienCounterAdder function. In addition AtomicInteger is thread safe.
-        AtomicInteger purpleAlienCount = new AtomicInteger(0);//This variable is used to check the amount of brownAlien in this ship
-        while (iter.hasNext()) {
-            for (Optional<ShipComponent> opt : iter.next()) {
-                if (opt.isPresent()) {
-                    ShipComponent componente = opt.get();
-                    new Thread(() -> {
+        synchronized (LOCK) {
+            errorMap = new ArrayList<>();
+            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+            Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
+            while (iter.hasNext()) {
+                for (Optional<ShipComponent> opt : iter.next()) {
+                    if (opt.isPresent()) {
+                        ShipComponent componente = opt.get();
+
                         checkSmoothAdjacentConnector(componente);
-                    }).start();
-                    //checkSmoothAdjacentConnector(componente);
-                    //CONTROL CONNECTOR MISMATCH
-                    new Thread(() -> {
+
                         connectorMismatch(componente);
-                    }).start();
-                    //connectorMismatch(componente);
-                    //CHECKS ENGINE ERRORS
-                    new Thread(() -> {
+
                         checkEngineBlocked(componente);
-                    }).start();
-                    //checkEngineBlocked(componente);
-                    //CHECKS ENGINE WRONG DIRECTION
-                    new Thread(() -> {
+
                         checkEngineWrongDirection(componente);
-                    }).start();
-                    //checkEngineWrongDirection(componente);
-                    //CHECKS CANNON ERRORS
-                    new Thread(() -> {
+
                         checkCannonBlocked(componente);
-                    }).start();
-                    //checkCannonBlocked(componente);
-                    //CHECKS IF OUT OF BONDS
-                    new Thread(() -> {
+
                         checkOutOfBounds(componente);
-                    }).start();
-                    //checkOutOfBounds(componente);
-                    //CHECKS IF THERE ARE TOO MANY ALIENS IN A CABIN, OR IF THE STARTED CABIN IS POPULATED BY ALIENS
-                    new Thread(() -> {
-                        new FragmentationChecker(this, ErrorMap).start();
-                    }).start();
-                    //new FragmentationChecker(this, ErrorMap).start();
+
+                    }
                 }
             }
+            new FragmentationChecker(this, errorMap).start();
         }
     }
-    // ha senso ricontrollare tutta la nave ogni volta? nel senso, l'errore di piazzare un cannone male o un engine male andrebbe controllato solo all'inizio, migliorando cosi di efficienza
 
     /**
      * Calculates the number of exposed connectors of this ship.
@@ -314,76 +139,75 @@ public class Ship implements Serializable {
      * @author Pietro Pallotta
      */
     public int getNumOfExposedConnectors() {
-        //DA SISTEMARE, un connettore singolo penalizza tanto quanto uno doppio
-        int numOfExsposedConnectors = 0;
-        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-            for (Optional<ShipComponent> opt : optionals) {
-                if (opt.isPresent()) {
-                    ShipComponent componente = opt.get();
-                    Side side = componente.getNorth();
-                    if (side.isConnector()) {
-                        try {
-                            Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                        } catch (OutOfBoundException e) {
-                            //this exception is thrown if the component is the one furthest north
-                            numOfExsposedConnectors++;
+        synchronized (LOCK) {
+            int numOfExsposedConnectors = 0;
+            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+            for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+                for (Optional<ShipComponent> opt : optionals) {
+                    if (opt.isPresent()) {
+                        ShipComponent componente = opt.get();
+                        Side side = componente.getNorth();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest north
+                                numOfExsposedConnectors++;
+                            }
                         }
-                    }
-                    side = componente.getSouth();
-                    if (side.isConnector()) {
-                        try {
-                            Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                        } catch (OutOfBoundException e) {
-                            //this exception is thrown if the component is the one furthest south
-                            numOfExsposedConnectors++;
+                        side = componente.getSouth();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest south
+                                numOfExsposedConnectors++;
+                            }
                         }
-                    }
-                    side = componente.getEast();
-                    if (side.isConnector()) {
-                        try {
-                            Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                        } catch (OutOfBoundException e) {
-                            //this exception is thrown if the component is the one furthest east
-                            numOfExsposedConnectors++;
+                        side = componente.getEast();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest east
+                                numOfExsposedConnectors++;
+                            }
                         }
-                    }
-                    side = componente.getWest();
-                    if (side.isConnector()) {
-                        try {
-                            Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                            if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                        } catch (OutOfBoundException e) {
-                            //this exception is thrown if the component is the one furthest west
-                            numOfExsposedConnectors++;
+                        side = componente.getWest();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest west
+                                numOfExsposedConnectors++;
+                            }
                         }
-                    }
 
+                    }
                 }
             }
+            return numOfExsposedConnectors;
         }
-        return numOfExsposedConnectors;
     }
 
-    //il set player è inutile personalmente in quanto il player ha un attributo ship, non ha senso settare la ship al player
-    //se il player ha già una ship
-    //il get player invece potrebbe avere senso
-    //Anche secondo me, il player ha una ship, non il viceversa
-    public void setP1(Player player) {
-        p1 = player;
-    }
-
-    public Player getP1() {
-        return p1;
-    }
-
+    /**
+     * Retrieves the ship grid associated with this ship.
+     *
+     * @return the instance of the ship grid
+     */
     public ShipGrid getShipgrid() {
         return shipGrid;
     }
 
+    /**
+     * Retrieves the ship discard associated with this ship
+     *
+     * @return the instance of the ship discard
+     */
     public ShipDiscart getShipdiscart() {
         return shipDiscart;
     }
@@ -391,242 +215,271 @@ public class Ship implements Serializable {
     /**
      * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
      *
-     * @param componente is the component on which I want to check the corresponding error
+     * @param component the component which i want to check the specified error.
      * @author Alessandro Palliccia
      */
-    private void checkSmoothAdjacentConnector(ShipComponent componente) {
-        //NORTH CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) { // devi anche verificare che il componente a nord non sia un optional vuoto
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //WEST CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getWest().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //EAST CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getEast().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //SOUTH CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.UNIVERSAL_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-    }
+    private void checkSmoothAdjacentConnector(ShipComponent component) {
 
-    /**
-     * This method is used to check if a component is causing an SMOOTH_ADJACENT_CONNECTOR AssemblyErrorType .
-     *
-     * @param componente is the component on which I want to check the corresponding error
-     * @author Alessandro Palliccia
-     */
-    private void connectorMismatch(ShipComponent componente) {
-        //NORTH CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                if (componente.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                } else if (componente.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //WEST CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                if (componente.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                } else if (componente.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //SOUTH CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                if (componente.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                } else if (componente.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-
-        //EAST CHECK
-        //I check if this side is a connector before entering in the try block : It's more efficient
-        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                if (componente.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                } else if (componente.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-
-    }
-
-    /**
-     * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType .
-     *
-     * @param componente is the component on which I want to check the corresponding error
-     * @author Alessandro Palliccia
-     */
-    private void checkEngineBlocked(ShipComponent componente) {
-        //SOUTH CHECK
-        if (componente.getLoadType().equals(LoadType.ENGINE)) {
-            if (shipGrid.notAdjacentToSouthBorder(componente) && componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+        synchronized (LOCK) {
+            //NORTH CHECK
+            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().isConnector())) {
                 try {
-                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                    if (adjacent.isPresent()) {
-                        ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED);
+                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                    if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) {
+
+                        //Adds the error object to the list of errors
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                     }
                 } catch (OutOfBoundException e) {
-                    System.out.println(e.getMessage());
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //WEST CHECK
+            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().isConnector())) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                    if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
+
+                        //Adds the error object to the list of errors
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //EAST CHECK
+            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().isConnector())) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                    if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
+
+                        //Adds the error object to the list of errors
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //SOUTH CHECK
+            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().isConnector())) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                    if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
+
+                        //Adds the error object to the list of errors
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
                 }
             }
         }
     }
 
     /**
-     * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType .
+     * This method is used to check if a component is causing a CONNECTOR_MISMATCH AssemblyErrorType .
      *
-     * @param componente is the component on which I want to check the corresponding error
+     * @param component is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
-    private void checkEngineWrongDirection(ShipComponent componente) {
-        if (componente.getLoadType().equals(LoadType.ENGINE)) {
-            if (!componente.getSouth().getType().equals(SideType.ENGINE_BACK)) {
-                ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED);
+    private void connectorMismatch(ShipComponent component) {
+        synchronized (LOCK) {
+            //NORTH CHECK
+            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                    if (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    } else if (component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //WEST CHECK
+            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                    if (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    } else if (component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //SOUTH CHECK
+            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                    if (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    } else if (component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+
+            //EAST CHECK
+            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                    if (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    } else if (component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
             }
         }
     }
 
     /**
-     * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType .
+     * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType.
      *
-     * @param componente is the component on which I want to check the corresponding error
+     * @param component is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
-    private void checkCannonBlocked(ShipComponent componente) {
-        //NORTH CHECK
-        if (shipGrid.notAdjacentToNorthBorder(componente) && (componente.getNorth().getType().equals(SideType.CANNON_HEAD))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                if (adjacent.isPresent()) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //WEST CHECK
-        if (shipGrid.notAdjacentToWestBorder(componente) && (componente.getWest().getType().equals(SideType.CANNON_HEAD))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                if (adjacent.isPresent()) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
+    private void checkEngineBlocked(ShipComponent component) {
         //SOUTH CHECK
-        if (shipGrid.notAdjacentToSouthBorder(componente) && (componente.getSouth().getType().equals(SideType.CANNON_HEAD))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                if (adjacent.isPresent()) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
+        synchronized (LOCK) {
+            if (component.getLoadType().equals(LoadType.ENGINE)) {
+                if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+                    try {
+                        Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                        if (adjacent.isPresent()) {
+                            errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED));
+                        }
+                    } catch (OutOfBoundException e) {
+                        logger.error("Invalid exception thrown");
+                    }
                 }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
-            }
-        }
-        //EAST CHECK
-        if (shipGrid.notAdjacentToEastBorder(componente) && (componente.getEast().getType().equals(SideType.CANNON_HEAD))) {
-            try {
-                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                if (adjacent.isPresent()) {
-                    ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED);
-                }
-            } catch (OutOfBoundException e) {
-                System.out.println(e.getMessage());
             }
         }
     }
 
     /**
-     * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType .
+     * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType.
      *
-     * @param componente is the component on which I want to check the corresponding error
+     * @param component is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
-    private void checkOutOfBounds(ShipComponent componente) {
-        int x = componente.getCoordinates().getX();
-        int y = componente.getCoordinates().getY();
-        if (!shipGrid.getForbiddenCoordinates().get(y).get(x)) {
-            ErrorMap.put(componente.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS);
+    private void checkEngineWrongDirection(ShipComponent component) {
+        synchronized (LOCK) {
+            if (component.getLoadType().equals(LoadType.ENGINE)) {
+                if (!component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+                    errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
+                }
+            }
         }
     }
 
     /**
-     * this method returns the ErrorMap, the ErrorMap links an ErrorType to a component
+     * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType.
      *
-     * @return ErrorMap
-     * @author Pietro Pallotta
+     * @param component is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
      */
-    public ConcurrentHashMap<Coordinates, AssemblyErrorType> getErrorMap() {
-        return ErrorMap;
+    private void checkCannonBlocked(ShipComponent component) {
+
+        synchronized (LOCK) {
+            //NORTH CHECK
+            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                    if (adjacent.isPresent()) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //WEST CHECK
+            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.CANNON_HEAD))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                    if (adjacent.isPresent()) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //SOUTH CHECK
+            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.CANNON_HEAD))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                    if (adjacent.isPresent()) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+            //EAST CHECK
+            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.CANNON_HEAD))) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                    if (adjacent.isPresent()) {
+                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                    }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
+                }
+            }
+        }
     }
 
+    /**
+     * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType.
+     *
+     * @param component is the component on which I want to check the corresponding error
+     * @author Alessandro Palliccia
+     */
+    private void checkOutOfBounds(ShipComponent component) {
+        synchronized (LOCK) {
+            int x = component.getCoordinates().getX();
+            int y = component.getCoordinates().getY();
+            if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
+                errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+            }
+        }
+    }
+
+    /**
+     * Retrieves if the error list used to log errors on the ship is empty
+     *
+     * @return true if no errors have been logger in the list; false otherwise
+     */
+    public boolean isErrorListEmpty() {
+        synchronized (LOCK) {
+            return errorMap.isEmpty();
+        }
+    }
+
+    /**
+     * Sets a ship component at the specified coordinates on the ship's grid.
+     * This method first validates if the provided coordinates are within the bounds of the grid.
+     * It then checks if the target coordinates are already occupied by another component.
+     * If the coordinates are valid and not busy, the specified component is placed at that location.
+     *
+     * @param coordinates {@link Coordinates} object specifying the x and y position
+     *                    where the component should be placed.
+     * @param component   {@link ShipComponent} to be placed on the grid.
+     * @throws BusyException         if the specified coordinates are already occupied by another component.
+     * @throws InvalidIndexException if the specified coordinates (x or y) are outside the
+     *                               valid bounds of the ship's grid.
+     */
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
-        shipGrid.setComponentAt(coordinates, component);
+        synchronized (LOCK) {
+            shipGrid.setComponentAt(coordinates, component);
+        }
     }
 
     /**
@@ -638,19 +491,46 @@ public class Ship implements Serializable {
      * @throws InvalidIndexException     if the provided coordinates are invalid
      */
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
-        Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
-        if (shipComponent.isPresent()) {
-            return shipComponent.get();
+        synchronized (LOCK) {
+            Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
+            if (shipComponent.isPresent()) {
+                return shipComponent.get();
+            }
+            throw new EmptyCoordinatesException("Empty coordinates");
         }
-        throw new EmptyCoordinatesException("Empty coordinates");
     }
 
+    /**
+     * Removes a ship component located at the specified coordinates from the ship's configuration.
+     *
+     * @param coordinates the coordinates of the component to be removed
+     * @return the removed ship component at the specified coordinates
+     * @throws EmptyCoordinatesException  if the coordinates do not contain a ship component
+     * @throws SolderedComponentException if the component at the specified coordinates is soldered and cannot be removed
+     * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
+     */
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
-        return shipGrid.removeComponentAt(coordinates);
+        synchronized (LOCK) {
+            return shipGrid.removeComponentAt(coordinates);
+        }
     }
 
+    /**
+     * Rotates the component at the specified coordinates by the given angle in the specified direction.
+     * Rotation is only possible if a component exists at the coordinates and is not soldered.
+     * The angle is processed in 90-degree increments.
+     *
+     * @param coordinates The coordinates of the component to rotate.
+     * @param direction   The direction of rotation.
+     * @param angle       The angle of rotation in degrees, must be a multiple of 90.
+     * @throws SolderedComponentException If the component at the coordinates is soldered.
+     * @throws EmptyCoordinatesException  If there is no component at the specified coordinates.
+     * @throws InvalidIndexException      If the coordinates are invalid .
+     */
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-        shipGrid.rotateComponentAt(coordinates, direction, angle);
+        synchronized (LOCK) {
+            shipGrid.rotateComponentAt(coordinates, direction, angle);
+        }
     }
 
     /**
@@ -658,8 +538,10 @@ public class Ship implements Serializable {
      *
      * @return the total number of components in the ship's grid
      */
-    public synchronized int getNumOfComponents() {
-        return shipGrid.getNumOfComponents();
+    public int getNumOfComponents() {
+        synchronized (LOCK) {
+            return shipGrid.getNumOfComponents();
+        }
     }
 
 
@@ -668,8 +550,10 @@ public class Ship implements Serializable {
      *
      * @param coordinates the position where the human crew member will be added
      */
-    public synchronized void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
-        shipGrid.addHumanAt(coordinates);
+    public void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
+        synchronized (LOCK) {
+            shipGrid.addHumanAt(coordinates);
+        }
     }
 
     /**
@@ -681,8 +565,10 @@ public class Ship implements Serializable {
      * @throws CollectionSizeLimitExceeded if the addition exceeds the maximum allowed size of the collection
      * @throws EmptyCoordinatesException   if the specified coordinates are empty
      */
-    public synchronized void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException{
-        shipGrid.addAlienAt(coordinates, alienColor);
+    public void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
+        synchronized (LOCK) {
+            shipGrid.addAlienAt(coordinates, alienColor);
+        }
     }
 
     /**
@@ -694,19 +580,25 @@ public class Ship implements Serializable {
      * @throws BusyException             if the target position is already occupied
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
-    public synchronized void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
-        shipGrid.addGoodAt(coordinates, good);
+    public void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
+        synchronized (LOCK) {
+            shipGrid.addGoodAt(coordinates, good);
+        }
     }
 
     public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
-        return shipGrid.removeGoodAt(coordinates, index);
+        synchronized (LOCK) {
+            return shipGrid.removeGoodAt(coordinates, index);
+        }
     }
 
     /**
      * Fills all the batteries of the ship to their maximum charge.
      */
-    public synchronized void fillBatteries() {
-        shipGrid.fillBatteries();
+    public void fillBatteries() {
+        synchronized (LOCK) {
+            shipGrid.fillBatteries();
+        }
     }
 
     /**
@@ -714,8 +606,10 @@ public class Ship implements Serializable {
      *
      * @return the total number of crew members in the ship
      */
-    public synchronized int getNumOfCrewMembers() {
-        return shipGrid.getNumOfCrewMembers();
+    public int getNumOfCrewMembers() {
+        synchronized (LOCK) {
+            return shipGrid.getNumOfCrewMembers();
+        }
     }
 
     /**
@@ -726,8 +620,10 @@ public class Ship implements Serializable {
      * @param coordinate the specific coordinate along the given direction to check for a hit
      * @return the coordinates of the hit if a target is present, or null if no target is hit
      */
-    public synchronized Coordinates isHitShot(Direction direction, int coordinate) {
-        return shipGrid.isHitShot(direction, coordinate);
+    public Coordinates isHitShot(Direction direction, int coordinate) {
+        synchronized (LOCK) {
+            return shipGrid.isHitShot(direction, coordinate);
+        }
     }
 
     /**
@@ -735,12 +631,13 @@ public class Ship implements Serializable {
      *
      * @return true if fragmentation errors are detected, false otherwise
      */
-    public synchronized boolean checkFragmentation() {
-        ErrorMap.clear();
-        new FragmentationChecker(this, ErrorMap).start();
-        HashMap<Coordinates, AssemblyErrorType> tmp = new HashMap<>(ErrorMap);
-        ErrorMap.clear();
-        return !tmp.isEmpty();
+    public boolean checkFragmentation() {
+        synchronized (LOCK) {
+            errorMap.clear();
+            new FragmentationChecker(this, errorMap).start();
+            ArrayList<ShipError> tmp = new ArrayList<>(errorMap);
+            return !tmp.isEmpty();
+        }
     }
 
     /**
@@ -748,8 +645,10 @@ public class Ship implements Serializable {
      *
      * @return the calculated firepower of the ship as a double value
      */
-    public synchronized double calculateFirePower() {
-        return shipGrid.calculateFirePower();
+    public double calculateFirePower() {
+        synchronized (LOCK) {
+            return shipGrid.calculateFirePower();
+        }
     }
 
     /**
@@ -757,8 +656,10 @@ public class Ship implements Serializable {
      *
      * @return the calculated engine power as a double value
      */
-    public synchronized int calculateEnginePower() {
-        return shipGrid.calculateEnginePower();
+    public int calculateEnginePower() {
+        synchronized (LOCK) {
+            return shipGrid.calculateEnginePower();
+        }
     }
 
     /**
@@ -770,8 +671,10 @@ public class Ship implements Serializable {
      *                                   provided coordinates do not correspond to a valid shield and battery
      * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
      */
-    public synchronized void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
+    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        synchronized (LOCK) {
+            shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
+        }
     }
 
     /**
@@ -781,16 +684,20 @@ public class Ship implements Serializable {
      * @return an ArrayList of unique directions that are protected by active shields
      */
     public ArrayList<Direction> calcShieldProtectedDirection() {
-        return shipGrid.calcShieldProtectedDirections();
+        synchronized (LOCK) {
+            return shipGrid.calcShieldProtectedDirections();
+        }
     }
 
     /**
      * Calculates and retrieves the list of directions covered by cannons.
      *
-     * @return An ArrayList of Direction objects representing the protected directions.
+     * @return An ArrayList of Integer objects representing the protected directions.
      */
     public ArrayList<Integer> calcCannonProtectedDirection(Direction direction) {
-        return shipGrid.calcCannonProtectedCoordinates(direction);
+        synchronized (LOCK) {
+            return shipGrid.calcCannonProtectedCoordinates(direction);
+        }
     }
 
 
@@ -803,7 +710,9 @@ public class Ship implements Serializable {
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
+        synchronized (LOCK) {
+            shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
+        }
     }
 
     /**
@@ -815,7 +724,9 @@ public class Ship implements Serializable {
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
+        synchronized (LOCK) {
+            shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
+        }
     }
 
     /**
@@ -825,7 +736,9 @@ public class Ship implements Serializable {
      * Coordinates objects representing a connected component.
      */
     public ArrayList<ArrayList<Coordinates>> getConnectedComponent() {
-        return this.connectedComponents;
+        synchronized (LOCK) {
+            return this.connectedComponents;
+        }
     }
 
     /**
@@ -835,6 +748,7 @@ public class Ship implements Serializable {
      *                            is represented as a list of Coordinates.
      */
     public void setConnectedComponent(ArrayList<ArrayList<Coordinates>> connectedComponents) {
+
         this.connectedComponents = connectedComponents;
     }
 
@@ -844,7 +758,9 @@ public class Ship implements Serializable {
      * {@code getConnectedComponents} method.
      */
     public void calculateConnectedComponents() {
-        new FragmentationChecker(this, ErrorMap).getConnectedComponents();
+        synchronized (LOCK) {
+            new FragmentationChecker(this, errorMap).getConnectedComponents();
+        }
     }
 
     /**
@@ -857,7 +773,9 @@ public class Ship implements Serializable {
      * Returns an empty list if no directions are protected.
      */
     public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
-        return shipGrid.calcCannonProtectedCoordinates(direction);
+        synchronized (LOCK) {
+            return shipGrid.calcCannonProtectedCoordinates(direction);
+        }
     }
 
     /**
@@ -870,17 +788,22 @@ public class Ship implements Serializable {
      * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
     public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException, NotFoundException {
-        shipGrid.removeCrewMember(coordinates);
+        synchronized (LOCK) {
+            shipGrid.removeCrewMember(coordinates);
+        }
     }
 
     /**
      * Retrieves goods from all cargo bays, categorized by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
      * Goods at the top of the arrayList are more valuable
+     *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
-    public synchronized ArrayList<Goods> getMostValuableGoods() {
-        return shipGrid.getMostValuableGoods();
+    public ArrayList<Goods> getMostValuableGoods() {
+        synchronized (LOCK) {
+            return shipGrid.getMostValuableGoods();
+        }
     }
 
     /**
@@ -889,34 +812,42 @@ public class Ship implements Serializable {
      * @return the sum of current charges of all batteries
      */
     public int getNumOfBatteries() {
-        return shipGrid.getNumOfBatteries();
+        synchronized (LOCK) {
+            return shipGrid.getNumOfBatteries();
+        }
     }
 
     /**
      * Removes all goods from the ship grid.
      */
-    public synchronized void removeAllGoods(){
-        shipGrid.removeAllGoods();
+    public void removeAllGoods() {
+        synchronized (LOCK) {
+            shipGrid.removeAllGoods();
+        }
     }
 
     /**
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
      */
-    public void removeAllBatteries(){
-        shipGrid.removeAllBatteries();
+    public void removeAllBatteries() {
+        synchronized (LOCK) {
+            shipGrid.removeAllBatteries();
+        }
     }
 
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
      *
      * @param coordinates the coordinates of the component to remove a battery charge from
-     * @throws InvalidIndexException if the component at the given coordinates is not a battery
+     * @throws InvalidIndexException     if the component at the given coordinates is not a battery
      * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
      *                                   is empty
      */
     public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        shipGrid.removeBatterChargeAt(coordinates);
+        synchronized (LOCK) {
+            shipGrid.removeBatterChargeAt(coordinates);
+        }
     }
 
     /**
@@ -924,12 +855,21 @@ public class Ship implements Serializable {
      * checks the alien's color and updates the corresponding flags
      * indicating the presence of purple or brown aliens.
      */
-    public void removeAllCrewMembers(){
-        shipGrid.removeAllCrewMembers();
+    public void removeAllCrewMembers() {
+        synchronized (LOCK) {
+            shipGrid.removeAllCrewMembers();
+        }
     }
 
+    /**
+     * Retrieves a list of cabins that are connected to another cabin.
+     *
+     * @return an ArrayList of Cabin objects that are connected to another cabin
+     */
     public ArrayList<Cabin> getCommunicatingCabins() {
-        return shipGrid.getCommunicatingCabins();
+        synchronized (LOCK) {
+            return shipGrid.getCommunicatingCabins();
+        }
     }
 }
 
@@ -941,21 +881,18 @@ public class Ship implements Serializable {
 @JsonIgnoreType
 class FragmentationChecker {
     private final Ship ship;
-    private final Map<Coordinates, AssemblyErrorType> errorMap;
+    private final ArrayList<ShipError> errorList;
     /**
      * Represents the radix vertex where BFS algorithms starts
      */
     private Node radix;
     /**
-     * <pre>
      * Represents the graph used in BFS, every key represents a node, every value is a list of adjacent nodes
-     *
      * EXAMPLE :
-     *     Node(x=0, y=0) : List(Node(x=0, y=1), Node(x=1, y=0)) this is the base case
-     *     ...
-     *     ...
-     *     Nodo(x=i, y=j) : List(Node(x=i, y=j+1), Node(x=i, y=j-1), Node(x=i+1, y=j),Node(x=i-1, y=j)) generic case
-     *    </pre>
+     * Node(x=0, y=0) : List(Node(x=0, y=1), Node(x=1, y=0)) this is the base case
+     * ...
+     * ...
+     * Nodo(x=i, y=j) : List(Node(x=i, y=j+1), Node(x=i, y=j-1), Node(x=i+1, y=j),Node(x=i-1, y=j)) generic case
      */
     HashMap<Node, LinkedList<Node>> adjacencyMap;
 
@@ -971,11 +908,11 @@ class FragmentationChecker {
      */
     HashSet<Node> blackNodes;
 
-    private static Logger logger = LogManager.getLogger(FragmentationChecker.class);
+    private static final Logger logger = LogManager.getLogger(FragmentationChecker.class);
 
-    public FragmentationChecker(Ship ship, Map<Coordinates, AssemblyErrorType> errorMap) {
+    public FragmentationChecker(Ship ship, ArrayList<ShipError> errorMap) {
         this.ship = ship;
-        this.errorMap = errorMap;
+        this.errorList = errorMap;
         adjacencyMap = new HashMap<>();
         nodesMap = new HashMap<>();
         blackNodes = new HashSet<>();
@@ -1017,10 +954,7 @@ class FragmentationChecker {
                     if (radix == null) {
                         radix = node;
                     }
-                    //set this node as radix. Every time that an iteration takes out a not empty optional this value is updated, that's not so smart but it's only useful to have a reference to a single node where to start
-                    //with BFS algorithm
                     adjacencyMap.put(node, new LinkedList<>()); //put this node inside the adjacency map as key, the value is the list of all adjacent nodes(north, south, east, west) to that given node
-                    Coordinates coordinates = component.getCoordinates();
                     //ADDS NODE AT NORTH IF PRESENT, if the current component got another component a north insert this north component in his adjacency list
                     if (shipGrid.notAdjacentToNorthBorder(component)) { //if the node is node not right to the north border
                         try {
@@ -1133,8 +1067,10 @@ class FragmentationChecker {
      */
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
         ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
-        if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) return;
-        errorMap.put(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED);
+        if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)){
+            return;
+        }
+        else errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
     }
 
     /**
@@ -1155,8 +1091,10 @@ class FragmentationChecker {
      */
     public void start() {
         createAdjacencyMap();
-        search();
-        confrontation();
+        if (radix != null) {
+            search();
+            confrontation();
+        }
     }
 
     /**
@@ -1164,11 +1102,9 @@ class FragmentationChecker {
      * is defined as a group of ship components that are directly or indirectly connected
      * through adjacent connectors. The method constructs an adjacency map and uses a search
      * algorithm to find and group these connected components.
-     *
-     * @return An ArrayList of connected components, where each connected component is represented
-     * as an ArrayList of Coordinates.
+     * Connected components can be retrieved using {@code getConnectedComponent} method
      */
-    public ArrayList<ArrayList<Coordinates>> getConnectedComponents() {
+    public void getConnectedComponents() {
         createAdjacencyMap();
         ArrayList<ArrayList<Coordinates>> connectedComponents = new ArrayList<>();
         ArrayList<Coordinates> foundComponents = new ArrayList<>();
@@ -1196,7 +1132,6 @@ class FragmentationChecker {
             }
         }
         ship.setConnectedComponent(connectedComponents);
-        return connectedComponents;
     }
 
 
@@ -1214,15 +1149,6 @@ class FragmentationChecker {
         return radix;
     }
 
-    /**
-     * this method return the ErrorMap of the fragmented part of the ship, it will tell to the user which fragmentation of the ship is an Error and it cannot be used
-     *
-     * @return ErrorMap
-     * @author Pietro Pallotta
-     */
-    public Map<Coordinates, AssemblyErrorType> getErrorMap() {
-        return errorMap;
-    }
 }
 
 /**

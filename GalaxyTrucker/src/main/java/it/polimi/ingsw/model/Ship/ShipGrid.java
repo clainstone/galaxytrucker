@@ -138,6 +138,7 @@ public class ShipGrid implements Serializable {
 
     /**
      * Retrieves the ship component located at the specified coordinates.
+     *
      * @param coordinates the coordinates specifying the position of the component to retrieve
      * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
      * @throws InvalidIndexException if the provided coordinates are out of bounds
@@ -159,7 +160,7 @@ public class ShipGrid implements Serializable {
     public int getNumOfHumans() {
         int tmp = 0;
         for (Cabin cabin : cabins) {
-            tmp +=cabin.getNumOfHumans();
+            tmp += cabin.getNumOfHumans();
         }
         return tmp;
     }
@@ -188,19 +189,19 @@ public class ShipGrid implements Serializable {
         double tmp = 0;
         for (Cannon cannon : cannons) {
             if (!cannon.isDouble()) {
-                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp +=1;
-                else tmp +=0.5;
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
+                else tmp += 0.5;
             } else {
                 if (cannon.isActive()) {
-                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp +=2;
-                    else tmp +=1;
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
+                    else tmp += 1;
 
                     //Means that every time that firepower has calculated, all double cannons were shut down
                     cannon.deactivate();
                 }
             }
         }
-        if (tmp > 0 && isPurpleAlienPresent) tmp +=PURPLE_ALIEN_BONUS;
+        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
         this.firePower = tmp;
         return tmp;
     }
@@ -225,17 +226,17 @@ public class ShipGrid implements Serializable {
         int tmp = 0;
         for (Engine engine : engines) {
             if (!engine.isDouble()) {
-                tmp +=1;
+                tmp += 1;
             } else {
                 if (engine.isActive()) {
-                    tmp +=2;
+                    tmp += 2;
 
                     //Means that every time that engine power has calculated, all double engines were shut down
                     engine.deactivate();
                 }
             }
         }
-        if (tmp > 0 && isBrownAlienPresent) tmp +=BROWN_ALIEN_BONUS;
+        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
         this.enginePower = tmp;
         return tmp;
     }
@@ -458,6 +459,19 @@ public class ShipGrid implements Serializable {
         return optionalShipComponent.get();
     }
 
+    /**
+     * Sets a ship component at the specified coordinates on the ship's grid.
+     * This method first validates if the provided coordinates are within the bounds of the grid.
+     * It then checks if the target coordinates are already occupied by another component.
+     * If the coordinates are valid and not busy, the specified component is placed at that location.
+     *
+     * @param coordinates {@link Coordinates} object specifying the x and y position
+     *                    where the component should be placed.
+     * @param component   {@link ShipComponent} to be placed on the grid.
+     * @throws BusyException         if the specified coordinates are already occupied by another component.
+     * @throws InvalidIndexException if the specified coordinates (x or y) are outside the
+     *                               valid bounds of the ship's grid.
+     */
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws
             BusyException, InvalidIndexException {
         int x = coordinates.getX();
@@ -486,6 +500,18 @@ public class ShipGrid implements Serializable {
         */
     }
 
+    /**
+     * Rotates the component at the specified coordinates by the given angle in the specified direction.
+     * Rotation is only possible if a component exists at the coordinates and is not soldered.
+     * The angle is processed in 90-degree increments.
+     *
+     * @param coordinates The coordinates of the component to rotate.
+     * @param direction   The direction of rotation.
+     * @param angle       The angle of rotation in degrees, must be a multiple of 90.
+     * @throws SolderedComponentException If the component at the coordinates is soldered.
+     * @throws EmptyCoordinatesException  If there is no component at the specified coordinates.
+     * @throws InvalidIndexException      If the coordinates are invalid .
+     */
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws
             SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
@@ -668,15 +694,16 @@ public class ShipGrid implements Serializable {
 
     /**
      * Adds an alien of the specified color to a cabin located at the given coordinates.
+     *
      * @param coordinates the coordinates where the alien will be added
-     * @param alienColor the color of the alien to be added
-     * @throws InvalidIndexException if the specified location is not suitable for adding an alien,
-     *                                such as an invalid cabin, a starter cabin, or lack of connection to the appropriate alien module
-     * @throws EmptyCoordinatesException if no ship component exists at the specified coordinates
+     * @param alienColor  the color of the alien to be added
+     * @throws InvalidIndexException       if the specified location is not suitable for adding an alien,
+     *                                     such as an invalid cabin, a starter cabin, or lack of connection to the appropriate alien module
+     * @throws EmptyCoordinatesException   if no ship component exists at the specified coordinates
      * @throws CollectionSizeLimitExceeded if adding the alien exceeds the maximum allowable size of the collection
      */
     void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
-            InvalidIndexException, EmptyCoordinatesException,  CollectionSizeLimitExceeded {
+            InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             try {
@@ -702,31 +729,29 @@ public class ShipGrid implements Serializable {
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
+     *
      * @param coordinates the coordinates of the cabin from which the crew member is to be removed
-     * @throws InvalidIndexException if the component at the specified coordinates is not a cabin
+     * @throws InvalidIndexException     if the component at the specified coordinates is not a cabin
      * @throws EmptyCoordinatesException if there is no component at the specified coordinates
-     * @throws NoSuchElementException if there is an attempt to remove a non-existent crew member
+     * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
-    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException,  NotFoundException {
+    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NotFoundException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
-        if(component.isPresent()) {
+        if (component.isPresent()) {
             ShipComponent newComponent = component.get();
-            if(newComponent.getLoadType().equals(LoadType.HUMAN)) {
+            if (newComponent.getLoadType().equals(LoadType.HUMAN)) {
                 Cabin cabin = (Cabin) newComponent;
                 CrewMember crewMember = cabin.removeCrewMember();
-                if(crewMember.isAlien()){
+                if (crewMember.isAlien()) {
                     Alien alien = (Alien) crewMember;
-                    if(alien.getColor().equals(AlienColor.PURPLE)){
+                    if (alien.getColor().equals(AlienColor.PURPLE)) {
                         isPurpleAlienPresent = false;
-                    }
-                    else{
+                    } else {
                         isBrownAlienPresent = false;
                     }
                 }
-            }
-            else throw new InvalidIndexException("Not a cabin");
-        }
-        else throw new EmptyCoordinatesException("No such component");
+            } else throw new InvalidIndexException("Not a cabin");
+        } else throw new EmptyCoordinatesException("No such component");
     }
 
 
@@ -789,25 +814,24 @@ public class ShipGrid implements Serializable {
 
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
+     *
      * @param coordinates the coordinates of the component to remove a battery charge from
-     * @throws InvalidIndexException if the component at the given coordinates is not a battery
+     * @throws InvalidIndexException     if the component at the given coordinates is not a battery
      * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
      *                                   is empty
      */
-    void removeBatterChargeAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException{
+    void removeBatterChargeAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
-            if(newComponent.getLoadType().equals(LoadType.BATTERY)) {
+            if (newComponent.getLoadType().equals(LoadType.BATTERY)) {
                 Battery battery = (Battery) newComponent;
-                if(battery.hasCharge()) battery.consumeOneCharge();
+                if (battery.hasCharge()) battery.consumeOneCharge();
                 else throw new EmptyCoordinatesException("That battery is out of charge");
-            }
-            else{
+            } else {
                 throw new InvalidIndexException("Not a battery");
             }
-        }
-        else{
+        } else {
             throw new EmptyCoordinatesException("No such component");
         }
     }
@@ -1064,6 +1088,7 @@ public class ShipGrid implements Serializable {
      * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
      * Goods at the top of the arrayList are more valuable
+     *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
     public ArrayList<Goods> getMostValuableGoods() {
@@ -1103,12 +1128,13 @@ public class ShipGrid implements Serializable {
 
     /**
      * Retrieves the total number of batteries' current charge.
+     *
      * @return the sum of current charges of all batteries
      */
-    public int getNumOfBatteries(){
-        int tmp=0;
-        for(Battery battery : batteries){
-            tmp+=battery.getCurrentCharge();
+    public int getNumOfBatteries() {
+        int tmp = 0;
+        for (Battery battery : batteries) {
+            tmp += battery.getCurrentCharge();
         }
         return tmp;
     }
@@ -1116,8 +1142,8 @@ public class ShipGrid implements Serializable {
     /**
      * Removes all goods from the cargo bays by resetting each cargo bay.
      */
-    public void removeAllGoods(){
-        for(CargoBay cargoBay : cargoBayes){
+    public void removeAllGoods() {
+        for (CargoBay cargoBay : cargoBayes) {
             cargoBay.reset();
         }
     }
@@ -1126,8 +1152,8 @@ public class ShipGrid implements Serializable {
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
      */
-    public void removeAllBatteries(){
-        for(Battery battery : batteries){
+    public void removeAllBatteries() {
+        for (Battery battery : batteries) {
             battery.reset();
         }
     }
@@ -1137,16 +1163,15 @@ public class ShipGrid implements Serializable {
      * checks the alien's color and updates the corresponding flags
      * indicating the presence of purple or brown aliens.
      */
-    public void removeAllCrewMembers(){
-        for(Cabin cabin : cabins){
+    public void removeAllCrewMembers() {
+        for (Cabin cabin : cabins) {
             LinkedList<CrewMember> members = cabin.getCrewMembers();
-            if(members.getFirst().isAlien()){
+            if (members.getFirst().isAlien()) {
                 Alien alien = (Alien) members.getFirst();
-                if(alien.getColor().equals(AlienColor.PURPLE)){
-                    isPurpleAlienPresent=false;
-                }
-                else if(alien.getColor().equals(AlienColor.BROWN)){
-                    isBrownAlienPresent=false;
+                if (alien.getColor().equals(AlienColor.PURPLE)) {
+                    isPurpleAlienPresent = false;
+                } else if (alien.getColor().equals(AlienColor.BROWN)) {
+                    isBrownAlienPresent = false;
                 }
                 members.clear();
             }
@@ -1155,13 +1180,14 @@ public class ShipGrid implements Serializable {
 
     /**
      * Retrieves a list of cabins that are connected to another cabin.
+     *
      * @return an ArrayList of Cabin objects that are connected to another cabin
      */
     public ArrayList<Cabin> getCommunicatingCabins() {
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
-        for(Cabin cabin : cabins){
+        for (Cabin cabin : cabins) {
             try {
-                if(isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
+                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
             } catch (OutOfBoundException e) {
                 logger.error("Invalid behaviour");
             }
@@ -1172,6 +1198,7 @@ public class ShipGrid implements Serializable {
     /**
      * Determines whether the given ship component is directly connected to a cabin.
      * The method checks all four cardinal directions (north, west, east, and south) to find an adjacent cabin.
+     *
      * @param component the ship component to be checked for adjacency to a cabin
      * @return true if the given component is adjacent to a cabin; false otherwise
      * @throws OutOfBoundException if the component is outside the bounds of the ship grid
@@ -1208,7 +1235,7 @@ public class ShipGrid implements Serializable {
             Optional<ShipComponent> adjacent = getSouthComponent(component);
             if (adjacent.isPresent()) {
                 ShipComponent ajdacentComponent = adjacent.get();
-                if(ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
             }
         }
         return false;
