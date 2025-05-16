@@ -15,7 +15,6 @@ import java.util.ArrayList;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = {"game"})
 public class Player implements Serializable {
     private final Object PLAYER_LOCK = new Object();
 
@@ -53,7 +52,7 @@ public class Player implements Serializable {
         credits = 0;
         lastPlacedComponent = null;
         ship = new Ship(this, isTrialGame);
-        hand = new PlayerHand(this);
+        hand = new PlayerHand(PLAYER_LOCK);
     }
 
     /**
@@ -427,6 +426,14 @@ public class Player implements Serializable {
         synchronized (PLAYER_LOCK) {
             this.acceptedReward = acceptedReward;
         }
+    }
+
+    /**
+     * Retrieves the player lock associated with this class
+     * @return the object used as a lock for synchronization
+     */
+    public Object getLock(){
+        return PLAYER_LOCK;
     }
 
 
