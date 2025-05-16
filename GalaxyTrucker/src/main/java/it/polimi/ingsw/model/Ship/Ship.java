@@ -34,7 +34,7 @@ public class Ship implements Serializable {
 
     public Ship(Object lock, boolean isTrialGame) {
         this.LOCK = lock;
-        this.shipGrid = new ShipGrid(this, isTrialGame);
+        this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscart = new ShipDiscart();
         errorMap = new ArrayList<>();
     }
@@ -688,18 +688,6 @@ public class Ship implements Serializable {
             return shipGrid.calcShieldProtectedDirections();
         }
     }
-
-    /**
-     * Calculates and retrieves the list of directions covered by cannons.
-     *
-     * @return An ArrayList of Integer objects representing the protected directions.
-     */
-    public ArrayList<Integer> calcCannonProtectedDirection(Direction direction) {
-        synchronized (LOCK) {
-            return shipGrid.calcCannonProtectedCoordinates(direction);
-        }
-    }
-
 
     /**
      * Activates a cannon at the specified coordinates.

@@ -93,6 +93,7 @@ public class AlienModule extends ShipComponent implements Serializable {
         }
     }
 
+
     /**
      * connects eventual nearby Cabins to the AlienModule
      * @param grid the grid in which the AlienModule is located
