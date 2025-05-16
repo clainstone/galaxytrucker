@@ -1,6 +1,5 @@
-package it.polimi.ingsw.model.Player;
+package it.polimi.ingsw.model.Ship;
 
-import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.components.Coordinates;
 
 /**

@@ -29,7 +29,11 @@ public class ShipGridTest {
     @Test
     public void isCoordinatesValid(){
         Coordinates coordinates = new Coordinates(3, 2);
-        assertFalse(shipGrid.isCoordinateLegal(coordinates));
+        try {
+            assertFalse(shipGrid.isCoordinateLegal(coordinates));
+        } catch (InvalidIndexException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.model.Player.ShipError;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
 import org.apache.logging.log4j.LogManager;
