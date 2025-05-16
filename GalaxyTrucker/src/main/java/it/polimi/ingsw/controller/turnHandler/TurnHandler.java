@@ -111,7 +111,7 @@ public abstract class TurnHandler {
             endGame();
         } else {
             sendGameUpdate();
-            String firstPlayerNick = game.getFirstPlayerName();
+            String firstPlayerNick = game.getFlightBoard().getFirstPlayer();
             Player player = game.getPlayerByNickname(firstPlayerNick);
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
         }
@@ -213,7 +213,7 @@ public abstract class TurnHandler {
      * object is created, marked with a poison flag to indicate termination.
      */
     protected void endGame() {
-        ArrayList<Player> players = new ArrayList(game.getDefeatedPlayersList());
+        ArrayList<Player> players = new ArrayList<>(game.getDefeatedPlayersList());
         players.addAll(game.getActivePlayerList());
         for (Player player : players) {
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);

@@ -194,7 +194,7 @@ public class FlightBoard implements Serializable {
     }
 
     public synchronized void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
-        if (!(positionChosen > 0 && positionChosen <= game.getPlayerNickList().size())) {
+        if (!(positionChosen > 0 && positionChosen <= game.getActivePlayerList().size())) {
             throw new InvalidIndexException("Invalid attribute");
         }
         flightRoute.setStartingPos(player.getNickname(), positionChosen);
