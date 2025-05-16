@@ -51,7 +51,7 @@ public class Player implements Serializable {
         playerIsOnline = true;
         credits = 0;
         lastPlacedComponent = null;
-        ship = new Ship(this, isTrialGame);
+        ship = new Ship(PLAYER_LOCK, isTrialGame);
         hand = new PlayerHand(PLAYER_LOCK);
     }
 

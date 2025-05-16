@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public class Ship implements Serializable {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
-    private ArrayList<ShipError> errorMap;
+    private ArrayList<ShipError> errorList;
     private Object LOCK;
 
     /**
@@ -34,13 +34,19 @@ public class Ship implements Serializable {
     public Ship(Object lock, boolean isTrialGame) {
         this.LOCK = lock;
         this.shipGrid = new ShipGrid(isTrialGame);
-        this.shipDiscart = new ShipDiscart();
-        errorMap = new ArrayList<>();
+        this.shipDiscart = new ShipDiscart(lock);
+        errorList = new ArrayList<>();
     }
 
     public Object getLOCK() {
         return LOCK;
     }
+
+    public ArrayList<ShipError> getErrorList() {
+        return errorList;
+    }
+
+
 
     /**
      * Retrieves the reference to the list of battery containers
@@ -104,7 +110,7 @@ public class Ship implements Serializable {
      */
     public void checkShip() {
         synchronized (LOCK) {
-            errorMap = new ArrayList<>();
+            errorList = new ArrayList<>();
             ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
             Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
             while (iter.hasNext()) {
@@ -127,7 +133,7 @@ public class Ship implements Serializable {
                     }
                 }
             }
-            new FragmentationChecker(this, errorMap).start();
+            new FragmentationChecker(this, errorList).start();
         }
     }
 
@@ -227,7 +233,7 @@ public class Ship implements Serializable {
                     if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) {
 
                         //Adds the error object to the list of errors
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -240,7 +246,7 @@ public class Ship implements Serializable {
                     if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
 
                         //Adds the error object to the list of errors
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -253,7 +259,7 @@ public class Ship implements Serializable {
                     if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
 
                         //Adds the error object to the list of errors
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -266,7 +272,7 @@ public class Ship implements Serializable {
                     if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
 
                         //Adds the error object to the list of errors
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -288,9 +294,9 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
                     if (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     } else if (component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -301,9 +307,9 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
                     if (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     } else if (component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -314,9 +320,9 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
                     if (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     } else if (component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -328,9 +334,9 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
                     if (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     } else if (component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -353,7 +359,7 @@ public class Ship implements Serializable {
                     try {
                         Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
                         if (adjacent.isPresent()) {
-                            errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED));
+                            errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED));
                         }
                     } catch (OutOfBoundException e) {
                         logger.error("Invalid exception thrown");
@@ -373,7 +379,7 @@ public class Ship implements Serializable {
         synchronized (LOCK) {
             if (component.getLoadType().equals(LoadType.ENGINE)) {
                 if (!component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
-                    errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
                 }
             }
         }
@@ -393,7 +399,7 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
                     if (adjacent.isPresent()) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -404,7 +410,7 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
                     if (adjacent.isPresent()) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -415,7 +421,7 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
                     if (adjacent.isPresent()) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -426,7 +432,7 @@ public class Ship implements Serializable {
                 try {
                     Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
                     if (adjacent.isPresent()) {
-                        errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                     }
                 } catch (OutOfBoundException e) {
                     logger.error("Invalid exception thrown");
@@ -446,7 +452,7 @@ public class Ship implements Serializable {
             int x = component.getCoordinates().getX();
             int y = component.getCoordinates().getY();
             if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
-                errorMap.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
             }
         }
     }
@@ -458,7 +464,7 @@ public class Ship implements Serializable {
      */
     public boolean isErrorListEmpty() {
         synchronized (LOCK) {
-            return errorMap.isEmpty();
+            return errorList.isEmpty();
         }
     }
 
@@ -632,9 +638,9 @@ public class Ship implements Serializable {
      */
     public boolean checkFragmentation() {
         synchronized (LOCK) {
-            errorMap.clear();
-            new FragmentationChecker(this, errorMap).start();
-            ArrayList<ShipError> tmp = new ArrayList<>(errorMap);
+            errorList.clear();
+            new FragmentationChecker(this, errorList).start();
+            ArrayList<ShipError> tmp = new ArrayList<>(errorList);
             return !tmp.isEmpty();
         }
     }
@@ -746,7 +752,7 @@ public class Ship implements Serializable {
      */
     public void calculateConnectedComponents() {
         synchronized (LOCK) {
-            new FragmentationChecker(this, errorMap).getConnectedComponents();
+            new FragmentationChecker(this, errorList).getConnectedComponents();
         }
     }
 

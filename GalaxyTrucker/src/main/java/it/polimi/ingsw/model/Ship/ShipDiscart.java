@@ -6,38 +6,41 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-@JsonIgnoreProperties(value = {"ship"})
+
 public class ShipDiscart implements Serializable {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
-    private transient Ship ship;
-    private final int maxComponents =2;
+    private final int maxComponents=2;
+
+    private Object LOCK;
 
     /**
      * Used by jackson
      */
-    public ShipDiscart() {
-
-    }
+    public ShipDiscart() {}
 
     /**
      * Class constructor
      *
-     * @param ship reference to the ship of which this class is a part
+     * @param lock synchronization method used in this class
      */
-    public ShipDiscart(Ship ship) {
+    public ShipDiscart(Object lock) {
+        this.LOCK = lock;
         this.numOfComponents = 0;
-        this.ship = ship;
         this.components = new ArrayList<>();
     }
 
     public ArrayList<ShipComponent> getComponents() {
-        return components;
+        synchronized (LOCK) {
+            return components;
+        }
     }
 
     public void addComponent(ShipComponent component) {
-        components.add(component);
-        numOfComponents++;
+        synchronized (LOCK) {
+            components.add(component);
+            numOfComponents++;
+        }
     }
 
     /**
@@ -45,19 +48,33 @@ public class ShipDiscart implements Serializable {
      * @return true if the number of components equals the maximum number of components, false otherwise
      */
     public Boolean isFull() {
-        return numOfComponents == maxComponents;
+        synchronized (LOCK) {
+            return numOfComponents == maxComponents;
+        }
     }
 
     public Boolean isEmpty() {
-        return numOfComponents == 0;
+        synchronized (LOCK) {
+            return numOfComponents == 0;
+        }
     }
 
     public int getNumOfComponents() {
-        return numOfComponents;
+        synchronized (LOCK) {
+            return numOfComponents;
+        }
     }
 
 
-    public synchronized ShipComponent removeComponent(int index) {
-        return components.remove(index);
+    public ShipComponent removeComponent(int index) {
+        synchronized (LOCK) {
+            return components.remove(index);
+        }
+    }
+
+    public int getMaxComponents(){
+        synchronized (LOCK) {
+            return maxComponents;
+        }
     }
 }

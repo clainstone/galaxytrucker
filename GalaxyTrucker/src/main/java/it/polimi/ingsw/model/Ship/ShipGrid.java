@@ -33,7 +33,7 @@ public class ShipGrid implements Serializable {
     private final int WIDTH = 7;
 
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
-    private static Logger logger = LogManager.getLogger(ShipGrid.class);
+    private static final Logger logger = LogManager.getLogger(ShipGrid.class);
 
     private ArrayList<Cannon> cannons;
     private ArrayList<Cabin> cabins;
@@ -76,6 +76,26 @@ public class ShipGrid implements Serializable {
     }
 
     public ShipGrid() {
+    }
+
+    boolean isPurpleAlienPresent() {
+        return isPurpleAlienPresent;
+    }
+
+    boolean isBrownAlienPresent() {
+        return isBrownAlienPresent;
+    }
+
+    int getHEIGHT(){
+        return HEIGHT;
+    }
+
+    int getWIDTH(){
+        return WIDTH;
+    }
+
+    ArrayList<Direction> getProtectedDirections() {
+        return protectedDirections;
     }
 
     ArrayList<Cabin> getCabins() {
@@ -426,13 +446,10 @@ public class ShipGrid implements Serializable {
         if (!crewMember.isAlien()) return;
 
         Alien alien = (Alien) crewMember;
-        switch (alien.getColor()) {
-            case PURPLE:
-                isPurpleAlienPresent = false;
-                break;
-            default:
-                isBrownAlienPresent = false;
-                break;
+        if (Objects.requireNonNull(alien.getColor()) == AlienColor.PURPLE) {
+            isPurpleAlienPresent = false;
+        } else {
+            isBrownAlienPresent = false;
         }
     }
 
@@ -689,7 +706,7 @@ public class ShipGrid implements Serializable {
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      */
     void addHumanAt(Coordinates coordinates) throws
-            InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
+            InvalidIndexException, EmptyCoordinatesException,  CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -1244,7 +1261,7 @@ public class ShipGrid implements Serializable {
             Optional<ShipComponent> adjacent = getSouthComponent(component);
             if (adjacent.isPresent()) {
                 ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+                return ajdacentComponent.getLoadType().equals(LoadType.HUMAN);
             }
         }
         return false;
