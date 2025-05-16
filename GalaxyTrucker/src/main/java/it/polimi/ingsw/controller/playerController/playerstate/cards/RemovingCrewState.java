@@ -21,7 +21,7 @@ public class RemovingCrewState extends PlayerState {
 
     public RemovingCrewState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-        crewToRemove = game.getAttributeExtractorVisitor().getLostCrewMembers();
+        crewToRemove = getPlayer().getCrewMembersToBeRemoved();
     }
 
     @Override

@@ -80,7 +80,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
             //WON
             decideRewardAcceptance(playerInTurn);
 
-            if(playerInTurn.acceptedReward()) {
+            if(playerInTurn.getAcceptedReward()) {
                 playerInTurn.addCredits(gainedCredits);
                 game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 

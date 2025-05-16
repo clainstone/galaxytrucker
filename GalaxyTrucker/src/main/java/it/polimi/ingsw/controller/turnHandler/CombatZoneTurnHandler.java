@@ -225,6 +225,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
                 //If the player has enough crew members to remove
                 playerState = PlayerStateName.REMOVING_CREW;
+                playerInTurn.setCrewMembersToBeRemoved(lostMembers);
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_CREW);
                 return;
             }

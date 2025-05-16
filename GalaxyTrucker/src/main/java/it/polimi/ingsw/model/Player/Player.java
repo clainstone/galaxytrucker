@@ -3,100 +3,64 @@ package it.polimi.ingsw.model.Player;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Player class
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = {"game", "isSuperUser"})
+@JsonIgnoreProperties(value = {"game"})
 public class Player implements Serializable {
-    private String nickname;
-    private boolean playerIsOnline;
-    private RocketColor rocketColor;
-    private int credits;
-    private boolean firstPlayer;
-    private int playerPos;
+    private final Object PLAYER_LOCK = new Object();
+
     private Ship ship;
     private PlayerHand hand;
-    private transient Game game;
-    private boolean isSpectator;
-    private boolean isSuperUser;
-    private Lock lock;
-    private String playerState;
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
-    private int crewMembersToBeRemoved;
-
-    private boolean decidedToLand;
-
-    //This is used to store goods that can be take from a planet or for other cards effects
-    private ArrayList<Goods> temporaryGoods;
-    private boolean hasLost;
-
-    private int shotsCoordinate;
     private Direction shotsDirection;
+    private RocketColor rocketColor;
+    private ArrayList<Goods> temporaryGoods;
 
     private ArrayList<Goods> mostValuableGoods;
+    private String nickname;
 
+    private int credits;
+    private int crewMembersToBeRemoved;
+    private int shotsCoordinate;
     private int batteryToBeRemoved;
 
+    private boolean playerIsOnline;
+    private boolean decidedToLand;
+    private boolean hasLost;
     private boolean acceptedReward;
 
+
     /**
-     * Class constructor
-     *
-     * @param nickname the name of the player
-     * @param game     reference to current game
+     * Constructs a new Player instance with the specified nickname and game type.
+
+     * @param nickname the nickname of the player
+     * @param isTrialGame a boolean value indicating whether the game is a trial game
      */
-    public Player(String nickname, Game game) { //nickname is checked in the controller
+    public Player(String nickname, boolean isTrialGame) {
         this.nickname = nickname;
-        lock = new ReentrantLock();
         playerIsOnline = true;
         credits = 0;
         lastPlacedComponent = null;
-        firstPlayer = false;
-        playerPos = 0;
-        this.game = game;
-        isSpectator = false;
-        ship = new Ship(this);
+        ship = new Ship(this, isTrialGame);
         hand = new PlayerHand(this);
     }
 
     /**
      * Default constructor
      */
-    public Player() {
-    }
+    public Player() {}
 
-
-    /**
-     * Sets the game instance associated with the player.
-     *
-     * @param game the game instance to be associated with the player
-     */
-    public void setGame(Game game) {
-        this.game = game;
-    }
-
-    /**
-     * Retrieves the reference to the game associated with the player.
-     *
-     * @return the game instance associated with the player
-     */
-
-    public Game getGame() {
-        return game;
-    }
 
     /**
      * Determines whether the player is currently online.
@@ -104,8 +68,7 @@ public class Player implements Serializable {
      * @return true if the player is online, false otherwise
      */
     public synchronized boolean isOnline() {
-        if (playerIsOnline) return true;
-        else return false;
+        return playerIsOnline;
     }
 
     /**
@@ -123,28 +86,12 @@ public class Player implements Serializable {
      * @return a copy of the player's nickname
      */
     public String getNickname() {
-        return new String(nickname);
+        return nickname;
     }
 
-    /**
-     * @return if this is the first player on the flight track
-     */
-    public boolean isFirstPlayer() {
-        if (firstPlayer) return true;
-        else return false;
-    }
 
     /**
-     * Setter for setFirstPlayer attribute
-     *
-     * @param firstPlayer
-     */
-    public void setFirstPlayer(boolean firstPlayer) {
-        this.firstPlayer = firstPlayer;
-    }
-
-    /**
-     * @return the amount of credits of the player
+     * @return the number of credits of the player
      */
     public int getCredits() {
         return credits;
@@ -160,25 +107,20 @@ public class Player implements Serializable {
         return;
     }
 
-    /**
-     * @param pos the position that I want to assign to the player
-     */
-    public void setPlayerPos(int pos) {
-        this.playerPos = pos;
-    }
-
-    /**
-     * @return the current position of the player in the flight track
-     */
-    public int getPlayerPos() {
-        return playerPos;
-    }
 
     /**
      * @return the reference to the ship of the player
      */
     public Ship getShip() {
         return ship;
+    }
+
+    /**
+     * Updates the player's ship to the specified ship instance.
+     * @param ship the instance of the Ship class to associate with the player
+     */
+    public void setShip(Ship ship) {
+        this.ship = ship;
     }
 
 
@@ -208,49 +150,11 @@ public class Player implements Serializable {
     }
 
 
-    /**
-     * Retrieves if this player is a spectator
-     *
-     * @return the value of isSpectator attribute
-     */
-    public boolean isSpectator() {
-        return isSpectator;
-    }
-
-    /**
-     * Sets if this player is a super user, a super user has the power to invoke routine systems in order to make game's flow
-     * correct, and to prevent wrong and early updates to players in this session
-     */
-    public void setIsSuperUser(boolean isSuperUser) {
-        this.isSuperUser = isSuperUser;
-    }
-
-    /**
-     * Retrieves if the current player is the super user
-     */
-    public boolean isSuperUser() {
-        return isSuperUser;
-    }
-
-
     public void setRocketColor(RocketColor rocketColor) {
         this.rocketColor = rocketColor;
     }
 
-    /**
-     * Returns the necessary lock to allow ACID properties consistency of player actions
-     */
-    public Lock getLock() {
-        return lock;
-    }
 
-    public String getPlayerState() {
-        return playerState;
-    }
-
-    public void setPlayerState(String playerState) {
-        this.playerState = playerState;
-    }
 
     public ShipComponent getLastPlacedComponent() {
         return lastPlacedComponent;
@@ -282,22 +186,38 @@ public class Player implements Serializable {
         }
     }
 
+    /**
+     * Retrieves the planet currently chosen by the player.
+     * @return the planet selected by the player, represented as an instance of the Planet class
+     */
     public Planet getChosenPlanet() {
         return planetChosen;
     }
 
+    /**
+     * Updates the planet that the player has currently chosen.
+     * @param planetChosen the Planet instance representing the player's chosen planet
+     */
     public void setPlanetChosen(Planet planetChosen) {
         this.planetChosen = planetChosen;
     }
 
-    public void setShip(Ship ship) {
-        this.ship = ship;
-    }
 
+    /**
+     * Determines whether the player has lost the game, so it will be defeated asap by the turn handler.
+     *
+     * @return true if the player has lost, false otherwise
+     */
     public boolean hasLost() {
         return hasLost;
     }
 
+    /**
+     * Updates the player's status indicating whether they have lost the game.
+     * If set to true, the player has to be defeated.
+     *
+     * @param hasLost a boolean value indicating the loss status of the player;
+     */
     public void setHasLost(boolean hasLost) {
         this.hasLost = hasLost;
     }
@@ -316,7 +236,7 @@ public class Player implements Serializable {
     /**
      * Retrieves the list of temporary goods associated with the player.
      * Temporary goods are items that the player has not yet placed
-     * in their available storage or allocated within their spaceship.
+     * in their available storage or allocated within their ship.
      *
      * @return the list of temporary goods associated with the player
      */
@@ -325,7 +245,7 @@ public class Player implements Serializable {
     }
 
     /**
-     * Retrieves the shot coordinate, from planets or enemies shots.
+     * Retrieves the shot coordinate, from enemies shots.
      *
      * @return the coordinate (x or y) not the couple.
      */
@@ -335,7 +255,7 @@ public class Player implements Serializable {
     }
 
     /**
-     * Sets the coordinate (x or y) representing shot position(planet or enemies shots).
+     * Sets the coordinate (x or y) representing shot position(enemies shots).
      *
      * @param shotsCoordinate the shot coordinate to be assigned
      */
@@ -381,7 +301,7 @@ public class Player implements Serializable {
      * Determines whether the player has decided to land.
      * @return true if the player has decided to land, false otherwise
      */
-    public boolean decidedToLand() {
+    public boolean getDecidedToLand() {
         return decidedToLand;
     }
 
@@ -426,7 +346,7 @@ public class Player implements Serializable {
      * Determines whether the player has accepted a reward, this is used in Enemies cards
      * @return true if the player has accepted the reward, false otherwise.
      */
-    public boolean acceptedReward() {
+    public boolean getAcceptedReward() {
         return acceptedReward;
     }
 

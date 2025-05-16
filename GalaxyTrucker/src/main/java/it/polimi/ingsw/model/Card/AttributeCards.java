@@ -5,7 +5,6 @@ import it.polimi.ingsw.controller.visitor.CardVisitor;
 
 import java.io.Serializable;
 import java.util.*;
-import static java.lang.Integer.parseInt;
 
 /**
  * Abstraction that describes cards that have attributes in common

@@ -115,7 +115,7 @@ public class SmugglersTurnHandler extends TurnHandler{
             phase = SmugglersPhase.WIN;
             decideRewardAcceptance(playerInTurn);
 
-            if(playerInTurn.acceptedReward()) {
+            if(playerInTurn.getAcceptedReward()) {
 
                 game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
                 playerInTurn.setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());

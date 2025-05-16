@@ -13,9 +13,12 @@ public class ChoosingToLandState extends PlayerState {
     private final String ABANDONED_SHIP_CARD_NAME = "ABANDONED_SHIP_CARD";
     private final String ABANDONED_STATION_CARD_NAME = "ABANDONED_STATION_CARD";
 
+    private int crewToBeRemoved;
+
 
     public ChoosingToLandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        crewToBeRemoved = getPlayer().getCrewMembersToBeRemoved();
 
     }
 
@@ -38,9 +41,18 @@ public class ChoosingToLandState extends PlayerState {
                 messageBean.setPlayer(getPlayer());
                 sendMessage("You decided to land");
                 if(game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)){
-                    playerFiniteStateMachine.transition(PlayerStateName.REMOVING_CREW);
+
+                    if(getPlayer().getShip().getNumOfCrewMembers() >= crewToBeRemoved) {
+                        playerFiniteStateMachine.transition(PlayerStateName.REMOVING_CREW);
+                    }
+                    else{
+                        getPlayer().setDecidedToLand(false);
+                        sendMessage("You can't land because you don't have enough crew members");
+                        handleTurn();
+                    }
                 }
                 else if(game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)){
+                    getPlayer().setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
                     playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
                 }
 

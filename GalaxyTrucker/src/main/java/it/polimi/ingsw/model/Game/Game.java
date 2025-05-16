@@ -123,7 +123,7 @@ public class Game implements Serializable {
     private synchronized void createPlayers() {
         activePlayerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
-            Player createdPlayer = new Player(playerNick, this);
+            Player createdPlayer = new Player(playerNick, isTrial);
             activePlayerList.add(createdPlayer);
         }
     }

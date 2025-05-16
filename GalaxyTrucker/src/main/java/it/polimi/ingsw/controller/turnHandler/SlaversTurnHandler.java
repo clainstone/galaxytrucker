@@ -91,7 +91,7 @@ public class SlaversTurnHandler extends TurnHandler {
     private void handleWin(){
         //WIN
         decideRewardAcceptance(playerInTurn);
-        if(playerInTurn.acceptedReward()){
+        if(playerInTurn.getAcceptedReward()){
             playerInTurn.addCredits(gainedCredits);
             game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 

@@ -36,7 +36,7 @@ public abstract class Card implements Serializable {
      */
     private String name;
     /**
-     * Represents the level of the Card, it can be ONE, TWO or THREE
+     * Represents the level of the Card, it can be ONE, TWO, or THREE
      */
     private CardLevel level;
     /**
@@ -51,9 +51,11 @@ public abstract class Card implements Serializable {
      *  Constructor used from Jackson framework to deserialize JSON messages
      */
     public Card(){}
+
     /**
-     *  Getter of the level of the Card
-     * @return
+     * Retrieves the level of the card.
+     * The level can be ONE, TWO, or THREE.
+     * @return the level of the card as a {@code CardLevel} enum.
      */
     public CardLevel getLevel(){
         return level;

@@ -8,6 +8,8 @@ import it.polimi.ingsw.model.Player.Player;
 public class AbandonedShipTurnHandler extends TurnHandler {
     private Player playerInTurn;
 
+    private int crewMembersToBeRemoved;
+
 
     public AbandonedShipTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -15,7 +17,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        if(playerInTurn.decidedToLand()){
+        if(playerInTurn.getDecidedToLand()){
             int lostDays = game.getAttributeExtractorVisitor().getLostDays();
             int gainedCredits = game.getAttributeExtractorVisitor().getCredits();
             playerInTurn.addCredits(gainedCredits);
@@ -33,7 +35,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
             coreFunction();
         }
         else{
-            String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getPlayerState());
+            String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if(nextPlayerNick==null){
                 MessageBean messageBean = new MessageBean();
                 messageBean.setPrompt("No one decided to land");
@@ -43,6 +45,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
             else{
                 playerInTurn = game.getPlayerByNickname(nextPlayerNick);
                 playerInTurn.setDecidedToLand(false);
+                playerInTurn.setCrewMembersToBeRemoved(crewMembersToBeRemoved);
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
             }
 
@@ -52,13 +55,13 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        int lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
-
+        crewMembersToBeRemoved = game.getAttributeExtractorVisitor().getLostCrewMembers();
 
 
         playerInTurn.setDecidedToLand(false);
+        playerInTurn.setCrewMembersToBeRemoved(crewMembersToBeRemoved);
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
 
     }

@@ -60,7 +60,7 @@ public class ChoosingPlanetState extends PlayerState {
                     planetMap.put(index, null);
                     messageBean.setPlayer(getPlayer());
                     messageBean.setGameContextBean(gameContextBean);
-                    sendMessage("You have correctly landed on a planet");
+                    sendMessage("You correctly landed on a planet");
                     handleTurn();
                 } else {
                     sendErrorMessage("You can't land on that planet");
