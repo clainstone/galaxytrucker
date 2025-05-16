@@ -1,18 +1,23 @@
 package it.polimi.ingsw.network.networkSocket;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.PlayerView;
 import it.polimi.ingsw.view.tui.TUIPlayerView;
 
 import java.io.*;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.rmi.RemoteException;
+import java.util.concurrent.ExecutorService;
 
 public class ClientSocket implements VirtualViewSocket{
-    private final VIrtualServerSocket serverSocket;
+    //private final VIrtualServerSocket serverSocket;
     //private final TUIPlayerView playerView;
+    private ExecutorService executor;
+    private PlayerView playerView;
     private ObjectMapper mapper = new ObjectMapper();
     public String ip;
     private String nickname;
@@ -20,35 +25,54 @@ public class ClientSocket implements VirtualViewSocket{
     public Socket socket;
     public InputStreamReader inputStream;
     public OutputStreamWriter outputStream;
+    public BufferedReader reader;
     public ClientSocket(VIrtualServerSocket server, String SOCKET_IP, int SOCKET_PORT) throws IOException {
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
-        this.serverSocket = server;
+        //this.serverSocket = server;
         this.socket = new Socket(ip, port);
         this.inputStream = new InputStreamReader(socket.getInputStream());
         this.outputStream = new OutputStreamWriter(socket.getOutputStream());
+        this.reader = new BufferedReader(inputStream);
+    }
+
+    public ClientSocket(Socket socket) throws IOException {
+        this.ip = socket.getInetAddress().getHostAddress();
+        this.port = socket.getPort();
+        this.inputStream = new InputStreamReader(socket.getInputStream());
+        this.outputStream = new OutputStreamWriter(socket.getOutputStream());
+        this.reader = new BufferedReader(inputStream);
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-        //this.playerView = view;
-        this.nickname = view.getNickname();
-        this.serverSocket = null;//stil working on it
+        this.playerView = view;
+        //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
+        this.nickname = view.getNickname();
     }
+
+    public ClientSocket(){}
 
     public void connect(InputCommand command) throws IOException {
         this.socket = new Socket(ip, port);
         this.inputStream = new InputStreamReader(socket.getInputStream());
         this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        outputStream.write(nickname);
-
+        this.reader = new BufferedReader(inputStream);
+        execute(command);
+        listen();
     }
 
-    public void disconnect() throws IOException {
+    public void disconnect(InputCommand command) throws IOException {
+        String jsonString = mapper.writeValueAsString(command);
+        outputStream.write(jsonString);
         socket.close();
         inputStream.close();
         outputStream.close();
+    }
+
+    public String getNickname() {
+        return nickname;
     }
     @Override
     public void execute(InputCommand command) throws IOException {
@@ -56,5 +80,17 @@ public class ClientSocket implements VirtualViewSocket{
         String jsonString = mapper.writeValueAsString(command);
         outputStream.write(jsonString);
 
+    }
+
+    public void listen() throws IOException {
+        String serverResponse;
+        while ((serverResponse = reader.readLine()) != null) {  // Blocks until server sends data
+            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
+            updateViewModel(message);
+        }
+    }
+
+    public void updateViewModel(MessageBean message) throws RemoteException {
+        executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }
