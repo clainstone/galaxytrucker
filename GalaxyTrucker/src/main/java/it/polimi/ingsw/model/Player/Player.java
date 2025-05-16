@@ -43,8 +43,8 @@ public class Player implements Serializable {
 
     /**
      * Constructs a new Player instance with the specified nickname and game type.
-
-     * @param nickname the nickname of the player
+     *
+     * @param nickname    the nickname of the player
      * @param isTrialGame a boolean value indicating whether the game is a trial game
      */
     public Player(String nickname, boolean isTrialGame) {
@@ -59,7 +59,8 @@ public class Player implements Serializable {
     /**
      * Default constructor
      */
-    public Player() {}
+    public Player() {
+    }
 
 
     /**
@@ -67,8 +68,10 @@ public class Player implements Serializable {
      *
      * @return true if the player is online, false otherwise
      */
-    public synchronized boolean isOnline() {
-        return playerIsOnline;
+    public boolean isOnline() {
+        synchronized (PLAYER_LOCK) {
+            return playerIsOnline;
+        }
     }
 
     /**
@@ -77,7 +80,9 @@ public class Player implements Serializable {
      * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
      */
     public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
-        this.playerIsOnline = playerIsOnline;
+        synchronized (PLAYER_LOCK) {
+            this.playerIsOnline = playerIsOnline;
+        }
     }
 
     /**
@@ -94,7 +99,9 @@ public class Player implements Serializable {
      * @return the number of credits of the player
      */
     public int getCredits() {
-        return credits;
+        synchronized (PLAYER_LOCK) {
+            return credits;
+        }
     }
 
     /**
@@ -103,8 +110,9 @@ public class Player implements Serializable {
      * @param credits the amount of credits to sum to the current amount
      */
     public void addCredits(int credits) {
-        this.credits += credits;
-        return;
+        synchronized (PLAYER_LOCK) {
+            this.credits += credits;
+        }
     }
 
 
@@ -117,6 +125,7 @@ public class Player implements Serializable {
 
     /**
      * Updates the player's ship to the specified ship instance.
+     *
      * @param ship the instance of the Ship class to associate with the player
      */
     public void setShip(Ship ship) {
@@ -137,7 +146,9 @@ public class Player implements Serializable {
      * @return the boolean value of the status of the player
      */
     public boolean getPlayerIsOnline() {
-        return playerIsOnline;
+        synchronized (PLAYER_LOCK) {
+            return playerIsOnline;
+        }
     }
 
     /**
@@ -146,18 +157,23 @@ public class Player implements Serializable {
      * @return the rocket color associated with the player
      */
     public RocketColor getRocketColor() {
-        return rocketColor;
+        synchronized (PLAYER_LOCK) {
+            return rocketColor;
+        }
     }
 
 
     public void setRocketColor(RocketColor rocketColor) {
-        this.rocketColor = rocketColor;
+        synchronized (PLAYER_LOCK) {
+            this.rocketColor = rocketColor;
+        }
     }
 
 
-
     public ShipComponent getLastPlacedComponent() {
-        return lastPlacedComponent;
+        synchronized (PLAYER_LOCK) {
+            return lastPlacedComponent;
+        }
     }
 
 
@@ -168,10 +184,12 @@ public class Player implements Serializable {
      * @param lastPlacedComponent the new ship component to be set as the last placed component
      */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
-        if (this.lastPlacedComponent != null) {
-            this.lastPlacedComponent.setIsSoldered(true);
+        synchronized (PLAYER_LOCK) {
+            if (this.lastPlacedComponent != null) {
+                this.lastPlacedComponent.setIsSoldered(true);
+            }
+            this.lastPlacedComponent = lastPlacedComponent;
         }
-        this.lastPlacedComponent = lastPlacedComponent;
     }
 
     /**
@@ -181,25 +199,33 @@ public class Player implements Serializable {
      * has been soldered.
      */
     public synchronized void solderLastPlacedComponent() {
-        if (lastPlacedComponent != null) {
-            lastPlacedComponent.setIsSoldered(true);
+        synchronized (PLAYER_LOCK) {
+            if (lastPlacedComponent != null) {
+                lastPlacedComponent.setIsSoldered(true);
+            }
         }
     }
 
     /**
      * Retrieves the planet currently chosen by the player.
+     *
      * @return the planet selected by the player, represented as an instance of the Planet class
      */
     public Planet getChosenPlanet() {
-        return planetChosen;
+        synchronized (PLAYER_LOCK) {
+            return planetChosen;
+        }
     }
 
     /**
      * Updates the planet that the player has currently chosen.
+     *
      * @param planetChosen the Planet instance representing the player's chosen planet
      */
     public void setPlanetChosen(Planet planetChosen) {
-        this.planetChosen = planetChosen;
+        synchronized (PLAYER_LOCK) {
+            this.planetChosen = planetChosen;
+        }
     }
 
 
@@ -209,7 +235,9 @@ public class Player implements Serializable {
      * @return true if the player has lost, false otherwise
      */
     public boolean hasLost() {
-        return hasLost;
+        synchronized (PLAYER_LOCK) {
+            return hasLost;
+        }
     }
 
     /**
@@ -219,7 +247,9 @@ public class Player implements Serializable {
      * @param hasLost a boolean value indicating the loss status of the player;
      */
     public void setHasLost(boolean hasLost) {
-        this.hasLost = hasLost;
+        synchronized (PLAYER_LOCK) {
+            this.hasLost = hasLost;
+        }
     }
 
     /**
@@ -230,7 +260,9 @@ public class Player implements Serializable {
      * @param temporaryGoods the list of goods to be temporarily assigned to the player
      */
     public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
-        this.temporaryGoods = temporaryGoods;
+        synchronized (PLAYER_LOCK) {
+            this.temporaryGoods = temporaryGoods;
+        }
     }
 
     /**
@@ -241,7 +273,9 @@ public class Player implements Serializable {
      * @return the list of temporary goods associated with the player
      */
     public ArrayList<Goods> getTemporaryGoods() {
-        return temporaryGoods;
+        synchronized (PLAYER_LOCK) {
+            return temporaryGoods;
+        }
     }
 
     /**
@@ -250,7 +284,9 @@ public class Player implements Serializable {
      * @return the coordinate (x or y) not the couple.
      */
     public int getShotsCoordinate() {
-        return shotsCoordinate;
+        synchronized (PLAYER_LOCK) {
+            return shotsCoordinate;
+        }
 
     }
 
@@ -260,7 +296,9 @@ public class Player implements Serializable {
      * @param shotsCoordinate the shot coordinate to be assigned
      */
     public void setShotsCoordinate(int shotsCoordinate) {
-        this.shotsCoordinate = shotsCoordinate;
+        synchronized (PLAYER_LOCK) {
+            this.shotsCoordinate = shotsCoordinate;
+        }
     }
 
     /**
@@ -269,7 +307,9 @@ public class Player implements Serializable {
      * @return the direction of the shots, represented by a value of the Direction enum
      */
     public Direction getShotsDirection() {
-        return shotsDirection;
+        synchronized (PLAYER_LOCK) {
+            return shotsDirection;
+        }
     }
 
     /**
@@ -278,86 +318,121 @@ public class Player implements Serializable {
      * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
      */
     public void setShotsDirection(Direction shotsDirection) {
-        this.shotsDirection = shotsDirection;
+        synchronized (PLAYER_LOCK) {
+            this.shotsDirection = shotsDirection;
+        }
     }
 
     /**
      * Retrieves the number of remaining crew members to be removed as a penalty for the player.
+     *
      * @return the number of crew members to be removed
      */
     public int getCrewMembersToBeRemoved() {
-        return crewMembersToBeRemoved;
+        synchronized (PLAYER_LOCK) {
+            return crewMembersToBeRemoved;
+        }
     }
 
     /**
      * Sets the number of crew members to be removed for the player due to a penalty.
+     *
      * @param crewMembersToBeRemoved the number of crew members to be removed
      */
     public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
-        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
+        synchronized (PLAYER_LOCK) {
+            this.crewMembersToBeRemoved = crewMembersToBeRemoved;
+        }
     }
 
     /**
      * Determines whether the player has decided to land.
+     *
      * @return true if the player has decided to land, false otherwise
      */
     public boolean getDecidedToLand() {
-        return decidedToLand;
+        synchronized (PLAYER_LOCK) {
+            return decidedToLand;
+        }
     }
 
     /**
      * Updates the status indicating whether the player has decided to land.
+     *
      * @param decidedToLand the new status; true if the player has decided to land, false otherwise
      */
     public void setDecidedToLand(boolean decidedToLand) {
-        this.decidedToLand = decidedToLand;
+        synchronized (PLAYER_LOCK) {
+            this.decidedToLand = decidedToLand;
+        }
     }
 
     /**
      * Retrieves the list of the most valuable goods associated with the player.
+     *
      * @return an ArrayList of Goods that represents the most valuable goods of the player
      */
     public ArrayList<Goods> getMostValuableGoods() {
-        return mostValuableGoods;
+        synchronized (PLAYER_LOCK) {
+            return mostValuableGoods;
+        }
     }
 
     public void setMostValuableGoods(ArrayList<Goods> mostValuableGoods) {
-        this.mostValuableGoods = mostValuableGoods;
+        synchronized (PLAYER_LOCK) {
+            this.mostValuableGoods = mostValuableGoods;
+        }
     }
 
     /**
      * Retrieves the number of batteries that need to be removed for the player.
+     *
      * @return the number of batteries to be removed
      */
     public int getBatteryToBeRemoved() {
-        return batteryToBeRemoved;
+        synchronized (PLAYER_LOCK) {
+            return batteryToBeRemoved;
+        }
     }
 
     /**
      * Sets the number of batteries to be removed for the player. This value
      * is updated to reflect a penalty or reduction in the player's battery count.
+     *
      * @param batteryToBeRemoved the number of batteries to be removed
      */
     public void setBatteryToBeRemoved(int batteryToBeRemoved) {
-        this.batteryToBeRemoved = batteryToBeRemoved;
+        synchronized (PLAYER_LOCK) {
+            this.batteryToBeRemoved = batteryToBeRemoved;
+        }
     }
 
     /**
      * Determines whether the player has accepted a reward, this is used in Enemies cards
+     *
      * @return true if the player has accepted the reward, false otherwise.
      */
     public boolean getAcceptedReward() {
-        return acceptedReward;
+        synchronized (PLAYER_LOCK) {
+            return acceptedReward;
+        }
     }
 
     /**
      * Updates the player's status regarding whether they have accepted a reward.
-     * @param acceptedReward the new status indicating if the player has accepted the reward;
      *
+     * @param acceptedReward the new status indicating if the player has accepted the reward;
      */
     public void setAcceptedReward(boolean acceptedReward) {
-        this.acceptedReward = acceptedReward;
+        synchronized (PLAYER_LOCK) {
+            this.acceptedReward = acceptedReward;
+        }
     }
+
+
+
+
+
 
 
 }
