@@ -11,4 +11,5 @@ public interface Draw {
     public void executeDrawCommand(String command);
     public void renderLastDrawCommand();
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
+    public void printPrompt(String string, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName);
 }

@@ -216,12 +216,11 @@ public class ViewModelUpdater {
      * @throws NullPointerException if the receiver in the {@code MessageBean} is null
      */
     private void singlePlayerUpdate() {
-        if(messageBean.getReceiver()==null) {
-            logger.error("Receiver is null");
-        }
+
         if (messageBean.getReceiver().equals(playerView.getNickname())) {
-            updateLastArrivedPrompt();
             setPlayerState();
+            updateLastArrivedPrompt();
+
             return;
         }
 
@@ -266,7 +265,7 @@ public class ViewModelUpdater {
      */
     private void updateCommandRegistry(){
         if(messageBean.getCommandRegistry() != null) {
-            playerView.setCommandRegistry(messageBean.getCommandRegistry());
+            playerView.setRemoteCommandRegistry(messageBean.getCommandRegistry());
         }
     }
 

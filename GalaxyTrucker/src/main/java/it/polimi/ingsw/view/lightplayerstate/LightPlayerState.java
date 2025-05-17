@@ -61,6 +61,8 @@ public class LightPlayerState {
     public LightPlayerState(PlayerView playerView) {
         this.playerView = playerView;
         localCommandMap = new HashMap<>();
+        localCommandRegistry = new CommandRegistry();
+        playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
         this.draw = playerView.getDrawer();
     }
@@ -188,12 +190,12 @@ public class LightPlayerState {
                 String nickname = scanner.next();
                 playerView.setNickname(nickname);
                 playerView.connect(createInputCommand(CommandName.CONN, ""));
-                playerStateName = PlayerStateName.WAIT;
             }
             else{
                 showError("Enter your nickname");
             }
         } catch (RemoteException e) {
+            playerStateName = PlayerStateName.CHOOSE_NICKNAME;
             draw.showError("An error occurred connecting to RMI server");
         }
     }
@@ -237,7 +239,7 @@ public class LightPlayerState {
      *                          associated with the command to be executed locally.
      */
     private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
-        localCommandRegistry = new CommandRegistry();
+
         localCommandRegistry.addCommand(commandDefinition);
         localCommandMap.put(commandDefinition.getName(), command);
     }
@@ -330,10 +332,16 @@ public class LightPlayerState {
             } catch (NoSuchElementException e) {
                 showError("Invalid input");
             } catch (RemoteException | NotBoundException e) {
+                playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
                 showError("Error creating RMI client");
             }
         } else {
             showError("You can't decide network technology now");
         }
+        processHelpCommand();
+    }
+
+    public void printPrompt(String string){
+        draw.printPrompt(string, localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 }

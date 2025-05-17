@@ -31,4 +31,9 @@ public class DrawGUI implements Draw {
     public void showHelpMessage(CommandRegistry remoteCommandRegistry, CommandRegistry localCommandRegistry, PlayerStateName stateName) {
 
     }
+
+    @Override
+    public void printPrompt(String string, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+
+    }
 }
