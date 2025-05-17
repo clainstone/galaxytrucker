@@ -3,8 +3,6 @@ package it.polimi.ingsw;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.model.Card.Card;
-import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.view.tui.DrawTUI;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.BufferedReader;
@@ -76,20 +74,18 @@ public class drawingFakeMain {
 
         //NOTA: INIZIO ZONA TEMPORANEA PER TESTING, AL SUO POSTO VA LA RIGA QUA SOPRA
         String stdPath = "src/main/resources/cards";
-        Set<String> fileSet = listFilesUsingJavaIO(stdPath);
         ArrayList<Card> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
-        for (String file : fileSet) {
-            try (
-                    FileReader reader = new FileReader(stdPath + "/" + file);
-                    BufferedReader bufferedReader = new BufferedReader(reader);
-            ) {
-                tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
-                }));
-            } catch (Exception e) {
-                return ("AAAA ERRORE");
-            }
+        try (
+                FileReader reader = new FileReader(stdPath + "/" + "abandonedShipCards.json");
+                BufferedReader bufferedReader = new BufferedReader(reader);
+        ) {
+            tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
+            }));
+        } catch (Exception e) {
+            return ("AAAA ERRORE");
         }
+
         Card cardToBePrinted = tmp.getFirst();
         //FINE ZONA TEMPORANEA
 
