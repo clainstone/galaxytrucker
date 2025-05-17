@@ -27,7 +27,7 @@ public class PrintVisitor {
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
 
-    PrintVisitor() {
+    public PrintVisitor() {
         attributes = new ArrayList<>();
         attributesBuilder = new StringBuilder();
         PLANETS = new ArrayList<>();

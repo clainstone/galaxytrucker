@@ -258,8 +258,7 @@ public class DrawTUI implements Draw {
     return "per evitare errori";
     }
 
-    //nota: public è temporaneo, per fare testing
-    public String printCurrentCard(String attributes) {
+    String printCurrentCard(String attributes) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLenght = 0;
         StringBuilder finalOutput = new StringBuilder();
@@ -267,24 +266,7 @@ public class DrawTUI implements Draw {
         int currentLineLength;
         int totalSpace;
 
-       // Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
-
-        //NOTA: INIZIO ZONA TEMPORANEA PER TESTING, AL SUO POSTO VA LA RIGA QUA SOPRA
-        ArrayList<Card> tmp = new ArrayList<>();
-        String stdPath = "src/main/java/it.polimi.ingsw/view/tui";
-        ObjectMapper mapper = new ObjectMapper();
-        try (
-                FileReader reader = new FileReader(stdPath + "");
-                BufferedReader bufferedReader = new BufferedReader(reader);
-        ) {
-            tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
-            }));
-        } catch (Exception e) {
-            return "error";
-        }
-        Card cardToBePrinted = tmp.getFirst();
-        //FINE ZONA TEMPORANEA
-
+        Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
         cardToBePrinted.accept(printVisitor);
 
         finalAttributes = printVisitor.getAttributes();
@@ -486,8 +468,6 @@ public class DrawTUI implements Draw {
 
 
          */
-        //inoltre, non riesco a capire come centrare le scritte
-        //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
     }
 
     //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
