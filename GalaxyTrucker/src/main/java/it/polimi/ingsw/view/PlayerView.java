@@ -28,6 +28,6 @@ public interface PlayerView {
     public void connect(InputCommand command) throws IOException;
     public void disconnect(InputCommand command) throws IOException;
     public PlayerStateName getPlayerState();
-    public void setCommandRegistry(CommandRegistry commandRegistry);
+   public void setRemoteCommandRegistry(CommandRegistry commandRegistry);
 
 }

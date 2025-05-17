@@ -139,6 +139,12 @@ public class DrawTUI implements Draw {
         updatePlayerView(string);
     }
 
+    @Override
+    public void printPrompt(String prompt, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+        updatePlayerView(prompt);
+        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+    }
+
     /**
      * Sends the output to the playerView
      */
@@ -182,6 +188,8 @@ public class DrawTUI implements Draw {
         builder.append(RESET);
         return builder.toString();
     }
+
+
 
     String printShip(String attributes) {
         //devo capire se questo metodo prende in input il nome del giocatore di cui si vuole mostrare la nave o se prende direttamente la nave

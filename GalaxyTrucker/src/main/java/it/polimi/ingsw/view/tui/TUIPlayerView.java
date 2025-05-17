@@ -130,10 +130,7 @@ public class TUIPlayerView implements PlayerView {
         return lightPlayerState.getPlayerStateName();
     }
 
-    @Override
-    public void setCommandRegistry(CommandRegistry commandRegistry) {
 
-    }
 
     /**
      * Establishes a connection to the server using RMI
@@ -231,7 +228,8 @@ public class TUIPlayerView implements PlayerView {
 
     public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer) {
         this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
-        System.out.println(lastPromptArrivedFromServer);
+        lightPlayerState.printPrompt(lastPromptArrivedFromServer);
+
     }
 
     /**
