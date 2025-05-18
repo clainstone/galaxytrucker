@@ -39,6 +39,14 @@ public class Ship implements Serializable {
         errorList = new ArrayList<>();
     }
 
+    public void toDTO(){
+        shipGrid.toDTO();
+    }
+
+    public void toEntity(){
+        shipGrid.toEntity();
+    }
+
     public Object getLOCK() {
         return LOCK;
     }

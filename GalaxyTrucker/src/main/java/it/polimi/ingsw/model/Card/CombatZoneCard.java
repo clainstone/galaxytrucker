@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
+import it.polimi.ingsw.dto.dto.Card.CombatZoneCardDTO;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -74,6 +76,19 @@ public class CombatZoneCard extends Card implements Serializable {
     @Override
     public void accept(PrintVisitor printVisitor){
         printVisitor.visit(this);
+    }
+
+
+    public CardDTO toDTO(){
+        CombatZoneCardDTO dto = new CombatZoneCardDTO();
+        dto.setFirstCriterion(firstCriterion);
+        dto.setSecondCriterion(secondCriterion);
+        dto.setThirdCriterion(thirdCriterion);
+        dto.setFirstPenalty(firstPenalty.toDTO());
+        dto.setSecondPenalty(secondPenalty.toDTO());
+        dto.setThirdPenalty(thirdPenalty.toDTO());
+        super.toDTO(dto);
+        return dto;
     }
 }
 

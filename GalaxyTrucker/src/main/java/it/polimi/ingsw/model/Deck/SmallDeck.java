@@ -3,7 +3,9 @@ package it.polimi.ingsw.model.Deck;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
+import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Card.*;
 
 /**
@@ -49,5 +51,11 @@ public class SmallDeck extends Deck implements Serializable {
         return cards.size();
     }
 
+
+    public SmallDeckDTO toDTO(){
+        SmallDeckDTO dto = new SmallDeckDTO();
+        dto.setCards(cards.stream().map(Card::toDTO).collect(Collectors.toCollection(ArrayList::new)));
+        return dto;
+    }
 
 }

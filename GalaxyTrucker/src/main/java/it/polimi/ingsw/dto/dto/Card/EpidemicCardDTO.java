@@ -1,0 +1,19 @@
+package it.polimi.ingsw.dto.dto.Card;
+
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.EpidemicCard;
+
+import java.io.Serializable;
+
+public class EpidemicCardDTO extends CardDTO implements Serializable {
+    public EpidemicCardDTO() {
+    }
+
+    public Card toEntity(){
+        EpidemicCard card = new EpidemicCard();
+        super.toEntity(card);
+        return card;
+    }
+
+
+}

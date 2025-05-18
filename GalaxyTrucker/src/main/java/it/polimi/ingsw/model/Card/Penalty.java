@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -26,14 +28,14 @@ public class Penalty implements Serializable {
        return lostItems;
     }
     public void setLostItems(Integer lostItems) {
-       this.lostItems = Optional.of(lostItems);
+       this.lostItems = Optional.ofNullable(lostItems);
     }
 
     public Optional<Integer> getNumOfShots(){
        return numOfShots;
     }
     public void setNumOfShots(Integer numOfShots) {
-       this.numOfShots = Optional.of(numOfShots);
+       this.numOfShots = Optional.ofNullable(numOfShots);
     }
 
     public ArrayList<CannonFire> getShotsList(){
@@ -41,6 +43,15 @@ public class Penalty implements Serializable {
     }
     public void setShotsList(ArrayList<CannonFire> shotsList){
        this.shotsList = shotsList;
+    }
+
+    public PenaltyDTO toDTO(){
+        PenaltyDTO dto = new PenaltyDTO();
+        dto.setType(type);
+        dto.setLostItems(lostItems.orElse(null));
+        dto.setNumOfShots(numOfShots.orElse(null));
+        dto.setShotsList(shotsList);
+        return dto;
     }
 
 }
