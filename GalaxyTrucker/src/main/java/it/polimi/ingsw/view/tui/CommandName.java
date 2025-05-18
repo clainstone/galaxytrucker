@@ -92,7 +92,10 @@ public enum CommandName implements Serializable {
     C,
 
     //Command used by the system
-    CRASH
+    CRASH,
+
+    //Clears the screen
+    CLEAR
 
 
 

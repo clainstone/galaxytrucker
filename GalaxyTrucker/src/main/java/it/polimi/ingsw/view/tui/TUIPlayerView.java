@@ -121,8 +121,11 @@ public class TUIPlayerView implements PlayerView {
 
     @Override
     public void disconnect(InputCommand command) throws IOException {
-        if(network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
-        else disconnectFromSocket(command);
+        if(network!=null) {
+            if (network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
+            else disconnectFromSocket(command);
+        }
+        else lightPlayerState.showError("You are not connected to the server");
     }
 
     @Override

@@ -55,15 +55,18 @@ public class ViewModelUpdater {
             updateCommandRegistry();
             singlePlayerUpdate();
 
-            lightPlayerState.drawHelpMessage();
+            if (messageBean.getPrompt() != null || messageBean.getPlayerStateName() != null) {
+                lightPlayerState.drawHelpMessage();
+            }
             logger.debug("Updating view model");
         }
     }
+
     /**
      * Updates the instance of the local flight board.
      */
-    public void updateFlightBoard(){
-        if(messageBean.getFlightBoard() != null){
+    public void updateFlightBoard() {
+        if (messageBean.getFlightBoard() != null) {
             Game game = viewModel.getGame();
             game.setFlightBoard(messageBean.getFlightBoard());
         }
@@ -72,8 +75,8 @@ public class ViewModelUpdater {
     /**
      * Updates the reference of the local attributeExtractorVisitor.
      */
-    private void updateAttributeExtractorVisitor(){
-        if(messageBean.getAttributeExtractorVisitor() != null){
+    private void updateAttributeExtractorVisitor() {
+        if (messageBean.getAttributeExtractorVisitor() != null) {
             Game game = viewModel.getGame();
             game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
         }
@@ -83,21 +86,19 @@ public class ViewModelUpdater {
     /**
      * Updates the ship data of a specific player.
      */
-    private void updateShip(){
-        if(messageBean.getShip() != null){
-           Game game = viewModel.getGame();
-           if(messageBean.getReceiver() != null){
-               try{
-                   Player player = game.getPlayerByNickname(messageBean.getReceiver());
-                   player.setShip(messageBean.getShip());
-               }
-               catch(NoSuchElementException e){
-                   logger.error(e);
-               }
-           }
-           else{
-               logger.error("Receiver is null");
-           }
+    private void updateShip() {
+        if (messageBean.getShip() != null) {
+            Game game = viewModel.getGame();
+            if (messageBean.getReceiver() != null) {
+                try {
+                    Player player = game.getPlayerByNickname(messageBean.getReceiver());
+                    player.setShip(messageBean.getShip());
+                } catch (NoSuchElementException e) {
+                    logger.error(e);
+                }
+            } else {
+                logger.error("Receiver is null");
+            }
         }
     }
 
@@ -107,7 +108,7 @@ public class ViewModelUpdater {
      */
     private void updateGameContextBean() {
         GameContextBean gameContextBean = messageBean.getGameContextBean();
-        if(gameContextBean != null) {
+        if (gameContextBean != null) {
             Game game = viewModel.getGame();
             game.setGameContextBean(gameContextBean);
         }
@@ -160,10 +161,9 @@ public class ViewModelUpdater {
      * This method checks if the left component retrieved from the message bean
      * is not null. If it is not null, the component is added to the list of
      * uncovered tiles in the game's component pool.
-
      */
     private void updateLeftTileAction() {
-        if(messageBean.getLeftComponent() != null) {
+        if (messageBean.getLeftComponent() != null) {
             Game game = viewModel.getGame();
             FlightBoard flightBoard = game.getFlightBoard();
             flightBoard.addUncoveredTile(messageBean.getLeftComponent());
@@ -217,6 +217,7 @@ public class ViewModelUpdater {
      * This method verifies that the receiver of the {@code MessageBean} is not null. If the receiver matches
      * the nickname of the player associated with the {@code PlayerView}, the method updates the player's
      * view with the latest prompt and transitions the player to the appropriate state.
+     *
      * @throws NullPointerException if the receiver in the {@code MessageBean} is null
      */
     private void singlePlayerUpdate() {
@@ -229,7 +230,7 @@ public class ViewModelUpdater {
         }
 
         //If messageBean.isPromptForAll() returns true all players should receive that prompt.
-        else if(messageBean.isPromptForAll()){
+        else if (messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
     }
@@ -267,8 +268,8 @@ public class ViewModelUpdater {
      * This method ensures the player's view remains synchronized with the most recent
      * command registry provided by the server.
      */
-    private void updateCommandRegistry(){
-        if(messageBean.getCommandRegistry() != null) {
+    private void updateCommandRegistry() {
+        if (messageBean.getCommandRegistry() != null) {
             playerView.setRemoteCommandRegistry(messageBean.getCommandRegistry());
         }
     }
