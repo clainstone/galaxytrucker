@@ -176,6 +176,9 @@ public class Server {
         }
         if (players != null) {
             for (String player : players) {
+
+                //Set the receiver of the message to the player associated with the game controller
+                messageBean.changeReceiver(player);
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
@@ -194,7 +197,7 @@ public class Server {
      * @param isTrial whether this is a trial game
      */
     public void startGame(ArrayList<String> players, boolean isTrial) {
-        // Create command with game attributes
+        // Create a command with game attributes
         ArrayList<String> attributesList = createGameAttributesList(players, isTrial);
         InputCommand inputCommand = new InputCommand();
         inputCommand.setAttributes(String.join(" ", attributesList)

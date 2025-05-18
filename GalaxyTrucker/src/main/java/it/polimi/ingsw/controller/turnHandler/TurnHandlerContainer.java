@@ -12,21 +12,22 @@ import it.polimi.ingsw.controller.GameController;
  */
 public class TurnHandlerContainer {
     private TurnHandler turnHandler;
-
+    private GameController gameController;
 
 
     public TurnHandlerContainer(GameController gameController) {
-        this.turnHandler = new ChoosingRocketTurnHandler(gameController, this);
+        this.gameController = gameController;
     }
 
     /**
      * Updates the current {@code TurnHandler} with a new instance.
      * This method shuts down the executor of the current {@code TurnHandler},
      * replaces it with the provided one, and then initializes and starts the new {@code TurnHandler}.
+     *
      * @param turnHandler the new {@code TurnHandler} instance to set and start
      */
     public synchronized void setTurnHandler(TurnHandler turnHandler) {
-        this.turnHandler.shutDownExecutor();
+        if (this.turnHandler != null) this.turnHandler.shutDownExecutor();
         this.turnHandler = turnHandler;
         this.turnHandler.startExecution();
     }

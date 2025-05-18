@@ -2,11 +2,13 @@ package it.polimi.ingsw.model.Ship;
 
 import it.polimi.ingsw.model.components.Coordinates;
 
+import java.io.Serializable;
+
 /**
  * Represents an error in the ship placement. Every of these errors is associated with a specific position in the ship
  * and with an error type.
  */
-public class ShipError {
+public class ShipError implements Serializable {
     private final Coordinates coordinates;
     private final AssemblyErrorType assemblyErrorType;
 

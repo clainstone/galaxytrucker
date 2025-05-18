@@ -295,7 +295,7 @@ public class ShipGrid implements Serializable {
         ArrayList<Direction> directions = new ArrayList<>();
         for (Shield shield : shields) {
             if (shield.isActive()) {
-                ArrayList<Direction> shieldProtectedDirections = shield.getDirections();
+                ArrayList<Direction> shieldProtectedDirections = shield.getProtectedDirections();
                 for (Direction direction : shieldProtectedDirections) {
                     if (!directions.contains(direction)) directions.add(direction);
                 }

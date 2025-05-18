@@ -15,10 +15,10 @@ import java.util.ArrayList;
 public class SmugglersCard extends AttributeCards implements Serializable {
     private ArrayList<Goods> goodsList;
 
-    public void setRewardGoodsList(ArrayList<Goods> goodsList) {
+    public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
-    public ArrayList<Goods> getRewardGoodsList() {
+    public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
 

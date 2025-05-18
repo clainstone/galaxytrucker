@@ -872,7 +872,7 @@ public class Ship implements Serializable {
  * @author Alessandro Palliccia
  */
 @JsonIgnoreType
-class FragmentationChecker {
+class FragmentationChecker implements Serializable {
     private final Ship ship;
     private final ArrayList<ShipError> errorList;
     /**
@@ -1151,7 +1151,7 @@ class FragmentationChecker {
  * @author Alessandro Palliccia
  */
 @JsonIgnoreType
-class Node {
+class Node implements Serializable {
     /**
      * Reference to the component contained by this node
      */

@@ -2,17 +2,16 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.Card.Card;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.Serializable;
+import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -33,7 +32,6 @@ public class ComponentPool implements Serializable {
      * Class constructor.
      */
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
-        this.coveredTiles = coveredTiles;
         this.uncoveredTiles = uncoveredTiles;
         createComponents();
     }
@@ -88,12 +86,12 @@ public class ComponentPool implements Serializable {
 
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
-     * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
-     * @throws InvalidIndexException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
+     * @param id the id in the pool of uncovered tiles of the ShipComponent to be removed
+     * @throws InvalidIndexException if the id is invalid
      */
-    public ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
+    public ShipComponent removeUncoveredComponent(int id) throws InvalidIndexException {
         for (ShipComponent component : uncoveredTiles) {
-            if (Integer.parseInt(component.getId()) == index) {
+            if (Integer.parseInt(component.getId()) == id) {
                 uncoveredTiles.remove(component);
                 return component;
             }
@@ -134,38 +132,38 @@ public class ComponentPool implements Serializable {
      *
      * @author Alessandro Palliccia
      */
-    public void createComponents() {
-        String stdPath = "src/main/resources/components";
-        Set<String> fileSet = listFilesUsingJavaIO(stdPath);
+    private void createComponents() {
+
+        //Add the path to the index
         ArrayList<ShipComponent> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
-        for (String file : fileSet) {
-            try (
-                    FileReader reader = new FileReader(stdPath + "/" + file);
-                    BufferedReader bufferedReader = new BufferedReader(reader);
-            ) {
-                tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
-                }));
-            } catch (Exception e) {
-                logger.error(e);
+
+        //Registers java8 module
+        mapper.registerModule(new Jdk8Module());
+
+        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("components/index.txt");
+             BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader));
+        ) {
+            String fileName = indexBufferedReader.readLine();
+            while (fileName != null) {
+
+                try(
+                        InputStream fileReader = getClass().getClassLoader().getResourceAsStream("components/" + fileName);
+                        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
+                ) {
+                    tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
+                    }));
+                }
+
+                fileName = indexBufferedReader.readLine();
             }
+
+        } catch (Exception e) {
+            logger.error(e);
         }
         coveredTiles = new ArrayList<>(tmp);
     }
 
-    /**
-     * Turns a directory in a Set of Strings of the names of the files in such directory.
-     * In doing so, it filters out the eventual other directory present inside the one being turned into a collection.
-     *
-     * @param dir the directory to be turned into a collection of the names of the files in it
-     * @return the Set of Strings of the names of the files in the directory
-     * @author Alessandro Palliccia
-     */
-    private Set<String> listFilesUsingJavaIO(String dir) {
-        return Stream.of(Objects.requireNonNull(new File(dir).listFiles()))
-                .filter(file -> !file.isDirectory())
-                .map(File::getName)
-                .collect(Collectors.toSet());
-    }
+
 
 }
