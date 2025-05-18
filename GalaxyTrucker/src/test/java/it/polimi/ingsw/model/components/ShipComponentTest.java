@@ -17,28 +17,13 @@ public class ShipComponentTest {
         );
 
         cannon.setId("007");
-        cannon.setName("Giorgio");
+        cannon.setName("Giosia");
         cannon.setCoordinates(new Coordinates(1, 1));
         cannon.setIsDouble(true);
         cannon.setLoadType(LoadType.CANNON);
         cannon.setIsSoldered(true);
         cannon.setCanBePutBack(false);
     }
-
-    /*
-    @Test
-    public void testGetSet(){
-        assertEquals("007", cannon.getId());
-        assertEquals("Giorgio", cannon.getName());
-        assertEquals(1, cannon.getCoordinates().getX());
-        assertEquals(1, cannon.getCoordinates().getY());
-        assertTrue(cannon.isDouble());
-        assertEquals(LoadType.CANNON, cannon.getLoadType());
-        assertTrue(cannon.getIsSoldered());
-        assertFalse(cannon.getCanBePutBack());
-    }
-
-     */
 
     @Test
     public void testRotateCounterclockwise(){
@@ -67,6 +52,23 @@ public class ShipComponentTest {
         assertEquals(originalNorth, cannon.getEast());
         assertEquals(originalEast, cannon.getSouth());
         assertEquals(originalSouth, cannon.getWest());
+    }
+
+    @Test
+    public void testNullRotate(){
+        assertThrows(IllegalArgumentException.class, ()-> cannon.rotate(null));
+    }
+
+    @Test
+    public void testSolderedFlag(){
+        cannon.setIsSoldered(true);
+        assertTrue(cannon.getIsSoldered());
+    }
+
+    @Test
+    public void testCanBePutBack(){
+        cannon.setCanBePutBack(true);
+        assertTrue(cannon.canBePutBack());
     }
 
 }

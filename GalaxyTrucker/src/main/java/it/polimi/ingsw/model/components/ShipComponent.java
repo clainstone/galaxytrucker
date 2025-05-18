@@ -104,6 +104,20 @@ public abstract class ShipComponent implements Serializable {
     public void setIsSoldered(Boolean isSoldered){
         this.isSoldered = isSoldered;
     }
+    /**
+     * Retrieves if this ship component can be put back in the component pool
+     * @return {@code true} if it can be put back, {@code false} otherwise
+     */
+    public Boolean canBePutBack() {
+        return canBePutBack;
+    }
+    /**
+     * Sets whether the ship component can be returned to the component pool.
+     * @param canBePutBack true if the component can be put back into the pool, false otherwise
+     */
+    public void setCanBePutBack(Boolean canBePutBack) {
+        this.canBePutBack = canBePutBack;
+    }
 
     /**
      * Rotate the component side clockwise or counterclockwise.<br>
@@ -134,21 +148,5 @@ public abstract class ShipComponent implements Serializable {
             default:
                 throw new IllegalArgumentException("Rotation direction invalid");
         }
-    }
-
-    /**
-     * Retrieves if this ship component can be put back in the component pool
-     * @return {@code true} if it can be put back, {@code false} otherwise
-     */
-    public Boolean canBePutBack() {
-        return canBePutBack;
-    }
-
-    /**
-     * Sets whether the ship component can be returned to the component pool.
-     * @param canBePutBack true if the component can be put back into the pool, false otherwise
-     */
-    public void setCanBePutBack(Boolean canBePutBack) {
-        this.canBePutBack = canBePutBack;
     }
 }
