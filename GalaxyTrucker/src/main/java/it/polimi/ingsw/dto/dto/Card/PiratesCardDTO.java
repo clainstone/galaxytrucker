@@ -1,0 +1,36 @@
+package it.polimi.ingsw.dto.dto.Card;
+
+import it.polimi.ingsw.model.Card.CannonFire;
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.PiratesCard;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+
+public class PiratesCardDTO extends AttributeCardsDTO implements Serializable {
+    private ArrayList<CannonFire> shotsList;
+
+    public PiratesCardDTO() {}
+
+    public ArrayList<CannonFire> getShotsList() {
+        return shotsList;
+    }
+
+    public void setShotsList(ArrayList<CannonFire> shotsList) {
+        this.shotsList = shotsList;
+    }
+
+    public int getNumOfShots() {
+        return shotsList != null ? shotsList.size() : 0;
+    }
+
+    @Override
+    public Card toEntity() {
+        PiratesCard card = new PiratesCard();
+        super.toEntity(card);
+        card.setShotsList(this.shotsList);
+        return card;
+    }
+
+
+}

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
@@ -16,14 +17,20 @@ import java.util.*;
 /**
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties(value = {"game", "deckMaster"})
+@JsonIgnoreProperties(value = {"game", "deckMaster", "firstDeck", "secondDeck", "thirdDeck", "fourthdeck", "gameDeck"})
 public class FlightBoard implements Serializable {
-    private SmallDeck firstDeck;
-    private SmallDeck secondDeck;
-    private SmallDeck thirdDeck;
-    private SmallDeck fourthDeck;
-    private SmallDeck gameDeck;
-    private DeckMaster deckMaster;
+    private transient SmallDeck firstDeck;
+    private transient SmallDeck secondDeck;
+    private transient SmallDeck thirdDeck;
+    private transient SmallDeck fourthDeck;
+    private transient SmallDeck gameDeck;
+    private transient DeckMaster deckMaster;
+
+    private SmallDeckDTO firstDeckDTO;
+    private SmallDeckDTO secondDeckDTO;
+    private SmallDeckDTO thirdDeckDTO;
+    private SmallDeckDTO fourthDeckDTO;
+    private SmallDeckDTO gameDeckDTO;
 
     private final int timerMaxSlots = 3;
 
@@ -69,11 +76,34 @@ public class FlightBoard implements Serializable {
         }
     }
 
-    /**
-     * Default constructor for the FlightBoard class.
-     * Used by Jackson framework
-     */
+
     public FlightBoard() {
+    }
+
+    /**
+     * Converts and populate the current FlightBoard instance into a DTO serializable instance.
+     * This method is called before serialization to convert the transient fields into their
+     * corresponding DTO representations.
+     */
+    public void toDTO(){
+        firstDeckDTO = firstDeck.toDTO();
+        secondDeckDTO = secondDeck.toDTO();
+        thirdDeckDTO = thirdDeck.toDTO();
+        fourthDeckDTO = fourthDeck.toDTO();
+        gameDeckDTO = gameDeck.toDTO();
+    }
+
+    /**
+     * Restores the transient deck fields from their corresponding DTO representations.
+     * This method is called after deserialization to reconstruct the SmallDeck objects
+     * by converting their DTO counterparts back into entity objects.
+     */
+    public void toEntity(){
+        firstDeck = firstDeckDTO.toEntity();
+        secondDeck = secondDeckDTO.toEntity();
+        thirdDeck = thirdDeckDTO.toEntity();
+        fourthDeck = fourthDeckDTO.toEntity();
+        gameDeck = gameDeckDTO.toEntity();
     }
 
     //There is no need to create a getter of the fourth smallDeck because it remains secret

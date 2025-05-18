@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
+import it.polimi.ingsw.dto.dto.Card.PiratesCardDTO;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -38,6 +40,14 @@ public class PiratesCard extends AttributeCards implements Serializable {
     @Override
     public void accept(PrintVisitor printVisitor){
         printVisitor.visit(this);
+    }
+
+
+    public CardDTO toDTO(){
+        PiratesCardDTO dto = new PiratesCardDTO();
+        dto.setShotsList(shotsList);
+        super.toDTO(dto);
+        return dto;
     }
 
 }

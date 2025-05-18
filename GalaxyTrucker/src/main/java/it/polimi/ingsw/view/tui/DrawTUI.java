@@ -32,6 +32,7 @@ public class DrawTUI implements Draw {
     private final String SLASH = "/";
     private final String BACKSLASH = "\\";
     private final String VERTICAL_LINE = "|";
+    private final String TAB = "\t";
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
     private final String YELLOW = "\u001B[33m";

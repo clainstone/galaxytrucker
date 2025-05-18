@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.dto.dto.Card.AttributeCardsDTO;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
 
 import java.io.Serializable;
 import java.util.*;
@@ -22,33 +24,33 @@ public abstract class AttributeCards extends Card implements Serializable {
     public AttributeCards(){}
 
     public void setLostDays(Integer lostDays) {
-        this.lostDays = Optional.of(lostDays);
+        this.lostDays = Optional.ofNullable(lostDays);
     }
     public Optional<Integer> getLostDays() { return lostDays; }
 
     public void setGainedCredits(Integer gainedCredits) {
-        this.gainedCredits = Optional.of(gainedCredits);
+        this.gainedCredits = Optional.ofNullable(gainedCredits);
     }
     public Optional<Integer> getGainedCredits() {
         return gainedCredits;
     }
 
     public void setLostCrewMembers(Integer lostCrewMembers) {
-        this.lostCrewMembers = Optional.of(lostCrewMembers);
+        this.lostCrewMembers = Optional.ofNullable(lostCrewMembers);
     }
     public Optional<Integer> getLostCrewMembers() {
         return lostCrewMembers;
     }
 
     public void setRequiredCannonStrength(Integer requiredCannonStrength) {
-        this.requiredCannonStrength = Optional.of(requiredCannonStrength);
+        this.requiredCannonStrength = Optional.ofNullable(requiredCannonStrength);
     }
     public Optional<Integer> getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 
     public void setRequiredCrewMembers(Integer requiredCrewMembers) {
-        this.requiredCrewMembers = Optional.of(requiredCrewMembers);
+        this.requiredCrewMembers = Optional.ofNullable(requiredCrewMembers);
     }
     public Optional<Integer> getRequiredCrewMembers() {
         return requiredCrewMembers;
@@ -84,5 +86,26 @@ public abstract class AttributeCards extends Card implements Serializable {
     abstract public void accept(CardVisitor visitor);
 
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
+
+    /**
+     * Populates the given {@link AttributeCardsDTO} instance with the values from this {@code AttributeCards}.
+     * This includes both the base card fields and the specific attribute fields.
+     *
+     * @param cardDTO the {@code AttributeCardsDTO} instance to populate
+     * @return the populated {@code AttributeCardsDTO} instance
+     */
+    public CardDTO toDTO(AttributeCardsDTO cardDTO){
+        super.toDTO(cardDTO);
+        cardDTO.setLostDays(lostDays.orElse(null));
+        cardDTO.setGainedCredits(gainedCredits.orElse(null));
+        cardDTO.setLostCrewMembers(lostCrewMembers.orElse(null));
+        cardDTO.setRequiredCannonStrength(requiredCannonStrength.orElse(null));
+        cardDTO.setRequiredCrewMembers(requiredCrewMembers.orElse(null));
+        cardDTO.setLostGoods(lostGoods.orElse(null));
+        return cardDTO;
+
+    }
+
+    public abstract CardDTO toDTO();
 
 }

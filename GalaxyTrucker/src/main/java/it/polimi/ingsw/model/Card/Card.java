@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -85,9 +86,32 @@ public abstract class Card implements Serializable {
     public void setIsTrialRunCard(Boolean isTrialRunCard){
         this.isTrialRunCard = isTrialRunCard;
     }
-    public abstract void accept(CardVisitor visitor);
 
+
+    public abstract void accept(CardVisitor visitor);
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
     public abstract void accept(PrintVisitor printVisitor);
+
+
+
+    /**
+     * Populates the given {@link CardDTO} instance with the values from this {@code Card}.
+     *
+     * @param cardDTO the {@code CardDTO} instance to populate
+     * @return the populated {@code CardDTO} instance
+     */
+    public CardDTO toDTO(CardDTO cardDTO) {
+        cardDTO.setName(this.getName());
+        cardDTO.setLevel(this.getLevel());
+        cardDTO.setIsTrialRunCard(this.isTrialRunCard());
+        cardDTO.setUniqueID(this.getUniqueID());
+        return cardDTO;
+    }
+
+    /**
+     * Populates a new {@link CardDTO} instance with the values from this {@code Card}.
+     * @return a new {@code CardDTO} instance populated with the values from this {@code Card}
+     */
+    public abstract CardDTO toDTO();
 
 }

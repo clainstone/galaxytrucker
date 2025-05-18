@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Player;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Goods.Goods;
@@ -14,14 +15,17 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Player class
- *
  * @author Alessandro Palliccia
  */
+@JsonIgnoreProperties({"playerHand"})
 public class Player implements Serializable {
     private final Lock PLAYER_LOCK = new ReentrantLock();
 
     private Ship ship;
-    private PlayerHand hand;
+    private transient PlayerHand hand;
+
+    private PlayerHandDTO playerHandDTO;
+
     private ShipComponent lastPlacedComponent;
     private Planet planetChosen;
     private Direction shotsDirection;
@@ -63,6 +67,25 @@ public class Player implements Serializable {
     public Player() {
     }
 
+    /**
+     * Converts the Player's internal state to a Data Transfer Object (DTO) format.
+     * This method transforms the ship and player hand into their respective DTO representations,
+     * preparing them for serialization.
+     */
+    public void toDTO(){
+        ship.toDTO();
+        playerHandDTO = hand.toDTO();
+    }
+
+    /**
+     * Converts the stored DTO format back to the entity objects.
+     * This method reconstructs the ship and player hand from their DTO representations,
+     * restoring the transient fields after deserialization.
+     */
+    public void toEntity(){
+        ship.toEntity();
+        hand = playerHandDTO.toEntity();
+    }
 
     /**
      * Determines whether the player is currently online.
