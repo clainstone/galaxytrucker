@@ -25,11 +25,13 @@ public class ViewModelUpdater {
     private PlayerView playerView;
     private final ViewModel viewModel;
     private MessageBean messageBean;
+    private LightPlayerState lightPlayerState;
 
-    public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean) {
+    public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean, LightPlayerState lightPlayerState) {
         this.playerView = playerView;
         this.viewModel = viewModel;
         this.messageBean = messageBean;
+        this.lightPlayerState = lightPlayerState;
     }
 
     /**
@@ -52,6 +54,8 @@ public class ViewModelUpdater {
             updateFlightBoard();
             updateCommandRegistry();
             singlePlayerUpdate();
+
+            lightPlayerState.drawHelpMessage();
             logger.debug("Updating view model");
         }
     }
@@ -238,7 +242,7 @@ public class ViewModelUpdater {
     private void updateLastArrivedPrompt() {
         String prompt = messageBean.getPrompt();
         if (prompt != null) {
-            playerView.setLastPromptArrivedFromServer(prompt);
+            lightPlayerState.printPrompt(messageBean.getPrompt());
         }
     }
 

@@ -96,7 +96,7 @@ public class LightPlayerState {
         if (scanner.hasNext()) {
             commandName = scanner.next().toUpperCase(Locale.US);
             if (canProcessHelpCommand(commandName)) {
-                processHelpCommand();
+                drawHelpMessage();
             } else if (canProcessDisconnectCommand(commandName)) {
                 disconnect();
             } else if (canProcessConnectCommand(commandName)) {
@@ -107,7 +107,7 @@ public class LightPlayerState {
                     CommandName commandNameEnum = CommandName.valueOf(commandName);
                     if (localCommandMap.containsKey(commandNameEnum)) {
                         localCommandMap.get(commandNameEnum).execute(attributes);
-                        processHelpCommand();
+                        drawHelpMessage();
                     } else {
                         InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
                         sendCommand(inputCommand);
@@ -158,7 +158,7 @@ public class LightPlayerState {
     }
 
 
-    private void processHelpCommand() {
+    public void drawHelpMessage() {
         draw.showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
@@ -338,7 +338,7 @@ public class LightPlayerState {
         } else {
             showError("You can't decide network technology now");
         }
-        processHelpCommand();
+        drawHelpMessage();
     }
 
     public void printPrompt(String string){

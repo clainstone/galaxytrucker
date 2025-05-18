@@ -84,7 +84,7 @@ public class TUIPlayerView implements PlayerView {
      */
     @Override
     public void updateViewModel(MessageBean message) {
-        new ViewModelUpdater(this, localGame, message).update();
+        new ViewModelUpdater(this, localGame, message, lightPlayerState).update();
     }
 
     /**
@@ -224,12 +224,6 @@ public class TUIPlayerView implements PlayerView {
 
     public String getLastPromptArrivedFromServer() {
         return lastPromptArrivedFromServer;
-    }
-
-    public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer) {
-        this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
-        lightPlayerState.printPrompt(lastPromptArrivedFromServer);
-
     }
 
     /**

@@ -149,7 +149,6 @@ public class DrawTUI implements Draw {
     @Override
     public void printPrompt(String prompt, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         updatePlayerView(prompt);
-        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
     /**
