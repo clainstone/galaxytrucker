@@ -23,25 +23,24 @@ public class ClientSocket implements VirtualViewSocket{
     private String nickname;
     public int port;
     public Socket socket;
-    public InputStreamReader inputStream;
-    public OutputStreamWriter outputStream;
-    public BufferedReader reader;
+    public BufferedWriter writer;
+    public BufferedReader receiver;
     public ClientSocket(VIrtualServerSocket server, String SOCKET_IP, int SOCKET_PORT) throws IOException {
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
         //this.serverSocket = server;
         this.socket = new Socket(ip, port);
-        this.inputStream = new InputStreamReader(socket.getInputStream());
-        this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        this.reader = new BufferedReader(inputStream);
+        //this.inputStream = new InputStreamReader(socket.getInputStream());
+        //this.outputStream = new OutputStreamWriter(socket.getOutputStream());
+        //this.reader = new BufferedReader(inputStream);
     }
 
     public ClientSocket(Socket socket) throws IOException {
         this.ip = socket.getInetAddress().getHostAddress();
         this.port = socket.getPort();
-        this.inputStream = new InputStreamReader(socket.getInputStream());
-        this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        this.reader = new BufferedReader(inputStream);
+        //this.inputStream = new InputStreamReader(socket.getInputStream());
+        //this.outputStream = new OutputStreamWriter(socket.getOutputStream());
+        //this.reader = new BufferedReader(inputStream);
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
@@ -49,26 +48,31 @@ public class ClientSocket implements VirtualViewSocket{
         //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
-        this.nickname = view.getNickname();
+        this.socket = new Socket(ip, port);
+        this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        this.receiver = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        //this.nickname = view.getNickname();
     }
 
     public ClientSocket(){}
 
     public void connect(InputCommand command) throws IOException {
+        /*
         this.socket = new Socket(ip, port);
         this.inputStream = new InputStreamReader(socket.getInputStream());
         this.outputStream = new OutputStreamWriter(socket.getOutputStream());
         this.reader = new BufferedReader(inputStream);
+        */
         execute(command);
         listen();
     }
 
     public void disconnect(InputCommand command) throws IOException {
         String jsonString = mapper.writeValueAsString(command);
-        outputStream.write(jsonString);
+        writer.write(jsonString);
         socket.close();
-        inputStream.close();
-        outputStream.close();
+        writer.close();
+        receiver.close();
     }
 
     public String getNickname() {
@@ -78,13 +82,15 @@ public class ClientSocket implements VirtualViewSocket{
     public void execute(InputCommand command) throws IOException {
         //qui parte la deserilizzazione del comando in string
         String jsonString = mapper.writeValueAsString(command);
-        outputStream.write(jsonString);
-
+        writer.write(jsonString);
+        writer.newLine();
+        writer.flush();
+        System.out.println(jsonString);
     }
 
     public void listen() throws IOException {
         String serverResponse;
-        while ((serverResponse = reader.readLine()) != null) {  // Blocks until server sends data
+        while ((serverResponse = receiver.readLine()) != null) {  // Blocks until server sends data
             MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
             updateViewModel(message);
         }

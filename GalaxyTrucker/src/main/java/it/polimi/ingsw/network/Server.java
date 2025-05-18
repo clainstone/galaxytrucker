@@ -55,13 +55,14 @@ public class Server {
     private static Logger logger = LogManager.getLogger(Server.class);
 
 
-    public static void main(String[] args) throws RemoteException {
+    public static void main(String[] args) throws IOException {
         Server server = new Server();
     }
 
-    public Server() throws RemoteException {
+    public Server() throws IOException {
         initializeCollections();
         setupRMIServer();
+        //setupSOCKETServer();
         initializeLobbyController();
     }
 

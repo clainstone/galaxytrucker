@@ -200,6 +200,7 @@ public class TUIPlayerView implements PlayerView {
         InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
          */
+        System.out.println("Connecting to " + SOCKET_IP + ":" + SOCKET_PORT);
         clientSocket = new ClientSocket(this, SOCKET_IP, SOCKET_PORT);
     }
 

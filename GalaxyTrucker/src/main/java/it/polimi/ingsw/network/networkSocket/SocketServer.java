@@ -34,30 +34,30 @@ public class SocketServer implements VIrtualServerSocket {
         this.server = server;
         this.listenSocket = new ServerSocket(port);
         nick_of_players = new ArrayList<>();
+        System.out.println("Listening on port " + port);
         run();
     }
 
     private void run() throws IOException {
         Socket clientSocket = null;
+
         while ((clientSocket = this.listenSocket.accept()) != null) {
+            System.out.println("Accepted connection from " + clientSocket.getRemoteSocketAddress());
             InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
-
             SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(Reader), new PrintWriter(Writer));
-
             synchronized (this.clients) {
                 clients.add(handler);
                 nick_of_players.add(handler.getNickname());
-
             }
-
+            System.out.println("hello wrodl");
             new Thread(() -> {
                 try {
                     handler.runVirtualView();
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 } // una volta che il thread finisce runVirtualView vuol dire che il client è stato chiuso
-                  // avrebbe senso quindi chiudere anche il server, però magari si vuole tenerlo comunque acceso
+                // avrebbe senso quindi chiudere anche il server, però magari si vuole tenerlo comunque acceso
                 try {
                     listenSocket.close();
                 } catch (IOException e) {

@@ -24,9 +24,13 @@ public class SocketClientHandler {
         this.server = server;
     }
     public void runVirtualView() throws IOException {
+        System.out.println("Connecting to server...");
         String line = null;
+        System.out.println("Connected to server...");
         line = reader.readLine();
+        System.out.println("Connected to server...");
         InputCommand command = mapper.readValue(line, InputCommand.class);
+        System.out.println("Command: " + command);
         this.nickname = command.getSender();
         System.out.println("Nickname: " + nickname + "benvenuto, sei connesso al server!");
         while ((line = reader.readLine() )!= null){
