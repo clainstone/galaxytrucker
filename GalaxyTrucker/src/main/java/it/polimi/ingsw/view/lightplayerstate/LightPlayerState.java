@@ -65,6 +65,7 @@ public class LightPlayerState {
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
         this.draw = playerView.getDrawer();
+        drawHelpMessage();
     }
 
     /**
@@ -73,10 +74,8 @@ public class LightPlayerState {
      * without requiring server communication.
      */
     private void initializeLocalCommands() {
-        initializeLocalCommand(new CommandDefinition(CommandName.NET,
-                        "<technology>(1:RMI|2:Socket)",
-                        "choose the network technology"),
-                this::chooseNetworkTechnology);
+        initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
+
         //va completata con tutti gli altri comandi di visualizzazione
 
 
@@ -86,37 +85,61 @@ public class LightPlayerState {
      * Processes a given command string by analyzing the input, determining its validity, and delegating
      * the appropriate action based on the command type. Commands could include local operations or be sent to the server.
      * If the command is invalid or empty, an error message is displayed.
+     *
      * @param string the command string to be processed; this should include the command name followed
      *               by any optional arguments or attributes separated by a space
      */
     public void acceptCommand(String string) throws IOException {
+        // Parse the input string into tokens
         Scanner scanner = new Scanner(string);
         String commandName;
         String attributes = Parser.removeFirstToken(string);
+
         if (scanner.hasNext()) {
             commandName = scanner.next().toUpperCase(Locale.US);
+
+            // Check if the command is a help command
             if (canProcessHelpCommand(commandName)) {
-                processHelpCommand();
+                drawHelpMessage();
+
+                // Check if the command is a disconnect command
             } else if (canProcessDisconnectCommand(commandName)) {
-                disconnect();
+
+                // Only allow disconnect if not in initial states
+                if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
+                    disconnect();
+                else
+                    showError("You can't execute disconnection command now");
+
+                // Check if the command is a connect command
             } else if (canProcessConnectCommand(commandName)) {
-                if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) showError("You can't execute connection command now");
-                else connect(attributes);
+
+                // Only allow connecting in the CHOOSE_NICKNAME state
+                if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
+                    showError("You can't execute connection command now");
+                else
+                    connect(attributes);
+
+                // Handle all other commands
             } else {
                 try {
                     CommandName commandNameEnum = CommandName.valueOf(commandName);
+                    // Execute local command if available
                     if (localCommandMap.containsKey(commandNameEnum)) {
                         localCommandMap.get(commandNameEnum).execute(attributes);
-                        processHelpCommand();
                     } else {
+                        // Otherwise, send the command to the server
                         InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
                         sendCommand(inputCommand);
                     }
                 } catch (IllegalArgumentException e1) {
+
+                    // Command name isn't recognized
                     showError("Invalid command name");
                 }
             }
         } else {
+            // No command entered
             showError("Empty command");
         }
     }
@@ -142,6 +165,7 @@ public class LightPlayerState {
      * @return true if the input string matches the "disconnect" command identifier; false otherwise
      */
     private boolean canProcessDisconnectCommand(String string) {
+
         return string.equals(CommandName.DIS.toString());
     }
 
@@ -158,7 +182,7 @@ public class LightPlayerState {
     }
 
 
-    private void processHelpCommand() {
+    public void drawHelpMessage() {
         draw.showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
@@ -186,12 +210,11 @@ public class LightPlayerState {
     private void connect(String attributes) throws IOException {
         try {
             Scanner scanner = new Scanner(attributes);
-            if(scanner.hasNext()) {
+            if (scanner.hasNext()) {
                 String nickname = scanner.next();
                 playerView.setNickname(nickname);
                 playerView.connect(createInputCommand(CommandName.CONN, ""));
-            }
-            else{
+            } else {
                 showError("Enter your nickname");
             }
         } catch (RemoteException e) {
@@ -207,6 +230,8 @@ public class LightPlayerState {
     private void disconnect() throws IOException {
         try {
             playerView.disconnect(createInputCommand(CommandName.DIS, ""));
+
+            resetRemoteCommandRegistry();
         } catch (RemoteException e) {
             draw.showError("An error occurred disconnecting from RMI server");
         }
@@ -255,11 +280,13 @@ public class LightPlayerState {
 
     /**
      * Displays an error message to the user interface through the associated Draw instance.
+     * Then it displays a help message to the user.
      *
      * @param error the error message to be displayed
      */
-    private void showError(String error) {
+    public void showError(String error) {
         draw.showError(error);
+        drawHelpMessage();
     }
 
     /**
@@ -290,12 +317,23 @@ public class LightPlayerState {
 
     /**
      * Sets the current state name of the player.
+     * If the new state is {@code PlayerStateName.WAIT}, the remote command registry is reset.
      *
      * @param playerStateName the {@code PlayerStateName} representing the new state to be assigned to the player
      */
     public void setPlayerStateName(PlayerStateName playerStateName) {
+        if (playerStateName.equals(PlayerStateName.WAIT)) resetRemoteCommandRegistry();
         this.playerStateName = playerStateName;
     }
+
+    /**
+     * Resets the remote command registry by assigning a new {@code CommandRegistry} instance.
+     * This is typically called when the player enters the WAIT state.
+     */
+    private void resetRemoteCommandRegistry() {
+        remoteCommandRegistry = new CommandRegistry();
+    }
+
 
     /**
      * Sets the remote command registry
@@ -310,6 +348,7 @@ public class LightPlayerState {
     /**
      * Allows the player to choose a network technology for the game.
      * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed.
+     *
      * @param attributes a string containing user input.
      */
     private void chooseNetworkTechnology(String attributes) throws IOException {
@@ -321,11 +360,12 @@ public class LightPlayerState {
                     playerView.createRMIClient();
                     playerView.setNetworkTechnology(NetworkTechnology.RMI);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
+                    drawHelpMessage();
                 } else if (choice == 2) {
                     playerView.createSocketCLient();
                     playerView.setNetworkTechnology(NetworkTechnology.SOCKET);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
-                    //showError("aha you can't, we didn't developed socket yet");
+                    drawHelpMessage();
                 } else {
                     showError("Please enter 1 or 2");
                 }
@@ -338,10 +378,10 @@ public class LightPlayerState {
         } else {
             showError("You can't decide network technology now");
         }
-        processHelpCommand();
     }
 
-    public void printPrompt(String string){
+
+    public void printPrompt(String string) {
         draw.printPrompt(string, localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 }

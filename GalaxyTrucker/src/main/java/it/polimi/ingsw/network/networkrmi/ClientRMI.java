@@ -50,4 +50,12 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public void updateViewModel(MessageBean message) throws RemoteException {
         executor.submit(() -> {playerView.updateViewModel(message);});
     }
+
+    /**
+     * Empty method that represents the operation of pinging a player client
+     * @throws RemoteException if the player has not been reached
+     */
+    public void ping() throws RemoteException {
+
+    }
 }

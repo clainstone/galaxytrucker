@@ -7,7 +7,6 @@ import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
-
 import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -60,16 +59,17 @@ public class LobbyController implements Controller {
                 if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp() || lobby.isGameBeingCreated()) {
                     if (lobby.getPlayers().contains(player)) {
                         chosenLobby = lobby;
+                        break;
                     }
                 }
             }
         }
         if (chosenLobby != null) {
-            //this lock is released, only when the game has been created, so the disconnection message need to be sent
-            //to the appropriate game controller
+
             synchronized (chosenLobby) {
                 if(chosenLobby.isGameBeingCreated()) {
-                    //if the previous player started the game, so the message needs to be redirected to the game controller
+
+                    //if the previous player started the game, so the message needs to be redirected to the game controller.
                     server.executeRMICommand(command);
                 }
                 else chosenLobby.disconnect(command);

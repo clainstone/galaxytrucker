@@ -2,6 +2,7 @@ package it.polimi.ingsw.controller;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
@@ -42,11 +43,12 @@ public class GameController implements Controller {
      * @param startMessage the initial input command that contains setup details for starting the game
      */
     public void start(InputCommand startMessage) {
+        this.game = new Game(startMessage);
         cardVisitor = new CardVisitor(game, this);
         timer = new CustomTimer(this, 30000);
-        this.game = new Game(startMessage);
         playersControllerMap = new ConcurrentHashMap<>();
         turnHandlerContainer = new TurnHandlerContainer(this);
+        turnHandlerContainer.setTurnHandler(new ChoosingRocketTurnHandler(this, turnHandlerContainer));
         createPlayersController();
     }
 

@@ -106,6 +106,8 @@ public class Lobby {
     public void registerPlayer(InputCommand inputCommand) {
         logger.debug("Registering non host player " + inputCommand.getSender());
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
+        messageBean.setPlayerStateName(PlayerStateName.WAIT);
+        messageBean.setPrompt("Waiting for other players to join");
         send(messageBean);
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
@@ -145,6 +147,8 @@ public class Lobby {
                 maxPlayers = num;
                 isOpen = true;
                 stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
+                messageBean.setPlayerStateName(PlayerStateName.WAIT);
+                messageBean.setPrompt("Waiting for other players to join");
                 send(messageBean);
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
@@ -205,6 +209,7 @@ public class Lobby {
 
         //notify to ServerSocket/ServerRMI that the connection with this player should be closed.
         messageBean.setPoison(true);
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
         send(messageBean);
     }
 

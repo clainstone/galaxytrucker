@@ -3,16 +3,12 @@ package it.polimi.ingsw.controller.visitor;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.model.Card.*;
-import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.model.components.Cannon;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+
 /**
  * A visitor class designed to extract specific attributes from various Card subtypes.
  * It implements the Visitor pattern. When a Card object accepts this visitor,
@@ -137,7 +133,7 @@ public class AttributeExtractorVisitor implements Serializable {
         this.isTrialRunCard = card.isTrialRunCard();
         this.requiredCannonStrength = card.getRequiredCannonStrength().get();
         this.lostGoods = card.getLostGoods().get();
-        this.goodsList = card.getRewardGoodsList();
+        this.goodsList = card.getGoodsList();
         this.lostDays = card.getLostDays().get();
     }
     public void visit(StardustCard card) {

@@ -89,6 +89,14 @@ public enum CommandName implements Serializable {
     R,
 
     /**Calculate*/
-    C;
+    C,
+
+    //Command used by the system
+    CRASH,
+
+    //Clears the screen
+    CLEAR
+
+
 
 }

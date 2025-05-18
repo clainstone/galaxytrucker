@@ -13,4 +13,5 @@ import java.rmi.RemoteException;
 public interface VirtualViewRMI extends Remote {
 
     public void updateViewModel(MessageBean message) throws RemoteException;
+    public void ping() throws RemoteException;
 }

@@ -42,11 +42,11 @@ public class SmugglersCardTest {
         rewardGoodsList.add(new Goods(GoodsColor.GREEN));
         rewardGoodsList.add(new Goods(GoodsColor.YELLOW));
 
-        smugglersCard.setRewardGoodsList(rewardGoodsList);
+        smugglersCard.setGoodsList(rewardGoodsList);
 
-        assertFalse(smugglersCard.getRewardGoodsList().isEmpty());
-        assertEquals(rewardGoodsList, smugglersCard.getRewardGoodsList());
-        assertEquals(rewardGoodsList.size(), smugglersCard.getRewardGoodsList().size());
+        assertFalse(smugglersCard.getGoodsList().isEmpty());
+        assertEquals(rewardGoodsList, smugglersCard.getGoodsList());
+        assertEquals(rewardGoodsList.size(), smugglersCard.getGoodsList().size());
     }
 
 }

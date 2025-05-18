@@ -1,16 +1,20 @@
 package it.polimi.ingsw.view.tui;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.CombatZoneCard;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.model.Player.Player;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Scanner;
+import java.util.*;
 
 /**
  * This class manages the visual rendering and command execution for a game,
@@ -142,7 +146,6 @@ public class DrawTUI implements Draw {
     @Override
     public void printPrompt(String prompt, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         updatePlayerView(prompt);
-        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
     /**
@@ -166,21 +169,22 @@ public class DrawTUI implements Draw {
         StringBuilder builder = new StringBuilder();
         builder.append(CYAN);
         builder.append("-".repeat(10)).append(NEWLINE);
-        builder.append("Info : ").append(playerView.getPlayerState().getAction()).append(NEWLINE);
+        builder.append("Info : ").append(playerStateName.getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
         builder.append(">h : help").append(NEWLINE);
+        builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
         if(localCommandRegistry!=null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
         if(remoteCommandRegistry!=null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
@@ -203,7 +207,6 @@ public class DrawTUI implements Draw {
         */
         return "per evitare errori";
     }
-
 
     String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
@@ -462,18 +465,18 @@ public class DrawTUI implements Draw {
 
 
          */
-        //inoltre, non riesco a capire come centrare le scritte
-        //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
     }
 
     //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
     String printHandCard(String attributes) {
-        ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
+        /*ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
         ArrayList<Integer> maxLineLenghts = new ArrayList<>();
+        ArrayList<Integer> maxCardContentHeight = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
         int currentLineLength;
         int totalSpace;
 
+        //salvo il contenuto delle carte, già formattato, dentro un'opportuna struttura dati
         ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
         for(int i = 0; i < playerList.size(); i++) {
             //NOTA: NON SONO SICURO SIA IL MODO GIUSTO DI LEGGERE "attributes"
@@ -503,8 +506,6 @@ public class DrawTUI implements Draw {
         }
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
-
-
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SPACE);
             for(int j = 0; j < maxLineLenghts.get(i); j++) {
@@ -548,7 +549,48 @@ public class DrawTUI implements Draw {
         }
         finalOutput.append(NEWLINE);
 
+         */
+
+/*da qua in avanti non ho ancora deciso come fare.
+  Potrei calcolare l'altezza delle varie carte, fare un metodo che stampa tutte le righe correttamente fino a che
+  si arriva alla stessa altezza della prima carta (più specificatamente, dei contenuti della prima carta. Manca ancora l'ultima riga).
+  Intanto, faccio un controllo sulle altre carte, e quando si raggiunge la loro altezza (faccio un if), allora per loro stampo la riga
+  finale \_____/.
+  Una volta finito questo grosso ciclo, stampo la riga finale per la prima carta, e poi rimane da gestire il caso in cui le altre carte
+  non siano ancora finite o siano alte uguali.
+  Potrei usare un if anche qua
+
+
+*/
+
         /*
+        //calcolo l'altezza interna massima delle carte (con altezza interna prendo come riferimento il numero di righe di contenuto
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+            maxCardContentHeight.add(multipleFinalAttributes.get(i).size()-1);
+        }
+
+        for(int i = 1; i < maxCardContentHeight.get(1); i++) {
+            for(int j = 0; j < multipleFinalAttributes.size(); j++) {
+                //if(i == maxCardContentHeight.get(j)) {
+                // }
+                //forse devo fare tre casi: if( i <) allora il codice sotto
+                //if( i == ) allora sono di 1 sotto l'ultima riga, e devo disegnare \____/
+                //if (i > ) allora metto degli SPACE
+
+                finalOutput.append(VERTICAL_LINE);
+                currentLineLength = multipleFinalAttributes.get(j).get(i).length();
+                totalSpace = maxLineLenghts.get(j) - currentLineLength;
+                for(int k = 0; k < totalSpace/2; k++) {
+                    finalOutput.append(SPACE);
+                }
+                finalOutput.append(multipleFinalAttributes.get(j).get(i));
+                for(int k = 0; k < totalSpace-(totalSpace/2); k++) {
+                    finalOutput.append(SPACE);
+                }
+                finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+            }
+            finalOutput.append(NEWLINE);
+        }
 
         for(int i = 1; i < finalAttributes.size(); i++) {
             String currentLine = finalAttributes.get(i);
@@ -570,13 +612,17 @@ public class DrawTUI implements Draw {
             finalOutput.append(NEWLINE);
         }
 
+
         finalOutput.append(BACKSLASH);
         for(int i = 0; i < maxLineLenght; i++) {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SLASH).append(NEWLINE);
-*/
+
         return finalOutput.toString();
+
+         */
+        return "per evitare errori";
     }
 
     String printComponent(String attributes) {
