@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 
 import java.io.Serializable;
 import java.util.Optional;
+import java.util.concurrent.locks.Lock;
 
 /**
  * This class describes the virtual hand of the player in the game during the building phase of the game
@@ -12,7 +13,7 @@ import java.util.Optional;
  */
 
 public class PlayerHand implements Serializable {
-    private Object LOCK;
+    private Lock LOCK;
 
     private Optional<ShipComponent> currentTile;
     private Optional<SmallDeck> watchedSmallDeck;
@@ -27,7 +28,7 @@ public class PlayerHand implements Serializable {
      * Class constructor
      * @param lock lock used for synchronization
      */
-    public PlayerHand(Object lock){
+    public PlayerHand(Lock lock){
         this.LOCK = lock;
     }
 

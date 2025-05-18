@@ -25,7 +25,6 @@ import java.io.Serializable;
  * or sent as an object with RMI network technology.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(value = {"serializedString", "receiver"})
 public class MessageBean implements Serializable {
     private Game game;
     private String receiver;

@@ -58,7 +58,11 @@ public class GameController implements Controller {
      */
     private void createPlayersController() {
         for (Player player : game.getActivePlayerList()) {
-            playersControllerMap.put(player.getNickname(), new PlayerFiniteStateMachine(player, game, this));
+            PlayerFiniteStateMachine playerFiniteStateMachine = new PlayerFiniteStateMachine(player, game, this);
+            playersControllerMap.put(player.getNickname(), playerFiniteStateMachine);
+        }
+        for(PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
+            playerFiniteStateMachine.startExecution();
         }
     }
 

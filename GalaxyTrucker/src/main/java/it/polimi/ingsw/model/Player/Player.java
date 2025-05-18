@@ -9,6 +9,8 @@ import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Player class
@@ -16,7 +18,7 @@ import java.util.ArrayList;
  * @author Alessandro Palliccia
  */
 public class Player implements Serializable {
-    private final Object PLAYER_LOCK = new Object();
+    private final Lock PLAYER_LOCK = new ReentrantLock();
 
     private Ship ship;
     private PlayerHand hand;
