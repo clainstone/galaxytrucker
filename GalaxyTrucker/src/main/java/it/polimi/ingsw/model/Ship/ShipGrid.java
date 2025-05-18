@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
@@ -25,9 +26,12 @@ import java.util.*;
  *
  * @author Alessandro Palliccia, Pietro Pallotta
  */
+@JsonIgnoreProperties("configuration")
 public class ShipGrid implements Serializable {
 
-    private ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
+    private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
+
+    private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
 
     private final int HEIGHT = 5;
     private final int WIDTH = 7;
@@ -77,6 +81,49 @@ public class ShipGrid implements Serializable {
 
     public ShipGrid() {
     }
+
+    /**
+     * Converts the main configuration grid to a serializable format by removing Optional wrappers.
+     * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
+     */
+    public void toDTO(){
+        ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
+
+        for(ArrayList<Optional<ShipComponent>> row : configuration){
+            ArrayList<ShipComponent> tmp = new ArrayList<>();
+            for(Optional<ShipComponent> cell : row){
+                if (cell.isPresent()) {
+                    tmp.add(cell.get());
+                } else {
+                    tmp.add(null);
+                }
+            }
+            res.add(tmp);
+        }
+        configurationNoOptional = res;
+    }
+
+    /**
+     * Converts the serializable configuration grid back to the main configuration with Optional wrappers.
+     * Creates a new 2D ArrayList where null values are replaced with Optional.empty() and.
+     */
+    public void toEntity(){
+        ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
+        for(ArrayList<ShipComponent> row : configurationNoOptional){
+            ArrayList<Optional<ShipComponent>> tmp = new ArrayList<>();
+            for(ShipComponent cell : row){
+                if (cell != null) {
+                    tmp.add(Optional.of(cell));
+                } else {
+                    tmp.add(Optional.empty());
+                }
+            }
+            res.add(tmp);
+        }
+        configuration = res;
+    }
+
+
 
     boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
@@ -295,7 +342,7 @@ public class ShipGrid implements Serializable {
         ArrayList<Direction> directions = new ArrayList<>();
         for (Shield shield : shields) {
             if (shield.isActive()) {
-                ArrayList<Direction> shieldProtectedDirections = shield.getDirections();
+                ArrayList<Direction> shieldProtectedDirections = shield.getProtectedDirections();
                 for (Direction direction : shieldProtectedDirections) {
                     if (!directions.contains(direction)) directions.add(direction);
                 }

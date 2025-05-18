@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.concurrent.locks.Lock;
 
 
 public class ShipDiscart implements Serializable {
@@ -12,7 +13,7 @@ public class ShipDiscart implements Serializable {
     private int numOfComponents;
     private final int maxComponents=2;
 
-    private Object LOCK;
+    private Lock LOCK;
 
     /**
      * Used by jackson
@@ -24,7 +25,7 @@ public class ShipDiscart implements Serializable {
      *
      * @param lock synchronization method used in this class
      */
-    public ShipDiscart(Object lock) {
+    public ShipDiscart(Lock lock) {
         this.LOCK = lock;
         this.numOfComponents = 0;
         this.components = new ArrayList<>();

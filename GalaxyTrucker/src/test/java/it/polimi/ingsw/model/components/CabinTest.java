@@ -114,6 +114,5 @@ public class CabinTest {
         assertFalse(alienModule.getConnectedCabins().contains(cabin));
 
     }
-
-     */
+    */
 }

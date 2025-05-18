@@ -1,6 +1,8 @@
 package it.polimi.ingsw.beans;
 
-public enum StatusCode {
+import java.io.Serializable;
+
+public enum StatusCode implements Serializable {
     OK,
     BAD_REQUEST
 }

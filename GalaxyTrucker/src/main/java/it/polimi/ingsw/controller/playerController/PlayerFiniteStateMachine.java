@@ -29,8 +29,11 @@ public class PlayerFiniteStateMachine {
         this.player = player;
         this.game = game;
         this.gameController = gameController;
-        currentState = PlayerStateName.CHOOSING_ROCKET.createState(this, game);
         this.playerName = player.getNickname();
+    }
+
+    public synchronized void startExecution() {
+        currentState = PlayerStateName.CHOOSING_ROCKET.createState(this, game);
     }
 
 

@@ -705,7 +705,7 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("Available goods: ");
-        for(Goods goods : card.getRewardGoodsList()) {
+        for(Goods goods : card.getGoodsList()) {
             switch(goods.getColor()) {
                 case RED:
                     attributesBuilder.append(RED_CRATE);

@@ -11,6 +11,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
+import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
 
@@ -18,7 +19,7 @@ public class Ship implements Serializable {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
-    private Object LOCK;
+    private Lock LOCK;
 
     /**
      * Represents a collection of connected components within a graph structure.
@@ -31,11 +32,19 @@ public class Ship implements Serializable {
     public Ship() {
     }
 
-    public Ship(Object lock, boolean isTrialGame) {
+    public Ship(Lock lock, boolean isTrialGame) {
         this.LOCK = lock;
         this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscart = new ShipDiscart(lock);
         errorList = new ArrayList<>();
+    }
+
+    public void toDTO(){
+        shipGrid.toDTO();
+    }
+
+    public void toEntity(){
+        shipGrid.toEntity();
     }
 
     public Object getLOCK() {
@@ -872,7 +881,7 @@ public class Ship implements Serializable {
  * @author Alessandro Palliccia
  */
 @JsonIgnoreType
-class FragmentationChecker {
+class FragmentationChecker implements Serializable {
     private final Ship ship;
     private final ArrayList<ShipError> errorList;
     /**
@@ -1151,7 +1160,7 @@ class FragmentationChecker {
  * @author Alessandro Palliccia
  */
 @JsonIgnoreType
-class Node {
+class Node implements Serializable {
     /**
      * Reference to the component contained by this node
      */

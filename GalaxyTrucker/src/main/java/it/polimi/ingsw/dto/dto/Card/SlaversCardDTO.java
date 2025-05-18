@@ -1,0 +1,17 @@
+package it.polimi.ingsw.dto.dto.Card;
+
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.SlaversCard;
+
+import java.io.Serializable;
+
+public class SlaversCardDTO extends AttributeCardsDTO implements Serializable {
+    public SlaversCardDTO() {
+    }
+
+    public Card toEntity(){
+        SlaversCard card = new SlaversCard();
+        super.toEntity(card);
+        return card;
+    }
+}

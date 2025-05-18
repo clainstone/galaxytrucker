@@ -21,7 +21,6 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.locks.ReentrantLock;
 
 
@@ -44,7 +43,7 @@ public class Server {
     private static final String SERVER_NAME = "Server";
 
     // Class fields
-    private final ReentrantLock mapsLock = new ReentrantLock();
+    private final ReentrantLock DATALOCK = new ReentrantLock();
     private SocketServer socketServer;
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
@@ -97,9 +96,7 @@ public class Server {
 
 
     /**
-     * Performs actions on the model,
-     * or lobbies while waiting for the game to start.
-     * It is performed exclusively for incoming messages via the RMI framework
+     * Performs actions on the model or lobbies while waiting for the game to start.
      *
      * @param inputCommand the command to be executed
      */
@@ -107,13 +104,18 @@ public class Server {
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;
-        // Register new player if needed
-        synchronized (mapsLock) {
+
+        // Register a new player if needed
+        synchronized (DATALOCK) {
+
             //if the player has no entries of his nickname in the server and wants to connect
             if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
+
+                //When the players connect, the lobbyController is the first controller to receive the message
                 playerToControllers.put(sender, lobbyController);
             }
+
             //if the player has an entry of the chosen nickname in the server and wants to connect
             else if (inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))) {
                 logger.debug("Player:" + inputCommand.getSender() + "can't connect because his nickname is not unique");
@@ -122,17 +124,22 @@ public class Server {
             controller = playerToControllers.get(sender);
         }
         if (nicknameTaken) {
-            //If the nickname is taken the player should have the opportunity to choose another one
+
+            //If the nickname is taken, the player should have the opportunity to choose another one
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
+
+            //The player needs to execute again the connection command
             messageBean.setPoison(true);
             messageBean.setPrompt("Invalid nickname");
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
             serverRMI.sendUpdate(messageBean);
         } else if (controller != null) {
+
+            //The command is forwarded to the controller
             controller.acceptMessage(inputCommand);
         } else {
 
-            //This can happen when a player disconnects(so all other players were disconnected, cleaning up the context) but this player
+            //This can happen when a player disconnects (so all other players were disconnected, cleaning up the context) but this player
             //was still able to send a message to the server.
             logger.debug("Controller not found in executeRMICommand");
         }
@@ -164,11 +171,14 @@ public class Server {
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
         ArrayList<String> players;
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             players = controllerToPlayers.get(gameController);
         }
         if (players != null) {
             for (String player : players) {
+
+                //Set the receiver of the message to the player associated with the game controller
+                messageBean.changeReceiver(player);
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
@@ -187,7 +197,7 @@ public class Server {
      * @param isTrial whether this is a trial game
      */
     public void startGame(ArrayList<String> players, boolean isTrial) {
-        // Create command with game attributes
+        // Create a command with game attributes
         ArrayList<String> attributesList = createGameAttributesList(players, isTrial);
         InputCommand inputCommand = new InputCommand();
         inputCommand.setAttributes(String.join(" ", attributesList)
@@ -196,9 +206,7 @@ public class Server {
     }
 
     /**
-     * Manages the lifecycle of a game session including controller setup,
-     * player registration and message handling.
-     *
+     * Manages the lifecycle of a game session including controller setup,player registration.
      * @param players list of player names participating in the game
      */
     private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) {
@@ -215,7 +223,7 @@ public class Server {
      */
     private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
 
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             controllerToPlayers.put(gameController, players);
             for (String player : players) {
                 playerToControllers.put(player, gameController);
@@ -233,7 +241,7 @@ public class Server {
      */
     public void processGameMessages(MessageBean messageBean, GameController gameController) {
         if (messageBean.getPoison() != null && messageBean.getPoison()) {
-            synchronized (mapsLock) {
+            synchronized (DATALOCK) {
                 ArrayList<String> players = controllerToPlayers.get(gameController);
                 if (players != null) {
                     for (String player : players) {
@@ -288,7 +296,7 @@ public class Server {
      * @param player the name of the player to be added to the crashed players list
      */
     public void addCrashedPlayer(String player) {
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             crashedPlayers.add(player);
         }
     }
@@ -299,7 +307,7 @@ public class Server {
      * @param player the name of the player to be removed from the disconnected players list
      */
     public void removeCrashedPlayer(String player) {
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             crashedPlayers.remove(player);
         }
     }
@@ -311,7 +319,7 @@ public class Server {
      * @param player the name of the player whose occurrences are to be removed
      */
     public void removePlayerOccurences(String player) {
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             playerToControllers.remove(player);
             crashedPlayers.remove(player);
         }
@@ -326,14 +334,14 @@ public class Server {
      * true otherwise
      */
     public boolean lookUpForName(String player) {
-        synchronized (mapsLock) {
+        synchronized (DATALOCK) {
             return playerToControllers.containsKey(player) && !crashedPlayers.contains(player);
         }
     }
 
 
-    public ReentrantLock getMapsLock() {
-        return mapsLock;
+    public ReentrantLock getDATALOCK() {
+        return DATALOCK;
     }
 
 

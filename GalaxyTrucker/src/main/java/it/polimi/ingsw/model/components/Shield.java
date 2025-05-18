@@ -51,7 +51,7 @@ public class Shield extends ShipComponent implements Serializable {
      * This method returns a new ArrayList instance containing the directions stored in the protectedDirections field.
      * @return a new ArrayList containing the directions currently protected by the shield.
      */
-    public ArrayList<Direction> getDirections() {
+    public ArrayList<Direction> getProtectedDirections() {
         return new ArrayList<>(protectedDirections);
     }
 

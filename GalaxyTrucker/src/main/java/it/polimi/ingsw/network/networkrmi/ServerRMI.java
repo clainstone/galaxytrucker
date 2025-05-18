@@ -86,21 +86,14 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             client = viewMap.get(nickname);
             //If client is null means that someone else removed it.
             if (client != null) {
-                viewMap.remove(nickname);
                 ExecutorService myExecutor = executorsMap.get(nickname);
                 if (myExecutor != null) {
-                    executorsMap.remove(nickname);
                     myExecutor.execute(() -> {
-
                         //sends disconnection command inside the controller
                         server.executeRMICommand(inputCommand);
-                        myExecutor.shutdownNow();
                     });
                 }
             }
-        }
-        if (client != null) {
-            notifyDisconnection(inputCommand, client);
         }
     }
 
@@ -180,6 +173,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     logger.debug(e);
                 }
             }
+            else logger.debug("VirtualView is null");
         }
         //Normal update process
         else {
@@ -250,12 +244,13 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 //Sends a command to the controller notifying that the player disconnected
                 InputCommand inputCommand = new InputCommand();
                 inputCommand.setSender(receiver);
-                inputCommand.setCommand(CommandName.DIS);
+                inputCommand.setCommand(CommandName.CRASH);
                 myExecutor.execute(() -> {
                     server.executeRMICommand(inputCommand);
                     myExecutor.shutdownNow();
                 });
             }
+            logger.debug("Player " + receiver + " has crashed");
         }
     }
 
@@ -288,6 +283,5 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             }
         }
     }
-
 
 }

@@ -25,7 +25,6 @@ import java.io.Serializable;
  * or sent as an object with RMI network technology.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(value = {"serializedString", "receiver"})
 public class MessageBean implements Serializable {
     private Game game;
     private String receiver;
@@ -223,6 +222,14 @@ public class MessageBean implements Serializable {
         return receiver;
     }
 
+    /**
+     * Changes the receiver of this message.
+     * @param receiver the nickname of the player to which this message should be sent.
+     */
+    public void changeReceiver(String receiver) {
+        this.receiver = receiver;
+    }
+
     public void setReceiver(String receiver) {
         this.receiver = receiver;
     }
@@ -291,6 +298,7 @@ public class MessageBean implements Serializable {
 
     /**
      * Sets the message ID for this MessageBean.
+     *
      * @param messageId the unique identifier for the message, represented as an Integer.
      */
     public void setMessageId(Integer messageId) {
@@ -299,6 +307,7 @@ public class MessageBean implements Serializable {
 
     /**
      * Retrieves the unique identifier for this message.
+     *
      * @return the message ID, represented as an Integer.
      */
     public Integer getMessageId() {
@@ -307,6 +316,7 @@ public class MessageBean implements Serializable {
 
     /**
      * Retrieves the status code associated with this MessageBean.
+     *
      * @return the status code of this MessageBean, represented as a {@link StatusCode} enum.
      */
     public StatusCode getStatusCode() {
@@ -315,8 +325,8 @@ public class MessageBean implements Serializable {
 
     /**
      * Sets the status code for this MessageBean.
-     * @param statusCode the status code to be assigned, represented as a {@link StatusCode} enum.
      *
+     * @param statusCode the status code to be assigned, represented as a {@link StatusCode} enum.
      */
     public void setStatusCode(StatusCode statusCode) {
         this.statusCode = statusCode;

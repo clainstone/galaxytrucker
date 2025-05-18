@@ -14,10 +14,7 @@ import it.polimi.ingsw.model.Player.Player;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.lang.reflect.Array;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Scanner;
-import java.util.Set;
+import java.util.*;
 
 /**
  * This class manages the visual rendering and command execution for a game,
@@ -150,7 +147,6 @@ public class DrawTUI implements Draw {
     @Override
     public void printPrompt(String prompt, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         updatePlayerView(prompt);
-        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
     /**
@@ -174,21 +170,22 @@ public class DrawTUI implements Draw {
         StringBuilder builder = new StringBuilder();
         builder.append(CYAN);
         builder.append("-".repeat(10)).append(NEWLINE);
-        builder.append("Info : ").append(playerView.getPlayerState().getAction()).append(NEWLINE);
+        builder.append("Info : ").append(playerStateName.getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
         builder.append(">h : help").append(NEWLINE);
+        builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
         if(localCommandRegistry!=null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
         if(remoteCommandRegistry!=null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName()).append(":").append(SPACE)
+                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }

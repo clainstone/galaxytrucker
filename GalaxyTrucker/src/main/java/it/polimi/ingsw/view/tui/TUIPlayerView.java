@@ -84,7 +84,7 @@ public class TUIPlayerView implements PlayerView {
      */
     @Override
     public void updateViewModel(MessageBean message) {
-        new ViewModelUpdater(this, localGame, message).update();
+        new ViewModelUpdater(this, localGame, message, lightPlayerState).update();
     }
 
     /**
@@ -121,8 +121,11 @@ public class TUIPlayerView implements PlayerView {
 
     @Override
     public void disconnect(InputCommand command) throws IOException {
-        if(network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
-        else disconnectFromSocket(command);
+        if(network!=null) {
+            if (network.equals(NetworkTechnology.RMI)) disconnectFromServerRMI(command);
+            else disconnectFromSocket(command);
+        }
+        else lightPlayerState.showError("You are not connected to the server");
     }
 
     @Override
@@ -224,12 +227,6 @@ public class TUIPlayerView implements PlayerView {
 
     public String getLastPromptArrivedFromServer() {
         return lastPromptArrivedFromServer;
-    }
-
-    public void setLastPromptArrivedFromServer(String lastPromptArrivedFromServer) {
-        this.lastPromptArrivedFromServer = lastPromptArrivedFromServer;
-        lightPlayerState.printPrompt(lastPromptArrivedFromServer);
-
     }
 
     /**

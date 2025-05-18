@@ -62,5 +62,9 @@ public class Deck implements Serializable {
         return cards.isEmpty();
     }
 
+    public void setCards(ArrayList<Card> cards) {
+        this.cards = cards;
+    }
+
 
 }
