@@ -21,6 +21,7 @@ public class drawingFakeMain {
     private static final String SLASH = "/";
     private static final String BACKSLASH = "\\";
     private static final String VERTICAL_LINE = "|";
+    private static final String TAB = "\t";
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
     private final String YELLOW = "\u001B[33m";
@@ -77,7 +78,7 @@ public class drawingFakeMain {
         ArrayList<Card> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
         try (
-                FileReader reader = new FileReader(stdPath + "/" + "abandonedShipCards.json");
+                FileReader reader = new FileReader(stdPath + "/" + "planetsCards.json");
                 BufferedReader bufferedReader = new BufferedReader(reader);
         ) {
             tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
@@ -86,7 +87,7 @@ public class drawingFakeMain {
             return ("AAAA ERRORE");
         }
 
-        Card cardToBePrinted = tmp.getFirst();
+        Card cardToBePrinted = tmp.get(0);
         //FINE ZONA TEMPORANEA
 
         cardToBePrinted.accept(printVisitor);
@@ -145,10 +146,10 @@ public class drawingFakeMain {
 
             finalOutput.append(finalAttributes.get(i));
 
-            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+            for(int j = 0; j < totalSpace-(totalSpace/2)-3; j++) {
                 finalOutput.append(SPACE);
             }
-
+            finalOutput.append(TAB);
             finalOutput.append(VERTICAL_LINE);
             finalOutput.append(NEWLINE);
         }

@@ -132,7 +132,10 @@ public class PrintVisitor {
                 attributesBuilder.append(firstPenalty.getLostItems().get() + " travel days lost");
                 break;
             case SHOTS:
-                attributesBuilder.append(firstPenalty.getNumOfShots().get() + " shots incoming");
+                attributesBuilder.append(firstPenalty.getShotsList().size() + " shots incoming");
+
+                //RIGA SOPRA DA SOSTITUIRE CON QUESTA;
+                //attributesBuilder.append(firstPenalty.getNumOfShots().get() + " shots incoming");
                 break;
             case GOODS:
                 attributesBuilder.append(firstPenalty.getLostItems().get() + " goods lost");
@@ -233,7 +236,10 @@ public class PrintVisitor {
                 attributesBuilder.append(secondPenalty.getLostItems().get() + " travel days lost");
                 break;
             case SHOTS:
-                attributesBuilder.append(secondPenalty.getNumOfShots().get() + " shots incoming");
+                attributesBuilder.append(secondPenalty.getShotsList().size() + " shots incoming");
+
+                //RIGA SOPRA DA SOSTITUIRE CON QUESTA;
+                //attributesBuilder.append(secondPenalty.getNumOfShots().get() + " shots incoming");
                 break;
             case GOODS:
                 attributesBuilder.append(firstPenalty.getLostItems().get() + " goods lost");
@@ -334,7 +340,10 @@ public class PrintVisitor {
                 attributesBuilder.append(thirdPenalty.getLostItems().get() + " travel days lost");
                 break;
             case SHOTS:
-                attributesBuilder.append(thirdPenalty.getNumOfShots().get() + " shots incoming");
+                attributesBuilder.append(thirdPenalty.getShotsList().size() + " shots incoming");
+
+                //RIGA SOPRA DA SOSTITUIRE CON QUESTA;
+                //attributesBuilder.append(thirdPenalty.getNumOfShots().get() + " shots incoming");
                 break;
             case GOODS:
                 attributesBuilder.append(firstPenalty.getLostItems().get() + " goods lost");
