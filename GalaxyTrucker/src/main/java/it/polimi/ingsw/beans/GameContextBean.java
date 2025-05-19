@@ -1,8 +1,13 @@
 package it.polimi.ingsw.beans;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.RocketColor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 
 import java.io.Serializable;
@@ -19,7 +24,10 @@ Ogni volta che si passa ad una carta successiva (o passo dalla fase di costruzio
  * Every time that the game skip to the next phase or when a new Card is drawn, an object of this class lose his relevance
  * and a new one need to be initialized.
  */
-public class GameContextBean implements Serializable {
+@JsonIgnoreProperties("logger")
+public class GameContextBean implements Serializable, Cloneable {
+
+    private static transient Logger logger = LogManager.getLogger(GameContextBean.class);
     private String firstDeckHolder;
     private String secondDeckHolder;
     private String thirdDeckHolder;
@@ -34,11 +42,55 @@ public class GameContextBean implements Serializable {
     private Boolean someoneSaidStart;
     private Integer currentTimerPosition;
     private Card currentCard;
+    private CardDTO currentCardDTO;
     private Criterion currentCriterion;
 
 
     public GameContextBean() {
     }
+
+
+    public synchronized GameContextBean clone() {
+        try {
+            toDTO();
+
+            GameContextBean clone = (GameContextBean) super.clone();
+            clone.firstDeckHolder = this.firstDeckHolder;
+            clone.secondDeckHolder = this.secondDeckHolder;
+            clone.thirdDeckHolder = this.thirdDeckHolder;
+            clone.remainingPlanet = new HashMap<>(this.remainingPlanet);
+            clone.isAbandonedShipTaken = this.isAbandonedShipTaken;
+            clone.isAbandonedStationTaken = this.isAbandonedStationTaken;
+            clone.currentMeteor = this.currentMeteor;
+            clone.currentCombatZonePenalty = this.currentCombatZonePenalty;
+            clone.currentAttackedPlayer = this.currentAttackedPlayer;
+            clone.currentCannonFire = this.currentCannonFire;
+            clone.currentCardDTO = this.currentCardDTO.clone();
+            clone.remainingRocketColor = new ArrayList<>(this.remainingRocketColor);
+            clone.someoneSaidStart = this.someoneSaidStart;
+            clone.currentTimerPosition = this.currentTimerPosition;
+            clone.currentCriterion = this.currentCriterion;
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Error during clone");
+            throw new RuntimeException();
+        }
+
+    }
+
+
+    public void toDTO() {
+        if (currentCard != null) {
+            currentCardDTO = currentCard.toDTO();
+        }
+    }
+
+    public void toEntity() {
+        if (currentCardDTO != null) {
+            currentCard = currentCardDTO.toEntity();
+        }
+    }
+
 
     /**
      * Retrieves the nickname of the player who is holding the first deck right now
@@ -85,6 +137,7 @@ public class GameContextBean implements Serializable {
 
     /**
      * Gets the list of free planets during planet Card activation. A planet is free if nobody has chosen it
+     *
      * @return the reference to the list of these planets
      */
     public HashMap<Integer, Planet> getRemainingPlanet() {
@@ -94,7 +147,7 @@ public class GameContextBean implements Serializable {
     /**
      * Sets the list of free planets
      */
-    public void setRemainingPlanet(HashMap<Integer,Planet> remainingPlanet) {
+    public void setRemainingPlanet(HashMap<Integer, Planet> remainingPlanet) {
         this.remainingPlanet = remainingPlanet;
     }
 
@@ -155,14 +208,15 @@ public class GameContextBean implements Serializable {
     }
 
     /**
-     *Retrieves the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
+     * Retrieves the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
      * an enemy Card, like Smugglers, Pirates and Slavers
      */
     public String getCurrentAttackedPlayer() {
         return currentAttackedPlayer;
     }
+
     /**
-     *Sets the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
+     * Sets the nickname of the player that is going to be attacked by an enemy. This attribute is set every time is being processed
      * an enemy Card, like Smugglers, Pirates and Slavers
      */
     public void setCurrentAttackedPlayer(String currentAttackedPlayer) {
@@ -170,14 +224,14 @@ public class GameContextBean implements Serializable {
     }
 
     /**
-     *Gets the current CannonFire object that is going to hit players.
+     * Gets the current CannonFire object that is going to hit players.
      */
     public CannonFire getCurrentCannonFire() {
         return currentCannonFire;
     }
 
     /**
-     *Sets the CannonFire object that is going to hit players
+     * Sets the CannonFire object that is going to hit players
      */
     public void setCurrentCannonFire(CannonFire currentCannonFire) {
         this.currentCannonFire = currentCannonFire;
@@ -218,6 +272,7 @@ public class GameContextBean implements Serializable {
 
     /**
      * Retrieves the current Criterion being applied in the game context.
+     *
      * @return the current Criterion, which represents a specific attribute in the game like CREW, FIREPOWER, or ENGINEPOWER
      */
     public Criterion getCurrentCriterion() {
@@ -226,8 +281,9 @@ public class GameContextBean implements Serializable {
 
     /**
      * Sets the current Criterion being applied in the game context.
+     *
      * @param currentCriterion the Criterion to set, which represents a specific
-     * attribute in the game like CREW, FIREPOWER, or ENGINEPOWER
+     *                         attribute in the game like CREW, FIREPOWER, or ENGINEPOWER
      */
     public void setCurrentCriterion(Criterion currentCriterion) {
         this.currentCriterion = currentCriterion;

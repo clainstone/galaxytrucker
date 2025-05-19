@@ -21,7 +21,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 
-public class Game implements Serializable {
+public class Game implements Serializable,Cloneable {
     private FlightBoard flightBoard;
 
     private ArrayList<Player> activePlayerList; //current players
