@@ -57,6 +57,7 @@ public class ShipComponentTest {
     @Test
     public void testNullRotate(){
         assertThrows(IllegalArgumentException.class, ()-> cannon.rotate(null));
+        assertThrows(IllegalArgumentException.class, ()-> cannon.rotate(RotateDirection.valueOf("test")));
     }
 
     @Test
