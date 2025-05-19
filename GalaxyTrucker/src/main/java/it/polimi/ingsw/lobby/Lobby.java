@@ -13,7 +13,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 /**
  * Represents a singular Lobby. It is created by a player, which is the first to join it. He also decides the number of players for this Lobby (between 2 and 4).
@@ -31,9 +30,11 @@ public class Lobby {
     private boolean isOpen = false;
     private boolean gameCreation = false;
     public static Logger logger = LogManager.getLogger(Lobby.class);
+
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
      * where he needs to choose the number of players, and if he desires to start(eventually) a trial game.
+     *
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
@@ -104,13 +105,14 @@ public class Lobby {
      * @param inputCommand the input command containing information such as the sender's details
      */
     public void registerPlayer(InputCommand inputCommand) {
+        stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
+        players.add(inputCommand.getSender());
         logger.debug("Registering non host player " + inputCommand.getSender());
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         messageBean.setPlayerStateName(PlayerStateName.WAIT);
         messageBean.setPrompt("Waiting for other players to join");
         send(messageBean);
-        stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
-        players.add(inputCommand.getSender());
+
         if (players.size() == maxPlayers) {
             gameCreation = true;
             isOpen = false;
@@ -166,7 +168,7 @@ public class Lobby {
     }
 
     public void send(MessageBean messageBean) {
-        for(String player : players) {
+        for (String player : players) {
             messageBean.setReceiver(player);
             lobbyController.sendLobbyUpdate(messageBean);
         }
@@ -191,30 +193,49 @@ public class Lobby {
     }
 
     /**
+     * Handles the disconnection of all players from the lobby.
      *
-     * @param inputCommand
+     * @param inputCommand The command that triggered the disconnection, potentially containing relevant data (though not explicitly used in this snippet).
      */
     public void disconnect(InputCommand inputCommand) {
+        for (String player : players) {
+
+            // Send a notification to the current player to initiate their disconnection sequence.
+            notifyPlayerDisconnection(player);
+        }
+
+        // Iterate through a copy of players list to safely remove players.
         for (String player : new ArrayList<>(players)) {
             removePlayer(player);
         }
+
+        // Instruct the lobby controller to remove this lobby
         lobbyController.removeLobby(this);
     }
 
+
     /**
-     * Removes a player from the lobby and notifies the lobby controller.
-     * @param player the player to remove
+     * Notify the player about the disconnection event
+     *
+     * @param player The nickname of the player to notify.
+     */
+    private void notifyPlayerDisconnection(String player) {
+
+        MessageBean messageBean = new MessageBean(player);
+        messageBean.setPoison(true);
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
+        send(messageBean);
+    }
+
+
+    /**
+     * Removes a player from the lobby's internal data structures and notifies the lobby controller.
+     * @param player The nickname of the player to remove.
      */
     private void removePlayer(String player) {
         stateMap.remove(player);
         players.remove(player);
         lobbyController.removePlayerOccurences(player);
-        MessageBean messageBean = new MessageBean(player);
-
-        //notify to ServerSocket/ServerRMI that the connection with this player should be closed.
-        messageBean.setPoison(true);
-        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
-        send(messageBean);
     }
 
 
@@ -226,6 +247,7 @@ public class Lobby {
      * Determines if the lobby is in the setup phase.
      * The lobby is considered to be setting up if there is exactly one player
      * and that player is in the state of choosing the number of players.
+     *
      * @return {@code true} if the lobby has one player and the player's state is
      * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
      */
@@ -237,9 +259,10 @@ public class Lobby {
 
     /**
      * Checks if the game is currently being created.
+     *
      * @return {@code true} if the game creation process is ongoing, otherwise {@code false}.
      */
-    public boolean isGameBeingCreated(){
+    public boolean isGameBeingCreated() {
         return gameCreation;
     }
 }

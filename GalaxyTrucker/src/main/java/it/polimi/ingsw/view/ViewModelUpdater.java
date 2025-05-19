@@ -2,6 +2,7 @@ package it.polimi.ingsw.view;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
@@ -27,6 +28,12 @@ public class ViewModelUpdater {
     private final ViewModel viewModel;
     private MessageBean messageBean;
     private LightPlayerState lightPlayerState;
+    private CommandRegistry arrivedCommandRegistry;
+    private StatusCode statusCode;
+    private Integer messageID;
+    private PlayerStateName playerStateName;
+
+    private String arrivedPrompt;
 
     public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean, LightPlayerState lightPlayerState) {
         this.playerView = playerView;
@@ -53,12 +60,10 @@ public class ViewModelUpdater {
                 //triggerTimer();
                 updateAttributeExtractorVisitor();
                 updateFlightBoard();
-                updateCommandRegistry();
                 singlePlayerUpdate();
 
-                if (messageBean.getPrompt() != null || messageBean.getPlayerStateName() != null) {
-                    lightPlayerState.drawHelpMessage();
-                }
+                displayUpdate();
+
                 logger.debug("Updating view model");
             }
         }
@@ -66,6 +71,15 @@ public class ViewModelUpdater {
             e.printStackTrace();
         }
     }
+
+    /**
+     * Informs the player view to display the help message associated with the player's current state.
+     */
+    private void displayUpdate(){
+
+        lightPlayerState.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID);
+    }
+
 
     /**
      * Updates the instance of the local flight board.
@@ -162,8 +176,6 @@ public class ViewModelUpdater {
     /**
      * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
      * with the lists of active and defeated players in the game's current state.
-     * If no matching player is found in either list, this indicates a potential race condition, and an
-     * error is logged.
      */
     private void updatePlayer() {
         if (messageBean.getPlayer() != null) {
@@ -186,13 +198,14 @@ public class ViewModelUpdater {
                     return;
                 }
             }
-            logger.error("Race condition detected, player not found in any list. Player nickname:", updatedPlayer.getNickname());
+            throw new RuntimeException("Race condition detected");
         }
     }
 
 
     /**
-     * Updates the game state within the ViewModel using the latest game data from the MessageBean.
+     * Updates all the local game state within the ViewModel using the latest game data from the MessageBean.
+     * This is commonly used to send data at the beginning of the game or when a player reconnects after a crash.
      */
     private void updateAllGame() {
         if (messageBean.getGame() != null) {
@@ -207,18 +220,31 @@ public class ViewModelUpdater {
      * Updates the player-specific data if the message receiver matches the player's nickname.
      * This method verifies that the receiver of the {@code MessageBean} is not null. If the receiver matches
      * the nickname of the player associated with the {@code PlayerView}, the method updates the player's
-     * view with the latest prompt and transitions the player to the appropriate state.
+     * with his private infos
      *
-     * @throws NullPointerException if the receiver in the {@code MessageBean} is null
      */
     private void singlePlayerUpdate() {
 
-        if (messageBean.getPromptReceiver()!=null &&messageBean.getPromptReceiver().equals(playerView.getNickname())) {
+        if (messageBean.getPromptReceiver()!=null && messageBean.getPromptReceiver().equals(playerView.getNickname())) {
+
+            //The information in the messageBean is for the player associated with the playerView.
             setPlayerState();
             updateLastArrivedPrompt();
+            updateCommandRegistry();
+            updateStatusCode();
+            updateMessageID();
+        }
+        else if(messageBean.getPromptReceiver()!=null && !messageBean.getPromptReceiver().equals(playerView.getNickname())){
+
+            //The information in the messageBean is not for the player associated with the playerView.
+            this.playerStateName = null;
+            this.arrivedPrompt = null;
+            this.arrivedCommandRegistry = null;
+            this.statusCode = null;
+            this.messageID = null;
         }
 
-        //If messageBean.isPromptForAll() returns true all players should receive that prompt.
+        //If messageBean.isPromptForAll() returns true all players should see that prompt.
         else if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
@@ -227,39 +253,73 @@ public class ViewModelUpdater {
     /**
      * Updates the player's view with the latest prompt received from the server.
      * This method retrieves the prompt from the {@code MessageBean} object and, if not null,
-     * updates the player's view by invoking {@code setLastPromptArrivedFromServer} on the {@code PlayerView}.
+     * saves it in the state variable of this class.
      */
     private void updateLastArrivedPrompt() {
         String prompt = messageBean.getPrompt();
-        if (prompt != null) {
-            lightPlayerState.printPrompt(messageBean.getPrompt());
+        if(prompt!=null){
+            arrivedPrompt = prompt;
         }
+        else{
+            arrivedPrompt = null;
+        }
+
     }
 
     /**
      * Updates the player's state based on the information available in the associated message bean.
-     * The method retrieves the player's new state from the message bean and, if valid, transitions
-     * the player's view to the corresponding state. The state transition involves creating a new
-     * instance of the state using the factory method provided by {@code PlayerStateName} and updating
-     * the player view with the newly instantiated state.
+     * The method retrieves the player's new state from the message bean and, if not null, saves it in the
+     * state variable of this class.
      */
     private void setPlayerState() {
-        // Get the player state name from the message bean
         PlayerStateName playerStateName = messageBean.getPlayerStateName();
-        if (playerStateName != null) {
-            playerView.transition(playerStateName);
+        if(playerStateName!=null) {
+            this.playerStateName = messageBean.getPlayerStateName();
+        }
+        else{
+            this.playerStateName = null;
         }
     }
 
     /**
      * Updates the command registry associated with the player's view using the latest data
      * from the message bean.
-     * This method ensures the player's view remains synchronized with the most recent
-     * command registry provided by the server.
+     * This method retrieves the command registry from the message bean and, if not null,
+     * saves it in the state variable of this class. When the update process is ended, this information
+     * is passed to the {@code LightPlayerState} object associated with the player's view.
      */
     private void updateCommandRegistry() {
-        if (messageBean.getCommandRegistry() != null) {
-            playerView.setRemoteCommandRegistry(messageBean.getCommandRegistry());
+        CommandRegistry commandRegistry = messageBean.getCommandRegistry();
+        if(commandRegistry!=null) {
+            arrivedCommandRegistry = commandRegistry;
+        }
+        else{
+            arrivedCommandRegistry = null;
+        }
+    }
+
+
+    /**
+     * Updates the state variable of this class associated with the status code of every player request with the value
+     * present in the message bean. If null, let it as null.
+     */
+    private void updateStatusCode(){
+        StatusCode statusCode = messageBean.getStatusCode();
+        if(statusCode!=null){
+            this.statusCode = statusCode;
+        }
+        else{
+            this.statusCode = null;
+        }
+    }
+
+    private void updateMessageID(){
+        Integer messageID = messageBean.getMessageId();
+        if(messageID!=null){
+            this.messageID = messageID;
+        }
+        else{
+            this.messageID = null;
         }
     }
 

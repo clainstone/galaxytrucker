@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.gui;
 
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.Draw;
@@ -32,8 +33,11 @@ public class DrawGUI implements Draw {
 
     }
 
+
+
     @Override
-    public void printPrompt(String string, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
+                              CommandRegistry localCommandRegistry,StatusCode statusCode, Integer messageID) {
 
     }
 }
