@@ -62,9 +62,22 @@ public class GameController implements Controller {
             playersControllerMap.put(player.getNickname(), playerFiniteStateMachine);
         }
         for(PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
+            sendAllGameModel(playerFiniteStateMachine.getPlayerName());
             playerFiniteStateMachine.startExecution();
         }
     }
+
+    /**
+     * Sends the game model to the player in the game for the first time
+     * @param player the player to whom the game model is to be sent
+     */
+    private void sendAllGameModel(String player){
+        MessageBean messageBean = new MessageBean(player);
+        messageBean.setGame(game);
+        sendMessage(messageBean);
+    }
+
+
 
     /**
      * Sends the message to the player who is the sender of this message
@@ -84,6 +97,8 @@ public class GameController implements Controller {
     public void sendMessage(MessageBean message) {
         server.processGameMessages(message, this);
         logger.debug("Sending message: {}", message.getPrompt());
+        logger.debug("Message sent to: {}", message.getPromptReceiver());
+        logger.debug("The PlayerState sent is" + message.getPlayerStateName());
     }
 
     /**

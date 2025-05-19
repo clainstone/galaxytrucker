@@ -77,7 +77,10 @@ public abstract class TurnHandler {
      */
     Runnable runnable2 = new Runnable() {
         @Override
-        public void run() {start();};
+        public void run() {
+            start();
+            logger.debug("Running start method of a Turnhandler");
+        };
     };
 
     /**

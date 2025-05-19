@@ -1,11 +1,5 @@
 package it.polimi.ingsw.beans;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
@@ -27,6 +21,7 @@ import java.io.Serializable;
 public class MessageBean implements Serializable {
     private Game game;
     private String receiver;
+    private String promptReceiver;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;
 
@@ -85,7 +80,7 @@ public class MessageBean implements Serializable {
     }
 
     public MessageBean(Player receiver) {
-        this.receiver = receiver.getNickname(); //to change promptReceivers it's necessary to call setPromptReceivers
+        this.promptReceiver = receiver.getNickname(); //to change promptReceivers it's necessary to call setPromptReceivers
     }
 
     /**
@@ -94,7 +89,7 @@ public class MessageBean implements Serializable {
      * @param nickname the nickname of the player receiving this Message
      */
     public MessageBean(String nickname) {
-        this.receiver = nickname;
+        this.promptReceiver = nickname;
     }
 
 
@@ -128,24 +123,6 @@ public class MessageBean implements Serializable {
 
     public void setGame(Game game) {
         this.game = game.clone();
-    }
-
-    /**
-     * Sets the updated ship to send to the specified player client
-     *
-     * @param ship
-     */
-    public void setShip(Ship ship) {
-        this.ship = ship.clone();
-    }
-
-    /**
-     * Gets the ship available to the specified player in this state.
-     *
-     * @return
-     */
-    public Ship getShip() {
-        return ship;
     }
 
 
@@ -211,15 +188,15 @@ public class MessageBean implements Serializable {
     }
 
     /**
-     * Changes the receiver of this message.
+     * Sets the receiver of this message.
      * @param receiver the nickname of the player to which this message should be sent.
      */
-    public void changeReceiver(String receiver) {
+    public void setReceiver(String receiver) {
         this.receiver = receiver;
     }
 
-    public void setReceiver(String receiver) {
-        this.receiver = receiver;
+    public String getPromptReceiver() {
+        return promptReceiver;
     }
 
     public void setPoison(Boolean poisonGame) {

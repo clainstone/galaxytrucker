@@ -15,42 +15,48 @@ public class Penalty implements Serializable {
     private Optional<Integer> lostItems;
     private Optional<Integer> numOfShots;
     private ArrayList<CannonFire> shotsList;
-    public Penalty() {}
+
+    public Penalty() {
+    }
 
     public PenaltyType getType() {
         return type;
     }
+
     public void setType(PenaltyType type) {
-       this.type = type;
+        this.type = type;
     }
 
-    public Optional<Integer> getLostItems(){
-       return lostItems;
+    public Optional<Integer> getLostItems() {
+        return lostItems;
     }
+
     public void setLostItems(Integer lostItems) {
-       this.lostItems = Optional.ofNullable(lostItems);
+        this.lostItems = Optional.ofNullable(lostItems);
     }
 
-    public Optional<Integer> getNumOfShots(){
-       return numOfShots;
+    public Optional<Integer> getNumOfShots() {
+        return numOfShots;
     }
+
     public void setNumOfShots(Integer numOfShots) {
-       this.numOfShots = Optional.ofNullable(numOfShots);
+        this.numOfShots = Optional.ofNullable(numOfShots);
     }
 
-    public ArrayList<CannonFire> getShotsList(){
-       return shotsList;
-    }
-    public void setShotsList(ArrayList<CannonFire> shotsList){
-       this.shotsList = shotsList;
+    public ArrayList<CannonFire> getShotsList() {
+        return shotsList;
     }
 
-    public PenaltyDTO toDTO(){
+    public void setShotsList(ArrayList<CannonFire> shotsList) {
+        this.shotsList = shotsList;
+    }
+
+    public PenaltyDTO toDTO() {
         PenaltyDTO dto = new PenaltyDTO();
         dto.setType(type);
-        dto.setLostItems(lostItems.orElse(null));
-        dto.setNumOfShots(numOfShots.orElse(null));
-        dto.setShotsList(shotsList);
+        if (lostItems != null) dto.setLostItems(lostItems.orElse(null));
+        if (numOfShots != null) dto.setNumOfShots(numOfShots.orElse(null));
+        if (shotsList != null) dto.setShotsList(shotsList);
         return dto;
     }
 

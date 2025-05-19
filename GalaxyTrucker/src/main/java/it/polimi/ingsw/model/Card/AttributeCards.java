@@ -10,6 +10,7 @@ import java.util.*;
 
 /**
  * Abstraction that describes cards that have attributes in common
+ *
  * @author Alessandro Palliccia
  */
 
@@ -21,16 +22,21 @@ public abstract class AttributeCards extends Card implements Serializable {
     private Optional<Integer> requiredCrewMembers;
     private Optional<Integer> lostGoods;
 
-    public AttributeCards(){}
+    public AttributeCards() {
+    }
 
     public void setLostDays(Integer lostDays) {
         this.lostDays = Optional.ofNullable(lostDays);
     }
-    public Optional<Integer> getLostDays() { return lostDays; }
+
+    public Optional<Integer> getLostDays() {
+        return lostDays;
+    }
 
     public void setGainedCredits(Integer gainedCredits) {
         this.gainedCredits = Optional.ofNullable(gainedCredits);
     }
+
     public Optional<Integer> getGainedCredits() {
         return gainedCredits;
     }
@@ -38,6 +44,7 @@ public abstract class AttributeCards extends Card implements Serializable {
     public void setLostCrewMembers(Integer lostCrewMembers) {
         this.lostCrewMembers = Optional.ofNullable(lostCrewMembers);
     }
+
     public Optional<Integer> getLostCrewMembers() {
         return lostCrewMembers;
     }
@@ -45,6 +52,7 @@ public abstract class AttributeCards extends Card implements Serializable {
     public void setRequiredCannonStrength(Integer requiredCannonStrength) {
         this.requiredCannonStrength = Optional.ofNullable(requiredCannonStrength);
     }
+
     public Optional<Integer> getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
@@ -52,6 +60,7 @@ public abstract class AttributeCards extends Card implements Serializable {
     public void setRequiredCrewMembers(Integer requiredCrewMembers) {
         this.requiredCrewMembers = Optional.ofNullable(requiredCrewMembers);
     }
+
     public Optional<Integer> getRequiredCrewMembers() {
         return requiredCrewMembers;
     }
@@ -59,12 +68,14 @@ public abstract class AttributeCards extends Card implements Serializable {
     public void setLostGoods(Integer lostGoods) {
         this.lostGoods = Optional.of(lostGoods);
     }
+
     public Optional<Integer> getLostGoods() {
         return lostGoods;
     }
 
     /**
      * This method is used for testing purposes
+     *
      * @return String converted value of this
      */
     @Override
@@ -94,14 +105,14 @@ public abstract class AttributeCards extends Card implements Serializable {
      * @param cardDTO the {@code AttributeCardsDTO} instance to populate
      * @return the populated {@code AttributeCardsDTO} instance
      */
-    public CardDTO toDTO(AttributeCardsDTO cardDTO){
+    public CardDTO toDTO(AttributeCardsDTO cardDTO) {
         super.toDTO(cardDTO);
-        cardDTO.setLostDays(lostDays.orElse(null));
-        cardDTO.setGainedCredits(gainedCredits.orElse(null));
-        cardDTO.setLostCrewMembers(lostCrewMembers.orElse(null));
-        cardDTO.setRequiredCannonStrength(requiredCannonStrength.orElse(null));
-        cardDTO.setRequiredCrewMembers(requiredCrewMembers.orElse(null));
-        cardDTO.setLostGoods(lostGoods.orElse(null));
+        if (lostDays != null) cardDTO.setLostDays(lostDays.orElse(null));
+        if (gainedCredits != null) cardDTO.setGainedCredits(gainedCredits.orElse(null));
+        if (lostCrewMembers != null) cardDTO.setLostCrewMembers(lostCrewMembers.orElse(null));
+        if (requiredCannonStrength != null) cardDTO.setRequiredCannonStrength(requiredCannonStrength.orElse(null));
+        if (requiredCrewMembers != null) cardDTO.setRequiredCrewMembers(requiredCrewMembers.orElse(null));
+        if (lostGoods != null) cardDTO.setLostGoods(lostGoods.orElse(null));
         return cardDTO;
 
     }
