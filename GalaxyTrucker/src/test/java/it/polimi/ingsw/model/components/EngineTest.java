@@ -14,29 +14,25 @@ public class EngineTest {
 
     @BeforeEach
     public void setUp(){
-        engine = new Engine(new Side(), new Side(), new Side(), new Side(), false);
+        engine = new Engine(
+                    new Side(),
+                    new Side(),
+                    new Side(),
+                    new Side(),
+                    false);
     }
-/*
+
     @Test
-    public void testGetSetEngine(){
-        engine.setIsDouble(true);
-        assertTrue(engine.IsDouble());
-        engine.activate();
-        assertTrue(engine.isActive());
-        engine.deactivate();
-        assertFalse(engine.isActive());
-    }
-*/
-    @Test
-    public void testCalculateBattery() {
+    public void generalTest() {
         engine.activate();
         engine.setIsDouble(true);
+        assertTrue(engine.isDouble());
         assertEquals(2, engine.calculatePower());
         engine.deactivate();
         assertEquals(1, engine.calculatePower());
         engine.activate();
         engine.setIsDouble(false);
+        assertFalse(engine.isDouble());
         assertEquals(1, engine.calculatePower());
     }
-
 }

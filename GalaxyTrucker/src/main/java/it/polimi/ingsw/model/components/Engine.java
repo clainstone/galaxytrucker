@@ -8,8 +8,8 @@ import java.io.Serializable;
  */
 
 public class Engine extends ShipComponent implements Serializable {
-    private boolean isDouble;
     private boolean isActive;
+    private boolean isDouble;
 
     /**
      * Constructor of Engine
@@ -39,15 +39,15 @@ public class Engine extends ShipComponent implements Serializable {
 
     /**
      * Activate the Engine
-     *
-     * @return
      */
-    public void activate() { isActive = true;
+    public void activate() {
+        isActive = true;
     }
     /**
      * Deactivate the Engine
      */
     public void deactivate() { isActive = false; }
+
     public boolean isActive() { return isActive; }
 
     public void setIsDouble(boolean value) {
