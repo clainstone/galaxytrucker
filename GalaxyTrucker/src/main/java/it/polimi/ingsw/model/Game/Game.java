@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 
 public class Game implements Serializable,Cloneable {
@@ -58,6 +59,68 @@ public class Game implements Serializable,Cloneable {
      */
     public Game() {
     }
+
+    public Game clone(){
+        try {
+
+            //Converts the game class and all its subclasses in a DTO serializable version
+            toDTO();
+
+            Game clone = (Game) super.clone();
+            synchronized (this){
+
+                //Shallow copy of these lists
+                clone.activePlayerList = new ArrayList<>(this.activePlayerList);
+                clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
+                clone.playerNickList = new ArrayList<>(this.playerNickList);
+            }
+
+            //Makes the deep copy of Player objects in these lists
+            clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
+                  collect(Collectors.toCollection(ArrayList::new));
+            clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
+                    collect(Collectors.toCollection(ArrayList::new));
+
+            clone.flightBoard = this.flightBoard.clone();
+            clone.isTrial = this.isTrial;
+            clone.gameContextBean = this.getGameContextBean().clone();
+            clone.attributeExtractorVisitor = this.attributeExtractorVisitor;
+
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported");
+            throw new RuntimeException();
+        }
+    }
+
+    public void toDTO(){
+        flightBoard.toDTO();
+        ArrayList<Player> activePlayerListCopy;
+        ArrayList<Player> defeatedPlayersListCopy;
+        synchronized (this) {
+            activePlayerListCopy = new ArrayList<>(activePlayerList);
+            defeatedPlayersListCopy = new ArrayList<>(defeatedPlayersList);
+        }
+            for (Player player : activePlayerListCopy) {
+                player.toDTO();
+            }
+            for (Player player : defeatedPlayersListCopy) {
+                player.toDTO();
+        }
+        gameContextBean.toDTO();
+    }
+
+    public void toEntity(){
+        flightBoard.toEntity();
+        for(Player player : activePlayerList){
+            player.toEntity();
+        }
+        for(Player player : defeatedPlayersList){
+            player.toEntity();
+        }
+        gameContextBean.toEntity();
+    }
+
 
     /**
      * Retrieves the current instance of the FlightBoard associated with the game.

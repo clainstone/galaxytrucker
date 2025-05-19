@@ -67,7 +67,9 @@ public class Ship implements Serializable, Cloneable {
     }
 
     public void toDTO(){
-        shipGrid.toDTO();
+        synchronized (LOCK) {
+            shipGrid.toDTO();
+        }
     }
 
     public void toEntity(){

@@ -117,8 +117,10 @@ public class Player implements Serializable, Cloneable {
      * preparing them for serialization.
      */
     public void toDTO(){
-        ship.toDTO();
-        playerHandDTO = hand.toDTO();
+        synchronized (PLAYER_LOCK) {
+            ship.toDTO();
+            playerHandDTO = hand.toDTO();
+        }
     }
 
     /**

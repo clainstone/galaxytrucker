@@ -114,7 +114,7 @@ public class FlightBoard implements Serializable, Cloneable {
      * This method is called before serialization to convert the transient fields into their
      * corresponding DTO representations.
      */
-    public void toDTO(){
+    public synchronized void toDTO(){
         firstDeckDTO = firstDeck.toDTO();
         secondDeckDTO = secondDeck.toDTO();
         thirdDeckDTO = thirdDeck.toDTO();

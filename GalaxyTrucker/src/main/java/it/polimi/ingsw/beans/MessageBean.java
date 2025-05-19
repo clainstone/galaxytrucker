@@ -107,10 +107,6 @@ public class MessageBean implements Serializable {
         this.prompt = prompt;
     }
 
-    public void setOutPutMessage(String prompt) {
-        this.prompt = prompt;
-    }
-
     public ShipComponent getDrawnUncoveredTile() {
         return drawnUncoveredTile;
     }
@@ -128,11 +124,12 @@ public class MessageBean implements Serializable {
     }
 
     public Game getGame() {
-        return game;
+        this.game.toEntity();
+        return this.game;
     }
 
     public void setGame(Game game) {
-        this.game = game;
+        this.game = game.clone();
     }
 
     /**
@@ -141,7 +138,7 @@ public class MessageBean implements Serializable {
      * @param ship
      */
     public void setShip(Ship ship) {
-        this.ship = ship;
+        this.ship = ship.clone();
     }
 
     /**
@@ -150,21 +147,19 @@ public class MessageBean implements Serializable {
      * @return
      */
     public Ship getShip() {
+        ship.toEntity();
         return ship;
     }
 
 
-    //Debug
-    public void serializeAndPrint() throws JsonMappingException, JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper();
-        System.out.println(mapper.registerModule(new Jdk8Module()).writeValueAsString(this) + "\n\n");
-    }
+
 
 
     /**
      * Gets the current GameContextBean used to memorize temporary variables like cards processing status
      */
     public GameContextBean getGameContextBean() {
+        gameContextBean.toEntity();
         return gameContextBean;
     }
 
@@ -172,7 +167,7 @@ public class MessageBean implements Serializable {
      * Sets the GameContextBean that is used to store temporary game variables, such as Card processing status.
      */
     public void setGameContextBean(GameContextBean gameContextBean) {
-        this.gameContextBean = gameContextBean;
+        this.gameContextBean = gameContextBean.clone();
     }
 
 
@@ -203,19 +198,21 @@ public class MessageBean implements Serializable {
     }
 
     public Player getPlayer() {
+        player.toEntity();
         return player;
     }
 
     public void setPlayer(Player player) {
-        this.player = player;
+        this.player = player.clone();
     }
 
     public FlightBoard getFlightBoard() {
+        flightBoard.toEntity();
         return flightBoard;
     }
 
     public void setFlightBoard(FlightBoard flightBoard) {
-        this.flightBoard = flightBoard;
+        this.flightBoard = flightBoard.clone();
     }
 
     public String getReceiver() {

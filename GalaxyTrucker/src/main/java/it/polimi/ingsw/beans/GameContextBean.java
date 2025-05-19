@@ -79,7 +79,7 @@ public class GameContextBean implements Serializable, Cloneable {
     }
 
 
-    public void toDTO() {
+    public synchronized void toDTO() {
         if (currentCard != null) {
             currentCardDTO = currentCard.toDTO();
         }
