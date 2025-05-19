@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Represents the abstraction of the grid where ship component are placed. This class exposes method
@@ -27,7 +28,7 @@ import java.util.*;
  * @author Alessandro Palliccia, Pietro Pallotta
  */
 @JsonIgnoreProperties("configuration")
-public class ShipGrid implements Serializable {
+public class ShipGrid implements Serializable, Cloneable {
 
     private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
 
@@ -58,6 +59,7 @@ public class ShipGrid implements Serializable {
     private ArrayList<Direction> protectedDirections;
 
     public ShipGrid(boolean isTrialGame) {
+
         this.cannons = new ArrayList<>();
         this.cabins = new ArrayList<>();
         this.shields = new ArrayList<>();
@@ -82,16 +84,68 @@ public class ShipGrid implements Serializable {
     public ShipGrid() {
     }
 
+    public ShipGrid clone() {
+        try {
+
+            //Converts the class into a serializable version
+            toDTO();
+
+            ShipGrid clone = (ShipGrid) super.clone();
+            if (this.shields != null)
+                clone.shields = this.shields.stream().map(Shield::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.cannons != null)
+                clone.cannons = this.cannons.stream().map(Cannon::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.batteries != null)
+                clone.batteries = this.batteries.stream().map(Battery::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.engines != null)
+                clone.engines = this.engines.stream().map(Engine::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.cargoBayes != null)
+                clone.cargoBayes = this.cargoBayes.stream().map(CargoBay::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.cabins != null)
+                clone.cabins = this.cabins.stream().map(Cabin::clone).collect(Collectors.toCollection(ArrayList::new));
+
+            clone.isPurpleAlienPresent = this.isPurpleAlienPresent;
+            clone.isBrownAlienPresent = this.isBrownAlienPresent;
+            clone.firePower = this.firePower;
+            clone.enginePower = this.enginePower;
+            clone.protectedDirections = new ArrayList<>(this.protectedDirections);
+
+            if (this.forbiddenCoordinates != null) cloneForbiddenCoordinates(clone);
+            if (this.configurationNoOptional != null) cloneConfigurationNoOptional(clone);
+
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported");
+            throw new RuntimeException();
+        }
+    }
+
+    private void cloneForbiddenCoordinates(ShipGrid clone) {
+        clone.forbiddenCoordinates = new ArrayList<>();
+        for (ArrayList<Boolean> row : forbiddenCoordinates) {
+            clone.forbiddenCoordinates.add(new ArrayList<>(row));
+        }
+    }
+
+    private void cloneConfigurationNoOptional(ShipGrid clone) {
+        clone.configurationNoOptional = new ArrayList<>();
+        for (ArrayList<ShipComponent> row : configurationNoOptional) {
+            clone.configurationNoOptional.add(new ArrayList<>(row).stream().map(ShipComponent::clone).
+                    collect(Collectors.toCollection(ArrayList::new)));
+        }
+    }
+
+
     /**
      * Converts the main configuration grid to a serializable format by removing Optional wrappers.
      * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
      */
-    public void toDTO(){
+    public void toDTO() {
         ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
 
-        for(ArrayList<Optional<ShipComponent>> row : configuration){
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
             ArrayList<ShipComponent> tmp = new ArrayList<>();
-            for(Optional<ShipComponent> cell : row){
+            for (Optional<ShipComponent> cell : row) {
                 if (cell.isPresent()) {
                     tmp.add(cell.get());
                 } else {
@@ -107,11 +161,11 @@ public class ShipGrid implements Serializable {
      * Converts the serializable configuration grid back to the main configuration with Optional wrappers.
      * Creates a new 2D ArrayList where null values are replaced with Optional.empty() and.
      */
-    public void toEntity(){
+    public void toEntity() {
         ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
-        for(ArrayList<ShipComponent> row : configurationNoOptional){
+        for (ArrayList<ShipComponent> row : configurationNoOptional) {
             ArrayList<Optional<ShipComponent>> tmp = new ArrayList<>();
-            for(ShipComponent cell : row){
+            for (ShipComponent cell : row) {
                 if (cell != null) {
                     tmp.add(Optional.of(cell));
                 } else {
@@ -124,7 +178,6 @@ public class ShipGrid implements Serializable {
     }
 
 
-
     boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
     }
@@ -133,11 +186,11 @@ public class ShipGrid implements Serializable {
         return isBrownAlienPresent;
     }
 
-    int getHEIGHT(){
+    int getHEIGHT() {
         return HEIGHT;
     }
 
-    int getWIDTH(){
+    int getWIDTH() {
         return WIDTH;
     }
 
@@ -753,7 +806,7 @@ public class ShipGrid implements Serializable {
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      */
     void addHumanAt(Coordinates coordinates) throws
-            InvalidIndexException, EmptyCoordinatesException,  CollectionSizeLimitExceeded {
+            InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 /**
  * @author Giosia Pacilli
  */
-public class CargoBay extends ShipComponent implements Serializable {
+public class CargoBay extends ShipComponent implements Serializable, Cloneable {
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one
      */
@@ -22,6 +23,12 @@ public class CargoBay extends ShipComponent implements Serializable {
     private ArrayList<Goods> goods = new ArrayList<>();
     private int capacity;
 
+    /**
+     * Default constructor
+     */
+    public CargoBay() {
+    }
+
     public CargoBay(Side north, Side south, Side east, Side west, CargoHoldType type, int capacity) {
         super(north, south, east, west);
         this.type = type;
@@ -29,18 +36,13 @@ public class CargoBay extends ShipComponent implements Serializable {
         this.goods = new ArrayList<>();
         this.setLoadType(LoadType.GOODS);
     }
-    /**
-     * Default constructor
-     */
-    public CargoBay() {
 
-    }
-
-    public CargoHoldType getCargoHoldType() {
-        return type;
-    }
-    public void setCargoHoldType(CargoHoldType type) {
-        this.type = type;
+    public CargoBay clone() {
+        CargoBay clone = (CargoBay) super.clone();
+        clone.type = this.type;
+        if (this.goods != null) clone.goods = new ArrayList<>(this.goods);
+        clone.capacity = this.capacity;
+        return clone;
     }
 
     /**
@@ -50,6 +52,8 @@ public class CargoBay extends ShipComponent implements Serializable {
     public int getCapacity() {
         return this.capacity;
     }
+
+
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
@@ -57,9 +61,22 @@ public class CargoBay extends ShipComponent implements Serializable {
     public ArrayList<Goods> getGoods() {
         return this.goods;
     }
+
     public void setGoods(ArrayList<Goods> goods) {
         this.goods = new ArrayList<>(goods);
     }
+
+    public CargoHoldType getCargoHoldType() {
+        return type;
+    }
+
+    public void setCargoHoldType(CargoHoldType type) {
+        this.type = type;
+    }
+
+
+    public boolean isEmpty(){return this.goods.isEmpty();}
+
     /**
      * Adds a goods object to the cargo bay if there's available capacity.
      * @param good the goods object to be added to the cargo bay
@@ -71,20 +88,23 @@ public class CargoBay extends ShipComponent implements Serializable {
         }
         else throw new BusyException("This cargo bay is full");
     }
+
+
     public Goods removeGoods(int index) throws InvalidIndexException {
         if((index < 0) || (index >= this.goods.size())) throw new InvalidIndexException("Index out of bounds");
         return goods.remove(index);
     }
+
     public Goods getGood(int index) throws IndexOutOfBoundsException {
         return goods.get(index);
     }
-    public boolean isEmpty(){
-        return this.goods.isEmpty();
-    }
+
+
     /**
      * Resets the state of the cargo bay by clearing its contents.
      */
     public void reset(){
         this.goods = new ArrayList<>();
     }
+
 }

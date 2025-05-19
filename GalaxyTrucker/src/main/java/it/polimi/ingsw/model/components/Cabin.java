@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import java.io.Serializable;
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.NotFoundException;
@@ -17,10 +18,11 @@ import it.polimi.ingsw.model.Crew.CrewMember;
  * Cabin class. An instance of this class represents a Cabin, a component of the ship which boards CrewMembers.
  * @author Daniele Panza
  */
-public class Cabin extends ShipComponent implements Serializable {
+@JsonIgnoreProperties({"connectedAlienModules"})
+public class Cabin extends ShipComponent implements Serializable, Cloneable {
     private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
-    private LinkedList<AlienModule> connectedAlienModules;
+    private transient LinkedList<AlienModule> connectedAlienModules;
 
     /**
      * Class constructor.
@@ -32,6 +34,14 @@ public class Cabin extends ShipComponent implements Serializable {
         crewMembers = new LinkedList<>();
         connectedAlienModules = new LinkedList<>();
         super.setLoadType(LoadType.HUMAN);
+    }
+
+    public Cabin clone(){
+        Cabin clone = (Cabin) super.clone();
+        clone.isStarter = this.isStarter;
+        if(this.crewMembers!=null) clone.crewMembers = new LinkedList<>(this.crewMembers);
+        if(this.connectedAlienModules!=null) clone.connectedAlienModules = new LinkedList<>(this.connectedAlienModules);
+        return clone;
     }
 
     /**

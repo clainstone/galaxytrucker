@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Card.StardustCard;
 
 import java.io.Serializable;
 
-public class StardustCardDTO extends CardDTO implements Serializable {
+public class StardustCardDTO extends CardDTO implements Serializable, Cloneable {
     public StardustCardDTO() {
     }
 
@@ -14,6 +14,10 @@ public class StardustCardDTO extends CardDTO implements Serializable {
        StardustCard card = new StardustCard();
        super.toEntity(card);
        return card;
+    }
+
+    public StardustCardDTO clone()  {
+        return (StardustCardDTO) super.clone();
     }
 
 }

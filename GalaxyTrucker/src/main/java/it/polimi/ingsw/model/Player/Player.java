@@ -7,6 +7,8 @@ import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Ship.*;
 import it.polimi.ingsw.model.components.ShipComponent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -17,8 +19,10 @@ import java.util.concurrent.locks.ReentrantLock;
  * Player class
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties({"playerHand"})
-public class Player implements Serializable {
+@JsonIgnoreProperties({"playerHand, playerIsOnline"})
+public class Player implements Serializable, Cloneable {
+    private static final Logger logger = LogManager.getLogger(Player.class);
+
     private final Lock PLAYER_LOCK = new ReentrantLock();
 
     private Ship ship;
@@ -66,6 +70,46 @@ public class Player implements Serializable {
      */
     public Player() {
     }
+
+    public Player clone() {
+        synchronized (PLAYER_LOCK) {
+            try {
+                toDTO();
+
+                Player clone = (Player) super.clone();
+                clone.ship = this.ship != null ? this.ship.clone() : null;
+                clone.lastPlacedComponent = this.lastPlacedComponent != null ? this.lastPlacedComponent.clone() : null;
+
+                clone.nickname = this.nickname;
+                clone.playerIsOnline = this.playerIsOnline;
+                clone.credits = this.credits;
+                clone.hasLost = this.hasLost;
+
+                clone.playerHandDTO = this.playerHandDTO != null ? this.playerHandDTO.clone() : null;
+
+                clone.decidedToLand = this.decidedToLand;
+                clone.acceptedReward = this.acceptedReward;
+                clone.planetChosen = this.planetChosen;
+
+                clone.shotsDirection = this.shotsDirection;
+                clone.shotsCoordinate = this.shotsCoordinate;
+                clone.rocketColor = this.rocketColor;
+
+                clone.batteryToBeRemoved = this.batteryToBeRemoved;
+                clone.crewMembersToBeRemoved = this.crewMembersToBeRemoved;
+
+                clone.temporaryGoods = this.temporaryGoods != null ? new ArrayList<>(this.temporaryGoods) : null;
+                clone.mostValuableGoods = this.mostValuableGoods != null ? new ArrayList<>(this.mostValuableGoods) : null;
+
+                return clone;
+
+            } catch (CloneNotSupportedException e) {
+                logger.error("Clone not supported", e);
+                throw new RuntimeException("Failed to clone Player", e);
+            }
+        }
+    }
+
 
     /**
      * Converts the Player's internal state to a Data Transfer Object (DTO) format.

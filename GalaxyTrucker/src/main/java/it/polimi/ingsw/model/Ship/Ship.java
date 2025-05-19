@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
@@ -14,12 +15,12 @@ import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
-
-public class Ship implements Serializable {
+@JsonIgnoreProperties("LOCK")
+public class Ship implements Serializable, Cloneable {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
-    private Lock LOCK;
+    private transient Lock LOCK;
 
     /**
      * Represents a collection of connected components within a graph structure.
@@ -37,6 +38,32 @@ public class Ship implements Serializable {
         this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscart = new ShipDiscart(lock);
         errorList = new ArrayList<>();
+    }
+
+    public Ship clone(){
+        synchronized (LOCK) {
+            toDTO();
+            try {
+                Ship clone = (Ship) super.clone();
+                clone.shipGrid = this.shipGrid.clone();
+                clone.shipDiscart = this.shipDiscart.clone();
+                clone.errorList = new ArrayList<>(this.errorList);
+                clone.connectedComponents = copyConnectedComponents();
+                return clone;
+            } catch (CloneNotSupportedException e) {
+                logger.error("Clone not supported");
+                throw new RuntimeException();
+            }
+        }
+    }
+
+
+    private ArrayList<ArrayList<Coordinates>> copyConnectedComponents(){
+        ArrayList<ArrayList<Coordinates>> copy = new ArrayList<>();
+        for(ArrayList<Coordinates> component : connectedComponents){
+            copy.add(new ArrayList<>(component).stream().map(Coordinates::clone).collect(Collectors.toCollection(ArrayList::new)));
+        }
+        return copy;
     }
 
     public void toDTO(){

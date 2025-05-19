@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Card.Card;
 
 import java.io.Serializable;
 
-public class AbandonedShipCardDTO extends AttributeCardsDTO implements Serializable {
+public class AbandonedShipCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
 
     public AbandonedShipCardDTO() {
     }
@@ -14,5 +14,9 @@ public class AbandonedShipCardDTO extends AttributeCardsDTO implements Serializa
         AbandonedShipCard card = new AbandonedShipCard();
         super.toEntity(card);
         return card;
+    }
+
+    public AbandonedShipCardDTO clone() {
+        return (AbandonedShipCardDTO) super.clone();
     }
 }

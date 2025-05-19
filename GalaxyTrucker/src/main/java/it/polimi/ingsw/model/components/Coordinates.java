@@ -1,5 +1,8 @@
 package it.polimi.ingsw.model.components;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.Serializable;
 
 /**
@@ -9,7 +12,10 @@ import java.io.Serializable;
  *
  * @author Giosia Pacilli
  */
-public class Coordinates implements Serializable {
+public class Coordinates implements Serializable, Cloneable {
+
+    private static Logger logger = LogManager.getLogger(Coordinates.class);
+
     private int x;
     private int y;
     /**
@@ -43,6 +49,20 @@ public class Coordinates implements Serializable {
     public String toString() {
         return getX() + " " + getY();
     }
+
+    @Override
+    public Coordinates clone() {
+        try {
+            Coordinates clone = (Coordinates) super.clone();
+            clone.x = this.x;
+            clone.y = this.y;
+            return clone;
+        }
+        catch (CloneNotSupportedException e) {
+            logger.error("Coordinates clone not supported", e);
+            throw new RuntimeException();
+        }
+        }
 
 
 }

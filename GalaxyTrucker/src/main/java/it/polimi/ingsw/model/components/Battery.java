@@ -9,7 +9,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Battery extends ShipComponent implements Serializable {
+public class Battery extends ShipComponent implements Serializable, Cloneable {
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
     private final static Logger logger = LogManager.getLogger(Battery.class);
@@ -21,6 +21,13 @@ public class Battery extends ShipComponent implements Serializable {
         this.setLoadType(LoadType.BATTERY);
     }
     public Battery(){
+    }
+
+    public Battery clone()  {
+        Battery clone = (Battery) super.clone();
+        clone.maxCharge = this.maxCharge;
+        clone.currentCharge = this.currentCharge;
+        return clone;
     }
 
     /**

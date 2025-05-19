@@ -1,8 +1,11 @@
 package it.polimi.ingsw.dto.dto.Card;
 
+import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Card.CannonFire;
 import it.polimi.ingsw.model.Card.Penalty;
 import it.polimi.ingsw.model.Card.PenaltyType;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -10,13 +13,16 @@ import java.util.ArrayList;
 /**
  * Data Transfer Object for Penalty.
  */
-public class PenaltyDTO implements Serializable {
+public class PenaltyDTO implements Serializable, Cloneable {
     private PenaltyType type;
     private Integer lostItems;
     private Integer numOfShots;
     private ArrayList<CannonFire> shotsList;
 
-    public PenaltyDTO() {}
+    private static final Logger logger = LogManager.getLogger(PenaltyDTO.class);
+
+    public PenaltyDTO() {
+    }
 
     public PenaltyType getType() {
         return type;
@@ -50,7 +56,7 @@ public class PenaltyDTO implements Serializable {
         this.shotsList = shotsList;
     }
 
-    public Penalty toEntity(){
+    public Penalty toEntity() {
         Penalty penalty = new Penalty();
         penalty.setType(type);
         penalty.setLostItems(lostItems);
@@ -58,4 +64,20 @@ public class PenaltyDTO implements Serializable {
         penalty.setShotsList(shotsList);
         return penalty;
     }
+
+    public PenaltyDTO clone() {
+        try{
+        PenaltyDTO penaltyDTO = (PenaltyDTO) super.clone();
+        penaltyDTO.type = this.type;
+        penaltyDTO.lostItems = this.lostItems;
+        penaltyDTO.numOfShots = this.numOfShots;
+        if (this.shotsList != null) penaltyDTO.shotsList = new ArrayList<>(this.shotsList);
+        return penaltyDTO;
+    }catch (CloneNotSupportedException e){
+            logger.error("Error cloning PenaltyDTO: " + e.getMessage());
+            throw new RuntimeException();
+        }
+    }
+
+
 }

@@ -20,7 +20,7 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = Shield.class, name = "SHIELD"),
         @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
 })
-public abstract class ShipComponent implements Serializable {
+public abstract class ShipComponent implements Serializable, Cloneable {
     private String id;
     private Side north;
     private Side south;
@@ -44,6 +44,28 @@ public abstract class ShipComponent implements Serializable {
         this.coordinates = new Coordinates(0, 0);
         isSoldered = false;
         canBePutBack = true;
+    }
+
+    @Override
+    public ShipComponent clone(){
+        try {
+            ShipComponent shipComponent = (ShipComponent) super.clone();
+            shipComponent.id = this.id;
+            shipComponent.north = this.north.clone();
+            shipComponent.south = this.south.clone();
+            shipComponent.east = this.east.clone();
+            shipComponent.west = this.west.clone();
+            shipComponent.coordinates = this.coordinates.clone();
+            shipComponent.loadType = this.loadType;
+            shipComponent.name = this.name;
+            shipComponent.isSoldered = this.isSoldered;
+            shipComponent.canBePutBack = this.canBePutBack;
+            return shipComponent;
+
+        }
+        catch (CloneNotSupportedException e) {
+            throw new RuntimeException("Cannot clone object: " + e.getMessage());
+        }
     }
 
     public String getId() { return id; }

@@ -1,13 +1,18 @@
 package it.polimi.ingsw.model.Board;
 
+import it.polimi.ingsw.model.components.ComponentPool;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.io.Serializable;
 import java.util.Random;
 /**Represents game's dice
  * @author alessandro
  */
-public class Dice implements Serializable {
+public class Dice implements Serializable, Cloneable {
 
     private Integer currValue;
+    private static Logger logger = LogManager.getLogger(Dice.class);
 
 
     /**
@@ -43,5 +48,19 @@ public class Dice implements Serializable {
     @Override
     public String toString(){
         return currValue.toString();
+    }
+
+    @Override
+    public Dice clone(){
+        try{
+            Dice dice = (Dice) super.clone();
+            dice.currValue = currValue;
+            return dice;
+        }
+        catch (CloneNotSupportedException e){
+            logger.error("Dice clone not supported", e);
+            throw new RuntimeException();
+        }
+
     }
 }

@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * Data Transfer Object for CombatZoneCard.
  */
-public class CombatZoneCardDTO extends CardDTO implements Serializable {
+public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneable {
     private Criterion firstCriterion;
     private Criterion secondCriterion;
     private Criterion thirdCriterion;
@@ -76,6 +76,17 @@ public class CombatZoneCardDTO extends CardDTO implements Serializable {
         card.setFirstPenalty(this.getFirstPenalty().toEntity());
         card.setSecondPenalty(this.getSecondPenalty().toEntity());
         card.setThirdPenalty(this.getThirdPenalty().toEntity());
+        return card;
+    }
+
+    public CombatZoneCardDTO clone()  {
+        CombatZoneCardDTO card = (CombatZoneCardDTO) super.clone();
+        card.firstCriterion = this.firstCriterion;
+        card.secondCriterion = this.secondCriterion;
+        card.thirdCriterion = this.thirdCriterion;
+        card.firstPenalty = this.firstPenalty.clone();
+        card.secondPenalty = this.secondPenalty.clone();
+        card.thirdPenalty = this.thirdPenalty.clone();
         return card;
     }
 }

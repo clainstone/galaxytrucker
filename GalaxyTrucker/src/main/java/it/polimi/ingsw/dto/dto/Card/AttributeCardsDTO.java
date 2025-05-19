@@ -9,7 +9,7 @@ import java.io.Serializable;
  * Data Transfer Object for AttributeCards.
  * Contains the basic attributes as plain values for serialization and transfer.
  */
-public abstract class AttributeCardsDTO extends CardDTO implements Serializable {
+public abstract class AttributeCardsDTO extends CardDTO implements Serializable, Cloneable {
     private Integer lostDays;
     private Integer gainedCredits;
     private Integer lostCrewMembers;
@@ -70,6 +70,7 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable 
     public abstract Card toEntity();
 
     protected AttributeCards toEntity(AttributeCards attributeCards){
+        super.toEntity(attributeCards);
         attributeCards.setLostDays(this.getLostDays());
         attributeCards.setGainedCredits(this.getGainedCredits());
         attributeCards.setLostCrewMembers(this.getLostCrewMembers());
@@ -78,5 +79,18 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable 
         attributeCards.setLostGoods(this.getLostGoods());
         return attributeCards;
     }
+
+    @Override
+    public AttributeCardsDTO clone()  {
+        AttributeCardsDTO clone = (AttributeCardsDTO) super.clone();
+        clone.lostDays = this.lostDays;
+        clone.gainedCredits = this.gainedCredits;
+        clone.lostCrewMembers = this.lostCrewMembers;
+        clone.requiredCannonStrength = this.requiredCannonStrength;
+        clone.requiredCrewMembers = this.requiredCrewMembers;
+        clone.lostGoods = this.lostGoods;
+        return clone;
+    }
+
 
 }

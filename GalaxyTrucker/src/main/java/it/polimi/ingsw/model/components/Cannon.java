@@ -7,7 +7,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Cannon extends ShipComponent implements Serializable {
+public class Cannon extends ShipComponent implements Serializable, Cloneable {
 
     private boolean isDouble;
     private boolean isActive;
@@ -25,6 +25,14 @@ public class Cannon extends ShipComponent implements Serializable {
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}
+
+
+    public Cannon clone() {
+        Cannon cannon = (Cannon) super.clone();
+        cannon.isDouble = this.isDouble;
+        cannon.isActive = this.isActive;
+        return cannon;
+    }
 
     /**
      * Check if the Cannon is active

@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Card.SlaversCard;
 
 import java.io.Serializable;
 
-public class SlaversCardDTO extends AttributeCardsDTO implements Serializable {
+public class SlaversCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
     public SlaversCardDTO() {
     }
 
@@ -13,5 +13,9 @@ public class SlaversCardDTO extends AttributeCardsDTO implements Serializable {
         SlaversCard card = new SlaversCard();
         super.toEntity(card);
         return card;
+    }
+
+    public SlaversCardDTO clone()  {
+        return (SlaversCardDTO) super.clone();
     }
 }

@@ -7,7 +7,7 @@ import it.polimi.ingsw.model.Card.PiratesCard;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class PiratesCardDTO extends AttributeCardsDTO implements Serializable {
+public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
     private ArrayList<CannonFire> shotsList;
 
     public PiratesCardDTO() {}
@@ -29,6 +29,12 @@ public class PiratesCardDTO extends AttributeCardsDTO implements Serializable {
         PiratesCard card = new PiratesCard();
         super.toEntity(card);
         card.setShotsList(this.shotsList);
+        return card;
+    }
+
+    public PiratesCardDTO clone()  {
+        PiratesCardDTO card = (PiratesCardDTO) super.clone();
+        card.shotsList = new ArrayList<>(this.shotsList);
         return card;
     }
 

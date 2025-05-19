@@ -7,7 +7,7 @@ import it.polimi.ingsw.model.Goods.Goods;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable {
+public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
     private ArrayList<Goods> goodsList;
 
     public SmugglersCardDTO() {}
@@ -25,6 +25,12 @@ public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable 
         SmugglersCard card = new SmugglersCard();
         super.toEntity(card);
         card.setGoodsList(this.goodsList);
+        return card;
+    }
+
+    public SmugglersCardDTO clone()  {
+        SmugglersCardDTO card = (SmugglersCardDTO) super.clone();
+        card.goodsList = new ArrayList<>(this.goodsList);
         return card;
     }
 

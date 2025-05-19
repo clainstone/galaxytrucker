@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
+import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
@@ -10,6 +11,8 @@ import it.polimi.ingsw.model.Deck.*;
 import it.polimi.ingsw.model.Game.*;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.ShipComponent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
@@ -18,7 +21,9 @@ import java.util.*;
  * @author Alessandro Palliccia
  */
 @JsonIgnoreProperties(value = {"game", "deckMaster", "firstDeck", "secondDeck", "thirdDeck", "fourthdeck", "gameDeck"})
-public class FlightBoard implements Serializable {
+public class FlightBoard implements Serializable, Cloneable {
+    private static final Logger logger = LogManager.getLogger(FlightBoard.class);
+
     private transient SmallDeck firstDeck;
     private transient SmallDeck secondDeck;
     private transient SmallDeck thirdDeck;
@@ -34,7 +39,7 @@ public class FlightBoard implements Serializable {
 
     private final int timerMaxSlots = 3;
 
-    private final Dice dice = new Dice(0);
+    private Dice dice;
 
     private boolean isTrialRunFlightBoard;
 
@@ -59,6 +64,7 @@ public class FlightBoard implements Serializable {
         isTrialRunFlightBoard = flag;
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
+        this.dice = new Dice(0);
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
         //it creates all components
         componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
@@ -78,6 +84,29 @@ public class FlightBoard implements Serializable {
 
 
     public FlightBoard() {
+    }
+
+    public synchronized FlightBoard clone() {
+        //Converts this class to the DTO serializable version
+        toDTO();
+
+        try {
+            FlightBoard clone = (FlightBoard) super.clone();
+            clone.firstDeckDTO = firstDeckDTO.clone();
+            clone.secondDeckDTO = secondDeckDTO.clone();
+            clone.thirdDeckDTO = thirdDeckDTO.clone();
+            clone.fourthDeckDTO = fourthDeckDTO.clone();
+            clone.gameDeckDTO = gameDeckDTO.clone();
+            clone.flightRoute = flightRoute.clone();
+            clone.dice = dice.clone();
+            clone.componentPool = componentPool.clone();
+            clone.isTrialRunFlightBoard = isTrialRunFlightBoard;
+            return clone;
+
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Failed to clone FlightBoard", e);
+        }
     }
 
     /**

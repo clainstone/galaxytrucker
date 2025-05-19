@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Card.OpenSpaceCard;
 
 import java.io.Serializable;
 
-public class OpenSpaceCardDTO extends CardDTO implements Serializable {
+public class OpenSpaceCardDTO extends CardDTO implements Serializable, Cloneable {
     public OpenSpaceCardDTO() {
     }
 
@@ -14,6 +14,10 @@ public class OpenSpaceCardDTO extends CardDTO implements Serializable {
         OpenSpaceCard card = new OpenSpaceCard();
         super.toEntity(card);
         return card;
+    }
+
+    public OpenSpaceCardDTO clone()  {
+        return (OpenSpaceCardDTO) super.clone();
     }
 
 }

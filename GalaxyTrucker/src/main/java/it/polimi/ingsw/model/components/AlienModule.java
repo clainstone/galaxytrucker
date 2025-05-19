@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
@@ -16,9 +17,10 @@ import java.util.Optional;
  * AlienModule class. An instance of this class represents an AlienModule, a component of the ship which makes cabins habitable by aliens. Prova
  * @author Daniele Panza
  */
-public class AlienModule extends ShipComponent implements Serializable {
+@JsonIgnoreProperties({"connectedCabins"})
+public class AlienModule extends ShipComponent implements Serializable, Cloneable {
     private AlienColor color;
-    private LinkedList<Cabin> connectedCabins;
+    private transient LinkedList<Cabin> connectedCabins;
 
     /**
      * Class constructor.
@@ -29,6 +31,12 @@ public class AlienModule extends ShipComponent implements Serializable {
         this.color = color;
         connectedCabins = new LinkedList<>();
         super.setLoadType(LoadType.ALIEN);
+    }
+
+    public AlienModule clone(){
+        AlienModule clone = (AlienModule) super.clone();
+        clone.color = this.color;
+        return clone;
     }
 
     /**

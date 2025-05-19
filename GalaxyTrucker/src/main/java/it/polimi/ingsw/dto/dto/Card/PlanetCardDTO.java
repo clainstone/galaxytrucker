@@ -7,7 +7,7 @@ import it.polimi.ingsw.model.Card.PlanetCard;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class PlanetCardDTO extends AttributeCardsDTO implements Serializable {
+public class PlanetCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
     private ArrayList<Planet> planets;
 
     public PlanetCardDTO() {}
@@ -28,6 +28,12 @@ public class PlanetCardDTO extends AttributeCardsDTO implements Serializable {
         PlanetCard card = new PlanetCard();
         super.toEntity(card);
         card.setPlanets(this.planets);
+        return card;
+    }
+
+    public PlanetCardDTO clone() {
+        PlanetCardDTO card = (PlanetCardDTO) super.clone();
+        card.planets = new ArrayList<>(this.planets);
         return card;
     }
 }

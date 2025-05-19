@@ -2,13 +2,18 @@ package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
+import java.util.stream.Collectors;
 
 
-public class ShipDiscart implements Serializable {
+public class ShipDiscart implements Serializable, Cloneable {
+
+    private static Logger logger = LogManager.getLogger(ShipDiscart.class);
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
     private final int maxComponents=2;
@@ -30,6 +35,19 @@ public class ShipDiscart implements Serializable {
         this.numOfComponents = 0;
         this.components = new ArrayList<>();
     }
+
+    public ShipDiscart clone() {
+        try{
+           ShipDiscart clone = (ShipDiscart) super.clone();
+           if(components!=null) clone.components = components.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+           clone.numOfComponents = numOfComponents;
+           return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException();
+        }
+    }
+
 
     public ArrayList<ShipComponent> getComponents() {
         synchronized (LOCK) {

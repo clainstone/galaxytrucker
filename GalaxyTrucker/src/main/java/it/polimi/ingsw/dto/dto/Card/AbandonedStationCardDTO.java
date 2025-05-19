@@ -1,7 +1,6 @@
 package it.polimi.ingsw.dto.dto.Card;
 
 
-
 import it.polimi.ingsw.model.Card.AbandonedStationCard;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Goods.Goods;
@@ -13,10 +12,11 @@ import java.util.List;
 /**
  * Data Transfer Object for AbandonedStationCard.
  */
-public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serializable {
+public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
     private ArrayList<Goods> goodsList;
 
-    public AbandonedStationCardDTO() {}
+    public AbandonedStationCardDTO() {
+    }
 
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
@@ -32,5 +32,13 @@ public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serial
         super.toEntity(card);
         card.setGoodsList(this.goodsList);
         return card;
+    }
+
+    public AbandonedStationCardDTO clone() {
+
+        AbandonedStationCardDTO card = (AbandonedStationCardDTO) super.clone();
+        card.goodsList = new ArrayList<>(this.goodsList);
+        return card;
+
     }
 }

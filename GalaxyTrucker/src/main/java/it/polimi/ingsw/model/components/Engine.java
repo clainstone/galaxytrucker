@@ -7,9 +7,9 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Engine extends ShipComponent implements Serializable {
-    private boolean isActive;
+public class Engine extends ShipComponent implements Serializable, Cloneable {
     private boolean isDouble;
+    private boolean isActive;
 
     /**
      * Constructor of Engine
@@ -28,6 +28,13 @@ public class Engine extends ShipComponent implements Serializable {
 
     }
 
+    public Engine clone(){
+        Engine engine = (Engine) super.clone();
+        engine.isDouble = this.isDouble;
+        engine.isActive = this.isActive;
+        return engine;
+    }
+
     /**
      * Method for calculate the Power of the Engine
      * Check if the Engine is Double and if it's active and
@@ -40,8 +47,7 @@ public class Engine extends ShipComponent implements Serializable {
     /**
      * Activate the Engine
      */
-    public void activate() {
-        isActive = true;
+    public void activate() { isActive = true;
     }
     /**
      * Deactivate the Engine

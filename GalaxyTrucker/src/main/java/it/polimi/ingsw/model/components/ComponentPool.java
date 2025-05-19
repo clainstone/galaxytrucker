@@ -23,7 +23,7 @@ import java.util.stream.Stream;
  *
  * @author Giosia Pacilli
  */
-public class ComponentPool implements Serializable {
+public class ComponentPool implements Serializable, Cloneable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
     private static Logger logger = LogManager.getLogger(ComponentPool.class);
@@ -37,6 +37,21 @@ public class ComponentPool implements Serializable {
     }
 
     public ComponentPool() {}
+
+    public ComponentPool clone() {
+        try {
+            ComponentPool clone = (ComponentPool) super.clone();
+            if (this.coveredTiles != null)
+                clone.coveredTiles = coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (this.uncoveredTiles != null)
+                clone.uncoveredTiles = uncoveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            return clone;
+        }
+        catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException();
+        }
+    }
 
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.

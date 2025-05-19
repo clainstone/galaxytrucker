@@ -58,4 +58,6 @@ public class SmallDeck extends Deck implements Serializable {
         return dto;
     }
 
+
+
 }

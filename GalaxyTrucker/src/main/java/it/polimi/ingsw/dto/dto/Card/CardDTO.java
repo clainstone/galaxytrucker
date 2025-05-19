@@ -2,7 +2,10 @@ package it.polimi.ingsw.dto.dto.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Card.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 
@@ -27,11 +30,13 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = SmugglersCardDTO.class, name = "SMUGGLERS_CARD"),
         @JsonSubTypes.Type(value = StardustCardDTO.class, name = "STARDUST_CARD")
 })
-public abstract class CardDTO implements Serializable {
+public abstract class CardDTO implements Serializable, Cloneable {
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;
     private String uniqueID;
+
+    private static final Logger logger = LogManager.getLogger(CardDTO.class);
 
     public CardDTO() {}
 
@@ -85,6 +90,22 @@ public abstract class CardDTO implements Serializable {
         card.setIsTrialRunCard(this.isTrialRunCard());
         card.setUniqueID(this.getUniqueID());
         return card;
+    }
+
+    public CardDTO clone() {
+        try {
+            CardDTO clone = (CardDTO) super.clone();
+            clone.name = this.name;
+            clone.level = this.level;
+            clone.isTrialRunCard = this.isTrialRunCard;
+            clone.uniqueID = this.uniqueID;
+            return clone;
+        }
+        catch (CloneNotSupportedException e) {
+            logger.error("Error cloning CardDTO: " + e.getMessage());
+            throw new RuntimeException();
+        }
+
     }
 
 

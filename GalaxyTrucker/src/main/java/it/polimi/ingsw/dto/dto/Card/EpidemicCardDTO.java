@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Card.EpidemicCard;
 
 import java.io.Serializable;
 
-public class EpidemicCardDTO extends CardDTO implements Serializable {
+public class EpidemicCardDTO extends CardDTO implements Serializable, Cloneable {
     public EpidemicCardDTO() {
     }
 
@@ -13,6 +13,10 @@ public class EpidemicCardDTO extends CardDTO implements Serializable {
         EpidemicCard card = new EpidemicCard();
         super.toEntity(card);
         return card;
+    }
+
+    public EpidemicCardDTO clone(){
+        return (EpidemicCardDTO) super.clone();
     }
 
 

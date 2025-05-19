@@ -7,7 +7,7 @@ import it.polimi.ingsw.model.Card.MeteorCard;
 import java.io.Serializable;
 import java.util.ArrayList;
 
-public class MeteorCardDTO extends CardDTO implements Serializable {
+public class MeteorCardDTO extends CardDTO implements Serializable, Cloneable {
     private ArrayList<Meteor> meteorsList;
 
     public MeteorCardDTO() {}
@@ -24,6 +24,12 @@ public class MeteorCardDTO extends CardDTO implements Serializable {
         MeteorCard card = new MeteorCard();
         super.toEntity(card);
         card.setMeteorsList(this.meteorsList);
+        return card;
+    }
+
+    public MeteorCardDTO clone()  {
+        MeteorCardDTO card = (MeteorCardDTO) super.clone();
+        card.meteorsList = new ArrayList<>(this.meteorsList);
         return card;
     }
 }
