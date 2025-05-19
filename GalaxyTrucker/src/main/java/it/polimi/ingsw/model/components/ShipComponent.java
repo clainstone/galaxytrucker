@@ -46,23 +46,48 @@ public abstract class ShipComponent implements Serializable, Cloneable {
         canBePutBack = true;
     }
     @Override
-    public ShipComponent clone(){
+    public ShipComponent clone() {
         try {
             ShipComponent shipComponent = (ShipComponent) super.clone();
             shipComponent.id = this.id;
-            shipComponent.north = this.north.clone();
-            shipComponent.south = this.south.clone();
-            shipComponent.east = this.east.clone();
-            shipComponent.west = this.west.clone();
-            shipComponent.coordinates = this.coordinates.clone();
+
+            if (this.north != null) {
+                shipComponent.north = this.north.clone();
+            } else {
+                shipComponent.north = null;
+            }
+
+            if (this.south != null) {
+                shipComponent.south = this.south.clone();
+            } else {
+                shipComponent.south = null;
+            }
+
+            if (this.east != null) {
+                shipComponent.east = this.east.clone();
+            } else {
+                shipComponent.east = null;
+            }
+
+            if (this.west != null) {
+                shipComponent.west = this.west.clone();
+            } else {
+                shipComponent.west = null;
+            }
+
+            if (this.coordinates != null) {
+                shipComponent.coordinates = this.coordinates.clone();
+            } else {
+                shipComponent.coordinates = null;
+            }
+
             shipComponent.loadType = this.loadType;
             shipComponent.name = this.name;
             shipComponent.isSoldered = this.isSoldered;
             shipComponent.canBePutBack = this.canBePutBack;
             return shipComponent;
 
-        }
-        catch (CloneNotSupportedException e) {
+        } catch (CloneNotSupportedException e) {
             throw new RuntimeException("Cannot clone object: " + e.getMessage());
         }
     }

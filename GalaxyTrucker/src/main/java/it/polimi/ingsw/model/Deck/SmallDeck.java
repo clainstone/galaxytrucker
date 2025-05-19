@@ -45,19 +45,20 @@ public class SmallDeck extends Deck implements Serializable {
 
     /**
      * Returns the number of cards present in the deck.
+     *
      * @return the current number of cards in the deck
      */
-    public int size(){
+    public int size() {
         return cards.size();
     }
 
 
-    public SmallDeckDTO toDTO(){
+    public SmallDeckDTO toDTO() {
         SmallDeckDTO dto = new SmallDeckDTO();
-        dto.setCards(cards.stream().map(Card::toDTO).collect(Collectors.toCollection(ArrayList::new)));
+        if (cards != null)
+            dto.setCards(cards.stream().map(Card::toDTO).collect(Collectors.toCollection(ArrayList::new)));
         return dto;
     }
-
 
 
 }

@@ -166,7 +166,11 @@ public class Lobby {
     }
 
     public void send(MessageBean messageBean) {
-        lobbyController.sendLobbyUpdate(messageBean);
+        for(String player : players) {
+            messageBean.setReceiver(player);
+            lobbyController.sendLobbyUpdate(messageBean);
+        }
+
     }
 
     /**

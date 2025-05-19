@@ -49,7 +49,6 @@ public class ViewModelUpdater {
             updatePlayer();
             updateComponentPool();
             updateGameContextBean();
-            updateShip();
             //triggerTimer();
             updateAttributeExtractorVisitor();
             updateFlightBoard();
@@ -82,28 +81,6 @@ public class ViewModelUpdater {
         if (messageBean.getAttributeExtractorVisitor() != null) {
             Game game = viewModel.getGame();
             game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
-        }
-    }
-
-
-    /**
-     * Updates the ship data of a specific player.
-     */
-    private void updateShip() {
-        if (messageBean.getShip() != null) {
-            Game game = viewModel.getGame();
-            if (messageBean.getReceiver() != null) {
-                try {
-                    Ship ship = messageBean.getShip();
-                    ship.toEntity();
-                    Player player = game.getPlayerByNickname(messageBean.getReceiver());
-                    player.setShip(ship);
-                } catch (NoSuchElementException e) {
-                    logger.error(e);
-                }
-            } else {
-                logger.error("Receiver is null");
-            }
         }
     }
 
@@ -231,11 +208,9 @@ public class ViewModelUpdater {
      */
     private void singlePlayerUpdate() {
 
-        if (messageBean.getReceiver().equals(playerView.getNickname())) {
+        if (messageBean.getPromptReceiver()!=null &&messageBean.getPromptReceiver().equals(playerView.getNickname())) {
             setPlayerState();
             updateLastArrivedPrompt();
-
-            return;
         }
 
         //If messageBean.isPromptForAll() returns true all players should receive that prompt.

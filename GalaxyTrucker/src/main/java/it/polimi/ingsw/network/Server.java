@@ -179,7 +179,7 @@ public class Server {
             for (String player : players) {
 
                 //Set the receiver of the message to the player associated with the game controller
-                messageBean.changeReceiver(player);
+                messageBean.setReceiver(player);
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }

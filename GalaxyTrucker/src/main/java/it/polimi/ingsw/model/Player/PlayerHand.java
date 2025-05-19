@@ -93,8 +93,8 @@ public class PlayerHand implements Serializable {
 
     public PlayerHandDTO toDTO() {
         PlayerHandDTO dto = new PlayerHandDTO();
-        dto.setCurrentTile(currentTile.orElse(null));
-        dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::toDTO).orElse(null));
+        if (currentTile != null) dto.setCurrentTile(currentTile.orElse(null));
+        if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::toDTO).orElse(null));
         return dto;
     }
 
