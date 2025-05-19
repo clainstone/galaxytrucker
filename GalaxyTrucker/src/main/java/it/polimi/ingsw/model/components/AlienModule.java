@@ -32,7 +32,6 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
         connectedCabins = new LinkedList<>();
         super.setLoadType(LoadType.ALIEN);
     }
-
     public AlienModule clone(){
         AlienModule clone = (AlienModule) super.clone();
         clone.color = this.color;
@@ -46,7 +45,12 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
     public AlienColor getColor() {
         return color;
     }
+    public void setColor(AlienColor color) {
+        this.color = color;
+    }
 
+
+    /*All of these methods are deprecated because are unused*/
     /**
      * Gives access to the LinkedList of Cabins connected to the AlienModule.
      * @return a LinkedList of Cabins connected to the AlienModule
@@ -55,7 +59,6 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
     public LinkedList<Cabin> getConnectedCabins() {
         return connectedCabins;
     }
-
     /**
      * Connects a specific Cabin to the AlienModule.
      * If the Cabin is already connected, it throws an error line.
@@ -100,12 +103,10 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
             connectedCabin.disconnectAlienModule(this);
         }
     }
-
-
     /**
      * connects eventual nearby Cabins to the AlienModule
      * @param grid the grid in which the AlienModule is located
-
+     * @deprecated
      */
     public void connectToNearbyCabins(ShipGrid grid) {
         try {
@@ -125,6 +126,9 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
             System.out.println(e.getMessage());
         }
     }
+    /**
+     * @deprecated
+     */
     private void tryConnect(Optional<ShipComponent> adjacent) {
         if(adjacent.isPresent() && adjacent.get().getLoadType().equals(LoadType.HUMAN)) {
             try{
