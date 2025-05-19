@@ -85,10 +85,10 @@ public abstract class CardDTO implements Serializable, Cloneable {
      * @return the populated {@code Card} instance
      */
     protected Card toEntity(Card card) {
-        card.setName(this.getName());
-        card.setLevel(this.getLevel());
-        card.setIsTrialRunCard(this.isTrialRunCard());
-        card.setUniqueID(this.getUniqueID());
+        card.setName(this.name);
+        card.setLevel(this.level);
+        card.setIsTrialRunCard(this.isTrialRunCard);
+        card.setUniqueID(this.uniqueID);
         return card;
     }
 

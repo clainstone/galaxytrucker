@@ -26,19 +26,18 @@ public class SmallDeckDTO implements Cloneable, Serializable {
         this.cards = cards;
     }
 
-    public SmallDeck toEntity(){
+    public SmallDeck toEntity() {
         SmallDeck smallDeck = new SmallDeck();
-        smallDeck.setCards(this.cards.stream().map(CardDTO::toEntity).collect(Collectors.toCollection(ArrayList::new)));
+        if (cards != null) smallDeck.setCards(this.cards.stream().map(CardDTO::toEntity).collect(Collectors.toCollection(ArrayList::new)));
         return smallDeck;
     }
 
-    public SmallDeckDTO clone()  {
+    public SmallDeckDTO clone() {
         try {
             SmallDeckDTO smallDeckDTO = (SmallDeckDTO) super.clone();
             smallDeckDTO.cards = this.cards;
             return smallDeckDTO;
-        }
-        catch (CloneNotSupportedException e){
+        } catch (CloneNotSupportedException e) {
             logger.error(e.getMessage());
             throw new RuntimeException();
         }

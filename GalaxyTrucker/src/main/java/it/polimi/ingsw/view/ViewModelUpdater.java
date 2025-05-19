@@ -44,21 +44,26 @@ public class ViewModelUpdater {
      * during the update process.
      */
     public void update() {
-        synchronized (playerView) {
-            updateAllGame();
-            updatePlayer();
-            updateComponentPool();
-            updateGameContextBean();
-            //triggerTimer();
-            updateAttributeExtractorVisitor();
-            updateFlightBoard();
-            updateCommandRegistry();
-            singlePlayerUpdate();
+        try {
+            synchronized (playerView) {
+                updateAllGame();
+                updatePlayer();
+                updateComponentPool();
+                updateGameContextBean();
+                //triggerTimer();
+                updateAttributeExtractorVisitor();
+                updateFlightBoard();
+                updateCommandRegistry();
+                singlePlayerUpdate();
 
-            if (messageBean.getPrompt() != null || messageBean.getPlayerStateName() != null) {
-                lightPlayerState.drawHelpMessage();
+                if (messageBean.getPrompt() != null || messageBean.getPlayerStateName() != null) {
+                    lightPlayerState.drawHelpMessage();
+                }
+                logger.debug("Updating view model");
             }
-            logger.debug("Updating view model");
+        }
+        catch(Exception e){
+            e.printStackTrace();
         }
     }
 
@@ -214,7 +219,7 @@ public class ViewModelUpdater {
         }
 
         //If messageBean.isPromptForAll() returns true all players should receive that prompt.
-        else if (messageBean.isPromptForAll()) {
+        else if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
     }

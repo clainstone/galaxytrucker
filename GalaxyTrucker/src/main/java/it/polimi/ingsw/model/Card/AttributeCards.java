@@ -66,7 +66,7 @@ public abstract class AttributeCards extends Card implements Serializable {
     }
 
     public void setLostGoods(Integer lostGoods) {
-        this.lostGoods = Optional.of(lostGoods);
+        this.lostGoods = Optional.ofNullable(lostGoods);
     }
 
     public Optional<Integer> getLostGoods() {

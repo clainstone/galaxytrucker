@@ -62,6 +62,10 @@ public class ShipDiscart implements Serializable, Cloneable {
         }
     }
 
+    public Lock getLOCK() {
+        return LOCK;
+    }
+
     /**
      * Checks if the number of components has reached the maximum allowed capacity.
      * @return true if the number of components equals the maximum number of components, false otherwise

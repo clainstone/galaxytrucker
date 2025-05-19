@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 import java.io.Serializable;
 import java.util.Optional;
 import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * This class describes the virtual hand of the player in the game during the building phase of the game
@@ -24,6 +25,7 @@ public class PlayerHand implements Serializable {
      * Used by the jackson framework
      */
     public PlayerHand() {
+        this.LOCK = new ReentrantLock();
     }
 
     /**
@@ -96,6 +98,10 @@ public class PlayerHand implements Serializable {
         if (currentTile != null) dto.setCurrentTile(currentTile.orElse(null));
         if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::toDTO).orElse(null));
         return dto;
+    }
+
+    public Lock getLOCK() {
+        return LOCK;
     }
 
 

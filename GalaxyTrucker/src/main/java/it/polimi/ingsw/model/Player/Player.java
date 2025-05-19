@@ -503,7 +503,7 @@ public class Player implements Serializable, Cloneable {
      * Retrieves the player lock associated with this class
      * @return the object used as a lock for synchronization
      */
-    public Object getLock(){
+    public Lock getLock(){
         return PLAYER_LOCK;
     }
 

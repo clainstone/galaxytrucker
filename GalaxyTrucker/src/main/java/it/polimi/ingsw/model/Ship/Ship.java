@@ -15,12 +15,11 @@ import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
-@JsonIgnoreProperties("LOCK")
 public class Ship implements Serializable, Cloneable {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
-    private transient Lock LOCK;
+    private Lock LOCK;
 
     /**
      * Represents a collection of connected components within a graph structure.
@@ -76,7 +75,7 @@ public class Ship implements Serializable, Cloneable {
         shipGrid.toEntity();
     }
 
-    public Object getLOCK() {
+    public Lock getLOCK() {
         return LOCK;
     }
 
