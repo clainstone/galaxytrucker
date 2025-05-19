@@ -24,7 +24,6 @@ import java.io.Serializable;
  * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json,
  * or sent as an object with RMI network technology.
  */
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
     private Game game;
     private String receiver;
@@ -124,7 +123,6 @@ public class MessageBean implements Serializable {
     }
 
     public Game getGame() {
-        this.game.toEntity();
         return this.game;
     }
 
@@ -147,19 +145,14 @@ public class MessageBean implements Serializable {
      * @return
      */
     public Ship getShip() {
-        ship.toEntity();
         return ship;
     }
-
-
-
 
 
     /**
      * Gets the current GameContextBean used to memorize temporary variables like cards processing status
      */
     public GameContextBean getGameContextBean() {
-        gameContextBean.toEntity();
         return gameContextBean;
     }
 
@@ -198,7 +191,6 @@ public class MessageBean implements Serializable {
     }
 
     public Player getPlayer() {
-        player.toEntity();
         return player;
     }
 
@@ -207,7 +199,6 @@ public class MessageBean implements Serializable {
     }
 
     public FlightBoard getFlightBoard() {
-        flightBoard.toEntity();
         return flightBoard;
     }
 

@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 import org.apache.logging.log4j.LogManager;
@@ -67,8 +68,10 @@ public class ViewModelUpdater {
      */
     public void updateFlightBoard() {
         if (messageBean.getFlightBoard() != null) {
+            FlightBoard flightBoard = messageBean.getFlightBoard();
+            flightBoard.toEntity();
             Game game = viewModel.getGame();
-            game.setFlightBoard(messageBean.getFlightBoard());
+            game.setFlightBoard(flightBoard);
         }
     }
 
@@ -91,8 +94,10 @@ public class ViewModelUpdater {
             Game game = viewModel.getGame();
             if (messageBean.getReceiver() != null) {
                 try {
+                    Ship ship = messageBean.getShip();
+                    ship.toEntity();
                     Player player = game.getPlayerByNickname(messageBean.getReceiver());
-                    player.setShip(messageBean.getShip());
+                    player.setShip(ship);
                 } catch (NoSuchElementException e) {
                     logger.error(e);
                 }
@@ -109,6 +114,7 @@ public class ViewModelUpdater {
     private void updateGameContextBean() {
         GameContextBean gameContextBean = messageBean.getGameContextBean();
         if (gameContextBean != null) {
+            gameContextBean.toEntity();
             Game game = viewModel.getGame();
             game.setGameContextBean(gameContextBean);
         }
@@ -181,6 +187,7 @@ public class ViewModelUpdater {
         if (messageBean.getPlayer() != null) {
             Game game = viewModel.getGame();
             Player updatedPlayer = messageBean.getPlayer();
+            updatedPlayer.toEntity();
             ArrayList<Player> activePlayerList = game.getActivePlayerList();
             ArrayList<Player> defeatedPlayersList = game.getDefeatedPlayersList();
             for (Player p : activePlayerList) {
@@ -207,7 +214,9 @@ public class ViewModelUpdater {
      */
     private void updateAllGame() {
         if (messageBean.getGame() != null) {
-            viewModel.setGame(messageBean.getGame());
+            Game game = messageBean.getGame();
+            game.toEntity();
+            viewModel.setGame(game);
         }
     }
 
