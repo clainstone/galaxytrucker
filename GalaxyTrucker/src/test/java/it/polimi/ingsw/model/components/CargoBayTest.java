@@ -1,13 +1,15 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.exceptions.BusyException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * @author Giosia Pacilli
@@ -22,39 +24,46 @@ public class CargoBayTest {
     }
 
     @Test
-    public void testGetSet(){
+    public void testCargoHoldType(){
+        cargoBay.setCargoHoldType(CargoHoldType.NORMAL);
+        assertEquals(CargoHoldType.NORMAL, cargoBay.getCargoHoldType());
+    }
+
+    @Test
+    public void testCapacity(){
         cargoBay.setCapacity(2);
         assertEquals(2, cargoBay.getCapacity());
-        ArrayList<Goods> goods = new ArrayList<>();
-        cargoBay.setGoods(goods);
-        assertEquals(goods, cargoBay.getGoods());
-        cargoBay.setCargoHoldType(CargoHoldType.SPECIAL);
-        assertEquals(CargoHoldType.SPECIAL, cargoBay.getCargoHoldType());
     }
-/*
+
     @Test
-    public void testAddAndRemoveGood(){
-        Goods good = new Goods();
-        Goods good2 = new Goods();
-        good.setColor(GoodsColor.RED);
-        good2.setColor(GoodsColor.BLUE);
-
+    public void testAddGoods() throws BusyException {
         cargoBay.setCapacity(2);
-        cargoBay.setCargoHoldType(CargoHoldType.SPECIAL);
-
-        assertTrue(cargoBay.addGoods(good));
-        assertTrue(cargoBay.addGoods(good2));
-        //assertTrue(cargoBay.removeGoods(good));
-        //assertTrue(cargoBay.removeGoods(good2));
-
-        cargoBay.setCapacity(3);
-        cargoBay.setCargoHoldType(CargoHoldType.NORMAL);
-        assertFalse(cargoBay.addGoods(good));
-        assertTrue(cargoBay.addGoods(good2));
-        assertTrue(cargoBay.hasFreeSpace());
-
+        cargoBay.addGoods(new Goods(GoodsColor.RED));
+        assertEquals(1, cargoBay.getGoods().size());
+        assertEquals(GoodsColor.RED, cargoBay.getGoods().getFirst().getColor());
+        cargoBay.addGoods(new Goods(GoodsColor.BLUE));
+        assertEquals(2, cargoBay.getGoods().size());
+        assertThrows(BusyException.class, () -> cargoBay.addGoods(new Goods(GoodsColor.RED)));
     }
 
+    @Test
+    public void testRemoveGoods() throws InvalidIndexException, BusyException {
+        cargoBay.setCapacity(2);
+        cargoBay.addGoods(new Goods(GoodsColor.RED));
+            assertThrows(InvalidIndexException.class, () -> cargoBay.removeGoods(-4));
+            cargoBay.removeGoods(0);
+            assertThrows(InvalidIndexException.class, () -> cargoBay.removeGoods(2));
+    }
 
- */
+    @Test
+    public void testGetGoods() throws IndexOutOfBoundsException, BusyException {
+        cargoBay.setCapacity(2);
+        cargoBay.addGoods(new Goods(GoodsColor.RED));
+        cargoBay.addGoods(new Goods(GoodsColor.BLUE));
+        assertThrows(IndexOutOfBoundsException.class, () -> cargoBay.getGood(4));
+        assertEquals(GoodsColor.BLUE, cargoBay.getGood(1).getColor());
+        assertFalse(cargoBay.getGoods().isEmpty());
+        cargoBay.reset();
+        assertTrue(cargoBay.getGoods().isEmpty());
+    }
 }
