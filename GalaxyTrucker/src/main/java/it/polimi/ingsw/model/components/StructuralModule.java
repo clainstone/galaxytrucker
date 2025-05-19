@@ -13,7 +13,6 @@ public class StructuralModule extends ShipComponent implements Serializable, Clo
         this.setLoadType(LoadType.NONE);
     }
     public StructuralModule() {}
-
     public StructuralModule clone() {
         return (StructuralModule) super.clone();
     }
