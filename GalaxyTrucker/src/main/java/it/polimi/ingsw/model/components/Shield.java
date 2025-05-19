@@ -11,20 +11,17 @@ import java.util.ArrayList;
 
 public class Shield extends ShipComponent implements Serializable, Cloneable {
     private boolean active;
-
-    //Protected directions by this shield when active
-    private ArrayList<Direction> protectedDirections;
+    private ArrayList<Direction> protectedDirections; //Protected directions by this shield when active
 
 
     public Shield(Side north, Side south, Side east, Side west) {
         super(north, south, east, west);
         this.active = false;
         this.setLoadType(LoadType.SHIELD);
+        this.protectedDirections = new ArrayList<>();
     }
-
     public Shield() {
     }
-
     public Shield clone()  {
         Shield shield = (Shield) super.clone();
         shield.active = this.active;
@@ -32,21 +29,18 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
         return shield;
     }
 
-
     /**
      * Activate the Shield
      */
     public void activate() {
         this.active = true;
     }
-
     /**
      * Deactivate the Shield
      */
     public void deactivate() {
         this.active = false;
     }
-
     /**
      * Method for check if the Shield is Active or not
      *
@@ -54,15 +48,6 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
      */
     public boolean isActive() {
         return active;
-    }
-
-
-    @Override
-    public void rotate(RotateDirection direction) {
-        for (Direction d : protectedDirections) {
-            d.rotate(direction);
-        }
-        super.rotate(direction);
     }
 
     /**
@@ -74,5 +59,17 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
     public ArrayList<Direction> getProtectedDirections() {
         return new ArrayList<>(protectedDirections);
     }
+    public void setProtectedDirections(ArrayList<Direction> protectedDirections) {
+        this.protectedDirections = protectedDirections;
+    }
 
+    @Override
+    public void rotate(RotateDirection direction) {
+        ArrayList<Direction> newDirections = new ArrayList<>();
+        for (Direction d : protectedDirections) {
+            newDirections.add(d.rotate(direction));
+        }
+        protectedDirections = newDirections;
+        super.rotate(direction);
+    }
 }

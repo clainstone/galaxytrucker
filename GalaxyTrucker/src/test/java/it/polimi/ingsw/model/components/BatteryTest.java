@@ -28,7 +28,6 @@ public class BatteryTest {
         assertEquals(2, battery.getCurrentCharge());
     }
 
-
     @Test
     public void consumeCharge() {
         battery.consumeOneCharge();
@@ -49,5 +48,4 @@ public class BatteryTest {
         assertFalse(battery.hasCharge());
         assertEquals(0, battery.getCurrentCharge());
     }
-
 }
