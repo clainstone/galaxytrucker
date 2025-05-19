@@ -15,53 +15,16 @@ import java.io.Serializable;
  */
 @JsonIgnoreProperties("exposed")
 public class Side implements Serializable, Cloneable {
-    private static Logger logger = LogManager.getLogger(Side.class);
-
+    private static final Logger logger = LogManager.getLogger(Side.class);
     private SideType type;
     private transient boolean exposed;
 
     public Side() {
     }
-
     public Side(SideType type) {
         this.type = type;
         this.exposed = false;
     }
-
-    /**
-     * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
-     */
-    public SideType getType() {
-        return type;
-    }
-
-    public void setType(SideType type) {
-        this.type = type;
-    }
-
-    /**
-     * Check if the side is exposed.
-     *
-     * @deprecated
-     */
-    public boolean isExposed() {
-        return exposed;
-    }
-
-    /**
-     * Update the exposure status.
-     *
-     * @param exposed true to mark as exposed, false otherwise.
-     * @deprecated
-     */
-    public void setExposed(boolean exposed) {
-        this.exposed = exposed;
-    }
-
-    public boolean isConnector() {
-        return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
-    }
-
     public Side clone() {
         try {
             Side clone = (Side) super.clone();
@@ -71,5 +34,36 @@ public class Side implements Serializable, Cloneable {
             logger.error("Clone not supported", e);
             throw new RuntimeException();
         }
+    }
+
+    /**
+     * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
+     */
+    public SideType getType() {
+        return type;
+    }
+    public void setType(SideType type) {
+        this.type = type;
+    }
+
+    public boolean isConnector() {
+        return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
+    }
+
+    /* All of these methods are deprecated because are unused */
+    /**
+     * Check if the side is exposed.
+     * @deprecated
+     */
+    public boolean isExposed() {
+        return exposed;
+    }
+    /**
+     * Update the exposure status.
+     * @param exposed true to mark as exposed, false otherwise.
+     * @deprecated
+     */
+    public void setExposed(boolean exposed) {
+        this.exposed = exposed;
     }
 }

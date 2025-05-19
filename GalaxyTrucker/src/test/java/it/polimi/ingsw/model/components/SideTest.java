@@ -13,12 +13,20 @@ public class SideTest {
     }
 
     @Test
-    public void testSide() {
+    public void testType() {
         side.setType(SideType.SMOOTH);
         assertEquals(SideType.SMOOTH, side.getType());
-        side.setExposed(true);
-        assertTrue(side.isExposed());
-        side.setExposed(false);
-        assertFalse(side.isExposed());
+    }
+
+    @Test
+    public void testConnector() {
+        side.setType(SideType.SINGLE_CONNECTOR);
+        assertTrue(side.isConnector());
+        side.setType(SideType.DOUBLE_CONNECTOR);
+        assertTrue(side.isConnector());
+        side.setType(SideType.UNIVERSAL_CONNECTOR);
+        assertTrue(side.isConnector());
+        side.setType(SideType.CANNON_HEAD);
+        assertFalse(side.isConnector());
     }
 }
