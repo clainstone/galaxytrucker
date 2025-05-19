@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
-import it.polimi.ingsw.model.Card.CombatZoneCard;
+import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
@@ -53,6 +54,11 @@ public class DrawTUI implements Draw {
     private final String BIG_FIRE = "\uD83D\uDD25";
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
+    private final String ALIEN = "\uD83D\uDC7D";
+    private final String HUMAN = "\uD83E\uDDD1";
+    private final String BATTERY = "\uD83D\uDD0B";
+    private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
+    private final String BROWN_CIRCLE = "\uD83D\uDFE4";
 
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
@@ -252,13 +258,13 @@ public class DrawTUI implements Draw {
     }
 
     String printHand(String attributes) {
-        //devo capire come fa a capire quale mano mostrare (il giocatore chiamante può vedere solo la propria mano?)
+        //immagino si riceva in input la string con il nome del giocatore chiamante (non si può guardare la mano altrui!. Occorre controllare che il chiamante non abbia chiesto la mano altrui? oppure semplicemente non lo si rende possibile a prescindere lato input tui
     return "per evitare errori";
     }
 
     String printCurrentCard(String attributes) {
         PrintVisitor printVisitor = new PrintVisitor();
-        int maxLineLenght = 0;
+        int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
         ArrayList<String> finalAttributes;
         int currentLineLength;
@@ -268,30 +274,31 @@ public class DrawTUI implements Draw {
         cardToBePrinted.accept(printVisitor);
 
         finalAttributes = printVisitor.getAttributes();
+
         //calcolo la larghezza massima della carta
         for(String line : finalAttributes) {
-            if(line.length() > maxLineLenght) {
-                maxLineLenght = line.length();
+            if(line.length() > maxLineLength) {
+                maxLineLength = line.length();
             }
         }
-        maxLineLenght = maxLineLenght + 4;
+        maxLineLength = maxLineLength + 4;
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
         finalOutput.append(SPACE);
-        for(int i = 0; i < maxLineLenght; i++) {
+        for(int i = 0; i < maxLineLength; i++) {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SPACE).append(NEWLINE);
 
         finalOutput.append(SLASH);
-        for(int i = 0; i < maxLineLenght; i++) {
+        for(int i = 0; i < maxLineLength; i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(BACKSLASH).append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
         currentLineLength = finalAttributes.getFirst().length();
-        totalSpace = maxLineLenght - currentLineLength;
+        totalSpace = maxLineLength - currentLineLength;
         for(int i = 0; i < totalSpace/2; i++) {
             finalOutput.append(SPACE);
         }
@@ -303,7 +310,7 @@ public class DrawTUI implements Draw {
         finalOutput.append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
-        for(int i = 0; i < maxLineLenght; i++) {
+        for(int i = 0; i < maxLineLength; i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(VERTICAL_LINE);
@@ -312,7 +319,7 @@ public class DrawTUI implements Draw {
         for(int i = 1; i < finalAttributes.size(); i++) {
             String currentLine = finalAttributes.get(i);
             currentLineLength = currentLine.length();
-            totalSpace = maxLineLenght - currentLineLength;
+            totalSpace = maxLineLength - currentLineLength;
             finalOutput.append(VERTICAL_LINE);
 
             for(int j = 0; j < totalSpace/2; j++) {
@@ -330,7 +337,7 @@ public class DrawTUI implements Draw {
         }
 
         finalOutput.append(BACKSLASH);
-        for(int i = 0; i < maxLineLenght; i++) {
+        for(int i = 0; i < maxLineLength; i++) {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SLASH).append(NEWLINE);
@@ -469,19 +476,20 @@ public class DrawTUI implements Draw {
     }
 
     //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
-    String printHandCard(String attributes) {
-        /*ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
-        ArrayList<Integer> maxLineLenghts = new ArrayList<>();
+    String printHandCards(String attributes) {
+        ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
+        ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardContentHeight = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
         int currentLineLength;
         int totalSpace;
+        int maxHeightIndex = 0;
 
         //salvo il contenuto delle carte, già formattato, dentro un'opportuna struttura dati
         ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
         for(int i = 0; i < playerList.size(); i++) {
             //NOTA: NON SONO SICURO SIA IL MODO GIUSTO DI LEGGERE "attributes"
-            if(playerList.get(i).getNickname() == attributes) {
+            if(playerList.get(i).getNickname().equals(attributes)) {
                 //NOTA: VA SISTEMATO IL CASO IN CUI OPTIONAL VUOTO
                 for(Card currentCard : playerList.get(i).getPlayerHand().getWatchedSmallDeck().get().getCards()) {
                     PrintVisitor currentPrintVisitor = new PrintVisitor();
@@ -498,10 +506,10 @@ public class DrawTUI implements Draw {
 
         //calcolo la larghezza massima delle carte
         for(ArrayList<String> finalAttributes : multipleFinalAttributes) {
-            maxLineLenghts.add(0);
+            maxLineLengths.add(0);
             for(String line : finalAttributes) {
-                if(line.length() > maxLineLenghts.getLast()) {
-                    maxLineLenghts.set(maxLineLenghts.size()-1, line.length()+4);
+                if(line.length() > maxLineLengths.getLast()) {
+                    maxLineLengths.set(maxLineLengths.size()-1, line.length()+4);
                 }
             }
         }
@@ -509,7 +517,7 @@ public class DrawTUI implements Draw {
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SPACE);
-            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+            for(int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(UNDERLINE);
             }
             finalOutput.append(SPACE).append(SPACE + SPACE);
@@ -519,7 +527,7 @@ public class DrawTUI implements Draw {
 
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SLASH);
-            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+            for(int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(SPACE);
             }
             finalOutput.append(BACKSLASH).append(SPACE + SPACE);
@@ -529,7 +537,7 @@ public class DrawTUI implements Draw {
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(VERTICAL_LINE);
             currentLineLength = multipleFinalAttributes.get(i).getFirst().length();
-            totalSpace = maxLineLenghts.get(i) - currentLineLength;
+            totalSpace = maxLineLengths.get(i) - currentLineLength;
             for(int j = 0; j < totalSpace/2; j++) {
                 finalOutput.append(SPACE);
             }
@@ -543,90 +551,98 @@ public class DrawTUI implements Draw {
 
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(VERTICAL_LINE);
-            for(int j = 0; j < maxLineLenghts.get(i); j++) {
+            for(int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(SPACE);
             }
             finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
         }
         finalOutput.append(NEWLINE);
 
-         */
-
-/*da qua in avanti non ho ancora deciso come fare.
-  Potrei calcolare l'altezza delle varie carte, fare un metodo che stampa tutte le righe correttamente fino a che
-  si arriva alla stessa altezza della prima carta (più specificatamente, dei contenuti della prima carta. Manca ancora l'ultima riga).
-  Intanto, faccio un controllo sulle altre carte, e quando si raggiunge la loro altezza (faccio un if), allora per loro stampo la riga
-  finale \_____/.
-  Una volta finito questo grosso ciclo, stampo la riga finale per la prima carta, e poi rimane da gestire il caso in cui le altre carte
-  non siano ancora finite o siano alte uguali.
-  Potrei usare un if anche qua
-
-
-*/
-
-        /*
-        //calcolo l'altezza interna massima delle carte (con altezza interna prendo come riferimento il numero di righe di contenuto
+        //calcolo l'altezza interna massima delle carte (con altezza interna prendo come riferimento il numero di righe di contenuto)
         for(int i = 0; i < multipleFinalAttributes.size(); i++) {
-            maxCardContentHeight.add(multipleFinalAttributes.get(i).size()-1);
+            maxCardContentHeight.add(multipleFinalAttributes.get(i).size());
         }
 
-        for(int i = 1; i < maxCardContentHeight.get(1); i++) {
+        //calcolo l'indice della carta con più righe di contenuto
+        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+            if(maxCardContentHeight.get(i) > maxCardContentHeight.get(maxHeightIndex)) {
+                maxHeightIndex = i;
+            }
+        }
+
+        //stampo tante righe quante sono quelle (di contenuto) della carta con più contenuto
+        for(int i = 1; i <= maxCardContentHeight.get(maxHeightIndex); i++) {
             for(int j = 0; j < multipleFinalAttributes.size(); j++) {
-                //if(i == maxCardContentHeight.get(j)) {
-                // }
-                //forse devo fare tre casi: if( i <) allora il codice sotto
-                //if( i == ) allora sono di 1 sotto l'ultima riga, e devo disegnare \____/
-                //if (i > ) allora metto degli SPACE
-
-                finalOutput.append(VERTICAL_LINE);
-                currentLineLength = multipleFinalAttributes.get(j).get(i).length();
-                totalSpace = maxLineLenghts.get(j) - currentLineLength;
-                for(int k = 0; k < totalSpace/2; k++) {
+                if(i < maxCardContentHeight.get(j)) {
+                    finalOutput.append(VERTICAL_LINE);
+                    currentLineLength = multipleFinalAttributes.get(j).get(i).length();
+                    totalSpace = maxLineLengths.get(j) - currentLineLength;
+                    for(int k = 0; k < totalSpace/2; k++) {
+                        finalOutput.append(SPACE);
+                    }
+                    finalOutput.append(multipleFinalAttributes.get(j).get(i));
+                    for(int k = 0; k < totalSpace-(totalSpace/2); k++) {
+                        finalOutput.append(SPACE);
+                    }
+                    finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+                } else if (i == maxCardContentHeight.get(j)) {
+                    finalOutput.append(BACKSLASH);
+                    for(int k = 0; k < maxLineLengths.get(j); k++) {
+                        finalOutput.append(UNDERLINE);
+                    }
+                    finalOutput.append(SLASH).append(SPACE+SPACE);
+                } else if (i > maxCardContentHeight.get(j)) {
                     finalOutput.append(SPACE);
+                    for(int k = 0; k < maxLineLengths.get(j); k++) {
+                        finalOutput.append(SPACE);
+                    }
+                    finalOutput.append(SPACE).append(SPACE+SPACE);
                 }
-                finalOutput.append(multipleFinalAttributes.get(j).get(i));
-                for(int k = 0; k < totalSpace-(totalSpace/2); k++) {
-                    finalOutput.append(SPACE);
-                }
-                finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
             }
             finalOutput.append(NEWLINE);
         }
-
-        for(int i = 1; i < finalAttributes.size(); i++) {
-            String currentLine = finalAttributes.get(i);
-            currentLineLength = currentLine.length();
-            totalSpace = maxLineLenght - currentLineLength;
-            finalOutput.append(VERTICAL_LINE);
-
-            for(int j = 0; j < totalSpace/2; j++) {
-                finalOutput.append(SPACE);
-            }
-
-            finalOutput.append(finalAttributes.get(i));
-
-            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
-                finalOutput.append(SPACE);
-            }
-
-            finalOutput.append(VERTICAL_LINE);
-            finalOutput.append(NEWLINE);
-        }
-
-
-        finalOutput.append(BACKSLASH);
-        for(int i = 0; i < maxLineLenght; i++) {
-            finalOutput.append(UNDERLINE);
-        }
-        finalOutput.append(SLASH).append(NEWLINE);
 
         return finalOutput.toString();
-
-         */
-        return "per evitare errori";
     }
 
-    String printComponent(String attributes) {
+
+    //potrei fare questo metodo che prende in input un componente direttamente, e farlo come metodo privato chiamato da printHand o printShip
+    String printComponent(ShipComponent component) {
+        int length = 36;
+        int height = 13;        //PROBABIMENTE INUTILE
+        StringBuilder finalOutput = new StringBuilder();
+        StringBuilder currentLine = new StringBuilder();
+        ArrayList<String> finalAttributes = new ArrayList<>();
+        int currentLineLength;
+        int totalSpace;
+
+        switch(component.getLoadType()) {
+            case HUMAN:
+                finalAttributes.add("Cabin");
+                Cabin cabin = (Cabin)component;
+                if(!cabin.isEmpty()) {
+                    if(cabin.getNumOfHumans() != 0) {
+                        for(int i = 0; i < cabin.getNumOfHumans(); i++) {
+                            currentLine.append(HUMAN);
+                        }
+                        finalAttributes.add(currentLine.toString());
+                        currentLine.setLength(0);
+                    } else {
+                        Alien alien = (Alien)cabin.getCrewMembers().getFirst();
+                        switch(alien.getColor()) {
+                            case PURPLE:
+                                finalAttributes.add(ALIEN + PURPLE_CIRCLE);
+                                break;
+                            case BROWN:
+                                finalAttributes.add(ALIEN + BROWN_CIRCLE);
+                                break;
+                        }
+                    }
+                }
+            case ENGINE:
+
+                finalAttributes.add("Engine");
+        }
 
         /*
         I riquadri vanno fatti grandi uguali di dimensione, in modo che siano compatibili con la griglia della ship poi.
@@ -659,19 +675,119 @@ public class DrawTUI implements Draw {
         Spazio 30, mancano i connettori laterali.
         Per lato liscio, lascio comunque lo spazio, ma non disegno niente.
 
-         ______________________________
-        |                              |
-        |                              |
-        |                              |
-        |                              |
-        |  Purple Life Support System  |
-        |              E               |
-        |                              |
-        |                              |
-        |                              |
-        |______________________________|
+        esempi di come disegnare i vari connettori sui vari lati (non sono componenti effettivamente realizzabili)
+
+         ____________________________________
+        |    |          |    |          |    |
+        |    \          /    \          /    |
+        |     \________/      \________/     |
+        |===                              ===|
+        |                                    |
+        |___                              ___|
+        |            Double Engine           |
+        |___                              ___|          //eventuali emote vanno al centro di questa riga
+        |                                    |
+        |===   ________        ________   ===|
+        |     /        \      /        \     |
+        |    /          \    /          \    |
+        |____|__________|____|__________|____|
+
+         ____________________________________
+        |    |  |      |      |      |  |    |
+        |    |  |      |      |      |  |    |
+        |                                 ___|
+        |                                /   |
+        |                               |    |
+        |                                \___|
+        |           Double Engine         ___|
+        |                                /   |          //eventuali emote vanno al centro di questa riga
+        |                               |    |
+        |                                \___|
+        |                                    |
+        |    |  |      |      |      |  |    |
+        |____|__|______|______|______|__|____|
+
+
+         ____________________________________
+        |            |          |            |
+        |            \          /            |
+        |             \________/             |
+        |                                ____|
+        |                               /    |
+        |                              /     |
+        |               Engine        |      |
+        |                              \     |          //eventuali emote vanno al centro di questa riga
+        |                               \____|
+        |              ________              |
+        |             /        \             |
+        |            /          \            |
+        |____________|__________|____________|
+
+         ____________________________________
+        |                 ()                 |
+        |                 ||                 |
+        |                 ||                 |
+        |                                    |
+        |                                    |
+        |                                    |
+        |O===           Cannon           ===O|
+        |                                    |          //eventuali emote vanno al centro di questa riga
+        |                                    |
+        |                                    |
+        |                 ||                 |
+        |                 ||                 |
+        |_________________()_________________|
+
+         ____________________________________
+        |              ()    ()              |
+        |              ||    ||              |
+        |              ||    ||              |
+        |                                    |
+        |                                    |
+        |O===                            ===O|
+        |            Double Cannon           |
+        |O===                            ===O|          //eventuali emote vanno al centro di questa riga
+        |                                    |
+        |                                    |
+        |              ||    ||              |
+        |              ||    ||              |
+        |______________()____()______________|
+
+         ____________________________________
+        |    |  |      |      |      |  |    |
+        |    |  |      |      |      |  |    |
+        |                                    |
+        |===                              ===|
+        |                                    |
+        |___                              ___|
+        |     Purple Life Support System     |
+        |___                              ___|          //eventuali emote vanno al centro di questa riga
+        |                                    |
+        |===                              ===|
+        |                                    |
+        |    |  |      |      |      |  |    |
+        |____|__|______|______|______|__|____|
+
+         ____________________________________
+        |    |  |      |      |      |  |    |
+        |    |  |      |      |      |  |    |
+        |                                    |
+        |===                              ===|
+        |                                    |
+        |___                              ___|
+        |     Purple Life Support System     |
+        |___                              ___|          //eventuali emote vanno al centro di questa riga
+        |                                    |
+        |===                              ===|
+        |                                    |
+        |    |  |      |      |      |  |    |
+        |____|__|______|______|______|__|____|
+
+        Le dimensioni finali sono larghezza interna 36 caratteri, altezza 13 righe
+
 
          */
+
 
 
         return "per evitare errori";
