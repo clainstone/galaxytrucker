@@ -8,6 +8,7 @@ import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CombatZoneCard;
 import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.Deck.Deck;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Parser;
@@ -226,7 +227,7 @@ public class DrawTUI implements Draw {
 
 
 
-    String printShip(String attributes) {
+    public String printShip(String attributes) {
         //devo capire se questo metodo prende in input il nome del giocatore di cui si vuole mostrare la nave o se prende direttamente la nave
 
         /*
@@ -239,7 +240,7 @@ public class DrawTUI implements Draw {
         return "per evitare errori";
     }
 
-    String printFlightBoard(String attributes) {
+    public String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
         FlightRoute flightroute = viewModel.getGame().getFlightRoute();
 
@@ -281,12 +282,32 @@ public class DrawTUI implements Draw {
         return "per evitare errori";
     }
 
-    String printHand(String attributes) {
-        //immagino si riceva in input la string con il nome del giocatore chiamante (non si può guardare la mano altrui!. Occorre controllare che il chiamante non abbia chiesto la mano altrui? oppure semplicemente non lo si rende possibile a prescindere lato input tui
+    public String printHand(String attributes) {
+        try {
+            String callerName = playerView.getNickname();
+            ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
+            for(int i = 0; i < playerList.size(); i++) {
+                if(playerList.get(i).getNickname().equals(callerName)) {
+                    playerList.get(i).getPlayerHand().getCurrentTile().ifPresent(this::printComponent);
+                    //NOTA PER ALESSANDRO: NON SONO RIUSCITO A FARE USO CORRETTO DI UN QUALCHE "else". OrElse che ho trovato dalla documentazione degli optional non ha lo stesso comportamento (in questa situazione) di un else normale (di un "ifNotPresent" per intenderci)
+
+                    playerList.get(i).getPlayerHand().getWatchedSmallDeck().ifPresent(this::printHandCards);
+                }
+
+                //NON SONO SICURO SIA IL MODO GIUSTO DI LANCIARE UNA SORTA DI ERRORE.
+                if(i == playerList.size()-1 && playerList.get(i).getNickname() != attributes) {
+                    return "Player not found";
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+
     return "per evitare errori";
     }
 
-    String printCurrentCard(String attributes) {
+    public String printCurrentCard(String attributes) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
@@ -500,7 +521,7 @@ public class DrawTUI implements Draw {
     }
 
     //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
-    String printHandCards(String attributes) {
+    private String printHandCards(Deck deckToBePrinted) {
         ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardContentHeight = new ArrayList<>();
@@ -510,22 +531,11 @@ public class DrawTUI implements Draw {
         int maxHeightIndex = 0;
 
         //salvo il contenuto delle carte, già formattato, dentro un'opportuna struttura dati
-        ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
-        for(int i = 0; i < playerList.size(); i++) {
-            //NOTA: NON SONO SICURO SIA IL MODO GIUSTO DI LEGGERE "attributes"
-            if(playerList.get(i).getNickname().equals(attributes)) {
-                //NOTA: VA SISTEMATO IL CASO IN CUI OPTIONAL VUOTO
-                for(Card currentCard : playerList.get(i).getPlayerHand().getWatchedSmallDeck().get().getCards()) {
-                    PrintVisitor currentPrintVisitor = new PrintVisitor();
-                    currentCard.accept(currentPrintVisitor);
-                    ArrayList<String> finalAttributes = currentPrintVisitor.getAttributes();
-                    multipleFinalAttributes.add(finalAttributes);
-                }
-            }
-
-            if(i == playerList.size()-1 && playerList.get(i).getNickname() != attributes) {
-                return "Player not found";
-            }
+        for(Card currentCard : deckToBePrinted.getCards()) {
+            PrintVisitor currentPrintVisitor = new PrintVisitor();
+            currentCard.accept(currentPrintVisitor);
+            ArrayList<String> finalAttributes = currentPrintVisitor.getAttributes();
+            multipleFinalAttributes.add(finalAttributes);
         }
 
         //calcolo la larghezza massima delle carte
@@ -623,23 +633,13 @@ public class DrawTUI implements Draw {
                     finalOutput.append(SPACE).append(SPACE+SPACE);
                 }
             }
-
-            finalOutput.append(VERTICAL_LINE);
             finalOutput.append(NEWLINE);
         }
-
-
-        finalOutput.append(BACKSLASH);
-        for(int i = 0; i < maxLineLenght; i++) {
-            finalOutput.append(UNDERLINE);
-        }
-        finalOutput.append(SLASH).append(NEWLINE);
-
         return finalOutput.toString();
     }
 
     //potrei fare questo metodo che prende in input un componente direttamente, e farlo come metodo privato chiamato da printHand o printShip
-    String printComponent(ShipComponent component) {
+    private String printComponent(ShipComponent component) {
         int length = 36;
         int height = 13;        //PROBABIMENTE INUTILE
         StringBuilder finalOutput = new StringBuilder();
