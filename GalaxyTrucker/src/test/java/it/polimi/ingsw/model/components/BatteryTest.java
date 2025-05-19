@@ -14,29 +14,40 @@ public class BatteryTest {
 
     @BeforeEach
     public void setUp() {
-        battery = new Battery(new Side(), new Side(), new Side(), new Side(), 2);
-    }
-/*
-    @Test
-    public void testBattery() {
-        battery.setCurrentCharge(1);
-        assertEquals(2, battery.getMaxCharge());
-        assertEquals(1, battery.getCurrentCharge());
+        battery = new Battery(
+                new Side(),
+                new Side(),
+                new Side(),
+                new Side(),
+                2);
     }
 
+    @Test
+    public void testCharge() {
+        assertEquals(2, battery.getMaxCharge());
+        assertEquals(2, battery.getCurrentCharge());
+    }
 
 
     @Test
     public void consumeCharge() {
-        battery.setMaxCharge(2);
-        battery.setCurrentCharge(battery.getMaxCharge());
         battery.consumeOneCharge();
+        assertEquals(1, battery.getCurrentCharge());
         assertTrue(battery.hasCharge());
         battery.consumeOneCharge();
         assertFalse(battery.isFull());
         assertFalse(battery.hasCharge());
         assertTrue(battery.isEmpty());
+        battery.fillToMaxCharge();
+        assertTrue(battery.hasCharge());
+        assertTrue(battery.isFull());
     }
 
- */
+    @Test
+    public void resetCharge() {
+        battery.reset();
+        assertFalse(battery.hasCharge());
+        assertEquals(0, battery.getCurrentCharge());
+    }
+
 }

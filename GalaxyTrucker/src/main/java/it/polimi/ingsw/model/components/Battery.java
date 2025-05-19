@@ -5,7 +5,6 @@ import java.io.Serializable;
 
 
 /**
- * Da rivedere
  * @author Giosia Pacilli
  */
 
@@ -22,7 +21,6 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
     }
     public Battery(){
     }
-
     public Battery clone()  {
         Battery clone = (Battery) super.clone();
         clone.maxCharge = this.maxCharge;
@@ -53,7 +51,6 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
         currentCharge--;
         if(currentCharge < 0) logger.error("Charge can't be negative");
     }
-
     /**
      * Determines if the battery currently has any charge remaining.
      * @return true if the battery's current charge is greater than zero, false otherwise.
@@ -69,7 +66,6 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
     public boolean isFull() {
         return currentCharge == maxCharge;
     }
-
     /**
      * Checks if the battery is empty, meaning it has no remaining charge.
      * @return true if the current charge of the battery is zero, false otherwise.
@@ -84,7 +80,6 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
     public void fillToMaxCharge() {
         currentCharge = maxCharge;
     }
-
     /**
      * Resets the battery's current charge to zero.
      */
