@@ -47,7 +47,6 @@ public class Engine extends ShipComponent implements Serializable {
      * Deactivate the Engine
      */
     public void deactivate() { isActive = false; }
-
     public boolean isActive() { return isActive; }
 
     public void setIsDouble(boolean value) {

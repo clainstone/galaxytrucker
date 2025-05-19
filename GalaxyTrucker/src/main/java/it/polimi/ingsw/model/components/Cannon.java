@@ -27,21 +27,12 @@ public class Cannon extends ShipComponent implements Serializable {
     public Cannon(){}
 
     /**
-     * Check if it's Double
-     */
-    public boolean isDouble() { return this.isDouble; }
-    public void setIsDouble(boolean value) {
-        this.isDouble = value;
-    }
-
-    /**
      * Check if the Cannon is active
      * Check if the Cannon is double
      * @return the FirePower of the Cannon
      */
     public float calculateFirepower() {
-        float base = isDouble ? 2.0f : 1.0f;
-        return (getNorth().getType() == SideType.CANNON_HEAD) ? base : base /2;
+        return (isDouble ? 2.0f : 1.0f) * (getNorth().getType() == SideType.CANNON_HEAD ? 1.0f : 0.5f);
     }
 
     /**
@@ -50,19 +41,27 @@ public class Cannon extends ShipComponent implements Serializable {
     public void activate(){
         isActive = true;
     }
-
     /**
      * Deactivates the cannon by setting its state to inactive.
      */
     public void deactivate(){
         isActive = false;
     }
-
     /**
      * Determines if the Cannon is active and is configured as a double cannon.
      * @return true if the Cannon is both active and double, false otherwise.
      */
     public boolean isActive() {
         return this.isActive;
+    }
+
+    public void setIsDouble(boolean value) {
+        this.isDouble = value;
+    }
+    /**
+     * Check if it's Double
+     */
+    public boolean isDouble() {
+        return this.isDouble;
     }
 }

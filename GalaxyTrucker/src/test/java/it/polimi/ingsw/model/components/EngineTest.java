@@ -23,16 +23,37 @@ public class EngineTest {
     }
 
     @Test
-    public void generalTest() {
+    public void activateDeactivateTest() {
         engine.activate();
+        assertTrue(engine.isActive());
+        engine.deactivate();
+        assertFalse(engine.isActive());
+    }
+
+    @Test
+    public void setIsDoubleTest() {
         engine.setIsDouble(true);
         assertTrue(engine.isDouble());
-        assertEquals(2, engine.calculatePower());
-        engine.deactivate();
-        assertEquals(1, engine.calculatePower());
-        engine.activate();
         engine.setIsDouble(false);
         assertFalse(engine.isDouble());
+    }
+
+    @Test
+    public void calculatePowerTest() {
+        engine.activate();
+        engine.setIsDouble(true);
+        assertEquals(2, engine.calculatePower());
+
+        engine.deactivate();
+        engine.setIsDouble(true);
+        assertEquals(1, engine.calculatePower());
+
+        engine.activate();
+        engine.setIsDouble(false);
+        assertEquals(1, engine.calculatePower());
+
+        engine.deactivate();
+        engine.setIsDouble(false);
         assertEquals(1, engine.calculatePower());
     }
 }
