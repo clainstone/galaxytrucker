@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view.lightplayerstate;
 
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
@@ -381,7 +382,27 @@ public class LightPlayerState {
     }
 
 
-    public void printPrompt(String string) {
-        draw.printPrompt(string, localCommandRegistry, remoteCommandRegistry, playerStateName);
+
+    public void displayUpdate(String prompt, PlayerStateName playerStateName,CommandRegistry remoteCommandRegistry
+                              ,StatusCode statusCode, Integer messageID) {
+
+        if(remoteCommandRegistry!=null){
+            this.remoteCommandRegistry = remoteCommandRegistry;
+        }
+
+        if(playerStateName !=null){
+            this.playerStateName = playerStateName;
+            if(playerStateName.equals(PlayerStateName.WAIT)){
+
+                //Resets the remote command registry if the server imposed the WAIT state
+                this.remoteCommandRegistry = new CommandRegistry();
+            }
+        }
+
+        //Invoke the update command on the current draw class instance
+        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry,statusCode, messageID);
+
+
     }
+
 }

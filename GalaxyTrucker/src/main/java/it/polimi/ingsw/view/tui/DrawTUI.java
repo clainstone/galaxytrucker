@@ -2,9 +2,11 @@ package it.polimi.ingsw.view.tui;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.CombatZoneCard;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -22,7 +24,7 @@ import java.util.*;
  * specifically adapting the output to a textual format intended for players interacting via a terminal.
  */
 public class DrawTUI implements Draw {
-    private final int OUTPUT_TO_PROMPT_SPACE = 1;
+
     private final PlayerView playerView;
     private final ViewModel viewModel;
 
@@ -99,12 +101,12 @@ public class DrawTUI implements Draw {
      * Renders the default view for the specified player state(the first thing that you see
      * when you enter a new player state).
      *
-     * @param lightPlayerStateName the name of the current light player state
+     * @param playerStateName the name of the current light player state
      */
     @Override
-    public void renderCurrentState(PlayerStateName lightPlayerStateName) {
-        if (stateDefaultDrawCommands.containsKey(lightPlayerStateName)) {
-            DrawCommand defaultCommand = stateDefaultDrawCommands.get(lightPlayerStateName);
+    public void renderCurrentState(PlayerStateName playerStateName) {
+        if (stateDefaultDrawCommands.containsKey(playerStateName)) {
+            DrawCommand defaultCommand = stateDefaultDrawCommands.get(playerStateName);
             String renderedView = defaultCommand.execute(null);
             updatePlayerView(renderedView);
         }
@@ -146,14 +148,36 @@ public class DrawTUI implements Draw {
 
     @Override
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
-        String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
-        updatePlayerView(string);
+        if(playerStateName!=null) {
+            String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+            updatePlayerView(string);
+        }
+    }
+
+    private void printPrompt(String prompt, StatusCode statusCode) {
+        if (prompt != null) {
+            if (statusCode != null) {
+                if (statusCode.equals(StatusCode.OK)) prompt = GREEN + prompt + RESET;
+                else prompt = RED + prompt + RESET;
+            }
+            updatePlayerView(prompt);
+        }
     }
 
     @Override
-    public void printPrompt(String prompt, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
-        updatePlayerView(prompt);
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
+                              CommandRegistry localCommandRegistry, StatusCode statusCode, Integer messageID) {
+
+        //First: the message from the server
+        printPrompt(prompt, statusCode);
+
+        //Second: the help message
+        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+
+        //The default drawing of the current state
+        renderCurrentState(playerStateName);
     }
+
 
     /**
      * Sends the output to the playerView
@@ -599,8 +623,17 @@ public class DrawTUI implements Draw {
                     finalOutput.append(SPACE).append(SPACE+SPACE);
                 }
             }
+
+            finalOutput.append(VERTICAL_LINE);
             finalOutput.append(NEWLINE);
         }
+
+
+        finalOutput.append(BACKSLASH);
+        for(int i = 0; i < maxLineLenght; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SLASH).append(NEWLINE);
 
         return finalOutput.toString();
     }
@@ -787,7 +820,6 @@ public class DrawTUI implements Draw {
 
 
          */
-
 
 
         return "per evitare errori";

@@ -219,7 +219,7 @@ public class EmptyHandState extends PlayerState {
 
             //0
             int whichComponentExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            whichComponent = whichComponentExt--;
+            whichComponent = whichComponentExt-1;
 
             //1
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));

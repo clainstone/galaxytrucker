@@ -1,5 +1,6 @@
 package it.polimi.ingsw.view;
 
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 
 /**
@@ -11,5 +12,6 @@ public interface Draw {
     public void executeDrawCommand(String command);
     public void renderLastDrawCommand();
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
-    public void printPrompt(String string, CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName);
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
+                              CommandRegistry localCommandRegistry,StatusCode statusCode, Integer messageID);
 }
