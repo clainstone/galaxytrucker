@@ -38,8 +38,9 @@ public class Cabin extends ShipComponent implements Serializable {
      * Gives info on whether the Cabin is the starter Cabin.
      * @return the answer to the question "is this the starter cabin?" as a boolean
      */
-    public boolean getIsStarter() {return isStarter;}
-
+    public boolean getIsStarter() {
+        return isStarter;
+    }
     /**
      * Disconnects a specific AlienModule if it is attached to the Cabin.
      * When this method succeeds, it also checks if the Cabin is still habitable by the type of CrewMembers that are on board.
@@ -47,12 +48,9 @@ public class Cabin extends ShipComponent implements Serializable {
      * If the module is not found, it throws an error line.
      * @param module the AlienModule to be disconnected
      * @throws NoSuchElementException if the AlienModule to be disconnected is not found connected to the Cabin
-     * @deprecated
      */
     public void disconnectAlienModule(AlienModule module) throws NoSuchElementException {
-        boolean moduleRemoved = connectedAlienModules.remove(module);
-
-        if(moduleRemoved) {
+        if(connectedAlienModules.remove(module)) {
             boolean isHabitable = habitability();
             if(!isHabitable) {
                 crewMembers.clear();
@@ -76,30 +74,32 @@ public class Cabin extends ShipComponent implements Serializable {
      * @throws CollectionSizeLimitExceeded if the Cabin is already full
      */
     public void addCrewMember(CrewMember member) throws CollectionSizeLimitExceeded {
-        boolean hasFreeSpace = !isFull();
-        if(crewMembers==null) crewMembers = new LinkedList<>();
-        if(hasFreeSpace) {
-            crewMembers.addFirst(member);
-        } else {
-            if(crewMembers.getFirst().isAlien()) {
-                throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
-            } else {
-                throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
-            }
+        if(crewMembers == null) crewMembers = new LinkedList<>();
+        if(!isFull()) crewMembers.addFirst(member);
+        else {
+            if(crewMembers.getFirst().isAlien()) throw new CollectionSizeLimitExceeded("Max number of CrewMembers (1 Alien) already present on board");
+            else throw new CollectionSizeLimitExceeded("Max number of CrewMembers (2 Humans) already present on board");
         }
     }
     /**
      * Removes a CrewMember from the Cabin.
      * It does not matter which specific CrewMember is removed, since there can't be more than one type of CrewMember on board at a specific time.
-
      * @throws NotFoundException if there are no CrewMembers to be removed
      */
     public CrewMember removeCrewMember() throws NotFoundException {
-        try{
+        try {
            return crewMembers.removeFirst();
-        } catch(NoSuchElementException e) {
+        } catch (NoSuchElementException e) {
             throw new NotFoundException("No CrewMembers found in this cabin");
         }
+    }
+    /**
+     * Retrieves the number of human crew members currently on board the cabin.
+     * @return the total number of human crew members.
+     */
+    public int getNumOfHumans(){
+        if(crewMembers.getFirst().isAlien()) return 0;
+        else return crewMembers.size();
     }
 
     /**
@@ -115,32 +115,30 @@ public class Cabin extends ShipComponent implements Serializable {
      * @return the answer to the question "is this Cabin habitable by the current crew?" as a boolean
      */
     private boolean habitability() {
-        if(crewMembers.isEmpty()) {
-            return true;
-        }
+        if(crewMembers.isEmpty()) return true;
 
-        if(crewMembers.getFirst().isAlien()) {
-            Alien memberToBeChecked = (Alien) crewMembers.getFirst();
-            AlienColor crewColor = memberToBeChecked.getColor();
-            for (AlienModule connectedAlienModule : connectedAlienModules) {
-                if (connectedAlienModule.getColor() == crewColor) {
-                    return true;
-                }
+        if(!crewMembers.getFirst().isAlien()) return true;
+
+        Alien alien = (Alien) crewMembers.getFirst();
+        AlienColor color = alien.getColor();
+
+        for (AlienModule module : connectedAlienModules) {
+            if (module.getColor() == color) {
+                return true;
             }
-            return false;
-        } else {
-            return true;
         }
+        return false;
     }
-
     /**
-     * Gives access to the LinkedList of AlienModules connected to the Cabin.
-     * @return a LinkedList of AlienModules connected to the Cabin
+     * Determines whether the cabin currently has no CrewMembers on board.
+     * @return true if the list of CrewMembers is empty, false otherwise.
      */
-    public LinkedList<AlienModule> getModules() {
-        return connectedAlienModules;
+    public boolean isEmpty() {
+        return crewMembers.isEmpty();
     }
 
+
+    /* Deprecated methods because unused */
     /**
      * Connects eventual nearby AlienModules to the Cabin.
      * @param grid the grid in which the Cabin is located
@@ -197,24 +195,12 @@ public class Cabin extends ShipComponent implements Serializable {
             }
         }
     }
-
     /**
-     * Retrieves the number of human crew members currently on board the cabin.
-     * @return the total number of human crew members.
+     * Gives access to the LinkedList of AlienModules connected to the Cabin.
+     * @return a LinkedList of AlienModules connected to the Cabin
+     * @deprecated
      */
-    public int getNumOfHumans(){
-        if(crewMembers.getFirst().isAlien()) return 0;
-        else return crewMembers.size();
+    public LinkedList<AlienModule> getModules() {
+        return connectedAlienModules;
     }
-
-    /**
-     * Determines whether the cabin currently has no CrewMembers on board.
-     * @return true if the list of CrewMembers is empty, false otherwise.
-     */
-    public boolean isEmpty() {
-        return crewMembers.isEmpty();
-    }
-
-
-
 }
