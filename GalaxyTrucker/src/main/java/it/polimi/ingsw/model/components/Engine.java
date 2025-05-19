@@ -27,7 +27,6 @@ public class Engine extends ShipComponent implements Serializable, Cloneable {
     public Engine(){
 
     }
-
     public Engine clone(){
         Engine engine = (Engine) super.clone();
         engine.isDouble = this.isDouble;

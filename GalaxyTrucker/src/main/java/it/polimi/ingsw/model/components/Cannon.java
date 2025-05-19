@@ -25,8 +25,6 @@ public class Cannon extends ShipComponent implements Serializable, Cloneable {
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}
-
-
     public Cannon clone() {
         Cannon cannon = (Cannon) super.clone();
         cannon.isDouble = this.isDouble;

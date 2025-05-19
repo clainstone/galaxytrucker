@@ -35,7 +35,6 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
         connectedAlienModules = new LinkedList<>();
         super.setLoadType(LoadType.HUMAN);
     }
-
     public Cabin clone(){
         Cabin clone = (Cabin) super.clone();
         clone.isStarter = this.isStarter;
@@ -108,7 +107,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * @return the total number of human crew members.
      */
     public int getNumOfHumans(){
-        if(crewMembers.getFirst().isAlien()) return 0;
+        if(crewMembers.isEmpty() || crewMembers.getFirst().isAlien()) return 0;
         else return crewMembers.size();
     }
 

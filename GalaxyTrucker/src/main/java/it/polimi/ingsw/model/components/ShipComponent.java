@@ -45,7 +45,6 @@ public abstract class ShipComponent implements Serializable, Cloneable {
         isSoldered = false;
         canBePutBack = true;
     }
-
     @Override
     public ShipComponent clone(){
         try {
