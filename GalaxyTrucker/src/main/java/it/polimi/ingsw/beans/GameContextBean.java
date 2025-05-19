@@ -50,32 +50,49 @@ public class GameContextBean implements Serializable, Cloneable {
     }
 
 
+    @Override
     public synchronized GameContextBean clone() {
         try {
             toDTO();
 
             GameContextBean clone = (GameContextBean) super.clone();
+
             clone.firstDeckHolder = this.firstDeckHolder;
             clone.secondDeckHolder = this.secondDeckHolder;
             clone.thirdDeckHolder = this.thirdDeckHolder;
-            clone.remainingPlanet = new HashMap<>(this.remainingPlanet);
             clone.isAbandonedShipTaken = this.isAbandonedShipTaken;
             clone.isAbandonedStationTaken = this.isAbandonedStationTaken;
             clone.currentMeteor = this.currentMeteor;
             clone.currentCombatZonePenalty = this.currentCombatZonePenalty;
             clone.currentAttackedPlayer = this.currentAttackedPlayer;
             clone.currentCannonFire = this.currentCannonFire;
-            clone.currentCardDTO = this.currentCardDTO.clone();
-            clone.remainingRocketColor = new ArrayList<>(this.remainingRocketColor);
             clone.someoneSaidStart = this.someoneSaidStart;
             clone.currentTimerPosition = this.currentTimerPosition;
             clone.currentCriterion = this.currentCriterion;
+
+            if (this.remainingPlanet != null) {
+                clone.remainingPlanet = new HashMap<>(this.remainingPlanet);
+            } else {
+                clone.remainingPlanet = null;
+            }
+
+            if (this.currentCardDTO != null) {
+                clone.currentCardDTO = this.currentCardDTO.clone();
+            } else {
+                clone.currentCardDTO = null;
+            }
+
+            if (this.remainingRocketColor != null) {
+                clone.remainingRocketColor = new ArrayList<>(this.remainingRocketColor);
+            } else {
+                clone.remainingRocketColor = null;
+            }
+
             return clone;
         } catch (CloneNotSupportedException e) {
             logger.error("Error during clone");
             throw new RuntimeException();
         }
-
     }
 
 

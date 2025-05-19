@@ -40,7 +40,7 @@ public class Ship implements Serializable, Cloneable {
         errorList = new ArrayList<>();
     }
 
-    public Ship clone(){
+    public Ship clone() {
         synchronized (LOCK) {
             toDTO();
             try {
@@ -48,7 +48,7 @@ public class Ship implements Serializable, Cloneable {
                 clone.shipGrid = this.shipGrid.clone();
                 clone.shipDiscart = this.shipDiscart.clone();
                 clone.errorList = new ArrayList<>(this.errorList);
-                clone.connectedComponents = copyConnectedComponents();
+                if (this.connectedComponents != null) clone.connectedComponents = copyConnectedComponents();
                 return clone;
             } catch (CloneNotSupportedException e) {
                 logger.error("Clone not supported");
@@ -58,21 +58,21 @@ public class Ship implements Serializable, Cloneable {
     }
 
 
-    private ArrayList<ArrayList<Coordinates>> copyConnectedComponents(){
+    private ArrayList<ArrayList<Coordinates>> copyConnectedComponents() {
         ArrayList<ArrayList<Coordinates>> copy = new ArrayList<>();
-        for(ArrayList<Coordinates> component : connectedComponents){
+        for (ArrayList<Coordinates> component : connectedComponents) {
             copy.add(new ArrayList<>(component).stream().map(Coordinates::clone).collect(Collectors.toCollection(ArrayList::new)));
         }
         return copy;
     }
 
-    public void toDTO(){
+    public void toDTO() {
         synchronized (LOCK) {
             shipGrid.toDTO();
         }
     }
 
-    public void toEntity(){
+    public void toEntity() {
         shipGrid.toEntity();
     }
 
@@ -83,7 +83,6 @@ public class Ship implements Serializable, Cloneable {
     public ArrayList<ShipError> getErrorList() {
         return errorList;
     }
-
 
 
     /**
@@ -1098,10 +1097,9 @@ class FragmentationChecker implements Serializable {
      */
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
         ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
-        if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)){
+        if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) {
             return;
-        }
-        else errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
+        } else errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
     }
 
     /**

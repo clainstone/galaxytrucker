@@ -67,7 +67,7 @@ public class ShipGrid implements Serializable, Cloneable {
         this.engines = new ArrayList<>();
         this.batteries = new ArrayList<>();
         this.protectedDirections = new ArrayList<>();
-
+        this.configurationNoOptional = new ArrayList<>();
         this.firePower = 0;
         this.enginePower = 0;
         initializeForbiddenCoordinates(isTrialGame);
@@ -130,7 +130,10 @@ public class ShipGrid implements Serializable, Cloneable {
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
-            clone.configurationNoOptional.add(new ArrayList<>(row).stream().map(ShipComponent::clone).
+            clone.configurationNoOptional.add(new ArrayList<>(row).stream().map((a) -> {
+                        if (a != null) return a.clone();
+                        else return null;
+                    }).
                     collect(Collectors.toCollection(ArrayList::new)));
         }
     }

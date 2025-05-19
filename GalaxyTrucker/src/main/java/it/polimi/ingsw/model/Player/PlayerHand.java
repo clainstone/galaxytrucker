@@ -33,6 +33,8 @@ public class PlayerHand implements Serializable {
      */
     public PlayerHand(Lock lock) {
         this.LOCK = lock;
+        currentTile = Optional.empty();
+        watchedSmallDeck = Optional.empty();
     }
 
     /**
@@ -89,7 +91,7 @@ public class PlayerHand implements Serializable {
         }
     }
 
-    public PlayerHandDTO toDTO(){
+    public PlayerHandDTO toDTO() {
         PlayerHandDTO dto = new PlayerHandDTO();
         dto.setCurrentTile(currentTile.orElse(null));
         dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::toDTO).orElse(null));
