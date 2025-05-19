@@ -605,7 +605,6 @@ public class DrawTUI implements Draw {
         return finalOutput.toString();
     }
 
-
     //potrei fare questo metodo che prende in input un componente direttamente, e farlo come metodo privato chiamato da printHand o printShip
     String printComponent(ShipComponent component) {
         int length = 36;
