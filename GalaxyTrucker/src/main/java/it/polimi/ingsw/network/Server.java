@@ -63,7 +63,8 @@ public class Server {
 
     public Server() throws IOException {
         initializeCollections();
-        //setupRMIServer();
+
+        setupRMIServer();
         initializeLobbyController();
         setupSOCKETServer();
     }
@@ -77,7 +78,7 @@ public class Server {
 
     private void setupSOCKETServer() throws IOException {
         int net = 2;
-        this.socketServer = new SocketServer(this, REGISTRY_PORT);
+        this.socketServer = new SocketServer(this, REGISTRY_PORT+1);
     }
     public SocketServer getSocketServer() {return socketServer;}
 

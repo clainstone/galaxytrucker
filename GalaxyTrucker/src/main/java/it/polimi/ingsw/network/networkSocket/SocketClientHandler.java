@@ -6,6 +6,8 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.view.tui.CommandName;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -20,6 +22,9 @@ public class SocketClientHandler {
     private BufferedReader reader;
     private PrintWriter writer;
     private VIrtualServerSocket serverSocket;
+    private static Logger logger = LogManager.getLogger(SocketClientHandler.class);
+
+
     public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, BufferedReader reader, PrintWriter writer){
         this.reader = reader;
         this.writer = writer;
@@ -29,6 +34,7 @@ public class SocketClientHandler {
     public void runVirtualView() throws IOException {
         String line = null;
         line = reader.readLine();
+        logger.debug("READ LINE PIETRO");
         InputCommand command = mapper.readValue(line, InputCommand.class);
         this.nickname = command.getSender();
         System.out.println("Nickname: " + nickname + " benvenuto, sei connesso al server!");
