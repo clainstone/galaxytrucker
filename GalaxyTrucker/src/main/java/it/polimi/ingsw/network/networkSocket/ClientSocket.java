@@ -64,7 +64,8 @@ public class ClientSocket implements VirtualViewSocket{
         this.reader = new BufferedReader(inputStream);
         */
         execute(command);
-        //listen();
+        listen();
+
     }
 
     public void disconnect(InputCommand command) throws IOException {

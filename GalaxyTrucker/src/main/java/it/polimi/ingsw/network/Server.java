@@ -63,9 +63,8 @@ public class Server {
 
     public Server() throws IOException {
         initializeCollections();
-
-        setupRMIServer();
         initializeLobbyController();
+        setupRMIServer();
         setupSOCKETServer();
     }
 
@@ -131,26 +130,17 @@ public class Server {
             controller = playerToControllers.get(sender);
         }
         if (nicknameTaken) {
-            if(net==2) {
-                //If the nickname is taken, the player should have the opportunity to choose another one
-                MessageBean messageBean = new MessageBean(inputCommand.getSender());
+            //If the nickname is taken, the player should have the opportunity to choose another one
+            MessageBean messageBean = new MessageBean(inputCommand.getSender());
 
-                //The player needs to execute again the connection command
-                messageBean.setPoison(true);
-                messageBean.setPrompt("Invalid nickname");
-                messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
-                socketServer.sendUpdate(messageBean);
-            }
-            else{
-                //If the nickname is taken, the player should have the opportunity to choose another one
-                MessageBean messageBean = new MessageBean(inputCommand.getSender());
+            //The player needs to execute again the connection command
+            messageBean.setPoison(true);
+            messageBean.setPrompt("Invalid nickname");
+            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
 
-                //The player needs to execute again the connection command
-                messageBean.setPoison(true);
-                messageBean.setPrompt("Invalid nickname");
-                messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
-                serverRMI.sendUpdate(messageBean);
-            }
+            //Sends the update to the player
+            sendLobbyUpdate(messageBean);
+
         } else if (controller != null) {
 
             //The command is forwarded to the controller
@@ -172,12 +162,12 @@ public class Server {
     public void sendLobbyUpdate(MessageBean messageBean) throws JsonProcessingException {
 
         String receiver = messageBean.getReceiver();
-        if(serverRMI!=null) {
+        if(serverRMI!=null && serverRMI.lookForPlayer(receiver)) {
             if (serverRMI.lookForPlayer(receiver)) {
                 ServerRMI serverRMI1 = (ServerRMI) serverRMI;
                 serverRMI1.sendUpdate(messageBean);
             }
-        } else if (socketServer != null) {
+        } else if (socketServer != null && socketServer.lookforPlayer(receiver)) {
             if(socketServer.lookforPlayer(receiver)) {
                 socketServer.sendUpdate(messageBean);
             }
