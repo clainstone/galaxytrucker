@@ -36,7 +36,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
         this.server.disconnect(inputCommand);
     }
 
-    public void execute(InputCommand command) throws RemoteException {
+    public synchronized void execute(InputCommand command) throws RemoteException {
         this.server.execute(command);
     }
 

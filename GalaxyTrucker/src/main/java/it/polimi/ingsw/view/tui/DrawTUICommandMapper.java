@@ -28,10 +28,22 @@ public class DrawTUICommandMapper {
     }
 
     public void start(){
-        map();
+        mapStateDefaultCommands();
+        mapCommands();
     }
 
-    private void map(){
+    private void mapStateDefaultCommands(){
+
+        grantStateDefaultCommand(PlayerStateName.CHOOSING_ROCKET, drawTUI::printRemainingRockets);
+        //Other mappings for every state
+
+    }
+
+    private void mapCommands(){
+
+
+        grantCommand(CommandName.P, drawTUI::printPlayers);
+        //Other mappings for every local command
 
     }
 
@@ -53,7 +65,7 @@ public class DrawTUICommandMapper {
      * @param commandName the name of the command to be associated with the specified drawing command
      * @param drawCommand the drawing command to be executed when the specified command name is triggered
      */
-    private void grantCommands(CommandName commandName, DrawCommand drawCommand){
+    private void grantCommand(CommandName commandName, DrawCommand drawCommand){
         drawCommands.put(commandName, drawCommand);
     }
 }
