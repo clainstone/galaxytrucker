@@ -327,16 +327,15 @@ public class Server {
     }
 
     /**
-     * Checks whether a given player's name exists in the player-to-controller mapping
-     * or the list of disconnected players.
-     *
-     * @param player the name of the player to look up
-     * @return false if the player is not mapped to any controller or is in the disconnected players list,
-     * true otherwise
+     * Checks whether a player is already registered in this server, in particular:
+     *  - if the player is participating in a game or is subscribed to a lobby
+     *  - if the player has crashed.
+     * @param player the player whom to perform the check
+     * @return true if that player nickname has been found in server's data structures, false otherwise.
      */
     public boolean lookUpForName(String player) {
         synchronized (DATALOCK) {
-            return playerToControllers.containsKey(player) && !crashedPlayers.contains(player);
+            return playerToControllers.containsKey(player) || crashedPlayers.contains(player);
         }
     }
 

@@ -69,7 +69,7 @@ public class DrawTUI implements Draw {
     private final String RED_BACKGROUND = "\u001B[41m";
     private final String GREEN_BACKGROUND = "\u001B[42m";
     private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[44m";
+    private final String BLUE_BACKGROUND = "\u001B[45m";
 
 
     /*
@@ -162,6 +162,9 @@ public class DrawTUI implements Draw {
         if (playerStateName != null) {
             String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
             updatePlayerView(string);
+
+            //The default drawing of the current state
+            renderCurrentState(playerStateName);
         }
     }
 
@@ -185,8 +188,7 @@ public class DrawTUI implements Draw {
         //Second: the help message
         showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
 
-        //The default drawing of the current state
-        renderCurrentState(playerStateName);
+
     }
 
 

@@ -47,30 +47,39 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     @Override
     public void connect(InputCommand inputCommand, VirtualViewRMI client) {
-        boolean found = false;
-        
-        //every player is associated with a single thread executor, that maintains an internal queue to handle
-        //submitted tasks
-           
         String sender = inputCommand.getSender();
+        boolean nicknameExists = server.lookUpForName(sender);
+
+        if (nicknameExists) {
+            handleInvalidName(inputCommand, client);
+            return;
+        }
+
         synchronized (mapsLock) {
+
+            // Double-check if the client was added by another thread in the meantime
             if (viewMap.containsKey(sender)) {
-                found = true;
+                nicknameExists = true;
             } else {
                 viewMap.put(sender, client);
-                
+
                 //Assign an executor to this player
-                executorsMap.put(inputCommand.getSender(), Executors.newSingleThreadExecutor());
-                ExecutorService myExecutor = executorsMap.get(sender);
-                
+                ExecutorService clientExecutor = Executors.newSingleThreadExecutor();
+                executorsMap.put(sender, clientExecutor);
+
                 //Execute the connect command as a runnable assigned to the player executor
-                myExecutor.execute(() -> {
+                clientExecutor.execute(() -> {
                     server.executeRMICommand(inputCommand);
                 });
             }
         }
-        
-        if (found) handleInvalidName(inputCommand, client);
+
+        if (nicknameExists) {
+
+            // This handles the case where the client was added by another thread
+            // between the initial check and acquiring the lock.
+            handleInvalidName(inputCommand, client);
+        }
     }
 
     /**
