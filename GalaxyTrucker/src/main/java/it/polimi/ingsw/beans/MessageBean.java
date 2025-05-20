@@ -1,5 +1,6 @@
 package it.polimi.ingsw.beans;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
@@ -18,6 +19,7 @@ import java.io.Serializable;
  * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json,
  * or sent as an object with RMI network technology.
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
     private Game game;
     private String receiver;
@@ -76,6 +78,7 @@ public class MessageBean implements Serializable {
     /**
      * No-args constructor
      */
+
     public MessageBean() {
     }
 

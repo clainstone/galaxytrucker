@@ -11,6 +11,7 @@ import java.io.*;
 import java.net.Socket;
 import java.rmi.RemoteException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class ClientSocket implements VirtualViewSocket{
     //private final VIrtualServerSocket serverSocket;
@@ -43,6 +44,7 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
+
         this.playerView = view;
         //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
@@ -50,6 +52,7 @@ public class ClientSocket implements VirtualViewSocket{
         this.socket = new Socket(ip, port);
         this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
         this.receiver = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        executor = Executors.newSingleThreadExecutor();
         //this.nickname = view.getNickname();
     }
 
@@ -63,7 +66,7 @@ public class ClientSocket implements VirtualViewSocket{
         this.reader = new BufferedReader(inputStream);
         */
         execute(command);
-        listen();
+        //listen();
 
     }
 
@@ -85,7 +88,12 @@ public class ClientSocket implements VirtualViewSocket{
         writer.write(jsonString);
         writer.newLine();
         writer.flush();
-        System.out.println(jsonString);
+        String serverResponse = receiver.readLine();
+        if (serverResponse != null) {
+            System.out.println(serverResponse);
+            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
+            updateViewModel(message);
+        }
     }
 
 

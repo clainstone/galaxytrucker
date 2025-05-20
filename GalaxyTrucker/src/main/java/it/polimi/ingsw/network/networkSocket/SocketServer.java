@@ -154,6 +154,7 @@ public class SocketServer implements VIrtualServerSocket {
     public void sendUpdate(MessageBean messageBean) throws JsonProcessingException {
         synchronized (lock){
             String receiver = messageBean.getReceiver();
+            System.out.println(players_map.get(receiver));
             players_map.get(receiver).updateViewModel(messageBean);
         }
     }

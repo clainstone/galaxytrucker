@@ -13,11 +13,13 @@ import java.io.Serializable;
  * such as in a command registry.
  */
 public class CommandDefinition implements Serializable {
-    private final CommandName name;
+    private CommandName name;
     private String description;
-    private final String hints;
+    private String hints;
 
-
+    public CommandDefinition() {
+        // Costruttore vuoto richiesto da Jackson
+    }
     public CommandDefinition(CommandName name, String hints, String description) {
         this.name = name;
         this.hints = hints;
