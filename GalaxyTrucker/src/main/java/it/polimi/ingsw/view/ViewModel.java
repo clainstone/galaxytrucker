@@ -9,11 +9,7 @@ import it.polimi.ingsw.model.Game.Game;
 public class ViewModel {
     private Game game;
 
-    private AttributeExtractorVisitor attributeExtractorVisitor;
-
-    public ViewModel(Game game) {
-        this.game = game;
-        this.attributeExtractorVisitor = new AttributeExtractorVisitor(game);
+    public ViewModel() {
     }
 
     public Game getGame() {
@@ -24,11 +20,4 @@ public class ViewModel {
         this.game = game;
     }
 
-    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
-        return attributeExtractorVisitor;
-    }
-
-    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
-        this.attributeExtractorVisitor = attributeExtractorVisitor;
-    }
 }

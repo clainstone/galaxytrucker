@@ -95,7 +95,10 @@ public enum CommandName implements Serializable {
     CRASH,
 
     //Clears the screen
-    CLEAR
+    CLEAR,
+
+    //Show players in game
+    P
 
 
 

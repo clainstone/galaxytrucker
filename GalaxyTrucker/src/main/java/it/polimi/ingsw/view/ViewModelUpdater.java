@@ -85,11 +85,13 @@ public class ViewModelUpdater {
      * Updates the instance of the local flight board.
      */
     public void updateFlightBoard() {
-        if (messageBean.getFlightBoard() != null) {
-            FlightBoard flightBoard = messageBean.getFlightBoard();
-            flightBoard.toEntity();
-            Game game = viewModel.getGame();
-            game.setFlightBoard(flightBoard);
+        if(viewModel.getGame()!=null) {
+            if (messageBean.getFlightBoard() != null) {
+                FlightBoard flightBoard = messageBean.getFlightBoard();
+                flightBoard.toEntity();
+                Game game = viewModel.getGame();
+                game.setFlightBoard(flightBoard);
+            }
         }
     }
 
@@ -97,9 +99,11 @@ public class ViewModelUpdater {
      * Updates the reference of the local attributeExtractorVisitor.
      */
     private void updateAttributeExtractorVisitor() {
-        if (messageBean.getAttributeExtractorVisitor() != null) {
-            Game game = viewModel.getGame();
-            game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
+        if(viewModel.getGame()!=null) {
+            if (messageBean.getAttributeExtractorVisitor() != null) {
+                Game game = viewModel.getGame();
+                game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
+            }
         }
     }
 
@@ -108,11 +112,13 @@ public class ViewModelUpdater {
      * Updates the GameContextBean reference coming from the server-side model.
      */
     private void updateGameContextBean() {
+        if(viewModel.getGame()!=null){
         GameContextBean gameContextBean = messageBean.getGameContextBean();
         if (gameContextBean != null) {
             gameContextBean.toEntity();
             Game game = viewModel.getGame();
             game.setGameContextBean(gameContextBean);
+        }
         }
     }
 
@@ -122,9 +128,11 @@ public class ViewModelUpdater {
      * uncovered tiles, covered tiles, and left components.
      */
     private void updateComponentPool() {
-        updateDrawnUncoveredTileAction();
-        updateDrawnCoveredTileAction();
-        updateLeftTileAction();
+        if(viewModel.getGame()!=null) {
+            updateDrawnUncoveredTileAction();
+            updateDrawnCoveredTileAction();
+            updateLeftTileAction();
+        }
     }
 
 
@@ -178,27 +186,29 @@ public class ViewModelUpdater {
      * with the lists of active and defeated players in the game's current state.
      */
     private void updatePlayer() {
-        if (messageBean.getPlayer() != null) {
-            Game game = viewModel.getGame();
-            Player updatedPlayer = messageBean.getPlayer();
-            updatedPlayer.toEntity();
-            ArrayList<Player> activePlayerList = game.getActivePlayerList();
-            ArrayList<Player> defeatedPlayersList = game.getDefeatedPlayersList();
-            for (Player p : activePlayerList) {
-                if (p.getNickname().equals(updatedPlayer.getNickname())) {
-                    activePlayerList.remove(p);
-                    activePlayerList.add(updatedPlayer);
-                    return;
+        if(viewModel.getGame()!=null) {
+            if (messageBean.getPlayer() != null) {
+                Game game = viewModel.getGame();
+                Player updatedPlayer = messageBean.getPlayer();
+                updatedPlayer.toEntity();
+                ArrayList<Player> activePlayerList = game.getActivePlayerList();
+                ArrayList<Player> defeatedPlayersList = game.getDefeatedPlayersList();
+                for (Player p : activePlayerList) {
+                    if (p.getNickname().equals(updatedPlayer.getNickname())) {
+                        activePlayerList.remove(p);
+                        activePlayerList.add(updatedPlayer);
+                        return;
+                    }
                 }
-            }
-            for (Player p : defeatedPlayersList) {
-                if (p.getNickname().equals(updatedPlayer.getNickname())) {
-                    defeatedPlayersList.remove(p);
-                    defeatedPlayersList.add(updatedPlayer);
-                    return;
+                for (Player p : defeatedPlayersList) {
+                    if (p.getNickname().equals(updatedPlayer.getNickname())) {
+                        defeatedPlayersList.remove(p);
+                        defeatedPlayersList.add(updatedPlayer);
+                        return;
+                    }
                 }
+                throw new RuntimeException("Race condition detected");
             }
-            throw new RuntimeException("Race condition detected");
         }
     }
 

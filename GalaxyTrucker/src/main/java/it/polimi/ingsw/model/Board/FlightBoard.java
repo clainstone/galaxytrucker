@@ -86,6 +86,7 @@ public class FlightBoard implements Serializable, Cloneable {
     public FlightBoard() {
     }
 
+    @Override
     public synchronized FlightBoard clone() {
         //Converts this class to the DTO serializable version
         toDTO();

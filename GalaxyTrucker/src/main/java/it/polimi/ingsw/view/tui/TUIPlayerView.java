@@ -59,7 +59,7 @@ public class TUIPlayerView implements PlayerView {
     }
 
     public TUIPlayerView() throws IOException {
-        localGame = new ViewModel(new Game());
+        localGame = new ViewModel();
         drawTui = new DrawTUI(localGame, this);
         lightPlayerState = new LightPlayerState(this); //initialize Network Technology and Player's nickname
         runCli();
@@ -108,14 +108,20 @@ public class TUIPlayerView implements PlayerView {
      * @throws RemoteException if an error occurs during the RMI execution.
      */
     public void sendCommand(InputCommand command) throws IOException {
-        if (network.equals(NetworkTechnology.RMI)) executeRMICommand(command);
-        else executeSocketCommand(command);
+        if(network!=null) {
+            if (network.equals(NetworkTechnology.RMI)) executeRMICommand(command);
+            else executeSocketCommand(command);
+        }
+        else lightPlayerState.showError("You are not connected to the server");
     }
 
     @Override
     public void connect(InputCommand command) throws IOException, RemoteException {
-        if(network.equals(NetworkTechnology.RMI)) connectToServerRMI(command);
-        else connectToSocket(command);
+        if(network!=null) {
+            if (network.equals(NetworkTechnology.RMI)) connectToServerRMI(command);
+            else connectToSocket(command);
+        }
+        else lightPlayerState.showError("You are not connected to the server");
     }
 
 
