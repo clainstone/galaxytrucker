@@ -12,6 +12,7 @@ import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 /**
  * JAVADOC CHECKED(temp note)
@@ -146,6 +147,10 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
         return crewMembers.isEmpty();
     }
 
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
+    }
 
     /* Deprecated methods because unused */
     /**

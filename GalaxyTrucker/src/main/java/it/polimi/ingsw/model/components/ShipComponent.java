@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
 
@@ -195,4 +196,6 @@ public abstract class ShipComponent implements Serializable, Cloneable {
                 throw new IllegalArgumentException("Rotation direction invalid");
         }
     }
+
+    public abstract void accept(PrintVisitor printVisitor);
 }

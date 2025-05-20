@@ -6,6 +6,7 @@ import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.AlienColor;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.LinkedList;
@@ -49,6 +50,10 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
         this.color = color;
     }
 
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
+    }
 
     /*All of these methods are deprecated because are unused*/
     /**

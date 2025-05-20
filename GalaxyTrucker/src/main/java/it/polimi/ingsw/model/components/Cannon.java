@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.view.tui.PrintVisitor;
+
 import java.io.Serializable;
 
 /**
@@ -69,5 +71,10 @@ public class Cannon extends ShipComponent implements Serializable, Cloneable {
      */
     public boolean isDouble() {
         return this.isDouble;
+    }
+
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
     }
 }

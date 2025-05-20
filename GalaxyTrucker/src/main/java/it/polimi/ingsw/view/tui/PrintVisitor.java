@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.components.*;
 
 import java.util.ArrayList;
 
@@ -14,6 +15,21 @@ public class PrintVisitor {
     private StringBuilder attributesBuilder;
     private final ArrayList<String> PLANETS;
 
+    private final String NEWLINE = "\n";
+    private final String SPACE = " ";
+    private final String UNDERLINE = "_";
+    private final String SLASH = "/";
+    private final String BACKSLASH = "\\";
+    private final String VERTICAL_LINE = "|";
+    private final String TAB = "\t";
+    private final String RED = "\u001B[31m";
+    private final String GREEN = "\u001B[32m";
+    private final String YELLOW = "\u001B[33m";
+    private final String BLUE = "\u001B[34m";
+    private final String PURPLE = "\u001B[35m";
+    private final String CYAN = "\u001B[36m";
+    private final String WHITE = "\u001B[37m";
+    private final String RESET = "\u001B[0m";
     private final String YELLOW_CRATE = "\uD83D\uDFE8";
     private final String BLUE_CRATE = "\uD83D\uDFE6";
     private final String RED_CRATE = "\uD83D\uDFE5";
@@ -26,6 +42,11 @@ public class PrintVisitor {
     private final String BIG_FIRE = "\uD83D\uDD25";
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
+    private final String ALIEN = "\uD83D\uDC7D";
+    private final String ASTRONAUT = "\uD83D\uDC68"+"\u200D"+"\uD83D\uDE80";
+    private final String BATTERY = "\uD83D\uDD0B";
+    private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
+    private final String BROWN_CIRCLE = "\uD83D\uDFE4";
 
     public PrintVisitor() {
         attributes = new ArrayList<>();
@@ -714,6 +735,40 @@ public class PrintVisitor {
         }
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);
+    }
+
+    public void visit(Cabin shipComponent) {
+        attributes.clear();
+
+        attributesBuilder.append("CABIN");
+    }
+
+    public void visit(AlienModule shipComponent) {
+
+    }
+
+    public void visit(Battery shipComponent) {
+
+    }
+
+    public void visit(Cannon shipComponent) {
+
+    }
+
+    public void visit(CargoBay shipComponent) {
+
+    }
+
+    public void visit(Engine shipComponent) {
+
+    }
+
+    public void visit(Shield shipComponent) {
+
+    }
+
+    public void visit(StructuralModule shipComponent) {
+
     }
 
     public ArrayList<String> getAttributes() {

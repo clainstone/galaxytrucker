@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.components;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.Serializable;
@@ -85,5 +86,10 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
      */
     public void reset(){
         currentCharge = 0;
+    }
+
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
     }
 }

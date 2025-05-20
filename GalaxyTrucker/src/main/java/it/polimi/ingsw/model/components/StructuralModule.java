@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.view.tui.PrintVisitor;
+
 import java.io.Serializable;
 
 /**
@@ -15,5 +17,10 @@ public class StructuralModule extends ShipComponent implements Serializable, Clo
     public StructuralModule() {}
     public StructuralModule clone() {
         return (StructuralModule) super.clone();
+    }
+
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
     }
 }

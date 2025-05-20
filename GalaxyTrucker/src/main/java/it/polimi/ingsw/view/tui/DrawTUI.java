@@ -58,7 +58,7 @@ public class DrawTUI implements Draw {
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
     private final String ALIEN = "\uD83D\uDC7D";
-    private final String HUMAN = "\uD83E\uDDD1";
+    private final String ASTRONAUT = "\uD83D\uDC68"+"\u200D"+"\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
     private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
     private final String BROWN_CIRCLE = "\uD83D\uDFE4";
@@ -283,28 +283,29 @@ public class DrawTUI implements Draw {
     }
 
     public String printHand(String attributes) {
+        String outPut;
+
         try {
             String callerName = playerView.getNickname();
             ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
             for(int i = 0; i < playerList.size(); i++) {
                 if(playerList.get(i).getNickname().equals(callerName)) {
-                    playerList.get(i).getPlayerHand().getCurrentTile().ifPresent(this::printComponent);
-                    //NOTA PER ALESSANDRO: NON SONO RIUSCITO A FARE USO CORRETTO DI UN QUALCHE "else". OrElse che ho trovato dalla documentazione degli optional non ha lo stesso comportamento (in questa situazione) di un else normale (di un "ifNotPresent" per intenderci)
-
-                    playerList.get(i).getPlayerHand().getWatchedSmallDeck().ifPresent(this::printHandCards);
-                }
-
-                //NON SONO SICURO SIA IL MODO GIUSTO DI LANCIARE UNA SORTA DI ERRORE.
-                if(i == playerList.size()-1 && playerList.get(i).getNickname() != attributes) {
-                    return "Player not found";
+                    if(playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
+                        outPut = printComponent(playerList.get(i).getPlayerHand().getCurrentTile().get());
+                        return outPut;
+                    } else if(playerList.get(i).getPlayerHand().getWatchedSmallDeck().isPresent()) {
+                        outPut = printHandCards(playerList.get(i).getPlayerHand().getWatchedSmallDeck().get());
+                        return outPut;
+                    } else {
+                        return "Hand is empty";
+                    }
                 }
             }
+            throw new RuntimeException("Player not found when looking for player hand");
         } catch (Exception e) {
             e.printStackTrace();
+            throw new RuntimeException("Error in printing hand");
         }
-
-
-    return "per evitare errori";
     }
 
     public String printCurrentCard(String attributes) {
@@ -648,6 +649,9 @@ public class DrawTUI implements Draw {
         int currentLineLength;
         int totalSpace;
 
+
+        //POTREI FARE QUESTA VISITA CON IL PRINTVISITOR?
+
         switch(component.getLoadType()) {
             case HUMAN:
                 finalAttributes.add("Cabin");
@@ -655,7 +659,7 @@ public class DrawTUI implements Draw {
                 if(!cabin.isEmpty()) {
                     if(cabin.getNumOfHumans() != 0) {
                         for(int i = 0; i < cabin.getNumOfHumans(); i++) {
-                            currentLine.append(HUMAN);
+                            currentLine.append(ASTRONAUT);
                         }
                         finalAttributes.add(currentLine.toString());
                         currentLine.setLength(0);
@@ -673,8 +677,12 @@ public class DrawTUI implements Draw {
                 }
             case ENGINE:
 
+
+
                 finalAttributes.add("Engine");
         }
+
+
 
         /*
         I riquadri vanno fatti grandi uguali di dimensione, in modo che siano compatibili con la griglia della ship poi.
@@ -683,122 +691,124 @@ public class DrawTUI implements Draw {
 
         I tipi sono:                                    colore:
 
-        Brown Life Support System                       Marrone
-        Purple Life Support System                      Viola
-        Battery Component                               Verde chiaro
+        Brown
+        Life Support
+        System                                          Marrone (Blu?)
+
+        Purple
+        Life Support
+        System                                          Viola
+
+        Battery
+        Component                                       Verde
+        E
+
         Cabin                                           Bianco
+        E
+
         Engine                                          Giallo
-        Cannon                                          Rosa
+        Cannon                                          Rosa (Viola)
         Double Engine                                   Giallo
-        Double Cannon                                   Rosa
-        Cargo Hold                                      Azzurro
-        Special Cargo Hold                              Rosso
-        Shield Generator                                Verde scuro
-        Structural Module                               Bianco
+        Double Cannon                                   Rosa (Viola)
+        Cargo Hold                                      Azzurro (Ciano)
+        E
+
+        Special
+        Cargo Hold                                      Rosso
+        E
+
+        Shield
+        Generator                                       Verde
+
+        Structural
+        Module                                          Bianco
 
         Posso provare ad integrare delle emoji per renderli più facilmente riconoscibili.
         Mentre per i connettori vorrei provare a fare text art
 
-
-        Il nome più lungo ha 26 caratteri (purple life ...).
-        Occorre poi almeno 2 di distanza dai bordi, e poi i 2 connettori, quindi vediamo:
-
-        |                              |
-        Spazio 30, mancano i connettori laterali.
-        Per lato liscio, lascio comunque lo spazio, ma non disegno niente.
-
         esempi di come disegnare i vari connettori sui vari lati (non sono componenti effettivamente realizzabili)
 
-         ____________________________________
-        |    |          |    |          |    |
-        |    \          /    \          /    |
-        |     \________/      \________/     |
-        |===                              ===|
-        |                                    |
-        |___                              ___|
-        |            Double Engine           |
-        |___                              ___|          //eventuali emote vanno al centro di questa riga
-        |                                    |
-        |===   ________        ________   ===|
-        |     /        \      /        \     |
-        |    /          \    /          \    |
-        |____|__________|____|__________|____|
+         ______________________________ ______________________________ ______________________________ ______________________________ ______________________________
+        |              2               |
+        |                              |
+        |                              |
+        |                              |
+        |1 Purple Life Support System U|
+        |                              |
+        |                              |
+        |                              |
+        |______________2_______________|
 
-         ____________________________________
-        |    |  |      |      |      |  |    |
-        |    |  |      |      |      |  |    |
-        |                                 ___|
-        |                                /   |
-        |                               |    |
-        |                                \___|
-        |           Double Engine         ___|
-        |                                /   |          //eventuali emote vanno al centro di questa riga
-        |                               |    |
-        |                                \___|
-        |                                    |
-        |    |  |      |      |      |  |    |
-        |____|__|______|______|______|__|____|
+______________________________________________________________________________________________________________________________________________________________________
+
+larghezza massima 166. Diviso 7, sono 23 caratteri per ogni riquadro, inclusi i bordi. Esclusi i bordi, 21 caratteri dentro.
+Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, sono 17 caratteri interni. Togliendo 1 altro carattere di padding a lato (per staccare contenuto da connettori), sono 15 caratteri per le scritte interne.
+
+         _____________________
+        |    ||   | |   ||    |
+        |==                 ==|
+        |       Purple        |
+        |==  Life Support   ==|
+        |       System        |
+        |==                 ==|
+        |____||___|_|___||____|
+
+         _____________________
+        |        \___/        |
+        |                     |
+        |\                   /|
+        | |     Engine      | |
+        |/                   \|
+        |         ___         |
+        |________/___\________|
+
+         _____________________
+        |\    \___/ \___/    /|
+        | |                 | |
+        |/                   \|
+        |\   Double Engine   /|
+        | |                 | |
+        |/     ___   ___     \|
+        |_____/___\_/___\_____|
+
+         _____________________
+        |          O          |
+        |         | |         |
+        |                     |
+        |O=     Cannon      =O|
+        |                     |
+        |         | |         |
+        |__________O__________|
+
+         _____________________
+        |       O     O       |
+        |      | |   | |      |
+        |O=                 =O|
+        |    Double Cannon    |
+        |O=                 =O|
+        |      | |   | |      |
+        |_______O_____O_______|
+
+         _____________________
+        |     ___________     |
+        | |                 | |
+        | |                 | |
+        | |     Shield      | |
+        | |                 | |
+        | |   ___________   | |
+        |_____________________|
+
+         _____________________
+        |                     |
+        |                     |
+        |                     |
+        |                     |
+        |                     |
+        |                     |
+        |_____________________|
 
 
-         ____________________________________
-        |            |          |            |
-        |            \          /            |
-        |             \________/             |
-        |                                ____|
-        |                               /    |
-        |                              /     |
-        |               Engine        |      |
-        |                              \     |          //eventuali emote vanno al centro di questa riga
-        |                               \____|
-        |              ________              |
-        |             /        \             |
-        |            /          \            |
-        |____________|__________|____________|
 
-         ____________________________________
-        |                 ()                 |
-        |                 ||                 |
-        |                 ||                 |
-        |                                    |
-        |                                    |
-        |                                    |
-        |O===           Cannon           ===O|
-        |                                    |          //eventuali emote vanno al centro di questa riga
-        |                                    |
-        |                                    |
-        |                 ||                 |
-        |                 ||                 |
-        |_________________()_________________|
-
-         ____________________________________
-        |              ()    ()              |
-        |              ||    ||              |
-        |              ||    ||              |
-        |                                    |
-        |                                    |
-        |O===                            ===O|
-        |            Double Cannon           |
-        |O===                            ===O|          //eventuali emote vanno al centro di questa riga
-        |                                    |
-        |                                    |
-        |              ||    ||              |
-        |              ||    ||              |
-        |______________()____()______________|
-
-         ____________________________________
-        |    |  |      |      |      |  |    |
-        |    |  |      |      |      |  |    |
-        |                                    |
-        |===                              ===|
-        |                                    |
-        |___                              ___|
-        |     Purple Life Support System     |
-        |___                              ___|          //eventuali emote vanno al centro di questa riga
-        |                                    |
-        |===                              ===|
-        |                                    |
-        |    |  |      |      |      |  |    |
-        |____|__|______|______|______|__|____|
 
          ____________________________________
         |    |  |      |      |      |  |    |
@@ -819,8 +829,6 @@ public class DrawTUI implements Draw {
 
 
          */
-
-
         return "per evitare errori";
     }
 

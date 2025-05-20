@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -71,5 +72,10 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
         }
         protectedDirections = newDirections;
         super.rotate(direction);
+    }
+
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
     }
 }

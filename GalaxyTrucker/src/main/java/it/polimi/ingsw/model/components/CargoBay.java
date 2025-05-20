@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -93,4 +94,8 @@ public class CargoBay extends ShipComponent implements Serializable, Cloneable {
         this.goods = new ArrayList<>();
     }
 
+    @Override
+    public void accept(PrintVisitor printVisitor) {
+        printVisitor.visit(this);
+    }
 }
