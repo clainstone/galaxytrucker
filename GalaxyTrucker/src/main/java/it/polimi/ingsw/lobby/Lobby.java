@@ -177,7 +177,7 @@ public class Lobby {
     }
 
     /**
-     * Starts the game by performing the necessary operations to transition the lobby
+     * Starts the game by performing the necessary operations to transition lobby's players
      * into the game state. This includes removing the lobby from the list of active
      * lobbies and initializing the game with the players and game type.
      * The method assumes that the maximum number of players required for the game
@@ -188,8 +188,10 @@ public class Lobby {
      */
     private void startGame() {
         logger.debug("Starting game " + gameType + " with " + players.size() + " players");
-        lobbyController.removeLobby(this);
+
         lobbyController.startGame(players, gameType);
+        lobbyController.removeLobby(this);
+
 
     }
 
@@ -199,33 +201,24 @@ public class Lobby {
      * @param inputCommand The command that triggered the disconnection, potentially containing relevant data (though not explicitly used in this snippet).
      */
     public void disconnect(InputCommand inputCommand) throws JsonProcessingException {
-        for (String player : players) {
+
+        ArrayList<String> playersSnapshot = new ArrayList<>(players);
+        for (String player : playersSnapshot) {
 
             // Send a notification to the current player to initiate their disconnection sequence.
-            notifyPlayerDisconnection(player);
+            MessageBean messageBean = new MessageBean(player);
+            messageBean.setPoison(true);
+            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
+            send(messageBean);
         }
 
         // Iterate through a copy of players list to safely remove players.
-        for (String player : new ArrayList<>(players)) {
+        for (String player :playersSnapshot) {
             removePlayer(player);
         }
 
         // Instruct the lobby controller to remove this lobby
         lobbyController.removeLobby(this);
-    }
-
-
-    /**
-     * Notify the player about the disconnection event
-     *
-     * @param player The nickname of the player to notify.
-     */
-    private void notifyPlayerDisconnection(String player) throws JsonProcessingException {
-
-        MessageBean messageBean = new MessageBean(player);
-        messageBean.setPoison(true);
-        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
-        send(messageBean);
     }
 
 
@@ -259,7 +252,8 @@ public class Lobby {
     }
 
     /**
-     * Checks if the game is currently being created.
+     * Checks if the game is currently being created, this means that the last player registered in the lobby
+     * was the one that reached the maximum number of players and the game has started.
      *
      * @return {@code true} if the game creation process is ongoing, otherwise {@code false}.
      */
