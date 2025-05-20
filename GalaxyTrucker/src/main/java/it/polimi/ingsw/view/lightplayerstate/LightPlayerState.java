@@ -203,7 +203,6 @@ public class LightPlayerState {
             logger.error(e);
         }
     }
-
     /**
      * Connects the player to the server using a predefined input command.
      * This method attempts to establish a connection by invoking the {@code connect} method

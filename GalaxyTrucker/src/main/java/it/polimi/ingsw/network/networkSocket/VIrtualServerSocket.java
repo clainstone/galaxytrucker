@@ -10,4 +10,6 @@ public interface VIrtualServerSocket {
     void execute(InputCommand command);
 
     HashMap<String, SocketClientHandler> getPlayers_map();
+
+    void setPlayersMap(String nickname, SocketClientHandler socketClientHandler);
 }

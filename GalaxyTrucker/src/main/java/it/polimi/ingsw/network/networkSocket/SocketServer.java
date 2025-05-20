@@ -37,10 +37,10 @@ public class SocketServer implements VIrtualServerSocket {
         this.listenSocket = new ServerSocket(port);
         nick_of_players = new ArrayList<>();
         System.out.println("Listening on port " + port);
-        run();
+        //run();
     }
 
-    private void run() throws IOException {
+    public void run() throws IOException {
         Socket clientSocket = null;
 
         while ((clientSocket = this.listenSocket.accept()) != null) {
@@ -48,9 +48,9 @@ public class SocketServer implements VIrtualServerSocket {
             InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
             SocketClientHandler handler = new SocketClientHandler(this, server, new BufferedReader(Reader), new PrintWriter(Writer));
+            System.out.println("dammi un secondino");
             synchronized (this.clients) {
-                clients.add(handler);
-                nick_of_players.add(handler.getNickname());
+                //players_map.put(handler.getNickname(), handler);
             }
 
             new Thread(() -> {
@@ -113,6 +113,15 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
+    public HashMap<String, SocketClientHandler> getPlayers_map() {
+        return players_map;
+    }
+
+    @Override
+    public void setPlayersMap(String nickname, SocketClientHandler socketClientHandler) {
+        players_map.put(nickname, socketClientHandler);
+    }
+
     public ArrayList<String> getnick_of_players(){
         return nick_of_players;
 
@@ -134,7 +143,7 @@ public class SocketServer implements VIrtualServerSocket {
 
     public boolean lookforPlayer(String nickname){
         synchronized (lock){
-            return nick_of_players.contains(nickname);
+            return players_map.containsKey(nickname);
         }
     }
     private String findVirtualViewForReceiver(String receiver) {
@@ -153,7 +162,8 @@ public class SocketServer implements VIrtualServerSocket {
     public void execute(InputCommand command) {
 
     }
-    public HashMap<String, SocketClientHandler> getPlayers_map() {
-        return players_map;
+
+    public void setPlayers_map(String nickname, SocketClientHandler handler) {
+        players_map.put(nickname, handler);
     }
 }

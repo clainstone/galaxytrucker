@@ -34,9 +34,11 @@ public class SocketClientHandler {
     public void runVirtualView() throws IOException {
         String line = null;
         line = reader.readLine();
+        System.out.println(line);
         logger.debug("READ LINE PIETRO");
         InputCommand command = mapper.readValue(line, InputCommand.class);
         this.nickname = command.getSender();
+        serverSocket.setPlayersMap(nickname, this);
         System.out.println("Nickname: " + nickname + " benvenuto, sei connesso al server!");
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
@@ -51,9 +53,6 @@ public class SocketClientHandler {
             }
             server.executeRMICommand(command1);
         }
-    }
-    public String getNickname() {
-        return nickname;
     }
 
     public void updateViewModel(MessageBean messageBean) throws JsonProcessingException {

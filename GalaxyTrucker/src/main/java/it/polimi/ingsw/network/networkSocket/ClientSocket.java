@@ -3,12 +3,11 @@ package it.polimi.ingsw.network.networkSocket;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
 import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.view.tui.CommandName;
 import it.polimi.ingsw.view.tui.TUIPlayerView;
 
 import java.io.*;
-import java.net.ServerSocket;
 import java.net.Socket;
 import java.rmi.RemoteException;
 import java.util.concurrent.ExecutorService;
@@ -88,6 +87,7 @@ public class ClientSocket implements VirtualViewSocket{
         writer.flush();
         System.out.println(jsonString);
     }
+
 
     public void listen() throws IOException {
         String serverResponse;
