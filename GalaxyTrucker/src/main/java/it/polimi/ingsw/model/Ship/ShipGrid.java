@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 public class ShipGrid implements Serializable, Cloneable {
 
     private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
-
     private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
 
     private final int HEIGHT = 5;
@@ -80,10 +79,8 @@ public class ShipGrid implements Serializable, Cloneable {
             configuration.add(components);
         }
     }
-
     public ShipGrid() {
     }
-
     public ShipGrid clone() {
         try {
 
@@ -119,14 +116,12 @@ public class ShipGrid implements Serializable, Cloneable {
             throw new RuntimeException();
         }
     }
-
     private void cloneForbiddenCoordinates(ShipGrid clone) {
         clone.forbiddenCoordinates = new ArrayList<>();
         for (ArrayList<Boolean> row : forbiddenCoordinates) {
             clone.forbiddenCoordinates.add(new ArrayList<>(row));
         }
     }
-
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
@@ -159,7 +154,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         configurationNoOptional = res;
     }
-
     /**
      * Converts the serializable configuration grid back to the main configuration with Optional wrappers.
      * Creates a new 2D ArrayList where null values are replaced with Optional.empty() and.
@@ -180,11 +174,9 @@ public class ShipGrid implements Serializable, Cloneable {
         configuration = res;
     }
 
-
     boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
     }
-
     boolean isBrownAlienPresent() {
         return isBrownAlienPresent;
     }
@@ -192,35 +184,27 @@ public class ShipGrid implements Serializable, Cloneable {
     int getHEIGHT() {
         return HEIGHT;
     }
-
     int getWIDTH() {
         return WIDTH;
     }
-
     ArrayList<Direction> getProtectedDirections() {
         return protectedDirections;
     }
-
     ArrayList<Cabin> getCabins() {
         return cabins;
     }
-
     ArrayList<CargoBay> getCargoBayes() {
         return cargoBayes;
     }
-
     ArrayList<Engine> getEngines() {
         return engines;
     }
-
     ArrayList<Battery> getBatteries() {
         return batteries;
     }
-
     ArrayList<Cannon> getCannons() {
         return cannons;
     }
-
     ArrayList<Shield> getShields() {
         return shields;
     }
@@ -251,7 +235,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
         return configuration;
     }
-
     /**
      * Sets the entire configuration of the ship grid.
      *
@@ -273,7 +256,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
-
     /**
      * Retrieves the ship component located at the specified coordinates.
      *
@@ -302,7 +284,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return tmp;
     }
-
     /**
      * Calculates and returns the total number of crew members on board, including humans and aliens.
      *
@@ -343,16 +324,6 @@ public class ShipGrid implements Serializable, Cloneable {
         this.firePower = tmp;
         return tmp;
     }
-
-    /**
-     * Retrieves the firepower value of the entity.
-     *
-     * @return the firepower as a double value
-     */
-    double getFirePower() {
-        return firePower;
-    }
-
     /**
      * Calculates the total engine power based on the active engines
      * If the engine is double and active, it gets deactivated after calculation.
@@ -379,6 +350,14 @@ public class ShipGrid implements Serializable, Cloneable {
         return tmp;
     }
 
+    /**
+     * Retrieves the firepower value of the entity.
+     *
+     * @return the firepower as a double value
+     */
+    double getFirePower() {
+        return firePower;
+    }
     /**
      * Retrieves the power of the engine.
      *
@@ -408,8 +387,6 @@ public class ShipGrid implements Serializable, Cloneable {
         this.protectedDirections = directions;
         return directions;
     }
-
-
     /**
      * Calculates the coordinates that cannons protect based on the specified direction.
      * This method processes the cannons to determine which coordinates are within their range of protection
@@ -475,7 +452,6 @@ public class ShipGrid implements Serializable, Cloneable {
             battery.fillToMaxCharge();
         }
     }
-
     /**
      * Deactivates all active cannons in the current collection of cannons.
      */
@@ -512,7 +488,6 @@ public class ShipGrid implements Serializable, Cloneable {
                 break;
         }
     }
-
     /**
      * Adds a component to its respective type-specific list based on LoadType.
      */
@@ -538,7 +513,6 @@ public class ShipGrid implements Serializable, Cloneable {
                 break;
         }
     }
-
     /**
      * Updates alien presence flags if the cabin contains an alien crew member.
      */
@@ -585,7 +559,6 @@ public class ShipGrid implements Serializable, Cloneable {
         handleListsRemoval(optionalShipComponent.get());
         return optionalShipComponent.get();
     }
-
     /**
      * Sets a ship component at the specified coordinates on the ship's grid.
      * This method first validates if the provided coordinates are within the bounds of the grid.
@@ -626,7 +599,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         */
     }
-
     /**
      * Rotates the component at the specified coordinates by the given angle in the specified direction.
      * Rotation is only possible if a component exists at the coordinates and is not soldered.
@@ -657,7 +629,6 @@ public class ShipGrid implements Serializable, Cloneable {
     ArrayList<ArrayList<Boolean>> getForbiddenCoordinates() {
         return forbiddenCoordinates;
     }
-
     /**
      * This method is used to create the grid associated with player's ship
      *
@@ -708,7 +679,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return getConfiguration().get(component.getCoordinates().getY() - 1).get(component.getCoordinates().getX());
     }
-
     /**
      * This method is used to retrieve the component at east to the given parameter
      *
@@ -723,7 +693,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() + 1);
     }
-
     /**
      * This method is used to retrieve the component at south to the given parameter
      *
@@ -738,7 +707,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return getConfiguration().get(component.getCoordinates().getY() + 1).get(component.getCoordinates().getX());
     }
-
     /**
      * This method is used to retrieve the component at west to the given parameter
      *
@@ -764,7 +732,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public boolean notAdjacentToNorthBorder(ShipComponent component) {
         return component.getCoordinates().getY() > 0;
     }
-
     /**
      * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
      *
@@ -775,7 +742,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public boolean notAdjacentToWestBorder(ShipComponent component) {
         return component.getCoordinates().getX() > 0;
     }
-
     /**
      * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
      *
@@ -786,7 +752,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public boolean notAdjacentToSouthBorder(ShipComponent component) {
         return component.getCoordinates().getY() < HEIGHT - 1;
     }
-
     /**
      * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
      *
@@ -818,7 +783,6 @@ public class ShipGrid implements Serializable, Cloneable {
             } else throw new InvalidIndexException("Not a cabin");
         } else throw new EmptyCoordinatesException("No such component");
     }
-
     /**
      * Adds an alien of the specified color to a cabin located at the given coordinates.
      *
@@ -852,7 +816,6 @@ public class ShipGrid implements Serializable, Cloneable {
             }
         } else throw new EmptyCoordinatesException("No such component");
     }
-
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
@@ -880,7 +843,6 @@ public class ShipGrid implements Serializable, Cloneable {
             } else throw new InvalidIndexException("Not a cabin");
         } else throw new EmptyCoordinatesException("No such component");
     }
-
 
     /**
      * Adds goods to a cargo bay on the ship grid at the specified coordinates.
@@ -913,7 +875,6 @@ public class ShipGrid implements Serializable, Cloneable {
             throw new EmptyCoordinatesException("No such component");
         }
     }
-
     /**
      * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
      * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
@@ -938,7 +899,6 @@ public class ShipGrid implements Serializable, Cloneable {
             throw new EmptyCoordinatesException("No such component");
         }
     }
-
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
      *
@@ -993,7 +953,6 @@ public class ShipGrid implements Serializable, Cloneable {
             throw new EmptyCoordinatesException("Empty coordinates");
         }
     }
-
     /**
      * Activates the engine located at the specified coordinates using the energy from the battery
      *
@@ -1026,7 +985,6 @@ public class ShipGrid implements Serializable, Cloneable {
             }
         } else throw new EmptyCoordinatesException("Empty coordinates");
     }
-
     /**
      * Activates the shield of the ship using coordinates of the engine and battery components.
      *
@@ -1054,7 +1012,6 @@ public class ShipGrid implements Serializable, Cloneable {
             } else throw new InvalidIndexException("Invalid coordinates for this command");
         } else throw new EmptyCoordinatesException("Empty coordinates");
     }
-
 
     /**
      * Determines if the shot hits a target and returns hit coordinates or null.
@@ -1118,8 +1075,6 @@ public class ShipGrid implements Serializable, Cloneable {
             return null;
         }
     }
-
-
     /**
      * Determines if a given coordinate in a specific direction is always outside the range of a cannon shot or a meteor.
      *
@@ -1136,7 +1091,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return false;
     }
-
 
     /**
      * Checks if the given ship component is connected to an alien module of the specified color.
@@ -1211,6 +1165,18 @@ public class ShipGrid implements Serializable, Cloneable {
     }
 
     /**
+     * Retrieves the total number of batteries' current charge.
+     *
+     * @return the sum of current charges of all batteries
+     */
+    int getNumOfBatteries() {
+        int tmp = 0;
+        for (Battery battery : batteries) {
+            tmp += battery.getCurrentCharge();
+        }
+        return tmp;
+    }
+    /**
      * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
      * Goods at the top of the arrayList are more valuable
@@ -1254,19 +1220,6 @@ public class ShipGrid implements Serializable, Cloneable {
     }
 
     /**
-     * Retrieves the total number of batteries' current charge.
-     *
-     * @return the sum of current charges of all batteries
-     */
-    int getNumOfBatteries() {
-        int tmp = 0;
-        for (Battery battery : batteries) {
-            tmp += battery.getCurrentCharge();
-        }
-        return tmp;
-    }
-
-    /**
      * Removes all goods from the cargo bays by resetting each cargo bay.
      */
     void removeAllGoods() {
@@ -1274,7 +1227,6 @@ public class ShipGrid implements Serializable, Cloneable {
             cargoBay.reset();
         }
     }
-
     /**
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
@@ -1284,7 +1236,6 @@ public class ShipGrid implements Serializable, Cloneable {
             battery.reset();
         }
     }
-
     /**
      * Removes all crew members from all cabins. If a crew member is an alien,
      * checks the alien's color and updates the corresponding flags
@@ -1323,7 +1274,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return communicatingCabins;
     }
-
     /**
      * Determines whether the given ship component is directly connected to a cabin.
      * The method checks all four cardinal directions (north, west, east, and south) to find an adjacent cabin.
@@ -1369,6 +1319,4 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         return false;
     }
-
-
 }

@@ -1,0 +1,57 @@
+[
+  [null, null, null, {
+    "name": "CABIN",
+    "id": "10",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "isStarter": true
+  }, null, null, null],
+
+  [null, null, null, {
+    "name": "ENGINE",
+    "id": "11",
+    "loadType": "ENGINE",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "ENGINE_BACK" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "isDouble": false
+  }, null, null, null],
+
+  [null, null, null, null, null, null, null],
+
+  [null, null, {
+    "name": "CABIN",
+    "id": "20",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "isStarter": false
+  }, null, null, null, null],
+
+  [null, null, {
+    "name": "CARGO_BAY",
+    "id": "21",
+    "loadType": "GOODS",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SMOOTH" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "type": "NORMAL",
+    "capacity": 2,
+    "goods": []
+  }, null, null, null, null]
+]

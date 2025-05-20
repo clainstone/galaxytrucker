@@ -58,6 +58,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * If the module is not found, it throws an error line.
      * @param module the AlienModule to be disconnected
      * @throws NoSuchElementException if the AlienModule to be disconnected is not found connected to the Cabin
+     * @deprecated
      */
     public void disconnectAlienModule(AlienModule module) throws NoSuchElementException {
         if(connectedAlienModules.remove(module)) {
@@ -97,6 +98,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * @throws NotFoundException if there are no CrewMembers to be removed
      */
     public CrewMember removeCrewMember() throws NotFoundException {
+        if(crewMembers == null) throw new NotFoundException("No CrewMembers found in this cabin");
         try {
            return crewMembers.removeFirst();
         } catch (NoSuchElementException e) {
@@ -108,6 +110,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * @return the total number of human crew members.
      */
     public int getNumOfHumans(){
+        if(crewMembers == null) return 0;
         if(crewMembers.isEmpty() || crewMembers.getFirst().isAlien()) return 0;
         else return crewMembers.size();
     }
@@ -117,6 +120,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * @return the answer to the question "Is this cabin full?" as a boolean
      */
     public boolean isFull() {
+        if(crewMembers == null) return false;
         if(crewMembers.isEmpty()) return false;
         return crewMembers.getFirst().isAlien() || crewMembers.size() >= 2;
     }
@@ -144,6 +148,7 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
      * @return true if the list of CrewMembers is empty, false otherwise.
      */
     public boolean isEmpty() {
+        if(crewMembers == null) return true;
         return crewMembers.isEmpty();
     }
 

@@ -3,10 +3,8 @@ package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.model.Card.Card;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,7 +12,6 @@ import org.apache.logging.log4j.Logger;
 import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * JAVADOC CHECKED(temp note)
@@ -26,7 +23,7 @@ import java.util.stream.Stream;
 public class ComponentPool implements Serializable, Cloneable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
-    private static Logger logger = LogManager.getLogger(ComponentPool.class);
+    private static final Logger logger = LogManager.getLogger(ComponentPool.class);
 
     /**
      * Class constructor.
@@ -35,9 +32,7 @@ public class ComponentPool implements Serializable, Cloneable {
         this.uncoveredTiles = uncoveredTiles;
         createComponents();
     }
-
     public ComponentPool() {}
-
     public ComponentPool clone() {
         try {
             ComponentPool clone = (ComponentPool) super.clone();
@@ -50,95 +45,6 @@ public class ComponentPool implements Serializable, Cloneable {
         catch (CloneNotSupportedException e) {
             logger.error("Clone not supported", e);
             throw new RuntimeException();
-        }
-    }
-
-    /**
-     * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
-     *
-     * @return an ArrayList of ShipComponents representing the currently covered tiles
-     */
-    public ArrayList<ShipComponent> getCoveredTiles() {
-        return coveredTiles;
-    }
-
-    /**
-     * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
-     *
-     * @return an ArrayList of ShipComponents representing the currently uncovered tiles
-     * @author Alessandro Palliccia
-     */
-    public ArrayList<ShipComponent> getUncoveredTiles() {
-        return uncoveredTiles;
-    }
-
-
-
-    /**
-     * Adds a specific ShipComponent to the pool of uncovered tiles.
-     *
-     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
-     */
-    public void addUncoveredTile(ShipComponent tile) {
-        uncoveredTiles.add(tile);
-    }
-
-    /**
-     * Uncovers a randomly selected component from the pool of covered tiles.
-     *
-     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
-     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
-     */
-    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException { // meglio lanciare un'eccezione se il componente non c'é
-        if (coveredTiles.isEmpty()) {
-            throw new EmptyComponentPoolException();
-        }
-        ShipComponent component = coveredTiles.get(new Random().nextInt(coveredTiles.size()));
-        coveredTiles.remove(component);
-        uncoveredTiles.add(component);
-        return component;
-    }
-
-    /**
-     * Removes a specific ShipComponent from the pool of uncovered tiles.
-     * @param id the id in the pool of uncovered tiles of the ShipComponent to be removed
-     * @throws InvalidIndexException if the id is invalid
-     */
-    public ShipComponent removeUncoveredComponent(int id) throws InvalidIndexException {
-        for (ShipComponent component : uncoveredTiles) {
-            if (Integer.parseInt(component.getId()) == id) {
-                uncoveredTiles.remove(component);
-                return component;
-            }
-        }
-        throw new InvalidIndexException("There are not enough covered tiles to uncover");
-    }
-
-    /**
-     * Removes a specific component from the pool of uncovered tiles if it exists in the pool.
-     * This should be only used by the client to update his local model.
-     * @param component the shipComponent to be removed from the uncovered tiles pool
-     */
-    public void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
-        if(uncoveredTiles.contains(component)) {
-            uncoveredTiles.remove(component);
-        }
-        else{
-            throw new NoSuchElementException();
-        }
-    }
-
-    /**
-     * Removes a specific component from the pool of covered tiles if it exists in the pool.
-     * This should be only used by the client to update his local model.
-     * @param component the shipComponent to be removed from the covered tiles pool
-     */
-    public void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
-        if(coveredTiles.contains(component)) {
-            coveredTiles.remove(component);
-        }
-        else{
-            throw new NoSuchElementException();
         }
     }
 
@@ -157,14 +63,14 @@ public class ComponentPool implements Serializable, Cloneable {
         mapper.registerModule(new Jdk8Module());
 
         try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("components/index.txt");
-             BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader));
+             BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))
         ) {
             String fileName = indexBufferedReader.readLine();
             while (fileName != null) {
 
                 try(
                         InputStream fileReader = getClass().getClassLoader().getResourceAsStream("components/" + fileName);
-                        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
+                        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader))
                 ) {
                     tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
                     }));
@@ -179,6 +85,88 @@ public class ComponentPool implements Serializable, Cloneable {
         coveredTiles = new ArrayList<>(tmp);
     }
 
+    /**
+     * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
+     *
+     * @return an ArrayList of ShipComponents representing the currently covered tiles
+     */
+    public ArrayList<ShipComponent> getCoveredTiles() {
+        return coveredTiles;
+    }
+    public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
+        this.coveredTiles = coveredTiles;
+    }
+    /**
+     * Uncovers a randomly selected component from the pool of covered tiles.
+     *
+     * @return the {@link ShipComponent} that was removed from the pool of covered tiles
+     * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
+     */
+    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException { // meglio lanciare un'eccezione se il componente non c'é
+        if (coveredTiles.isEmpty()) {
+            throw new EmptyComponentPoolException();
+        }
+        ShipComponent component = coveredTiles.get(new Random().nextInt(coveredTiles.size()));
+        coveredTiles.remove(component);
+        uncoveredTiles.add(component);
+        return component;
+    }
+    /**
+     * Removes a specific component from the pool of covered tiles if it exists in the pool.
+     * This should be only used by the client to update his local model.
+     * @param component the shipComponent to be removed from the covered tiles pool
+     */
+    public void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
+        if(coveredTiles.contains(component)) {
+            coveredTiles.remove(component);
+        }
+        else{
+            throw new NoSuchElementException();
+        }
+    }
 
-
+    /**
+     * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
+     *
+     * @return an ArrayList of ShipComponents representing the currently uncovered tiles
+     * @author Alessandro Palliccia
+     */
+    public ArrayList<ShipComponent> getUncoveredTiles() {
+        return uncoveredTiles;
+    }
+    /**
+     * Adds a specific ShipComponent to the pool of uncovered tiles.
+     *
+     * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
+     */
+    public void addUncoveredTile(ShipComponent tile) {
+        uncoveredTiles.add(tile);
+    }
+    /**
+     * Removes a specific ShipComponent from the pool of uncovered tiles.
+     * @param id the id in the pool of uncovered tiles of the ShipComponent to be removed
+     * @throws InvalidIndexException if the id is invalid
+     */
+    public ShipComponent removeUncoveredComponent(int id) throws InvalidIndexException {
+        for (ShipComponent component : uncoveredTiles) {
+            if (Integer.parseInt(component.getId()) == id) {
+                uncoveredTiles.remove(component);
+                return component;
+            }
+        }
+        throw new InvalidIndexException("There are not enough covered tiles to uncover");
+    }
+    /**
+     * Removes a specific component from the pool of uncovered tiles if it exists in the pool.
+     * This should be only used by the client to update his local model.
+     * @param component the shipComponent to be removed from the uncovered tiles pool
+     */
+    public void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
+        if(uncoveredTiles.contains(component)) {
+            uncoveredTiles.remove(component);
+        }
+        else{
+            throw new NoSuchElementException();
+        }
+    }
 }

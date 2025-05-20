@@ -76,7 +76,7 @@ public class LightPlayerState {
      */
     private void initializeLocalCommands() {
         initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
-
+        initializeLocalCommand(new CommandDefinition(CommandName.P, "", "show players in game"), this::executeDrawCommand);
         //va completata con tutti gli altri comandi di visualizzazione
 
 
@@ -125,9 +125,10 @@ public class LightPlayerState {
             } else {
                 try {
                     CommandName commandNameEnum = CommandName.valueOf(commandName);
+
                     // Execute local command if available
                     if (localCommandMap.containsKey(commandNameEnum)) {
-                        localCommandMap.get(commandNameEnum).execute(attributes);
+                        localCommandMap.get(commandNameEnum).execute(string);
                     } else {
                         // Otherwise, send the command to the server
                         InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
@@ -350,10 +351,11 @@ public class LightPlayerState {
      * Allows the player to choose a network technology for the game.
      * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed.
      *
-     * @param attributes a string containing user input.
+     * @param command a string containing user input.
      */
-    private void chooseNetworkTechnology(String attributes) throws IOException {
+    private void chooseNetworkTechnology(String command) throws IOException {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
+            String attributes = Parser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
             try {
                 int choice = scanner.nextInt();

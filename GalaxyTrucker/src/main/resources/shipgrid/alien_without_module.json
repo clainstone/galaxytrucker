@@ -1,0 +1,52 @@
+[
+  [null, null, null, {
+    "name": "CABIN",
+    "id": "30",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SMOOTH" },
+    "south": { "type": "SMOOTH" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "isStarter": false,
+    "crewMembers": [
+      {
+        "type": "ALIEN",
+        "color": "PURPLE"
+      }
+    ]
+  }, null, null, null],
+
+  [null, null, null, {
+    "name": "ENGINE",
+    "id": "31",
+    "loadType": "ENGINE",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "ENGINE_BACK" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "isDouble": false
+  }, null, null, null],
+
+  [null, null, null, null, null, null, null],
+
+  [null, null, {
+    "name": "CARGO_BAY",
+    "id": "32",
+    "loadType": "GOODS",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SMOOTH" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" },
+    "type": "NORMAL",
+    "capacity": 2,
+    "goods": []
+  }, null, null, null, null],
+
+  [null, null, null, null, null, null, null]
+]

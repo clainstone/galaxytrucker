@@ -60,6 +60,8 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
     public ArrayList<Direction> getProtectedDirections() {
         return new ArrayList<>(protectedDirections);
     }
+
+
     public void setProtectedDirections(ArrayList<Direction> protectedDirections) {
         this.protectedDirections = protectedDirections;
     }

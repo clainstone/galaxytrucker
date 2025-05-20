@@ -9,6 +9,7 @@ import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CombatZoneCard;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Deck.Deck;
+import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Parser;
@@ -62,6 +63,14 @@ public class DrawTUI implements Draw {
     private final String BATTERY = "\uD83D\uDD0B";
     private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
     private final String BROWN_CIRCLE = "\uD83D\uDFE4";
+    private final String ROCKET = "\uD83D\uDE80";
+    private final String CROSS_MARK = "\u274C";
+
+    private final String RED_BACKGROUND = "\u001B[41m";
+    private final String GREEN_BACKGROUND = "\u001B[42m";
+    private final String YELLOW_BACKGROUND = "\u001B[43m";
+    private final String BLUE_BACKGROUND = "\u001B[45m";
+
 
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
@@ -90,6 +99,7 @@ public class DrawTUI implements Draw {
     /**
      * Displays the provided error message by merging it with the player state's action prompt
      * if available, and then sends the output to the player view.
+     *
      * @param error the error message to be displayed
      */
     @Override
@@ -118,6 +128,7 @@ public class DrawTUI implements Draw {
      * is parsed to identify the command name and its associated attributes. The appropriate draw
      * command is then executed with the parsed attributes, and the resulting output is sent
      * to the player's view.
+     *
      * @param command the input string representing the drawing command to be executed. The string
      *                includes a command name as its first token followed by the attributes.
      */
@@ -125,7 +136,7 @@ public class DrawTUI implements Draw {
     public void executeDrawCommand(String command) {
 
         //The control about the presence of the first token is done by the caller
-        CommandName commandName = CommandName.valueOf(new Scanner(command).next());
+        CommandName commandName = CommandName.valueOf(new Scanner(command).next().toUpperCase(Locale.US));
         DrawCommand drawCommand = drawCommands.get(commandName);
 
         //Removes first token(the command name).
@@ -134,7 +145,6 @@ public class DrawTUI implements Draw {
         //Calls the correct command only with a list of attributes, that list needs to be parsed.
         String result = drawCommand.execute(attributes);
 
-        //String mergedVisualWithPrompt = mergeStateActionWithVisual(result);
         updatePlayerView(result);
     }
 
@@ -149,9 +159,12 @@ public class DrawTUI implements Draw {
 
     @Override
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
-        if(playerStateName!=null) {
+        if (playerStateName != null) {
             String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
             updatePlayerView(string);
+
+            //The default drawing of the current state
+            renderCurrentState(playerStateName);
         }
     }
 
@@ -175,8 +188,7 @@ public class DrawTUI implements Draw {
         //Second: the help message
         showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
 
-        //The default drawing of the current state
-        renderCurrentState(playerStateName);
+
     }
 
 
@@ -192,28 +204,29 @@ public class DrawTUI implements Draw {
      * Generates and returns a formatted help message that includes information about
      * the current player state and available commands. The message is constructed
      * by combining commands from both local and remote command registries, if available.
-     * @param localCommandRegistry the local command registry containing commands specific to the local context
+     *
+     * @param localCommandRegistry  the local command registry containing commands specific to the local context
      * @param remoteCommandRegistry the remote command registry containing commands accessible through remote interactions
-     * @param playerStateName the current player state name used to provide context in the help message
+     * @param playerStateName       the current player state name used to provide context in the help message
      * @return a formatted string representing the help message with command details
      */
     String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
-        builder.append(CYAN);
+        builder.append(YELLOW);
         builder.append("-".repeat(10)).append(NEWLINE);
         builder.append("Info : ").append(playerStateName.getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
         builder.append(">h : help").append(NEWLINE);
         builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
-        if(localCommandRegistry!=null) {
+        if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
                 builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
-        if(remoteCommandRegistry!=null) {
+        if (remoteCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
                 builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
@@ -224,6 +237,55 @@ public class DrawTUI implements Draw {
         builder.append(RESET);
         return builder.toString();
     }
+
+    private String drawErrorMessage(String string){
+        return RED + string + RESET;
+    }
+
+    String printRemainingRockets(String attributes) {
+        StringBuilder builder = new StringBuilder();
+        ArrayList<RocketColor> rockets = viewModel.getGame().getGameContextBean().getRemainingRocketColor();
+        if (!rockets.isEmpty()) {
+            for (RocketColor rocketColor : rockets) {
+                builder.append(drawRocket(rocketColor));
+            }
+        } else {
+            builder.append(drawErrorMessage("No rockets left"));
+        }
+        return builder.toString();
+    }
+
+    private String drawRocket(RocketColor rocketColor) {
+        StringBuilder builder = new StringBuilder();
+        switch (rocketColor) {
+            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+        }
+        return builder.toString();
+    }
+
+    String printPlayers(String attributes) {
+        if(viewModel.getGame()!=null) {
+            ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
+            players.addAll(viewModel.getGame().getDefeatedPlayersList());
+            StringBuilder builder = new StringBuilder();
+            for (Player player : players) {
+                builder.append(player.getNickname()).append(TAB);
+                if (player.getRocketColor() != null) {
+                    builder.append(drawRocket(player.getRocketColor()));
+                    builder.append(NEWLINE);
+                } else {
+                    builder.append(CROSS_MARK);
+                    builder.append(NEWLINE);
+                }
+            }
+            return builder.toString();
+        }
+        else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
 
 
 
@@ -322,8 +384,8 @@ public class DrawTUI implements Draw {
         finalAttributes = printVisitor.getAttributes();
 
         //calcolo la larghezza massima della carta
-        for(String line : finalAttributes) {
-            if(line.length() > maxLineLength) {
+        for (String line : finalAttributes) {
+            if (line.length() > maxLineLength) {
                 maxLineLength = line.length();
             }
         }
@@ -331,13 +393,13 @@ public class DrawTUI implements Draw {
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
         finalOutput.append(SPACE);
-        for(int i = 0; i < maxLineLength; i++) {
+        for (int i = 0; i < maxLineLength; i++) {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SPACE).append(NEWLINE);
 
         finalOutput.append(SLASH);
-        for(int i = 0; i < maxLineLength; i++) {
+        for (int i = 0; i < maxLineLength; i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(BACKSLASH).append(NEWLINE);
@@ -345,36 +407,36 @@ public class DrawTUI implements Draw {
         finalOutput.append(VERTICAL_LINE);
         currentLineLength = finalAttributes.getFirst().length();
         totalSpace = maxLineLength - currentLineLength;
-        for(int i = 0; i < totalSpace/2; i++) {
+        for (int i = 0; i < totalSpace / 2; i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(finalAttributes.getFirst());
-        for(int i = 0; i < totalSpace-(totalSpace/2); i++) {
+        for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(VERTICAL_LINE);
         finalOutput.append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
-        for(int i = 0; i < maxLineLength; i++) {
+        for (int i = 0; i < maxLineLength; i++) {
             finalOutput.append(SPACE);
         }
         finalOutput.append(VERTICAL_LINE);
         finalOutput.append(NEWLINE);
 
-        for(int i = 1; i < finalAttributes.size(); i++) {
+        for (int i = 1; i < finalAttributes.size(); i++) {
             String currentLine = finalAttributes.get(i);
             currentLineLength = currentLine.length();
             totalSpace = maxLineLength - currentLineLength;
             finalOutput.append(VERTICAL_LINE);
 
-            for(int j = 0; j < totalSpace/2; j++) {
+            for (int j = 0; j < totalSpace / 2; j++) {
                 finalOutput.append(SPACE);
             }
 
             finalOutput.append(finalAttributes.get(i));
 
-            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                 finalOutput.append(SPACE);
             }
 
@@ -383,7 +445,7 @@ public class DrawTUI implements Draw {
         }
 
         finalOutput.append(BACKSLASH);
-        for(int i = 0; i < maxLineLength; i++) {
+        for (int i = 0; i < maxLineLength; i++) {
             finalOutput.append(UNDERLINE);
         }
         finalOutput.append(SLASH).append(NEWLINE);
@@ -532,7 +594,7 @@ public class DrawTUI implements Draw {
         int maxHeightIndex = 0;
 
         //salvo il contenuto delle carte, già formattato, dentro un'opportuna struttura dati
-        for(Card currentCard : deckToBePrinted.getCards()) {
+        for (Card currentCard : deckToBePrinted.getCards()) {
             PrintVisitor currentPrintVisitor = new PrintVisitor();
             currentCard.accept(currentPrintVisitor);
             ArrayList<String> finalAttributes = currentPrintVisitor.getAttributes();
@@ -540,19 +602,19 @@ public class DrawTUI implements Draw {
         }
 
         //calcolo la larghezza massima delle carte
-        for(ArrayList<String> finalAttributes : multipleFinalAttributes) {
+        for (ArrayList<String> finalAttributes : multipleFinalAttributes) {
             maxLineLengths.add(0);
-            for(String line : finalAttributes) {
-                if(line.length() > maxLineLengths.getLast()) {
-                    maxLineLengths.set(maxLineLengths.size()-1, line.length()+4);
+            for (String line : finalAttributes) {
+                if (line.length() > maxLineLengths.getLast()) {
+                    maxLineLengths.set(maxLineLengths.size() - 1, line.length() + 4);
                 }
             }
         }
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SPACE);
-            for(int j = 0; j < maxLineLengths.get(i); j++) {
+            for (int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(UNDERLINE);
             }
             finalOutput.append(SPACE).append(SPACE + SPACE);
@@ -560,78 +622,78 @@ public class DrawTUI implements Draw {
         finalOutput.append(NEWLINE);
 
 
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(SLASH);
-            for(int j = 0; j < maxLineLengths.get(i); j++) {
+            for (int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(SPACE);
             }
             finalOutput.append(BACKSLASH).append(SPACE + SPACE);
         }
         finalOutput.append(NEWLINE);
 
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(VERTICAL_LINE);
             currentLineLength = multipleFinalAttributes.get(i).getFirst().length();
             totalSpace = maxLineLengths.get(i) - currentLineLength;
-            for(int j = 0; j < totalSpace/2; j++) {
+            for (int j = 0; j < totalSpace / 2; j++) {
                 finalOutput.append(SPACE);
             }
             finalOutput.append(multipleFinalAttributes.get(i).getFirst());
-            for(int j = 0; j < totalSpace-(totalSpace/2); j++) {
+            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                 finalOutput.append(SPACE);
             }
-            finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+            finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
         }
         finalOutput.append(NEWLINE);
 
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
             finalOutput.append(VERTICAL_LINE);
-            for(int j = 0; j < maxLineLengths.get(i); j++) {
+            for (int j = 0; j < maxLineLengths.get(i); j++) {
                 finalOutput.append(SPACE);
             }
-            finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+            finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
         }
         finalOutput.append(NEWLINE);
 
         //calcolo l'altezza interna massima delle carte (con altezza interna prendo come riferimento il numero di righe di contenuto)
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
             maxCardContentHeight.add(multipleFinalAttributes.get(i).size());
         }
 
         //calcolo l'indice della carta con più righe di contenuto
-        for(int i = 0; i < multipleFinalAttributes.size(); i++) {
-            if(maxCardContentHeight.get(i) > maxCardContentHeight.get(maxHeightIndex)) {
+        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
+            if (maxCardContentHeight.get(i) > maxCardContentHeight.get(maxHeightIndex)) {
                 maxHeightIndex = i;
             }
         }
 
         //stampo tante righe quante sono quelle (di contenuto) della carta con più contenuto
-        for(int i = 1; i <= maxCardContentHeight.get(maxHeightIndex); i++) {
-            for(int j = 0; j < multipleFinalAttributes.size(); j++) {
-                if(i < maxCardContentHeight.get(j)) {
+        for (int i = 1; i <= maxCardContentHeight.get(maxHeightIndex); i++) {
+            for (int j = 0; j < multipleFinalAttributes.size(); j++) {
+                if (i < maxCardContentHeight.get(j)) {
                     finalOutput.append(VERTICAL_LINE);
                     currentLineLength = multipleFinalAttributes.get(j).get(i).length();
                     totalSpace = maxLineLengths.get(j) - currentLineLength;
-                    for(int k = 0; k < totalSpace/2; k++) {
+                    for (int k = 0; k < totalSpace / 2; k++) {
                         finalOutput.append(SPACE);
                     }
                     finalOutput.append(multipleFinalAttributes.get(j).get(i));
-                    for(int k = 0; k < totalSpace-(totalSpace/2); k++) {
+                    for (int k = 0; k < totalSpace - (totalSpace / 2); k++) {
                         finalOutput.append(SPACE);
                     }
-                    finalOutput.append(VERTICAL_LINE).append(SPACE+SPACE);
+                    finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
                 } else if (i == maxCardContentHeight.get(j)) {
                     finalOutput.append(BACKSLASH);
-                    for(int k = 0; k < maxLineLengths.get(j); k++) {
+                    for (int k = 0; k < maxLineLengths.get(j); k++) {
                         finalOutput.append(UNDERLINE);
                     }
-                    finalOutput.append(SLASH).append(SPACE+SPACE);
+                    finalOutput.append(SLASH).append(SPACE + SPACE);
                 } else if (i > maxCardContentHeight.get(j)) {
                     finalOutput.append(SPACE);
-                    for(int k = 0; k < maxLineLengths.get(j); k++) {
+                    for (int k = 0; k < maxLineLengths.get(j); k++) {
                         finalOutput.append(SPACE);
                     }
-                    finalOutput.append(SPACE).append(SPACE+SPACE);
+                    finalOutput.append(SPACE).append(SPACE + SPACE);
                 }
             }
             finalOutput.append(NEWLINE);
@@ -649,12 +711,14 @@ public class DrawTUI implements Draw {
         int currentLineLength;
         int totalSpace;
 
-
-        //POTREI FARE QUESTA VISITA CON IL PRINTVISITOR?
-
-        switch(component.getLoadType()) {
+        switch (component.getLoadType()) {
             case HUMAN:
                 finalAttributes.add("Cabin");
+                Cabin cabin = (Cabin) component;
+                if (!cabin.isEmpty()) {
+                    if (cabin.getNumOfHumans() != 0) {
+                        for (int i = 0; i < cabin.getNumOfHumans(); i++) {
+                            currentLine.append(HUMAN);
                 Cabin cabin = (Cabin)component;
                 if(!cabin.isEmpty()) {
                     if(cabin.getNumOfHumans() != 0) {
@@ -664,8 +728,8 @@ public class DrawTUI implements Draw {
                         finalAttributes.add(currentLine.toString());
                         currentLine.setLength(0);
                     } else {
-                        Alien alien = (Alien)cabin.getCrewMembers().getFirst();
-                        switch(alien.getColor()) {
+                        Alien alien = (Alien) cabin.getCrewMembers().getFirst();
+                        switch (alien.getColor()) {
                             case PURPLE:
                                 finalAttributes.add(ALIEN + PURPLE_CIRCLE);
                                 break;

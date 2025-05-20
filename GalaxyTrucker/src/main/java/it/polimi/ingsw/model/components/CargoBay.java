@@ -35,6 +35,9 @@ public class CargoBay extends ShipComponent implements Serializable, Cloneable {
         this.goods = new ArrayList<>();
         this.setLoadType(LoadType.GOODS);
     }
+
+
+
     public CargoBay clone() {
         CargoBay clone = (CargoBay) super.clone();
         clone.type = this.type;
@@ -50,14 +53,23 @@ public class CargoBay extends ShipComponent implements Serializable, Cloneable {
     public int getCapacity() {
         return this.capacity;
     }
+
+
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
-    public boolean isEmpty(){return this.goods.isEmpty();}
+
+
+    public boolean isEmpty(){
+        if(this.goods == null) return true;
+        return this.goods.isEmpty();
+
+    }
 
     public CargoHoldType getCargoHoldType() {
         return type;
     }
+
     public void setCargoHoldType(CargoHoldType type) {
         this.type = type;
     }
@@ -65,24 +77,31 @@ public class CargoBay extends ShipComponent implements Serializable, Cloneable {
     public ArrayList<Goods> getGoods() {
         return this.goods;
     }
+
     public void setGoods(ArrayList<Goods> goods) {
         this.goods = new ArrayList<>(goods);
     }
+
     /**
      * Adds a goods object to the cargo bay if there's available capacity.
      * @param good the goods object to be added to the cargo bay
      * @throws BusyException if the cargo bay is already full
      */
     public void addGoods(Goods good) throws BusyException {
+        if(goods==null) goods = new ArrayList<>();
         if((goods.size() < this.capacity)){
             this.goods.add(good);
         }
         else throw new BusyException("This cargo bay is full");
     }
+
     public Goods removeGoods(int index) throws InvalidIndexException {
+        if(goods==null) goods = new ArrayList<>();
         if((index < 0) || (index >= this.goods.size())) throw new InvalidIndexException("Index out of bounds");
         return goods.remove(index);
     }
+
+
     public Goods getGood(int index) throws IndexOutOfBoundsException {
         return goods.get(index);
     }

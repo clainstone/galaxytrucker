@@ -1,0 +1,27 @@
+[
+  [null, null, null, null, null, null, null],
+  [null, null, null, {
+    "name": "BATTERY",
+    "id": "1",
+    "loadType": "BATTERY",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SMOOTH" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" }
+  }, null, null, null],
+  [null, null, null, {
+    "name": "CANNON",
+    "id": "2",
+    "loadType": "CANNON",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "CANNON_HEAD" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east": { "type": "SMOOTH" },
+    "west": { "type": "SMOOTH" }
+  }, null, null, null],
+  [null, null, null, null, null, null, null],
+  [null, null, null, null, null, null, null]
+]

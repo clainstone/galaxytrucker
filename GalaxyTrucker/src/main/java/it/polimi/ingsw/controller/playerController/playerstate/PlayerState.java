@@ -97,10 +97,12 @@ public abstract class PlayerState {
      * @param message the InputCommand object containing the command and its associated details.
      */
     public void acceptMessage(InputCommand message) {
+
+        //Initialize the messageBean to send to the player
+        this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
+        this.messageBean.setMessageId(message.getMessageId());
+
         if (commandByName.containsKey(message.getCommand())) {
-            //Initialize the messageBean to send to the player
-            this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
-            this.messageBean.setMessageId(message.getMessageId());
 
             //Gets the command from the command map
             Command command = commandByName.get(message.getCommand());
@@ -109,9 +111,7 @@ public abstract class PlayerState {
             command.execute(message);
         } else {
             MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-            messageBean.setMessageId(message.getMessageId());
-            messageBean.setPrompt("Invalid command, try again");
-            send(messageBean);
+            sendErrorMessage("Can't execute this command now");
             logger.debug("Player :" + playerFiniteStateMachine.getPlayer().getNickname() + "inserted an invalid command :" + message.getCommand());
         }
     }
