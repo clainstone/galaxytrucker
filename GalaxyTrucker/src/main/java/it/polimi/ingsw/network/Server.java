@@ -64,8 +64,9 @@ public class Server {
     public Server() throws IOException {
         initializeCollections();
         initializeLobbyController();
-        setupSOCKETServer();
         setupRMIServer();
+        setupSOCKETServer();
+
 
     }
 
