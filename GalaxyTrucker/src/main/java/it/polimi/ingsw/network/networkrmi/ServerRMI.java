@@ -18,18 +18,22 @@ import java.util.concurrent.Executors;
 /**
  * Is the specific server that manages messages coming from and to the Clients that use RMI.
  *
- * @author Daniele Panza
+ * @author Daniele Panza, Alessandro Palliccia
  */
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
-    private Server server;
-    private ConcurrentHashMap<String, VirtualViewRMI> viewMap;
-    private ConcurrentHashMap<String, ExecutorService> executorsMap;
-    private final Object mapsLock = new Object();
-    private PingThread pingThread;
-
-
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
+    private final Server server;
+    private final Object mapsLock = new Object();
+    private final PingThread pingThread;
+    private final ConcurrentHashMap<String, VirtualViewRMI> viewMap;
+    private final ConcurrentHashMap<String, ExecutorService> executorsMap;
 
+    /**
+     * Creates a new ServerRMI instance that manages messages coming from and to the clients that use RMI.
+     *
+     * @param server
+     * @throws RemoteException
+     */
     public ServerRMI(Server server) throws RemoteException {
         this.server = server;
         viewMap = new ConcurrentHashMap<>();
@@ -41,7 +45,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     /**
      * Connects a new client to the server using the RMI framework. This method maps the sender
      * of the input command to the corresponding client and initializes a dedicated thread executor
-     * for the client. It also processes the given input command using the server's logic.
+     * for the client.
+     * It also processes the given input command using the server's logic, and verifies if another client
+     * has already taken the nickname of the player: to do so double-checks the presence of that nickname either in the
+     * {@code viewMap} and in {@code Server} data structures.
      *
      * @param inputCommand the command sent by the client
      * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
@@ -80,9 +87,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         }
 
         if (nicknameExists) {
-
-            // This handles the case where the client was added by another thread
-            // between the initial check and acquiring the lock.
+            /*
+            This handles the case where the client was added by another
+            thread between the initial check and acquiring the lock.
+             */
             handleInvalidName(inputCommand, client);
         }
     }
@@ -98,7 +106,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         VirtualViewRMI client;
         synchronized (mapsLock) {
             client = viewMap.get(nickname);
-            //If client is null means that someone else removed it.
+
+            //If client is null means that another thread removed it.
             if (client != null) {
                 ExecutorService myExecutor = executorsMap.get(nickname);
                 if (myExecutor != null) {
@@ -115,11 +124,6 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         }
     }
 
-    private void notifyDisconnection(InputCommand inputCommand, VirtualViewRMI client) {
-        MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        messageBean.setPrompt("You have correctly disconnected from RMI server");
-        sendUpdate(messageBean);
-    }
 
     /**
      * Executes the provided InputCommand by identifying the sender and utilizing a dedicated thread executor
@@ -168,12 +172,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     public void sendUpdate(MessageBean messageBean) {
 
-        //A controller decided to disconnect this player, probably the game has ended
         if (messageBean.getPoison() != null && messageBean.getPoison()) {
+
+            //If the message bean is poisoned, disconnect the player whom the message bean is directed
             String nickname = messageBean.getReceiver();
             VirtualViewRMI virtualViewRMI = null;
-
-            //create disconnection message (in this case the player didn't request a disconnection)
             messageBean.setPrompt("You have been disconnected from RMI server");
             synchronized (mapsLock) {
 
@@ -191,14 +194,15 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     virtualViewRMI.updateViewModel(messageBean);
                 } catch (RemoteException e) {
 
-                    //in this case, even if that player crashed, it's not necessary to handle his crash.
+                    //In this case, even if that player crashed, it's not necessary to handle his crash, because
+                    //the player should be disconnected anyway.
                     logger.debug(e);
                 }
-            }
-            else logger.debug("VirtualView is null");
+            } else logger.debug("VirtualView is null");
         }
-        //Normal update process
         else {
+
+            //Sends the update to the player virtual view
             VirtualViewRMI virtualViewRMI;
             synchronized (mapsLock) {
                 virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
@@ -224,7 +228,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         return viewMap.getOrDefault(receiver, null);
     }
 
-    
+
     /**
      * Handles the scenario where a client attempts to use an invalid or already taken nickname.
      * This method notifies the client about the invalid nickname, prompts for a valid nickname,
@@ -238,7 +242,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         MessageBean messageBean = new MessageBean(nickname);
         messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
 
-        //Set again the state on the client.
+        //Sets the state on the client.
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
         try {
             client.updateViewModel(messageBean);
@@ -249,21 +253,27 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     }
 
     /**
-     * Handles the crash of a client by removing its references from the server's internal mappings
-     * and shutting down its thread executor. This ensures that the server cleans up resources
+     * Handles the crash of a client by removing its references from the server's internal mappings,
+     * shutting down its thread executor, and adding the player to {@link  Server} crashed players data structure.
+     * This ensures that the server cleans up resources
      * associated with the crashed client.
      *
      * @param receiver the nickname of the client that crashed
      */
     private void handleCrash(String receiver) {
+
         server.addCrashedPlayer(receiver);
         synchronized (mapsLock) {
             viewMap.remove(receiver);
             ExecutorService myExecutor = executorsMap.get(receiver);
             executorsMap.remove(receiver);
             if (myExecutor != null) {
-                
-                //Sends a command to the controller notifying that the player disconnected
+
+                /*
+                 * Sends a command to the controller associated with the client that crashed to notify it that.
+                 * For example, if a player crashes when he is participating in an active game, the controller activates
+                 * the "automatic mode" for that player.
+                 */
                 InputCommand inputCommand = new InputCommand();
                 inputCommand.setSender(receiver);
                 inputCommand.setCommand(CommandName.CRASH);
@@ -285,13 +295,13 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * If a client does not respond (throws a RemoteException), it is considered crashed
      * and the server handles the disconnection accordingly.
      */
-    class PingThread extends Thread{
-        public void run(){
-            while(true){
-                synchronized (mapsLock){
+    class PingThread extends Thread {
+        public void run() {
+            while (true) {
+                synchronized (mapsLock) {
                     ConcurrentHashMap<String, VirtualViewRMI> copy = new ConcurrentHashMap<>(viewMap);
-                    for(String nick : copy.keySet()){
-                        try{
+                    for (String nick : copy.keySet()) {
+                        try {
                             VirtualViewRMI client = copy.get(nick);
                             client.ping();
                         } catch (RemoteException e) {
