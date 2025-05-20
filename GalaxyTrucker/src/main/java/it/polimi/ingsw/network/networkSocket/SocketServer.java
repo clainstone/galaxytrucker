@@ -22,6 +22,7 @@ public class SocketServer implements VIrtualServerSocket {
     private ArrayList<String>nick_of_players;
     private Server server;
     private Object lock = new Object();
+    private HashMap<String, SocketClientHandler> players_map;
     private List<SocketClientHandler> clients = new ArrayList<>();
     private ServerSocket listenSocket;
     private InputStreamReader Reader;
@@ -31,6 +32,7 @@ public class SocketServer implements VIrtualServerSocket {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
 
     public SocketServer(Server server, int port) throws IOException {
+        this.players_map = new HashMap<>();
         this.server = server;
         this.listenSocket = new ServerSocket(port);
         nick_of_players = new ArrayList<>();
@@ -45,12 +47,12 @@ public class SocketServer implements VIrtualServerSocket {
             System.out.println("Accepted connection from " + clientSocket.getRemoteSocketAddress());
             InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
-            SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(Reader), new PrintWriter(Writer));
+            SocketClientHandler handler = new SocketClientHandler(this, server, new BufferedReader(Reader), new PrintWriter(Writer));
             synchronized (this.clients) {
                 clients.add(handler);
                 nick_of_players.add(handler.getNickname());
             }
-            System.out.println("hello wrodl");
+
             new Thread(() -> {
                 try {
                     handler.runVirtualView();
@@ -94,7 +96,11 @@ public class SocketServer implements VIrtualServerSocket {
                 executorsMap.put(command.getSender(), Executors.newSingleThreadExecutor());
                 ExecutorService myExecutor = executorsMap.get(sender);
                 myExecutor.execute(() -> {
-                    server.executeRMICommand(command);
+                    try {
+                        server.executeRMICommand(command);
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                 });
             }
         }
@@ -126,8 +132,28 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
+    public boolean lookforPlayer(String nickname){
+        synchronized (lock){
+            return nick_of_players.contains(nickname);
+        }
+    }
+    private String findVirtualViewForReceiver(String receiver) {
+       // return nick_of_players.get(receiver);
+        return receiver;
+    }
+
+    public void sendUpdate(MessageBean messageBean) throws JsonProcessingException {
+        synchronized (lock){
+            String receiver = messageBean.getReceiver();
+            players_map.get(receiver).updateViewModel(messageBean);
+        }
+    }
+
     @Override
     public void execute(InputCommand command) {
 
+    }
+    public HashMap<String, SocketClientHandler> getPlayers_map() {
+        return players_map;
     }
 }

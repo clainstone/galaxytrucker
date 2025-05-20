@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller;
 
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 
@@ -11,5 +12,5 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 
 public interface Controller {
-    public abstract void acceptMessage(InputCommand message);
+    public abstract void acceptMessage(InputCommand message) throws JsonProcessingException;
 }

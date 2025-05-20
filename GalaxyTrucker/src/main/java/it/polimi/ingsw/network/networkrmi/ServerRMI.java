@@ -1,5 +1,6 @@
 package it.polimi.ingsw.network.networkrmi;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
@@ -69,7 +70,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
                 //Execute the connect command as a runnable assigned to the player executor
                 clientExecutor.execute(() -> {
-                    server.executeRMICommand(inputCommand);
+                    try {
+                        server.executeRMICommand(inputCommand);
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                 });
             }
         }
@@ -99,7 +104,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 if (myExecutor != null) {
                     myExecutor.execute(() -> {
                         //sends disconnection command inside the controller
-                        server.executeRMICommand(inputCommand);
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (JsonProcessingException e) {
+                            throw new RuntimeException(e);
+                        }
                     });
                 }
             }
@@ -126,7 +135,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             ExecutorService myExecutor = executorsMap.get(nickname);
             if (myExecutor != null) {
                 myExecutor.execute(() -> {
-                    server.executeRMICommand(inputCommand);
+                    try {
+                        server.executeRMICommand(inputCommand);
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                 });
             }
         }
@@ -255,7 +268,11 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 inputCommand.setSender(receiver);
                 inputCommand.setCommand(CommandName.CRASH);
                 myExecutor.execute(() -> {
-                    server.executeRMICommand(inputCommand);
+                    try {
+                        server.executeRMICommand(inputCommand);
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                     myExecutor.shutdownNow();
                 });
             }

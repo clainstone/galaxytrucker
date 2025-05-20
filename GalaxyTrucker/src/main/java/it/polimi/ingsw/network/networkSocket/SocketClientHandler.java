@@ -11,6 +11,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.rmi.RemoteException;
+import java.util.HashMap;
 
 public class SocketClientHandler {
     private String nickname;
@@ -18,21 +19,25 @@ public class SocketClientHandler {
     private Server server;
     private BufferedReader reader;
     private PrintWriter writer;
-    public SocketClientHandler(Server server, BufferedReader reader, PrintWriter writer){
+    private VIrtualServerSocket serverSocket;
+    public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, BufferedReader reader, PrintWriter writer){
         this.reader = reader;
         this.writer = writer;
         this.server = server;
+        this.serverSocket = serverSocket;
     }
     public void runVirtualView() throws IOException {
-        System.out.println("Connecting to server...");
         String line = null;
-        System.out.println("Connected to server...");
         line = reader.readLine();
-        System.out.println("Connected to server...");
         InputCommand command = mapper.readValue(line, InputCommand.class);
-        System.out.println("Command: " + command);
         this.nickname = command.getSender();
-        System.out.println("Nickname: " + nickname + "benvenuto, sei connesso al server!");
+        System.out.println("Nickname: " + nickname + " benvenuto, sei connesso al server!");
+        if(command.getCommand().equals(CommandName.CONN)){
+            synchronized (serverSocket) {
+                serverSocket.getPlayers_map().put(nickname, this);
+            }
+        }
+        server.executeRMICommand(command);
         while ((line = reader.readLine() )!= null){
             InputCommand command1 = mapper.readValue(line, InputCommand.class);
             if(command1.getCommand().equals(CommandName.DIS)){

@@ -114,7 +114,7 @@ public class LightPlayerState {
 
                 // Check if the command is a connect command
             } else if (canProcessConnectCommand(commandName)) {
-
+                System.out.println("tryingg to connect " + commandName);
                 // Only allow connecting in the CHOOSE_NICKNAME state
                 if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                     showError("You can't execute connection command now");
