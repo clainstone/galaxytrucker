@@ -201,7 +201,7 @@ public class Server {
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
-                // else caso socket, ancora da fare.
+                // else caso socket, ancora da fare. DEVI AGGIUNGERE UN COLLEGAMENTO CON SOCKET SENNO NON SA DOVE INVIARE
             }
         } else {
             logger.debug("This controller has been powered off");
