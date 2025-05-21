@@ -66,33 +66,42 @@ public class LobbyController implements Controller {
      */
     private void disconnect(InputCommand command) throws JsonProcessingException {
         String player = command.getSender();
-        Lobby chosenLobby = null;
-        synchronized (lobbies) {
-            for (Lobby lobby : lobbies) {
+
+        // Iterate through all lobbies to find the one the player is in.
+        // Each lobby is synchronized individually to prevent concurrent modifications
+        // while checking its state and performing actions.
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
+
+                // Check if the lobby is in a state where a player might be present
+                // (open, setting up, or game being created).
                 if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp() || lobby.isGameBeingCreated()) {
+
+                    // If the current lobby contains the player, proceed with disconnection logic.
                     if (lobby.getPlayers().contains(player)) {
-                        chosenLobby = lobby;
+
+                        // If the game is currently being created within this lobby,
+                        // redirect the disconnection command to the game controller.
+                        // This handles a rare case where a player disconnects during game setup,
+                        // as the lobby might be removed from active lobbies shortly after game creation.
+                        if (lobby.isGameBeingCreated()) {
+
+                            //Wait 100ms.
+                            try {
+                                Thread.sleep(500);
+                            }catch (InterruptedException e){
+                                throw new RuntimeException();
+                            }
+                            server.executeRMICommand(command);
+                        } else {
+                            // Otherwise, delegate the disconnection directly to the lobby itself.
+                            lobby.disconnect(command);
+                        }
                         break;
                     }
                 }
             }
         }
-        if (chosenLobby != null) {
-
-            synchronized (chosenLobby) {
-                /*
-                This is very rare but can happen when a player tries to disconnect from a lobby during the phase
-                of the creation of the game. In this case, the disconnection command is redirected to the game controller.
-                That's necessary because the lobby is removed from the list of active lobbies right after the end of the
-                creation of the game
-                 */
-                if (chosenLobby.isGameBeingCreated()) {
-                    server.executeRMICommand(command);
-                } else chosenLobby.disconnect(command);
-            }
-            return;
-        }
-        logger.debug("Player" + command.getSender() + "asked to disconnect right after that another player did it");
     }
 
     /**
@@ -103,19 +112,16 @@ public class LobbyController implements Controller {
      */
     private void chooseNumOfPlayers(InputCommand command) throws JsonProcessingException {
         String player = command.getSender();
-        Lobby chosenLobby = null;
-        synchronized (lobbies) {
-            for (Lobby lobby : lobbies) {
-                if (lobby.isOpen() && !lobby.isFull() || lobby.isLobbySettingUp()) {
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
+                // Checks if the lobby is in setup phase.
+                if (lobby.isLobbySettingUp()) {
+                    // Verifies if the player is in this lobby.
                     if (lobby.getPlayers().contains(player)) {
-                        chosenLobby = lobby;
+                        lobby.chooseNumOfPlayers(command);
+                        break;
                     }
                 }
-            }
-        }
-        if (chosenLobby != null) {
-            synchronized (chosenLobby) {
-                chosenLobby.chooseNumOfPlayers(command);
             }
         }
     }
@@ -126,23 +132,15 @@ public class LobbyController implements Controller {
      * @param command the input command containing the player's details and command type
      */
     private void addPlayerToLobbyOrCreateANewOne(InputCommand command) throws JsonProcessingException {
-        String player = command.getSender();
-        Lobby chosenLobby = null;
-        synchronized (lobbies) {
-            for (Lobby lobby : lobbies) {
+        for (Lobby lobby : lobbies) {
+            synchronized (lobby) {
                 if (lobby.isOpen() && !lobby.isFull()) {
-                    chosenLobby = lobby;
+                    lobby.registerPlayer(command);
                 }
             }
         }
-        if (chosenLobby != null) {
-            synchronized (chosenLobby) {
-                chosenLobby.registerPlayer(command);
-            }
-        } else {
-            createNewLobby(command);
-            logger.debug(command.getSender() + "is creating a new lobby");
-        }
+        logger.debug(command.getSender() + "is creating a new lobby");
+        createNewLobby(command);
     }
 
     /**
