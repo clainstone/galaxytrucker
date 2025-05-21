@@ -451,6 +451,7 @@ public class ShipGrid implements Serializable, Cloneable {
     }
     /**
      * Deactivates all active cannons in the current collection of cannons.
+     * @deprecated because unused
      */
     public void deactivateCannons() {
         for (Cannon cannon : cannons) {

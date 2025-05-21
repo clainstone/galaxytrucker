@@ -3,7 +3,9 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.Crew.Alien;
@@ -255,4 +257,78 @@ public class ShipGridTest {
         assertTrue(rightProtected.contains(3));
         assertTrue(rightProtected.contains(4));
     }
+
+    @Test
+    public void testFillBatteries() throws Exception {
+        Battery battery = shipGrid.getBatteries().getFirst();
+        battery.consumeOneCharge();
+        assertEquals(1, battery.getCurrentCharge());
+        shipGrid.fillBatteries();
+        for (Battery b : shipGrid.getBatteries()) {
+            assertEquals(b.getMaxCharge(), b.getCurrentCharge());
+        }
+    }
+
+    @Test
+    public void testHandleListAdditionAndRemoval() throws Exception {
+        Coordinates engineCoordinate = new Coordinates(1, 3);
+        Coordinates cannonCoordinate = new Coordinates(3, 3);
+        assertFalse(shipGrid.getEngines().isEmpty());
+        assertFalse(shipGrid.getCannons().isEmpty());
+
+        ShipComponent engine = shipGrid.removeComponentAt(engineCoordinate);
+        ShipComponent cannon = shipGrid.removeComponentAt(cannonCoordinate);
+        assertFalse(shipGrid.getEngines().contains(engine));
+        assertFalse(shipGrid.getCannons().contains(cannon));
+
+        shipGrid.setComponentAt(engineCoordinate, engine);
+        shipGrid.setComponentAt(cannonCoordinate, cannon);
+        assertTrue(shipGrid.getEngines().contains(engine));
+        assertTrue(shipGrid.getCannons().contains(cannon));
+    }
+
+    @Test
+    public void testHandleAlienRemoval() throws Exception {
+        Coordinates cabinCoordinate = new Coordinates(3, 1);
+        shipGrid.addAlienAt(cabinCoordinate, AlienColor.PURPLE);
+        assertTrue(shipGrid.isPurpleAlienPresent());
+
+        shipGrid.removeComponentAt(cabinCoordinate);
+        assertFalse(shipGrid.isPurpleAlienPresent());
+    }
+
+    @Test
+    public void testRemoveComponentAt_validCase() throws Exception {
+        Coordinates cannonCoordinates = new Coordinates(3, 3);
+
+        Optional<ShipComponent> component = shipGrid.getComponentAt(cannonCoordinates);
+        assertTrue(component.isPresent());
+
+        ShipComponent removed = shipGrid.removeComponentAt(cannonCoordinates);
+        assertNotNull(removed);
+        assertEquals(component.get(), removed);
+        assertTrue(shipGrid.getComponentAt(cannonCoordinates).isEmpty());
+        assertFalse(shipGrid.getCannons().contains(removed));
+    }
+
+    @Test
+    public void testRemoveComponentAt_emptyCoordinates() throws Exception {
+        Coordinates emptyCoordinates = new Coordinates(0, 0);
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.removeComponentAt(emptyCoordinates));
+    }
+
+    @Test
+    public void testRemoveComponentAt_outOfBounds() {
+        Coordinates invalidCoordinates = new Coordinates(-1, 10);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.removeComponentAt(invalidCoordinates));
+    }
+
+    @Test
+    public void testRemoveComponentAt_solderedComponent() throws Exception {
+        Coordinates coordinates = new Coordinates(3, 3);
+        ShipComponent cannon = shipGrid.getComponentAt(coordinates).get();
+        cannon.setIsSoldered(true);
+        assertThrows(SolderedComponentException.class, () -> shipGrid.removeComponentAt(coordinates));
+    }
+
 }
