@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.model.components.RotateDirection;
+import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -128,7 +130,7 @@ public class ShipGridTest {
 
     @Test
     public void testGetNumOfComponents() {
-        assertEquals(8, shipGrid.getNumOfComponents());
+        assertEquals(10, shipGrid.getNumOfComponents());
     }
 
     @Test
@@ -168,5 +170,89 @@ public class ShipGridTest {
 
         Coordinates outOfBoundsTooLarge = new Coordinates(7, 2);
         assertThrows(InvalidIndexException.class, () -> shipGrid.isCoordinateLegal(outOfBoundsTooLarge));
+    }
+
+    @Test
+    public void testGetComponentAt() throws Exception {
+        Coordinates cabinCoordinate = new Coordinates(1, 2);
+        Optional<ShipComponent> cabinComponent = shipGrid.getComponentAt(cabinCoordinate);
+        assertTrue(cabinComponent.isPresent());
+        assertEquals("CABIN", cabinComponent.get().getName());
+
+        Coordinates emptyCoordinate = new Coordinates(0, 0);
+        Optional<ShipComponent> emptyComponent = shipGrid.getComponentAt(emptyCoordinate);
+        assertTrue(emptyComponent.isEmpty());
+
+        Coordinates negative = new Coordinates(-1, 2);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.getComponentAt(negative));
+
+        Coordinates large = new Coordinates(7, 2);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.getComponentAt(large));
+    }
+
+    @Test
+    public void testCalculateEnginePower() throws Exception {
+        assertEquals(1, shipGrid.calculateEnginePower()); //Normal engine
+
+        shipGrid.addAlienAt(new Coordinates(2, 2), AlienColor.BROWN); //Add a Brown alien
+        assertEquals(3, shipGrid.calculateEnginePower()); //1 + brown alien bonus
+        assertEquals(shipGrid.getEnginePower(), shipGrid.calculateEnginePower());
+    }
+
+    @Test
+    public void testCalculateFirePower_BaseAndWithPurpleAlienBonus() throws Exception {
+        assertEquals(1.0, shipGrid.calculateFirePower());
+
+        shipGrid.addAlienAt(new Coordinates(3, 1), AlienColor.PURPLE); //Add a Purple alien
+        assertEquals(3.0, shipGrid.calculateFirePower()); // 1 cannon + 2 bonus
+        assertEquals(shipGrid.getFirePower(), shipGrid.calculateFirePower());
+    }
+    @Test
+    public void testCalcShieldProtectedDirections() {
+        for (Shield shield : shipGrid.getShields()) {
+            shield.activate(); //attivo gli scudi
+        }
+        ArrayList<Direction> directions = shipGrid.calcShieldProtectedDirections();
+
+        assertTrue(directions.contains(Direction.LEFT));
+        assertTrue(directions.contains(Direction.RIGHT));
+        assertEquals(2, directions.size());
+
+        for (Shield shield : shipGrid.getShields()) {
+            assertFalse(shield.isActive()); //sono disattivati
+        }
+
+        assertTrue(shipGrid.calcShieldProtectedDirections().isEmpty()); //lista vuota
+    }
+    @Test
+    public void testCalcCannonProtectedCoordinates_AllDirections() throws Exception {
+        Coordinates cannonCoords = new Coordinates(3, 3);
+
+        ArrayList<Integer> topProtected = shipGrid.calcCannonProtectedCoordinates(Direction.TOP);
+        assertEquals(1, topProtected.size());
+        assertTrue(topProtected.contains(3));
+
+        shipGrid.rotateComponentAt(cannonCoords, RotateDirection.CLOCKWISE, 90);
+        shipGrid.rotateComponentAt(cannonCoords, RotateDirection.CLOCKWISE, 90);
+        ArrayList<Integer> bottomProtected = shipGrid.calcCannonProtectedCoordinates(Direction.BOTTOM);
+        assertEquals(3, bottomProtected.size());
+        assertTrue(bottomProtected.contains(2));
+        assertTrue(bottomProtected.contains(3));
+        assertTrue(bottomProtected.contains(4));
+
+        shipGrid.rotateComponentAt(cannonCoords, RotateDirection.CLOCKWISE, 90);
+        ArrayList<Integer> leftProtected = shipGrid.calcCannonProtectedCoordinates(Direction.LEFT);
+        assertEquals(3, leftProtected.size());
+        assertTrue(leftProtected.contains(2));
+        assertTrue(leftProtected.contains(3));
+        assertTrue(leftProtected.contains(4));
+
+        shipGrid.rotateComponentAt(cannonCoords, RotateDirection.CLOCKWISE, 90);
+        shipGrid.rotateComponentAt(cannonCoords, RotateDirection.CLOCKWISE, 90);
+        ArrayList<Integer> rightProtected = shipGrid.calcCannonProtectedCoordinates(Direction.RIGHT);
+        assertEquals(3, rightProtected.size());
+        assertTrue(rightProtected.contains(2));
+        assertTrue(rightProtected.contains(3));
+        assertTrue(rightProtected.contains(4));
     }
 }

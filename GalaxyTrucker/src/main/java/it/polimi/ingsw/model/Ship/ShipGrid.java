@@ -391,47 +391,53 @@ public class ShipGrid implements Serializable, Cloneable {
         if (direction.equals(Direction.TOP)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting only his coordinate
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting only his coordinate
                         tmp.add(cannon.getCoordinates().getX());
+                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
                     }
                 }
             }
         } else if (direction.equals(Direction.LEFT)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getY() - 1);
-                        tmp.add(cannon.getCoordinates().getY());
-                        tmp.add(cannon.getCoordinates().getY() + 1);
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         } else if (direction.equals(Direction.BOTTOM)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getX() - 1);
-                        tmp.add(cannon.getCoordinates().getX());
-                        tmp.add(cannon.getCoordinates().getX() + 1);
+                        int x = cannon.getCoordinates().getX();
+                        if (x - 1 >= 0) tmp.add(x - 1);
+                        tmp.add(x);
+                        if (x + 1 < WIDTH) tmp.add(x + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         } else if (direction.equals(Direction.RIGHT)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getY() - 1);
-                        tmp.add(cannon.getCoordinates().getY());
-                        tmp.add(cannon.getCoordinates().getY() + 1);
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1);
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         }
-        deactivateCannons();
         return tmp;
     }
 
