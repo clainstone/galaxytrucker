@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.swing.plaf.basic.BasicInternalFrameTitlePane;
 import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -63,6 +64,7 @@ public class LightPlayerState {
         this.playerView = playerView;
         localCommandMap = new HashMap<>();
         localCommandRegistry = new CommandRegistry();
+        remoteCommandRegistry = new CommandRegistry();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
         this.draw = playerView.getDrawer();
@@ -114,7 +116,7 @@ public class LightPlayerState {
 
                 // Check if the command is a connect command
             } else if (canProcessConnectCommand(commandName)) {
-
+                System.out.println("tryingg to connect " + commandName);
                 // Only allow connecting in the CHOOSE_NICKNAME state
                 if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                     showError("You can't execute connection command now");
@@ -203,7 +205,6 @@ public class LightPlayerState {
             logger.error(e);
         }
     }
-
     /**
      * Connects the player to the server using a predefined input command.
      * This method attempts to establish a connection by invoking the {@code connect} method
@@ -387,20 +388,18 @@ public class LightPlayerState {
 
     public void displayUpdate(String prompt, PlayerStateName playerStateName,CommandRegistry remoteCommandRegistry
                               ,StatusCode statusCode, Integer messageID) {
-
         if(remoteCommandRegistry!=null){
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
 
-        if(playerStateName !=null){
+        if(playerStateName !=null) {
             this.playerStateName = playerStateName;
-            if(playerStateName.equals(PlayerStateName.WAIT)){
+            if (playerStateName.equals(PlayerStateName.WAIT)) {
 
                 //Resets the remote command registry if the server imposed the WAIT state
                 this.remoteCommandRegistry = new CommandRegistry();
             }
         }
-
         //Invoke the update command on the current draw class instance
         draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry,statusCode, messageID);
 

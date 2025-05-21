@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.lobby.Lobby;
 import it.polimi.ingsw.messages.InputCommand;
@@ -31,7 +32,7 @@ public class LobbyController implements Controller {
      * @param message the incoming {@code InputCommand} containing the command to process
      */
     @Override
-    public void acceptMessage(InputCommand message) {
+    public void acceptMessage(InputCommand message) throws JsonProcessingException {
         CommandName command = message.getCommand();
         if (command.equals(CommandName.CONN)) {
             addPlayerToLobbyOrCreateANewOne(message);
@@ -51,7 +52,7 @@ public class LobbyController implements Controller {
      * Disconnects all players in that lobby.
      * @param command the input command containing the player information to disconnect
      */
-    private void disconnect(InputCommand command) {
+    private void disconnect(InputCommand command) throws JsonProcessingException {
         String player = command.getSender();
         Lobby chosenLobby = null;
         synchronized (lobbies) {
@@ -85,7 +86,7 @@ public class LobbyController implements Controller {
      *
      * @param command the input command containing the player's information
      */
-    private void chooseNumOfPlayers(InputCommand command) {
+    private void chooseNumOfPlayers(InputCommand command) throws JsonProcessingException {
         String player = command.getSender();
         Lobby chosenLobby = null;
         synchronized (lobbies) {
@@ -110,7 +111,7 @@ public class LobbyController implements Controller {
      *
      * @param command the input command containing the player's details and command type
      */
-    private void addPlayerToLobbyOrCreateANewOne(InputCommand command) {
+    private void addPlayerToLobbyOrCreateANewOne(InputCommand command) throws JsonProcessingException {
         String player = command.getSender();
         Lobby chosenLobby = null;
         synchronized (lobbies) {
@@ -135,7 +136,7 @@ public class LobbyController implements Controller {
      *
      * @param messageBean the message containing the details of the lobby update to be sent
      */
-    public void sendLobbyUpdate(MessageBean messageBean) {
+    public void sendLobbyUpdate(MessageBean messageBean) throws JsonProcessingException {
         server.sendLobbyUpdate(messageBean);
     }
 
@@ -170,7 +171,7 @@ public class LobbyController implements Controller {
     }
 
 
-    private void createNewLobby(LobbyController lobbyController, InputCommand command) {
+    private void createNewLobby(LobbyController lobbyController, InputCommand command) throws JsonProcessingException {
         Lobby newLobby = new Lobby(lobbyController, command);
         lobbies.add(newLobby);
     }

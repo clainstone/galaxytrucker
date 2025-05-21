@@ -1,5 +1,6 @@
 package it.polimi.ingsw.lobby;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
@@ -38,7 +39,7 @@ public class Lobby {
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
-    public Lobby(LobbyController lobbyController, InputCommand inputCommand) {
+    public Lobby(LobbyController lobbyController, InputCommand inputCommand) throws JsonProcessingException {
         this.lobbyController = lobbyController;
         setPlayerNickName(inputCommand);
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
@@ -104,7 +105,7 @@ public class Lobby {
      *
      * @param inputCommand the input command containing information such as the sender's details
      */
-    public void registerPlayer(InputCommand inputCommand) {
+    public void registerPlayer(InputCommand inputCommand) throws JsonProcessingException {
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
         logger.debug("Registering non host player " + inputCommand.getSender());
@@ -129,7 +130,7 @@ public class Lobby {
      * @param inputCommand the input command containing the sender's details and the input data,
      *                     which is expected to be a number representing the desired number of players.
      */
-    public void chooseNumOfPlayers(InputCommand inputCommand) {
+    public void chooseNumOfPlayers(InputCommand inputCommand) throws JsonProcessingException {
         if (maxPlayers == null) {
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             try {
@@ -152,7 +153,7 @@ public class Lobby {
                 messageBean.setPlayerStateName(PlayerStateName.WAIT);
                 messageBean.setPrompt("Waiting for other players to join");
                 send(messageBean);
-            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            } catch (NumberFormatException | IndexOutOfBoundsException | JsonProcessingException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
                 send(messageBean);
                 return;
@@ -167,7 +168,7 @@ public class Lobby {
         }
     }
 
-    public void send(MessageBean messageBean) {
+    public void send(MessageBean messageBean) throws JsonProcessingException {
         for (String player : players) {
             messageBean.setReceiver(player);
             lobbyController.sendLobbyUpdate(messageBean);
@@ -197,7 +198,7 @@ public class Lobby {
      *
      * @param inputCommand The command that triggered the disconnection, potentially containing relevant data (though not explicitly used in this snippet).
      */
-    public void disconnect(InputCommand inputCommand) {
+    public void disconnect(InputCommand inputCommand) throws JsonProcessingException {
         for (String player : players) {
 
             // Send a notification to the current player to initiate their disconnection sequence.
@@ -219,7 +220,7 @@ public class Lobby {
      *
      * @param player The nickname of the player to notify.
      */
-    private void notifyPlayerDisconnection(String player) {
+    private void notifyPlayerDisconnection(String player) throws JsonProcessingException {
 
         MessageBean messageBean = new MessageBean(player);
         messageBean.setPoison(true);
@@ -232,7 +233,7 @@ public class Lobby {
      * Removes a player from the lobby's internal data structures and notifies the lobby controller.
      * @param player The nickname of the player to remove.
      */
-    private void removePlayer(String player) {
+    private void removePlayer(String player) throws JsonProcessingException {
         stateMap.remove(player);
         players.remove(player);
         lobbyController.removePlayerOccurences(player);

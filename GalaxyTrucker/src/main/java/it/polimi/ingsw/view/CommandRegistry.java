@@ -5,7 +5,8 @@ import it.polimi.ingsw.view.tui.CommandName;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
-
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Central registry for all game commands. Maintains command definitions with their parameters (list of the name of keys),
  * descriptions, and usage hints. Every lightState contains one instance of this class.
@@ -20,8 +21,30 @@ public class CommandRegistry implements Serializable {
      */
     private HashMap<CommandName, CommandDefinition> commandMap;
 
+    // this field is only used with Jackson
+    //private ArrayList<CommandDefinition> commands;
+
     public CommandRegistry() {
         commandMap = new HashMap<>();
+    }
+    /*
+    // Jackson will use this to deserializze
+    public void setCommands(ArrayList<CommandDefinition> commands) {
+        this.commands = commands;
+        for (CommandDefinition c : commands) {
+            commandMap.put(c.getName(), c);
+        }
+    }
+
+     */
+    @JsonCreator
+    public CommandRegistry(@JsonProperty("commands") ArrayList<CommandDefinition> commands) {
+        this();
+        if (commands != null) {
+            for (CommandDefinition command : commands) {
+                commandMap.put(command.getName(), command);
+            }
+        }
     }
 
     public void addCommand(CommandDefinition command) {

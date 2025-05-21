@@ -1,5 +1,7 @@
 package it.polimi.ingsw.view;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -34,6 +36,7 @@ public class ViewModelUpdater {
     private PlayerStateName playerStateName;
 
     private String arrivedPrompt;
+    private ObjectMapper mapper = new ObjectMapper();
 
     public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean, LightPlayerState lightPlayerState) {
         this.playerView = playerView;

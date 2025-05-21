@@ -218,6 +218,9 @@ public class DrawTUI implements Draw {
         builder.append(">h : help").append(NEWLINE);
         builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
+        for(CommandDefinition command: localCommandRegistry.getCommands()){
+            System.out.println(command.getName().toString());
+        }
         if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
@@ -225,6 +228,10 @@ public class DrawTUI implements Draw {
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
+        for(CommandDefinition command: remoteCommandRegistry.getCommands()){
+            System.out.println(command.getName().toString());
+        }
+        System.out.println("ti giuro ho provato a stampare i remotecommandregistry");
         if (remoteCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
@@ -653,7 +660,7 @@ public class DrawTUI implements Draw {
         finalOutput.append(SPACE).append(NEWLINE);
 
         switch (north) {
-            
+
         }
 
 

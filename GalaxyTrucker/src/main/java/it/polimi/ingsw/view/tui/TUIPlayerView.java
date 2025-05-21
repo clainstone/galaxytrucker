@@ -196,7 +196,7 @@ public class TUIPlayerView implements PlayerView {
 
     public void createSocketCLient() throws IOException {
         String SOCKET_IP = "127.0.0.1";
-        int SOCKET_PORT = 1234;
+        int SOCKET_PORT = 1235;
         /*
         SocketServer server = new SocketServer(SOCKET_PORT);
         VIrtualServerSocket virtualServer = (VIrtualServerSocket)server;
@@ -217,6 +217,10 @@ public class TUIPlayerView implements PlayerView {
         String RMI_SERVER_NAME = "Server";
         VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
         clientRMI = new ClientRMI(server, this);
+    }
+
+    public ClientSocket getClientSocket() {
+        return clientSocket;
     }
 
     @Override

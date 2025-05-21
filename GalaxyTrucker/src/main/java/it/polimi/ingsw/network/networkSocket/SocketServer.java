@@ -22,6 +22,7 @@ public class SocketServer implements VIrtualServerSocket {
     private ArrayList<String>nick_of_players;
     private Server server;
     private Object lock = new Object();
+    private HashMap<String, SocketClientHandler> players_map;
     private List<SocketClientHandler> clients = new ArrayList<>();
     private ServerSocket listenSocket;
     private InputStreamReader Reader;
@@ -31,26 +32,27 @@ public class SocketServer implements VIrtualServerSocket {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
 
     public SocketServer(Server server, int port) throws IOException {
+        this.players_map = new HashMap<>();
         this.server = server;
         this.listenSocket = new ServerSocket(port);
         nick_of_players = new ArrayList<>();
         System.out.println("Listening on port " + port);
-        run();
+        //run();
     }
 
-    private void run() throws IOException {
+    public void run() throws IOException {
         Socket clientSocket = null;
 
         while ((clientSocket = this.listenSocket.accept()) != null) {
             System.out.println("Accepted connection from " + clientSocket.getRemoteSocketAddress());
             InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
             OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
-            SocketClientHandler handler = new SocketClientHandler(server, new BufferedReader(Reader), new PrintWriter(Writer));
+            SocketClientHandler handler = new SocketClientHandler(this, server, new BufferedReader(Reader), new PrintWriter(Writer));
+            System.out.println("dammi un secondino");
             synchronized (this.clients) {
-                clients.add(handler);
-                nick_of_players.add(handler.getNickname());
+                //players_map.put(handler.getNickname(), handler);
             }
-            System.out.println("hello wrodl");
+
             new Thread(() -> {
                 try {
                     handler.runVirtualView();
@@ -94,7 +96,11 @@ public class SocketServer implements VIrtualServerSocket {
                 executorsMap.put(command.getSender(), Executors.newSingleThreadExecutor());
                 ExecutorService myExecutor = executorsMap.get(sender);
                 myExecutor.execute(() -> {
-                    server.executeRMICommand(command);
+                    try {
+                        server.executeRMICommand(command);
+                    } catch (JsonProcessingException e) {
+                        throw new RuntimeException(e);
+                    }
                 });
             }
         }
@@ -107,10 +113,15 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
-    public ArrayList<String> getnick_of_players(){
-        return nick_of_players;
-
+    public HashMap<String, SocketClientHandler> getPlayers_map() {
+        return players_map;
     }
+
+    @Override
+    public void setPlayersMap(String nickname, SocketClientHandler socketClientHandler) {
+        players_map.put(nickname, socketClientHandler);
+    }
+
     private void handleInvalidName(InputCommand inputCommand) throws JsonProcessingException {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
@@ -123,6 +134,20 @@ public class SocketServer implements VIrtualServerSocket {
             logger.debug(nickname + " is an invalid nickname");
         } catch (JsonProcessingException e) {//this could be wrong, it needs to get checked
             logger.debug("A player chosen an already taken nickname, then crashed");
+        }
+    }
+
+    public boolean lookforPlayer(String nickname){
+        synchronized (lock){
+            return players_map.containsKey(nickname);
+        }
+    }
+
+    public void sendUpdate(MessageBean messageBean) throws JsonProcessingException {
+        synchronized (lock){
+            String receiver = messageBean.getReceiver();
+            System.out.println(players_map.get(receiver));
+            players_map.get(receiver).updateViewModel(messageBean);
         }
     }
 

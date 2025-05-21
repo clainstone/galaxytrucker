@@ -1,5 +1,6 @@
 package it.polimi.ingsw.network;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
@@ -43,6 +44,7 @@ public class Server {
     private static final String SERVER_NAME = "Server";
 
     // Class fields
+    private int net;
     private final ReentrantLock DATALOCK = new ReentrantLock();
     private SocketServer socketServer;
     private ServerRMI serverRMI;
@@ -61,9 +63,11 @@ public class Server {
 
     public Server() throws IOException {
         initializeCollections();
-        setupRMIServer();
-        //setupSOCKETServer();
         initializeLobbyController();
+        setupRMIServer();
+        setupSOCKETServer();
+
+
     }
 
 
@@ -74,12 +78,17 @@ public class Server {
     }
 
     private void setupSOCKETServer() throws IOException {
-        this.socketServer = new SocketServer(this, REGISTRY_PORT);
+        int net = 2;
+        System.out.println("eccocii...");
+        socketServer = new SocketServer(this, REGISTRY_PORT+1);
+        socketServer.run();
+        System.out.println("socket server started");
     }
     public SocketServer getSocketServer() {return socketServer;}
 
     private void setupRMIServer() {
         try {
+            int net = 1;
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
             Registry registry = LocateRegistry.createRegistry(REGISTRY_PORT);
@@ -101,7 +110,7 @@ public class Server {
      *
      * @param inputCommand the command to be executed
      */
-    public void executeRMICommand(InputCommand inputCommand) {
+    public void executeRMICommand(InputCommand inputCommand) throws JsonProcessingException {
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;
@@ -115,6 +124,7 @@ public class Server {
 
                 //When the players connect, the lobbyController is the first controller to receive the message
                 playerToControllers.put(sender, lobbyController);
+                System.out.println(sender + " is now inserted into the list.");
             }
 
             //if the player has an entry of the chosen nickname in the server and wants to connect
@@ -125,7 +135,6 @@ public class Server {
             controller = playerToControllers.get(sender);
         }
         if (nicknameTaken) {
-
             //If the nickname is taken, the player should have the opportunity to choose another one
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
 
@@ -133,7 +142,10 @@ public class Server {
             messageBean.setPoison(true);
             messageBean.setPrompt("Invalid nickname");
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
-            serverRMI.sendUpdate(messageBean);
+
+            //Sends the update to the player
+            sendLobbyUpdate(messageBean);
+
         } else if (controller != null) {
 
             //The command is forwarded to the controller
@@ -152,13 +164,19 @@ public class Server {
      * @param messageBean the message containing the details of the update to be sent,
      *                    including the receiver information.
      */
-    public void sendLobbyUpdate(MessageBean messageBean) {
+    public void sendLobbyUpdate(MessageBean messageBean) throws JsonProcessingException {
+
         String receiver = messageBean.getReceiver();
-        if (serverRMI.lookForPlayer(receiver)) {
-            ServerRMI serverRMI1 = (ServerRMI) serverRMI;
-            serverRMI1.sendUpdate(messageBean);
-        } else {
-            //sendThroughSocket()
+        System.out.println("verifichiamo che il socketserver sia acceso");
+        if(serverRMI!=null && serverRMI.lookForPlayer(receiver)) {
+            if (serverRMI.lookForPlayer(receiver)) {
+                ServerRMI serverRMI1 = (ServerRMI) serverRMI;
+                serverRMI1.sendUpdate(messageBean);
+            }
+        } else if (socketServer != null && socketServer.lookforPlayer(receiver)) {
+            if(socketServer.lookforPlayer(receiver)) {
+                socketServer.sendUpdate(messageBean);
+            }
         }
     }
 
