@@ -136,6 +136,7 @@ public class LobbyController implements Controller {
             synchronized (lobby) {
                 if (lobby.isOpen() && !lobby.isFull()) {
                     lobby.registerPlayer(command);
+                    return;
                 }
             }
         }
