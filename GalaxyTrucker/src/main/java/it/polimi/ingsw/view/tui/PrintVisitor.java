@@ -21,6 +21,7 @@ public class PrintVisitor {
     private final String SLASH = "/";
     private final String BACKSLASH = "\\";
     private final String VERTICAL_LINE = "|";
+    private final String EQUAL = "=";
     private final String TAB = "\t";
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
@@ -45,6 +46,9 @@ public class PrintVisitor {
     private final String ALIEN = "\uD83D\uDC7D";
     private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
+    private final String ROCKET = "\uD83D\uDE80";
+    private final String CROSS_MARK = "\u274C";
+    private final String ORANGE_CIRCLE = "\uD83D\uDFE0";
 
     private final String RED_BACKGROUND = "\u001B[41m";
     private final String GREEN_BACKGROUND = "\u001B[42m";

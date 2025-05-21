@@ -10,9 +10,7 @@ import it.polimi.ingsw.model.Card.CombatZoneCard;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Deck.Deck;
 import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.model.components.Cabin;
-import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.components.Side;
+import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -38,6 +36,7 @@ public class DrawTUI implements Draw {
     private final String SLASH = "/";
     private final String BACKSLASH = "\\";
     private final String VERTICAL_LINE = "|";
+    private final String EQUAL = "=";
     private final String TAB = "\t";
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
@@ -64,6 +63,7 @@ public class DrawTUI implements Draw {
     private final String BATTERY = "\uD83D\uDD0B";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
+    private final String ORANGE_CIRCLE = "\uD83D\uDFE0";
 
     private final String RED_BACKGROUND = "\u001B[41m";
     private final String GREEN_BACKGROUND = "\u001B[42m";
@@ -218,7 +218,7 @@ public class DrawTUI implements Draw {
         builder.append(">h : help").append(NEWLINE);
         builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
-        for(CommandDefinition command: localCommandRegistry.getCommands()){
+        for (CommandDefinition command : localCommandRegistry.getCommands()) {
             System.out.println(command.getName().toString());
         }
         if (localCommandRegistry != null) {
@@ -228,7 +228,7 @@ public class DrawTUI implements Draw {
                         .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
             }
         }
-        for(CommandDefinition command: remoteCommandRegistry.getCommands()){
+        for (CommandDefinition command : remoteCommandRegistry.getCommands()) {
             System.out.println(command.getName().toString());
         }
         System.out.println("ti giuro ho provato a stampare i remotecommandregistry");
@@ -348,19 +348,15 @@ public class DrawTUI implements Draw {
     }
 
     public String printHand(String attributes) {
-        String outPut;
-
         try {
             String callerName = playerView.getNickname();
             ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
             for (int i = 0; i < playerList.size(); i++) {
                 if (playerList.get(i).getNickname().equals(callerName)) {
                     if (playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
-                        outPut = printComponent(playerList.get(i).getPlayerHand().getCurrentTile().get());
-                        return outPut;
+                        return printComponent(playerList.get(i).getPlayerHand().getCurrentTile().get());
                     } else if (playerList.get(i).getPlayerHand().getWatchedSmallDeck().isPresent()) {
-                        outPut = printHandCards(playerList.get(i).getPlayerHand().getWatchedSmallDeck().get());
-                        return outPut;
+                        return printHandCards(playerList.get(i).getPlayerHand().getWatchedSmallDeck().get());
                     } else {
                         return "Hand is empty";
                     }
@@ -659,10 +655,183 @@ public class DrawTUI implements Draw {
         }
         finalOutput.append(SPACE).append(NEWLINE);
 
-        switch (north) {
+        //inizio a costruire la seconda riga
+        finalOutput.append(VERTICAL_LINE);
 
+        //Gli unici Side laterali che vengono anche disegnati sulla prima riga sono il "dietro" dei motori doppi
+        if (west.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+            finalOutput.append(YELLOW + BACKSLASH + RESET);
+        } else {
+            finalOutput.append(SPACE);
         }
 
+        //disegno il resto della seconda riga, che varia in base a quale sia il Side north
+        switch (north.getType()) {
+            case SMOOTH:
+                for (int i = 1; i < length - 1; i++) {
+                    finalOutput.append(SPACE);
+                }
+                break;
+            case SINGLE_CONNECTOR:
+                for (int i = 0; i < 8; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + SPACE + VERTICAL_LINE);
+
+                for (int i = 0; i < 8; i++) {
+                    finalOutput.append(SPACE);
+                }
+            case DOUBLE_CONNECTOR:
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + VERTICAL_LINE);
+
+                for (int i = 0; i < 9; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + VERTICAL_LINE);
+
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+            case UNIVERSAL_CONNECTOR:
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + VERTICAL_LINE);
+
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + SPACE + VERTICAL_LINE);
+
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                finalOutput.append(VERTICAL_LINE + VERTICAL_LINE);
+
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+            case CANNON_HEAD:
+                if(component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+                    for (int i = 0; i < 6; i++) {
+                        finalOutput.append(SPACE);
+                    }
+
+                    finalOutput.append(ORANGE_CIRCLE);
+
+                    for (int i = 0; i < 5; i++) {
+                        finalOutput.append(SPACE);
+                    }
+
+                    finalOutput.append(ORANGE_CIRCLE);
+
+                    for (int i = 0; i < 6; i++) {
+                        finalOutput.append(SPACE);
+                    }
+                } else {
+                    if(component.getLoadType() != LoadType.CANNON) {
+                        throw new RuntimeException("Cannon component expected");
+                    }
+
+                    for (int i = 0; i < 9; i++) {
+                        finalOutput.append(SPACE);
+                    }
+
+                    finalOutput.append(ORANGE_CIRCLE);
+
+                    for (int i = 0; i < 9; i++) {
+                        finalOutput.append(SPACE);
+                    }
+                }
+            case ENGINE_BACK:
+                if(component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                    for (int i = 0; i < 4; i++) {
+                        finalOutput.append(SPACE);
+                    }
+
+                    finalOutput.append(YELLOW + BACKSLASH);
+                    for (int i = 0; i < 3; i++) {
+                        finalOutput.append(UNDERLINE);
+                    }
+                    finalOutput.append(SLASH + RESET + SPACE);
+
+                    finalOutput.append(YELLOW + BACKSLASH);
+                    for (int i = 0; i < 3; i++) {
+                        finalOutput.append(UNDERLINE);
+                    }
+                    finalOutput.append(SLASH + RESET);
+
+                    for (int i = 0; i < 4; i++) {
+                        finalOutput.append(SPACE);
+                    }
+                } else {
+                    if(component.getLoadType() != LoadType.ENGINE) {
+                        throw new RuntimeException("Engine component expected");
+                    }
+
+                    for (int i = 0; i < 7; i++) {
+                        finalOutput.append(SPACE);
+                    }
+
+                    finalOutput.append(YELLOW + BACKSLASH);
+                    for (int i = 0; i < 3; i++) {
+                        finalOutput.append(UNDERLINE);
+                    }
+                    finalOutput.append(SLASH + RESET);
+
+                    for (int i = 0; i < 7; i++) {
+                        finalOutput.append(SPACE);
+                    }
+                }
+                break;
+            case SHIELD:
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+
+                for (int i = 4; i < length - 4; i++) {
+                    finalOutput.append(GREEN + UNDERLINE + RESET);
+                }
+
+                for (int i = 0; i < 3; i++) {
+                    finalOutput.append(SPACE);
+                }
+                break;
+        }
+
+        if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+            finalOutput.append(YELLOW + SLASH + RESET);
+        } else {
+            finalOutput.append(SPACE);
+        }
+
+        finalOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+        //passo a costruire la terza riga
+        finalOutput.append(VERTICAL_LINE);
+
+        //continuo a costruirla passando ai primi 2 caratteri, che dipendono dal Side west
+        switch(west.getType()) {
+            case ENGINE_BACK:
+                if(component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+
+                }
+        }
+
+
+
+
+
+        return finalOutput.toString();
 
         /*
         I riquadri vanno fatti grandi uguali di dimensione, in modo che siano compatibili con la griglia della ship poi.
@@ -759,12 +928,12 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         |_______O_____O_______|
 
          _____________________
-        |     ___________     |
+        |    _____________    |
         | |                 | |
         | |                 | |
         | |     Shield      | |
         | |                 | |
-        | |   ___________   | |
+        | |  _____________  | |
         |_____________________|
 
          _____________________
@@ -786,7 +955,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         |_____________________|
 
          */
-        return "per evitare errori";
     }
 
     private ArrayList<String> transformStringToArray(String stringToBeChanged) {
