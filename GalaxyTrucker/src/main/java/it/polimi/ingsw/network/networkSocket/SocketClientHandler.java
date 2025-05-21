@@ -57,6 +57,7 @@ public class SocketClientHandler {
 
     public void updateViewModel(MessageBean messageBean) throws JsonProcessingException {
         String jsonString = mapper.writeValueAsString(messageBean);
+        System.out.println(jsonString);
         writer.println(jsonString);
         writer.flush();
     }

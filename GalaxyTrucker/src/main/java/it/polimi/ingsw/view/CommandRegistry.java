@@ -20,10 +20,20 @@ public class CommandRegistry implements Serializable {
      */
     private HashMap<CommandName, CommandDefinition> commandMap;
 
+    // this field is only used with Jackson
+    private ArrayList<CommandDefinition> commands;
+
     public CommandRegistry() {
         commandMap = new HashMap<>();
     }
 
+    // Jackson will use this to deserializze
+    public void setCommands(ArrayList<CommandDefinition> commands) {
+        this.commands = commands;
+        for (CommandDefinition c : commands) {
+            commandMap.put(c.getName(), c);
+        }
+    }
     public void addCommand(CommandDefinition command) {
         commandMap.put(command.getName(), command);
     }

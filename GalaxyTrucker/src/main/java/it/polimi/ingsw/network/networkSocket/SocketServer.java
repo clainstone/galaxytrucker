@@ -122,10 +122,6 @@ public class SocketServer implements VIrtualServerSocket {
         players_map.put(nickname, socketClientHandler);
     }
 
-    public ArrayList<String> getnick_of_players(){
-        return nick_of_players;
-
-    }
     private void handleInvalidName(InputCommand inputCommand) throws JsonProcessingException {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
@@ -146,10 +142,6 @@ public class SocketServer implements VIrtualServerSocket {
             return players_map.containsKey(nickname);
         }
     }
-    private String findVirtualViewForReceiver(String receiver) {
-       // return nick_of_players.get(receiver);
-        return receiver;
-    }
 
     public void sendUpdate(MessageBean messageBean) throws JsonProcessingException {
         synchronized (lock){
@@ -162,9 +154,5 @@ public class SocketServer implements VIrtualServerSocket {
     @Override
     public void execute(InputCommand command) {
 
-    }
-
-    public void setPlayers_map(String nickname, SocketClientHandler handler) {
-        players_map.put(nickname, handler);
     }
 }

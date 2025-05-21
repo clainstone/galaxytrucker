@@ -84,6 +84,8 @@ public class TUIPlayerView implements PlayerView {
      */
     @Override
     public void updateViewModel(MessageBean message) {
+        System.out.println(message);
+        System.out.println(message.getPlayerStateName().equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS));
         new ViewModelUpdater(this, localGame, message, lightPlayerState).update();
     }
 

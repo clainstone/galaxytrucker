@@ -1,5 +1,6 @@
 package it.polimi.ingsw.network.networkSocket;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
@@ -106,6 +107,12 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public void updateViewModel(MessageBean message) throws RemoteException {
+        try {
+            String jsonString = mapper.writeValueAsString(message);
+            System.out.println(jsonString);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
         executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }
