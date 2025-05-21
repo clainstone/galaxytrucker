@@ -133,7 +133,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
     }
 
-
     /**
      * Converts the main configuration grid to a serializable format by removing Optional wrappers.
      * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
@@ -235,14 +234,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
         return configuration;
     }
-    /**
-     * Sets the entire configuration of the ship grid.
-     *
-     * @param configuration The new two-dimensional list representing the grid configuration.
-     */
-    public void setConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> configuration) {
-        this.configuration = configuration;
-    }
 
     /**
      * Retrieves whether a given coordinate position is legal for component placement on the ship grid.
@@ -254,7 +245,7 @@ public class ShipGrid implements Serializable, Cloneable {
         if (coordinates.getX() < 0 || coordinates.getX() >= WIDTH || coordinates.getY() < 0 || coordinates.getY() >= HEIGHT) {
             throw new InvalidIndexException("Coordinates out of board limits");
         }
-        return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
+        return !forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
     /**
      * Retrieves the ship component located at the specified coordinates.

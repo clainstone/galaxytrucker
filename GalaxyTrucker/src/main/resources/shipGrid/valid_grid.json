@@ -1,10 +1,22 @@
 [
   [null, null, null, null, null, null, null],
-  [null, null, null, null, null, null, null],
+  [null, null, {
+    "name": "CARGO_BAY",
+    "id": "1",
+    "loadType": "GOODS",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east": { "type": "SINGLE_CONNECTOR" },
+    "west": { "type": "SMOOTH" },
+    "cargoHoldType": "NORMAL",
+    "goods": []
+  }, null, null, null, null],
   [null,
     {
       "name": "CABIN",
-      "id": "1",
+      "id": "2",
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
@@ -16,7 +28,7 @@
     },
     {
       "name": "CABIN",
-      "id": "2",
+      "id": "3",
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
@@ -28,7 +40,7 @@
     },
     {
       "name": "ALIEN_MODULE",
-      "id": "3",
+      "id": "4",
       "loadType": "ALIEN",
       "isSoldered": false,
       "canBePutBack": true,
@@ -46,7 +58,7 @@
     null,
     {
       "name": "ENGINE",
-      "id": "4",
+      "id": "5",
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
@@ -58,7 +70,7 @@
     },
     {
       "name": "BATTERY",
-      "id": "5",
+      "id": "6",
       "loadType": "BATTERY",
       "isSoldered": false,
       "canBePutBack": true,
@@ -71,7 +83,7 @@
     },
     {
       "name": "CANNON",
-      "id": "6",
+      "id": "7",
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
@@ -83,7 +95,7 @@
     },
     {
       "name": "SHIELD",
-      "id": "7",
+      "id": "8",
       "loadType": "SHIELD",
       "isSoldered": false,
       "canBePutBack": true,

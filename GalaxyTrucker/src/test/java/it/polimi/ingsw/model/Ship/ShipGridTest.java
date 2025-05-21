@@ -3,10 +3,10 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.Shield;
-import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,25 +26,20 @@ public class ShipGridTest {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new Jdk8Module());
 
-        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipgrid/valid_grid.json");
+        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/valid_grid.json");
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>(){});
 
-        shipGrid = new ShipGrid();
-        ArrayList<ArrayList<Optional<ShipComponent>>> grid = new ArrayList<>();
+        shipGrid = new ShipGrid(false);
+
         for (int y = 0; y < jsonGrid.size(); y++) {
-            ArrayList<Optional<ShipComponent>> row = new ArrayList<>();
             for (int x = 0; x < jsonGrid.get(y).size(); x++) {
-                ShipComponent shipComponent = jsonGrid.get(y).get(x);
-                if(shipComponent != null) {
-                    shipComponent.setCoordinates(new Coordinates(x, y));
-                    row.add(Optional.of(shipComponent));
-                } else {
-                    row.add(Optional.empty());
+                ShipComponent component = jsonGrid.get(y).get(x);
+                if (component != null) {
+                    component.setCoordinates(new Coordinates(x, y));
+                    shipGrid.setComponentAt(new Coordinates(x, y), component);
                 }
             }
-            grid.add(row);
         }
-        shipGrid.setConfiguration(grid);
     }
 
     @Test
@@ -61,7 +56,6 @@ public class ShipGridTest {
         assertFalse(shipGrid.isPurpleAlienPresent());
     }
 
-    /*
     @Test
     public void testProtectedDirections() throws Exception {
         Shield shield = shipGrid.getShields().getFirst();
@@ -71,5 +65,108 @@ public class ShipGridTest {
         assertFalse(protectedDirections.isEmpty());
         assertEquals(protectedDirections, shipGrid.getProtectedDirections());
     }
-     */
+
+    @Test
+    public void testCabin() throws Exception {
+        ArrayList<Cabin> cabins = shipGrid.getCabins();
+        Cabin cabin = shipGrid.getCabins().getFirst();
+        assertNotNull(cabin);
+        assertFalse(cabins.isEmpty());
+        assertEquals(cabins, shipGrid.getCabins());
+        assertEquals(cabin, shipGrid.getCabins().getFirst());
+    }
+
+    @Test
+    public void testCargoBayes() throws Exception {
+        ArrayList<CargoBay> cargoBays = shipGrid.getCargoBayes();
+        CargoBay cargoBay = shipGrid.getCargoBayes().getFirst();
+        assertNotNull(cargoBay);
+        assertFalse(cargoBays.isEmpty());
+        assertEquals(cargoBays, shipGrid.getCargoBayes());
+        assertEquals(cargoBay, shipGrid.getCargoBayes().getFirst());
+    }
+
+    @Test
+    public void testGetEngines() throws Exception {
+        ArrayList<Engine> engines = shipGrid.getEngines();
+        Engine engine = shipGrid.getEngines().getFirst();
+        assertNotNull(engine);
+        assertFalse(engines.isEmpty());
+        assertEquals(engines, shipGrid.getEngines());
+        assertEquals(engine, shipGrid.getEngines().getFirst());
+    }
+
+    @Test
+    public void testGetBattery() throws Exception {
+        ArrayList<Battery> batteries = shipGrid.getBatteries();
+        Battery battery = shipGrid.getBatteries().getFirst();
+        assertNotNull(battery);
+        assertFalse(batteries.isEmpty());
+        assertEquals(batteries, shipGrid.getBatteries());
+        assertEquals(battery, shipGrid.getBatteries().getFirst());
+    }
+
+    @Test
+    public void testGetCannon() throws Exception {
+        ArrayList<Cannon> cannons = shipGrid.getCannons();
+        Cannon cannon = shipGrid.getCannons().getFirst();
+        assertNotNull(cannon);
+        assertFalse(cannons.isEmpty());
+        assertEquals(cannons, shipGrid.getCannons());
+        assertEquals(cannon, shipGrid.getCannons().getFirst());
+    }
+
+    @Test
+    public void testGetShields() throws Exception {
+        ArrayList<Shield> shields = shipGrid.getShields();
+        Shield shield = shipGrid.getShields().getFirst();
+        assertNotNull(shield);
+        assertFalse(shields.isEmpty());
+        assertEquals(shields, shipGrid.getShields());
+        assertEquals(shield, shipGrid.getShields().getFirst());
+    }
+
+    @Test
+    public void testGetNumOfComponents() {
+        assertEquals(8, shipGrid.getNumOfComponents());
+    }
+
+    @Test
+    public void testGetNumOfHumansAndCrew() throws Exception {
+        Coordinates starterCabin = new Coordinates(1, 2);
+        Coordinates normalCabin = new Coordinates(2, 2);
+
+        shipGrid.addHumanAt(starterCabin);
+        assertEquals(1, shipGrid.getNumOfHumans());
+        shipGrid.addHumanAt(starterCabin);
+        assertEquals(2, shipGrid.getNumOfHumans());
+        shipGrid.addAlienAt(normalCabin, AlienColor.BROWN);
+        assertEquals(3, shipGrid.getNumOfCrewMembers());
+
+        assertTrue(shipGrid.isBrownAlienPresent());
+        assertFalse(shipGrid.isPurpleAlienPresent());
+    }
+
+    @Test
+    public void testGetConfiguration(){
+        ArrayList<ArrayList<Optional<ShipComponent>>> cfg = shipGrid.getConfiguration();
+        assertNotNull(cfg);
+        assertFalse(cfg.isEmpty());
+        assertEquals(cfg, shipGrid.getConfiguration());
+    }
+
+    @Test
+    public void testIsCoordinateLegal() throws InvalidIndexException {
+        Coordinates legal = new Coordinates(3, 2);
+        assertTrue(shipGrid.isCoordinateLegal(legal));
+
+        Coordinates illegal = new Coordinates(3, 0);
+        assertFalse(shipGrid.isCoordinateLegal(illegal));
+
+        Coordinates outOfBoundsNegative = new Coordinates(-1, 2);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.isCoordinateLegal(outOfBoundsNegative));
+
+        Coordinates outOfBoundsTooLarge = new Coordinates(7, 2);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.isCoordinateLegal(outOfBoundsTooLarge));
+    }
 }
