@@ -207,10 +207,14 @@ public class Lobby {
 
             // Send a notification to the current player to initiate their disconnection sequence.
             MessageBean messageBean = new MessageBean(player);
-            messageBean.setPoison(true);
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             send(messageBean);
         }
+
+        //Poisons all players in the lobby. Every update with the send method is forwarded to all players in that lobby
+        MessageBean messageBean = new MessageBean();
+        messageBean.setPoison(true);
+        send(messageBean);
 
         // Iterate through a copy of players list to safely remove players.
         for (String player :playersSnapshot) {

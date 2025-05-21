@@ -97,7 +97,7 @@ public class LobbyController implements Controller {
                             // Otherwise, delegate the disconnection directly to the lobby itself.
                             lobby.disconnect(command);
                         }
-                        break;
+                        return;
                     }
                 }
             }
@@ -119,7 +119,7 @@ public class LobbyController implements Controller {
                     // Verifies if the player is in this lobby.
                     if (lobby.getPlayers().contains(player)) {
                         lobby.chooseNumOfPlayers(command);
-                        break;
+                        return;
                     }
                 }
             }
