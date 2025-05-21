@@ -133,7 +133,6 @@ public class ShipGrid implements Serializable, Cloneable {
         }
     }
 
-
     /**
      * Converts the main configuration grid to a serializable format by removing Optional wrappers.
      * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
@@ -235,14 +234,6 @@ public class ShipGrid implements Serializable, Cloneable {
     public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
         return configuration;
     }
-    /**
-     * Sets the entire configuration of the ship grid.
-     *
-     * @param configuration The new two-dimensional list representing the grid configuration.
-     */
-    public void setConfiguration(ArrayList<ArrayList<Optional<ShipComponent>>> configuration) {
-        this.configuration = configuration;
-    }
 
     /**
      * Retrieves whether a given coordinate position is legal for component placement on the ship grid.
@@ -254,7 +245,7 @@ public class ShipGrid implements Serializable, Cloneable {
         if (coordinates.getX() < 0 || coordinates.getX() >= WIDTH || coordinates.getY() < 0 || coordinates.getY() >= HEIGHT) {
             throw new InvalidIndexException("Coordinates out of board limits");
         }
-        return forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
+        return !forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
     /**
      * Retrieves the ship component located at the specified coordinates.
@@ -400,47 +391,53 @@ public class ShipGrid implements Serializable, Cloneable {
         if (direction.equals(Direction.TOP)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting only his coordinate
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting only his coordinate
                         tmp.add(cannon.getCoordinates().getX());
+                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
                     }
                 }
             }
         } else if (direction.equals(Direction.LEFT)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getY() - 1);
-                        tmp.add(cannon.getCoordinates().getY());
-                        tmp.add(cannon.getCoordinates().getY() + 1);
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         } else if (direction.equals(Direction.BOTTOM)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getX() - 1);
-                        tmp.add(cannon.getCoordinates().getX());
-                        tmp.add(cannon.getCoordinates().getX() + 1);
+                        int x = cannon.getCoordinates().getX();
+                        if (x - 1 >= 0) tmp.add(x - 1);
+                        tmp.add(x);
+                        if (x + 1 < WIDTH) tmp.add(x + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         } else if (direction.equals(Direction.RIGHT)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
                     if (!cannon.isDouble() || cannon.isActive()) {
-                        //This cannon is protecting three coordinates
-                        tmp.add(cannon.getCoordinates().getY() - 1);
-                        tmp.add(cannon.getCoordinates().getY());
-                        tmp.add(cannon.getCoordinates().getY() + 1);
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1);
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
         }
-        deactivateCannons();
         return tmp;
     }
 
@@ -454,6 +451,7 @@ public class ShipGrid implements Serializable, Cloneable {
     }
     /**
      * Deactivates all active cannons in the current collection of cannons.
+     * @deprecated because unused
      */
     public void deactivateCannons() {
         for (Cannon cannon : cannons) {

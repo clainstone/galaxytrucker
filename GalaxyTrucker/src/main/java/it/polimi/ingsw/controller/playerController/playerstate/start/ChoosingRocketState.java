@@ -51,7 +51,11 @@ public class ChoosingRocketState extends PlayerState {
 
             GameContextBean gameContextBean = game.getGameContextBean();
             synchronized (gameContextBean) {
+
+                //Queries the gameContextBean to see if the rocket color is available
                 if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
+
+                    //If the color is available, remove it from the list of remaining colors and assign it to the player
                     gameContextBean.getRemainingRocketColor().remove(rocketColor);
                     messageBean.setGameContextBean(gameContextBean);
                     Player player = getPlayer();

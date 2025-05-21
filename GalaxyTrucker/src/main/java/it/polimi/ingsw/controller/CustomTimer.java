@@ -17,7 +17,7 @@ import java.util.TimerTask;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Model's representation of the game timer
+ * Represents the game timer used in level two games during the building phase.
  *
  * @author alessandro
  */
@@ -41,6 +41,10 @@ public class CustomTimer {
         isRunning = false;
     }
 
+    /**
+     * Starts a new timer of {@code maxTime} milliseconds. Submit the task to an internal {@link Timer} object.
+     * @throws StillRunningTimerException if the timer is still running and someone attempts to call this function
+     */
     public synchronized void start() throws StillRunningTimerException {
         if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
         isRunning = true;
@@ -50,6 +54,9 @@ public class CustomTimer {
         timer.scheduleAtFixedRate(task, 0, 1000);
     }
 
+    /**
+     * Stops the timer and cancels the internal {@link Timer} object.
+     */
     public synchronized void stop() {
         if (isRunning) {
             isRunning = false;
@@ -57,6 +64,9 @@ public class CustomTimer {
         }
     }
 
+    /**
+     * This inner class represents a task that periodically checks if a specified time limit has expired.
+     */
     private class Task extends TimerTask {
         @Override
         public void run() {
@@ -75,6 +85,11 @@ public class CustomTimer {
         }
     }
 
+    /**
+     * Represents the callback that is executed every time that the timer expires.
+     * This is propagated to every {@link PlayerFiniteStateMachine} in order to be executed in the correct
+     * state where the player arrived.
+     */
     private void callback() {
         ArrayList<Player> players = new ArrayList<>(gameController.getGame().getActivePlayerList());
         for (Player player : players) {

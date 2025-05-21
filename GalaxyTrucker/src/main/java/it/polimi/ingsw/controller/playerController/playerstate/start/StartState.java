@@ -13,6 +13,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 /**
  * The StartState class represents a specific player state within the game's
  * finite state machine where the player can initiate the start of the game.
+ * Only a player can "say start" and only once, so the action is synchronized
  */
 public class StartState extends PlayerState {
 
@@ -35,6 +36,8 @@ public class StartState extends PlayerState {
     private void startGameCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
+
+            //Check if someone has already said start, if not, set the flag to true and send a message to the player
             boolean someoneSaidStart = game.getGameContextBean().getSomeoneSaidStart();
             if (!someoneSaidStart) {
                 gameContextBean.setSomeoneSaidStart(true);
@@ -49,6 +52,6 @@ public class StartState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-        //nothing to perform
+
     }
 }

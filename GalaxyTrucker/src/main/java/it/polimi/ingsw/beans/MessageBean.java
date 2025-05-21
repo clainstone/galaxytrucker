@@ -9,15 +9,14 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.view.CommandRegistry;
+import it.polimi.ingsw.view.ViewModelUpdater;
 
 import java.io.Serializable;
 
-//Questo messaggio é sempre ricevuto da tutti(ma non tutti gli attributi vengono modificati in tutti i giocatori)
-//La lista di PromptReceivers serve per indicare coloro che devono vedere il prompt
-
 /**
- * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of json,
- * or sent as an object with RMI network technology.
+ * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of JSON,
+ * or sent as an object with RMI network technology. All value must be reference type and not primitive type, in order to
+ * check their nullity in the client, in  {@link ViewModelUpdater#update()}}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
@@ -144,6 +143,10 @@ public class MessageBean implements Serializable {
     }
 
 
+    /**
+     * Trigger the local timer of the client in order to be started
+     * @param triggerTimer a boolean value indicating if the timer should be triggered or not.
+     */
     public void setTriggerTimer(Boolean triggerTimer) {
         this.triggerTimer = triggerTimer;
     }

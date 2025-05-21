@@ -4,14 +4,14 @@ import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.GameController;
+import it.polimi.ingsw.controller.playerController.Command;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.controller.playerController.Command;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
@@ -29,25 +29,27 @@ import java.util.HashMap;
 /**
  * Represents the abstract base class for various player states in the game. It manages
  * the transition logic, command initialization, and communication between the
- * player and the game controller.
+ * player and the game controller. Every concrete state represents a state where a player can be during the game, and
+ * defines a list of commands that a player can execute. This class contains some command(function) that can be used
+ * by various concrete states. If a command(function) is used only used in the concrete state, it's declared in that
+ * state as a private method, otherwise it's declared in this class as a protected method.
  */
 public abstract class PlayerState {
+    protected static Logger logger = LogManager.getLogger(PlayerState.class);
+    /**
+     * This indicates the offset between coordinates used in this application logic and coordinates used in the
+     * original game (so the input that the player sends). In the application logic all coordinates are 0-based, either x
+     * or y; this is not true in the original game where x are 4-based and y are 5-based, so a conversion is needed.
+     */
+    private static final int X_OFFSET = 4;
+    private static final int Y_OFFSET = 5;
     protected Game game;
     protected PlayerStateName playerStateName;
-    private HashMap<CommandName, Command> commandByName;
     protected PlayerFiniteStateMachine playerFiniteStateMachine;
-    private CommandRegistry commandRegistry;
     protected GameController gameController;
     protected MessageBean messageBean;
-    /**
-     * This indicates the offset between coordinates used in this application logic, and coordinates used in the
-     * original game
-     */
-    private static int X_OFFSET = 4;
-    private static int Y_OFFSET = 5;
-
-
-    protected static Logger logger = LogManager.getLogger(PlayerState.class);
+    private final HashMap<CommandName, Command> commandByName;
+    private final CommandRegistry commandRegistry;
 
     /**
      * Constructs a new PlayerState instance with the specified game, player finite state machine,
@@ -65,84 +67,9 @@ public abstract class PlayerState {
         this.playerStateName = playerStateName;
         this.playerFiniteStateMachine = playerFiniteStateMachine;
         commandRegistry = new CommandRegistry();
+
         prepareContext();
         if (!playerFiniteStateMachine.getPlayer().isOnline()) automaticAction();
-    }
-
-
-    /**
-     * Sends a message to the game controller for further processing.
-     *
-     * @param messageBean the MessageBean object containing the message(deltas) to be sent.
-     */
-    private void send(MessageBean messageBean) {
-        playerFiniteStateMachine.getGameController().sendMessage(messageBean);
-    }
-
-    /**
-     * Sends a message to all players in the game by setting the prompt flag to indicate
-     * that all players should receive the prompt
-     *
-     * @param messageBean the MessageBean object containing the message(deltas) to be sent to all players.
-     */
-    protected void sendToAll(MessageBean messageBean) {
-        messageBean.setPromptForAll(true); //getPlayerNickList restituisce la lista di tutti i giocatori in gioco
-        send(messageBean);
-    }
-
-    /**
-     * Processes an input command sent by a player. If the command exists in the command map,
-     * it is executed. Otherwise, an invalid command message is sent to the player.
-     *
-     * @param message the InputCommand object containing the command and its associated details.
-     */
-    public void acceptMessage(InputCommand message) {
-
-        //Initialize the messageBean to send to the player
-        this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
-        this.messageBean.setMessageId(message.getMessageId());
-
-        if (commandByName.containsKey(message.getCommand())) {
-
-            //Gets the command from the command map
-            Command command = commandByName.get(message.getCommand());
-
-            //executes the command
-            command.execute(message);
-        } else {
-            MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer());
-            sendErrorMessage("Can't execute this command now");
-            logger.debug("Player :" + playerFiniteStateMachine.getPlayer().getNickname() + "inserted an invalid command :" + message.getCommand());
-        }
-    }
-
-    /**
-     * Retrieves the player associated with the player
-     * finite state machine.
-     *
-     * @return the Player instance linked to the player finite state machine
-     */
-    protected Player getPlayer() {
-        return playerFiniteStateMachine.getPlayer();
-    }
-
-    /**
-     * Retrieves the nickname of the player associated with the
-     * player finite state machine.
-     *
-     * @return the nickname of the player as a String
-     */
-    protected String getPlayerNick() {
-        return getPlayer().getNickname();
-    }
-
-    /**
-     * Clears the current command map associated with this state. This is useful
-     * during state transitions or reinitialization when the existing commands
-     * tied to a player's state need to be reset.
-     */
-    protected void clearCommandMap() {
-        commandByName.clear();
     }
 
     /**
@@ -161,10 +88,60 @@ public abstract class PlayerState {
         send(messageBean);
     }
 
+
+    /**
+     * Sends a message to the game controller for further processing.
+     *
+     * @param messageBean the MessageBean object containing the message(deltas) to be sent.
+     */
+    private void send(MessageBean messageBean) {
+        playerFiniteStateMachine.getGameController().sendMessage(messageBean);
+    }
+
+    /**
+     * Processes an input command sent by a player. If the command exists in the command map,
+     * it is executed. Otherwise, an invalid command message is sent to the player.
+     * Every concrete state defines a set of executable commands, so the response of this function
+     * can vary depending on the concrete state class.
+     * @param message the InputCommand object containing the command and its associated details.
+     */
+    public void acceptMessage(InputCommand message) {
+
+        //Initialize the messageBean to send to the player
+        this.messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
+        this.messageBean.setMessageId(message.getMessageId());
+
+        if (commandByName.containsKey(message.getCommand())) {
+
+            //Gets the command from the command map
+            Command command = commandByName.get(message.getCommand());
+
+            //executes the command
+            command.execute(message);
+        } else {
+
+            //Notify the player that the command is not valid for that player state
+            sendErrorMessage("Can't execute this command now");
+            logger.debug("Player :" + playerFiniteStateMachine.getPlayer().getNickname() + "inserted an invalid command :" + message.getCommand());
+        }
+    }
+
+    /**
+     * Retrieves the player associated with the player
+     * finite state machine.
+     *
+     * @return the Player instance linked to the player finite state machine
+     */
+    protected Player getPlayer() {
+        return playerFiniteStateMachine.getPlayer();
+    }
+
+
     /**
      * Initializes the command map and registers commands specific to the current state.
      * This method is called during the setup of the player's state and is expected to define
      * and configure all necessary commands associated with this state.
+     * The implementation is let to the concrete state.
      * @param messageBean the MessageBean object used to initialize and register
      *                    commands associated with the current state
      */
@@ -185,6 +162,7 @@ public abstract class PlayerState {
     /**
      * Updates the player information in the specified MessageBean instance by
      * associating it with the player instance in the server
+     *
      * @param messageBean the MessageBean instance to be sent to the player as a delta
      */
     protected void updatePlayerField(MessageBean messageBean) {
@@ -192,7 +170,7 @@ public abstract class PlayerState {
     }
 
     /**
-     * Sets the state name for the specified message bean.
+     * Sets the player state name for the specified message bean.
      *
      * @param messageBean the MessageBean object for which the state name will be set(this will cause a state transition
      *                    in the client)
@@ -210,6 +188,11 @@ public abstract class PlayerState {
         messageBean.setCommandRegistry(commandRegistry);
     }
 
+
+    /**
+     * Represents the standard callback that is executed every time that the timer ends. Every state can override this
+     * method to define its particular behaviour
+     */
     public void timerCallBack() {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
         messageBean.setPrompt("Timer has elapsed");
@@ -219,8 +202,8 @@ public abstract class PlayerState {
 
     /**
      * Executes the automatic action associated with the current player state.
-     * This abstract method is intended to define behavior of the action to perform
-     * when the player crashed
+     * This abstract method is intended to define the behavior of the action to perform
+     * when a player crashes
      */
     protected abstract void automaticAction();
 
@@ -229,6 +212,7 @@ public abstract class PlayerState {
      * Starts a new timer within the current game context. The method manages the state
      * of the timer, ensures that it cannot be started beyond its maximum allowed position,
      * and handles exceptions if the timer is already running.
+     *
      * @param inputCommand the input command received from a client, encapsulating
      *                     relevant information such as the sender and attributes for the command
      */
@@ -236,22 +220,25 @@ public abstract class PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                messageBean.setPrompt("The timer is on the last slot, you can't start it again");
-                messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                send(messageBean);
+                sendErrorMessage("The timer is on its maximum position, you can't start it again");
             } else {
                 try {
                     gameController.getTimer().start();
+
+                    //Notify the client to start his local timer
                     messageBean.setTriggerTimer(true);
+
+                    //Increases the slot of the timer
                     int oldValue = gameContextBean.getCurrentTimerPosition();
                     gameContextBean.setCurrentTimerPosition(oldValue + 1);
-                    messageBean.setStatusCode(StatusCode.OK);
+
                     messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPrompt("You started the timer");
+
+                    //Sets in order to show the prompt to all players in the game.
+                    messageBean.setPromptForAll(true);
+                    sendMessage("Timer has started, now it is at position " + oldValue + 1);
                 } catch (StillRunningTimerException e) {
-                    messageBean.setPrompt(e.getMessage());
-                    messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-                    send(messageBean);
+                    sendErrorMessage(e.getMessage());
                 }
             }
         }
@@ -259,6 +246,7 @@ public abstract class PlayerState {
 
     /**
      * Delete a ship component from the specified coordinates on the player's ship and places it in the ship discard.
+     *
      * @param inputCommand an InputCommand object containing the attributes of the command.
      */
     protected void DeleteComponentCommand(InputCommand inputCommand) {
@@ -279,7 +267,10 @@ public abstract class PlayerState {
 
             Coordinates coordinates = new Coordinates(x, y);
             ShipComponent component = getPlayer().getShip().getComponentAt(coordinates);
+
+            //Unsolder the component in order to be removed safely
             component.setIsSoldered(false);
+
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
@@ -296,10 +287,11 @@ public abstract class PlayerState {
      * The method interprets coordinates given in the input command, converts
      * them to the server's representation, and triggers the cannon activation
      * at the specified coordinates.
+     *
      * @param inputCommand the InputCommand object containing attributes
      */
     protected void activateCannonCommand(InputCommand inputCommand) {
-        try{
+        try {
             //0
             int xCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
             int xCannon = xConverter(xCannonExt);
@@ -322,7 +314,8 @@ public abstract class PlayerState {
             sendMessage("You activated the Cannons at " + xCannonExt + " and " + yCannonExt);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             sendErrorMessage(e.getMessage());
-        } catch(NumberFormatException | IndexOutOfBoundsException e){}
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+        }
         sendErrorMessage("Invalid attributes");
     }
 
@@ -331,9 +324,10 @@ public abstract class PlayerState {
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
      * This message is sent synchronously in direct response to a player's message, providing
      * immediate feedback about an error condition.
+     *
      * @param prompt the error message or prompt to be sent to the player
      */
-    protected void sendErrorMessage(String prompt){
+    protected void sendErrorMessage(String prompt) {
         messageBean.setPrompt(prompt);
         messageBean.setStatusCode(StatusCode.BAD_REQUEST);
         send(messageBean);
@@ -344,6 +338,7 @@ public abstract class PlayerState {
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
      * This message is sent synchronously in direct response to a player's message, providing
      * immediate feedback about the successful processing of their request.
+     *
      * @param prompt the success message or prompt to be sent to the player
      */
     protected void sendMessage(String prompt) {
@@ -355,6 +350,7 @@ public abstract class PlayerState {
     /**
      * Sends an asynchronous message by setting the specified prompt on the message bean
      * and dispatching it for processing.
+     *
      * @param prompt the text of the prompt to be included in the asynchronous message
      */
     protected void sendAsynchronousMessage(String prompt) {
@@ -363,7 +359,8 @@ public abstract class PlayerState {
     }
 
     /**
-     * Generates an asynchronous message by creating a new instance of {@code MessageBean}.
+     * Generates an asynchronous message by creating a new instance of {@code MessageBean}, and saving
+     * it in the {@code messageBean} field.
      * The newly created {@code MessageBean} is initialized with the nickname of the player
      * retrieved from the associated player finite state machine.This method does not set
      * any id on the message bean because the message is asynchronous.
@@ -375,52 +372,56 @@ public abstract class PlayerState {
     /**
      * Handles the player's turn in the game by transitioning the player's state to {@code WAIT}
      * and delegating the turn handling responsibility to the game controller.
-     * This method first transitions the player's finite state machine to a "waiting" state,
-     * ensuring the player is in the appropriate state for further processing.
+     * This method first transitions the player's finite state machine to a "waiting" state in order to block
+     * any spam of command that cannot be executed in series.
      * It then invokes the game controller to process the game's turn logic.
      */
-    protected void handleTurn(){
+    protected void handleTurn() {
         playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         gameController.handleTurn();
     }
 
     /**
      * Given the x coordinate given by the player(4-based), it converts it server internal representation
+     *
      * @param x the x-coordinate (input representation) to be transformed
      * @return the x coordinate used in this server(0-based)
      */
-    protected int xConverter(int x){
-        return x-X_OFFSET;
+    protected int xConverter(int x) {
+        return x - X_OFFSET;
     }
 
     /**
      * Converts the given x-coordinate from the server's internal representation
      * back to the player's input representation.
+     *
      * @param x the x-coordinate (server representation) to be transformed
      * @return the x-coordinate in the player's input representation (4-based)
      */
-    protected int xConverterReverse(int x){
-        return x+X_OFFSET;
+    protected int xConverterReverse(int x) {
+        return x + X_OFFSET;
     }
 
     /**
      * Converts the y-coordinate from the player's input representation to the server's internal
      * representation.
+     *
      * @param y the y-coordinate (input representation) to be transformed
      * @return the converted y-coordinate in the server's internal representation
      */
-    protected int yConverter(int y){
-        return y-Y_OFFSET;
+    protected int yConverter(int y) {
+        return y - Y_OFFSET;
     }
 
     /**
      * Converts the given y-coordinate from the server's internal representation
      * back to the player's input representation.
+     *
      * @param y the y-coordinate (server representation) to be transformed
      * @return the y-coordinate in the player's input representation
      */
-    protected int yConverterReverse(int y){
-        return y+Y_OFFSET;
+    protected int yConverterReverse(int y) {
+        return y + Y_OFFSET;
     }
 
 }
