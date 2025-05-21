@@ -30,7 +30,9 @@ import java.util.HashMap;
  * Represents the abstract base class for various player states in the game. It manages
  * the transition logic, command initialization, and communication between the
  * player and the game controller. Every concrete state represents a state where a player can be during the game, and
- * defines a list of commands that a player can execute.
+ * defines a list of commands that a player can execute. This class contains some command(function) that can be used
+ * by various concrete states. If a command(function) is used only used in the concrete state, it's declared in that
+ * state as a private method, otherwise it's declared in this class as a protected method.
  */
 public abstract class PlayerState {
     protected static Logger logger = LogManager.getLogger(PlayerState.class);
@@ -357,7 +359,8 @@ public abstract class PlayerState {
     }
 
     /**
-     * Generates an asynchronous message by creating a new instance of {@code MessageBean}.
+     * Generates an asynchronous message by creating a new instance of {@code MessageBean}, and saving
+     * it in the {@code messageBean} field.
      * The newly created {@code MessageBean} is initialized with the nickname of the player
      * retrieved from the associated player finite state machine.This method does not set
      * any id on the message bean because the message is asynchronous.
@@ -369,8 +372,8 @@ public abstract class PlayerState {
     /**
      * Handles the player's turn in the game by transitioning the player's state to {@code WAIT}
      * and delegating the turn handling responsibility to the game controller.
-     * This method first transitions the player's finite state machine to a "waiting" state,
-     * ensuring the player is in the appropriate state for further processing.
+     * This method first transitions the player's finite state machine to a "waiting" state in order to block
+     * any spam of command that cannot be executed in series.
      * It then invokes the game controller to process the game's turn logic.
      */
     protected void handleTurn() {

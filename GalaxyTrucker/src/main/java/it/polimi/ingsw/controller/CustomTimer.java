@@ -55,7 +55,7 @@ public class CustomTimer {
     }
 
     /**
-     * @deprecated because is not used
+     * Stops the timer and cancels the internal {@link Timer} object.
      */
     public synchronized void stop() {
         if (isRunning) {
