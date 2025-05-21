@@ -1,17 +1,17 @@
 package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 
 import java.util.ArrayList;
 
 /**
- *
  * @author Daniele Panza
  */
 public class PrintVisitor {
-    private ArrayList<String> attributes; //non sono sicuro. Ora vedo che combinare
+    private ArrayList<String> attributes;
     private StringBuilder attributesBuilder;
     private final ArrayList<String> PLANETS;
 
@@ -43,10 +43,14 @@ public class PrintVisitor {
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
     private final String ALIEN = "\uD83D\uDC7D";
-    private final String ASTRONAUT = "\uD83D\uDC68"+"\u200D"+"\uD83D\uDE80";
+    private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
-    private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
-    private final String BROWN_CIRCLE = "\uD83D\uDFE4";
+
+    private final String RED_BACKGROUND = "\u001B[41m";
+    private final String GREEN_BACKGROUND = "\u001B[42m";
+    private final String YELLOW_BACKGROUND = "\u001B[43m";
+    private final String BLUE_BACKGROUND = "\u001B[44m";
+    private final String PURPLE_BACKGROUND = "\u001B[45m";
 
     public PrintVisitor() {
         attributes = new ArrayList<>();
@@ -101,8 +105,8 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("Available goods: ");
-        for(Goods goods : card.getGoodsList()) {
-            switch(goods.getColor()) {
+        for (Goods goods : card.getGoodsList()) {
+            switch (goods.getColor()) {
                 case RED:
                     attributesBuilder.append(RED_CRATE);
                     break;
@@ -129,7 +133,7 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("First criterion: ");
-        switch(card.getFirstCriterion()) {
+        switch (card.getFirstCriterion()) {
             case CREW:
                 attributesBuilder.append("fewest crewmembers");
                 break;
@@ -145,7 +149,7 @@ public class PrintVisitor {
 
         attributesBuilder.append("First penalty: ");
         Penalty firstPenalty = card.getFirstPenalty();
-        switch(firstPenalty.getType()) {
+        switch (firstPenalty.getType()) {
             case CREW:
                 attributesBuilder.append(firstPenalty.getLostItems().get() + " crewmembers lost");
                 break;
@@ -162,63 +166,63 @@ public class PrintVisitor {
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);
 
-        if(firstPenalty.getType() == PenaltyType.SHOTS) {
+        if (firstPenalty.getType() == PenaltyType.SHOTS) {
             ArrayList<CannonFire> shotsList = firstPenalty.getShotsList();
-            for(int i = 0; i < shotsList.size(); i++) {
+            for (int i = 0; i < shotsList.size(); i++) {
                 CannonFire currentShot = shotsList.get(i);
-                switch(currentShot.getDirection()) {
+                switch (currentShot.getDirection()) {
                     case TOP:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.TOP) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
                             attributesBuilder.append("Top: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.TOP) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.TOP) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case BOTTOM:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.BOTTOM) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
                             attributesBuilder.append("Bottom: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.BOTTOM) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.BOTTOM) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case LEFT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.LEFT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
                             attributesBuilder.append("Left: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.LEFT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.LEFT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case RIGHT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.RIGHT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
                             attributesBuilder.append("Right: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.RIGHT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.RIGHT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
@@ -230,7 +234,7 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("Second criterion: ");
-        switch(card.getSecondCriterion()) {
+        switch (card.getSecondCriterion()) {
             case CREW:
                 attributesBuilder.append("fewest crewmembers");
                 break;
@@ -246,7 +250,7 @@ public class PrintVisitor {
 
         attributesBuilder.append("Second penalty: ");
         Penalty secondPenalty = card.getSecondPenalty();
-        switch(secondPenalty.getType()) {
+        switch (secondPenalty.getType()) {
             case CREW:
                 attributesBuilder.append(secondPenalty.getLostItems().get() + " crewmembers lost");
                 break;
@@ -263,63 +267,63 @@ public class PrintVisitor {
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);
 
-        if(secondPenalty.getType() == PenaltyType.SHOTS) {
+        if (secondPenalty.getType() == PenaltyType.SHOTS) {
             ArrayList<CannonFire> shotsList = secondPenalty.getShotsList();
-            for(int i = 0; i < shotsList.size(); i++) {
+            for (int i = 0; i < shotsList.size(); i++) {
                 CannonFire currentShot = shotsList.get(i);
-                switch(currentShot.getDirection()) {
+                switch (currentShot.getDirection()) {
                     case TOP:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.TOP) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
                             attributesBuilder.append("Top: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.TOP) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.TOP) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case BOTTOM:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.BOTTOM) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
                             attributesBuilder.append("Bottom: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.BOTTOM) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.BOTTOM) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case LEFT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.LEFT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
                             attributesBuilder.append("Left: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.LEFT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.LEFT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case RIGHT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.RIGHT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
                             attributesBuilder.append("Right: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.RIGHT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.RIGHT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
@@ -331,7 +335,7 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("Third criterion: ");
-        switch(card.getThirdCriterion()) {
+        switch (card.getThirdCriterion()) {
             case CREW:
                 attributesBuilder.append("fewest crewmembers");
                 break;
@@ -347,7 +351,7 @@ public class PrintVisitor {
 
         attributesBuilder.append("Third penalty: ");
         Penalty thirdPenalty = card.getThirdPenalty();
-        switch(thirdPenalty.getType()) {
+        switch (thirdPenalty.getType()) {
             case CREW:
                 attributesBuilder.append(thirdPenalty.getLostItems().get() + " crewmembers lost");
                 break;
@@ -364,63 +368,63 @@ public class PrintVisitor {
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);
 
-        if(thirdPenalty.getType() == PenaltyType.SHOTS) {
+        if (thirdPenalty.getType() == PenaltyType.SHOTS) {
             ArrayList<CannonFire> shotsList = thirdPenalty.getShotsList();
-            for(int i = 0; i < shotsList.size(); i++) {
+            for (int i = 0; i < shotsList.size(); i++) {
                 CannonFire currentShot = shotsList.get(i);
-                switch(currentShot.getDirection()) {
+                switch (currentShot.getDirection()) {
                     case TOP:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.TOP) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
                             attributesBuilder.append("Top: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.TOP) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.TOP) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case BOTTOM:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.BOTTOM) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
                             attributesBuilder.append("Bottom: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.BOTTOM) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.BOTTOM) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case LEFT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.LEFT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
                             attributesBuilder.append("Left: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.LEFT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.LEFT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
                         break;
                     case RIGHT:
-                        if(i == 0 || shotsList.get(i-1).getDirection() != Direction.RIGHT) {
+                        if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
                             attributesBuilder.append("Right: ");
                         }
-                        if(currentShot.getSize() == Size.SMALL) {
+                        if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
                         } else {
                             attributesBuilder.append(BIG_FIRE);
                         }
-                        if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.RIGHT) {
+                        if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.RIGHT) {
                             attributes.add(attributesBuilder.toString());
                             attributesBuilder.setLength(0);
                         }
@@ -448,61 +452,61 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         ArrayList<Meteor> meteorList = card.getMeteorsList();
-        for(int i = 0; i < meteorList.size(); i++) {
+        for (int i = 0; i < meteorList.size(); i++) {
             Meteor currentMeteor = meteorList.get(i);
-            switch(currentMeteor.getMeteorDirection()) {
+            switch (currentMeteor.getMeteorDirection()) {
                 case TOP:
-                    if(i == 0 || meteorList.get(i-1).getMeteorDirection() != Direction.TOP) {
+                    if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.TOP) {
                         attributesBuilder.append("Top: ");
                     }
-                    if(currentMeteor.getMeteorSize() == Size.SMALL) {
+                    if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (meteorList.size()-1) && meteorList.get(i+1).getMeteorDirection() != Direction.TOP) {
+                    if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.TOP) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case BOTTOM:
-                    if(i == 0 || meteorList.get(i-1).getMeteorDirection() != Direction.BOTTOM) {
+                    if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.BOTTOM) {
                         attributesBuilder.append("Bottom: ");
                     }
-                    if(currentMeteor.getMeteorSize() == Size.SMALL) {
+                    if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (meteorList.size()-1) && meteorList.get(i+1).getMeteorDirection() != Direction.BOTTOM) {
+                    if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.BOTTOM) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case LEFT:
-                    if(i == 0 || meteorList.get(i-1).getMeteorDirection() != Direction.LEFT) {
+                    if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.LEFT) {
                         attributesBuilder.append("Left: ");
                     }
-                    if(currentMeteor.getMeteorSize() == Size.SMALL) {
+                    if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (meteorList.size()-1) && meteorList.get(i+1).getMeteorDirection() != Direction.LEFT) {
+                    if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.LEFT) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case RIGHT:
-                    if(i == 0 || meteorList.get(i-1).getMeteorDirection() != Direction.RIGHT) {
+                    if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.RIGHT) {
                         attributesBuilder.append("Right: ");
                     }
-                    if(currentMeteor.getMeteorSize() == Size.SMALL) {
+                    if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (meteorList.size()-1) && meteorList.get(i+1).getMeteorDirection() != Direction.RIGHT) {
+                    if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.RIGHT) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
@@ -543,61 +547,61 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         ArrayList<CannonFire> shotsList = card.getShotsList();
-        for(int i = 0; i < shotsList.size(); i++) {
+        for (int i = 0; i < shotsList.size(); i++) {
             CannonFire currentShot = shotsList.get(i);
-            switch(currentShot.getDirection()) {
+            switch (currentShot.getDirection()) {
                 case TOP:
-                    if(i == 0 || shotsList.get(i-1).getDirection() != Direction.TOP) {
+                    if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
                         attributesBuilder.append("Top: ");
                     }
-                    if(currentShot.getSize() == Size.SMALL) {
+                    if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.TOP) {
+                    if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.TOP) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case BOTTOM:
-                    if(i == 0 || shotsList.get(i-1).getDirection() != Direction.BOTTOM) {
+                    if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
                         attributesBuilder.append("Bottom: ");
                     }
-                    if(currentShot.getSize() == Size.SMALL) {
+                    if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.BOTTOM) {
+                    if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.BOTTOM) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case LEFT:
-                    if(i == 0 || shotsList.get(i-1).getDirection() != Direction.LEFT) {
+                    if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
                         attributesBuilder.append("Left: ");
                     }
-                    if(currentShot.getSize() == Size.SMALL) {
+                    if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.LEFT) {
+                    if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.LEFT) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
                     break;
                 case RIGHT:
-                    if(i == 0 || shotsList.get(i-1).getDirection() != Direction.RIGHT) {
+                    if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
                         attributesBuilder.append("Right: ");
                     }
-                    if(currentShot.getSize() == Size.SMALL) {
+                    if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
                     } else {
                         attributesBuilder.append(BIG_FIRE);
                     }
-                    if(i != (shotsList.size()-1) && shotsList.get(i+1).getDirection() != Direction.RIGHT) {
+                    if (i != (shotsList.size() - 1) && shotsList.get(i + 1).getDirection() != Direction.RIGHT) {
                         attributes.add(attributesBuilder.toString());
                         attributesBuilder.setLength(0);
                     }
@@ -626,11 +630,11 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         ArrayList<Planet> planetList = card.getPlanets();
-        for(int i = 0; i < planetList.size(); i++) {
+        for (int i = 0; i < planetList.size(); i++) {
             Planet planet = planetList.get(i);
             attributesBuilder.append(PLANETS.get(i) + ": ");
-            for(Goods goods : planet.getGoodsList()) {
-                switch(goods.getColor()) {
+            for (Goods goods : planet.getGoodsList()) {
+                switch (goods.getColor()) {
                     case RED:
                         attributesBuilder.append(RED_CRATE);
                         break;
@@ -717,8 +721,8 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
 
         attributesBuilder.append("Available goods: ");
-        for(Goods goods : card.getGoodsList()) {
-            switch(goods.getColor()) {
+        for (Goods goods : card.getGoodsList()) {
+            switch (goods.getColor()) {
                 case RED:
                     attributesBuilder.append(RED_CRATE);
                     break;
@@ -740,35 +744,174 @@ public class PrintVisitor {
     public void visit(Cabin shipComponent) {
         attributes.clear();
 
-        attributesBuilder.append("CABIN");
+        attributesBuilder.append(WHITE + "CABIN" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
+
+        if (!shipComponent.isEmpty()) {
+            if (shipComponent.getNumOfHumans() != 0) {
+                for (int i = 0; i < shipComponent.getNumOfHumans(); i++) {
+                    attributesBuilder.append(ASTRONAUT);
+                }
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+            } else {
+                Alien alien = (Alien) shipComponent.getCrewMembers().getFirst();
+                switch (alien.getColor()) {
+                    case PURPLE:
+                        attributesBuilder.append(PURPLE_BACKGROUND + ALIEN + RESET);
+                        break;
+                    case BROWN:
+                        attributesBuilder.append(YELLOW_BACKGROUND + ALIEN + RESET);
+                        break;
+                }
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+            }
+        }
     }
 
     public void visit(AlienModule shipComponent) {
+        attributes.clear();
 
+        switch (shipComponent.getColor()) {
+            case PURPLE:
+                attributesBuilder.append(PURPLE + "PURPLE" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+
+                attributesBuilder.append(PURPLE + "LIFE SUPPORT" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+
+                attributesBuilder.append(PURPLE + "SYSTEM" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+                break;
+            case BROWN:
+                attributesBuilder.append(YELLOW + "BROWN" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+
+                attributesBuilder.append(YELLOW + "LIFE SUPPORT" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+
+                attributesBuilder.append(YELLOW + "SYSTEM" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+                break;
+        }
     }
 
     public void visit(Battery shipComponent) {
+        attributes.clear();
 
+        attributesBuilder.append(GREEN + "BATTERY" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
+
+        attributesBuilder.append(GREEN + "COMPONENT" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
+
+        for (int i = 0; i < shipComponent.getCurrentCharge(); i++) {
+            attributesBuilder.append(BATTERY);
+        }
+
+        //DA DECIDERE SE TENERE:
+        attributesBuilder.append("/" + shipComponent.getMaxCharge());
+
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public void visit(Cannon shipComponent) {
+        attributes.clear();
 
+        if (shipComponent.isDouble()) {
+            attributesBuilder.append(PURPLE + "DOUBLE CANNON" + RESET);
+        } else {
+            attributesBuilder.append(PURPLE + "CANNON" + RESET);
+        }
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public void visit(CargoBay shipComponent) {
+        attributes.clear();
 
+        switch (shipComponent.getCargoHoldType()) {
+            case NORMAL:
+                attributesBuilder.append(CYAN + "CARGO HOLD" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+                break;
+            case SPECIAL:
+                attributesBuilder.append(RED + "SPECIAL" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+
+                attributesBuilder.append(RED + "CARGO HOLD" + RESET);
+                attributes.add(attributesBuilder.toString());
+                attributesBuilder.setLength(0);
+                break;
+        }
+
+        for (int i = 0; i < shipComponent.getGoods().size(); i++) {
+            switch (shipComponent.getGood(i).getColor()) {
+                case RED:
+                    attributesBuilder.append(RED_CRATE);
+                case YELLOW:
+                    attributesBuilder.append(YELLOW_CRATE);
+                case BLUE:
+                    attributesBuilder.append(BLUE_CRATE);
+                case GREEN:
+                    attributesBuilder.append(GREEN_CRATE);
+            }
+        }
+
+        //DA DECIDERE SE TENERE:
+        attributesBuilder.append("/" + shipComponent.getCapacity());
+
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public void visit(Engine shipComponent) {
+        attributes.clear();
 
+        if (shipComponent.isDouble()) {
+            attributesBuilder.append(YELLOW + "DOUBLE ENGINE" + RESET);
+        } else {
+            attributesBuilder.append(YELLOW + "ENGINE" + RESET);
+        }
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public void visit(Shield shipComponent) {
+        attributes.clear();
 
+        attributesBuilder.append(GREEN + "SHIELD" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
+
+        attributesBuilder.append(GREEN + "GENERATOR" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public void visit(StructuralModule shipComponent) {
+        attributes.clear();
 
+        attributesBuilder.append(WHITE + "STRUCTURAL" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
+
+        attributesBuilder.append(WHITE + "MODULE" + RESET);
+        attributes.add(attributesBuilder.toString());
+        attributesBuilder.setLength(0);
     }
 
     public ArrayList<String> getAttributes() {

@@ -11,6 +11,7 @@ import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -69,7 +70,7 @@ public class drawingFakeMain {
         mapper.registerModule(new Jdk8Module());
 
         try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("cards/index.txt");
-             BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader));
+             BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))
         ) {
             String fileName = indexBufferedReader.readLine();
             while (fileName != null) {
@@ -320,9 +321,145 @@ public class drawingFakeMain {
         //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
     }
 
+    public String printSpecificCard(Card cardToBePrinted) {
+        PrintVisitor printVisitor = new PrintVisitor();
+        int maxLineLength = 0;
+        StringBuilder finalOutput = new StringBuilder();
+        ArrayList<String> finalAttributes;
+        int currentLineLength;
+        int totalSpace;
 
-    //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
-    String printHandCard(String attributes) {
+        cardToBePrinted.accept(printVisitor);
+
+        finalAttributes = printVisitor.getAttributes();
+        //calcolo la larghezza massima della carta
+        for (String line : finalAttributes) {
+            if (line.length() > maxLineLength) {
+                maxLineLength = line.length();
+            }
+        }
+        maxLineLength = maxLineLength + 4;
+
+        //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
+        finalOutput.append(SPACE);
+        for (int i = 0; i < maxLineLength; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SPACE).append(NEWLINE);
+
+        finalOutput.append(SLASH);
+        for (int i = 0; i < maxLineLength; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(BACKSLASH).append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        currentLineLength = finalAttributes.getFirst().length();
+        totalSpace = maxLineLength - currentLineLength;
+        for (int i = 0; i < totalSpace / 2; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(finalAttributes.getFirst());
+        for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        finalOutput.append(VERTICAL_LINE);
+        for (int i = 0; i < maxLineLength; i++) {
+            finalOutput.append(SPACE);
+        }
+        finalOutput.append(VERTICAL_LINE);
+        finalOutput.append(NEWLINE);
+
+        for (int i = 1; i < finalAttributes.size(); i++) {
+            String currentLine = finalAttributes.get(i);
+            currentLineLength = currentLine.length();
+            totalSpace = maxLineLength - currentLineLength;
+            finalOutput.append(VERTICAL_LINE);
+
+            for (int j = 0; j < totalSpace / 2; j++) {
+                finalOutput.append(SPACE);
+            }
+
+            finalOutput.append(finalAttributes.get(i));
+            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(VERTICAL_LINE);
+            finalOutput.append(NEWLINE);
+        }
+
+        finalOutput.append(BACKSLASH);
+        for (int i = 0; i < maxLineLength; i++) {
+            finalOutput.append(UNDERLINE);
+        }
+        finalOutput.append(SLASH).append(NEWLINE);
+
+        return finalOutput.toString();
+    }
+
+    private ArrayList<String> transformStringToArray(String stringToBeChanged) {
+        ArrayList<String> transformedString = new ArrayList<>(Arrays.asList(stringToBeChanged.split("\n")));
+        return transformedString;
+    }
+
+    public String printHandDeck(String attributes) {
+        ArrayList<ArrayList<String>> multipleFinalLines = new ArrayList<>();
+        ArrayList<Integer> maxLineLengths = new ArrayList<>();
+        ArrayList<Integer> maxCardHeight = new ArrayList<>();
+        StringBuilder finalOutput = new StringBuilder();
+        int maxHeightIndex = 0;
+
+        //AREA TEMPORANEA
+        Deck deckToBePrinted = this.createDeck();
+        //FINE AREA TEMPORANEA
+
+        for (Card currentCard : deckToBePrinted.getCards()) {
+            String cardLines = printSpecificCard(currentCard);
+            ArrayList<String> finalLines = transformStringToArray(cardLines);
+            multipleFinalLines.add(finalLines);
+        }
+
+        //calcolo la larghezza delle singole carte
+        for (ArrayList<String> finalLines : multipleFinalLines) {
+            maxLineLengths.add(finalLines.getFirst().length());
+        }
+
+        //calcolo l'altezza massima delle carte (in numero di righe)
+        for (int i = 0; i < multipleFinalLines.size(); i++) {
+            maxCardHeight.add(multipleFinalLines.get(i).size());
+        }
+
+        //calcolo l'indice della carta con più righe
+        for (int i = 0; i < multipleFinalLines.size(); i++) {
+            if (maxCardHeight.get(i) > maxCardHeight.get(maxHeightIndex)) {
+                maxHeightIndex = i;
+            }
+        }
+
+        for(int j = 0; j < maxCardHeight.get(maxHeightIndex); j++) {
+            for (int i = 0; i < multipleFinalLines.size(); i++) {
+                if(j >= maxCardHeight.get(i)) {
+                    for(int k = 0; k < maxLineLengths.get(i); k++) {
+                        finalOutput.append(SPACE);
+                    }
+                } else {
+                    finalOutput.append(multipleFinalLines.get(i).get(j));
+                }
+                finalOutput.append(SPACE + SPACE);
+            }
+            finalOutput.append(NEWLINE);
+        }
+
+        return finalOutput.toString();
+    }
+
+    /**
+     * @deprecated
+     */
+    public String printHandCard(String attributes) {
         ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardContentHeight = new ArrayList<>();

@@ -12,6 +12,7 @@ import it.polimi.ingsw.model.Deck.Deck;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.components.Side;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.model.Player.Player;
@@ -59,18 +60,16 @@ public class DrawTUI implements Draw {
     private final String SMALL_METEOR = "\u2604";
     private final String BIG_METEOR = "\uD83D\uDD25";
     private final String ALIEN = "\uD83D\uDC7D";
-    private final String ASTRONAUT = "\uD83D\uDC68"+"\u200D"+"\uD83D\uDE80";
+    private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
-    private final String PURPLE_CIRCLE = "\uD83D\uDFE3";
-    private final String BROWN_CIRCLE = "\uD83D\uDFE4";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
     private final String RED_BACKGROUND = "\u001B[41m";
     private final String GREEN_BACKGROUND = "\u001B[42m";
     private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[45m";
-
+    private final String BLUE_BACKGROUND = "\u001B[44m";
+    private final String PURPLE_BACKGROUND = "\u001B[45m";
 
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
@@ -238,7 +237,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    private String drawErrorMessage(String string){
+    private String drawErrorMessage(String string) {
         return RED + string + RESET;
     }
 
@@ -267,7 +266,7 @@ public class DrawTUI implements Draw {
     }
 
     String printPlayers(String attributes) {
-        if(viewModel.getGame()!=null) {
+        if (viewModel.getGame() != null) {
             ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
             players.addAll(viewModel.getGame().getDefeatedPlayersList());
             StringBuilder builder = new StringBuilder();
@@ -282,11 +281,8 @@ public class DrawTUI implements Draw {
                 }
             }
             return builder.toString();
-        }
-        else return drawErrorMessage("Can't execute this, game didn't start yet");
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
-
-
 
 
     public String printShip(String attributes) {
@@ -350,12 +346,12 @@ public class DrawTUI implements Draw {
         try {
             String callerName = playerView.getNickname();
             ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
-            for(int i = 0; i < playerList.size(); i++) {
-                if(playerList.get(i).getNickname().equals(callerName)) {
-                    if(playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
+            for (int i = 0; i < playerList.size(); i++) {
+                if (playerList.get(i).getNickname().equals(callerName)) {
+                    if (playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
                         outPut = printComponent(playerList.get(i).getPlayerHand().getCurrentTile().get());
                         return outPut;
-                    } else if(playerList.get(i).getPlayerHand().getWatchedSmallDeck().isPresent()) {
+                    } else if (playerList.get(i).getPlayerHand().getWatchedSmallDeck().isPresent()) {
                         outPut = printHandCards(playerList.get(i).getPlayerHand().getWatchedSmallDeck().get());
                         return outPut;
                     } else {
@@ -370,7 +366,7 @@ public class DrawTUI implements Draw {
         }
     }
 
-    public String printCurrentCard(String attributes) {
+    private String printSpecificCard(Card cardToBePrinted) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
@@ -378,11 +374,9 @@ public class DrawTUI implements Draw {
         int currentLineLength;
         int totalSpace;
 
-        Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
         cardToBePrinted.accept(printVisitor);
 
         finalAttributes = printVisitor.getAttributes();
-
         //calcolo la larghezza massima della carta
         for (String line : finalAttributes) {
             if (line.length() > maxLineLength) {
@@ -435,11 +429,9 @@ public class DrawTUI implements Draw {
             }
 
             finalOutput.append(finalAttributes.get(i));
-
             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                 finalOutput.append(SPACE);
             }
-
             finalOutput.append(VERTICAL_LINE);
             finalOutput.append(NEWLINE);
         }
@@ -451,6 +443,12 @@ public class DrawTUI implements Draw {
         finalOutput.append(SLASH).append(NEWLINE);
 
         return finalOutput.toString();
+    }
+
+    public String printCurrentCard(String attributes) {
+        Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
+
+        return printSpecificCard(cardToBePrinted);
 
         /*
         riferimento:
@@ -583,169 +581,80 @@ public class DrawTUI implements Draw {
          */
     }
 
-    //va deciso quale convenzione usare per scrivere il nome del giocatore dentro attributes
     private String printHandCards(Deck deckToBePrinted) {
-        ArrayList<ArrayList<String>> multipleFinalAttributes = new ArrayList<>();
+        ArrayList<ArrayList<String>> multipleFinalLines = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
-        ArrayList<Integer> maxCardContentHeight = new ArrayList<>();
+        ArrayList<Integer> maxCardHeight = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
-        int currentLineLength;
-        int totalSpace;
         int maxHeightIndex = 0;
 
-        //salvo il contenuto delle carte, già formattato, dentro un'opportuna struttura dati
         for (Card currentCard : deckToBePrinted.getCards()) {
-            PrintVisitor currentPrintVisitor = new PrintVisitor();
-            currentCard.accept(currentPrintVisitor);
-            ArrayList<String> finalAttributes = currentPrintVisitor.getAttributes();
-            multipleFinalAttributes.add(finalAttributes);
+            String cardLines = printSpecificCard(currentCard);
+            ArrayList<String> finalLines = transformStringToArray(cardLines);
+            multipleFinalLines.add(finalLines);
         }
 
-        //calcolo la larghezza massima delle carte
-        for (ArrayList<String> finalAttributes : multipleFinalAttributes) {
-            maxLineLengths.add(0);
-            for (String line : finalAttributes) {
-                if (line.length() > maxLineLengths.getLast()) {
-                    maxLineLengths.set(maxLineLengths.size() - 1, line.length() + 4);
-                }
-            }
+        //calcolo la larghezza delle singole carte
+        for (ArrayList<String> finalLines : multipleFinalLines) {
+            maxLineLengths.add(finalLines.getFirst().length());
         }
 
-        //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            finalOutput.append(SPACE);
-            for (int j = 0; j < maxLineLengths.get(i); j++) {
-                finalOutput.append(UNDERLINE);
-            }
-            finalOutput.append(SPACE).append(SPACE + SPACE);
-        }
-        finalOutput.append(NEWLINE);
-
-
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            finalOutput.append(SLASH);
-            for (int j = 0; j < maxLineLengths.get(i); j++) {
-                finalOutput.append(SPACE);
-            }
-            finalOutput.append(BACKSLASH).append(SPACE + SPACE);
-        }
-        finalOutput.append(NEWLINE);
-
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            finalOutput.append(VERTICAL_LINE);
-            currentLineLength = multipleFinalAttributes.get(i).getFirst().length();
-            totalSpace = maxLineLengths.get(i) - currentLineLength;
-            for (int j = 0; j < totalSpace / 2; j++) {
-                finalOutput.append(SPACE);
-            }
-            finalOutput.append(multipleFinalAttributes.get(i).getFirst());
-            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                finalOutput.append(SPACE);
-            }
-            finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
-        }
-        finalOutput.append(NEWLINE);
-
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            finalOutput.append(VERTICAL_LINE);
-            for (int j = 0; j < maxLineLengths.get(i); j++) {
-                finalOutput.append(SPACE);
-            }
-            finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
-        }
-        finalOutput.append(NEWLINE);
-
-        //calcolo l'altezza interna massima delle carte (con altezza interna prendo come riferimento il numero di righe di contenuto)
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            maxCardContentHeight.add(multipleFinalAttributes.get(i).size());
+        //calcolo l'altezza massima delle carte (in numero di righe)
+        for (int i = 0; i < multipleFinalLines.size(); i++) {
+            maxCardHeight.add(multipleFinalLines.get(i).size());
         }
 
-        //calcolo l'indice della carta con più righe di contenuto
-        for (int i = 0; i < multipleFinalAttributes.size(); i++) {
-            if (maxCardContentHeight.get(i) > maxCardContentHeight.get(maxHeightIndex)) {
+        //calcolo l'indice della carta con più righe
+        for (int i = 0; i < multipleFinalLines.size(); i++) {
+            if (maxCardHeight.get(i) > maxCardHeight.get(maxHeightIndex)) {
                 maxHeightIndex = i;
             }
         }
 
-        //stampo tante righe quante sono quelle (di contenuto) della carta con più contenuto
-        for (int i = 1; i <= maxCardContentHeight.get(maxHeightIndex); i++) {
-            for (int j = 0; j < multipleFinalAttributes.size(); j++) {
-                if (i < maxCardContentHeight.get(j)) {
-                    finalOutput.append(VERTICAL_LINE);
-                    currentLineLength = multipleFinalAttributes.get(j).get(i).length();
-                    totalSpace = maxLineLengths.get(j) - currentLineLength;
-                    for (int k = 0; k < totalSpace / 2; k++) {
+        for (int j = 0; j < maxCardHeight.get(maxHeightIndex); j++) {
+            for (int i = 0; i < multipleFinalLines.size(); i++) {
+                if (j >= maxCardHeight.get(i)) {
+                    for (int k = 0; k < maxLineLengths.get(i); k++) {
                         finalOutput.append(SPACE);
                     }
-                    finalOutput.append(multipleFinalAttributes.get(j).get(i));
-                    for (int k = 0; k < totalSpace - (totalSpace / 2); k++) {
-                        finalOutput.append(SPACE);
-                    }
-                    finalOutput.append(VERTICAL_LINE).append(SPACE + SPACE);
-                } else if (i == maxCardContentHeight.get(j)) {
-                    finalOutput.append(BACKSLASH);
-                    for (int k = 0; k < maxLineLengths.get(j); k++) {
-                        finalOutput.append(UNDERLINE);
-                    }
-                    finalOutput.append(SLASH).append(SPACE + SPACE);
-                } else if (i > maxCardContentHeight.get(j)) {
-                    finalOutput.append(SPACE);
-                    for (int k = 0; k < maxLineLengths.get(j); k++) {
-                        finalOutput.append(SPACE);
-                    }
-                    finalOutput.append(SPACE).append(SPACE + SPACE);
+                } else {
+                    finalOutput.append(multipleFinalLines.get(i).get(j));
                 }
+                finalOutput.append(SPACE + SPACE);
             }
             finalOutput.append(NEWLINE);
         }
+
         return finalOutput.toString();
     }
 
     //potrei fare questo metodo che prende in input un componente direttamente, e farlo come metodo privato chiamato da printHand o printShip
+
     private String printComponent(ShipComponent component) {
-        int length = 36;
-        int height = 13;        //PROBABIMENTE INUTILE
+        PrintVisitor printVisitor = new PrintVisitor();
         StringBuilder finalOutput = new StringBuilder();
-        StringBuilder currentLine = new StringBuilder();
         ArrayList<String> finalAttributes = new ArrayList<>();
+        int length = 21;
         int currentLineLength;
         int totalSpace;
+        Side north = component.getNorth();
+        Side south = component.getSouth();
+        Side east = component.getEast();
+        Side west = component.getWest();
 
-        switch (component.getLoadType()) {
-            case HUMAN:
-                finalAttributes.add("Cabin");
-                Cabin cabin = (Cabin) component;
-                if (!cabin.isEmpty()) {
-                    if (cabin.getNumOfHumans() != 0) {
-                        for (int i = 0; i < cabin.getNumOfHumans(); i++) {
-                            currentLine.append(HUMAN);
-                Cabin cabin = (Cabin)component;
-                if(!cabin.isEmpty()) {
-                    if(cabin.getNumOfHumans() != 0) {
-                        for(int i = 0; i < cabin.getNumOfHumans(); i++) {
-                            currentLine.append(ASTRONAUT);
-                        }
-                        finalAttributes.add(currentLine.toString());
-                        currentLine.setLength(0);
-                    } else {
-                        Alien alien = (Alien) cabin.getCrewMembers().getFirst();
-                        switch (alien.getColor()) {
-                            case PURPLE:
-                                finalAttributes.add(ALIEN + PURPLE_CIRCLE);
-                                break;
-                            case BROWN:
-                                finalAttributes.add(ALIEN + BROWN_CIRCLE);
-                                break;
-                        }
-                    }
-                }
-            case ENGINE:
+        component.accept(printVisitor);
+        finalAttributes = printVisitor.getAttributes();
 
-
-
-                finalAttributes.add("Engine");
+        //costruisco la prima riga, che è uguale per tutti i componenti, e per tutti i Side
+        finalOutput.append(SPACE);
+        for (int i = 1; i < length - 1; i++) {
+            finalOutput.append(UNDERLINE);
         }
+        finalOutput.append(SPACE).append(NEWLINE);
 
+        switch (north) {
+            
+        }
 
 
         /*
@@ -757,7 +666,7 @@ public class DrawTUI implements Draw {
 
         Brown
         Life Support
-        System                                          Marrone (Blu?)
+        System                                          Marrone (Giallo)
 
         Purple
         Life Support
@@ -791,17 +700,6 @@ public class DrawTUI implements Draw {
         Mentre per i connettori vorrei provare a fare text art
 
         esempi di come disegnare i vari connettori sui vari lati (non sono componenti effettivamente realizzabili)
-
-         ______________________________ ______________________________ ______________________________ ______________________________ ______________________________
-        |              2               |
-        |                              |
-        |                              |
-        |                              |
-        |1 Purple Life Support System U|
-        |                              |
-        |                              |
-        |                              |
-        |______________2_______________|
 
 ______________________________________________________________________________________________________________________________________________________________________
 
@@ -871,29 +769,21 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         |                     |
         |_____________________|
 
-
-
-
-         ____________________________________
-        |    |  |      |      |      |  |    |
-        |    |  |      |      |      |  |    |
-        |                                    |
-        |===                              ===|
-        |                                    |
-        |___                              ___|
-        |     Purple Life Support System     |
-        |___                              ___|          //eventuali emote vanno al centro di questa riga
-        |                                    |
-        |===                              ===|
-        |                                    |
-        |    |  |      |      |      |  |    |
-        |____|__|______|______|______|__|____|
-
-        Le dimensioni finali sono larghezza interna 36 caratteri, altezza 13 righe
-
+         _____________________
+        |                     |
+        |        \   /        |
+        |         \ /         |
+        |          X          |
+        |         / \         |
+        |        /   \        |
+        |_____________________|
 
          */
         return "per evitare errori";
     }
 
+    private ArrayList<String> transformStringToArray(String stringToBeChanged) {
+        ArrayList<String> transformedString = new ArrayList<>(Arrays.asList(stringToBeChanged.split("\n")));
+        return transformedString;
+    }
 }
