@@ -4,17 +4,26 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.network.Server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.util.concurrent.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CyclicBarrier;
 
+/**
+ * The {@code GameController} class is the central component in the server-side architecture
+ * responsible for managing the flow and logic of a single game instance.
+ * This class initializes game components, processes incoming player commands, sending them to the correct state machine,
+ * and sends updates back to the clients.
+ */
 public class GameController implements Controller {
+    private static final Logger logger = LogManager.getLogger(GameController.class);
+    private final CyclicBarrier barrier = new CyclicBarrier(2);
     /*
      * Represents the current game instance within the GameController.
      * Serves as the main model entity managing core game functionalities,
@@ -25,11 +34,7 @@ public class GameController implements Controller {
     private TurnHandlerContainer turnHandlerContainer;
     private CardVisitor cardVisitor;
     private CustomTimer timer;
-    private Server server;
-
-    private final CyclicBarrier barrier = new CyclicBarrier(2);
-
-    private static Logger logger = LogManager.getLogger(GameController.class);
+    private final Server server;
 
 
     public GameController(Server server) {
@@ -54,35 +59,36 @@ public class GameController implements Controller {
 
     /**
      * Initializes and populates the `playersControllerMap` with PlayerFiniteStateMachine instances for all active players
-     * in the current game.
+     * in the current game. This is a part of the initialization chain of the game
      */
     private void createPlayersController() {
         for (Player player : game.getActivePlayerList()) {
             PlayerFiniteStateMachine playerFiniteStateMachine = new PlayerFiniteStateMachine(player, game, this);
             playersControllerMap.put(player.getNickname(), playerFiniteStateMachine);
         }
-        for(PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
+        for (PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
             sendAllGameModel(playerFiniteStateMachine.getPlayerName());
             playerFiniteStateMachine.startExecution();
         }
     }
 
     /**
-     * Sends the game model to the player in the game for the first time
+     * Sends the entire game model to the player in the game for the first time
+     *
      * @param player the player to whom the game model is to be sent
      */
-    private void sendAllGameModel(String player){
+    private void sendAllGameModel(String player) {
         MessageBean messageBean = new MessageBean(player);
         messageBean.setGame(game);
         sendMessage(messageBean);
     }
 
 
-
     /**
-     * Sends the message to the player who is the sender of this message
-     *
-     * @param message the messaged sent
+     * Forward the input message coming from the network to the {@link PlayerFiniteStateMachine} associated with
+     * the sender
+     * @param message the message to be forwarded. It includes the name of the command to be executed and (if presents)
+     *                its attributes
      */
     public void acceptMessage(InputCommand message) {
         Player player = game.getPlayerByNickname(message.getSender());
@@ -90,8 +96,7 @@ public class GameController implements Controller {
     }
 
     /**
-     * Sends a message to the outbound message queue.
-     *
+     * Sends an output message to the {@link Server} class in order to be forwarded to all player playing this game
      * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
@@ -157,6 +162,7 @@ public class GameController implements Controller {
 
     /**
      * Retrieves the {@link CyclicBarrier} instance used by the {@code GameController}.
+     *
      * @return the {@link CyclicBarrier} instance utilized by the {@code GameController}.
      */
     public CyclicBarrier getBarrier() {

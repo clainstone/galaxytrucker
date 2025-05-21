@@ -3,22 +3,29 @@ package it.polimi.ingsw.controller.playerController;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 
 /**
- * The PlayerFiniteStateMachine class represents the finite state machine (FSM) associated with a
- * player in the game. The FSM manages the transitions and behavior of a player's states during gameplay.
+ * The PlayerFiniteStateMachine class represents the finite state machine
+ * associated with a player in the game. It manages the player's current state
+ * and transitions between different states based on game events and player actions.
+ * This class utilizes the State design pattern, where each {@link PlayerState}
+ * implementation defines the behavior for a specific state, and the
+ * PlayerFiniteStateMachine delegates actions to the current state.
+ *
+ * @see PlayerState
+ * @see PlayerStateName
  */
 @JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
-    private Player player;
+    private final Player player;
     private PlayerState currentState;
-    private String playerName;
-    private Game game;
-    private GameController gameController;
+    private final String playerName;
+    private final Game game;
+    private final GameController gameController;
+
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
@@ -32,6 +39,11 @@ public class PlayerFiniteStateMachine {
         this.playerName = player.getNickname();
     }
 
+    /**
+     * Initializes the finite state machine by setting its initial state.
+     * This method is called during the initialization chain of the controller
+     * to prepare the FSM for processing player actions, starting with the {@code CHOOSING_ROCKET} state.
+     */
     public synchronized void startExecution() {
         currentState = PlayerStateName.CHOOSING_ROCKET.createState(this, game);
     }
@@ -55,9 +67,17 @@ public class PlayerFiniteStateMachine {
     }
 
     /**
-     * Reads the command arrived from the player and apply the logic based on message attributes
+     * Forwards an {@link InputCommand} message to the current state of the player's FSM
+     * for processing. The FSM (context) delegates the handling of the message to its {@code currentState} object.
+     * The {@code currentState} object, which is an instance of a concrete {@link PlayerState}
+     * implementation, will then define how to react to the given message. This allows
+     * for varying behavior depending on the player's current situation in the game
+     * The specific {@code PlayerState} implementation of {@code acceptMessage} will
+     * validate the message and perform actions or state transitions accordingly.
      *
-     * @param message the message arrived from the player
+     * @param message the {@link InputCommand} message received from the player,
+     * representing an action or input.
+     * @see PlayerState#acceptMessage(InputCommand)
      */
     public synchronized void acceptMessage(InputCommand message) {
         currentState.acceptMessage(message);
@@ -74,6 +94,7 @@ public class PlayerFiniteStateMachine {
 
     /**
      * Retrieves the name of the player
+     *
      * @return the name of the player
      */
     public synchronized String getPlayerName() {
@@ -90,7 +111,7 @@ public class PlayerFiniteStateMachine {
      * The implementation delegates the behavior to the current state, allowing state-specific
      * logic to determine the appropriate actions or transitions in response to the timer event.
      */
-    public synchronized void timerCallBack(){
+    public synchronized void timerCallBack() {
         currentState.timerCallBack();
     }
 

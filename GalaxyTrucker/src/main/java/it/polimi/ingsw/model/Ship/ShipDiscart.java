@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.Ship;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -11,12 +10,16 @@ import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
 
+/**
+ * Represents the discard zone of every ship. This class contains discarded components (lost) during the flight, and
+ * booked components during the building phase.
+ */
 public class ShipDiscart implements Serializable, Cloneable {
 
     private static Logger logger = LogManager.getLogger(ShipDiscart.class);
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
-    private final int maxComponents=2;
+    private final int buildMaxComponents =2;
 
     private Lock LOCK;
 
@@ -26,9 +29,7 @@ public class ShipDiscart implements Serializable, Cloneable {
     public ShipDiscart() {}
 
     /**
-     * Class constructor
-     *
-     * @param lock synchronization method used in this class
+     * Constructs a new {@code ShipDiscart} instance.
      */
     public ShipDiscart(Lock lock) {
         this.LOCK = lock;
@@ -48,13 +49,23 @@ public class ShipDiscart implements Serializable, Cloneable {
         }
     }
 
-
+    /**
+     * Returns the list of ship components currently in the discard pile.
+     * @return An ArrayList of {@link ShipComponent ShipComponent} objects
+     * representing the components that have been discarded or booked during the building phase of the game.
+     */
     public ArrayList<ShipComponent> getComponents() {
         synchronized (LOCK) {
             return components;
         }
     }
 
+    /**
+     * Adds a single {@code ShipComponent} to the discard pile.
+     * This method does not check if the maximum number of components has been reached(2 if in the building phase). The check
+     * should be done by the caller.
+     * @param component The {@link ShipComponent} to be added to the discard pile.
+     */
     public void addComponent(ShipComponent component) {
         synchronized (LOCK) {
             components.add(component);
@@ -62,26 +73,39 @@ public class ShipDiscart implements Serializable, Cloneable {
         }
     }
 
+    /**
+     * Returns the Lock instance used by this class for synchronization.
+
+     * @return The Lock object.
+     */
     public Lock getLOCK() {
         return LOCK;
     }
 
     /**
-     * Checks if the number of components has reached the maximum allowed capacity.
+     * Checks if the number of components has reached the maximum allowed capacity in the building phase of the game(2).
      * @return true if the number of components equals the maximum number of components, false otherwise
      */
     public Boolean isFull() {
         synchronized (LOCK) {
-            return numOfComponents == maxComponents;
+            return numOfComponents == buildMaxComponents;
         }
     }
 
+    /**
+     * Checks if the discard pile is empty.
+     * @return true if the discard pile is empty, false otherwise.
+     */
     public Boolean isEmpty() {
         synchronized (LOCK) {
             return numOfComponents == 0;
         }
     }
 
+    /**
+     * Returns the number of components currently in the discard pile.
+     * @return The number of components currently in the discard pile.
+     */
     public int getNumOfComponents() {
         synchronized (LOCK) {
             return numOfComponents;
@@ -89,15 +113,15 @@ public class ShipDiscart implements Serializable, Cloneable {
     }
 
 
+    /**
+     * Removes a single {@code ShipComponent} from the discard pile.
+     * @param index The index of the component to be removed.
+     * @return The {@link ShipComponent} that has been removed from the discard pile.
+     */
     public ShipComponent removeComponent(int index) {
         synchronized (LOCK) {
             return components.remove(index);
         }
     }
 
-    public int getMaxComponents(){
-        synchronized (LOCK) {
-            return maxComponents;
-        }
-    }
 }
