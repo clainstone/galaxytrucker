@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,9 +15,9 @@ import java.util.stream.Collectors;
  * @author alessandro
  */
 
-public class FlightRoute implements Serializable, Cloneable {
+public class FlightRoute implements Serializable, DtoTransformingCloneable {
 
-    private final Logger logger = LogManager.getLogger(FlightRoute.class);
+    private static final Logger logger = LogManager.getLogger(FlightRoute.class);
 
     /**
      * Represents the first starting position on this level game
@@ -359,7 +360,7 @@ public class FlightRoute implements Serializable, Cloneable {
         return false;
     }
 
-
+    @Override
     public FlightRoute clone() {
         try {
             FlightRoute clonedFlightRoute = (FlightRoute) super.clone();

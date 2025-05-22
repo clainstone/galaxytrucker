@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,20 +15,18 @@ import java.util.stream.Collectors;
  * Represents the discard zone of every ship. This class contains discarded components (lost) during the flight, and
  * booked components during the building phase.
  */
-public class ShipDiscart implements Serializable, Cloneable {
+public class ShipDiscart implements Serializable, DtoTransformingCloneable {
 
     private static Logger logger = LogManager.getLogger(ShipDiscart.class);
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
-    private final int buildMaxComponents =2;
-
+    private final int buildMaxComponents = 2;
     private Lock LOCK;
 
     /**
      * Used by jackson
      */
     public ShipDiscart() {}
-
     /**
      * Constructs a new {@code ShipDiscart} instance.
      */
@@ -36,7 +35,7 @@ public class ShipDiscart implements Serializable, Cloneable {
         this.numOfComponents = 0;
         this.components = new ArrayList<>();
     }
-
+    @Override
     public ShipDiscart clone() {
         try{
            ShipDiscart clone = (ShipDiscart) super.clone();
@@ -50,6 +49,15 @@ public class ShipDiscart implements Serializable, Cloneable {
     }
 
     /**
+     * Returns the number of components currently in the discard pile.
+     * @return The number of components currently in the discard pile.
+     */
+    public int getNumOfComponents() {
+        synchronized (LOCK) {
+            return numOfComponents;
+        }
+    }
+    /**
      * Returns the list of ship components currently in the discard pile.
      * @return An ArrayList of {@link ShipComponent ShipComponent} objects
      * representing the components that have been discarded or booked during the building phase of the game.
@@ -59,7 +67,6 @@ public class ShipDiscart implements Serializable, Cloneable {
             return components;
         }
     }
-
     /**
      * Adds a single {@code ShipComponent} to the discard pile.
      * This method does not check if the maximum number of components has been reached(2 if in the building phase). The check
@@ -72,14 +79,16 @@ public class ShipDiscart implements Serializable, Cloneable {
             numOfComponents++;
         }
     }
-
     /**
-     * Returns the Lock instance used by this class for synchronization.
-
-     * @return The Lock object.
+     * Removes a single {@code ShipComponent} from the discard pile.
+     * @param index The index of the component to be removed.
+     * @return The {@link ShipComponent} that has been removed from the discard pile.
      */
-    public Lock getLOCK() {
-        return LOCK;
+    public ShipComponent removeComponent(int index) {
+        synchronized (LOCK) {
+            numOfComponents--;
+            return components.remove(index);
+        }
     }
 
     /**
@@ -91,7 +100,6 @@ public class ShipDiscart implements Serializable, Cloneable {
             return numOfComponents == buildMaxComponents;
         }
     }
-
     /**
      * Checks if the discard pile is empty.
      * @return true if the discard pile is empty, false otherwise.
@@ -103,25 +111,11 @@ public class ShipDiscart implements Serializable, Cloneable {
     }
 
     /**
-     * Returns the number of components currently in the discard pile.
-     * @return The number of components currently in the discard pile.
+     * Returns the Lock instance used by this class for synchronization.
+
+     * @return The Lock object.
      */
-    public int getNumOfComponents() {
-        synchronized (LOCK) {
-            return numOfComponents;
-        }
+    public Lock getLOCK() {
+        return LOCK;
     }
-
-
-    /**
-     * Removes a single {@code ShipComponent} from the discard pile.
-     * @param index The index of the component to be removed.
-     * @return The {@link ShipComponent} that has been removed from the discard pile.
-     */
-    public ShipComponent removeComponent(int index) {
-        synchronized (LOCK) {
-            return components.remove(index);
-        }
-    }
-
 }

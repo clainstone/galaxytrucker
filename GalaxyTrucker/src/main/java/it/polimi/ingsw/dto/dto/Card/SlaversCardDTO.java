@@ -9,9 +9,9 @@ public class SlaversCardDTO extends AttributeCardsDTO implements Serializable, C
     public SlaversCardDTO() {
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         SlaversCard card = new SlaversCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         return card;
     }
 

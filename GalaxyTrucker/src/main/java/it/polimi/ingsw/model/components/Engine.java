@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -9,7 +10,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Engine extends ShipComponent implements Serializable, Cloneable {
+public class Engine extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private boolean isDouble;
     private boolean isActive;
 
@@ -29,6 +30,8 @@ public class Engine extends ShipComponent implements Serializable, Cloneable {
     public Engine(){
 
     }
+
+    @Override
     public Engine clone(){
         Engine engine = (Engine) super.clone();
         engine.isDouble = this.isDouble;

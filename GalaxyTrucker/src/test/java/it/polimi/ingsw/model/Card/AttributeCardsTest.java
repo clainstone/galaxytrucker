@@ -30,7 +30,7 @@ public class AttributeCardsTest {
         }
 
         @Override
-        public CardDTO toDTO(){
+        public CardDTO getDTO(){
             return null;
         }
     }

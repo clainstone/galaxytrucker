@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -9,7 +11,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Cannon extends ShipComponent implements Serializable, Cloneable {
+public class Cannon extends ShipComponent implements Serializable, DtoTransformingCloneable {
 
     private boolean isDouble;
     private boolean isActive;
@@ -27,6 +29,8 @@ public class Cannon extends ShipComponent implements Serializable, Cloneable {
         this.setLoadType(LoadType.CANNON);
     }
     public Cannon(){}
+
+    @Override
     public Cannon clone() {
         Cannon cannon = (Cannon) super.clone();
         cannon.isDouble = this.isDouble;

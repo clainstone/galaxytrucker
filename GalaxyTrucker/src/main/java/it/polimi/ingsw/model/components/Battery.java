@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.components;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -9,7 +10,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class Battery extends ShipComponent implements Serializable, Cloneable {
+public class Battery extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
     private final static Logger logger = LogManager.getLogger(Battery.class);
@@ -22,6 +23,8 @@ public class Battery extends ShipComponent implements Serializable, Cloneable {
     }
     public Battery(){
     }
+
+    @Override
     public Battery clone()  {
         Battery clone = (Battery) super.clone();
         clone.maxCharge = this.maxCharge;

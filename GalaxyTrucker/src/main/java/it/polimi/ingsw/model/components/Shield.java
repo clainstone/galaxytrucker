@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -10,7 +11,7 @@ import java.util.ArrayList;
  * @author Giosia Pacilli
  */
 
-public class Shield extends ShipComponent implements Serializable, Cloneable {
+public class Shield extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private boolean active;
     private ArrayList<Direction> protectedDirections; //Protected directions by this shield when active
 
@@ -23,6 +24,8 @@ public class Shield extends ShipComponent implements Serializable, Cloneable {
     }
     public Shield() {
     }
+
+    @Override
     public Shield clone()  {
         Shield shield = (Shield) super.clone();
         shield.active = this.active;

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.view.tui.PrintVisitor;
@@ -19,7 +20,7 @@ import java.util.Optional;
  * @author Daniele Panza
  */
 @JsonIgnoreProperties({"connectedCabins"})
-public class AlienModule extends ShipComponent implements Serializable, Cloneable {
+public class AlienModule extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private AlienColor color;
     private transient LinkedList<Cabin> connectedCabins;
 
@@ -33,6 +34,8 @@ public class AlienModule extends ShipComponent implements Serializable, Cloneabl
         connectedCabins = new LinkedList<>();
         super.setLoadType(LoadType.ALIEN);
     }
+
+    @Override
     public AlienModule clone(){
         AlienModule clone = (AlienModule) super.clone();
         clone.color = this.color;

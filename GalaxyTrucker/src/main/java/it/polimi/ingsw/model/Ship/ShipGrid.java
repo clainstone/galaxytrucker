@@ -10,6 +10,8 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.components.*;
@@ -28,8 +30,8 @@ import java.util.stream.Collectors;
  * @author Alessandro Palliccia, Pietro Pallotta
  */
 @JsonIgnoreProperties("configuration")
-public class ShipGrid implements Serializable, Cloneable {
-
+public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    private static final Logger logger = LogManager.getLogger(ShipGrid.class);
     private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
 
@@ -37,7 +39,7 @@ public class ShipGrid implements Serializable, Cloneable {
     private final int WIDTH = 7;
 
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
-    private static final Logger logger = LogManager.getLogger(ShipGrid.class);
+
 
     private ArrayList<Cannon> cannons;
     private ArrayList<Cabin> cabins;
@@ -81,6 +83,8 @@ public class ShipGrid implements Serializable, Cloneable {
     }
     public ShipGrid() {
     }
+
+    @Override
     public ShipGrid clone() {
         try {
 
@@ -133,10 +137,7 @@ public class ShipGrid implements Serializable, Cloneable {
         }
     }
 
-    /**
-     * Converts the main configuration grid to a serializable format by removing Optional wrappers.
-     * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
-     */
+    @Override
     public void toDTO() {
         ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
 
@@ -153,10 +154,9 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         configurationNoOptional = res;
     }
-    /**
-     * Converts the serializable configuration grid back to the main configuration with Optional wrappers.
-     * Creates a new 2D ArrayList where null values are replaced with Optional.empty() and.
-     */
+
+
+    @Override
     public void toEntity() {
         ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
@@ -862,6 +862,9 @@ public class ShipGrid implements Serializable, Cloneable {
             if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
                 if (!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))) {
+                    if (cargoBay.getGoods().size() >= cargoBay.getCapacity()){
+                        throw new BusyException("Cargo bay is full");
+                    }
                     cargoBay.addGoods(goods);
                 } else {
                     throw new InvalidIndexException("You can't put a red good in a not red cargo bay");
@@ -1030,11 +1033,11 @@ public class ShipGrid implements Serializable, Cloneable {
         switch (direction) {
             case TOP:
                 searchCoordinates = new Coordinates(coordinate, 0);
-                shifter = CoordinatesShifter::shiftDown;
+                shifter = CoordinatesShifter::shiftUp;
                 break;
             case BOTTOM:
                 searchCoordinates = new Coordinates(coordinate, HEIGHT - 1);
-                shifter = CoordinatesShifter::shiftUp;
+                shifter = CoordinatesShifter::shiftDown;
                 break;
             case LEFT:
                 searchCoordinates = new Coordinates(0, coordinate);
@@ -1101,60 +1104,57 @@ public class ShipGrid implements Serializable, Cloneable {
      */
     boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException {
 
-        //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {
             Optional<ShipComponent> adjacent = getNorthComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule alienModule = (AlienModule) ajdacentComponent;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (ajdacentComponent.getSouth().isConnector() && component.getNorth().isConnector() &&
+                    if (adjacentComponent.getSouth().isConnector() && component.getNorth().isConnector() &&
                             alienModule.getColor().equals(alienColor)) return true;
                 }
             }
         }
-        //WEST CHECK
+
         if (notAdjacentToWestBorder(component)) {
             Optional<ShipComponent> adjacent = getWestComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule alienModule = (AlienModule) ajdacentComponent;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (ajdacentComponent.getEast().isConnector() && component.getWest().isConnector() &&
+                    if (adjacentComponent.getEast().isConnector() && component.getWest().isConnector() &&
                             alienModule.getColor().equals(alienColor)) return true;
                 }
             }
         }
 
-        //EAST CHECK
         if (notAdjacentToEastBorder(component)) {
             Optional<ShipComponent> adjacent = getEastComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule alienModule = (AlienModule) ajdacentComponent;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (ajdacentComponent.getWest().isConnector() && component.getEast().isConnector() &&
+                    if (adjacentComponent.getWest().isConnector() && component.getEast().isConnector() &&
                             alienModule.getColor().equals(alienColor)) return true;
                 }
             }
         }
 
-        //SOUTH CHECK
         if (notAdjacentToSouthBorder(component)) {
             Optional<ShipComponent> adjacent = getSouthComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.ALIEN)) {
-                    AlienModule alienModule = (AlienModule) ajdacentComponent;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.ALIEN)) {
+                    AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (ajdacentComponent.getNorth().isConnector() && component.getSouth().isConnector() &&
+                    if (adjacentComponent.getNorth().isConnector() && component.getSouth().isConnector() &&
                             alienModule.getColor().equals(alienColor)) return true;
                 }
             }
@@ -1265,7 +1265,8 @@ public class ShipGrid implements Serializable, Cloneable {
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
             try {
-                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
+                if (isConnectedToCabin(cabin))
+                    communicatingCabins.add(cabin);
             } catch (OutOfBoundException e) {
                 logger.error("Invalid behaviour");
             }
@@ -1280,21 +1281,21 @@ public class ShipGrid implements Serializable, Cloneable {
      * @return true if the given component is adjacent to a cabin; false otherwise
      * @throws OutOfBoundException if the component is outside the bounds of the ship grid
      */
-    private boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
+    boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
         //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {
             Optional<ShipComponent> adjacent = getNorthComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
             }
         }
         //WEST CHECK
         if (notAdjacentToWestBorder(component)) {
             Optional<ShipComponent> adjacent = getWestComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
             }
         }
 
@@ -1302,8 +1303,8 @@ public class ShipGrid implements Serializable, Cloneable {
         if (notAdjacentToEastBorder(component)) {
             Optional<ShipComponent> adjacent = getEastComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                if (ajdacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
+                ShipComponent adjacentComponent = adjacent.get();
+                if (adjacentComponent.getLoadType().equals(LoadType.HUMAN)) return true;
             }
         }
 
@@ -1311,8 +1312,8 @@ public class ShipGrid implements Serializable, Cloneable {
         if (notAdjacentToSouthBorder(component)) {
             Optional<ShipComponent> adjacent = getSouthComponent(component);
             if (adjacent.isPresent()) {
-                ShipComponent ajdacentComponent = adjacent.get();
-                return ajdacentComponent.getLoadType().equals(LoadType.HUMAN);
+                ShipComponent adjacentComponent = adjacent.get();
+                return adjacentComponent.getLoadType().equals(LoadType.HUMAN);
             }
         }
         return false;

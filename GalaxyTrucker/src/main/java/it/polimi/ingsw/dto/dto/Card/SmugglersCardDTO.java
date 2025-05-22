@@ -21,9 +21,9 @@ public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable,
     }
 
     @Override
-    public Card toEntity() {
+    public Card getEntity() {
         SmugglersCard card = new SmugglersCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setGoodsList(this.goodsList);
         return card;
     }

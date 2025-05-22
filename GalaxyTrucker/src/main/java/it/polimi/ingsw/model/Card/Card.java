@@ -30,7 +30,7 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = StardustCard.class, name = "STARDUST_CARD")
 })
 
-public abstract class Card implements Serializable {
+public abstract class Card  {
     /**
      * Represents the name of the Card as is indicated on the physic one.
      * This attribute is used for graphical purposes and to indicate the player what Card is this.
@@ -45,7 +45,7 @@ public abstract class Card implements Serializable {
      */
     private boolean isTrialRunCard;
     /**
-     *  Represents the unique ID o a Card between all cards of the game
+     *  Represents the unique ID o a Card between all cardsLevelTwo of the game
      */
     private String uniqueID;
     /**
@@ -98,20 +98,18 @@ public abstract class Card implements Serializable {
      * Populates the given {@link CardDTO} instance with the values from this {@code Card}.
      *
      * @param cardDTO the {@code CardDTO} instance to populate
-     * @return the populated {@code CardDTO} instance
      */
-    public CardDTO toDTO(CardDTO cardDTO) {
+    public void populateDTO(CardDTO cardDTO) {
         cardDTO.setName(this.getName());
         cardDTO.setLevel(this.getLevel());
         cardDTO.setIsTrialRunCard(this.isTrialRunCard());
         cardDTO.setUniqueID(this.getUniqueID());
-        return cardDTO;
     }
 
     /**
      * Populates a new {@link CardDTO} instance with the values from this {@code Card}.
      * @return a new {@code CardDTO} instance populated with the values from this {@code Card}
      */
-    public abstract CardDTO toDTO();
+    public abstract CardDTO getDTO();
 
 }

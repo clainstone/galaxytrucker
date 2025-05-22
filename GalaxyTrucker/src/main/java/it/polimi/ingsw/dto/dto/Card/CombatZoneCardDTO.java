@@ -67,15 +67,15 @@ public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneabl
         this.thirdPenalty = thirdPenalty;
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         CombatZoneCard card = new CombatZoneCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setFirstCriterion(this.getFirstCriterion());
         card.setSecondCriterion(this.getSecondCriterion());
         card.setThirdCriterion(this.getThirdCriterion());
-        card.setFirstPenalty(this.getFirstPenalty().toEntity());
-        card.setSecondPenalty(this.getSecondPenalty().toEntity());
-        card.setThirdPenalty(this.getThirdPenalty().toEntity());
+        card.setFirstPenalty(this.getFirstPenalty().getEntity());
+        card.setSecondPenalty(this.getSecondPenalty().getEntity());
+        card.setThirdPenalty(this.getThirdPenalty().getEntity());
         return card;
     }
 

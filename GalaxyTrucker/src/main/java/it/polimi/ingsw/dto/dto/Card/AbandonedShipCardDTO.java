@@ -10,9 +10,9 @@ public class AbandonedShipCardDTO extends AttributeCardsDTO implements Serializa
     public AbandonedShipCardDTO() {
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         AbandonedShipCard card = new AbandonedShipCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         return card;
     }
 

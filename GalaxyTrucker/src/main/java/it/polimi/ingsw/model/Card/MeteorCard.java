@@ -13,7 +13,7 @@ import java.util.ArrayList;
  * @author Alessandro Palliccia
  */
 
-public class MeteorCard extends Card implements Serializable {
+public class MeteorCard extends Card {
     private ArrayList<Meteor> meteorsList;
 
     public MeteorCard() {}
@@ -45,10 +45,10 @@ public class MeteorCard extends Card implements Serializable {
     }
 
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         MeteorCardDTO dto = new MeteorCardDTO();
         dto.setMeteorsList(meteorsList);
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

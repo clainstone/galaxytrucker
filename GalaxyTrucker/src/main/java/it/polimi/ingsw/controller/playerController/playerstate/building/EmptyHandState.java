@@ -43,7 +43,7 @@ public class EmptyHandState extends PlayerState {
 
         initializeCommand(new CommandDefinition(CommandName.PP,
                 "<index>(1-3)",
-                "peek a pile of cards"), this::PeekPileOfCardsCommand);
+                "peek a pile of cardsLevelTwo"), this::PeekPileOfCardsCommand);
 
         initializeCommand(new CommandDefinition(CommandName.PBC,
                 "<index>(1-2), <x>(4-10), <y>(5-9)",
@@ -94,8 +94,8 @@ public class EmptyHandState extends PlayerState {
 
     /**
      * Executes the action for drawing an uncovered card from the component pool.
-     * This method retrieves the specified card based on an index provided in the input command,
-     * updates the player's hand with the drawn card.
+     * This method retrieves the specified card based on an id provided in the input command,
+     * updates the player's hand with the drawn card. The id represents the id of the component
      * If the provided index is invalid or if an error occurs during the process, corresponding error
      * messages are sent to the player.
      *
@@ -107,6 +107,7 @@ public class EmptyHandState extends PlayerState {
         int id;
         try {
 
+            //Represents the id of the cards
             //0(tiles id are 1-based, conversion is not necessary)
             id = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
@@ -124,7 +125,7 @@ public class EmptyHandState extends PlayerState {
     }
 
     /**
-     * Executes the logic for peeking at a pile of cards on the flight board.
+     * Executes the logic for peeking at a pile of cardsLevelTwo on the flight board.
      * This method determines which deck the player intends to peek at based
      * on the provided input, validates the action, and updates the game state accordingly.
      * If the game state does not allow the action or if invalid parameters are provided,
@@ -139,7 +140,7 @@ public class EmptyHandState extends PlayerState {
             int whichDeck;
             try {
 
-                //0(this is 1-based)
+                //0(this is 1-based), no need to convert to 0-based
                 whichDeck = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
                 GameContextBean gameContextBean = game.getGameContextBean();

@@ -2,10 +2,11 @@ package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
-import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.Deck.*;
 import it.polimi.ingsw.model.Game.*;
@@ -21,7 +22,7 @@ import java.util.*;
  * @author Alessandro Palliccia
  */
 @JsonIgnoreProperties(value = {"game", "deckMaster", "firstDeck", "secondDeck", "thirdDeck", "fourthdeck", "gameDeck"})
-public class FlightBoard implements Serializable, Cloneable {
+public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(FlightBoard.class);
 
     private transient SmallDeck firstDeck;
@@ -59,13 +60,13 @@ public class FlightBoard implements Serializable, Cloneable {
      * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
-        //it creates all game's cards
+        //it creates all game's cardsLevelTwo
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
         this.dice = new Dice(0);
-        //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
+        //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cardsLevelTwo
         //it creates all components
         componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
         if (!isTrialRunFlightBoard) {
@@ -78,7 +79,7 @@ public class FlightBoard implements Serializable, Cloneable {
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
         } else {
             // if the game is a trial game smallDecks and timer are not used
-            gameDeck = deckMaster.generateTrialDeck();
+            gameDeck = deckMaster.getTrialDeck();
         }
     }
 
@@ -88,6 +89,7 @@ public class FlightBoard implements Serializable, Cloneable {
 
     @Override
     public synchronized FlightBoard clone() {
+
         //Converts this class to the DTO serializable version
         toDTO();
 
@@ -110,30 +112,22 @@ public class FlightBoard implements Serializable, Cloneable {
         }
     }
 
-    /**
-     * Converts and populate the current FlightBoard instance into a DTO serializable instance.
-     * This method is called before serialization to convert the transient fields into their
-     * corresponding DTO representations.
-     */
+    @Override
     public synchronized void toDTO(){
-        firstDeckDTO = firstDeck.toDTO();
-        secondDeckDTO = secondDeck.toDTO();
-        thirdDeckDTO = thirdDeck.toDTO();
-        fourthDeckDTO = fourthDeck.toDTO();
-        gameDeckDTO = gameDeck.toDTO();
+        firstDeckDTO = firstDeck.getDTO();
+        secondDeckDTO = secondDeck.getDTO();
+        thirdDeckDTO = thirdDeck.getDTO();
+        fourthDeckDTO = fourthDeck.getDTO();
+        gameDeckDTO = gameDeck.getDTO();
     }
 
-    /**
-     * Restores the transient deck fields from their corresponding DTO representations.
-     * This method is called after deserialization to reconstruct the SmallDeck objects
-     * by converting their DTO counterparts back into entity objects.
-     */
+    @Override
     public void toEntity(){
-        firstDeck = firstDeckDTO.toEntity();
-        secondDeck = secondDeckDTO.toEntity();
-        thirdDeck = thirdDeckDTO.toEntity();
-        fourthDeck = fourthDeckDTO.toEntity();
-        gameDeck = gameDeckDTO.toEntity();
+        firstDeck = firstDeckDTO.getEntity();
+        secondDeck = secondDeckDTO.getEntity();
+        thirdDeck = thirdDeckDTO.getEntity();
+        fourthDeck = fourthDeckDTO.getEntity();
+        gameDeck = gameDeckDTO.getEntity();
     }
 
     //There is no need to create a getter of the fourth smallDeck because it remains secret

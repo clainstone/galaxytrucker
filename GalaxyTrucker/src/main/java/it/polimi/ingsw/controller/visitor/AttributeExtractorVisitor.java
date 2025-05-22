@@ -1,13 +1,15 @@
 package it.polimi.ingsw.controller.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
 import it.polimi.ingsw.model.Card.*;
-import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 /**
  * A visitor class designed to extract specific attributes from various Card subtypes.
@@ -16,9 +18,8 @@ import java.util.ArrayList;
  * with attributes extracted from that Card.
  * This is usually used to store information about the current card.
  */
-@JsonIgnoreProperties(value = {"game"})
-public class AttributeExtractorVisitor implements Serializable {
-    private transient Game game;
+@JsonIgnoreProperties(value = {" penaltyList"})
+public class AttributeExtractorVisitor implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;
@@ -31,14 +32,59 @@ public class AttributeExtractorVisitor implements Serializable {
     private int lostGoods;
     private ArrayList<Planet> planetList;
     private ArrayList<Criterion> criterionList;
-    private ArrayList<Penalty> penaltyList;
+    private transient ArrayList<Penalty> penaltyList;
+    private ArrayList<PenaltyDTO> penaltyListDTO;
     private ArrayList<CannonFire> shotsList;
     private ArrayList<Meteor> meteorList;
     private ArrayList<Goods> goodsList;
 
+    public AttributeExtractorVisitor() {
 
-    public AttributeExtractorVisitor(Game game) {
-        this.game = game;
+    }
+
+    @Override
+    public AttributeExtractorVisitor clone() {
+        try {
+            toDTO();
+
+            AttributeExtractorVisitor clone = (AttributeExtractorVisitor) super.clone();
+            clone.name = this.name;
+            clone.level = this.level;
+            clone.isTrialRunCard = this.isTrialRunCard;
+            clone.uniqueID = this.uniqueID;
+            clone.lostDays = this.lostDays;
+            clone.gainedCredits = this.gainedCredits;
+            clone.lostCrewMembers = this.lostCrewMembers;
+            clone.requiredCannonStrength = this.requiredCannonStrength;
+            clone.requiredCrewMembers = this.requiredCrewMembers;
+            clone.lostGoods = this.lostGoods;
+            if (planetList != null) clone.planetList = new ArrayList<>(this.planetList);
+            if (criterionList != null) clone.criterionList = new ArrayList<>(this.criterionList);
+            if (this.penaltyListDTO != null)
+                clone.penaltyListDTO = this.penaltyListDTO.stream().map(PenaltyDTO::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (shotsList != null) clone.shotsList = new ArrayList<>(this.shotsList);
+            if (meteorList != null) clone.meteorList = new ArrayList<>(this.meteorList);
+            if (goodsList != null) clone.goodsList = new ArrayList<>(this.goodsList);
+            return clone;
+
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public void toDTO() {
+        if (penaltyList != null) {
+            penaltyListDTO = penaltyList.stream().map(Penalty::getDTO).collect(Collectors.toCollection(ArrayList::new));
+        }
+    }
+
+    @Override
+    public void toEntity() {
+        if (penaltyListDTO != null) {
+            penaltyList = penaltyListDTO.stream().map(PenaltyDTO::getEntity).collect(Collectors.toCollection(ArrayList::new));
+        }
     }
 
     public void visit(PlanetCard planetCard) {
@@ -48,8 +94,6 @@ public class AttributeExtractorVisitor implements Serializable {
         this.isTrialRunCard = planetCard.isTrialRunCard();
         this.lostDays = planetCard.getLostDays().get();
         this.planetList = planetCard.getPlanets();
-        GameContextBean gameContextBean = game.getGameContextBean();
-
     }
 
     public void visit(AbandonedShipCard card) {
@@ -77,16 +121,21 @@ public class AttributeExtractorVisitor implements Serializable {
         this.level = combatZoneCard.getLevel();
         this.uniqueID = combatZoneCard.getUniqueID();
         this.isTrialRunCard = combatZoneCard.isTrialRunCard();
+        this.criterionList = new ArrayList<>();
         this.criterionList.add(combatZoneCard.getFirstCriterion());
         this.criterionList.add(combatZoneCard.getSecondCriterion());
         this.criterionList.add(combatZoneCard.getThirdCriterion());
+        this.penaltyList = new ArrayList<>();
         this.penaltyList.add(combatZoneCard.getFirstPenalty());
         this.penaltyList.add(combatZoneCard.getSecondPenalty());
         this.penaltyList.add(combatZoneCard.getThirdPenalty());
     }
 
     public void visit(EpidemicCard card) {
-
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
     }
 
     public void visit(MeteorCard card) {
@@ -136,8 +185,12 @@ public class AttributeExtractorVisitor implements Serializable {
         this.goodsList = card.getGoodsList();
         this.lostDays = card.getLostDays().get();
     }
-    public void visit(StardustCard card) {
 
+    public void visit(StardustCard card) {
+        this.name = card.getName();
+        this.level = card.getLevel();
+        this.uniqueID = card.getUniqueID();
+        this.isTrialRunCard = card.isTrialRunCard();
     }
 
     public void visit(SabotageCard card) {
@@ -148,67 +201,67 @@ public class AttributeExtractorVisitor implements Serializable {
 
     //-------------
 
-    public String getName(){
+    public String getName() {
         return name;
     }
 
-    public CardLevel getLevel(){
+    public CardLevel getLevel() {
         return level;
     }
 
-    public boolean isTrialRunCard(){
+    public boolean isTrialRunCard() {
         return isTrialRunCard;
     }
 
-    public String getUniqueID(){
+    public String getUniqueID() {
         return uniqueID;
     }
 
-    public int getLostDays(){
+    public int getLostDays() {
         return lostDays;
     }
 
-    public ArrayList<Planet> getPlanetList(){
+    public ArrayList<Planet> getPlanetList() {
         return planetList;
     }
 
-    public ArrayList<Criterion> getCriterionList(){
+    public ArrayList<Criterion> getCriterionList() {
         return criterionList;
     }
 
-    public ArrayList<Penalty> getPenaltyList(){
+    public ArrayList<Penalty> getPenaltyList() {
         return penaltyList;
     }
 
-    public ArrayList<Meteor> getMeteorList(){
+    public ArrayList<Meteor> getMeteorList() {
         return meteorList;
     }
 
-    public int getLostCrewMembers(){
+    public int getLostCrewMembers() {
         return lostCrewMembers;
     }
 
-    public int getCredits(){
+    public int getCredits() {
         return gainedCredits;
     }
 
-    public ArrayList<Goods> getGoodsList(){
+    public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
 
-    public int getRequiredCrewMembers(){
+    public int getRequiredCrewMembers() {
         return requiredCrewMembers;
     }
 
-    public int getRequireCannonStrength(){
+    public int getRequireCannonStrength() {
         return requiredCannonStrength;
     }
 
-    public int getLostGoods(){
+    public int getLostGoods() {
         return lostGoods;
     }
 
-    public ArrayList<CannonFire> getShotsList(){
+    public ArrayList<CannonFire> getShotsList() {
         return shotsList;
     }
 

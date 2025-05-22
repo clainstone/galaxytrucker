@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
@@ -20,7 +21,7 @@ import it.polimi.ingsw.view.tui.PrintVisitor;
  * @author Daniele Panza
  */
 @JsonIgnoreProperties({"connectedAlienModules"})
-public class Cabin extends ShipComponent implements Serializable, Cloneable {
+public class Cabin extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private boolean isStarter;
     private LinkedList<CrewMember> crewMembers;
     private transient LinkedList<AlienModule> connectedAlienModules;
@@ -36,6 +37,8 @@ public class Cabin extends ShipComponent implements Serializable, Cloneable {
         connectedAlienModules = new LinkedList<>();
         super.setLoadType(LoadType.HUMAN);
     }
+
+    @Override
     public Cabin clone(){
         Cabin clone = (Cabin) super.clone();
         clone.isStarter = this.isStarter;

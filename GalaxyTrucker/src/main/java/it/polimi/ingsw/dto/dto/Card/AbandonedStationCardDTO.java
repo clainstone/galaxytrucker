@@ -7,7 +7,6 @@ import it.polimi.ingsw.model.Goods.Goods;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Data Transfer Object for AbandonedStationCard.
@@ -27,9 +26,9 @@ public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serial
     }
 
     @Override
-    public Card toEntity() {
+    public Card getEntity() {
         AbandonedStationCard card = new AbandonedStationCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setGoodsList(this.goodsList);
         return card;
     }

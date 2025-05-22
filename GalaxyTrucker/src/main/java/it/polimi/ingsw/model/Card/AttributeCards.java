@@ -9,12 +9,12 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Abstraction that describes cards that have attributes in common
+ * Abstraction that describes cardsLevelTwo that have attributes in common
  *
  * @author Alessandro Palliccia
  */
 
-public abstract class AttributeCards extends Card implements Serializable {
+public abstract class AttributeCards extends Card {
     private Optional<Integer> lostDays;
     private Optional<Integer> gainedCredits;
     private Optional<Integer> lostCrewMembers;
@@ -103,20 +103,17 @@ public abstract class AttributeCards extends Card implements Serializable {
      * This includes both the base card fields and the specific attribute fields.
      *
      * @param cardDTO the {@code AttributeCardsDTO} instance to populate
-     * @return the populated {@code AttributeCardsDTO} instance
      */
-    public CardDTO toDTO(AttributeCardsDTO cardDTO) {
-        super.toDTO(cardDTO);
+    public void populateDTO(AttributeCardsDTO cardDTO) {
+        super.populateDTO(cardDTO);
         if (lostDays != null) cardDTO.setLostDays(lostDays.orElse(null));
         if (gainedCredits != null) cardDTO.setGainedCredits(gainedCredits.orElse(null));
         if (lostCrewMembers != null) cardDTO.setLostCrewMembers(lostCrewMembers.orElse(null));
         if (requiredCannonStrength != null) cardDTO.setRequiredCannonStrength(requiredCannonStrength.orElse(null));
         if (requiredCrewMembers != null) cardDTO.setRequiredCrewMembers(requiredCrewMembers.orElse(null));
         if (lostGoods != null) cardDTO.setLostGoods(lostGoods.orElse(null));
-        return cardDTO;
-
     }
 
-    public abstract CardDTO toDTO();
+    public abstract CardDTO getDTO();
 
 }

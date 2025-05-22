@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * @author Alessandro Palliccia
  */
-public class SabotageCard extends Card implements Serializable {
+public class SabotageCard extends Card  {
 
     public SabotageCard() {}
 
@@ -30,9 +30,9 @@ public class SabotageCard extends Card implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         SabotageCardDTO dto = new SabotageCardDTO();
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

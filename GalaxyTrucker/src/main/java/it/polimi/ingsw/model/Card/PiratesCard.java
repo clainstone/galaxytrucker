@@ -12,7 +12,7 @@ import java.util.ArrayList;
 /**
  * @author Alessandro Palliccia
  */
-public class PiratesCard extends AttributeCards implements Serializable {
+public class PiratesCard extends AttributeCards {
     private ArrayList<CannonFire> shotsList;
 
     public PiratesCard() {}
@@ -43,10 +43,10 @@ public class PiratesCard extends AttributeCards implements Serializable {
     }
 
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         PiratesCardDTO dto = new PiratesCardDTO();
         dto.setShotsList(shotsList);
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 

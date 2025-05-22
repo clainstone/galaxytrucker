@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -21,7 +22,7 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = Shield.class, name = "SHIELD"),
         @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
 })
-public abstract class ShipComponent implements Serializable, Cloneable {
+public abstract class ShipComponent implements Serializable, DtoTransformingCloneable {
     private String id;
     private Side north;
     private Side south;

@@ -80,10 +80,10 @@ public class TurnCardState extends PlayerState {
 
     /**
      * Checks if the first card has been extracted from the given game deck.
-     * The method verifies whether the number of cards in the provided deck matches
+     * The method verifies whether the number of cardsLevelTwo in the provided deck matches
      * the initial deck size of the flight board.
-     * @param gameDeck the deck from which cards are being drawn
-     * @return true if the number of cards in the deck is equal to the initial
+     * @param gameDeck the deck from which cardsLevelTwo are being drawn
+     * @return true if the number of cardsLevelTwo in the deck is equal to the initial
      *         start size of the deck from the flight board, false otherwise
      */
     private boolean isFirstCardExtracted(SmallDeck gameDeck) {

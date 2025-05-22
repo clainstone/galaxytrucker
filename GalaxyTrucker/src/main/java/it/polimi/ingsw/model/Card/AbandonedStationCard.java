@@ -15,7 +15,7 @@ import java.util.*;
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedStationCard extends AttributeCards implements Serializable {
+public class AbandonedStationCard extends AttributeCards {
     private ArrayList<Goods> goodsList;
 
 
@@ -50,10 +50,10 @@ public class AbandonedStationCard extends AttributeCards implements Serializable
     }
 
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         AbandonedStationCardDTO dto = new AbandonedStationCardDTO();
         dto.setGoodsList(goodsList);
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

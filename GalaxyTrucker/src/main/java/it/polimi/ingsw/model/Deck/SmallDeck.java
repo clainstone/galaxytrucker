@@ -15,7 +15,7 @@ import it.polimi.ingsw.model.Card.*;
  *
  * @author Alessandro Palliccia
  */
-public class SmallDeck extends Deck implements Serializable {
+public class SmallDeck extends Deck  {
     /**
      * SmallDeck constructor
      *
@@ -44,19 +44,19 @@ public class SmallDeck extends Deck implements Serializable {
     }
 
     /**
-     * Returns the number of cards present in the deck.
+     * Returns the number of cardsLevelTwo present in the deck.
      *
-     * @return the current number of cards in the deck
+     * @return the current number of cardsLevelTwo in the deck
      */
     public int size() {
         return cards.size();
     }
 
 
-    public SmallDeckDTO toDTO() {
+    public SmallDeckDTO getDTO() {
         SmallDeckDTO dto = new SmallDeckDTO();
         if (cards != null)
-            dto.setCards(cards.stream().map(Card::toDTO).collect(Collectors.toCollection(ArrayList::new)));
+            dto.setCards(cards.stream().map(Card::getDTO).collect(Collectors.toCollection(ArrayList::new)));
         return dto;
     }
 
