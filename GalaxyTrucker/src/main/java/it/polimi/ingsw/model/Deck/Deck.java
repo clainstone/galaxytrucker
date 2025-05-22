@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.*;
 
-/** Describes a generic deck of cards
+/** Describes a generic deck of cardsLevelTwo
  * @author alessandro
  */
 public class Deck implements Serializable {
@@ -39,24 +39,24 @@ public class Deck implements Serializable {
 
     /**
      * Removes the first card from the deck. This method modifies the current state of the deck
-     * by eliminating the card at the first position in the list of cards.
+     * by eliminating the card at the first position in the list of cardsLevelTwo.
      */
     public void removeFirstCard(){
         cards.removeFirst();
     }
 
     /**
-     * Getters of cards list
-     * @return a copy of cards list
+     * Getters of cardsLevelTwo list
+     * @return a copy of cardsLevelTwo list
      */
     public ArrayList<Card> getCards(){
         return new ArrayList<>(cards);
     }
 
     /**
-     * Checks if the deck is empty by verifying if the internal list of cards has no elements.
-     * This method determines if the deck contains any cards or not.
-     * @return true if the deck has no cards, false otherwise
+     * Checks if the deck is empty by verifying if the internal list of cardsLevelTwo has no elements.
+     * This method determines if the deck contains any cardsLevelTwo or not.
+     * @return true if the deck has no cardsLevelTwo, false otherwise
      */
     public boolean isEmpty(){
         return cards.isEmpty();

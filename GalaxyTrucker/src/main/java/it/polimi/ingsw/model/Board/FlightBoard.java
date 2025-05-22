@@ -2,7 +2,6 @@ package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
-import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
@@ -59,13 +58,13 @@ public class FlightBoard implements Serializable, Cloneable {
      * @param flag describes if this is a trial game, it's set once at the start of the game.
      */
     public FlightBoard(boolean flag, Game game) {
-        //it creates all game's cards
+        //it creates all game's cardsLevelTwo
         deckMaster = new DeckMaster();
         isTrialRunFlightBoard = flag;
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
         this.dice = new Dice(0);
-        //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cards
+        //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cardsLevelTwo
         //it creates all components
         componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
         if (!isTrialRunFlightBoard) {
@@ -78,7 +77,7 @@ public class FlightBoard implements Serializable, Cloneable {
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
         } else {
             // if the game is a trial game smallDecks and timer are not used
-            gameDeck = deckMaster.generateTrialDeck();
+            gameDeck = deckMaster.getTrialDeck();
         }
     }
 

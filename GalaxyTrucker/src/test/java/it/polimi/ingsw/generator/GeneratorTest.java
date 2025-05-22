@@ -24,7 +24,7 @@ public class GeneratorTest {
         /*mapper.activateDefaultTyping(ptv, ObjectMapper.DefaultTyping.NON_FINAL);*/
 
         try(
-                FileReader reader = new FileReader("src/main/resources/cards/slaversCards.json");
+                FileReader reader = new FileReader("src/main/resources/cardsLevelTwo/slaversCards.json");
                 BufferedReader bufferedReader = new BufferedReader(reader);
         ) {
                 ArrayList<SlaversCard> cars = mapper.readValue(bufferedReader, new TypeReference<ArrayList<SlaversCard>>() {
@@ -53,7 +53,7 @@ public class GeneratorTest {
         /*mapper.activateDefaultTyping(ptv, ObjectMapper.DefaultTyping.NON_FINAL);*/
 
         try(
-                FileReader reader = new FileReader("src/main/resources/cards/abandonedShipCards.json");
+                FileReader reader = new FileReader("src/main/resources/cardsLevelTwo/abandonedShipCards.json");
                 BufferedReader bufferedReader = new BufferedReader(reader);
         ) {
             ArrayList<Card> cards = mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>(){});

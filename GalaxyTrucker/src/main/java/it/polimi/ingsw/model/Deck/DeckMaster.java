@@ -5,17 +5,17 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.controller.LobbyController;
-import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.CardLevel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Objects;
 import java.util.Random;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Represents all the Card of the game with level less than two.
@@ -23,15 +23,23 @@ import java.util.stream.Stream;
  * @author Alessandro Palliccia
  */
 public class DeckMaster extends Deck implements Serializable {
+
+
     /**
-     * DeckMaster constructor, it creates all cards instances
+     * DeckMaster constructor, it creates all cardsLevelTwo instances
      */
     private static final Logger logger = LogManager.getLogger(LobbyController.class);
 
 
     public DeckMaster() {
         cards = new ArrayList<>();
-        createCards();
+        createCardsLevelTwo();
+    }
+
+    public DeckMaster(boolean trial) {
+        cards = new ArrayList<>();
+        if(trial) createCardsTrial();
+        else createCardsLevelTwo();
     }
 
 
@@ -75,25 +83,19 @@ public class DeckMaster extends Deck implements Serializable {
     }
 
     /**
-     * Generates the only one small deck used in trial games
+     * Gets the only one small deck used in trial games
      *
      * @return the newly generated small deck of only trial cards
      */
-    public SmallDeck generateTrialDeck() {
-        ArrayList<Card> tmp = new ArrayList<>();
-        for (Card card : cards) {
-            if (card.isTrialRunCard()) tmp.add(card);
-        }
-        cards.removeAll(tmp);
-        return new SmallDeck(tmp);
+    public SmallDeck getTrialDeck() {
+        return new SmallDeck(cards);
     }
 
     /**
-     * Initializes and populates the `cards` field by reading card data from JSON files
-     * located in a specific directory. The method processes each file in the directory,
-     * deserializes its content into `Card` objects, and aggregates the cards into the `cards` list.
+     * Initializes and populates the 'cards' field by reading card data from JSON files
+     * located in a specific directory. This method loads all level two cards in the game.
      */
-    private void createCards() {
+    private void createCardsLevelTwo() {
 
         //Add the path to the index
         ArrayList<Card> tmp = new ArrayList<>();
@@ -102,15 +104,15 @@ public class DeckMaster extends Deck implements Serializable {
         //Registers java8 module
         mapper.registerModule(new Jdk8Module());
 
-        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("cards/index.txt");
+        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("cardsLevelTwo/index.txt");
              BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader));
         ) {
             String fileName = indexBufferedReader.readLine();
             while (fileName != null) {
 
-                try(
-                InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cards/" + fileName);
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
+                try (
+                        InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cardsLevelTwo/" + fileName);
+                        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
                 ) {
                     tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
                     }));
@@ -120,7 +122,30 @@ public class DeckMaster extends Deck implements Serializable {
             }
 
         } catch (Exception e) {
-            logger.error(e);
+            throw new RuntimeException(e);
+        }
+        cards = new ArrayList<>(tmp);
+    }
+
+    /**
+     * Initializes and populates the 'cards' field by reading card data from JSON files
+     * located in a specific directory. This method loads all trial cards in the game.
+     */
+    private void createCardsTrial() {
+        //Add the path to the index
+        ArrayList<Card> tmp = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        //Registers java8 module
+        mapper.registerModule(new Jdk8Module());
+
+        try (InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cardsTrial/trialCards.json");
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
+        ) {
+            tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
+            }));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
         cards = new ArrayList<>(tmp);
     }
