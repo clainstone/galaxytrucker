@@ -771,7 +771,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      */
-    void addHumanAt(Coordinates coordinates) throws
+    public void addHumanAt(Coordinates coordinates) throws
             InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
@@ -791,7 +791,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws EmptyCoordinatesException   if no ship component exists at the specified coordinates
      * @throws CollectionSizeLimitExceeded if adding the alien exceeds the maximum allowable size of the collection
      */
-    void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
+    public void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
             InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
@@ -823,7 +823,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws EmptyCoordinatesException if there is no component at the specified coordinates
      * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
-    void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NotFoundException {
+    public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NotFoundException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -854,7 +854,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      * @throws BusyException             if the cargo bay is currently occupied
      */
-    void addGoodAt(Coordinates coordinates, Goods goods) throws
+    public void addGoodAt(Coordinates coordinates, Goods goods) throws
             InvalidIndexException, EmptyCoordinatesException, BusyException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
@@ -887,7 +887,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      * @throws IndexOutOfBoundsException if the specified index exceeds the bounds of the goods collection in the cargo bay
      */
-    Goods removeGoodAt(Coordinates coordinates, int index) throws
+    public Goods removeGoodAt(Coordinates coordinates, int index) throws
             InvalidIndexException, EmptyCoordinatesException, IndexOutOfBoundsException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
@@ -908,7 +908,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws EmptyCoordinatesException if there is no component at the provided coordinates, or if the battery container
      *                                   is empty
      */
-    void removeBatterChargeAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
+    public void removeBatterChargeAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -933,7 +933,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @throws InvalidIndexException     if the provided coordinates or the configuration do not allow for the operation by game rules
      * @throws EmptyCoordinatesException if either the cannon or battery coordinates do not reference a valid component
      */
-    void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws
+    public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws
             InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> cannonOpt = getComponentAt(cannonCoordinates);
         Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
@@ -1021,7 +1021,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @param coordinate the starting coordinate
      * @return coordinates of hit component or null if missed
      */
-    Coordinates isHitShot(Direction direction, int coordinate) {
+    public Coordinates isHitShot(Direction direction, int coordinate) {
         if (alwaysMissed(direction, coordinate)) {
             return null;
         }
@@ -1167,7 +1167,7 @@ public class ShipGrid implements Serializable, Cloneable {
      *
      * @return the sum of current charges of all batteries
      */
-    int getNumOfBatteries() {
+    public int getNumOfBatteries() {
         int tmp = 0;
         for (Battery battery : batteries) {
             tmp += battery.getCurrentCharge();
@@ -1181,7 +1181,7 @@ public class ShipGrid implements Serializable, Cloneable {
      *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
-    ArrayList<Goods> getMostValuableGoods() {
+    public ArrayList<Goods> getMostValuableGoods() {
         ArrayList<Goods> redList = new ArrayList<>();
         ArrayList<Goods> yellowList = new ArrayList<>();
         ArrayList<Goods> greenList = new ArrayList<>();
@@ -1220,7 +1220,7 @@ public class ShipGrid implements Serializable, Cloneable {
     /**
      * Removes all goods from the cargo bays by resetting each cargo bay.
      */
-    void removeAllGoods() {
+    public void removeAllGoods() {
         for (CargoBay cargoBay : cargoBayes) {
             cargoBay.reset();
         }
@@ -1229,7 +1229,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
      */
-    void removeAllBatteries() {
+    public void removeAllBatteries() {
         for (Battery battery : batteries) {
             battery.reset();
         }
@@ -1239,7 +1239,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * checks the alien's color and updates the corresponding flags
      * indicating the presence of purple or brown aliens.
      */
-    void removeAllCrewMembers() {
+    public void removeAllCrewMembers() {
         for (Cabin cabin : cabins) {
             LinkedList<CrewMember> members = cabin.getCrewMembers();
             if (!members.isEmpty() && members.getFirst().isAlien()) {
@@ -1261,7 +1261,7 @@ public class ShipGrid implements Serializable, Cloneable {
      *
      * @return an ArrayList of Cabin objects that are connected to another cabin
      */
-    ArrayList<Cabin> getCommunicatingCabins() {
+    public ArrayList<Cabin> getCommunicatingCabins() {
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
             try {

@@ -739,4 +739,99 @@ public class ShipGridTest {
         Cabin starterCabin = (Cabin) shipGrid.getComponentAt(starterCabinCoords).orElseThrow();
         assertFalse(shipGrid.isConnectedToModule(starterCabin, AlienColor.PURPLE));
     }
+
+    @Test
+    public void testGetNumOfBatteries() throws Exception {
+        Coordinates batteryCoords = new Coordinates(2, 3);
+        Battery battery = (Battery) shipGrid.getComponentAt(batteryCoords).orElseThrow();
+        int initialCharge = battery.getCurrentCharge();
+        assertEquals(initialCharge, shipGrid.getNumOfBatteries());
+
+        shipGrid.removeBatterChargeAt(batteryCoords);
+        assertEquals(initialCharge - 1, shipGrid.getNumOfBatteries());
+
+        while (battery.hasCharge()) {
+            shipGrid.removeBatterChargeAt(batteryCoords);
+        }
+        assertEquals(0, shipGrid.getNumOfBatteries());
+    }
+
+    @Test
+    public void testGetMostValuableGoods() throws Exception {
+        Coordinates normalCargoCoords = new Coordinates(2, 1);
+        Coordinates specialCargoCoords = new Coordinates(5, 0);
+        CargoBay specialCargo = new CargoBay(new Side(), new Side(), new Side(), new Side(), CargoHoldType.SPECIAL, 2);
+        shipGrid.setComponentAt(specialCargoCoords, specialCargo);
+
+        shipGrid.addGoodAt(normalCargoCoords, new Goods(GoodsColor.BLUE));
+        shipGrid.addGoodAt(normalCargoCoords, new Goods(GoodsColor.GREEN));
+        shipGrid.addGoodAt(normalCargoCoords,  new Goods(GoodsColor.YELLOW));
+        shipGrid.addGoodAt(specialCargoCoords, new Goods(GoodsColor.RED));
+
+        ArrayList<Goods> goods = shipGrid.getMostValuableGoods();
+        assertEquals(4, goods.size());
+        assertEquals(GoodsColor.RED, goods.get(0).getColor());
+        assertEquals(GoodsColor.YELLOW, goods.get(1).getColor());
+        assertEquals(GoodsColor.GREEN, goods.get(2).getColor());
+        assertEquals(GoodsColor.BLUE, goods.get(3).getColor());
+    }
+
+    @Test
+    public void testRemoveAllGoods() throws Exception {
+        Coordinates cargoCoords = new Coordinates(2, 1);
+        Coordinates specialCargoCoords = new Coordinates(5, 0);
+        CargoBay specialCargo = new CargoBay(new Side(), new Side(), new Side(), new Side(), CargoHoldType.SPECIAL, 2);
+        shipGrid.setComponentAt(specialCargoCoords, specialCargo);
+
+        shipGrid.addGoodAt(cargoCoords, new Goods(GoodsColor.BLUE));
+        shipGrid.addGoodAt(cargoCoords, new Goods(GoodsColor.GREEN));
+        shipGrid.addGoodAt(specialCargoCoords, new Goods(GoodsColor.RED));
+
+        for (CargoBay bay : shipGrid.getCargoBayes()) {
+            assertFalse(bay.getGoods().isEmpty());
+        }
+
+        shipGrid.removeAllGoods();
+
+        for (CargoBay bay : shipGrid.getCargoBayes()) {
+            assertTrue(bay.getGoods().isEmpty());
+        }
+    }
+
+    @Test
+    public void testRemoveAllBatteries() {
+        for (Battery battery : shipGrid.getBatteries()) {
+            assertTrue(battery.getCurrentCharge() > 0);
+        }
+
+        shipGrid.removeAllBatteries();
+
+        for (Battery battery : shipGrid.getBatteries()) {
+            assertEquals(0, battery.getCurrentCharge());
+        }
+    }
+
+    @Test
+    public void testRemoveAllCrewMembers() throws Exception {
+        Coordinates starterCabin = new Coordinates(1, 2);
+        Coordinates normalCabin = new Coordinates(2, 2);
+        Coordinates alienCabin = new Coordinates(3, 1);
+
+        shipGrid.addHumanAt(starterCabin);
+        shipGrid.addHumanAt(starterCabin);
+        shipGrid.addAlienAt(normalCabin, AlienColor.BROWN);
+        shipGrid.addAlienAt(alienCabin, AlienColor.PURPLE);
+
+        int totalBefore = shipGrid.getNumOfCrewMembers();
+        assertEquals(4, totalBefore);
+        assertTrue(shipGrid.isBrownAlienPresent());
+        assertTrue(shipGrid.isPurpleAlienPresent());
+        shipGrid.removeAllCrewMembers();
+
+        for (Cabin cabin : shipGrid.getCabins()) {
+            assertTrue(cabin.getCrewMembers().isEmpty());
+        }
+        assertFalse(shipGrid.isBrownAlienPresent());
+        assertFalse(shipGrid.isPurpleAlienPresent());
+    }
 }
