@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;

@@ -1,5 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.model.components.ComponentPool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -9,6 +11,7 @@ import java.util.Random;
 /**Represents game's dice
  * @author alessandro
  */
+@JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.PUBLIC_ONLY)
 public class Dice implements Serializable, Cloneable {
 
     private Integer currValue;
@@ -31,7 +34,8 @@ public class Dice implements Serializable, Cloneable {
     /**
      * Rolls dice two times and sums the result.
      */
-    synchronized void rollDice(){
+    @JsonProperty("currValue")
+    public synchronized void rollDice(){
         currValue = new Random().nextInt(6) + 1;
         currValue = currValue + new Random().nextInt(6) + 1;
     }

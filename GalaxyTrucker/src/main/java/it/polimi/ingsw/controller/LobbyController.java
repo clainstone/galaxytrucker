@@ -167,7 +167,7 @@ public class LobbyController implements Controller {
      * into the game state.
      * The method : interacts with the Server controller to initiate the game using the current player list and game type.
      */
-    public void startGame(ArrayList<String> players, Boolean gameType) {
+    public void startGame(ArrayList<String> players, Boolean gameType) throws JsonProcessingException {
         server.startGame(players, gameType);
     }
 
