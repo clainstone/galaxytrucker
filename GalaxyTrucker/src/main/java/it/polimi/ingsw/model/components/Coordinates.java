@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -12,7 +13,7 @@ import java.io.Serializable;
  *
  * @author Giosia Pacilli
  */
-public class Coordinates implements Serializable, Cloneable {
+public class Coordinates implements Serializable, DtoTransformingCloneable {
 
     private static Logger logger = LogManager.getLogger(Coordinates.class);
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Board;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -8,11 +9,11 @@ import java.io.Serializable;
 /**
  * Represents a lightweight player in a game, storing the player's name and position in the flightRoute
  */
-public class LightPlayer implements Serializable, Cloneable {
+public class LightPlayer implements Serializable, DtoTransformingCloneable {
     private String playerName;
     private int playerPosition;
 
-    private static Logger logger = LogManager.getLogger(LightPlayer.class);
+    private static final Logger logger = LogManager.getLogger(LightPlayer.class);
 
 
 

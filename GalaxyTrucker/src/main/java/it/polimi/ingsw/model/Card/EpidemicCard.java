@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * @author Alessandro Palliccia
  */
-public class EpidemicCard extends Card implements Serializable {
+public class EpidemicCard extends Card {
 
     public EpidemicCard() {}
 
@@ -30,9 +30,9 @@ public class EpidemicCard extends Card implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         EpidemicCardDTO dto = new EpidemicCardDTO();
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

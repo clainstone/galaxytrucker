@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.Coordinates;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,7 +11,7 @@ import java.io.Serializable;
  * Represents an error in the ship placement. Every of these errors is associated with a specific position in the ship
  * and with an error type.
  */
-public class ShipError implements Serializable , Cloneable{
+public class ShipError implements Serializable , DtoTransformingCloneable {
 
     private static Logger logger = LogManager.getLogger(ShipError.class);
     private final Coordinates coordinates;
@@ -21,6 +22,7 @@ public class ShipError implements Serializable , Cloneable{
         this.assemblyErrorType = assemblyErrorType;
     }
 
+    @Override
     public ShipError clone() {
         try{
             ShipError clone = (ShipError) super.clone();

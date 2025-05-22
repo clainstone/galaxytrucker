@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
@@ -15,7 +17,7 @@ import java.util.*;
 import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
-public class Ship implements Serializable, Cloneable {
+public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
@@ -39,9 +41,9 @@ public class Ship implements Serializable, Cloneable {
         errorList = new ArrayList<>();
     }
 
+    @Override
     public Ship clone() {
         synchronized (LOCK) {
-            toDTO();
             try {
                 Ship clone = (Ship) super.clone();
                 clone.shipGrid = this.shipGrid.clone();
@@ -65,12 +67,12 @@ public class Ship implements Serializable, Cloneable {
         return copy;
     }
 
+    @Override
     public void toDTO() {
-        synchronized (LOCK) {
-            shipGrid.toDTO();
-        }
+        //There are no dto attributes
     }
 
+    @Override
     public void toEntity() {
         shipGrid.toEntity();
     }

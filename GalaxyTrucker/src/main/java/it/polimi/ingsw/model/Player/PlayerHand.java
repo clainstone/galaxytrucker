@@ -14,7 +14,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * @author alessandro
  */
-public class PlayerHand implements Serializable {
+public class PlayerHand  {
     private Lock LOCK;
 
     private Optional<ShipComponent> currentTile;
@@ -93,10 +93,10 @@ public class PlayerHand implements Serializable {
         }
     }
 
-    public PlayerHandDTO toDTO() {
+    public PlayerHandDTO getDTO() {
         PlayerHandDTO dto = new PlayerHandDTO();
         if (currentTile != null) dto.setCurrentTile(currentTile.orElse(null));
-        if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::toDTO).orElse(null));
+        if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::getDTO).orElse(null));
         return dto;
     }
 

@@ -67,17 +67,17 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable,
         this.lostGoods = lostGoods;
     }
 
-    public abstract Card toEntity();
+    public abstract Card getEntity();
 
-    protected AttributeCards toEntity(AttributeCards attributeCards){
-        super.toEntity(attributeCards);
+
+    protected void populateEntity(AttributeCards attributeCards){
+        super.populateEntity(attributeCards);
         attributeCards.setLostDays(this.getLostDays());
         attributeCards.setGainedCredits(this.getGainedCredits());
         attributeCards.setLostCrewMembers(this.getLostCrewMembers());
         attributeCards.setRequiredCannonStrength(this.getRequiredCannonStrength());
         attributeCards.setRequiredCrewMembers(this.getRequiredCrewMembers());
         attributeCards.setLostGoods(this.getLostGoods());
-        return attributeCards;
     }
 
     @Override

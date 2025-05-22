@@ -9,9 +9,9 @@ public class EpidemicCardDTO extends CardDTO implements Serializable, Cloneable 
     public EpidemicCardDTO() {
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         EpidemicCard card = new EpidemicCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         return card;
     }
 

@@ -10,9 +10,9 @@ public class OpenSpaceCardDTO extends CardDTO implements Serializable, Cloneable
     }
 
     @Override
-    public Card toEntity() {
+    public Card getEntity() {
         OpenSpaceCard card = new OpenSpaceCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         return card;
     }
 

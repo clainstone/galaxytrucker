@@ -2,17 +2,19 @@ package it.polimi.ingsw.model.Game;
 
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.ComponentPool;
-import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.Parser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,20 +24,15 @@ import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 
-public class Game implements Serializable,Cloneable {
+public class Game implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    private static final Logger logger = LogManager.getLogger(Game.class);
     private FlightBoard flightBoard;
-
     private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
-
     private boolean isTrial;
-
     private GameContextBean gameContextBean;
-
     private AttributeExtractorVisitor attributeExtractorVisitor;
-
-    private static final Logger logger = LogManager.getLogger(Game.class);
 
     public Game(InputCommand startMessage) {
 
@@ -60,14 +57,12 @@ public class Game implements Serializable,Cloneable {
     public Game() {
     }
 
-    public Game clone(){
+    @Override
+    public Game clone() {
         try {
 
-            //Converts the game class and all its subclasses in a DTO serializable version
-            toDTO();
-
             Game clone = (Game) super.clone();
-            synchronized (this){
+            synchronized (this) {
 
                 //Shallow copy of these lists
                 clone.activePlayerList = new ArrayList<>(this.activePlayerList);
@@ -77,14 +72,14 @@ public class Game implements Serializable,Cloneable {
 
             //Makes the deep copy of Player objects in these lists
             clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
-                  collect(Collectors.toCollection(ArrayList::new));
+                    collect(Collectors.toCollection(ArrayList::new));
             clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
                     collect(Collectors.toCollection(ArrayList::new));
 
             clone.flightBoard = this.flightBoard.clone();
             clone.isTrial = this.isTrial;
             clone.gameContextBean = this.getGameContextBean().clone();
-            clone.attributeExtractorVisitor = this.attributeExtractorVisitor;
+            clone.attributeExtractorVisitor = this.attributeExtractorVisitor.clone();
 
             return clone;
         } catch (CloneNotSupportedException e) {
@@ -93,29 +88,19 @@ public class Game implements Serializable,Cloneable {
         }
     }
 
-    public void toDTO(){
-        flightBoard.toDTO();
-        ArrayList<Player> activePlayerListCopy;
-        ArrayList<Player> defeatedPlayersListCopy;
-        synchronized (this) {
-            activePlayerListCopy = new ArrayList<>(activePlayerList);
-            defeatedPlayersListCopy = new ArrayList<>(defeatedPlayersList);
-        }
-            for (Player player : activePlayerListCopy) {
-                player.toDTO();
-            }
-            for (Player player : defeatedPlayersListCopy) {
-                player.toDTO();
-        }
-        gameContextBean.toDTO();
+    @Override
+    public void toDTO() {
+        //There are no DTO attributes
     }
 
-    public void toEntity(){
+    @Override
+    public void toEntity() {
+        attributeExtractorVisitor.toEntity();
         flightBoard.toEntity();
-        for(Player player : activePlayerList){
+        for (Player player : activePlayerList) {
             player.toEntity();
         }
-        for(Player player : defeatedPlayersList){
+        for (Player player : defeatedPlayersList) {
             player.toEntity();
         }
         gameContextBean.toEntity();
@@ -131,6 +116,15 @@ public class Game implements Serializable,Cloneable {
         return flightBoard;
     }
 
+    /**
+     * Sets the FlightBoard instance to be associated with the game.
+     * This should be used only by client classes.
+     *
+     * @param flightBoard the FlightBoard instance to be set for the game
+     */
+    public void setFlightBoard(FlightBoard flightBoard) {
+        this.flightBoard = flightBoard;
+    }
 
     /**
      * Retrieves the list of active players currently alive in the game.
@@ -143,17 +137,6 @@ public class Game implements Serializable,Cloneable {
     public synchronized ArrayList<Player> getActivePlayerList() {
         return activePlayerList;
     }
-
-    /**
-     * Sets the FlightBoard instance to be associated with the game.
-     * This should be used only by client classes.
-     *
-     * @param flightBoard the FlightBoard instance to be set for the game
-     */
-    public void setFlightBoard(FlightBoard flightBoard) {
-        this.flightBoard = flightBoard;
-    }
-
 
     /**
      * Extracts player nicknames from the provided {@code InputCommand} object

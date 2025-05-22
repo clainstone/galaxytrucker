@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
@@ -8,7 +9,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 
-public class StructuralModule extends ShipComponent implements Serializable, Cloneable {
+public class StructuralModule extends ShipComponent implements Serializable, DtoTransformingCloneable {
 
     public StructuralModule(Side north, Side south, Side east, Side west) {
         super(north, south, east, west);

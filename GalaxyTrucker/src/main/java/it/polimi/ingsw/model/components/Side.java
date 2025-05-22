@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,7 +15,7 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 @JsonIgnoreProperties("exposed")
-public class Side implements Serializable, Cloneable {
+public class Side implements Serializable, DtoTransformingCloneable {
     private static final Logger logger = LogManager.getLogger(Side.class);
     private SideType type;
     private transient boolean exposed;
@@ -25,6 +26,8 @@ public class Side implements Serializable, Cloneable {
         this.type = type;
         this.exposed = false;
     }
+
+    @Override
     public Side clone() {
         try {
             Side clone = (Side) super.clone();

@@ -3,7 +3,6 @@ package it.polimi.ingsw.dto.dto.Player;
 import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.Deck.SmallDeck;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -32,10 +31,10 @@ public class PlayerHandDTO implements Serializable, Cloneable {
         this.watchedSmallDeck = watchedSmallDeck;
     }
 
-    public PlayerHand toEntity(){
+    public PlayerHand getEntity(){
         PlayerHand playerHand = new PlayerHand();
         playerHand.setCurrentTile(currentTile);
-        if(watchedSmallDeck!=null)  playerHand.setWatchedSmallDeck(watchedSmallDeck.toEntity());
+        if(watchedSmallDeck!=null)  playerHand.setWatchedSmallDeck(watchedSmallDeck.getEntity());
         return playerHand;
     }
 

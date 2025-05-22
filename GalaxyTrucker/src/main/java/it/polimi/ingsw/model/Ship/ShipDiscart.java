@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,7 +15,7 @@ import java.util.stream.Collectors;
  * Represents the discard zone of every ship. This class contains discarded components (lost) during the flight, and
  * booked components during the building phase.
  */
-public class ShipDiscart implements Serializable, Cloneable {
+public class ShipDiscart implements Serializable, DtoTransformingCloneable {
 
     private static Logger logger = LogManager.getLogger(ShipDiscart.class);
     private ArrayList<ShipComponent> components;
@@ -37,6 +38,7 @@ public class ShipDiscart implements Serializable, Cloneable {
         this.components = new ArrayList<>();
     }
 
+    @Override
     public ShipDiscart clone() {
         try{
            ShipDiscart clone = (ShipDiscart) super.clone();

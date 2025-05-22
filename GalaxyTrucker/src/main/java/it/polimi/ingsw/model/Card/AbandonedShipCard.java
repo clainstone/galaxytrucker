@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * @author Alessandro Palliccia
  */
-public class AbandonedShipCard extends AttributeCards implements Serializable {
+public class AbandonedShipCard extends AttributeCards {
     /**
      * Default constructor
      */
@@ -34,9 +34,9 @@ public class AbandonedShipCard extends AttributeCards implements Serializable {
     }
 
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         AbandonedShipCardDTO dto = new AbandonedShipCardDTO();
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

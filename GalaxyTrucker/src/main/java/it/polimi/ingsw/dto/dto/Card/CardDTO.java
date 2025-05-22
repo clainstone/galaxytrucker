@@ -2,7 +2,6 @@ package it.polimi.ingsw.dto.dto.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Card.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -76,20 +75,18 @@ public abstract class CardDTO implements Serializable, Cloneable {
      * Creates and populates a new {@link Card} instance with the values from this {@code CardDTO}.
      * @return a new {@code Card} instance populated with the values from this {@code CardDTO}
      */
-    public abstract Card toEntity();
+    public abstract Card getEntity();
 
     /**
      * Populates the given {@link Card} instance with the values from this {@code CardDTO}.
      *
      * @param card the {@code Card} instance to populate
-     * @return the populated {@code Card} instance
      */
-    protected Card toEntity(Card card) {
+    protected void populateEntity(Card card) {
         card.setName(this.name);
         card.setLevel(this.level);
         card.setIsTrialRunCard(this.isTrialRunCard);
         card.setUniqueID(this.uniqueID);
-        return card;
     }
 
     public CardDTO clone() {

@@ -2,6 +2,8 @@ package it.polimi.ingsw.model.Board;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ComponentPool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -12,7 +14,7 @@ import java.util.Random;
  * @author alessandro
  */
 @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.PUBLIC_ONLY)
-public class Dice implements Serializable, Cloneable {
+public class Dice implements Serializable, DtoTransformingCloneable {
 
     private Integer currValue;
     private static final Logger logger = LogManager.getLogger(Dice.class);

@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * @author Alessandro Palliccia
  */
-public class CombatZoneCard extends Card implements Serializable {
+public class CombatZoneCard extends Card {
     private Criterion firstCriterion;
     private Criterion secondCriterion;
     private Criterion thirdCriterion;
@@ -79,15 +79,15 @@ public class CombatZoneCard extends Card implements Serializable {
     }
 
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         CombatZoneCardDTO dto = new CombatZoneCardDTO();
         dto.setFirstCriterion(firstCriterion);
         dto.setSecondCriterion(secondCriterion);
         dto.setThirdCriterion(thirdCriterion);
-        dto.setFirstPenalty(firstPenalty.toDTO());
-        dto.setSecondPenalty(secondPenalty.toDTO());
-        dto.setThirdPenalty(thirdPenalty.toDTO());
-        super.toDTO(dto);
+        dto.setFirstPenalty(firstPenalty.getDTO());
+        dto.setSecondPenalty(secondPenalty.getDTO());
+        dto.setThirdPenalty(thirdPenalty.getDTO());
+        super.populateDTO(dto);
         return dto;
     }
 }
