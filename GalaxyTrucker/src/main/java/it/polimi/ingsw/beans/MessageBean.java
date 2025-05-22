@@ -21,7 +21,12 @@ import java.io.Serializable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
     private Game game;
+
+    //This is used only by the network module to send a message to a specific player.
     private String receiver;
+
+    //If the playerState, the prompt, the commandregistry, the status code or the messageID are not null then are updated
+    //only for the prompt receiver. See **singlePlayerUpdate** method in ViewModelUpdater class.
     private String promptReceiver;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;
@@ -41,7 +46,6 @@ public class MessageBean implements Serializable {
     //Left component, it goes back in the component pool (uncovered tiles)
     private ShipComponent leftComponent;
     private GameContextBean gameContextBean;
-    private Ship ship;
 
     //This is used to trigger timer in the view
     private Boolean triggerTimer;
@@ -88,7 +92,7 @@ public class MessageBean implements Serializable {
     /**
      * Class constructor that does not need a Player object, but only the nickname.
      *
-     * @param nickname the nickname of the player receiving this Message
+     * @param nickname the nickname of the player receiving this Message. This method sets the prompt receiver
      */
     public MessageBean(String nickname) {
         this.promptReceiver = nickname;
@@ -107,6 +111,10 @@ public class MessageBean implements Serializable {
         return drawnUncoveredTile;
     }
 
+    /**
+     * Sets the drawn uncovered tile component. This will be used to update the local model of the client
+     * @param drawnUncoveredTile the drawn-uncovered tile component to be updated in the local model of the client.
+     */
     public void setDrawnUncoveredTile(ShipComponent drawnUncoveredTile) {
         this.drawnUncoveredTile = drawnUncoveredTile;
     }
@@ -115,6 +123,10 @@ public class MessageBean implements Serializable {
         return drawnCoveredTile;
     }
 
+    /**
+     * Sets the drawn covered tile component. This will be used to update the local model of the client
+     * @param drawnCoveredTile the drawn-covered tile component to be updated in the local model of the client.
+     */
     public void setDrawnCoveredTile(ShipComponent drawnCoveredTile) {
         this.drawnCoveredTile = drawnCoveredTile;
     }
@@ -129,7 +141,7 @@ public class MessageBean implements Serializable {
 
 
     /**
-     * Gets the current GameContextBean used to memorize temporary variables like cards processing status
+     * Gets the current GameContextBean used to memorize temporary variables like cardsLevelTwo processing status
      */
     public GameContextBean getGameContextBean() {
         return gameContextBean;

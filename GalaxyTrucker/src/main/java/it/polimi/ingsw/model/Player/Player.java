@@ -478,7 +478,7 @@ public class Player implements Serializable, Cloneable {
     }
 
     /**
-     * Determines whether the player has accepted a reward, this is used in Enemies cards
+     * Determines whether the player has accepted a reward, this is used in Enemies cardsLevelTwo
      *
      * @return true if the player has accepted the reward, false otherwise.
      */

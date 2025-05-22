@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Abstraction that describes cards that have attributes in common
+ * Abstraction that describes cardsLevelTwo that have attributes in common
  *
  * @author Alessandro Palliccia
  */

@@ -12,7 +12,7 @@ import java.io.Serializable;
 
 
 /**
- * Abstract Data Transfer Object for cards.
+ * Abstract Data Transfer Object for cardsLevelTwo.
  * Encapsulates the basic properties shared by all card types for data transfer between application layers.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "name", visible = true)

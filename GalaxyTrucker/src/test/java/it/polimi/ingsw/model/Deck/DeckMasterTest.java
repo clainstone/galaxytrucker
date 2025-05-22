@@ -12,7 +12,7 @@ public class DeckMasterTest {
 
     @Test
     public void createCardsTest(){
-        String stdPath = "src/main/resources/cards";
+        String stdPath = "src/main/resources/cardsLevelTwo";
         Set<String> fileSet = listFilesUsingJavaIO(stdPath);
         for (String file : fileSet) {
             System.out.println(file);
@@ -41,7 +41,7 @@ public class DeckMasterTest {
     @Test
     public void TestgenerateTrialDeck(){
         DeckMaster deck = new DeckMaster();
-        SmallDeck smalldeck = deck.generateTrialDeck();
+        SmallDeck smalldeck = deck.getTrialDeck();
         for(Card card: smalldeck.getCards()){
             System.out.println(card.getName());
         }

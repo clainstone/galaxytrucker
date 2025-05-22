@@ -48,7 +48,7 @@ public class Game implements Serializable,Cloneable {
         createPlayers();
         flightBoard = new FlightBoard(isTrial, this);
         gameContextBean = new GameContextBean();
-        attributeExtractorVisitor = new AttributeExtractorVisitor(this);
+        attributeExtractorVisitor = new AttributeExtractorVisitor();
 
         logger.debug("The game has been created");
     }

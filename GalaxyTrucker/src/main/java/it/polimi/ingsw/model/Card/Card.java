@@ -45,7 +45,7 @@ public abstract class Card implements Serializable {
      */
     private boolean isTrialRunCard;
     /**
-     *  Represents the unique ID o a Card between all cards of the game
+     *  Represents the unique ID o a Card between all cardsLevelTwo of the game
      */
     private String uniqueID;
     /**

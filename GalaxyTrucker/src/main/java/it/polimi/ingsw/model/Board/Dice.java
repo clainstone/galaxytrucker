@@ -15,7 +15,7 @@ import java.util.Random;
 public class Dice implements Serializable, Cloneable {
 
     private Integer currValue;
-    private static Logger logger = LogManager.getLogger(Dice.class);
+    private static final Logger logger = LogManager.getLogger(Dice.class);
 
 
     /**
