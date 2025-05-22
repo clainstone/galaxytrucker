@@ -24,9 +24,9 @@ public class PlanetCardDTO extends AttributeCardsDTO implements Serializable, Cl
         return planets != null ? planets.size() : 0;
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         PlanetCard card = new PlanetCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setPlanets(this.planets);
         return card;
     }

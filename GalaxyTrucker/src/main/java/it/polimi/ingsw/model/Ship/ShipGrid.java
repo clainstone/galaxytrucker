@@ -10,6 +10,8 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.components.*;
@@ -28,8 +30,8 @@ import java.util.stream.Collectors;
  * @author Alessandro Palliccia, Pietro Pallotta
  */
 @JsonIgnoreProperties("configuration")
-public class ShipGrid implements Serializable, Cloneable {
-
+public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    private static final Logger logger = LogManager.getLogger(ShipGrid.class);
     private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
 
@@ -37,7 +39,7 @@ public class ShipGrid implements Serializable, Cloneable {
     private final int WIDTH = 7;
 
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
-    private static final Logger logger = LogManager.getLogger(ShipGrid.class);
+
 
     private ArrayList<Cannon> cannons;
     private ArrayList<Cabin> cabins;
@@ -81,6 +83,8 @@ public class ShipGrid implements Serializable, Cloneable {
     }
     public ShipGrid() {
     }
+
+    @Override
     public ShipGrid clone() {
         try {
 
@@ -133,10 +137,7 @@ public class ShipGrid implements Serializable, Cloneable {
         }
     }
 
-    /**
-     * Converts the main configuration grid to a serializable format by removing Optional wrappers.
-     * Creates a new 2D ArrayList where Optional.empty() is replaced with null values.
-     */
+    @Override
     public void toDTO() {
         ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
 
@@ -153,10 +154,9 @@ public class ShipGrid implements Serializable, Cloneable {
         }
         configurationNoOptional = res;
     }
-    /**
-     * Converts the serializable configuration grid back to the main configuration with Optional wrappers.
-     * Creates a new 2D ArrayList where null values are replaced with Optional.empty() and.
-     */
+
+
+    @Override
     public void toEntity() {
         ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {

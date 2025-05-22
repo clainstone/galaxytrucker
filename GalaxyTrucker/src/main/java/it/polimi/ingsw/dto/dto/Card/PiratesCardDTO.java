@@ -25,9 +25,9 @@ public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, C
     }
 
     @Override
-    public Card toEntity() {
+    public Card getEntity() {
         PiratesCard card = new PiratesCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setShotsList(this.shotsList);
         return card;
     }

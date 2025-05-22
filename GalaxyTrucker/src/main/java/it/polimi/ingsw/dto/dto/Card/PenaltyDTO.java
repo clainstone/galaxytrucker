@@ -1,6 +1,5 @@
 package it.polimi.ingsw.dto.dto.Card;
 
-import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.model.Card.CannonFire;
 import it.polimi.ingsw.model.Card.Penalty;
 import it.polimi.ingsw.model.Card.PenaltyType;
@@ -56,7 +55,7 @@ public class PenaltyDTO implements Serializable, Cloneable {
         this.shotsList = shotsList;
     }
 
-    public Penalty toEntity() {
+    public Penalty getEntity() {
         Penalty penalty = new Penalty();
         penalty.setType(type);
         penalty.setLostItems(lostItems);

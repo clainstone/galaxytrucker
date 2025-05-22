@@ -1,14 +1,15 @@
 package it.polimi.ingsw.controller.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
 import it.polimi.ingsw.model.Card.*;
-import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 /**
  * A visitor class designed to extract specific attributes from various Card subtypes.
@@ -18,7 +19,7 @@ import java.util.ArrayList;
  * This is usually used to store information about the current card.
  */
 @JsonIgnoreProperties(value = {" penaltyList"})
-public class AttributeExtractorVisitor implements Serializable {
+public class AttributeExtractorVisitor implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;
@@ -41,21 +42,48 @@ public class AttributeExtractorVisitor implements Serializable {
 
     }
 
+    @Override
+    public AttributeExtractorVisitor clone() {
+        try {
+            toDTO();
+
+            AttributeExtractorVisitor clone = (AttributeExtractorVisitor) super.clone();
+            clone.name = this.name;
+            clone.level = this.level;
+            clone.isTrialRunCard = this.isTrialRunCard;
+            clone.uniqueID = this.uniqueID;
+            clone.lostDays = this.lostDays;
+            clone.gainedCredits = this.gainedCredits;
+            clone.lostCrewMembers = this.lostCrewMembers;
+            clone.requiredCannonStrength = this.requiredCannonStrength;
+            clone.requiredCrewMembers = this.requiredCrewMembers;
+            clone.lostGoods = this.lostGoods;
+            if (planetList != null) clone.planetList = new ArrayList<>(this.planetList);
+            if (criterionList != null) clone.criterionList = new ArrayList<>(this.criterionList);
+            if (this.penaltyListDTO != null)
+                clone.penaltyListDTO = this.penaltyListDTO.stream().map(PenaltyDTO::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (shotsList != null) clone.shotsList = new ArrayList<>(this.shotsList);
+            if (meteorList != null) clone.meteorList = new ArrayList<>(this.meteorList);
+            if (goodsList != null) clone.goodsList = new ArrayList<>(this.goodsList);
+            return clone;
+
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
     public void toDTO() {
         if (penaltyList != null) {
-            penaltyListDTO = new ArrayList<>();
-            for (Penalty penalty : penaltyList) {
-                penaltyListDTO.add(penalty.toDTO());
-            }
+            penaltyListDTO = penaltyList.stream().map(Penalty::getDTO).collect(Collectors.toCollection(ArrayList::new));
         }
     }
 
+    @Override
     public void toEntity() {
         if (penaltyListDTO != null) {
-            penaltyList = new ArrayList<>();
-            for (PenaltyDTO penaltyDTO : penaltyListDTO) {
-                penaltyList.add(penaltyDTO.toEntity());
-            }
+            penaltyList = penaltyListDTO.stream().map(PenaltyDTO::getEntity).collect(Collectors.toCollection(ArrayList::new));
         }
     }
 
@@ -93,9 +121,11 @@ public class AttributeExtractorVisitor implements Serializable {
         this.level = combatZoneCard.getLevel();
         this.uniqueID = combatZoneCard.getUniqueID();
         this.isTrialRunCard = combatZoneCard.isTrialRunCard();
+        this.criterionList = new ArrayList<>();
         this.criterionList.add(combatZoneCard.getFirstCriterion());
         this.criterionList.add(combatZoneCard.getSecondCriterion());
         this.criterionList.add(combatZoneCard.getThirdCriterion());
+        this.penaltyList = new ArrayList<>();
         this.penaltyList.add(combatZoneCard.getFirstPenalty());
         this.penaltyList.add(combatZoneCard.getSecondPenalty());
         this.penaltyList.add(combatZoneCard.getThirdPenalty());

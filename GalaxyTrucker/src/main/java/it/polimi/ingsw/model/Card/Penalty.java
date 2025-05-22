@@ -9,7 +9,7 @@ import java.util.Optional;
 /**
  * @author Alessandro Palliccia
  */
-public class Penalty implements Serializable {
+public class Penalty  {
 
     private PenaltyType type;
     private Optional<Integer> lostItems;
@@ -51,7 +51,7 @@ public class Penalty implements Serializable {
         this.shotsList = shotsList;
     }
 
-    public PenaltyDTO toDTO() {
+    public PenaltyDTO getDTO() {
         PenaltyDTO dto = new PenaltyDTO();
         dto.setType(type);
         if (lostItems != null) dto.setLostItems(lostItems.orElse(null));

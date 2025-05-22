@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
  *
  * @author Giosia Pacilli
  */
-public class ComponentPool implements Serializable, Cloneable {
+public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
@@ -33,6 +34,8 @@ public class ComponentPool implements Serializable, Cloneable {
         createComponents();
     }
     public ComponentPool() {}
+
+    @Override
     public ComponentPool clone() {
         try {
             ComponentPool clone = (ComponentPool) super.clone();

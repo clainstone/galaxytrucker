@@ -28,7 +28,7 @@ public class CardTest {
         }
 
         @Override
-        public CardDTO toDTO() {
+        public CardDTO getDTO() {
             return null;
         }
     }

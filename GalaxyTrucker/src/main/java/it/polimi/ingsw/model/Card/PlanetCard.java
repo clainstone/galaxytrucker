@@ -12,7 +12,7 @@ import java.util.ArrayList;
 /**
  * @author Alessandro Palliccia
  */
-public class PlanetCard extends AttributeCards implements Serializable {
+public class PlanetCard extends AttributeCards  {
     private ArrayList<Planet> planets;
 
     public PlanetCard() {}
@@ -43,10 +43,10 @@ public class PlanetCard extends AttributeCards implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         PlanetCardDTO dto = new PlanetCardDTO();
         dto.setPlanets(planets);
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.model.Ship.*;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,17 +19,18 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Player class
+ *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties({"playerHand, playerIsOnline"})
-public class Player implements Serializable, Cloneable {
+@JsonIgnoreProperties({"hand, playerIsOnline"})
+public class Player implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(Player.class);
 
     private final Lock PLAYER_LOCK = new ReentrantLock();
 
     private Ship ship;
-    private transient PlayerHand hand;
 
+    private transient PlayerHand hand;
     private PlayerHandDTO playerHandDTO;
 
     private ShipComponent lastPlacedComponent;
@@ -71,9 +74,11 @@ public class Player implements Serializable, Cloneable {
     public Player() {
     }
 
+    @Override
     public Player clone() {
         synchronized (PLAYER_LOCK) {
             try {
+
                 toDTO();
 
                 Player clone = (Player) super.clone();
@@ -111,26 +116,17 @@ public class Player implements Serializable, Cloneable {
     }
 
 
-    /**
-     * Converts the Player's internal state to a Data Transfer Object (DTO) format.
-     * This method transforms the ship and player hand into their respective DTO representations,
-     * preparing them for serialization.
-     */
-    public void toDTO(){
+    @Override
+    public void toDTO() {
         synchronized (PLAYER_LOCK) {
-            ship.toDTO();
-            playerHandDTO = hand.toDTO();
+            playerHandDTO = hand.getDTO();
         }
     }
 
-    /**
-     * Converts the stored DTO format back to the entity objects.
-     * This method reconstructs the ship and player hand from their DTO representations,
-     * restoring the transient fields after deserialization.
-     */
-    public void toEntity(){
+    @Override
+    public void toEntity() {
         ship.toEntity();
-        hand = playerHandDTO.toEntity();
+        hand = playerHandDTO.getEntity();
     }
 
     /**
@@ -145,17 +141,6 @@ public class Player implements Serializable, Cloneable {
     }
 
     /**
-     * Updates the player's online status.
-     *
-     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
-     */
-    public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
-        synchronized (PLAYER_LOCK) {
-            this.playerIsOnline = playerIsOnline;
-        }
-    }
-
-    /**
      * Getter of the player's name
      *
      * @return a copy of the player's nickname
@@ -163,7 +148,6 @@ public class Player implements Serializable, Cloneable {
     public String getNickname() {
         return nickname;
     }
-
 
     /**
      * @return the number of credits of the player
@@ -185,7 +169,6 @@ public class Player implements Serializable, Cloneable {
         }
     }
 
-
     /**
      * @return the reference to the ship of the player
      */
@@ -202,7 +185,6 @@ public class Player implements Serializable, Cloneable {
         this.ship = ship;
     }
 
-
     /**
      * @return the hand of the player
      */
@@ -218,6 +200,17 @@ public class Player implements Serializable, Cloneable {
     public boolean getPlayerIsOnline() {
         synchronized (PLAYER_LOCK) {
             return playerIsOnline;
+        }
+    }
+
+    /**
+     * Updates the player's online status.
+     *
+     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
+     */
+    public synchronized void setPlayerIsOnline(boolean playerIsOnline) {
+        synchronized (PLAYER_LOCK) {
+            this.playerIsOnline = playerIsOnline;
         }
     }
 
@@ -323,19 +316,6 @@ public class Player implements Serializable, Cloneable {
     }
 
     /**
-     * Updates the temporary goods associated with the player.
-     * These goods remain in this temporary storage until the player decides how to arrange them
-     * in the available cargo bays or until they are lost due to insufficient storage capacity.
-     *
-     * @param temporaryGoods the list of goods to be temporarily assigned to the player
-     */
-    public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
-        synchronized (PLAYER_LOCK) {
-            this.temporaryGoods = temporaryGoods;
-        }
-    }
-
-    /**
      * Retrieves the list of temporary goods associated with the player.
      * Temporary goods are items that the player has not yet placed
      * in their available storage or allocated within their ship.
@@ -345,6 +325,19 @@ public class Player implements Serializable, Cloneable {
     public ArrayList<Goods> getTemporaryGoods() {
         synchronized (PLAYER_LOCK) {
             return temporaryGoods;
+        }
+    }
+
+    /**
+     * Updates the temporary goods associated with the player.
+     * These goods remain in this temporary storage until the player decides how to arrange them
+     * in the available cargo bays or until they are lost due to insufficient storage capacity.
+     *
+     * @param temporaryGoods the list of goods to be temporarily assigned to the player
+     */
+    public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
+        synchronized (PLAYER_LOCK) {
+            this.temporaryGoods = temporaryGoods;
         }
     }
 
@@ -501,16 +494,12 @@ public class Player implements Serializable, Cloneable {
 
     /**
      * Retrieves the player lock associated with this class
+     *
      * @return the object used as a lock for synchronization
      */
-    public Lock getLock(){
+    public Lock getLock() {
         return PLAYER_LOCK;
     }
-
-
-
-
-
 
 
 }

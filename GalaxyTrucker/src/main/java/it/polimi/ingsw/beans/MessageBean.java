@@ -182,7 +182,7 @@ public class MessageBean implements Serializable {
     }
 
     public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
-        this.attributeExtractorVisitor = attributeExtractorVisitor;
+        this.attributeExtractorVisitor = attributeExtractorVisitor.clone();
     }
 
     public Player getPlayer() {

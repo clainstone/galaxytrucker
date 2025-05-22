@@ -14,7 +14,7 @@ import java.util.ArrayList;
 /**
  * @author Alessandro Palliccia
  */
-public class SmugglersCard extends AttributeCards implements Serializable {
+public class SmugglersCard extends AttributeCards  {
     private ArrayList<Goods> goodsList;
 
     public void setGoodsList(ArrayList<Goods> goodsList) {
@@ -39,10 +39,10 @@ public class SmugglersCard extends AttributeCards implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         SmugglersCardDTO dto = new SmugglersCardDTO();
         dto.setGoodsList(goodsList);
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

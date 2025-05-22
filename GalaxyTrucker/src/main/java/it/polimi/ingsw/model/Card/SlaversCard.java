@@ -12,7 +12,7 @@ import java.io.Serializable;
 /**Represents the slavers Card
  * @author Alessandro Palliccia
  */
-public class SlaversCard extends AttributeCards implements Serializable {
+public class SlaversCard extends AttributeCards  {
     /**
      * Default constructor
      */
@@ -33,9 +33,9 @@ public class SlaversCard extends AttributeCards implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         SlaversCardDTO dto = new SlaversCardDTO();
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

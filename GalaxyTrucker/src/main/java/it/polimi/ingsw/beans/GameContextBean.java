@@ -2,7 +2,10 @@ package it.polimi.ingsw.beans;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
-import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.Planet;
+import it.polimi.ingsw.model.DtoStateConvertible;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Player.RocketColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +20,7 @@ import java.util.HashMap;
  * as the game progresses through different phases.
  */
 @JsonIgnoreProperties("currentCard")
-public class GameContextBean implements Serializable, Cloneable {
+public class GameContextBean implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
 
     private static Logger logger = LogManager.getLogger(GameContextBean.class);
     private String firstDeckHolder;
@@ -38,6 +41,7 @@ public class GameContextBean implements Serializable, Cloneable {
     @Override
     public synchronized GameContextBean clone() {
         try {
+
             toDTO();
 
             GameContextBean clone = (GameContextBean) super.clone();
@@ -73,16 +77,17 @@ public class GameContextBean implements Serializable, Cloneable {
         }
     }
 
-
+    @Override
     public synchronized void toDTO() {
         if (currentCard != null) {
-            currentCardDTO = currentCard.toDTO();
+            currentCardDTO = currentCard.getDTO();
         }
     }
 
+    @Override
     public void toEntity() {
         if (currentCardDTO != null) {
-            currentCard = currentCardDTO.toEntity();
+            currentCard = currentCardDTO.getEntity();
         }
     }
 
@@ -145,7 +150,6 @@ public class GameContextBean implements Serializable, Cloneable {
     public void setRemainingPlanet(HashMap<Integer, Planet> remainingPlanet) {
         this.remainingPlanet = remainingPlanet;
     }
-
 
 
     public ArrayList<RocketColor> getRemainingRocketColor() {

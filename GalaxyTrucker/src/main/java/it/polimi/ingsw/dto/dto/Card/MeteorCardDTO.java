@@ -20,9 +20,9 @@ public class MeteorCardDTO extends CardDTO implements Serializable, Cloneable {
         return meteorsList;
     }
 
-    public Card toEntity(){
+    public Card getEntity(){
         MeteorCard card = new MeteorCard();
-        super.toEntity(card);
+        super.populateEntity(card);
         card.setMeteorsList(this.meteorsList);
         return card;
     }

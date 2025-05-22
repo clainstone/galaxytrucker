@@ -8,9 +8,9 @@ import java.io.Serializable;
 public class SabotageCardDTO extends CardDTO implements Serializable, Cloneable {
     public SabotageCardDTO() {}
 
-    public Card toEntity(){
+    public Card getEntity(){
         SabotageCard  sabotageCard = new SabotageCard();
-        super.toEntity(sabotageCard);
+        super.populateEntity(sabotageCard);
         return sabotageCard;
     }
 

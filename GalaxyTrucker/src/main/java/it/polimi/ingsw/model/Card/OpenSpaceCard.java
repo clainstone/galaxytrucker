@@ -11,7 +11,7 @@ import java.io.Serializable;
 /**
  * @author Alessandro Palliccia
  */
-public class OpenSpaceCard extends Card implements Serializable {
+public class OpenSpaceCard extends Card  {
 
     public OpenSpaceCard() {}
 
@@ -30,9 +30,9 @@ public class OpenSpaceCard extends Card implements Serializable {
         printVisitor.visit(this);
     }
 
-    public CardDTO toDTO(){
+    public CardDTO getDTO(){
         OpenSpaceCardDTO dto = new OpenSpaceCardDTO();
-        super.toDTO(dto);
+        super.populateDTO(dto);
         return dto;
     }
 }

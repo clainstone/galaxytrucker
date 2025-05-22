@@ -1,7 +1,6 @@
 package it.polimi.ingsw.dto.dto.Deck;
 
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
-import it.polimi.ingsw.model.Card.CardLevel;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 
 import java.io.Serializable;
@@ -26,9 +25,9 @@ public class SmallDeckDTO implements Cloneable, Serializable {
         this.cards = cards;
     }
 
-    public SmallDeck toEntity() {
+    public SmallDeck getEntity() {
         SmallDeck smallDeck = new SmallDeck();
-        if (cards != null) smallDeck.setCards(this.cards.stream().map(CardDTO::toEntity).collect(Collectors.toCollection(ArrayList::new)));
+        if (cards != null) smallDeck.setCards(this.cards.stream().map(CardDTO::getEntity).collect(Collectors.toCollection(ArrayList::new)));
         return smallDeck;
     }
 

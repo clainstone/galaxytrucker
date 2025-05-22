@@ -10,9 +10,9 @@ public class StardustCardDTO extends CardDTO implements Serializable, Cloneable 
     }
 
     @Override
-    public Card toEntity() {
+    public Card getEntity() {
        StardustCard card = new StardustCard();
-       super.toEntity(card);
+       super.populateEntity(card);
        return card;
     }
 
