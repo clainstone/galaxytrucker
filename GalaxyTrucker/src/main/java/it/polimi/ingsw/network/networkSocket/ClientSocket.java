@@ -2,6 +2,7 @@ package it.polimi.ingsw.network.networkSocket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.PlayerView;
@@ -13,6 +14,18 @@ import java.net.Socket;
 import java.rmi.RemoteException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+/**
+ * BUT WHAT ABOUT THE CLIENT SOCKET, if you're starting reading from here, I suggest returning from the socket server, since this is the order I am writing with
+ * well this class is a bit of a mess it has 4 constructs, 3 of them are unused, WHY NOT DELETING THEM?, beacuse you never know, also the listen method is useless.
+ *
+ * we only use 4 methods here, the most important is execute(command), very simple, takes a command, serializes it, sends it back to the server(which was waiting for that command),
+ * wait for the MessageUpdate from the server, so the client deserializes it and call UpdateViewModel
+ *
+ * HOPE THESE FEW COMMENTS HELPED THE READER TO UNDERSTAND THE SOCKET'S WORLD, IF STILL IN DOUBT AND NEED SOME MORE INFORMATION DON'T BE AFRAID TO ASK ;)
+ */
+
+
 
 public class ClientSocket implements VirtualViewSocket{
     //private final VIrtualServerSocket serverSocket;
@@ -45,7 +58,7 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-
+        //mapper.registerModule(new Jdk8Module());
         this.playerView = view;
         //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
@@ -82,6 +95,8 @@ public class ClientSocket implements VirtualViewSocket{
     public String getNickname() {
         return nickname;
     }
+
+
     @Override
     public void execute(InputCommand command) throws IOException {
         //qui parte la deserilizzazione del comando in string
