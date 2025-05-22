@@ -48,7 +48,6 @@ public class PrintVisitor {
     private final String BATTERY = "\uD83D\uDD0B";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
-    private final String ORANGE_CIRCLE = "\uD83D\uDFE0";
 
     private final String RED_BACKGROUND = "\u001B[41m";
     private final String GREEN_BACKGROUND = "\u001B[42m";
