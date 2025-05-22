@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
@@ -329,6 +330,98 @@ public class ShipGridTest {
         ShipComponent cannon = shipGrid.getComponentAt(coordinates).get();
         cannon.setIsSoldered(true);
         assertThrows(SolderedComponentException.class, () -> shipGrid.removeComponentAt(coordinates));
+    }
+
+    @Test
+    public void testSetComponentAt_validCase() throws Exception {
+        Coordinates coordinates = new Coordinates(0, 2);
+        Cannon cannon = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
+        shipGrid.setComponentAt(coordinates, cannon);
+
+        Optional<ShipComponent> result = shipGrid.getComponentAt(coordinates);
+        assertTrue(result.isPresent());
+        assertEquals(cannon, result.get());
+        assertEquals(coordinates, cannon.getCoordinates());
+        assertTrue(shipGrid.getCannons().contains(cannon));
+    }
+
+    @Test
+    public void testSetComponentAt_busyCoordinates() throws Exception {
+        Coordinates coordinates = new Coordinates(3, 3);
+        Cannon cannon = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
+        assertThrows(BusyException.class, () -> shipGrid.setComponentAt(coordinates, cannon));
+    }
+
+    @Test
+    public void testSetComponentAt_invalidCoordinates() {
+        Coordinates invalidCoordinates = new Coordinates(-1, 0);
+        Cannon cannon = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
+        assertThrows(InvalidIndexException.class, () -> shipGrid.setComponentAt(invalidCoordinates, cannon));
+    }
+
+    @Test
+    public void testSetComponentAt_nullComponent() {
+        Coordinates coordinates = new Coordinates(0, 0);
+        assertThrows(NullPointerException.class, () -> shipGrid.setComponentAt(coordinates, null));
+    }
+
+    @Test
+    public void testRotateComponentAt() throws Exception {
+        Coordinates validCannonCoords = new Coordinates(3, 3);
+        Coordinates emptyCoords = new Coordinates(1, 1);
+        Coordinates outOfBoundsCoords = new Coordinates(10, 10);
+        Coordinates solderedCoords = new Coordinates(2, 1);
+
+        Optional<ShipComponent> before = shipGrid.getComponentAt(validCannonCoords);
+        SideType originalNorth = before.get().getNorth().getType();
+
+        shipGrid.rotateComponentAt(validCannonCoords, RotateDirection.CLOCKWISE, 90); //il nord diventa est
+        Optional<ShipComponent> after = shipGrid.getComponentAt(validCannonCoords);
+        assertEquals(originalNorth, after.get().getEast().getType());
+
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.rotateComponentAt(emptyCoords, RotateDirection.CLOCKWISE, 90));
+
+        ShipComponent solderedCabin = shipGrid.getComponentAt(solderedCoords).get();
+        solderedCabin.setIsSoldered(true);
+        assertThrows(SolderedComponentException.class, () -> shipGrid.rotateComponentAt(solderedCoords, RotateDirection.CLOCKWISE, 90));
+        solderedCabin.setIsSoldered(false);
+
+        assertThrows(InvalidIndexException.class, () -> shipGrid.rotateComponentAt(outOfBoundsCoords, RotateDirection.CLOCKWISE, 90));
+    }
+
+    @Test
+    public void testInitializeAndGetForbiddenCoordinates() {
+        Boolean[][] expectedTrial = {
+                {true, true, true, false, true, true, true},
+                {true, true, false, false, false, true, true},
+                {true, false, false, false, false, false, true},
+                {true, false, false, false, false, false, true},
+                {true, false, false, true, false, false, true}
+        };
+
+        ShipGrid trialShip = new ShipGrid(true);
+        ArrayList<ArrayList<Boolean>> trialForbidden = trialShip.getForbiddenCoordinates();
+        for (int y = 0; y < 5; y++) {
+            for (int x = 0; x < 7; x++) {
+                assertEquals(expectedTrial[y][x], trialForbidden.get(y).get(x));
+            }
+        }
+
+        Boolean[][] expectedNormal = {
+                {true, true, false, true, false, true, true},
+                {true, false, false, false, false, false, true},
+                {false, false, false, false, false, false, false},
+                {false, false, false, false, false, false, false},
+                {false, false, false, true, false, false, false}
+        };
+
+        ShipGrid normalShip = new ShipGrid(false);
+        ArrayList<ArrayList<Boolean>> normalForbidden = normalShip.getForbiddenCoordinates();
+        for (int y = 0; y < 5; y++) {
+            for (int x = 0; x < 7; x++) {
+                assertEquals(expectedNormal[y][x], normalForbidden.get(y).get(x));
+            }
+        }
     }
 
 }
