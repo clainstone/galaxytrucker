@@ -712,5 +712,31 @@ public class ShipGridTest {
         assertNull(shipGrid.isHitShot(Direction.LEFT, -1));  // fuori riga
     }
 
+    @Test
+    public void testIsConnectedToModulePurple() throws Exception {
+        Coordinates cabinCoords = new Coordinates(3, 1); //Purple Alien
+        Cabin cabin = (Cabin) shipGrid.getComponentAt(cabinCoords).orElseThrow();
+        assertTrue(shipGrid.isConnectedToModule(cabin, AlienColor.PURPLE));
+    }
 
+    @Test
+    public void testIsConnectedToModuleBrown() throws Exception {
+        Coordinates cabinCoords = new Coordinates(2, 2); //Brown Alien
+        Cabin cabin = (Cabin) shipGrid.getComponentAt(cabinCoords).orElseThrow();
+        assertTrue(shipGrid.isConnectedToModule(cabin, AlienColor.BROWN));
+    }
+
+    @Test
+    public void testIsConnectedToModuleWrongColor() throws Exception {
+        Coordinates cabinCoords = new Coordinates(2, 2); //Colore sbagliato
+        Cabin cabin = (Cabin) shipGrid.getComponentAt(cabinCoords).orElseThrow();
+        assertFalse(shipGrid.isConnectedToModule(cabin, AlienColor.PURPLE));
+    }
+
+    @Test
+    public void testIsConnectedToModuleNoAlienAdjacent() throws Exception {
+        Coordinates starterCabinCoords = new Coordinates(1, 2); //Non ha alienModule connessi
+        Cabin starterCabin = (Cabin) shipGrid.getComponentAt(starterCabinCoords).orElseThrow();
+        assertFalse(shipGrid.isConnectedToModule(starterCabin, AlienColor.PURPLE));
+    }
 }
