@@ -1265,7 +1265,8 @@ public class ShipGrid implements Serializable, Cloneable {
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
             try {
-                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
+                if (isConnectedToCabin(cabin))
+                    communicatingCabins.add(cabin);
             } catch (OutOfBoundException e) {
                 logger.error("Invalid behaviour");
             }
@@ -1280,7 +1281,7 @@ public class ShipGrid implements Serializable, Cloneable {
      * @return true if the given component is adjacent to a cabin; false otherwise
      * @throws OutOfBoundException if the component is outside the bounds of the ship grid
      */
-    private boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
+    public boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
         //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {
             Optional<ShipComponent> adjacent = getNorthComponent(component);

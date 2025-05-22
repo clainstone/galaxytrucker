@@ -834,4 +834,22 @@ public class ShipGridTest {
         assertFalse(shipGrid.isBrownAlienPresent());
         assertFalse(shipGrid.isPurpleAlienPresent());
     }
+
+    @Test
+    public void testGetCommunicatingCabins() throws Exception {
+        Coordinates starterCabinCoords = new Coordinates(1, 2);  // ID 4
+        Cabin starterCabin = (Cabin) shipGrid.getComponentAt(starterCabinCoords).orElseThrow();
+        Coordinates connectedCabinCoords = new Coordinates(2, 2); // ID 5
+        Cabin connectedCabin = (Cabin) shipGrid.getComponentAt(connectedCabinCoords).orElseThrow();
+        Coordinates isolatedCabinCoords = new Coordinates(3, 1);  // ID 2
+        Cabin isolatedCabin = (Cabin) shipGrid.getComponentAt(isolatedCabinCoords).orElseThrow();
+
+        ArrayList<Cabin> communicatingCabins = shipGrid.getCommunicatingCabins();
+        assertEquals(2, communicatingCabins.size());
+
+        assertEquals(communicatingCabins.getFirst(), starterCabin);
+        assertEquals(communicatingCabins.getLast(), connectedCabin);
+        assertFalse(communicatingCabins.contains(isolatedCabin));
+    }
+
 }
