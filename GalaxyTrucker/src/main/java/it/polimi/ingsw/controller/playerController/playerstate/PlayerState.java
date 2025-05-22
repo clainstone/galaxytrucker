@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -94,7 +95,7 @@ public abstract class PlayerState {
      *
      * @param messageBean the MessageBean object containing the message(deltas) to be sent.
      */
-    private void send(MessageBean messageBean) {
+    private void send(MessageBean messageBean){
         playerFiniteStateMachine.getGameController().sendMessage(messageBean);
     }
 

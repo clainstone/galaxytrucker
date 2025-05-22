@@ -201,7 +201,13 @@ public class Server {
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
-                // else caso socket, ancora da fare. DEVI AGGIUNGERE UN COLLEGAMENTO CON SOCKET SENNO NON SA DOVE INVIARE
+                try{
+                    if (socketServer.lookforPlayer(player)) {
+                        socketServer.sendUpdate(messageBean);
+                    }
+                } catch (JsonProcessingException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } else {
             logger.debug("This controller has been powered off");
@@ -215,7 +221,7 @@ public class Server {
      * @param players list of player names participating in the game
      * @param isTrial whether this is a trial game
      */
-    public void startGame(ArrayList<String> players, boolean isTrial) {
+    public void startGame(ArrayList<String> players, boolean isTrial) throws JsonProcessingException {
         // Create a command with game attributes
         ArrayList<String> attributesList = createGameAttributesList(players, isTrial);
         InputCommand inputCommand = new InputCommand();
@@ -228,7 +234,7 @@ public class Server {
      * Manages the lifecycle of a game session including controller setup,player registration.
      * @param players list of player names participating in the game
      */
-    private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) {
+    private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) throws JsonProcessingException {
         GameController gameController = new GameController(this);
         registerPlayersWithController(gameController, players);
         gameController.start(inputCommand);

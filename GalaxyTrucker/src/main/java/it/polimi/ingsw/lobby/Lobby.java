@@ -186,7 +186,7 @@ public class Lobby {
      * - Remove the lobby from the active lobby list.
      * - Initiate the game using the current player list and game type.
      */
-    private void startGame() {
+    private void startGame() throws JsonProcessingException {
         logger.debug("Starting game " + gameType + " with " + players.size() + " players");
 
         lobbyController.startGame(players, gameType);

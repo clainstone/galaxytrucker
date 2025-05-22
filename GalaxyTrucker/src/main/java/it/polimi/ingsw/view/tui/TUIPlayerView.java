@@ -162,7 +162,6 @@ public class TUIPlayerView implements PlayerView {
     }
 
     public void connectToSocket(InputCommand command) throws IOException {
-
         clientSocket.connect(command);
     }
 
