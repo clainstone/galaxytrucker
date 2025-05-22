@@ -538,6 +538,7 @@ public class ShipGridTest {
         Coordinates cargoBayCoordinates = new Coordinates(2, 1);
         Goods validGoodBlue = new Goods(GoodsColor.BLUE);
         Goods validGoodGreen = new Goods(GoodsColor.GREEN);
+        Goods validGoodYellow = new Goods(GoodsColor.YELLOW);
         Goods extraGoodYellow = new Goods(GoodsColor.YELLOW);
         Goods invalidGoodRed = new Goods(GoodsColor.RED);
         Coordinates alienModule = new Coordinates(3, 1);
@@ -545,8 +546,9 @@ public class ShipGridTest {
 
         shipGrid.addGoodAt(cargoBayCoordinates, validGoodBlue);
         shipGrid.addGoodAt(cargoBayCoordinates, validGoodGreen);
+        shipGrid.addGoodAt(cargoBayCoordinates, validGoodYellow);
         CargoBay bay = (CargoBay) shipGrid.getComponentAt(cargoBayCoordinates).get();
-        assertEquals(2, bay.getGoods().size());
+        assertEquals(3, bay.getGoods().size());
 
         assertThrows(BusyException.class, () -> shipGrid.addGoodAt(cargoBayCoordinates, extraGoodYellow));
         assertThrows(InvalidIndexException.class, () -> shipGrid.addGoodAt(cargoBayCoordinates, invalidGoodRed));
