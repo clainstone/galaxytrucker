@@ -2,18 +2,16 @@
   [null, null, null, null, null, null, null],
   [null, null,
     {
-      "name": "CARGO_BAY",
+      "name": "ALIEN_MODULE",
       "id": "1",
-      "loadType": "GOODS",
+      "loadType": "ALIEN",
       "isSoldered": false,
       "canBePutBack": true,
       "north": { "type": "SINGLE_CONNECTOR" },
-      "south": { "type": "SINGLE_CONNECTOR" },
-      "east": { "type": "SINGLE_CONNECTOR" },
-      "west": { "type": "SMOOTH" },
-      "capacity": 2,
-      "cargoHoldType": "NORMAL",
-      "goods": []
+      "south": { "type": "SMOOTH" },
+      "east": { "type": "SMOOTH" },
+      "west": { "type": "SINGLE_CONNECTOR" },
+      "color": "PURPLE"
     },
     {
       "name": "CABIN",
@@ -35,9 +33,9 @@
       "canBePutBack": true,
       "north": { "type": "SINGLE_CONNECTOR" },
       "south": { "type": "SMOOTH" },
-      "east": { "type": "SMOOTH" },
+      "east": { "type": "SINGLE_CONNECTOR" },
       "west": { "type": "SINGLE_CONNECTOR" },
-      "color": "PURPLE"
+      "color": "BROWN"
     },
     null,
     null
@@ -68,50 +66,8 @@
       "isStarter": false
     },
     {
-      "name": "ALIEN_MODULE",
-      "id": "6",
-      "loadType": "ALIEN",
-      "isSoldered": false,
-      "canBePutBack": true,
-      "north": { "type": "SINGLE_CONNECTOR" },
-      "south": { "type": "SMOOTH" },
-      "east": { "type": "SINGLE_CONNECTOR" },
-      "west": { "type": "SINGLE_CONNECTOR" },
-      "color": "BROWN"
-    },
-    null,
-    null,
-    null
-  ],
-  [null,
-    {
-      "name": "ENGINE",
-      "id": "7",
-      "loadType": "ENGINE",
-      "isSoldered": false,
-      "canBePutBack": true,
-      "north": { "type": "SINGLE_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "SMOOTH" },
-      "west": { "type": "SMOOTH" },
-      "isDouble": false
-    },
-    {
-      "name": "BATTERY",
-      "id": "8",
-      "loadType": "BATTERY",
-      "isSoldered": false,
-      "canBePutBack": true,
-      "north": { "type": "SMOOTH" },
-      "south": { "type": "SMOOTH" },
-      "east": { "type": "SINGLE_CONNECTOR" },
-      "west": { "type": "SMOOTH" },
-      "maxCharge": 2,
-      "currentCharge": 2
-    },
-    {
       "name": "CANNON",
-      "id": "9",
+      "id": "6",
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
@@ -123,7 +79,7 @@
     },
     {
       "name": "SHIELD",
-      "id": "10",
+      "id": "7",
       "loadType": "SHIELD",
       "isSoldered": false,
       "canBePutBack": true,
@@ -133,6 +89,37 @@
       "west": { "type": "SINGLE_CONNECTOR" },
       "protectedDirections": ["LEFT", "RIGHT"]
     },
+    null,
+    null
+  ],
+  [null,
+    {
+      "name": "ENGINE",
+      "id": "8",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "ENGINE_BACK" },
+      "east": { "type": "SMOOTH" },
+      "west": { "type": "SMOOTH" },
+      "isDouble": false
+    },
+    {
+      "name": "BATTERY",
+      "id": "9",
+      "loadType": "BATTERY",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SMOOTH" },
+      "south": { "type": "SMOOTH" },
+      "east": { "type": "SINGLE_CONNECTOR" },
+      "west": { "type": "SMOOTH" },
+      "maxCharge": 2,
+      "currentCharge": 2
+    },
+    null,
+    null,
     null,
     null
   ],

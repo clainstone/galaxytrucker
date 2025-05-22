@@ -859,10 +859,8 @@ public class ShipGrid implements Serializable, Cloneable {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
-
             if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
-
                 if (!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))) {
                     if (cargoBay.getGoods().size() >= cargoBay.getCapacity()){
                         throw new BusyException("Cargo bay is full");
@@ -1035,11 +1033,11 @@ public class ShipGrid implements Serializable, Cloneable {
         switch (direction) {
             case TOP:
                 searchCoordinates = new Coordinates(coordinate, 0);
-                shifter = CoordinatesShifter::shiftDown;
+                shifter = CoordinatesShifter::shiftUp;
                 break;
             case BOTTOM:
                 searchCoordinates = new Coordinates(coordinate, HEIGHT - 1);
-                shifter = CoordinatesShifter::shiftUp;
+                shifter = CoordinatesShifter::shiftDown;
                 break;
             case LEFT:
                 searchCoordinates = new Coordinates(0, coordinate);
@@ -1106,7 +1104,6 @@ public class ShipGrid implements Serializable, Cloneable {
      */
     boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException {
 
-        //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {
             Optional<ShipComponent> adjacent = getNorthComponent(component);
             if (adjacent.isPresent()) {
@@ -1120,7 +1117,7 @@ public class ShipGrid implements Serializable, Cloneable {
                 }
             }
         }
-        //WEST CHECK
+
         if (notAdjacentToWestBorder(component)) {
             Optional<ShipComponent> adjacent = getWestComponent(component);
             if (adjacent.isPresent()) {
@@ -1135,7 +1132,6 @@ public class ShipGrid implements Serializable, Cloneable {
             }
         }
 
-        //EAST CHECK
         if (notAdjacentToEastBorder(component)) {
             Optional<ShipComponent> adjacent = getEastComponent(component);
             if (adjacent.isPresent()) {
@@ -1150,7 +1146,6 @@ public class ShipGrid implements Serializable, Cloneable {
             }
         }
 
-        //SOUTH CHECK
         if (notAdjacentToSouthBorder(component)) {
             Optional<ShipComponent> adjacent = getSouthComponent(component);
             if (adjacent.isPresent()) {

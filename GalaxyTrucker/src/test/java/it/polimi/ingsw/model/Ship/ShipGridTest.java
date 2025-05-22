@@ -8,7 +8,6 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.components.RotateDirection;
-import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +29,7 @@ public class ShipGridTest {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new Jdk8Module());
 
-        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/valid_grid.json");
+        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_grid.json");
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>(){});
 
         shipGrid = new ShipGrid(false);
@@ -575,5 +574,143 @@ public class ShipGridTest {
         assertThrows(InvalidIndexException.class, () -> shipGrid.removeGoodAt(notCargo, 0));
         assertThrows(EmptyCoordinatesException.class, () -> shipGrid.removeGoodAt(empty, 0));
     }
+
+    @Test
+    public void testRemoveBatterChargeAt() throws Exception {
+        Coordinates batteryCoordinates = new Coordinates(2, 3);
+        Coordinates notBattery = new Coordinates(3, 3);
+        Coordinates empty = new Coordinates(0, 0);
+        Battery battery = (Battery) shipGrid.getComponentAt(batteryCoordinates).orElseThrow();
+        int initialCharge = battery.getCurrentCharge();
+        shipGrid.removeBatterChargeAt(batteryCoordinates);
+        assertEquals(initialCharge - 1, battery.getCurrentCharge());
+
+        while (battery.hasCharge()) {
+            shipGrid.removeBatterChargeAt(batteryCoordinates);
+        }
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.removeBatterChargeAt(batteryCoordinates));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.removeBatterChargeAt(notBattery));
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.removeBatterChargeAt(empty));
+    }
+
+    @Test
+    public void testActivateCannon() throws Exception {
+        Coordinates cannonCoords = new Coordinates(0, 2);
+        Coordinates batteryCoords = new Coordinates(2, 3);
+        Coordinates notCannon = new Coordinates(3, 1);
+        Coordinates empty = new Coordinates(0, 0);
+        Cannon doubleCannon = new Cannon(new Side(SideType.CANNON_HEAD), new Side(), new Side(), new Side(), true);
+        shipGrid.setComponentAt(cannonCoords, doubleCannon);
+        Battery battery = (Battery) shipGrid.getComponentAt(batteryCoords).orElseThrow();
+        int initialCharge = battery.getCurrentCharge();
+
+        shipGrid.activateCannon(cannonCoords, batteryCoords);
+        assertTrue(doubleCannon.isActive());
+        assertEquals(initialCharge - 1, battery.getCurrentCharge());
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateCannon(cannonCoords, batteryCoords)); //gia attivo
+
+        doubleCannon.deactivate();
+        while (battery.hasCharge()) {
+            battery.consumeOneCharge();
+        }
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateCannon(cannonCoords, batteryCoords));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateCannon(notCannon, batteryCoords));
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.activateCannon(empty, batteryCoords));
+    }
+
+    @Test
+    public void testActivateEngine() throws Exception {
+        Coordinates engineCoords = new Coordinates(0, 2);
+        Coordinates batteryCoords = new Coordinates(2, 3);
+        Coordinates notEngine = new Coordinates(3, 1);
+        Coordinates empty = new Coordinates(0, 0);
+
+        Engine doubleEngine = new Engine(new Side(), new Side(), new Side(), new Side(), true);
+        shipGrid.setComponentAt(engineCoords, doubleEngine);
+        Battery battery = (Battery) shipGrid.getComponentAt(batteryCoords).orElseThrow();
+        int initialCharge = battery.getCurrentCharge();
+
+        shipGrid.activateEngine(engineCoords, batteryCoords);
+        assertTrue(doubleEngine.isActive());
+        assertEquals(initialCharge - 1, battery.getCurrentCharge());
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateEngine(engineCoords, batteryCoords));
+
+        doubleEngine.deactivate();
+        while (battery.hasCharge()) {
+            battery.consumeOneCharge();
+        }
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateEngine(engineCoords, batteryCoords));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateEngine(notEngine, batteryCoords));
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.activateEngine(empty, batteryCoords));
+    }
+
+    @Test
+    public void testActivateShield() throws Exception {
+        Coordinates shieldCoords = new Coordinates(0, 2);
+        Coordinates batteryCoords = new Coordinates(2, 3);
+        Coordinates notShield = new Coordinates(3, 1);
+        Coordinates empty = new Coordinates(0, 0);
+
+        Shield shield = new Shield(new Side(), new Side(), new Side(), new Side());
+        ArrayList<Direction> directions = new ArrayList<>();
+        directions.add(Direction.TOP);
+        directions.add(Direction.RIGHT);
+        shield.setProtectedDirections(directions);
+        shipGrid.setComponentAt(shieldCoords, shield);
+        Battery battery = (Battery) shipGrid.getComponentAt(batteryCoords).orElseThrow();
+        int initialCharge = battery.getCurrentCharge();
+
+        shipGrid.activateShield(shieldCoords, batteryCoords);
+        assertTrue(shield.isActive());
+        assertEquals(initialCharge - 1, battery.getCurrentCharge());
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateShield(shieldCoords, batteryCoords));
+
+        shield.deactivate();
+        while (battery.hasCharge()) {
+            battery.consumeOneCharge();
+        }
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateShield(shieldCoords, batteryCoords));
+        assertThrows(InvalidIndexException.class, () -> shipGrid.activateShield(notShield, batteryCoords));
+        assertThrows(EmptyCoordinatesException.class, () -> shipGrid.activateShield(empty, batteryCoords));
+    }
+
+    @Test
+    public void testIsHitShotTop() throws Exception {
+        Coordinates hit = shipGrid.isHitShot(Direction.TOP, 3); //colpisce cabin
+        assertNotNull(hit);
+        assertEquals(3, hit.getX());
+        assertEquals(1, hit.getY());
+    }
+
+    @Test
+    public void testIsHitShotBottom() throws Exception {
+        Coordinates hit = shipGrid.isHitShot(Direction.BOTTOM, 2); //colpisce battery
+        assertNotNull(hit);
+        assertEquals(2, hit.getX());
+        assertEquals(3, hit.getY());
+    }
+
+    @Test
+    public void testIsHitShotLeft() throws Exception {
+        Coordinates hit = shipGrid.isHitShot(Direction.LEFT, 3); //colpisce engine
+        assertNotNull(hit);
+        assertEquals(1, hit.getX());
+        assertEquals(3, hit.getY());
+    }
+
+    @Test
+    public void testIsHitShotRight() throws Exception {
+        Coordinates hit = shipGrid.isHitShot(Direction.RIGHT, 1); //colpisce alienModule
+        assertNotNull(hit);
+        assertEquals(4, hit.getX());
+        assertEquals(1, hit.getY());
+    }
+
+    @Test
+    public void testIsHitShotInvalidCoordinates() throws Exception {
+        assertNull(shipGrid.isHitShot(Direction.TOP, 10));   // fuori colonna
+        assertNull(shipGrid.isHitShot(Direction.LEFT, -1));  // fuori riga
+    }
+
 
 }
