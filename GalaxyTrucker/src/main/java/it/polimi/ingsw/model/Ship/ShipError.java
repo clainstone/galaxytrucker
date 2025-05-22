@@ -20,7 +20,6 @@ public class ShipError implements Serializable , Cloneable{
         this.coordinates = coordinates;
         this.assemblyErrorType = assemblyErrorType;
     }
-
     public ShipError clone() {
         try{
             ShipError clone = (ShipError) super.clone();
@@ -39,7 +38,6 @@ public class ShipError implements Serializable , Cloneable{
     public Coordinates getCoordinates() {
         return coordinates;
     }
-
     /**
      * Gets the type of the error
      * @return the enum {@code AssemblyErrorType} of the error that have occurred
@@ -47,6 +45,5 @@ public class ShipError implements Serializable , Cloneable{
     public AssemblyErrorType getAssemblyErrorType() {
         return assemblyErrorType;
     }
-
 
 }
