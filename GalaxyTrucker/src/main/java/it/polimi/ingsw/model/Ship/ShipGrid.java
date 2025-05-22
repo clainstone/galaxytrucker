@@ -859,9 +859,14 @@ public class ShipGrid implements Serializable, Cloneable {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
+
             if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
+
                 if (!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))) {
+                    if (cargoBay.getGoods().size() >= cargoBay.getCapacity()){
+                        throw new BusyException("Cargo bay is full");
+                    }
                     cargoBay.addGoods(goods);
                 } else {
                     throw new InvalidIndexException("You can't put a red good in a not red cargo bay");

@@ -11,6 +11,7 @@
       "south": { "type": "SINGLE_CONNECTOR" },
       "east": { "type": "SINGLE_CONNECTOR" },
       "west": { "type": "SMOOTH" },
+      "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
     },
