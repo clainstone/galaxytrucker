@@ -70,7 +70,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public void toEntity() {
         shipGrid.toEntity();
     }
-
     public Lock getLOCK() {
         return LOCK;
     }
@@ -140,104 +139,20 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             while (iter.hasNext()) {
                 for (Optional<ShipComponent> opt : iter.next()) {
                     if (opt.isPresent()) {
-                        ShipComponent componente = opt.get();
+                        ShipComponent component = opt.get();
 
-                        checkSmoothAdjacentConnector(componente);
-
-                        connectorMismatch(componente);
-
-                        checkEngineBlocked(componente);
-
-                        checkEngineWrongDirection(componente);
-
-                        checkCannonBlocked(componente);
-
-                        checkOutOfBounds(componente);
-
+                        checkSmoothAdjacentConnector(component);
+                        connectorMismatch(component);
+                        checkEngineBlocked(component);
+                        checkEngineWrongDirection(component);
+                        checkCannonBlocked(component);
+                        checkOutOfBounds(component);
                     }
                 }
             }
             new FragmentationChecker(this, errorList).start();
         }
     }
-    /**
-     * Calculates the number of exposed connectors of this ship.
-     *
-     * @return NumOfExposedConnectors the value of the exposed connectors of this ship
-     * @author Pietro Pallotta
-     */
-    public int getNumOfExposedConnectors() {
-        synchronized (LOCK) {
-            int numOfExsposedConnectors = 0;
-            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-            for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-                for (Optional<ShipComponent> opt : optionals) {
-                    if (opt.isPresent()) {
-                        ShipComponent componente = opt.get();
-                        Side side = componente.getNorth();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest north
-                                numOfExsposedConnectors++;
-                            }
-                        }
-                        side = componente.getSouth();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest south
-                                numOfExsposedConnectors++;
-                            }
-                        }
-                        side = componente.getEast();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest east
-                                numOfExsposedConnectors++;
-                            }
-                        }
-                        side = componente.getWest();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest west
-                                numOfExsposedConnectors++;
-                            }
-                        }
-
-                    }
-                }
-            }
-            return numOfExsposedConnectors;
-        }
-    }
-    /**
-     * Retrieves the ship grid associated with this ship.
-     *
-     * @return the instance of the ship grid
-     */
-    public ShipGrid getShipgrid() {
-        return shipGrid;
-    }
-    /**
-     * Retrieves the ship discard associated with this ship
-     *
-     * @return the instance of the ship discard
-     */
-    public ShipDiscart getShipdiscart() {
-        return shipDiscart;
-    }
-
     /**
      * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
      *
@@ -474,6 +389,84 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     }
 
     /**
+     * Calculates the number of exposed connectors of this ship.
+     *
+     * @return NumOfExposedConnectors the value of the exposed connectors of this ship
+     * @author Pietro Pallotta
+     */
+    public int getNumOfExposedConnectors() {
+        synchronized (LOCK) {
+            int numOfExsposedConnectors = 0;
+            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+            for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+                for (Optional<ShipComponent> opt : optionals) {
+                    if (opt.isPresent()) {
+                        ShipComponent componente = opt.get();
+                        Side side = componente.getNorth();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest north
+                                numOfExsposedConnectors++;
+                            }
+                        }
+                        side = componente.getSouth();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest south
+                                numOfExsposedConnectors++;
+                            }
+                        }
+                        side = componente.getEast();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest east
+                                numOfExsposedConnectors++;
+                            }
+                        }
+                        side = componente.getWest();
+                        if (side.isConnector()) {
+                            try {
+                                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
+                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                            } catch (OutOfBoundException e) {
+                                //this exception is thrown if the component is the one furthest west
+                                numOfExsposedConnectors++;
+                            }
+                        }
+
+                    }
+                }
+            }
+            return numOfExsposedConnectors;
+        }
+    }
+    /**
+     * Retrieves the ship grid associated with this ship.
+     *
+     * @return the instance of the ship grid
+     */
+    public ShipGrid getShipgrid() {
+        return shipGrid;
+    }
+    /**
+     * Retrieves the ship discard associated with this ship
+     *
+     * @return the instance of the ship discard
+     */
+    public ShipDiscart getShipdiscart() {
+        return shipDiscart;
+    }
+
+    /**
      * Retrieves if the error list used to log errors on the ship is empty
      *
      * @return true if no errors have been logger in the list; false otherwise
@@ -656,7 +649,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calculateFirePower();
         }
     }
-
     /**
      * Calculates and returns the engine power of the ship.
      *
@@ -667,7 +659,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calculateEnginePower();
         }
     }
-
     /**
      * Activates the shield of the ship using coordinates of the engine and battery components.
      *
@@ -682,7 +673,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
         }
     }
-
     /**
      * Calculates and returns a list of directions that are protected by active shields.
      * Once a shield's directions are added, it is deactivated.
@@ -694,7 +684,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calcShieldProtectedDirections();
         }
     }
-
     /**
      * Activates a cannon at the specified coordinates.
      *
@@ -708,7 +697,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
         }
     }
-
     /**
      * Activates an engine at the specified coordinates.
      *
@@ -722,7 +710,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
         }
     }
-
     /**
      * Retrieves the list of connected components.
      *
@@ -734,7 +721,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return this.connectedComponents;
         }
     }
-
     /**
      * Sets the list of connected components.
      *
@@ -745,7 +731,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
         this.connectedComponents = connectedComponents;
     }
-
     /**
      * Computes the connected components of the ship structure using a FragmentationChecker.
      * and saves it in Ship class attributes. Those connected components can be retrieved using
@@ -756,7 +741,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             new FragmentationChecker(this, errorList).getConnectedComponents();
         }
     }
-
     /**
      * Calculates and returns a list of directions that are protected by active cannons.
      * The method checks the state and orientation of each cannon to determine the directions
@@ -771,7 +755,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calcCannonProtectedCoordinates(direction);
         }
     }
-
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
@@ -786,7 +769,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeCrewMember(coordinates);
         }
     }
-
     /**
      * Retrieves goods from all cargo bays, categorized by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
@@ -799,7 +781,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getMostValuableGoods();
         }
     }
-
     /**
      * Retrieves the total number of batteries' current charge.
      *
@@ -810,7 +791,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getNumOfBatteries();
         }
     }
-
     /**
      * Removes all goods from the ship grid.
      */
@@ -819,7 +799,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllGoods();
         }
     }
-
     /**
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
@@ -829,7 +808,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllBatteries();
         }
     }
-
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
      *
@@ -843,7 +821,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeBatterChargeAt(coordinates);
         }
     }
-
     /**
      * Removes all crew members from all cabins. If a crew member is an alien,
      * checks the alien's color and updates the corresponding flags
@@ -854,7 +831,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllCrewMembers();
         }
     }
-
     /**
      * Retrieves a list of cabins that are connected to another cabin.
      *

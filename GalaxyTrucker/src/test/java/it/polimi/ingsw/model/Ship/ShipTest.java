@@ -1,69 +1,73 @@
-
 package it.polimi.ingsw.model.Ship;
 
-import static junit.framework.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.InputStream;
+import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipTest {
     private Ship ship;
-    /**
+
     @BeforeEach
-    public void setUp() throws Exception{
-        Ship ship = new Ship(new Player("Pietro", RocketColor.RED, new Game()));
+    public void setUp() throws Exception {
+        ship = loadShipFromJson("shipGrid/test_grid.json");
     }
-    */
-/*
+
     @Test
-    public void testgetShipgrid() throws OutOfBoundException {
-        ShipComponent shipComponent = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), false);
-        ShipGrid Actualshipgrid = ship.getShipgrid();
-        ShipGrid Expectedshipgrid = new ShipGrid(ship, ship.getP1().getGame().isTrial());
-        assertNotNull(Actualshipgrid);
-        assertEquals(Expectedshipgrid.getShip(), ship.getShipgrid().getShip());
-        assertEquals(Expectedshipgrid.getCabins(), ship.getShipgrid().getCabins());
-        assertEquals(Expectedshipgrid.getCannons(), ship.getShipgrid().getCannons());
-        assertEquals(Expectedshipgrid.getConfiguration(), ship.getShipgrid().getConfiguration());
-        assertEquals(Expectedshipgrid.getCargoBays(), ship.getShipgrid().getCargoBays());
-        assertEquals(Expectedshipgrid.getBatteriesContainer(), ship.getShipgrid().getBatteriesContainer());
-        assertEquals(Expectedshipgrid.getComponentAt(new Coordinates(3, 3)), ship.getShipgrid().getComponentAt(new Coordinates(3, 3)));
-        assertEquals(Expectedshipgrid.getEastComponent(shipComponent), ship.getShipgrid().getEastComponent(shipComponent));
-        assertEquals(Expectedshipgrid.getNorthComponent(shipComponent), ship.getShipgrid().getNorthComponent(shipComponent));
-        assertEquals(Expectedshipgrid.getSouthComponent(shipComponent), ship.getShipgrid().getSouthComponent(shipComponent));
-        assertEquals(Expectedshipgrid.getWestComponent(shipComponent), ship.getShipgrid().getWestComponent(shipComponent));
-        assertEquals(Expectedshipgrid.getEngines(), ship.getShipgrid().getEngines());
-        assertEquals(Expectedshipgrid.getHeight(), ship.getShipgrid().getHeight());
-        assertEquals(Expectedshipgrid.getWidth(), ship.getShipgrid().getWidth());
-        assertEquals(Expectedshipgrid.getShields(), ship.getShipgrid().getShields());
-        assertEquals(Expectedshipgrid.getNumOfComponents(), ship.getShipgrid().getNumOfComponents());
-    }
-*/
+    public void testShipComponentGetters() {
+        assertNotNull(ship.getCabins());
+        assertNotNull(ship.getCannons());
+        assertNotNull(ship.getEngines());
+        assertNotNull(ship.getShields());
+        assertNotNull(ship.getCargoBays());
+        assertNotNull(ship.getBatteries());
+        assertNotNull(ship.getErrorList());
 
-    /*
+        assertEquals(ship.getShipgrid().getCabins(), ship.getCabins());
+        assertEquals(ship.getShipgrid().getCannons(), ship.getCannons());
+        assertEquals(ship.getShipgrid().getEngines(), ship.getEngines());
+        assertEquals(ship.getShipgrid().getShields(), ship.getShields());
+        assertEquals(ship.getShipgrid().getCargoBayes(), ship.getCargoBays());
+        assertEquals(ship.getShipgrid().getBatteries(), ship.getBatteries());
+    }
+
     @Test
-    public void testgetFirePower() {
-        Ship ship = new Ship(new Player("Pietro", RocketColor.RED, new Game()));
-        //boolean isTrial = ship.getP1().getGame().isTrial();
+    public void testCheckShip_NoErrors() throws Exception {
+        Ship validShip = loadShipFromJson("shipGrid/valid_ship.json");
 
-        //isTrial = false;
-        //ShipGrid shipgrid = new ShipGrid(ship, false);
-        ShipGrid shipgrid = new ShipGrid();
-
-        Cannon cannon1 = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), false);
-
-        Cannon cannon2 = new Cannon(new Side(CANNON_HEAD), new Side(SideType.SINGLE_CONNECTOR), new Side(SideType.SMOOTH), new Side(SideType.SMOOTH), false);
-
-
-        shipgrid.setComponentAt(new Coordinates(3, 3), cannon1);
-        shipgrid.setComponentAt(new Coordinates(4, 3), cannon2);
-
-        float firepower = ship.getFirePower();
-        assertEquals(2.0f, firepower);
-
-        /*ArrayList<Cannon> cannons = new ArrayList<>();
-        cannons.add(cannon1);
-        cannons.add(cannon2);
-        */
+        validShip.checkShip();
+        assertTrue(validShip.getErrorList().isEmpty());
     }
+
+    private Ship loadShipFromJson(String path) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new Jdk8Module());
+
+        InputStream resource = getClass().getClassLoader().getResourceAsStream(path);
+        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {});
+
+        Ship ship = new Ship(new ReentrantLock(), false);
+        for (int y = 0; y < jsonGrid.size(); y++) {
+            for (int x = 0; x < jsonGrid.get(y).size(); x++) {
+                ShipComponent component = jsonGrid.get(y).get(x);
+                if (component != null) {
+                    component.setCoordinates(new Coordinates(x, y));
+                    ship.setComponentAt(new Coordinates(x, y), component);
+                }
+            }
+        }
+        return ship;
+    }
+
+}
 
 
