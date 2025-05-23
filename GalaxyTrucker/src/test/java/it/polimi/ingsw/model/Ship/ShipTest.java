@@ -5,12 +5,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.MyLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
 import java.util.List;
-import java.util.concurrent.locks.ReentrantLock;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,12 +32,12 @@ public class ShipTest {
         assertNotNull(ship.getBatteries());
         assertNotNull(ship.getErrorList());
 
-        assertEquals(ship.getShipgrid().getCabins(), ship.getCabins());
-        assertEquals(ship.getShipgrid().getCannons(), ship.getCannons());
-        assertEquals(ship.getShipgrid().getEngines(), ship.getEngines());
-        assertEquals(ship.getShipgrid().getShields(), ship.getShields());
-        assertEquals(ship.getShipgrid().getCargoBayes(), ship.getCargoBays());
-        assertEquals(ship.getShipgrid().getBatteries(), ship.getBatteries());
+        assertEquals(ship.getShipGrid().getCabins(), ship.getCabins());
+        assertEquals(ship.getShipGrid().getCannons(), ship.getCannons());
+        assertEquals(ship.getShipGrid().getEngines(), ship.getEngines());
+        assertEquals(ship.getShipGrid().getShields(), ship.getShields());
+        assertEquals(ship.getShipGrid().getCargoBayes(), ship.getCargoBays());
+        assertEquals(ship.getShipGrid().getBatteries(), ship.getBatteries());
     }
 
     @Test
@@ -55,7 +55,7 @@ public class ShipTest {
         InputStream resource = getClass().getClassLoader().getResourceAsStream(path);
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {});
 
-        Ship ship = new Ship(new ReentrantLock(), false);
+        Ship ship = new Ship(new MyLock(), false);
         for (int y = 0; y < jsonGrid.size(); y++) {
             for (int x = 0; x < jsonGrid.get(y).size(); x++) {
                 ShipComponent component = jsonGrid.get(y).get(x);

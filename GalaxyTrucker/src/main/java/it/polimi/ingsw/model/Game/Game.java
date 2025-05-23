@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Game;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.messages.InputCommand;
@@ -65,15 +66,15 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             synchronized (this) {
 
                 //Shallow copy of these lists
-                clone.activePlayerList = new ArrayList<>(this.activePlayerList);
-                clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
-                clone.playerNickList = new ArrayList<>(this.playerNickList);
+               if(activePlayerList!=null) clone.activePlayerList = new ArrayList<>(this.activePlayerList);
+               if(defeatedPlayersList!=null) clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
+               if(playerNickList!=null) clone.playerNickList = new ArrayList<>(this.playerNickList);
             }
 
             //Makes the deep copy of Player objects in these lists
-            clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
+            if(activePlayerList!=null) clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
                     collect(Collectors.toCollection(ArrayList::new));
-            clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
+            if(defeatedPlayersList!=null) clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
                     collect(Collectors.toCollection(ArrayList::new));
 
             clone.flightBoard = this.flightBoard.clone();
@@ -144,6 +145,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @param inputCommand the {@code InputCommand} object containing the attributes list
      */
+    @JsonIgnore
     private synchronized void getPlayerNames(InputCommand inputCommand) {
         playerNickList = new ArrayList<>();
         ArrayList<String> attributesList;
@@ -178,7 +180,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * @return if this is a trial game
      */
-    public boolean isTrial() {
+    public boolean getIsTrial() {
         return isTrial;
     }
 
@@ -245,6 +247,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @param player the Player whose associated Ship is to be retrieved
      * @return the Ship object associated with the specified Player
      */
+    @JsonIgnore
     public synchronized Ship getShipByPlayer(Player player) {
         if (activePlayerList.contains(player)) {
             return player.getShip();
@@ -261,6 +264,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the ComponentPool instance linked to the game's FlightBoard
      */
+    @JsonIgnore
     public ComponentPool getComponentPool() {
         return getFlightBoard().getComponentPool();
     }
@@ -299,7 +303,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         this.attributeExtractorVisitor = attributeExtractorVisitor;
     }
 
-
+    @JsonIgnore
     public FlightRoute getFlightRoute() {
         return getFlightBoard().getFlightRoute();
     }
@@ -394,7 +398,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void computeDiscardedComponents(Player player) {
         //checks num of discarded components
-        int discardedComponents = getShipByPlayer(player).getShipdiscart().getNumOfComponents();
+        int discardedComponents = getShipByPlayer(player).getShipDiscart().getNumOfComponents();
         player.addCredits(-discardedComponents);
     }
 

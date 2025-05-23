@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.components;
 
-import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
@@ -63,7 +62,7 @@ public class Cannon extends ShipComponent implements Serializable, DtoTransformi
      * Determines if the Cannon is active and is configured as a double cannon.
      * @return true if the Cannon is both active and double, false otherwise.
      */
-    public boolean isActive() {
+    public boolean getIsActive() {
         return this.isActive;
     }
 
@@ -73,7 +72,7 @@ public class Cannon extends ShipComponent implements Serializable, DtoTransformi
     /**
      * Check if it's Double
      */
-    public boolean isDouble() {
+    public boolean getIsDouble() {
         return this.isDouble;
     }
 

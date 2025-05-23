@@ -64,8 +64,8 @@ public class PiratesCardTurnHandler extends TurnHandler {
         registeredPlayers = 0;
         shotList = game.getAttributeExtractorVisitor().getShotsList();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
-        gainedCredits = game.getAttributeExtractorVisitor().getCredits();
-        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequireCannonStrength();
+        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
+        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
 
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
@@ -190,7 +190,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
                     player.getShip().removeComponentAt(coordinates);
 
                     //Adds the removed component to the ship discard
-                    player.getShip().getShipdiscart().addComponent(destroyed);
+                    player.getShip().getShipDiscart().addComponent(destroyed);
 
                     //Updates the player
                     MessageBean messageBean = new MessageBean(player.getNickname());

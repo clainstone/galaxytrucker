@@ -19,7 +19,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
     protected void handle() {
         if(playerInTurn.getDecidedToLand()){
             int lostDays = game.getAttributeExtractorVisitor().getLostDays();
-            int gainedCredits = game.getAttributeExtractorVisitor().getCredits();
+            int gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
             playerInTurn.addCredits(gainedCredits);
             game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());

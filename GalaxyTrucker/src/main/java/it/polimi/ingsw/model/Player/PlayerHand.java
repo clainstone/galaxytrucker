@@ -1,22 +1,19 @@
 package it.polimi.ingsw.model.Player;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
-import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
+import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.MyLock;
 
-import java.io.Serializable;
 import java.util.Optional;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * This class describes the virtual hand of the player in the game during the building phase of the game
  *
  * @author alessandro
  */
-public class PlayerHand  {
-    private Lock LOCK;
+public class PlayerHand {
+    private MyLock lock;
 
     private Optional<ShipComponent> currentTile;
     private Optional<SmallDeck> watchedSmallDeck;
@@ -26,7 +23,7 @@ public class PlayerHand  {
      * Used by the jackson framework
      */
     public PlayerHand() {
-        this.LOCK = new ReentrantLock();
+        lock = new MyLock();
     }
 
     /**
@@ -34,8 +31,8 @@ public class PlayerHand  {
      *
      * @param lock lock used for synchronization
      */
-    public PlayerHand(Lock lock) {
-        this.LOCK = lock;
+    public PlayerHand(MyLock lock) {
+        this.lock = lock;
         currentTile = Optional.empty();
         watchedSmallDeck = Optional.empty();
     }
@@ -44,8 +41,17 @@ public class PlayerHand  {
      * Method used to remove the current tile from the player's hand
      */
     public void removeCurrentTile() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             currentTile = Optional.empty();
+        }
+    }
+
+    /**
+     * @return the option of the tile that the player is holding
+     */
+    public Optional<ShipComponent> getCurrentTile() {
+        synchronized (lock) {
+            return currentTile;
         }
     }
 
@@ -56,8 +62,19 @@ public class PlayerHand  {
      * @param tile the {@link ShipComponent} to set as the current tile; can be null
      */
     public void setCurrentTile(ShipComponent tile) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             currentTile = Optional.ofNullable(tile);
+        }
+    }
+
+    /**
+     * Retrieves the watched small deck
+     *
+     * @return the optional of the watched small deck, or an empty optional if there is no watched small deck
+     */
+    public Optional<SmallDeck> getWatchedSmallDeck() {
+        synchronized (lock) {
+            return watchedSmallDeck;
         }
     }
 
@@ -68,29 +85,8 @@ public class PlayerHand  {
      * @param smalldeck the {@link SmallDeck} to set as the watched small deck; can be null
      */
     public void setWatchedSmallDeck(SmallDeck smalldeck) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             watchedSmallDeck = Optional.ofNullable(smalldeck);
-        }
-    }
-
-    /**
-     * @return the option of the tile that the player is holding
-     */
-    public Optional<ShipComponent> getCurrentTile() {
-        synchronized (LOCK) {
-            return currentTile;
-        }
-    }
-
-
-    /**
-     * Retrieves the watched small deck
-     *
-     * @return the optional of the watched small deck, or an empty optional if there is no watched small deck
-     */
-    public Optional<SmallDeck> getWatchedSmallDeck() {
-        synchronized (LOCK) {
-            return watchedSmallDeck;
         }
     }
 
@@ -101,8 +97,8 @@ public class PlayerHand  {
         return dto;
     }
 
-    public Lock getLOCK() {
-        return LOCK;
+    public MyLock getLock() {
+        return lock;
     }
 
 

@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Ship;
 
 import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.Side;
+import it.polimi.ingsw.utils.MyLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,7 @@ public class ShipDiscartTest {
 
     @BeforeEach
     public void setUp() {
-        shipDiscart = new ShipDiscart(new ReentrantLock());
+        shipDiscart = new ShipDiscart(new MyLock());
     }
 
     @Test

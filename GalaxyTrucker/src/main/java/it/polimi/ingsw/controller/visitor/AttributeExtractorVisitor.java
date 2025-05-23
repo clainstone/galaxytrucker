@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class AttributeExtractorVisitor implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private String name;
     private CardLevel level;
-    private boolean isTrialRunCard;
+    private boolean trialRunCard;
     private String uniqueID;
     private int lostDays;
     private int gainedCredits;
@@ -50,7 +50,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
             AttributeExtractorVisitor clone = (AttributeExtractorVisitor) super.clone();
             clone.name = this.name;
             clone.level = this.level;
-            clone.isTrialRunCard = this.isTrialRunCard;
+            clone.trialRunCard = this.trialRunCard;
             clone.uniqueID = this.uniqueID;
             clone.lostDays = this.lostDays;
             clone.gainedCredits = this.gainedCredits;
@@ -91,7 +91,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = planetCard.getName();
         this.level = planetCard.getLevel();
         this.uniqueID = planetCard.getUniqueID();
-        this.isTrialRunCard = planetCard.isTrialRunCard();
+        this.trialRunCard = planetCard.isTrialRunCard();
         this.lostDays = planetCard.getLostDays().get();
         this.planetList = planetCard.getPlanets();
     }
@@ -100,7 +100,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.gainedCredits = card.getGainedCredits().get();
         this.lostCrewMembers = card.getLostCrewMembers().get();
         this.lostDays = card.getLostDays().get();
@@ -110,7 +110,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.requiredCrewMembers = card.getRequiredCrewMembers().get();
         this.lostDays = card.getLostDays().get();
         this.goodsList = card.getGoodsList();
@@ -120,7 +120,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = combatZoneCard.getName();
         this.level = combatZoneCard.getLevel();
         this.uniqueID = combatZoneCard.getUniqueID();
-        this.isTrialRunCard = combatZoneCard.isTrialRunCard();
+        this.trialRunCard = combatZoneCard.isTrialRunCard();
         this.criterionList = new ArrayList<>();
         this.criterionList.add(combatZoneCard.getFirstCriterion());
         this.criterionList.add(combatZoneCard.getSecondCriterion());
@@ -135,14 +135,14 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
     }
 
     public void visit(MeteorCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.meteorList = card.getMeteorsList();
     }
 
@@ -150,14 +150,14 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
     }
 
     public void visit(PiratesCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.requiredCannonStrength = card.getRequiredCannonStrength().get();
         this.gainedCredits = card.getGainedCredits().get();
         this.lostDays = card.getLostDays().get();
@@ -168,7 +168,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.gainedCredits = card.getGainedCredits().get();
         this.lostDays = card.getLostDays().get();
         this.requiredCannonStrength = card.getRequiredCannonStrength().get();
@@ -179,7 +179,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
         this.requiredCannonStrength = card.getRequiredCannonStrength().get();
         this.lostGoods = card.getLostGoods().get();
         this.goodsList = card.getGoodsList();
@@ -190,7 +190,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.name = card.getName();
         this.level = card.getLevel();
         this.uniqueID = card.getUniqueID();
-        this.isTrialRunCard = card.isTrialRunCard();
+        this.trialRunCard = card.isTrialRunCard();
     }
 
     public void visit(SabotageCard card) {
@@ -210,7 +210,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
     }
 
     public boolean isTrialRunCard() {
-        return isTrialRunCard;
+        return trialRunCard;
     }
 
     public String getUniqueID() {
@@ -241,7 +241,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         return lostCrewMembers;
     }
 
-    public int getCredits() {
+    public int getGainedCredits() {
         return gainedCredits;
     }
 
@@ -253,7 +253,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         return requiredCrewMembers;
     }
 
-    public int getRequireCannonStrength() {
+    public int getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Board;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
@@ -192,6 +193,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * @param nick the nickname of the current player
      * @return the nickname of the next player in the order, null if the player is the last one
      */
+    @JsonIgnore
     String getNextPlayer(String nick) {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1) {
             return null;
@@ -208,6 +210,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * @return the nickname of the player who precedes the specified player in the order, null if the
      * player is the first one
      */
+    @JsonIgnore
     String getPreviousPlayer(String nick) {
         if (playersOrderList.indexOf(getLightPlayer(nick)) == 0) {
             return null;
@@ -231,6 +234,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      *
      * @return the name of the first player in the players order list
      */
+    @JsonIgnore
     String getFirstPlayer() {
         if (playersOrderList.isEmpty()) {
             logger.error("Flight board can't be empty");
@@ -244,6 +248,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      *
      * @return the name of the last player in the players order list
      */
+    @JsonIgnore
     String getLastPlayer() {
         if (playersOrderList.isEmpty()) {
             logger.error("Flight board can't be empty");
@@ -260,6 +265,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * @return the 1-based index of the player's position in the flight route,
      * or 0 if the player does not exist in the list
      */
+    @JsonIgnore
     int getPlayerPosition(String nick) {
         return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
     }
@@ -340,6 +346,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * @param nick the nickname of the player whose corresponding LightPlayer is to be retrieved
      * @return the LightPlayer object that matches the given nickname, or null if no match is found
      */
+    @JsonIgnore
     private LightPlayer getLightPlayer(String nick) {
         for (LightPlayer lightPlayer : playersOrderList) {
             if (nick.equals(lightPlayer.getPlayerName())) return lightPlayer;

@@ -6,7 +6,6 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
-import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
@@ -333,7 +332,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         playerInTurn.getShip().removeComponentAt(coordinates);
 
                         //Adds the removed component to the ship discard
-                        playerInTurn.getShip().getShipdiscart().addComponent(destroyed);
+                        playerInTurn.getShip().getShipDiscart().addComponent(destroyed);
 
                         //Updates the player
                         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
