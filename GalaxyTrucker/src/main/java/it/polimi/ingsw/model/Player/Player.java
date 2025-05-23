@@ -22,7 +22,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * @author Alessandro Palliccia
  */
-@JsonIgnoreProperties({"hand, playerIsOnline"})
+@JsonIgnoreProperties({"playerHand", "playerIsOnline"})
 public class Player implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(Player.class);
 
@@ -30,7 +30,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
 
     private Ship ship;
 
-    private transient PlayerHand hand;
+    private transient PlayerHand playerHand;
     private PlayerHandDTO playerHandDTO;
 
     private ShipComponent lastPlacedComponent;
@@ -65,7 +65,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
         credits = 0;
         lastPlacedComponent = null;
         ship = new Ship(PLAYER_LOCK, isTrialGame);
-        hand = new PlayerHand(PLAYER_LOCK);
+        playerHand = new PlayerHand(PLAYER_LOCK);
     }
 
     /**
@@ -119,14 +119,14 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     @Override
     public void toDTO() {
         synchronized (PLAYER_LOCK) {
-            playerHandDTO = hand.getDTO();
+            playerHandDTO = playerHand.getDTO();
         }
     }
 
     @Override
     public void toEntity() {
         ship.toEntity();
-        hand = playerHandDTO.getEntity();
+        playerHand = playerHandDTO.getEntity();
     }
 
     /**
@@ -189,7 +189,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the hand of the player
      */
     public PlayerHand getPlayerHand() {
-        return hand;
+        return playerHand;
     }
 
     /**

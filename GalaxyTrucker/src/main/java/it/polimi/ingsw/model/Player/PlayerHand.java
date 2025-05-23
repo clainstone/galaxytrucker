@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Player;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Deck.SmallDeck;
