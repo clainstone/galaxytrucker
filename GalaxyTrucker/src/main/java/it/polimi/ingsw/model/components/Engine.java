@@ -57,12 +57,12 @@ public class Engine extends ShipComponent implements Serializable, DtoTransformi
      * Deactivate the Engine
      */
     public void deactivate() { isActive = false; }
-    public boolean isActive() { return isActive; }
+    public boolean getIsActive() { return isActive; }
 
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
-    public boolean isDouble() { return isDouble; }
+    public boolean getIsDouble() { return isDouble; }
 
     @Override
     public void accept(PrintVisitor printVisitor) {

@@ -1,12 +1,8 @@
 package it.polimi.ingsw.controller.turnHandler;
 
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Player.Player;
 
@@ -52,7 +48,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
         ArrayList<Planet> planetList = game.getAttributeExtractorVisitor().getPlanetList();
         ArrayList<Player> players = game.getActivePlayerList();
         for (Player p : players) {
-            p.setPlanetChosen(null);
+            p.setChosenPlanet(null);
             p.setTemporaryGoods(null);
         }
         synchronized (gameContextBean) {

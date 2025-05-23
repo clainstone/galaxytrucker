@@ -135,7 +135,7 @@ public class FlyingShipFixState extends PlayerState {
                 ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinate);
                 shipComponent.setIsSoldered(false);
                 getPlayer().getShip().removeComponentAt(coordinate);
-                getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
+                getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
             }
         } catch (InvalidIndexException | SolderedComponentException | EmptyCoordinatesException e) {
             logger.error("Invalid behavior");

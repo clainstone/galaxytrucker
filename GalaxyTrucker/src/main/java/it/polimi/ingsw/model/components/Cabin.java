@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import java.io.Serializable;
 import java.util.*;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
@@ -112,6 +113,7 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
      * Retrieves the number of human crew members currently on board the cabin.
      * @return the total number of human crew members.
      */
+    @JsonIgnore
     public int getNumOfHumans(){
         if(crewMembers == null) return 0;
         if(crewMembers.isEmpty() || crewMembers.getFirst().isAlien()) return 0;
@@ -122,6 +124,7 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
      * Checks if the cabin can hold any extra CrewMembers.
      * @return the answer to the question "Is this cabin full?" as a boolean
      */
+    @JsonIgnore
     public boolean isFull() {
         if(crewMembers == null) return false;
         if(crewMembers.isEmpty()) return false;
@@ -150,6 +153,7 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
      * Determines whether the cabin currently has no CrewMembers on board.
      * @return true if the list of CrewMembers is empty, false otherwise.
      */
+    @JsonIgnore
     public boolean isEmpty() {
         if(crewMembers == null) return true;
         return crewMembers.isEmpty();

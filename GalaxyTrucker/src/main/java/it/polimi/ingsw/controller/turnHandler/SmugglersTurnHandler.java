@@ -36,7 +36,7 @@ public class SmugglersTurnHandler extends TurnHandler{
 
     @Override
     public void start() {
-        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequireCannonStrength();
+        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostGoods = game.getAttributeExtractorVisitor().getLostGoods();
         String firstPlayer = game.getFlightBoard().getFirstPlayer();

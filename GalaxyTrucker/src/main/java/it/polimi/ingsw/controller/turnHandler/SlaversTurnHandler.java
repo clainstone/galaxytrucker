@@ -31,8 +31,8 @@ public class SlaversTurnHandler extends TurnHandler {
 
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
-        gainedCredits = game.getAttributeExtractorVisitor().getCredits();
-        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequireCannonStrength();
+        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
+        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
 
         attackNextPlayer();
     }

@@ -58,7 +58,7 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-        mapper.registerModule(new Jdk8Module());
+        //mapper.registerModule(new Jdk8Module());
         this.playerView = view;
         //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
@@ -79,7 +79,7 @@ public class ClientSocket implements VirtualViewSocket{
         this.outputStream = new OutputStreamWriter(socket.getOutputStream());
         this.reader = new BufferedReader(inputStream);
         */
-        execute(command);
+
         Thread T = new Thread(()-> {
             try {
                 listen();
@@ -89,7 +89,7 @@ public class ClientSocket implements VirtualViewSocket{
         });
         T.start();
         //listen();
-
+        execute(command);
     }
 
     public void disconnect(InputCommand command) throws IOException {

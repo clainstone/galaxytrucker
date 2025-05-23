@@ -25,17 +25,17 @@ public class EngineTest {
     @Test
     public void activateDeactivateTest() {
         engine.activate();
-        assertTrue(engine.isActive());
+        assertTrue(engine.getIsActive());
         engine.deactivate();
-        assertFalse(engine.isActive());
+        assertFalse(engine.getIsActive());
     }
 
     @Test
     public void setIsDoubleTest() {
         engine.setIsDouble(true);
-        assertTrue(engine.isDouble());
+        assertTrue(engine.getIsDouble());
         engine.setIsDouble(false);
-        assertFalse(engine.isDouble());
+        assertFalse(engine.getIsDouble());
     }
 
     @Test

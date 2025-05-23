@@ -22,6 +22,7 @@ import java.util.concurrent.Executors;
  */
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
+    private static final int PING_THREAD_WAIT_MILLS = 1000;
     private final Server server;
     private final Object mapsLock = new Object();
     private final PingThread pingThread;
@@ -126,7 +127,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
 
     /**
-     * Executes the provided InputCommand by identifying the sender and utilizing a dedicated thread executor
+     * Executes the provided InputCommand by identifying the sender and using a dedicated thread executor
      * to process the command asynchronously. The RMI command execution logic is managed by the associated server instance.
      *
      * @param inputCommand the command sent by the client to be executed.
@@ -174,7 +175,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
 
         if (messageBean.getPoison() != null && messageBean.getPoison()) {
 
-            //If the message bean is poisoned, disconnect the player whom the message bean is directed
+            //If the message bean is poisoned, disconnect the player to whom the message bean is directed
             String nickname = messageBean.getReceiver();
             VirtualViewRMI virtualViewRMI = null;
             messageBean.setPrompt("You have been disconnected from RMI server");
@@ -306,13 +307,13 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                             client.ping();
                         } catch (RemoteException e) {
 
-                            //The player crashed or decided to disconnect
+                            //The player crashed or decided to close the application of the client
                             handleCrash(nick);
                         }
                     }
                 }
                 try {
-                    Thread.sleep(1000);
+                    Thread.sleep(PING_THREAD_WAIT_MILLS);
                 } catch (InterruptedException e) {
                     logger.debug("Ping thread interrupted");
                 }

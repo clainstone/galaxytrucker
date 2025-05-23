@@ -45,7 +45,7 @@ public class SocketClientHandler {
         this.writer = writer;
         this.server = server;
         this.serverSocket = serverSocket;
-        mapper.registerModule(new Jdk8Module());
+        //mapper.registerModule(new Jdk8Module());
     }
     public void runVirtualView() throws IOException {
         String line = null;

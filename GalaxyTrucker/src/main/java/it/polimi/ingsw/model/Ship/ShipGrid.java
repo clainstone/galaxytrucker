@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
@@ -213,6 +214,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the amount of non empty-optionals
      */
+    @JsonIgnore
     int getNumOfComponents() {
         int counter = 0;
         for (ArrayList<Optional<ShipComponent>> row : configuration) {
@@ -241,6 +243,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param coordinates the coordinates to check for legality
      * @return true if the position is legal for component placement, false otherwise
      */
+    @JsonIgnore
     boolean isCoordinateLegal(Coordinates coordinates) throws InvalidIndexException {
         if (coordinates.getX() < 0 || coordinates.getX() >= WIDTH || coordinates.getY() < 0 || coordinates.getY() >= HEIGHT) {
             throw new InvalidIndexException("Coordinates out of board limits");
@@ -254,6 +257,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
      * @throws InvalidIndexException if the provided coordinates are out of bounds
      */
+    @JsonIgnore
     Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
@@ -268,6 +272,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the total count of human crew members if present, 0 otherwise.
      */
+    @JsonIgnore
     int getNumOfHumans() {
         int tmp = 0;
         for (Cabin cabin : cabins) {
@@ -280,6 +285,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the total count of crew members, including humans and aliens if present
      */
+    @JsonIgnore
     int getNumOfCrewMembers() {
         int tmp = getNumOfHumans();
         if (isPurpleAlienPresent) tmp++;
@@ -298,11 +304,11 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     double calculateFirePower() {
         double tmp = 0;
         for (Cannon cannon : cannons) {
-            if (!cannon.isDouble()) {
+            if (!cannon.getIsDouble()) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
                 else tmp += 0.5;
             } else {
-                if (cannon.isActive()) {
+                if (cannon.getIsActive()) {
                     if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
                     else tmp += 1;
 
@@ -325,10 +331,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     int calculateEnginePower() {
         int tmp = 0;
         for (Engine engine : engines) {
-            if (!engine.isDouble()) {
+            if (!engine.getIsDouble()) {
                 tmp += 1;
             } else {
-                if (engine.isActive()) {
+                if (engine.getIsActive()) {
                     tmp += 2;
 
                     //Means that every time that engine power has calculated, all double engines were shut down
@@ -392,9 +398,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting only his coordinate
-                    if (!cannon.isDouble() || cannon.isActive()) {
+                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
                         tmp.add(cannon.getCoordinates().getX());
-                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
+                        if (cannon.getIsDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
                     }
                 }
             }
@@ -402,12 +408,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.isActive()) {
+                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
                         int y = cannon.getCoordinates().getY();
                         if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
                         tmp.add(y);
                         if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
+                        if (cannon.getIsDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -415,12 +421,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.isActive()) {
+                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
                         int x = cannon.getCoordinates().getX();
                         if (x - 1 >= 0) tmp.add(x - 1);
                         tmp.add(x);
                         if (x + 1 < WIDTH) tmp.add(x + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
+                        if (cannon.getIsDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -428,12 +434,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.isActive()) {
+                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
                         int y = cannon.getCoordinates().getY();
                         if (y - 1 >= 0) tmp.add(y - 1);
                         tmp.add(y);
                         if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
+                        if (cannon.getIsDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -455,7 +461,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     public void deactivateCannons() {
         for (Cannon cannon : cannons) {
-            if (cannon.isDouble() && cannon.isActive()) cannon.deactivate();
+            if (cannon.getIsDouble() && cannon.getIsActive()) cannon.deactivate();
         }
     }
 
@@ -671,6 +677,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the northernmost row
      * @author Alessandro Palliccia
      */
+    @JsonIgnore
     public Optional<ShipComponent> getNorthComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToNorthBorder(component)) {
             throw new OutOfBoundException("North component is out of bounds");
@@ -685,6 +692,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the easternmost row
      * @author Alessandro Palliccia
      */
+    @JsonIgnore
     public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToEastBorder(component)) {
             throw new OutOfBoundException("East component is out of bounds");
@@ -699,6 +707,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the southernmost row
      * @author Alessandro Palliccia
      */
+    @JsonIgnore
     public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToSouthBorder(component)) {
             throw new OutOfBoundException("South component is out of bounds");
@@ -713,6 +722,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the westernmost row
      * @author Alessandro Palliccia
      */
+    @JsonIgnore
     public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToWestBorder(component)) {
             throw new OutOfBoundException("West component is out of bounds");
@@ -941,7 +951,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             if (cannonOpt.get().getLoadType().equals(LoadType.CANNON) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
                 Cannon cannon = (Cannon) cannonOpt.get();
                 Battery battery = (Battery) batteryOpt.get();
-                if (cannon.isDouble() && !cannon.isActive() && battery.hasCharge()) {
+                if (cannon.getIsDouble() && !cannon.getIsActive() && battery.hasCharge()) {
 
                     //Battery charge is transformed into cannon firepower
                     cannon.activate();
@@ -973,7 +983,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             if (engineOpt.get().getLoadType().equals(LoadType.ENGINE) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
                 Engine engine = (Engine) engineOpt.get();
                 Battery battery = (Battery) batteryOpt.get();
-                if (engine.isDouble() && !engine.isActive() && battery.hasCharge()) {
+                if (engine.getIsDouble() && !engine.getIsActive() && battery.hasCharge()) {
 
                     //Battery charge is transformed into engine power
                     engine.activate();
@@ -1021,6 +1031,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param coordinate the starting coordinate
      * @return coordinates of hit component or null if missed
      */
+    @JsonIgnore
     Coordinates isHitShot(Direction direction, int coordinate) {
         if (alwaysMissed(direction, coordinate)) {
             return null;
@@ -1102,6 +1113,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param alienColor the specified color of the alien module to check for connectivity
      * @return true if the component is connected to an alien module of the specified color; false otherwise
      */
+    @JsonIgnore
     boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException {
 
         if (notAdjacentToNorthBorder(component)) {
@@ -1167,6 +1179,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the sum of current charges of all batteries
      */
+    @JsonIgnore
     int getNumOfBatteries() {
         int tmp = 0;
         for (Battery battery : batteries) {
@@ -1181,6 +1194,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
+    @JsonIgnore
     ArrayList<Goods> getMostValuableGoods() {
         ArrayList<Goods> redList = new ArrayList<>();
         ArrayList<Goods> yellowList = new ArrayList<>();
@@ -1261,6 +1275,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return an ArrayList of Cabin objects that are connected to another cabin
      */
+    @JsonIgnore
     ArrayList<Cabin> getCommunicatingCabins() {
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
@@ -1281,6 +1296,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return true if the given component is adjacent to a cabin; false otherwise
      * @throws OutOfBoundException if the component is outside the bounds of the ship grid
      */
+    @JsonIgnore
     boolean isConnectedToCabin(ShipComponent component) throws OutOfBoundException {
         //NORTH CHECK
         if (notAdjacentToNorthBorder(component)) {

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.components;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
@@ -67,13 +68,16 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
      * Checks if the battery is fully charged.
      * @return true if the current charge equals the maximum charge, false otherwise.
      */
+    @JsonIgnore
     public boolean isFull() {
         return currentCharge == maxCharge;
     }
+
     /**
      * Checks if the battery is empty, meaning it has no remaining charge.
      * @return true if the current charge of the battery is zero, false otherwise.
      */
+    @JsonIgnore
     public boolean isEmpty() {
         return currentCharge == 0;
     }

@@ -1,13 +1,16 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 
@@ -21,20 +24,32 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
     private final int buildMaxComponents = 2;
-    private Lock LOCK;
+    private MyLock lock;
 
     /**
      * Used by jackson
      */
-    public ShipDiscart() {}
+    public ShipDiscart() {
+        lock = new MyLock();
+    }
     /**
      * Constructs a new {@code ShipDiscart} instance.
      */
-    public ShipDiscart(Lock lock) {
-        this.LOCK = lock;
+    public ShipDiscart(MyLock lock) {
+        this.lock = lock;
         this.numOfComponents = 0;
         this.components = new ArrayList<>();
     }
+
+
+    /**
+     * Returns the Lock instance used by this class for synchronization.
+     * @return The Lock object.
+     */
+    public MyLock getLock() {
+        return lock;
+    }
+
     @Override
     public ShipDiscart clone() {
         try{
@@ -53,7 +68,7 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * @return The number of components currently in the discard pile.
      */
     public int getNumOfComponents() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return numOfComponents;
         }
     }
@@ -63,7 +78,7 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * representing the components that have been discarded or booked during the building phase of the game.
      */
     public ArrayList<ShipComponent> getComponents() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return components;
         }
     }
@@ -74,7 +89,7 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * @param component The {@link ShipComponent} to be added to the discard pile.
      */
     public void addComponent(ShipComponent component) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             components.add(component);
             numOfComponents++;
         }
@@ -85,7 +100,7 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * @return The {@link ShipComponent} that has been removed from the discard pile.
      */
     public ShipComponent removeComponent(int index) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             numOfComponents--;
             return components.remove(index);
         }
@@ -95,8 +110,9 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * Checks if the number of components has reached the maximum allowed capacity in the building phase of the game(2).
      * @return true if the number of components equals the maximum number of components, false otherwise
      */
+    @JsonIgnore
     public Boolean isFull() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return numOfComponents == buildMaxComponents;
         }
     }
@@ -104,18 +120,11 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
      * Checks if the discard pile is empty.
      * @return true if the discard pile is empty, false otherwise.
      */
+    @JsonIgnore
     public Boolean isEmpty() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return numOfComponents == 0;
         }
     }
 
-    /**
-     * Returns the Lock instance used by this class for synchronization.
-
-     * @return The Lock object.
-     */
-    public Lock getLOCK() {
-        return LOCK;
-    }
 }

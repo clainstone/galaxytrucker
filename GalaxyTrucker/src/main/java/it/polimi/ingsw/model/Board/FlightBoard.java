@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Board;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
@@ -169,6 +170,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *
      * @return the current value of the dice as an integer
      */
+    @JsonIgnore
     public synchronized int getDiceValue() {
         return dice.getCurrValue();
     }
@@ -272,6 +274,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @param nick the nickname of the current player
      * @return the nickname of the next player in the order, null if the player is the last one
      */
+    @JsonIgnore
     public synchronized String getNextPlayer(String nick) {
         return flightRoute.getNextPlayer(nick);
     }
@@ -284,6 +287,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return the nickname of the player who precedes the specified player in the order, null if the
      * player is the first one
      */
+    @JsonIgnore
     public synchronized String getPreviousPlayer(String nick) {
         return flightRoute.getPreviousPlayer(nick);
     }
@@ -303,6 +307,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *
      * @return the name of the first player in the players order list
      */
+    @JsonIgnore
     public synchronized String getFirstPlayer() {
         return flightRoute.getFirstPlayer();
     }
@@ -312,6 +317,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *
      * @return the name of the last player in the players order list
      */
+    @JsonIgnore
     public synchronized String getLastPlayer() {
         return flightRoute.getLastPlayer();
     }
@@ -324,10 +330,17 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return the 1-based index of the player's position in the flight route,
      * or 0 if the player does not exist in the list
      */
+    @JsonIgnore
     public synchronized int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
     }
 
+
+    /**
+     * Gets the starting deck size depending on the type of the game chosen by the first player
+     * @return the starting deck size for this type of game
+     */
+    @JsonIgnore
     public int getStartDeckSize() {
         if (isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
         else return LEVELTWODECKSIZE;

@@ -90,7 +90,7 @@ public class ActivatingShields extends PlayerState {
                     ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinates);
                     shipComponent.setIsSoldered(false);
                     getPlayer().getShip().removeComponentAt(coordinates);
-                    getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
+                    getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
                     if(getPlayer().getShip().checkFragmentation()){
                         //The ship has been fragmented
 
