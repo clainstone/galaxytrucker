@@ -80,6 +80,14 @@ public class ClientSocket implements VirtualViewSocket{
         this.reader = new BufferedReader(inputStream);
         */
         execute(command);
+        Thread T = new Thread(()-> {
+            try {
+                listen();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        T.start();
         //listen();
 
     }
@@ -104,12 +112,6 @@ public class ClientSocket implements VirtualViewSocket{
         writer.write(jsonString);
         writer.newLine();
         writer.flush();
-        String serverResponse = receiver.readLine();
-        if (serverResponse != null) {
-            System.out.println(serverResponse);
-            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
-            updateViewModel(message);
-        }
     }
 
 
@@ -117,6 +119,9 @@ public class ClientSocket implements VirtualViewSocket{
         String serverResponse;
         while ((serverResponse = receiver.readLine()) != null) {  // Blocks until server sends data
             MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
+            if(message.getPoison() == Boolean.TRUE){
+                break;
+            }
             updateViewModel(message);
         }
     }
