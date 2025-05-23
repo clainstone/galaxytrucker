@@ -29,7 +29,7 @@ public class ShipGridTest {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new Jdk8Module());
 
-        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_grid.json");
+        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_ship/test_grid.json");
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>(){});
 
         shipGrid = new ShipGrid(false);

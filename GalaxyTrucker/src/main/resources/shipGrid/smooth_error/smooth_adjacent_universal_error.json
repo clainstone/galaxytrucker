@@ -1,0 +1,56 @@
+[
+  [null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "S_TOP",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east": { "type": "SINGLE_CONNECTOR" },
+      "west": { "type": "SINGLE_CONNECTOR" }
+    },
+    null
+  ],
+  [null,
+    {
+      "name": "CABIN",
+      "id": "CA_START",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "isStarter": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east": { "type": "SINGLE_CONNECTOR" },
+      "west": { "type": "SINGLE_CONNECTOR" }
+    },
+    null
+  ],
+  [null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "SMOOTH_SIDE",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east": { "type": "SMOOTH" },
+      "west": { "type": "SINGLE_CONNECTOR" }
+    },
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "UNIVERSAL_SIDE",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east": { "type": "SINGLE_CONNECTOR" },
+      "west": { "type": "UNIVERSAL_CONNECTOR" }
+    }
+  ],
+  [null, null, null]
+]
