@@ -832,7 +832,7 @@ public class PrintVisitor {
     public void visit(Cannon shipComponent) {
         attributes.clear();
 
-        if (shipComponent.isDouble()) {
+        if (shipComponent.getIsDouble()) {
             attributesBuilder.append(PURPLE + "DOUBLE CANNON" + RESET);
         } else {
             attributesBuilder.append(PURPLE + "CANNON" + RESET);
@@ -884,7 +884,7 @@ public class PrintVisitor {
     public void visit(Engine shipComponent) {
         attributes.clear();
 
-        if (shipComponent.isDouble()) {
+        if (shipComponent.getIsDouble()) {
             attributesBuilder.append(YELLOW + "DOUBLE ENGINE" + RESET);
         } else {
             attributesBuilder.append(YELLOW + "ENGINE" + RESET);

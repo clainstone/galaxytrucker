@@ -25,17 +25,17 @@ public class CannonTest {
     @Test
     public void activateDeactivateTest() {
         cannon.activate();
-        assertTrue(cannon.isActive());
+        assertTrue(cannon.getIsActive());
         cannon.deactivate();
-        assertFalse(cannon.isActive());
+        assertFalse(cannon.getIsActive());
     }
 
     @Test
-    public void setIsDoubleTest() {
+    public void setGetIsDoubleTest() {
         cannon.setIsDouble(true);
-        assertTrue(cannon.isDouble());
+        assertTrue(cannon.getIsDouble());
         cannon.setIsDouble(false);
-        assertFalse(cannon.isDouble());
+        assertFalse(cannon.getIsDouble());
     }
 
     @Test

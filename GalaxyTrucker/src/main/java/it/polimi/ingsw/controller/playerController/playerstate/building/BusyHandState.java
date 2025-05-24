@@ -98,7 +98,7 @@ public class BusyHandState extends PlayerState {
      * @param inputCommand the input command provided by the player for booking a component.
      */
     private void BookComponentCommand(InputCommand inputCommand) {
-        ShipDiscart shipDiscart = getPlayer().getShip().getShipdiscart();
+        ShipDiscart shipDiscart = getPlayer().getShip().getShipDiscart();
         Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
         if (!shipDiscart.isFull()) {
             if (heldTile.isPresent()) {
@@ -209,7 +209,7 @@ public class BusyHandState extends PlayerState {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
                 //If the player is holding a tile, he puts it back in his ship discard area.
                 if (heldTile.isPresent()) {
-                    getPlayer().getShip().getShipdiscart().addComponent(heldTile.get());
+                    getPlayer().getShip().getShipDiscart().addComponent(heldTile.get());
                     getPlayer().getPlayerHand().setCurrentTile(null);
                 }
 

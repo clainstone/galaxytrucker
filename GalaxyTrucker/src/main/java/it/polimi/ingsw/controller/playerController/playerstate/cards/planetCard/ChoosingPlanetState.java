@@ -55,7 +55,7 @@ public class ChoosingPlanetState extends PlayerState {
             synchronized (gameContextBean) {
                 HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
                 if ( planetMap.containsKey(index) && planetMap.get(index) != null) {
-                    getPlayer().setPlanetChosen(planetMap.get(index));
+                    getPlayer().setChosenPlanet(planetMap.get(index));
                     getPlayer().setTemporaryGoods(planetMap.get(index).getGoodsList());
                     planetMap.put(index, null);
                     messageBean.setPlayer(getPlayer());

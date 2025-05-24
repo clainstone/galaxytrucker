@@ -1,5 +1,6 @@
 package it.polimi.ingsw.dto.dto.Card;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.model.Card.AbandonedShipCard;
 import it.polimi.ingsw.model.Card.Card;
 

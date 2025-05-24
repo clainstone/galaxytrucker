@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -70,7 +69,7 @@ public abstract class PlayerState {
         commandRegistry = new CommandRegistry();
 
         prepareContext();
-        if (!playerFiniteStateMachine.getPlayer().isOnline()) automaticAction();
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     /**
@@ -255,7 +254,7 @@ public abstract class PlayerState {
         int y;
         Ship ship = getPlayer().getShip();
         ShipComponent shipComponent;
-        ShipDiscart shipDiscart = ship.getShipdiscart();
+        ShipDiscart shipDiscart = ship.getShipDiscart();
         try {
 
             //0

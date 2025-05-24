@@ -29,7 +29,7 @@ public class ShipGridTest {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new Jdk8Module());
 
-        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_grid.json");
+        InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_ship/test_grid.json");
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>(){});
 
         shipGrid = new ShipGrid(false);
@@ -607,7 +607,7 @@ public class ShipGridTest {
         int initialCharge = battery.getCurrentCharge();
 
         shipGrid.activateCannon(cannonCoords, batteryCoords);
-        assertTrue(doubleCannon.isActive());
+        assertTrue(doubleCannon.getIsActive());
         assertEquals(initialCharge - 1, battery.getCurrentCharge());
         assertThrows(InvalidIndexException.class, () -> shipGrid.activateCannon(cannonCoords, batteryCoords)); //gia attivo
 
@@ -633,7 +633,7 @@ public class ShipGridTest {
         int initialCharge = battery.getCurrentCharge();
 
         shipGrid.activateEngine(engineCoords, batteryCoords);
-        assertTrue(doubleEngine.isActive());
+        assertTrue(doubleEngine.getIsActive());
         assertEquals(initialCharge - 1, battery.getCurrentCharge());
         assertThrows(InvalidIndexException.class, () -> shipGrid.activateEngine(engineCoords, batteryCoords));
 

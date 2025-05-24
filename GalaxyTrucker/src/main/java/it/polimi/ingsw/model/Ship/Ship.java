@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Ship;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
@@ -8,19 +9,19 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.model.Crew.*;
+import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.*;
-import java.util.concurrent.locks.Lock;
 import java.util.stream.Collectors;
 
 public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
-    private Lock LOCK;
+    private MyLock lock;
 
     /**
      * Represents a collection of connected components within a graph structure.
@@ -30,9 +31,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     private static final Logger logger = LogManager.getLogger(Ship.class);
 
     public Ship() {
+        lock = new MyLock();
     }
-    public Ship(Lock lock, boolean isTrialGame) {
-        this.LOCK = lock;
+    public Ship(MyLock lock, boolean isTrialGame) {
+        this.lock = lock;
         this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscart = new ShipDiscart(lock);
         errorList = new ArrayList<>();
@@ -40,7 +42,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
     @Override
     public Ship clone() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             try {
                 Ship clone = (Ship) super.clone();
                 clone.shipGrid = this.shipGrid.clone();
@@ -69,8 +71,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public void toEntity() {
         shipGrid.toEntity();
     }
-    public Lock getLOCK() {
-        return LOCK;
+
+
+    public MyLock getLock() {
+        return lock;
     }
 
     public ArrayList<ShipError> getErrorList() {
@@ -81,6 +85,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all battery containers of the ship
      */
+    @JsonIgnore
     public ArrayList<Battery> getBatteries() {
         return shipGrid.getBatteries();
     }
@@ -89,6 +94,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all engines containers of the ship
      */
+    @JsonIgnore
     public ArrayList<Engine> getEngines() {
         return shipGrid.getEngines();
     }
@@ -97,6 +103,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all cabins of the ship
      */
+    @JsonIgnore
     public ArrayList<Cabin> getCabins() {
         return shipGrid.getCabins();
     }
@@ -105,6 +112,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all cannons of the ship
      */
+    @JsonIgnore
     public ArrayList<Cannon> getCannons() {
         return shipGrid.getCannons();
     }
@@ -113,6 +121,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all shields of the ship
      */
+    @JsonIgnore
     public ArrayList<Shield> getShields() {
         return shipGrid.getShields();
     }
@@ -121,6 +130,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list containing references to all cargo bayes of the ship
      */
+    @JsonIgnore
     public ArrayList<CargoBay> getCargoBays() {
         return shipGrid.getCargoBayes();
     }
@@ -131,7 +141,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             errorList = new ArrayList<>();
             ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
             Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
@@ -160,7 +170,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkSmoothAdjacentConnector(ShipComponent component) {
 
-        synchronized (LOCK) {
+        synchronized (lock) {
             //NORTH CHECK
             if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().isConnector())) {
                 try {
@@ -222,7 +232,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void connectorMismatch(ShipComponent component) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             //NORTH CHECK
             if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
                 try {
@@ -286,7 +296,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkEngineBlocked(ShipComponent component) {
         //SOUTH CHECK
-        synchronized (LOCK) {
+        synchronized (lock) {
             if (component.getLoadType().equals(LoadType.ENGINE)) {
                 if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
                     try {
@@ -308,7 +318,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkEngineWrongDirection(ShipComponent component) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             if (component.getLoadType().equals(LoadType.ENGINE)) {
                 if (!component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
                     errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
@@ -324,7 +334,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkCannonBlocked(ShipComponent component) {
 
-        synchronized (LOCK) {
+        synchronized (lock) {
             //NORTH CHECK
             if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
                 try {
@@ -378,7 +388,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkOutOfBounds(ShipComponent component) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             int x = component.getCoordinates().getX();
             int y = component.getCoordinates().getY();
             if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
@@ -393,8 +403,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return NumOfExposedConnectors the value of the exposed connectors of this ship
      * @author Pietro Pallotta
      */
+    @JsonIgnore
     public int getNumOfExposedConnectors() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             int numOfExsposedConnectors = 0;
             ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
             for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
@@ -453,7 +464,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the instance of the ship grid
      */
-    public ShipGrid getShipgrid() {
+    public ShipGrid getShipGrid() {
         return shipGrid;
     }
     /**
@@ -461,7 +472,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the instance of the ship discard
      */
-    public ShipDiscart getShipdiscart() {
+    public ShipDiscart getShipDiscart() {
         return shipDiscart;
     }
 
@@ -470,8 +481,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return true if no errors have been logger in the list; false otherwise
      */
+    @JsonIgnore
     public boolean isErrorListEmpty() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return errorList.isEmpty();
         }
     }
@@ -489,7 +501,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *                               valid bounds of the ship's grid.
      */
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.setComponentAt(coordinates, component);
         }
     }
@@ -501,8 +513,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException if no component is found at the given coordinates
      * @throws InvalidIndexException     if the provided coordinates are invalid
      */
+    @JsonIgnore
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
             if (shipComponent.isPresent()) {
                 return shipComponent.get();
@@ -520,7 +533,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
      */
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.removeComponentAt(coordinates);
         }
     }
@@ -537,7 +550,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws InvalidIndexException      If the coordinates are invalid .
      */
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.rotateComponentAt(coordinates, direction, angle);
         }
     }
@@ -546,8 +559,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the total number of components in the ship's grid
      */
+    @JsonIgnore
     public int getNumOfComponents() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.getNumOfComponents();
         }
     }
@@ -557,7 +571,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @param coordinates the position where the human crew member will be added
      */
     public void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.addHumanAt(coordinates);
         }
     }
@@ -571,7 +585,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException   if the specified coordinates are empty
      */
     public void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.addAlienAt(coordinates, alienColor);
         }
     }
@@ -585,12 +599,12 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.addGoodAt(coordinates, good);
         }
     }
     public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.removeGoodAt(coordinates, index);
         }
     }
@@ -598,7 +612,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Fills all the batteries of the ship to their maximum charge.
      */
     public void fillBatteries() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.fillBatteries();
         }
     }
@@ -607,8 +621,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the total number of crew members in the ship
      */
+    @JsonIgnore
     public int getNumOfCrewMembers() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.getNumOfCrewMembers();
         }
     }
@@ -620,8 +635,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @param coordinate the specific coordinate along the given direction to check for a hit
      * @return the coordinates of the hit if a target is present, or null if no target is hit
      */
+    @JsonIgnore
     public Coordinates isHitShot(Direction direction, int coordinate) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.isHitShot(direction, coordinate);
         }
     }
@@ -631,7 +647,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return true if fragmentation errors are detected, false otherwise
      */
     public boolean checkFragmentation() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             errorList.clear();
             new FragmentationChecker(this, errorList).start();
             ArrayList<ShipError> tmp = new ArrayList<>(errorList);
@@ -644,7 +660,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return the calculated firepower of the ship as a double value
      */
     public double calculateFirePower() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.calculateFirePower();
         }
     }
@@ -654,7 +670,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return the calculated engine power as a double value
      */
     public int calculateEnginePower() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.calculateEnginePower();
         }
     }
@@ -668,7 +684,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
      */
     public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
         }
     }
@@ -679,7 +695,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return an ArrayList of unique directions that are protected by active shields
      */
     public ArrayList<Direction> calcShieldProtectedDirection() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.calcShieldProtectedDirections();
         }
     }
@@ -692,7 +708,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
         }
     }
@@ -705,7 +721,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws EmptyCoordinatesException if the provided coordinates are empty
      */
     public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
         }
     }
@@ -716,7 +732,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Coordinates objects representing a connected component.
      */
     public ArrayList<ArrayList<Coordinates>> getConnectedComponent() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return this.connectedComponents;
         }
     }
@@ -736,7 +752,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * {@code getConnectedComponents} method.
      */
     public void calculateConnectedComponents() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             new FragmentationChecker(this, errorList).getConnectedComponents();
         }
     }
@@ -750,7 +766,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Returns an empty list if no directions are protected.
      */
     public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.calcCannonProtectedCoordinates(direction);
         }
     }
@@ -764,7 +780,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws NoSuchElementException    if there is an attempt to remove a non-existent crew member
      */
     public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException, NotFoundException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.removeCrewMember(coordinates);
         }
     }
@@ -775,8 +791,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
+    @JsonIgnore
     public ArrayList<Goods> getMostValuableGoods() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.getMostValuableGoods();
         }
     }
@@ -785,8 +802,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the sum of current charges of all batteries
      */
+    @JsonIgnore
     public int getNumOfBatteries() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.getNumOfBatteries();
         }
     }
@@ -794,7 +812,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Removes all goods from the ship grid.
      */
     public void removeAllGoods() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.removeAllGoods();
         }
     }
@@ -803,7 +821,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * and calling the reset method on each battery.
      */
     public void removeAllBatteries() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.removeAllBatteries();
         }
     }
@@ -816,7 +834,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *                                   is empty
      */
     public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.removeBatterChargeAt(coordinates);
         }
     }
@@ -826,7 +844,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * indicating the presence of purple or brown aliens.
      */
     public void removeAllCrewMembers() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             shipGrid.removeAllCrewMembers();
         }
     }
@@ -835,8 +853,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return an ArrayList of Cabin objects that are connected to another cabin
      */
+    @JsonIgnore
     public ArrayList<Cabin> getCommunicatingCabins() {
-        synchronized (LOCK) {
+        synchronized (lock) {
             return shipGrid.getCommunicatingCabins();
         }
     }
@@ -910,7 +929,7 @@ class FragmentationChecker implements Serializable {
      * @author Alessandro Palliccia
      */
     private void createAdjacencyMap() {
-        ShipGrid shipGrid = ship.getShipgrid(); //takes a reference to the current shipgrid
+        ShipGrid shipGrid = ship.getShipGrid(); //takes a reference to the current shipgrid
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration(); //get the configuration of the current shipGrid
         Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
         while (iter.hasNext()) {
@@ -1035,7 +1054,7 @@ class FragmentationChecker implements Serializable {
      * @author Alessandro Palliccia
      */
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
-        ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipgrid().getConfiguration());
+        ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipGrid().getConfiguration());
         if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) {
             return;
         } else errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
@@ -1076,7 +1095,7 @@ class FragmentationChecker implements Serializable {
         createAdjacencyMap();
         ArrayList<ArrayList<Coordinates>> connectedComponents = new ArrayList<>();
         ArrayList<Coordinates> foundComponents = new ArrayList<>();
-        ShipGrid shipGrid = ship.getShipgrid();
+        ShipGrid shipGrid = ship.getShipGrid();
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
         Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
         while (iter.hasNext()) {

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
@@ -49,6 +50,7 @@ public class Side implements Serializable, DtoTransformingCloneable {
         this.type = type;
     }
 
+    @JsonIgnore
     public boolean isConnector() {
         return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
     }

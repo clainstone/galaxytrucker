@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.components;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
@@ -61,7 +62,7 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         this.capacity = capacity;
     }
 
-
+    @JsonIgnore
     public boolean isEmpty() {
         if (this.goods == null) return true;
         return this.goods.isEmpty();

@@ -14,7 +14,6 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
@@ -214,7 +213,7 @@ public class EmptyHandState extends PlayerState {
         int whichComponent;
         int x;
         int y;
-        ShipDiscart shipDiscart = game.getShipByPlayer(getPlayer()).getShipdiscart();
+        ShipDiscart shipDiscart = game.getShipByPlayer(getPlayer()).getShipDiscart();
         Ship ship = getPlayer().getShip();
         try {
 

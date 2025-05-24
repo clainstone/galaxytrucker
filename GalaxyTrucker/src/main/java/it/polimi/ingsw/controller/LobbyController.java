@@ -9,6 +9,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -38,7 +39,7 @@ public class LobbyController implements Controller {
      * @param message the incoming {@code InputCommand} containing the command to process
      */
     @Override
-    public void acceptMessage(InputCommand message) throws JsonProcessingException {
+    public void acceptMessage(InputCommand message) throws IOException {
         CommandName command = message.getCommand();
         if (command.equals(CommandName.CONN)) {
             addPlayerToLobbyOrCreateANewOne(message);
@@ -64,7 +65,7 @@ public class LobbyController implements Controller {
      * @param command the input command containing the player information
      * @throws JsonProcessingException
      */
-    private void disconnect(InputCommand command) throws JsonProcessingException {
+    private void disconnect(InputCommand command) throws IOException {
         String player = command.getSender();
 
         // Iterate through all lobbies to find the one the player is in.
@@ -110,7 +111,7 @@ public class LobbyController implements Controller {
      *
      * @param command the input command containing the player's information
      */
-    private void chooseNumOfPlayers(InputCommand command) throws JsonProcessingException {
+    private void chooseNumOfPlayers(InputCommand command) throws IOException {
         String player = command.getSender();
         for (Lobby lobby : lobbies) {
             synchronized (lobby) {
@@ -131,7 +132,7 @@ public class LobbyController implements Controller {
      *
      * @param command the input command containing the player's details and command type
      */
-    private void addPlayerToLobbyOrCreateANewOne(InputCommand command) throws JsonProcessingException {
+    private void addPlayerToLobbyOrCreateANewOne(InputCommand command) throws IOException {
         for (Lobby lobby : lobbies) {
             synchronized (lobby) {
                 if (lobby.isOpen() && !lobby.isFull()) {
@@ -149,7 +150,7 @@ public class LobbyController implements Controller {
      *
      * @param messageBean the message containing the details of the lobby update to be sent
      */
-    public void sendLobbyUpdate(MessageBean messageBean) throws JsonProcessingException {
+    public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
         server.sendLobbyUpdate(messageBean);
     }
 
@@ -188,7 +189,7 @@ public class LobbyController implements Controller {
      * @param command the command to be passed to the lobby in order to be created
      * @throws JsonProcessingException
      */
-    private void createNewLobby(InputCommand command) throws JsonProcessingException {
+    private void createNewLobby(InputCommand command) throws IOException {
         Lobby newLobby = new Lobby(this, command);
         lobbies.add(newLobby);
     }

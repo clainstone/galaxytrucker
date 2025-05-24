@@ -10,11 +10,8 @@ import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.components.SideType;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -68,7 +65,7 @@ public class MeteorActivatingCannonState extends PlayerState {
                     //KO
                     shipComponent.setIsSoldered(false);
                     getPlayer().getShip().removeComponentAt(coordinates);
-                    getPlayer().getShip().getShipdiscart().addComponent(shipComponent);
+                    getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
                     messageBean.setPlayer(getPlayer());
                     if(getPlayer().getShip().checkFragmentation()){
                         sendMessage("You ship has been fragmented");

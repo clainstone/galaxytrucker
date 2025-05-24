@@ -2,6 +2,7 @@ package it.polimi.ingsw.network.networkSocket;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.view.PlayerView;
@@ -14,7 +15,19 @@ import java.rmi.RemoteException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class ClientSocket implements VirtualViewSocket{
+/**
+ * BUT WHAT ABOUT THE CLIENT SOCKET, if you're starting reading from here, I suggest returning from the socket server, since this is the order I am writing with
+ * well this class is a bit of a mess it has 4 constructs, 3 of them are unused, WHY NOT DELETING THEM?, beacuse you never know, also the listen method is useless.
+ *
+ * we only use 4 methods here, the most important is execute(command), very simple, takes a command, serializes it, sends it back to the server(which was waiting for that command),
+ * wait for the MessageUpdate from the server, so the client deserializes it and call UpdateViewModel
+ *
+ * HOPE THESE FEW COMMENTS HELPED THE READER TO UNDERSTAND THE SOCKET'S WORLD, IF STILL IN DOUBT AND NEED SOME MORE INFORMATION DON'T BE AFRAID TO ASK ;)
+ */
+
+
+
+public class ClientSocket implements VirtualViewSocket {
     //private final VIrtualServerSocket serverSocket;
     //private final TUIPlayerView playerView;
     private ExecutorService executor;
@@ -24,8 +37,8 @@ public class ClientSocket implements VirtualViewSocket{
     private String nickname;
     public int port;
     public Socket socket;
-    public BufferedWriter writer;
-    public BufferedReader receiver;
+    public ObjectOutputStream writer;
+    public ObjectInputStream receiver;
     public ClientSocket(VIrtualServerSocket server, String SOCKET_IP, int SOCKET_PORT) throws IOException {
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
@@ -45,14 +58,14 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-
+        //mapper.registerModule(new Jdk8Module());
         this.playerView = view;
         //this.serverSocket = null;//stil working on it
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
         this.socket = new Socket(ip, port);
-        this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-        this.receiver = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        this.writer = new ObjectOutputStream(socket.getOutputStream());
+        this.receiver = new ObjectInputStream(socket.getInputStream());
         executor = Executors.newSingleThreadExecutor();
         //this.nickname = view.getNickname();
     }
@@ -66,14 +79,21 @@ public class ClientSocket implements VirtualViewSocket{
         this.outputStream = new OutputStreamWriter(socket.getOutputStream());
         this.reader = new BufferedReader(inputStream);
         */
-        execute(command);
-        //listen();
 
+        Thread T = new Thread(()-> {
+            try {
+                listen();
+            } catch (ClassNotFoundException | IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        T.start();
+        //listen();
+        execute(command);
     }
 
     public void disconnect(InputCommand command) throws IOException {
-        String jsonString = mapper.writeValueAsString(command);
-        writer.write(jsonString);
+        writer.writeObject(command);
         socket.close();
         writer.close();
         receiver.close();
@@ -82,27 +102,22 @@ public class ClientSocket implements VirtualViewSocket{
     public String getNickname() {
         return nickname;
     }
+
+
     @Override
     public void execute(InputCommand command) throws IOException {
         //qui parte la deserilizzazione del comando in string
-        String jsonString = mapper.writeValueAsString(command);
-        writer.write(jsonString);
-        writer.newLine();
-        writer.flush();
-        String serverResponse = receiver.readLine();
-        if (serverResponse != null) {
-            System.out.println(serverResponse);
-            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
-            updateViewModel(message);
-        }
+        writer.writeObject(command);
     }
 
 
-    public void listen() throws IOException {
-        String serverResponse;
-        while ((serverResponse = receiver.readLine()) != null) {  // Blocks until server sends data
-            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
-            updateViewModel(message);
+    public void listen() throws IOException, ClassNotFoundException {
+        MessageBean serverResponse;
+        while ((serverResponse = (MessageBean) receiver.readObject()) != null) {  // Blocks until server sends data
+            if(serverResponse.getPoison() == Boolean.TRUE){
+                break;
+            }
+            updateViewModel(serverResponse);
         }
     }
 
