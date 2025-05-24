@@ -26,27 +26,7 @@ public class PlacingRocketState extends PlayerState {
                 "place your rocket"), this::PlaceRocketCommand);
     }
 
-    /**
-     * Executes the action of placing a rocket at a specified position on the flight board.
-     * @param inputCommand the input command containing attributes for executing the placement action.
-     *
-     */
-    private void PlaceRocketCommand(InputCommand inputCommand) {
-        try {
 
-            //0
-            int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
-
-            game.getFlightBoard().setStartingPos(getPlayer(), position);
-            messageBean.setFlightBoard(game.getFlightBoard());
-            sendMessage("You placed your rocket");
-            playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
-        } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            sendErrorMessage("Invalid input");
-        } catch (InvalidIndexException | AlreadyTakenPositionException e) {
-            sendErrorMessage(e.getMessage());
-        }
-    }
 
 
 

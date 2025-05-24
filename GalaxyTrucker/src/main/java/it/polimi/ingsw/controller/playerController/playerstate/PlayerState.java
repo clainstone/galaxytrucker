@@ -7,10 +7,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.Command;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.exceptions.SolderedComponentException;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -317,6 +314,28 @@ public abstract class PlayerState {
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
         }
         sendErrorMessage("Invalid attributes");
+    }
+
+    /**
+     * Executes the action of placing a rocket at a specified position on the flight board.
+     * @param inputCommand the input command containing attributes for executing the placement action.
+     *
+     */
+    protected void PlaceRocketCommand(InputCommand inputCommand) {
+        try {
+
+            //0
+            int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            game.getFlightBoard().setStartingPos(getPlayer(), position);
+            messageBean.setFlightBoard(game.getFlightBoard());
+            sendMessage("You placed your rocket");
+            playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid input");
+        } catch (InvalidIndexException | AlreadyTakenPositionException e) {
+            sendErrorMessage(e.getMessage());
+        }
     }
 
     /**

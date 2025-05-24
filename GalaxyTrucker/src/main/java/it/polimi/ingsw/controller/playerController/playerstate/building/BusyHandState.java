@@ -186,16 +186,7 @@ public class BusyHandState extends PlayerState {
         }
     }
 
-    /**
-     * Executes the action of placing a rocket on the player's ship.
-     * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
-     * and processes the input command related to the rocket placement.
-     * @param inputCommand the input command containing the necessary attributes
-     */
-    private void PlaceRocketCommand(InputCommand inputCommand) {
-        playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
-        playerFiniteStateMachine.acceptMessage(inputCommand);
-    }
+
 
 
     @Override

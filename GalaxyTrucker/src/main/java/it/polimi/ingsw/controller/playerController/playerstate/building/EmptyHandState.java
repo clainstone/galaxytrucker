@@ -2,21 +2,21 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Board.FlightBoard;
+import it.polimi.ingsw.model.Deck.SmallDeck;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.RotateDirection;
-import it.polimi.ingsw.model.Deck.SmallDeck;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -40,14 +40,6 @@ public class EmptyHandState extends PlayerState {
                 "<index>(1-4)",
                 "place your rocket"), this::PlaceRocketCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.PP,
-                "<index>(1-3)",
-                "peek a pile of cardsLevelTwo"), this::PeekPileOfCardsCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.PBC,
-                "<index>(1-2), <x>(4-10), <y>(5-9)",
-                "place a booked component"), this::PlaceBookedComponentCommand);
-
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(4-10), <y>(5-9)",
                 "remove a component"), this::RemoveComponentCommand);
@@ -56,9 +48,18 @@ public class EmptyHandState extends PlayerState {
                 "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
                 "rotate component"), this::RotateComponentCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.T,
+        //Level two actions
+
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.T,
                 "",
                 "start the timer"), this::StartNewTimerCommand);
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.PP,
+                "<index>(1-3)",
+                "peek a pile of cards"), this::PeekPileOfCardsCommand);
+
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.PBC,
+                "<index>(1-2), <x>(4-10), <y>(5-9)",
+                "place a booked component"), this::PlaceBookedComponentCommand);
 
     }
 
@@ -217,9 +218,9 @@ public class EmptyHandState extends PlayerState {
         Ship ship = getPlayer().getShip();
         try {
 
-            //0
+            //0, this is indicating the slot in the ship discard area
             int whichComponentExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            whichComponent = whichComponentExt-1;
+            whichComponent = whichComponentExt - 1;
 
             //1
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
@@ -246,6 +247,7 @@ public class EmptyHandState extends PlayerState {
     /**
      * Removes a ship component from the specified coordinates on the player's ship and places it back
      * into the player's hand.
+     *
      * @param inputCommand the input command containing attributes for executing the remove action,
      *                     including the "x" and "y" coordinates specifying the component's position
      */
@@ -268,7 +270,7 @@ public class EmptyHandState extends PlayerState {
             Coordinates coordinates = new Coordinates(x, y);
             shipComponent = ship.removeComponentAt(coordinates);
             playerHand.setCurrentTile(shipComponent);
-            messageBean.setPlayer(getPlayer()); //non é necessario rimuovere anche le coordinate
+            messageBean.setPlayer(getPlayer());
             sendMessage("You removed the component, now is back in your hand");
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -282,7 +284,8 @@ public class EmptyHandState extends PlayerState {
      * Executes the action of rotating a ship component at a specified position on the player's ship.
      * This method reads the attributes from the provided input command, including the coordinates
      * of the component, the rotation direction, and the angle. It validates the input and performs
-     * the rotation operation if valid.
+     * the rotation operation if valid. Every rotation is executed "in place", so when the component
+     * is in the ship but has not been soldered yet.
      *
      * @param inputCommand the input command containing attributes for executing the rotation action,
      *                     including:
@@ -326,18 +329,6 @@ public class EmptyHandState extends PlayerState {
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             sendErrorMessage(e.getMessage());
         }
-    }
-
-    /**
-     * Executes the action of placing a rocket on the player's ship.
-     * This method transitions the player's finite state machine to the "PLACING_ROCKET" state
-     * and processes the input command related to the rocket placement.
-     *
-     * @param inputCommand the input command containing the necessary attributes
-     */
-    private void PlaceRocketCommand(InputCommand inputCommand) {
-        playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
-        playerFiniteStateMachine.acceptMessage(inputCommand);
     }
 
 
