@@ -244,7 +244,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return true if the position is legal for component placement, false otherwise
      */
     @JsonIgnore
-    boolean isCoordinateLegal(Coordinates coordinates) throws InvalidIndexException {
+    public boolean isCoordinateLegal(Coordinates coordinates) throws InvalidIndexException {
         if (coordinates.getX() < 0 || coordinates.getX() >= WIDTH || coordinates.getY() < 0 || coordinates.getY() >= HEIGHT) {
             throw new InvalidIndexException("Coordinates out of board limits");
         }

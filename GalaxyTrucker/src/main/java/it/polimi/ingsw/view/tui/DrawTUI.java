@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.tui;
 
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CombatZoneCard;
@@ -327,16 +328,17 @@ public class DrawTUI implements Draw {
     public String printShip(String attributes) {
         String playerName;
 
-        if(attributes == null || attributes.isEmpty()) {
-            playerName = playerView.getNickname();
-        } else {
-            playerName = attributes;
-        }
         try {
+            if(attributes == null || attributes.isEmpty()) {
+                playerName = playerView.getNickname();
+            } else {
+                playerName = attributes;
+            }
+
             ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
             for (int i = 0; i < playerList.size(); i++) {
                 if (playerList.get(i).getNickname().equals(playerName)) {
-                    return printShipGrid(playerList.get(i).getShip().getShipgrid());
+                    return printShipGrid(playerList.get(i).getShip().getShipGrid());
                 }
             }
             throw new RuntimeException("Player not found when looking for player ship");
@@ -346,7 +348,7 @@ public class DrawTUI implements Draw {
         }
     }
 
-    private String printShipGrid(ShipGrid shipToBePrinted) {
+    private String printShipGrid(ShipGrid shipToBePrinted) throws InvalidIndexException {
         int height = 5;
         StringBuilder finalOutput = new StringBuilder();
 
@@ -358,7 +360,7 @@ public class DrawTUI implements Draw {
         return finalOutput.toString();
     }
 
-    private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) {
+    private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) throws InvalidIndexException {
         int width = 7;
         int squareWidth = 23;
         int squareHeight = 8;
