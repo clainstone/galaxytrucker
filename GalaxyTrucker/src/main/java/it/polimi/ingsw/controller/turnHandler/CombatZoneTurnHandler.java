@@ -19,17 +19,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class CombatZoneTurnHandler extends TurnHandler {
+    private static final Logger logger = LogManager.getLogger(CombatZoneTurnHandler.class);
     private int criterionIndex;
     private Criterion currentCriterion;
     private Penalty currentPenalty;
-
     private Player playerInTurn;
     private PlayerStateName playerState;
-
     private ArrayList<CannonFire> shotsList;
     private int shotIndex;
-
-    private static final Logger logger = LogManager.getLogger(CombatZoneTurnHandler.class);
 
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -39,8 +36,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        switch(playerState) {
-            case FLYING_SHIP_FIX , ACTIVATING_SHIELDS -> applyShotsPenalty();
+        switch (playerState) {
+            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
             case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
@@ -213,12 +210,12 @@ public class CombatZoneTurnHandler extends TurnHandler {
             - If the player has the same numbers of humans as those to remove, he loses by default
              */
             if (playerInTurn.getShip().getNumOfCrewMembers() <= lostMembers) {
-                playerInTurn.setHasLost(true);
+                if (!game.getIsTrial()) playerInTurn.setHasLost(true);
                 playerInTurn.getShip().removeAllCrewMembers();
                 //Sends an update to the client
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                 messageBean.setPlayer(playerInTurn);
-                messageBean.setPrompt("You have lost because you don't have enough crew members");
+                messageBean.setPrompt("You have lost all your crew members");
                 send(messageBean);
             } else {
 
@@ -234,13 +231,13 @@ public class CombatZoneTurnHandler extends TurnHandler {
         nextCriterionLogic();
     }
 
-    private void applyGoodsPenalty(){
+    private void applyGoodsPenalty() {
         int lostGoods = currentPenalty.getLostItems().get();
         ArrayList<Goods> mostValuable = playerInTurn.getShip().getMostValuableGoods();
         ArrayList<Goods> mostValuableTruncated = mostValuable
                 .stream().limit(lostGoods).collect(Collectors.toCollection(ArrayList::new));
 
-        if(mostValuable.size() == lostGoods){
+        if (mostValuable.size() == lostGoods) {
 
             //Removes all goods from the ship
             playerInTurn.getShip().removeAllGoods();
@@ -250,16 +247,14 @@ public class CombatZoneTurnHandler extends TurnHandler {
             messageBean.setPrompt("You have lost " + mostValuable.size() + " goods");
             send(messageBean);
             nextCriterionLogic();
-        }
-        else if(mostValuable.size() > lostGoods){
+        } else if (mostValuable.size() > lostGoods) {
 
             //He can choose what goods to remove
             playerInTurn.setMostValuableGoods(mostValuableTruncated);
             playerState = PlayerStateName.REMOVING_GOODS;
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_GOODS);
             return;
-        }
-        else{
+        } else {
             //Not enough goods,remove all of them if presents, remove batteries if presents
 
             //Removes all goods from the ship
@@ -269,15 +264,14 @@ public class CombatZoneTurnHandler extends TurnHandler {
             int delta = lostGoods - mostValuable.size();
             int numOfBatteries = playerInTurn.getShip().getNumOfBatteries();
 
-            if(numOfBatteries<=delta){
+            if (numOfBatteries <= delta) {
                 //Removes all batteries
                 playerInTurn.getShip().removeAllBatteries();
                 messageBean.setPlayer(playerInTurn);
                 messageBean.setPrompt("You have lost " + mostValuable.size() + " goods, and " + numOfBatteries + " batteries");
                 send(messageBean);
                 nextCriterionLogic();
-            }
-            else{
+            } else {
                 //He can choose what batteries to remove
 
                 playerInTurn.setBatteryToBeRemoved(delta);
@@ -378,6 +372,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     /**
      * Determines the player with the lowest value for a specified metric as defined
      * by the provided criterion.
+     *
      * @param criterion the criterion to evaluate the metric for each player
      * @return the player with the minimum value for the specified metric
      */
@@ -419,6 +414,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     /**
      * Determines the function to be used for evaluating a specific metric of a player
      * based on the given game criterion.
+     *
      * @param criterion the game criterion used to evaluate players' metrics
      * @return a function that maps a Player to a Double, representing the specified metric for evaluation
      */

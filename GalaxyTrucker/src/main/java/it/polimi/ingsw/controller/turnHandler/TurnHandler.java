@@ -106,8 +106,10 @@ public abstract class TurnHandler {
      */
     protected void coreFunction() {
         ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
-        for (Player player : playersList) {
-            if (checkLoss(player)) defeat(player);
+        if(!game.getIsTrial()) {
+            for (Player player : playersList) {
+                if (checkLoss(player)) defeat(player);
+            }
         }
         if (game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()) {
             computeFinalScore();

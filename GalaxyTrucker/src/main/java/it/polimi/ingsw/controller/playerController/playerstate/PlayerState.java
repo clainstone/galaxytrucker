@@ -339,6 +339,28 @@ public abstract class PlayerState {
     }
 
     /**
+     * Executes the command to check the validity of the current player's ship.
+
+     * @param inputCommand The input command that triggered the ship check action.
+     */
+    protected void CheckShipCommand(InputCommand inputCommand) {
+
+        //Check the ship
+        game.getShipByPlayer(getPlayer()).checkShip();
+        messageBean.setPlayer(getPlayer());
+
+        //If the ship is correct, go to the next state to populate the ship
+        if(game.getShipByPlayer(getPlayer()).isErrorListEmpty()){
+            sendMessage("Ship check successful");
+            playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
+        }
+        else{
+            sendMessage("Ship check failed");
+            playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
+        }
+    }
+
+    /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
      * This message is sent synchronously in direct response to a player's message, providing

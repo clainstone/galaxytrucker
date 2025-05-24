@@ -6,18 +6,19 @@ import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.Deck.DeckMaster;
+import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
-import it.polimi.ingsw.model.components.ComponentPool;
-import it.polimi.ingsw.model.Deck.*;
-import it.polimi.ingsw.model.Game.*;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
@@ -25,35 +26,25 @@ import java.util.*;
 @JsonIgnoreProperties(value = {"game", "deckMaster", "firstDeck", "secondDeck", "thirdDeck", "fourthdeck", "gameDeck"})
 public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(FlightBoard.class);
-
+    private final int timerMaxSlots = 3;
+    private final int LEVELTWODECKSIZE = 12;
+    private final int TRIALGAMEDECKSIZE = 8;
     private transient SmallDeck firstDeck;
     private transient SmallDeck secondDeck;
     private transient SmallDeck thirdDeck;
     private transient SmallDeck fourthDeck;
     private transient SmallDeck gameDeck;
     private transient DeckMaster deckMaster;
-
     private SmallDeckDTO firstDeckDTO;
     private SmallDeckDTO secondDeckDTO;
     private SmallDeckDTO thirdDeckDTO;
     private SmallDeckDTO fourthDeckDTO;
     private SmallDeckDTO gameDeckDTO;
-
-    private final int timerMaxSlots = 3;
-
     private Dice dice;
-
     private boolean isTrialRunFlightBoard;
-
     private FlightRoute flightRoute;
-
     private transient Game game;
-
     private ComponentPool componentPool;
-
-
-    private final int LEVELTWODECKSIZE = 12;
-    private final int TRIALGAMEDECKSIZE = 8;
 
     /**
      * FlightBoard constructor
@@ -96,10 +87,10 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
 
         try {
             FlightBoard clone = (FlightBoard) super.clone();
-            clone.firstDeckDTO = firstDeckDTO.clone();
-            clone.secondDeckDTO = secondDeckDTO.clone();
-            clone.thirdDeckDTO = thirdDeckDTO.clone();
-            clone.fourthDeckDTO = fourthDeckDTO.clone();
+            if (firstDeckDTO != null) clone.firstDeckDTO = firstDeckDTO.clone();
+            if (secondDeckDTO != null) clone.secondDeckDTO = secondDeckDTO.clone();
+            if (thirdDeckDTO != null) clone.thirdDeckDTO = thirdDeckDTO.clone();
+            if (fourthDeckDTO != null) clone.fourthDeckDTO = fourthDeckDTO.clone();
             clone.gameDeckDTO = gameDeckDTO.clone();
             clone.flightRoute = flightRoute.clone();
             clone.dice = dice.clone();
@@ -114,20 +105,20 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     }
 
     @Override
-    public synchronized void toDTO(){
-        firstDeckDTO = firstDeck.getDTO();
-        secondDeckDTO = secondDeck.getDTO();
-        thirdDeckDTO = thirdDeck.getDTO();
-        fourthDeckDTO = fourthDeck.getDTO();
+    public synchronized void toDTO() {
+        if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
+        if (secondDeck != null) secondDeckDTO = secondDeck.getDTO();
+        if (thirdDeck != null) thirdDeckDTO = thirdDeck.getDTO();
+        if (fourthDeck != null) fourthDeckDTO = fourthDeck.getDTO();
         gameDeckDTO = gameDeck.getDTO();
     }
 
     @Override
-    public void toEntity(){
-        firstDeck = firstDeckDTO.getEntity();
-        secondDeck = secondDeckDTO.getEntity();
-        thirdDeck = thirdDeckDTO.getEntity();
-        fourthDeck = fourthDeckDTO.getEntity();
+    public void toEntity() {
+        if (firstDeckDTO != null) firstDeck = firstDeckDTO.getEntity();
+        if (secondDeckDTO != null) secondDeck = secondDeckDTO.getEntity();
+        if (thirdDeckDTO != null) thirdDeck = thirdDeckDTO.getEntity();
+        if (fourthDeckDTO != null) fourthDeck = fourthDeckDTO.getEntity();
         gameDeck = gameDeckDTO.getEntity();
     }
 
@@ -234,6 +225,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
 
     /**
      * Retrieves the component pool associated with the FlightBoard.
+     *
      * @return the ComponentPool instance that is part of this FlightBoard
      */
     public ComponentPool getComponentPool() {
@@ -338,6 +330,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
 
     /**
      * Gets the starting deck size depending on the type of the game chosen by the first player
+     *
      * @return the starting deck size for this type of game
      */
     @JsonIgnore
@@ -353,27 +346,30 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
 
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
+     *
      * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
      * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
      */
     public synchronized ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
         return componentPool.removeUncoveredComponent(index);
     }
+
     /**
      * Uncovers a randomly selected component from the pool of covered tiles.
      *
      * @return the {@link ShipComponent} that was removed from the pool of covered tiles
      * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
      */
-    public synchronized ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException{
+    public synchronized ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException {
         return componentPool.uncoverCoveredComponent();
     }
+
     /**
      * Adds a specific ShipComponent to the pool of uncovered tiles.
      *
      * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
      */
-    public synchronized void addUncoveredTile(ShipComponent tile){
+    public synchronized void addUncoveredTile(ShipComponent tile) {
         componentPool.addUncoveredTile(tile);
     }
 }

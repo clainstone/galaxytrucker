@@ -18,33 +18,36 @@ public class BuildingTurnHandler extends TurnHandler {
 
     public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
-        registeredPlayers=0;
+        registeredPlayers = 0;
     }
 
     @Override
     protected void handle() {
         registeredPlayers++;
-        if(registeredPlayers==startingPlayers){
+        if (registeredPlayers == startingPlayers) {
             coreFunction();
         }
     }
 
     @Override
-    public void start(){
+    public void start() {
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean();
-        synchronized (gameContextBean) {
 
-            //Timer position starts from zero and increase every time it is started.
-            gameContextBean.setCurrentTimerPosition(0);
-            gameContextBean.setFirstDeckHolder(null);
-            gameContextBean.setSecondDeckHolder(null);
-            gameContextBean.setThirdDeckHolder(null);
+        if (game.getIsTrial()) {
+            synchronized (gameContextBean) {
+
+                //Timer position starts from zero and increase every time it is started.
+                gameContextBean.setCurrentTimerPosition(0);
+                gameContextBean.setFirstDeckHolder(null);
+                gameContextBean.setSecondDeckHolder(null);
+                gameContextBean.setThirdDeckHolder(null);
+            }
         }
         try {
-            messageBean.setTriggerTimer(true);
+            if (game.getIsTrial()) messageBean.setTriggerTimer(true);
             send(messageBean);
-            gameController.getTimer().start();
+            if (game.getIsTrial()) gameController.getTimer().start();
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
             for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);

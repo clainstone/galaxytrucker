@@ -40,12 +40,16 @@ public class ShipPopulatingState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.HUM,
                 "<x>(4-10), <y>(5-9)",
                 "place a human"), this::addHumanCommand);
-        initializeCommand(new CommandDefinition(CommandName.AL,
-                "<x>(4-10), <y>(5-9), <color>(p|b)",
-                "place an alien"), this::addAlienCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
                 "stop populating your ship"), this::stopCommand);
+
+        //Level two actions----------------------------------------------
+
+        if(!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
+                "<x>(4-10), <y>(5-9), <color>(p|b)",
+                "place an alien"), this::addAlienCommand);
+
     }
 
     @Override
@@ -165,7 +169,7 @@ public class ShipPopulatingState extends PlayerState {
     }
 
     /**
-     * Refills all the batteries of the player's ship to their maximum charge..
+     * Refills all the batteries of the player's ship to their maximum charge.
      */
     private void fillBatteries(){
         getPlayer().getShip().fillBatteries();

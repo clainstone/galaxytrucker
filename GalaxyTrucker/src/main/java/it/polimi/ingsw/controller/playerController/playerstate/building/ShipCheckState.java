@@ -32,25 +32,5 @@ public class ShipCheckState extends PlayerState {
     }
 
 
-    /**
-     * Executes the command to check the validity of the current player's ship.
 
-     * @param inputCommand The input command that triggered the ship check action.
-     */
-    private void CheckShipCommand(InputCommand inputCommand) {
-
-        //Check the ship
-        game.getShipByPlayer(getPlayer()).checkShip();
-        messageBean.setPlayer(getPlayer());
-
-        //If the ship is correct, go to the next state to populate the ship
-        if(game.getShipByPlayer(getPlayer()).isErrorListEmpty()){
-            sendMessage("Ship check successful");
-            playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
-        }
-        else{
-            sendMessage("Ship check failed");
-            playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
-        }
-    }
 }
