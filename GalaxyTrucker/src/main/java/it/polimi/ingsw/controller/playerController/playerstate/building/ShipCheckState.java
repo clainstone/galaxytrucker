@@ -10,6 +10,9 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+/**
+ * Represents the state of a player who is in the process of checking their ship during the game.
+ */
 public class ShipCheckState extends PlayerState {
 
     public ShipCheckState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -28,17 +31,19 @@ public class ShipCheckState extends PlayerState {
         CheckShipCommand(null);
     }
 
+
+    /**
+     * Executes the command to check the validity of the current player's ship.
+
+     * @param inputCommand The input command that triggered the ship check action.
+     */
     private void CheckShipCommand(InputCommand inputCommand) {
+
+        //Check the ship
         game.getShipByPlayer(getPlayer()).checkShip();
         messageBean.setPlayer(getPlayer());
-        if(game.lossCheck(getPlayer())) {
-           getPlayer().setHasLost(true);
-           sendMessage("You are going to lose");
-           gameController.handleTurn();
 
-           //Then the turn handler handles how to defeat this player
-           playerFiniteStateMachine.transition(PlayerStateName.WAIT);
-        }
+        //If the ship is correct, go to the next state to populate the ship
         if(game.getShipByPlayer(getPlayer()).isErrorListEmpty()){
             sendMessage("Ship check successful");
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);

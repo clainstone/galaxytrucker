@@ -13,7 +13,12 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
-
+/**
+ * Represents the state of a player in the Galaxy Trucker game when they have
+ * finished building their ship (or the timer has forced them to stop) and are
+ * now required to place their rocket on the flight board to determine their
+ * starting position for the flight phase.
+ */
 public class PlacingRocketState extends PlayerState {
     public PlacingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
