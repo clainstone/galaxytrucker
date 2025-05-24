@@ -7,10 +7,12 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CombatZoneCard;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Deck.Deck;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
@@ -284,22 +286,6 @@ public class DrawTUI implements Draw {
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
-
-
-
-    public String printShip(String attributes) {
-        //devo capire se questo metodo prende in input il nome del giocatore di cui si vuole mostrare la nave o se prende direttamente la nave
-
-        /*
-        faccio la griglia della nave in base al tipo di partita che stiamo facendo.
-        Mi baso sulla dimensione della griglia nel codice, e poi le coordinate "errate" le colorerò di rosso (o magari metto dentro una X rossa)
-
-        Occorre avere una dimensione standard per i quadrati, per cui la loro larghezza non vari in base al tipo di componente.
-
-        */
-        return "per evitare errori";
-    }
-
     public String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
         FlightRoute flightroute = viewModel.getGame().getFlightRoute();
@@ -342,6 +328,182 @@ public class DrawTUI implements Draw {
         return "per evitare errori";
     }
 
+    //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
+    public String printShip(String attributes) {
+        String playerName;
+
+        if(attributes == null || attributes.isEmpty()) {
+            playerName = playerView.getNickname();
+        } else {
+            playerName = attributes;
+        }
+        try {
+            ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
+            for (int i = 0; i < playerList.size(); i++) {
+                if (playerList.get(i).getNickname().equals(playerName)) {
+                    return printShipGrid(playerList.get(i).getShip().getShipgrid());
+                }
+            }
+            throw new RuntimeException("Player not found when looking for player ship");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing ship");
+        }
+    }
+
+    private String printShipGrid(ShipGrid shipToBePrinted) {
+        int height = 5;
+        StringBuilder finalOutput = new StringBuilder();
+
+        for(int i = 0; i < height; i++) {
+            //STAMPO UNA RIGA DELLA GRIGLIA
+            finalOutput.append(printShipGridLine(shipToBePrinted, i));
+        }
+
+        return finalOutput.toString();
+    }
+
+    private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) {
+        int width = 7;
+        int squareWidth = 23;
+        int squareHeight = 8;
+        StringBuilder tmpOutput = new StringBuilder();
+        ArrayList<Optional<ShipComponent>> line = shipToBePrinted.getConfiguration().get(lineNumber);
+        ArrayList<ArrayList<String>> lineAsMultipleStrings = new ArrayList<>();
+
+        for(int i = 0; i < width; i++) {
+            if(line.get(i).isPresent()) {
+                String componentAsString = printComponent(line.get(i).get());
+                ArrayList<String> componentAsMultipleStrings = transformStringToArray(componentAsString);
+                lineAsMultipleStrings.add(componentAsMultipleStrings);
+            } else {
+                Coordinates coordinatesToBeChecked = new Coordinates(i, lineNumber);
+                String emptySquareAsString;
+                if(shipToBePrinted.isCoordinateLegal(coordinatesToBeChecked)) {
+                    emptySquareAsString = printEmptyGridSquare(true);
+                } else {
+                    emptySquareAsString = printEmptyGridSquare(false);
+                }
+                ArrayList<String> squareAsMultipleStrings = transformStringToArray(emptySquareAsString);
+                lineAsMultipleStrings.add(squareAsMultipleStrings);
+            }
+        }
+
+        for (int j = 0; j < squareHeight; j++) {
+            for (int i = 0; i < width; i++) {
+                tmpOutput.append(lineAsMultipleStrings.get(i).get(j));
+
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(NEWLINE);
+        }
+
+        return tmpOutput.toString();
+    }
+
+    private String printEmptyGridSquare(boolean isLegal) {
+        StringBuilder tmpOutput = new StringBuilder();
+        int width = 21;
+        int height = 8;
+
+        //stampo la prima riga, uguale in entrambe le situazioni
+        tmpOutput.append(printLine1());
+
+        //stampo la seconda riga, uguale in entrambe le situazioni
+        tmpOutput.append(VERTICAL_LINE);
+        for(int i = 0; i < width; i++) {
+            tmpOutput.append(SPACE);
+        }
+        tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+        //stampo le altre righe, che variano se la coordinata in cui va inserito questo riquadro è proibita o meno
+        if(isLegal) {
+            for(int i = 2; i < height-1; i++) {
+                tmpOutput.append(VERTICAL_LINE);
+                for(int j = 0; j < width; j++) {
+                    tmpOutput.append(SPACE);
+                }
+                tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+            }
+        } else {
+            //stampo la riga 3
+            tmpOutput.append(VERTICAL_LINE);
+            for(int i = 0; i < 8; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + BACKSLASH + RESET);
+            for(int i = 0; i < 3; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + SLASH + RESET);
+            for(int i = 0; i < 8; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+            //stampo la riga 4
+            tmpOutput.append(VERTICAL_LINE);
+            for(int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + BACKSLASH + RESET);
+            tmpOutput.append(SPACE);
+            tmpOutput.append(RED + SLASH + RESET);
+            for(int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+            //stampo la riga 5
+            tmpOutput.append(VERTICAL_LINE);
+            for(int i = 0; i < 10; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + "X" + RESET);
+            for(int i = 0; i < 10; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+            //stampo la riga 6
+            tmpOutput.append(VERTICAL_LINE);
+            for(int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + SLASH + RESET);
+            tmpOutput.append(SPACE);
+            tmpOutput.append(RED + BACKSLASH + RESET);
+            for(int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+            //stampo la riga 7
+            tmpOutput.append(VERTICAL_LINE);
+            for(int i = 0; i < 8; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + SLASH + RESET);
+            for(int i = 0; i < 3; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(RED + BACKSLASH + RESET);
+            for(int i = 0; i < 8; i++) {
+                tmpOutput.append(SPACE);
+            }
+            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+        }
+
+        //stampo l'ottava riga, uguale in entrambe le situazioni
+        tmpOutput.append(VERTICAL_LINE);
+        for(int i = 0; i < width; i++) {
+            tmpOutput.append(UNDERLINE);
+        }
+        tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
+
+        return tmpOutput.toString();
+    }
+
     public String printHand(String attributes) {
         try {
             String callerName = playerView.getNickname();
@@ -368,15 +530,15 @@ public class DrawTUI implements Draw {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
-        ArrayList<String> finalAttributes;
+        ArrayList<String> cardContent;
         int currentLineLength;
         int totalSpace;
 
         cardToBePrinted.accept(printVisitor);
+        cardContent = printVisitor.getAttributes();
 
-        finalAttributes = printVisitor.getAttributes();
         //calcolo la larghezza massima della carta
-        for (String line : finalAttributes) {
+        for (String line : cardContent) {
             if (line.length() > maxLineLength) {
                 maxLineLength = line.length();
             }
@@ -397,12 +559,12 @@ public class DrawTUI implements Draw {
         finalOutput.append(BACKSLASH).append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
-        currentLineLength = finalAttributes.getFirst().length();
+        currentLineLength = cardContent.getFirst().length();
         totalSpace = maxLineLength - currentLineLength;
         for (int i = 0; i < totalSpace / 2; i++) {
             finalOutput.append(SPACE);
         }
-        finalOutput.append(finalAttributes.getFirst());
+        finalOutput.append(cardContent.getFirst());
         for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
             finalOutput.append(SPACE);
         }
@@ -416,8 +578,8 @@ public class DrawTUI implements Draw {
         finalOutput.append(VERTICAL_LINE);
         finalOutput.append(NEWLINE);
 
-        for (int i = 1; i < finalAttributes.size(); i++) {
-            String currentLine = finalAttributes.get(i);
+        for (int i = 1; i < cardContent.size(); i++) {
+            String currentLine = cardContent.get(i);
             currentLineLength = currentLine.length();
             totalSpace = maxLineLength - currentLineLength;
             finalOutput.append(VERTICAL_LINE);
@@ -426,7 +588,7 @@ public class DrawTUI implements Draw {
                 finalOutput.append(SPACE);
             }
 
-            finalOutput.append(finalAttributes.get(i));
+            finalOutput.append(cardContent.get(i));
             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                 finalOutput.append(SPACE);
             }
@@ -580,43 +742,43 @@ public class DrawTUI implements Draw {
     }
 
     private String printHandCards(Deck deckToBePrinted) {
-        ArrayList<ArrayList<String>> multipleFinalLines = new ArrayList<>();
+        ArrayList<ArrayList<String>> multipleCardContents = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardHeight = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
         int maxHeightIndex = 0;
 
         for (Card currentCard : deckToBePrinted.getCards()) {
-            String cardLines = printSpecificCard(currentCard);
-            ArrayList<String> finalLines = transformStringToArray(cardLines);
-            multipleFinalLines.add(finalLines);
+            String cardAsString = printSpecificCard(currentCard);
+            ArrayList<String> cardAsMultipleString = transformStringToArray(cardAsString);
+            multipleCardContents.add(cardAsMultipleString);
         }
 
         //calcolo la larghezza delle singole carte
-        for (ArrayList<String> finalLines : multipleFinalLines) {
-            maxLineLengths.add(finalLines.getFirst().length());
+        for (ArrayList<String> cardContent : multipleCardContents) {
+            maxLineLengths.add(cardContent.getFirst().length());
         }
 
         //calcolo l'altezza massima delle carte (in numero di righe)
-        for (int i = 0; i < multipleFinalLines.size(); i++) {
-            maxCardHeight.add(multipleFinalLines.get(i).size());
+        for (int i = 0; i < multipleCardContents.size(); i++) {
+            maxCardHeight.add(multipleCardContents.get(i).size());
         }
 
         //calcolo l'indice della carta con più righe
-        for (int i = 0; i < multipleFinalLines.size(); i++) {
+        for (int i = 0; i < multipleCardContents.size(); i++) {
             if (maxCardHeight.get(i) > maxCardHeight.get(maxHeightIndex)) {
                 maxHeightIndex = i;
             }
         }
 
         for (int j = 0; j < maxCardHeight.get(maxHeightIndex); j++) {
-            for (int i = 0; i < multipleFinalLines.size(); i++) {
+            for (int i = 0; i < multipleCardContents.size(); i++) {
                 if (j >= maxCardHeight.get(i)) {
                     for (int k = 0; k < maxLineLengths.get(i); k++) {
                         finalOutput.append(SPACE);
                     }
                 } else {
-                    finalOutput.append(multipleFinalLines.get(i).get(j));
+                    finalOutput.append(multipleCardContents.get(i).get(j));
                 }
                 finalOutput.append(SPACE + SPACE);
             }
@@ -629,7 +791,7 @@ public class DrawTUI implements Draw {
     private String printComponent(ShipComponent component) {
         StringBuilder finalOutput = new StringBuilder();
 
-        finalOutput.append(printLine1(component));
+        finalOutput.append(printLine1());
 
         finalOutput.append(printLine2(component));
 
@@ -743,12 +905,12 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         |_______O_____O_______|
 
          _____________________
+        |                     |
         |    _____________    |
-        | |                 | |
-        | |                 | |
-        | |     Shield      | |
-        | |                 | |
-        | |  _____________  | |
+        |  |               |  |
+        |  |    Shield     |  |
+        |  |               |  |
+        |  | _____________ |  |
         |_____________________|
 
          _____________________
@@ -772,7 +934,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
          */
     }
 
-    private String printLine1(ShipComponent component) {
+    private String printLine1() {
         StringBuilder tmpOutput = new StringBuilder();
         int length = 21;
 
@@ -935,19 +1097,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                 }
                 break;
-            case SHIELD:
-                for (int i = 0; i < 3; i++) {
-                    tmpOutput.append(SPACE);
-                }
-
-                for (int i = 4; i < length - 4; i++) {
-                    tmpOutput.append(GREEN + UNDERLINE + RESET);
-                }
-
-                for (int i = 0; i < 3; i++) {
-                    tmpOutput.append(SPACE);
-                }
-                break;
         }
 
         if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
@@ -990,60 +1139,71 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
             case UNIVERSAL_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
                 break;
-            case SHIELD:
-                tmpOutput.append(SPACE + GREEN + VERTICAL_LINE + RESET);
-                break;
             default:
                 tmpOutput.append(SPACE + SPACE);
                 break;
         }
 
-        //passo a costruire la parte centrale della terza riga, che si basa sul Side north
-        switch (north.getType()) {
-            case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
-                    for (int i = 0; i < 4; i++) {
+        //passo a costruire la parte centrale della terza riga, che si basa sul Side north (e sull'eventuale lato protetto dallo scudo)
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.TOP)) {
+            for (int i = 0; i < 2; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            for (int i = 4; i < length - 4; i++) {
+                tmpOutput.append(GREEN + UNDERLINE + RESET);
+            }
+
+            for (int i = 0; i < 2; i++) {
+                tmpOutput.append(SPACE);
+            }
+        } else {
+            switch (north.getType()) {
+                case CANNON_HEAD:
+                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+                        for (int i = 0; i < 4; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 4; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    } else {
+                        if (component.getLoadType() != LoadType.CANNON) {
+                            throw new RuntimeException("Cannon component expected");
+                        }
+
+                        for (int i = 0; i < 7; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 7; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    }
+                    break;
+                default:
+                    for (int i = 2; i < length - 2; i++) {
                         tmpOutput.append(SPACE);
                     }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 4; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                } else {
-                    if (component.getLoadType() != LoadType.CANNON) {
-                        throw new RuntimeException("Cannon component expected");
-                    }
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                }
-                break;
-            default:
-                for (int i = 2; i < length - 2; i++) {
-                    tmpOutput.append(SPACE);
-                }
-                break;
+                    break;
+            }
         }
 
         //continuo a costruire la terza riga passando agli ultimi 2 caratteri (escluso il bordo), che dipendono dal Side east
@@ -1063,9 +1223,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 break;
             case UNIVERSAL_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
-                break;
-            case SHIELD:
-                tmpOutput.append(GREEN + VERTICAL_LINE + RESET + SPACE);
                 break;
             default:
                 tmpOutput.append(SPACE + SPACE);
@@ -1116,18 +1273,22 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     tmpOutput.append(SPACE + SPACE);
                 }
                 break;
-            case SHIELD:
-                tmpOutput.append(SPACE + GREEN + VERTICAL_LINE + RESET);
-                break;
             default:
                 tmpOutput.append(SPACE + SPACE);
                 break;
         }
 
+        //passo allo scudo LEFT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.LEFT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
+        }
+
         //passo agli altri caratteri, che si basano sul contenuto del componente, e quindi su finalAttributes
         if (finalAttributes.size() == 3) {
             currentLineLength = getStringLengthWithoutANSI(finalAttributes.getFirst());
-            totalSpace = (length - 4) - currentLineLength;
+            totalSpace = (length - 6) - currentLineLength;
 
             for (int i = 0; i < totalSpace / 2; i++) {
                 tmpOutput.append(SPACE);
@@ -1139,9 +1300,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 tmpOutput.append(SPACE);
             }
         } else {
-            for (int i = 2; i < length - 2; i++) {
+            for (int i = 3; i < length - 3; i++) {
                 tmpOutput.append(SPACE);
             }
+        }
+
+        //passo allo scudo RIGHT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.RIGHT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
         }
 
         //passo agli ultimi 2 caratteri (escluso il bordo)
@@ -1165,9 +1333,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                     tmpOutput.append(SPACE + SPACE);
                 }
-                break;
-            case SHIELD:
-                tmpOutput.append(GREEN + VERTICAL_LINE + RESET + SPACE);
                 break;
             default:
                 tmpOutput.append(SPACE + SPACE);
@@ -1219,9 +1384,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     tmpOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 }
                 break;
-            case SHIELD:
-                tmpOutput.append(SPACE + GREEN + VERTICAL_LINE + RESET);
-                break;
             case SINGLE_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
                 break;
@@ -1233,13 +1395,20 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 break;
         }
 
+        //passo allo scudo LEFT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.LEFT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
+        }
+
         //passo agli altri caratteri, che si basano sul contenuto del componente, e quindi su finalAttributes
         if(finalAttributes.size() == 3) {
             currentLineCounter = 1;
         }
 
         currentLineLength = getStringLengthWithoutANSI(finalAttributes.get(currentLineCounter));
-        totalSpace = (length - 4) - currentLineLength;
+        totalSpace = (length - 6) - currentLineLength;
 
         for (int i = 0; i < totalSpace / 2; i++) {
             tmpOutput.append(SPACE);
@@ -1248,6 +1417,13 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         tmpOutput.append(finalAttributes.get(currentLineCounter));
 
         for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
+            tmpOutput.append(SPACE);
+        }
+
+        //passo allo scudo RIGHT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.RIGHT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
             tmpOutput.append(SPACE);
         }
 
@@ -1272,9 +1448,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                     tmpOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 }
-                break;
-            case SHIELD:
-                tmpOutput.append(GREEN + VERTICAL_LINE + RESET + SPACE);
                 break;
             case SINGLE_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
@@ -1331,22 +1504,26 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     tmpOutput.append(SPACE + SPACE);
                 }
                 break;
-            case SHIELD:
-                tmpOutput.append(SPACE + GREEN + VERTICAL_LINE + RESET);
-                break;
             default:
                 tmpOutput.append(SPACE + SPACE);
                 break;
         }
 
+        //passo allo scudo LEFT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.LEFT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
+        }
+
         //passo agli altri caratteri, che si basano sul contenuto del componente, e quindi su finalAttributes
         if (finalAttributes.size() == 1) {
-            for (int i = 2; i < length - 2; i++) {
+            for (int i = 3; i < length - 3; i++) {
                 tmpOutput.append(SPACE);
             }
         } else {
             currentLineLength = getStringLengthWithoutANSI(finalAttributes.getLast());
-            totalSpace = (length - 4) - currentLineLength;
+            totalSpace = (length - 6) - currentLineLength;
 
             for (int i = 0; i < totalSpace / 2; i++) {
                 tmpOutput.append(SPACE);
@@ -1357,6 +1534,13 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
             for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
                 tmpOutput.append(SPACE);
             }
+        }
+
+        //passo allo scudo RIGHT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.RIGHT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
         }
 
         //passo agli ultimi 2 caratteri (escluso il bordo)
@@ -1380,9 +1564,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                     tmpOutput.append(SPACE + SPACE);
                 }
-                break;
-            case SHIELD:
-                tmpOutput.append(GREEN + VERTICAL_LINE + RESET + SPACE);
                 break;
             default:
                 tmpOutput.append(SPACE + SPACE);
@@ -1423,112 +1604,118 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
             case UNIVERSAL_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
                 break;
-            case SHIELD:
-                tmpOutput.append(SPACE + GREEN + VERTICAL_LINE + RESET);
-                break;
             default:
                 tmpOutput.append(SPACE + SPACE);
                 break;
         }
 
+        //passo allo scudo LEFT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.LEFT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
+        }
+
         //disegno il resto della settima riga, che varia in base a quale sia il Side south
-        switch (south.getType()) {
-            case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
-                    for (int i = 0; i < 4; i++) {
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.BOTTOM)) {
+            tmpOutput.append(SPACE);
+            for (int i = 4; i < length - 4; i++) {
+                tmpOutput.append(GREEN + UNDERLINE + RESET);
+            }
+            tmpOutput.append(SPACE);
+        } else {
+            switch (south.getType()) {
+                case CANNON_HEAD:
+                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    } else {
+                        if (component.getLoadType() != LoadType.CANNON) {
+                            throw new RuntimeException("Cannon component expected");
+                        }
+
+                        for (int i = 0; i < 6; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 6; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    }
+                    break;
+                case ENGINE_BACK:
+                    if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(YELLOW + UNDERLINE + RESET);
+                        }
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(YELLOW + UNDERLINE + RESET);
+                        }
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    } else {
+                        if (component.getLoadType() != LoadType.ENGINE) {
+                            throw new RuntimeException("Engine component expected");
+                        }
+
+                        for (int i = 0; i < 6; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(YELLOW + UNDERLINE + RESET);
+                        }
+
+                        for (int i = 0; i < 6; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    }
+                    break;
+                default:
+                    for (int i = 3; i < length - 3; i++) {
                         tmpOutput.append(SPACE);
                     }
+                    break;
+            }
+        }
 
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 4; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                } else {
-                    if (component.getLoadType() != LoadType.CANNON) {
-                        throw new RuntimeException("Cannon component expected");
-                    }
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                }
-                break;
-            case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
-                    for (int i = 0; i < 4; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(YELLOW + UNDERLINE + RESET);
-                    }
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(YELLOW + UNDERLINE + RESET);
-                    }
-
-                    for (int i = 0; i < 4; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                } else {
-                    if (component.getLoadType() != LoadType.ENGINE) {
-                        throw new RuntimeException("Engine component expected");
-                    }
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(YELLOW + UNDERLINE + RESET);
-                    }
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                }
-                break;
-            case SHIELD:
-                for (int i = 0; i < 2; i++) {
-                    tmpOutput.append(SPACE);
-                }
-
-                for (int i = 4; i < length - 4; i++) {
-                    tmpOutput.append(GREEN + UNDERLINE + RESET);
-                }
-
-                for (int i = 0; i < 2; i++) {
-                    tmpOutput.append(SPACE);
-                }
-                break;
-            default:
-                for (int i = 2; i < length - 2; i++) {
-                    tmpOutput.append(SPACE);
-                }
-                break;
+        //passo allo scudo RIGHT
+        if(component.getLoadType() == LoadType.SHIELD && ((Shield) component).getProtectedDirections().contains(Direction.RIGHT)) {
+            tmpOutput.append(GREEN + VERTICAL_LINE + RESET);
+        } else {
+            tmpOutput.append(SPACE);
         }
 
         //passo agli ultimi 2 caratteri (escluso il bordo)
@@ -1548,9 +1735,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 break;
             case UNIVERSAL_CONNECTOR:
                 tmpOutput.append(EQUAL + EQUAL);
-                break;
-            case SHIELD:
-                tmpOutput.append(GREEN + VERTICAL_LINE + RESET + SPACE);
                 break;
             default:
                 tmpOutput.append(SPACE + SPACE);

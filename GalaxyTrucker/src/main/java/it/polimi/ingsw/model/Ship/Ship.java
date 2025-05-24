@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.Ship;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
