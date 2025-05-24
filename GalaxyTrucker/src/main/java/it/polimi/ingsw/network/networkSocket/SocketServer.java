@@ -61,9 +61,9 @@ public class SocketServer implements VIrtualServerSocket {
 
         while ((clientSocket = this.listenSocket.accept()) != null) {
             System.out.println("Accepted connection from " + clientSocket.getRemoteSocketAddress());
-            InputStreamReader Reader = new InputStreamReader(clientSocket.getInputStream());
-            OutputStreamWriter Writer = new OutputStreamWriter(clientSocket.getOutputStream());
-            SocketClientHandler handler = new SocketClientHandler(this, server, new BufferedReader(Reader), new PrintWriter(Writer));
+            ObjectInputStream Reader = new ObjectInputStream(clientSocket.getInputStream());
+            ObjectOutputStream Writer = new ObjectOutputStream(clientSocket.getOutputStream());
+            SocketClientHandler handler = new SocketClientHandler(this, server, Reader, Writer);
             System.out.println("dammi un secondino");
             synchronized (this.clients) {
                 //players_map.put(handler.getNickname(), handler);
@@ -114,7 +114,7 @@ public class SocketServer implements VIrtualServerSocket {
                 myExecutor.execute(() -> {
                     try {
                         server.executeRMICommand(command);
-                    } catch (JsonProcessingException e) {
+                    } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 });
@@ -138,7 +138,7 @@ public class SocketServer implements VIrtualServerSocket {
         players_map.put(nickname, socketClientHandler);
     }
 
-    private void handleInvalidName(InputCommand inputCommand) throws JsonProcessingException {
+    private void handleInvalidName(InputCommand inputCommand) throws IOException{
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
         messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
@@ -148,7 +148,7 @@ public class SocketServer implements VIrtualServerSocket {
         try {
             Map_of_clients_handler.get(inputCommand.getSender()).updateViewModel(messageBean);
             logger.debug(nickname + " is an invalid nickname");
-        } catch (JsonProcessingException e) {//this could be wrong, it needs to get checked
+        } catch (IOException e) {//this could be wrong, it needs to get checked
             logger.debug("A player chosen an already taken nickname, then crashed");
         }
     }
@@ -159,7 +159,7 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
-    public void sendUpdate(MessageBean messageBean) throws JsonProcessingException {
+    public void sendUpdate(MessageBean messageBean) throws IOException {
         synchronized (lock){
             String receiver = messageBean.getReceiver();
             System.out.println(players_map.get(receiver));

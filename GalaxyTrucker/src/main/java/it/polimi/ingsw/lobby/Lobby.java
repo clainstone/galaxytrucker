@@ -12,6 +12,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -39,7 +40,7 @@ public class Lobby {
      * @param lobbyController controller managing lobbies
      * @param inputCommand    command containing the information about the player creating the lobby
      */
-    public Lobby(LobbyController lobbyController, InputCommand inputCommand) throws JsonProcessingException {
+    public Lobby(LobbyController lobbyController, InputCommand inputCommand) throws IOException {
         this.lobbyController = lobbyController;
         setPlayerNickName(inputCommand);
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
@@ -105,7 +106,7 @@ public class Lobby {
      *
      * @param inputCommand the input command containing information such as the sender's details
      */
-    public void registerPlayer(InputCommand inputCommand) throws JsonProcessingException {
+    public void registerPlayer(InputCommand inputCommand) throws IOException {
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
         logger.debug("Registering non host player " + inputCommand.getSender());
@@ -130,7 +131,7 @@ public class Lobby {
      * @param inputCommand the input command containing the sender's details and the input data,
      *                     which is expected to be a number representing the desired number of players.
      */
-    public void chooseNumOfPlayers(InputCommand inputCommand) throws JsonProcessingException {
+    public void chooseNumOfPlayers(InputCommand inputCommand) throws IOException {
         if (maxPlayers == null) {
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             try {
@@ -168,7 +169,7 @@ public class Lobby {
         }
     }
 
-    public void send(MessageBean messageBean) throws JsonProcessingException {
+    public void send(MessageBean messageBean) throws IOException {
         for (String player : players) {
             messageBean.setReceiver(player);
             lobbyController.sendLobbyUpdate(messageBean);
@@ -200,7 +201,7 @@ public class Lobby {
      *
      * @param inputCommand The command that triggered the disconnection, potentially containing relevant data (though not explicitly used in this snippet).
      */
-    public void disconnect(InputCommand inputCommand) throws JsonProcessingException {
+    public void disconnect(InputCommand inputCommand) throws IOException {
 
         ArrayList<String> playersSnapshot = new ArrayList<>(players);
         for (String player : playersSnapshot) {

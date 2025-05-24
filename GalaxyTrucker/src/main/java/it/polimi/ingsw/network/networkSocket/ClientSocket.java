@@ -27,7 +27,7 @@ import java.util.concurrent.Executors;
 
 
 
-public class ClientSocket implements VirtualViewSocket{
+public class ClientSocket implements VirtualViewSocket {
     //private final VIrtualServerSocket serverSocket;
     //private final TUIPlayerView playerView;
     private ExecutorService executor;
@@ -37,8 +37,8 @@ public class ClientSocket implements VirtualViewSocket{
     private String nickname;
     public int port;
     public Socket socket;
-    public BufferedWriter writer;
-    public BufferedReader receiver;
+    public ObjectOutputStream writer;
+    public ObjectInputStream receiver;
     public ClientSocket(VIrtualServerSocket server, String SOCKET_IP, int SOCKET_PORT) throws IOException {
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
@@ -64,8 +64,8 @@ public class ClientSocket implements VirtualViewSocket{
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
         this.socket = new Socket(ip, port);
-        this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-        this.receiver = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        this.writer = new ObjectOutputStream(socket.getOutputStream());
+        this.receiver = new ObjectInputStream(socket.getInputStream());
         executor = Executors.newSingleThreadExecutor();
         //this.nickname = view.getNickname();
     }
@@ -83,7 +83,7 @@ public class ClientSocket implements VirtualViewSocket{
         Thread T = new Thread(()-> {
             try {
                 listen();
-            } catch (IOException e) {
+            } catch (ClassNotFoundException | IOException e) {
                 throw new RuntimeException(e);
             }
         });
@@ -93,8 +93,7 @@ public class ClientSocket implements VirtualViewSocket{
     }
 
     public void disconnect(InputCommand command) throws IOException {
-        String jsonString = mapper.writeValueAsString(command);
-        writer.write(jsonString);
+        writer.writeObject(command);
         socket.close();
         writer.close();
         receiver.close();
@@ -108,21 +107,17 @@ public class ClientSocket implements VirtualViewSocket{
     @Override
     public void execute(InputCommand command) throws IOException {
         //qui parte la deserilizzazione del comando in string
-        String jsonString = mapper.writeValueAsString(command);
-        writer.write(jsonString);
-        writer.newLine();
-        writer.flush();
+        writer.writeObject(command);
     }
 
 
-    public void listen() throws IOException {
-        String serverResponse;
-        while ((serverResponse = receiver.readLine()) != null) {  // Blocks until server sends data
-            MessageBean message = mapper.readValue(serverResponse, MessageBean.class);
-            if(message.getPoison() == Boolean.TRUE){
+    public void listen() throws IOException, ClassNotFoundException {
+        MessageBean serverResponse;
+        while ((serverResponse = (MessageBean) receiver.readObject()) != null) {  // Blocks until server sends data
+            if(serverResponse.getPoison() == Boolean.TRUE){
                 break;
             }
-            updateViewModel(message);
+            updateViewModel(serverResponse);
         }
     }
 

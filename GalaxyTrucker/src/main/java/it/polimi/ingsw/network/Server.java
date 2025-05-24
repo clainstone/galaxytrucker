@@ -110,7 +110,7 @@ public class Server {
      *
      * @param inputCommand the command to be executed
      */
-    public void executeRMICommand(InputCommand inputCommand) throws JsonProcessingException {
+    public void executeRMICommand(InputCommand inputCommand) throws IOException {
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;
@@ -164,7 +164,7 @@ public class Server {
      * @param messageBean the message containing the details of the update to be sent,
      *                    including the receiver information.
      */
-    public void sendLobbyUpdate(MessageBean messageBean) throws JsonProcessingException {
+    public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
 
         String receiver = messageBean.getReceiver();
         System.out.println("verifichiamo che il socketserver sia acceso");
@@ -205,7 +205,7 @@ public class Server {
                     if (socketServer.lookforPlayer(player)) {
                         socketServer.sendUpdate(messageBean);
                     }
-                } catch (JsonProcessingException e) {
+                } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }

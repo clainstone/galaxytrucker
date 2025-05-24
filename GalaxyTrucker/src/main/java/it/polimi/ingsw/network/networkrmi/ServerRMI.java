@@ -10,6 +10,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -80,7 +81,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 clientExecutor.execute(() -> {
                     try {
                         server.executeRMICommand(inputCommand);
-                    } catch (JsonProcessingException e) {
+                    } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 });
@@ -116,7 +117,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                         //sends disconnection command inside the controller
                         try {
                             server.executeRMICommand(inputCommand);
-                        } catch (JsonProcessingException e) {
+                        } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
                     });
@@ -142,7 +143,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 myExecutor.execute(() -> {
                     try {
                         server.executeRMICommand(inputCommand);
-                    } catch (JsonProcessingException e) {
+                    } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 });
@@ -281,7 +282,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 myExecutor.execute(() -> {
                     try {
                         server.executeRMICommand(inputCommand);
-                    } catch (JsonProcessingException e) {
+                    } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                     myExecutor.shutdownNow();

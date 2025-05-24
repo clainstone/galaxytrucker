@@ -10,9 +10,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.rmi.RemoteException;
 import java.util.HashMap;
 
@@ -34,13 +32,13 @@ public class SocketClientHandler {
     private String nickname;
     private ObjectMapper mapper = new ObjectMapper();
     private Server server;
-    private BufferedReader reader;
-    private PrintWriter writer;
+    private ObjectInputStream reader;
+    private ObjectOutputStream writer;
     private VIrtualServerSocket serverSocket;
     private static Logger logger = LogManager.getLogger(SocketClientHandler.class);
 
 
-    public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, BufferedReader reader, PrintWriter writer){
+    public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, ObjectInputStream reader, ObjectOutputStream writer){
         this.reader = reader;
         this.writer = writer;
         this.server = server;
@@ -48,12 +46,13 @@ public class SocketClientHandler {
         //mapper.registerModule(new Jdk8Module());
     }
     public void runVirtualView() throws IOException {
-        String line = null;
-        line = reader.readLine();
-
-        InputCommand command = mapper.readValue(line, InputCommand.class);
+        InputCommand command = null;
+        try {
+            command = (InputCommand) reader.readObject();
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        }
         this.nickname = command.getSender();
-
 
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
@@ -62,8 +61,13 @@ public class SocketClientHandler {
         }
 
         server.executeRMICommand(command);
-        while ((line = reader.readLine() )!= null){
-            InputCommand command1 = mapper.readValue(line, InputCommand.class);
+        while (true){
+            InputCommand command1 = new InputCommand();
+            try {
+                if (!((command1 = (InputCommand) reader.readObject() )!= null)) break;
+            } catch (ClassNotFoundException e) {
+                throw new RuntimeException(e);
+            }
             if(command1.getCommand().equals(CommandName.DIS)){
                 server.getSocketServer().disconnect(command1);
             }
@@ -71,11 +75,7 @@ public class SocketClientHandler {
         }
     }
 
-    public void updateViewModel(MessageBean messageBean) throws JsonProcessingException {
-
-        String jsonString = mapper.writeValueAsString(messageBean);
-        System.out.println(jsonString);
-        writer.println(jsonString);
-        writer.flush();
+    public void updateViewModel(MessageBean messageBean) throws IOException {
+        writer.writeObject(messageBean);
     }
 }
