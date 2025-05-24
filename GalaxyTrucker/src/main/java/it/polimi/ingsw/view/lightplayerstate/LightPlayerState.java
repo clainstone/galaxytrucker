@@ -10,11 +10,13 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.swing.plaf.basic.BasicInternalFrameTitlePane;
 import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
 
 /**
  * The LightPlayerState class serves as an abstract representation of a player's state
@@ -26,35 +28,27 @@ import java.util.*;
  */
 public class LightPlayerState {
     private static final Logger logger = LogManager.getLogger(LightPlayerState.class);
-
-
+    /**
+     * Reference to the used playerView, it can be TUIPlayerView or GUIPlayerView
+     */
+    protected PlayerView playerView;
     /**
      * The `localCommandMap` is used for actions or behaviors that deal with updates
      * to the local model or view, which do not require server communication. An
      * example of such commands is updating the user interface, where the local model
      * is frequently synchronized and does not depend on server-side operations.
      */
-    private HashMap<CommandName, ViewCommand> localCommandMap;
-
+    private final HashMap<CommandName, ViewCommand> localCommandMap;
     /**
      * Holds an instance of the {@code CommandRegistry} for managing and registering
      * all available commands within the current state.
      */
-    private CommandRegistry localCommandRegistry;
-
-
+    private final CommandRegistry localCommandRegistry;
     private CommandRegistry remoteCommandRegistry;
-
     /**
      * Represents an instance of the {@code Draw} interface used within the current player state.
      */
-    private Draw draw;
-
-    /**
-     * Reference to the used playerView, it can be TUIPlayerView or GUIPlayerView
-     */
-    protected PlayerView playerView;
-
+    private final Draw draw;
     /**
      * Name of this state
      */
@@ -111,8 +105,7 @@ public class LightPlayerState {
                 // Only allow disconnect if not in initial states
                 if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                     disconnect();
-                else
-                    showError("You can't execute disconnection command now");
+                else showError("You can't execute disconnection command now");
 
                 // Check if the command is a connect command
             } else if (canProcessConnectCommand(commandName)) {
@@ -120,8 +113,7 @@ public class LightPlayerState {
                 // Only allow connecting in the CHOOSE_NICKNAME state
                 if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                     showError("You can't execute connection command now");
-                else
-                    connect(attributes);
+                else connect(attributes);
 
                 // Handle all other commands
             } else {
@@ -132,9 +124,15 @@ public class LightPlayerState {
                     if (localCommandMap.containsKey(commandNameEnum)) {
                         localCommandMap.get(commandNameEnum).execute(string);
                     } else {
-                        // Otherwise, send the command to the server
-                        InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
-                        sendCommand(inputCommand);
+
+                        if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+                            // Otherwise, send the command to the server
+                            InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
+                            sendCommand(inputCommand);
+                        }
+                        else{
+                            showError("You can't execute this command now");
+                        }
                     }
                 } catch (IllegalArgumentException e1) {
 
@@ -205,6 +203,7 @@ public class LightPlayerState {
             logger.error(e);
         }
     }
+
     /**
      * Connects the player to the server using a predefined input command.
      * This method attempts to establish a connection by invoking the {@code connect} method
@@ -385,14 +384,12 @@ public class LightPlayerState {
     }
 
 
-
-    public void displayUpdate(String prompt, PlayerStateName playerStateName,CommandRegistry remoteCommandRegistry
-                              ,StatusCode statusCode, Integer messageID) {
-        if(remoteCommandRegistry!=null){
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+        if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
 
-        if(playerStateName !=null) {
+        if (playerStateName != null) {
             this.playerStateName = playerStateName;
             if (playerStateName.equals(PlayerStateName.WAIT)) {
 
@@ -401,7 +398,7 @@ public class LightPlayerState {
             }
         }
         //Invoke the update command on the current draw class instance
-        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry,statusCode, messageID);
+        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
 
 
     }
