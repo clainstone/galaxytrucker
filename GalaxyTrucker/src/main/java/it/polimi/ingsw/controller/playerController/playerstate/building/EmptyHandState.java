@@ -20,6 +20,13 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+/**
+ * Represents the state of a player their hand is empty
+ * during the ship-building phase. In this state, the player can perform actions such
+ * as drawing new ship components (either covered or uncovered), placing their rocket to
+ * signify completion of their ship, or interacting with their partially built ship by
+ * removing or rotating components.
+ */
 public class EmptyHandState extends PlayerState {
 
     public EmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -48,18 +55,20 @@ public class EmptyHandState extends PlayerState {
                 "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
                 "rotate component"), this::RotateComponentCommand);
 
-        //Level two actions
+        //Level two actions----------------------------------------------
 
-        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.T,
-                "",
-                "start the timer"), this::StartNewTimerCommand);
-        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.PP,
-                "<index>(1-3)",
-                "peek a pile of cards"), this::PeekPileOfCardsCommand);
+        if (!game.getIsTrial()) {
+            initializeCommand(new CommandDefinition(CommandName.T,
+                    "",
+                    "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.PP,
+                    "<index>(1-3)",
+                    "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
-        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.PBC,
-                "<index>(1-2), <x>(4-10), <y>(5-9)",
-                "place a booked component"), this::PlaceBookedComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.PBC,
+                    "<index>(1-2), <x>(4-10), <y>(5-9)",
+                    "place a booked component"), this::PlaceBookedComponentCommand);
+        }
 
     }
 

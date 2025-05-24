@@ -2,22 +2,29 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Deck.SmallDeck;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.Deck.SmallDeck;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.Optional;
 
+/**
+ * Represents the state of a player when they are holding
+ * a ship component or a deck of adventure cards during the ship-building phase.
+ * In this state, the player can choose to place the held component on their ship,
+ * book the component for later use (if it's a ship component and not a deck),
+ * or leave/discard the component/deck.
+ */
 public class BusyHandState extends PlayerState {
     public BusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -29,21 +36,30 @@ public class BusyHandState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.SET,
                 "<x>(4-10), <y>(5-9)",
                 "place component"), this::PlaceComponentAtCommand);
-        initializeCommand(new CommandDefinition(CommandName.BOOK,
-                "",
-                "book this tile"), this::BookComponentCommand);
+
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "",
                 "leave this component"), this::LeaveComponentCommand);
-        initializeCommand(new CommandDefinition(CommandName.ST,
-                "",
-                "start the timer"), this::StartNewTimerCommand);
-        initializeCommand(new CommandDefinition(CommandName.DP,
-                "",
-                "discard the pile in your hand"), this::DiscardDeckCommand);
+
+
         initializeCommand(new CommandDefinition(CommandName.PR,
                 "<index>(1-4)",
                 "place your rocket"), this::PlaceRocketCommand);
+
+        //Level two actions----------------------------------------------
+
+        if (!game.getIsTrial()) {
+            initializeCommand(new CommandDefinition(CommandName.BOOK,
+                    "",
+                    "book this tile"), this::BookComponentCommand);
+
+            initializeCommand(new CommandDefinition(CommandName.ST,
+                    "",
+                    "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.DP,
+                    "",
+                    "discard the pile in your hand"), this::DiscardDeckCommand);
+        }
     }
 
     /**
@@ -156,21 +172,21 @@ public class BusyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (heldDeck.isPresent()) {
-                if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
+                if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setFirstDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setSecondDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getFirstDeckHolder()!=null&&gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setThirdDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
@@ -186,9 +202,9 @@ public class BusyHandState extends PlayerState {
         }
     }
 
-
-
-
+    /**
+     * Handles the timer expiration event in the BusyHand state.
+     */
     @Override
     public void timerCallBack() {
         generateAsynchronousMessage();
