@@ -16,7 +16,9 @@ public class CalculatingExposedConnectorsState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.C,
                 "",
                 "calculate your exposed connectors"), this::calculateExposedConnectorsCommand);

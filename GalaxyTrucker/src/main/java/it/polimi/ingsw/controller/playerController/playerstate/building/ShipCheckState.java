@@ -20,7 +20,9 @@ public class ShipCheckState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CS,
                 "",
                 "check your ship"), this::CheckShipCommand);

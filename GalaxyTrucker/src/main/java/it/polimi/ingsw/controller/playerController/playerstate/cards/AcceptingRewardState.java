@@ -21,7 +21,9 @@ public class AcceptingRewardState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH,
                 "<choose>(yes|no)",
                 "now you can decide to accept the reward"), this::acceptRewardCommand);

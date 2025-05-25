@@ -22,7 +22,9 @@ public class StartState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.S,
                 "",
                 "start the game"), this::startGameCommand);

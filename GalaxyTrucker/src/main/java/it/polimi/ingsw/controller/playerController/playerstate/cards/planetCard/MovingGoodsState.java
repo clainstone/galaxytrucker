@@ -24,7 +24,9 @@ public class MovingGoodsState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.SET, "<index_on_the_card>, <x>(4-10), <y>(5-9)"
                 , "move the good from the given position to given coordinates"), this::placeCommodityCommand);
         initializeCommand(new CommandDefinition(CommandName.RM, "<index_on_cargo_bay>,<x>(4-10), <y>(5-9)",

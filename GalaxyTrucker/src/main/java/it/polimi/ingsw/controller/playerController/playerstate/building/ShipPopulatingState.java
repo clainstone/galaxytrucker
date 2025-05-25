@@ -36,7 +36,9 @@ public class ShipPopulatingState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.HUM,
                 "<x>(4-10), <y>(5-9)",
                 "place a human"), this::addHumanCommand);

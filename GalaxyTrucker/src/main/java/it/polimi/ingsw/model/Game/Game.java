@@ -364,30 +364,32 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
         //checks arrival order
         int position = flightBoard.getPlayerPosition(player.getNickname());
-        player.addCredits(5 - position);
-
-        //checks num of exposed connectors, only players that are still in the game can get credits from arrival order
-        if (playersWithLessExposedConnectors.isEmpty()) {
-            minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
-            playersWithLessExposedConnectors.add(player);
-        } else {
-            if (getShipByPlayer(player).getNumOfExposedConnectors() < minimumExposedConnectors) {
-
-                //If it found a player with less exposed connectors.
-                minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
-
-                //Removes all players
-                playersWithLessExposedConnectors.clear();
-
-                playersWithLessExposedConnectors.add(player);
-            } else if (getShipByPlayer(player).getNumOfExposedConnectors() == minimumExposedConnectors) {
-                //More than one player can win the "most beautiful ship" prize
-
-                //If this player has the same amount of exposed connector, adds it to the list.
-                playersWithLessExposedConnectors.add(player);
-            }
+        if(position!=-1) {
+            player.addCredits(5 - position);
         }
-        return minimumExposedConnectors;
+            //checks num of exposed connectors, only players that are still in the game can get credits from arrival order
+            if (playersWithLessExposedConnectors.isEmpty()) {
+                minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+                playersWithLessExposedConnectors.add(player);
+            } else {
+                if (getShipByPlayer(player).getNumOfExposedConnectors() < minimumExposedConnectors) {
+
+                    //If it found a player with less exposed connectors.
+                    minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+
+                    //Removes all players
+                    playersWithLessExposedConnectors.clear();
+
+                    playersWithLessExposedConnectors.add(player);
+                } else if (getShipByPlayer(player).getNumOfExposedConnectors() == minimumExposedConnectors) {
+                    //More than one player can win the "most beautiful ship" prize
+
+                    //If this player has the same amount of exposed connector, adds it to the list.
+                    playersWithLessExposedConnectors.add(player);
+                }
+            }
+            return minimumExposedConnectors;
+
     }
 
     /**

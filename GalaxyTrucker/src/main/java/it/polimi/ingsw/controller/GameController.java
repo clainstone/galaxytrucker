@@ -6,7 +6,6 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -29,6 +28,7 @@ public class GameController implements Controller {
     private final CyclicBarrier barrier = new CyclicBarrier(2);
     private final int BUILDING_TIMER_DURATION = 30000;
     private final int GAME_END_TIMER_DURATION = 30000;
+    private final Server server;
     /*
      * Represents the current game instance within the GameController.
      * Serves as the main model entity managing core game functionalities,
@@ -40,14 +40,13 @@ public class GameController implements Controller {
     private CardVisitor cardVisitor;
     private CustomTimer buildingTimer;
     private CustomTimer gameEndTimer;
-    private final Server server;
-
     private int numOfConnectedPlayers;
-
     private volatile boolean isGameStopped;
 
-    //Represents the callback to execute when the timer expires during the building phase.
-    private final Runnable buildingTimerCallback = () ->{
+    /**
+     * Represents the callback to execute when the timer expires during the building phase.
+     */
+    private final Runnable buildingTimerCallback = () -> {
         ArrayList<Player> players = new ArrayList<>(game.getActivePlayerList());
         for (Player player : players) {
             PlayerFiniteStateMachine finiteStateMachine = this.getPlayerFiniteStateMachine(player);
@@ -55,7 +54,11 @@ public class GameController implements Controller {
         }
     };
 
-    private final Runnable gameEndCallback = ()->{
+    /**
+     * Represents the callback to execute when the timer expires (waiting for a reconnection of a player when only one
+     * player remains).
+     */
+    private final Runnable gameEndCallback = () -> {
         game.computeFinalScore();
         endGame();
     };
@@ -113,21 +116,22 @@ public class GameController implements Controller {
     /**
      * Forward the input message coming from the network to the {@link PlayerFiniteStateMachine} associated with
      * the sender
+     *
      * @param message the message to be forwarded. It includes the name of the command to be executed and (if presents)
      *                its attributes
      */
     @Override
     public void acceptMessage(InputCommand message) {
-        switch(message.getCommand()){
-            case DIS, RECONNECT ->{
+        switch (message.getCommand()) {
+            case DIS, RECONN -> {
                 synchronized (this) {
                     Player player = game.getPlayerByNickname(message.getSender());
                     getPlayerFiniteStateMachine(player).acceptMessage(message);
                 }
             }
             default -> {
-                synchronized (this){
-                    if(numOfConnectedPlayers<=1){
+                synchronized (this) {
+                    if (numOfConnectedPlayers <= 1) {
                         MessageBean messageBean = new MessageBean(message.getSender());
                         messageBean.setPrompt("The game has been stopped due to insufficient players, wait for a reconnection");
                         sendMessage(messageBean);
@@ -140,21 +144,22 @@ public class GameController implements Controller {
         }
     }
 
-    public int getNumOfConnectedPlayers(){
+    public int getNumOfConnectedPlayers() {
         return numOfConnectedPlayers;
     }
 
-    public void increaseNumOfConnectedPlayers(){
+    public void increaseNumOfConnectedPlayers() {
         numOfConnectedPlayers++;
     }
 
-    public void decreaseNumOfConnectedPlayers(){
+    public void decreaseNumOfConnectedPlayers() {
         numOfConnectedPlayers--;
     }
 
 
     /**
      * Sends an output message to the {@link Server} class in order to be forwarded to all player playing this game
+     *
      * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
@@ -207,6 +212,7 @@ public class GameController implements Controller {
     /**
      * Retrieves the {@link CustomTimer} instance associated with the {@code GameController} that is used to keep track
      * of the time passed since that only one player has remained active in the game
+     *
      * @return the timer associated with this task
      */
     public CustomTimer getGameEndTimer() {
@@ -245,7 +251,7 @@ public class GameController implements Controller {
      * finite state machine to the "END" state. Following this, a {@code MessageBean}
      * object is created, marked with a poison flag to indicate termination.
      */
-    public void endGame(){
+    public void endGame() {
         ArrayList<Player> players = new ArrayList<>(game.getDefeatedPlayersList());
         players.addAll(game.getActivePlayerList());
         for (Player player : players) {

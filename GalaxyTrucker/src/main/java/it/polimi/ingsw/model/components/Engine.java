@@ -62,7 +62,7 @@ public class Engine extends ShipComponent implements Serializable, DtoTransformi
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
-    public boolean getIsDouble() { return isDouble; }
+    public boolean isDouble() { return isDouble; }
 
     @Override
     public void accept(PrintVisitor printVisitor) {

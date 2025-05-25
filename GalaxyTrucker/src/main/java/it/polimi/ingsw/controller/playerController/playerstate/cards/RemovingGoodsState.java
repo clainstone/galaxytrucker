@@ -28,7 +28,9 @@ public class RemovingGoodsState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.RM, "<index>,<x>(4-10), <y>(5-9)", "remove a good"), this::removeGoodCommand);
     }
 

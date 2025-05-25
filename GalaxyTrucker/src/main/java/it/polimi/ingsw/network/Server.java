@@ -16,7 +16,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
-import java.io.NotActiveException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -184,60 +183,107 @@ public class Server {
     }
 
     /**
-     * Sends an update to all players associated with a given game controller.
-     * This method checks each player associated with the specified game controller
-     * to see if they are using RMI technology.
+     * Sends a message update to one or more players in the game based on message properties:
+     * 1. Disconnect messages - sent only to the player being disconnected
+     * 2. Regular game updates - sent either to all players or a specific player
      *
-     * @param messageBean    the message containing the details of the update to be sent
-     * @param gameController the game controller associated with the players to be updated
+     * @param messageBean    the message to be sent.
+     * @param gameController the game controller associated with the players who should receive the message
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
 
-        //If the disconnect flag is true means that only the sender of the message needs to be disconnected, so
+        //If the disconnect flag is true and if the receiver is not null means that only the sender of the message needs to be disconnected, so
         //the message doesn't need to be sent to every player in that game
         if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
-            String receiver = messageBean.getReceiver();
+
+            //In this case the receiver is only the player that needs to be disconnected.
+            //The value of "receiver", in this case, is set inside the controller because this message should not
+            // arrive to every player
+            String receiver = messageBean.getPromptReceiver();
             if (receiver != null) {
-                if (serverRMI.lookForPlayer(receiver)) {
+                // If it's an explicit disconnect, record it in the main server.
+
+                addDisconnectedPlayer(receiver);
+                //Sends the disconnection command only to the player to be disconnected
+                sendToSinglePlayer(receiver, messageBean);
+            } else {
+
+                //A disconnection command sent by the controller should specify the player to disconnect
+                logger.error("Receiver of a disconnection message can't be null");
+                throw new RuntimeException("Receiver of a disconnection message can't null");
+            }
+        } else {
+            String receiver = messageBean.getReceiver();
+            if (receiver == null) {
+
+                //Means that no explicit receiver has been indicated in the game controller. So every player in that
+                //game should receive this message.
+                sendToEveryPlayer(gameController, messageBean);
+            } else {
+
+                //Means that the game controller set the receiver. So only that player should receive the message
+                sendToSinglePlayer(receiver, messageBean);
+            }
+        }
+    }
+
+    /**
+     * Sends a message to all players associated with the specified game controller.
+     * For each player, attempts to send the message via either RMI or Socket connection.
+     *
+     * @param gameController the controller whose associated players should receive the message
+     * @param messageBean    the message to be sent to all players, receiver will be set for each player
+     */
+    private void sendToEveryPlayer(GameController gameController, MessageBean messageBean) {
+        ArrayList<String> players;
+        synchronized (DATALOCK) {
+
+            //List of players associated with that gameController
+            players = controllerToPlayers.get(gameController);
+        }
+        if (players != null) {
+
+            //Every player associated with that game controller will receive the message
+            for (String player : players) {
+
+                //Set the receiver of the message to the player associated with the game controller
+                messageBean.setReceiver(player);
+                if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
                 try {
-                    if (socketServer.lookforPlayer(receiver)) {
+                    if (socketServer.lookforPlayer(player)) {
                         socketServer.sendUpdate(messageBean);
                     }
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            } else {
-                logger.error("Receiver of a disconnection message can't be null");
-                throw new RuntimeException("Receiver of a disconnection message can't null");
             }
         } else {
-            ArrayList<String> players;
-            synchronized (DATALOCK) {
-                players = controllerToPlayers.get(gameController);
-            }
-            if (players != null) {
-                for (String player : players) {
-
-                    //Set the receiver of the message to the player associated with the game controller
-                    messageBean.setReceiver(player);
-                    if (serverRMI.lookForPlayer(player)) {
-                        serverRMI.sendUpdate(messageBean);
-                    }
-                    try {
-                        if (socketServer.lookforPlayer(player)) {
-                            socketServer.sendUpdate(messageBean);
-                        }
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            } else {
-                logger.debug("This controller has been powered off");
-            }
+            logger.debug("This controller has been powered off");
         }
     }
+
+
+    /**
+     * Sends a message to a single player via either RMI or Socket connection.
+     *
+     * @param receiver    the nickname of the player to receive the message
+     * @param messageBean the message to be sent to the player
+     */
+    private void sendToSinglePlayer(String receiver, MessageBean messageBean) {
+        if (serverRMI.lookForPlayer(receiver)) {
+            serverRMI.sendUpdate(messageBean);
+        }
+        try {
+            if (socketServer.lookforPlayer(receiver)) {
+                socketServer.sendUpdate(messageBean);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     /**
      * Starts a new game session with the specified players and game type.
@@ -347,23 +393,24 @@ public class Server {
      */
     public void addDisconnectedPlayer(String player) {
         synchronized (DATALOCK) {
-            if(!disconnectedPlayers.contains(player)) {disconnectedPlayers.add(player);}
-            else throw new RuntimeException("Player already in disconnected players list");
+            if (!disconnectedPlayers.contains(player)) {
+                disconnectedPlayers.add(player);
+            } else throw new RuntimeException("Player already in disconnected players list");
         }
     }
 
     /**
      * Removes the player from the list of disconnected players if found, throws an exception if the player's nickname
      * is not present in the list of disconnected players
+     *
      * @param player the player nickname to restore
      * @throws NotFoundException if the given nickname is not present in the list of disconnected players.
      */
-    public void restoreDisconnectedPlayer(String player) throws NotFoundException{
+    public void restoreDisconnectedPlayer(String player) throws NotFoundException {
         synchronized (DATALOCK) {
-            if(disconnectedPlayers.contains(player)) {
+            if (disconnectedPlayers.contains(player)) {
                 disconnectedPlayers.remove(player);
-            }
-            else{
+            } else {
                 throw new NotFoundException("Player with that nickname was not disconnected");
             }
         }

@@ -304,7 +304,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     double calculateFirePower() {
         double tmp = 0;
         for (Cannon cannon : cannons) {
-            if (!cannon.getIsDouble()) {
+            if (!cannon.isDouble()) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
                 else tmp += 0.5;
             } else {
@@ -331,7 +331,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     int calculateEnginePower() {
         int tmp = 0;
         for (Engine engine : engines) {
-            if (!engine.getIsDouble()) {
+            if (!engine.isDouble()) {
                 tmp += 1;
             } else {
                 if (engine.getIsActive()) {
@@ -398,9 +398,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting only his coordinate
-                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
                         tmp.add(cannon.getCoordinates().getX());
-                        if (cannon.getIsDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
+                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
                     }
                 }
             }
@@ -408,12 +408,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
                         int y = cannon.getCoordinates().getY();
                         if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
                         tmp.add(y);
                         if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.getIsDouble()) cannon.deactivate();
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -421,12 +421,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
                         int x = cannon.getCoordinates().getX();
                         if (x - 1 >= 0) tmp.add(x - 1);
                         tmp.add(x);
                         if (x + 1 < WIDTH) tmp.add(x + 1);
-                        if (cannon.getIsDouble()) cannon.deactivate();
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -434,12 +434,12 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             for (Cannon cannon : cannons) {
                 if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
                     //This cannon is protecting three coordinates
-                    if (!cannon.getIsDouble() || cannon.getIsActive()) {
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
                         int y = cannon.getCoordinates().getY();
                         if (y - 1 >= 0) tmp.add(y - 1);
                         tmp.add(y);
                         if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.getIsDouble()) cannon.deactivate();
+                        if (cannon.isDouble()) cannon.deactivate();
                     }
                 }
             }
@@ -461,7 +461,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     public void deactivateCannons() {
         for (Cannon cannon : cannons) {
-            if (cannon.getIsDouble() && cannon.getIsActive()) cannon.deactivate();
+            if (cannon.isDouble() && cannon.getIsActive()) cannon.deactivate();
         }
     }
 
@@ -951,7 +951,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             if (cannonOpt.get().getLoadType().equals(LoadType.CANNON) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
                 Cannon cannon = (Cannon) cannonOpt.get();
                 Battery battery = (Battery) batteryOpt.get();
-                if (cannon.getIsDouble() && !cannon.getIsActive() && battery.hasCharge()) {
+                if (cannon.isDouble() && !cannon.getIsActive() && battery.hasCharge()) {
 
                     //Battery charge is transformed into cannon firepower
                     cannon.activate();
@@ -983,7 +983,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             if (engineOpt.get().getLoadType().equals(LoadType.ENGINE) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
                 Engine engine = (Engine) engineOpt.get();
                 Battery battery = (Battery) batteryOpt.get();
-                if (engine.getIsDouble() && !engine.getIsActive() && battery.hasCharge()) {
+                if (engine.isDouble() && !engine.getIsActive() && battery.hasCharge()) {
 
                     //Battery charge is transformed into engine power
                     engine.activate();

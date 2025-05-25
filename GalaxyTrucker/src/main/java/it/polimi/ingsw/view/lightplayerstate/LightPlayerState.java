@@ -95,49 +95,52 @@ public class LightPlayerState {
         if (scanner.hasNext()) {
             commandName = scanner.next().toUpperCase(Locale.US);
 
-            // Check if the command is a help command
-            if (canProcessHelpCommand(commandName)) {
-                drawHelpMessage();
+            switch (commandName) {
+                case "H" ->{
+                    drawHelpMessage();
+                    break;
+                }
+                case "DIS" ->{
+                    // Only allow disconnect if not in initial states
+                    if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
+                        disconnect();
+                    else showError("You can't execute disconnection command now");
+                }
+                case "CONN" ->{
+                    // Only allow connecting in the CHOOSE_NICKNAME state
+                    if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
+                        showError("You can't execute connection command now");
+                    else connect(attributes);
+                }
+                case "RECONN" ->{
+                    // Only allow reconnecting in the CHOOSE_NICKNAME state
+                    if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
+                        showError("You can't execute reconnection command now");
+                    else reconnect(attributes);
+                }
+                default -> {
+                    try {
+                        CommandName commandNameEnum = CommandName.valueOf(commandName);
 
-                // Check if the command is a disconnect command
-            } else if (canProcessDisconnectCommand(commandName)) {
+                        // Execute local command if available
+                        if (localCommandMap.containsKey(commandNameEnum)) {
+                            localCommandMap.get(commandNameEnum).execute(string);
+                        } else {
 
-                // Only allow disconnect if not in initial states
-                if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
-                    disconnect();
-                else showError("You can't execute disconnection command now");
-
-                // Check if the command is a connect command
-            } else if (canProcessConnectCommand(commandName)) {
-                System.out.println("tryingg to connect " + commandName);
-                // Only allow connecting in the CHOOSE_NICKNAME state
-                if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
-                    showError("You can't execute connection command now");
-                else connect(attributes);
-
-                // Handle all other commands
-            } else {
-                try {
-                    CommandName commandNameEnum = CommandName.valueOf(commandName);
-
-                    // Execute local command if available
-                    if (localCommandMap.containsKey(commandNameEnum)) {
-                        localCommandMap.get(commandNameEnum).execute(string);
-                    } else {
-
-                        if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
-                            // Otherwise, send the command to the server
-                            InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
-                            sendCommand(inputCommand);
+                            if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+                                // Otherwise, send the command to the server
+                                InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
+                                sendCommand(inputCommand);
+                            }
+                            else{
+                                showError("You can't execute this command now");
+                            }
                         }
-                        else{
-                            showError("You can't execute this command now");
-                        }
+                    } catch (IllegalArgumentException e1) {
+
+                        // Command name isn't recognized
+                        showError("Invalid command name");
                     }
-                } catch (IllegalArgumentException e1) {
-
-                    // Command name isn't recognized
-                    showError("Invalid command name");
                 }
             }
         } else {
@@ -208,6 +211,7 @@ public class LightPlayerState {
      * Connects the player to the server using a predefined input command.
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
+     * @param attributes the string containing the name of the player
      */
     private void connect(String attributes) throws IOException {
         try {
@@ -222,6 +226,28 @@ public class LightPlayerState {
         } catch (RemoteException e) {
             playerStateName = PlayerStateName.CHOOSE_NICKNAME;
             draw.showError("An error occurred connecting to RMI server");
+        }
+    }
+
+    /**
+     * Reconnects the player to the server using a predefined input command.
+     * This method attempts to re-establish a connection by invoking the {@code reconnect} method of the
+     * associated {@code PlayerView} instance. When a player reconnects to the server must indicate his name.
+     * @param attributes the string containing the name of the player
+     */
+    private void reconnect(String attributes) {
+        try {
+            Scanner scanner = new Scanner(attributes);
+            if (scanner.hasNext()) {
+                String nickname = scanner.next();
+                playerView.setNickname(nickname);
+                playerView.reconnect(createInputCommand(CommandName.RECONN, ""));
+            } else {
+                showError("Enter your nickname");
+            }
+        } catch (RemoteException e) {
+            playerStateName = PlayerStateName.CHOOSE_NICKNAME;
+            draw.showError("An error occurred reconnecting to RMI server");
         }
     }
 

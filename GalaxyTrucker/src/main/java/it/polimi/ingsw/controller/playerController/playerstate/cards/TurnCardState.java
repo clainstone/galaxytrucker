@@ -28,7 +28,9 @@ public class TurnCardState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.D,
                 "",
                 "draw a card"), this::drawCardCommand);

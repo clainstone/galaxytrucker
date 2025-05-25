@@ -114,7 +114,7 @@ public class ClientSocket implements VirtualViewSocket {
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {  // Blocks until server sends data
-            if(serverResponse.getPoison() == Boolean.TRUE){
+            if(serverResponse.getPoison()!=null && serverResponse.getPoison() == Boolean.TRUE){
                 break;
             }
             updateViewModel(serverResponse);

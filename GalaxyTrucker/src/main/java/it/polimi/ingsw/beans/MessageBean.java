@@ -26,7 +26,7 @@ public class MessageBean implements Serializable {
     private String receiver;
 
     //If the playerState, the prompt, the commandregistry, the status code or the messageID are not null then are updated
-    //only for the prompt receiver. See **singlePlayerUpdate** method in ViewModelUpdater class.
+    //only for the prompt receiver when the message is recevied in the client.
     private String promptReceiver;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;

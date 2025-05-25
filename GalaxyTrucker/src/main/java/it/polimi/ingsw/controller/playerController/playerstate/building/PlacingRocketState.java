@@ -25,7 +25,9 @@ public class PlacingRocketState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.PR,
                 "<index>(1-4)",
                 "place your rocket"), this::PlaceRocketCommand);

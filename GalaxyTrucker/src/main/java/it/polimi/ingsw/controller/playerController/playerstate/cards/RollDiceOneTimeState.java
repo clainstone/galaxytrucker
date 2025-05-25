@@ -19,7 +19,9 @@ public class RollDiceOneTimeState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.R,
                 "",
                 "roll the dice"), this::rollDiceCommand);

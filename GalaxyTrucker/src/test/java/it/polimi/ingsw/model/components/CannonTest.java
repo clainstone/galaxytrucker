@@ -31,11 +31,11 @@ public class CannonTest {
     }
 
     @Test
-    public void setGetIsDoubleTest() {
+    public void setIsDoubleTest() {
         cannon.setIsDouble(true);
-        assertTrue(cannon.getIsDouble());
+        assertTrue(cannon.isDouble());
         cannon.setIsDouble(false);
-        assertFalse(cannon.getIsDouble());
+        assertFalse(cannon.isDouble());
     }
 
     @Test
