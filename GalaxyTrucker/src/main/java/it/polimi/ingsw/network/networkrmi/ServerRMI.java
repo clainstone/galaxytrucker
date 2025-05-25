@@ -1,8 +1,8 @@
 package it.polimi.ingsw.network.networkrmi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
@@ -61,7 +61,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         boolean nicknameExists = server.lookUpForName(sender);
 
         if (nicknameExists) {
-            handleInvalidName(inputCommand, client);
+            String prompt = "Nickname already taken";
+            handleInvalidName(inputCommand, client, prompt);
             return;
         }
 
@@ -93,7 +94,60 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             This handles the case where the client was added by another
             thread between the initial check and acquiring the lock.
              */
-            handleInvalidName(inputCommand, client);
+            String prompt = "Nickname already taken";
+            handleInvalidName(inputCommand, client, prompt);
+        }
+    }
+
+    /**
+     * Reconnects a client using the RMI framework. Sends back an error message if the client nickname is not present
+     * in the list of disconnected players, otherwise sends the reconnection command to the game controller.
+     * @param inputCommand the command containing player information
+     * @param client an object implementing the VirtualViewRMI interface that represents the RMI client view
+     */
+    @Override
+    public void reconnect(InputCommand inputCommand, VirtualViewRMI client){
+        String sender = inputCommand.getSender();
+        try{
+            //Restores the players as non-disconnected player
+            server.restoreDisconnectedPlayer(sender);
+            synchronized (mapsLock) {
+
+                //Adds the player's VirtualView to the viewMap
+                viewMap.put(sender, client);
+
+                //Gets the executor assigned to the player, if present. In fact, if the player was previously connected
+                //with Socket should be then able to reconnect with RMI and vice versa
+                ExecutorService myExecutor = executorsMap.get(sender);
+                if(myExecutor!=null){
+                    myExecutor.execute(() -> {
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                }
+                else{
+                    //Means that the player was previously connected with the socket technology, so his executor needs to be
+                    //initialized
+                    ExecutorService newExecutor = Executors.newSingleThreadExecutor();
+                    executorsMap.put(sender, newExecutor);
+                    newExecutor.execute(() -> {
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+
+                }
+            }
+        } catch (NotFoundException e) {
+
+            //Sends an error message
+            String prompt = "This nickname doesn't belong to a disconnected player";
+            handleInvalidName(inputCommand, client, prompt);
         }
     }
 
@@ -114,7 +168,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 ExecutorService myExecutor = executorsMap.get(nickname);
                 if (myExecutor != null) {
                     myExecutor.execute(() -> {
-                        //sends disconnection command inside the controller
+                        //sends a disconnection command inside the controller
                         try {
                             server.executeRMICommand(inputCommand);
                         } catch (IOException e) {
@@ -174,37 +228,44 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     public void sendUpdate(MessageBean messageBean) {
 
-        if (messageBean.getPoison() != null && messageBean.getPoison()) {
+        // Check if the message is a poison pill or a disconnect instruction.
+        if (messageBean.getPoison() != null && messageBean.getPoison() || messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
 
-            //If the message bean is poisoned, disconnect the player to whom the message bean is directed
+            // Player is being disconnected either by a poison pill or an explicit disconnect.
             String nickname = messageBean.getReceiver();
+
+            // If it's an explicit disconnect, record it in the main server.
+            if (messageBean.getDisconnect()) server.addDisconnectedPlayer(nickname);
             VirtualViewRMI virtualViewRMI = null;
+            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             messageBean.setPrompt("You have been disconnected from RMI server");
             synchronized (mapsLock) {
 
-                //Send that message to the player
                 virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
 
-                //Removes all occurences of that player
+                // Remove the client from active map.
                 viewMap.remove(nickname);
-                ExecutorService myExecutor = executorsMap.get(nickname);
-                executorsMap.remove(nickname);
-                if (myExecutor != null) myExecutor.shutdownNow();
+
+                //Removes the executor from the map only if the player needs to be disconnected permanently
+                if(messageBean.getPoison()) {
+                    ExecutorService myExecutor = executorsMap.get(nickname);
+                    executorsMap.remove(nickname);
+                    if (myExecutor != null) myExecutor.shutdownNow();
+                }
             }
+            // If the client's view was found, send the disconnection message.
             if (virtualViewRMI != null) {
                 try {
                     virtualViewRMI.updateViewModel(messageBean);
                 } catch (RemoteException e) {
 
-                    //In this case, even if that player crashed, it's not necessary to handle his crash, because
-                    //the player should be disconnected anyway.
+                    //No further crash handling is needed
                     logger.debug(e);
                 }
             } else logger.debug("VirtualView is null");
-        }
-        else {
+        } else {
 
-            //Sends the update to the player virtual view
+            // This is a regular update message.
             VirtualViewRMI virtualViewRMI;
             synchronized (mapsLock) {
                 virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());
@@ -213,6 +274,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 try {
                     virtualViewRMI.updateViewModel(messageBean);
                 } catch (RemoteException e) {
+                    // If sending fails, the client has crashed.
                     logger.debug(e);
                     handleCrash(messageBean.getReceiver());
                 }
@@ -239,10 +301,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * @param inputCommand the command sent by the client, containing the invalid nickname
      * @param client       the VirtualViewRMI instance representing the client's remote view
      */
-    private void handleInvalidName(InputCommand inputCommand, VirtualViewRMI client) {
+    private void handleInvalidName(InputCommand inputCommand, VirtualViewRMI client, String prompt) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
-        messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
+        messageBean.setPrompt(prompt);
 
         //Sets the state on the client.
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
@@ -250,9 +312,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             client.updateViewModel(messageBean);
             logger.debug(nickname + " is an invalid nickname");
         } catch (RemoteException e) {
-            logger.debug("A player chosen an already taken nickname, then crashed");
+            logger.debug("A player chosen an invalid nickname, then crashed");
         }
     }
+
 
     /**
      * Handles the crash of a client by removing its references from the server's internal mappings,
@@ -264,31 +327,42 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      */
     private void handleCrash(String receiver) {
 
-        server.addCrashedPlayer(receiver);
         synchronized (mapsLock) {
-            viewMap.remove(receiver);
-            ExecutorService myExecutor = executorsMap.get(receiver);
-            executorsMap.remove(receiver);
-            if (myExecutor != null) {
+            try{
 
-                /*
-                 * Sends a command to the controller associated with the client that crashed to notify it that.
-                 * For example, if a player crashes when he is participating in an active game, the controller activates
-                 * the "automatic mode" for that player.
-                 */
-                InputCommand inputCommand = new InputCommand();
-                inputCommand.setSender(receiver);
-                inputCommand.setCommand(CommandName.CRASH);
-                myExecutor.execute(() -> {
-                    try {
-                        server.executeRMICommand(inputCommand);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    myExecutor.shutdownNow();
-                });
+                //Double check to verify that the player effectively crashed
+                //Between these two method invocations the client could have reconnected
+                VirtualViewRMI client = viewMap.get(receiver);
+
+                //If the exception is not thrown means that the client reconnected
+                client.ping();
+                logger.debug("Player " + receiver + " has reconnected right after a crash");
+            } catch (RemoteException e) {
+                viewMap.remove(receiver);
+                ExecutorService myExecutor = executorsMap.get(receiver);
+                if (myExecutor != null) {
+
+                    /*
+                     * Sends a command to the controller associated with the client that crashed to notify it that.
+                     * For example, if a player crashes when he is participating in an active game, the controller activates
+                     * the "automatic mode" for that player.
+                     */
+                    InputCommand inputCommand = new InputCommand();
+                    inputCommand.setSender(receiver);
+                    inputCommand.setCommand(CommandName.DIS);
+                    myExecutor.execute(() -> {
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    });
+                }
+                logger.debug("Player " + receiver + " has crashed");
             }
-            logger.debug("Player " + receiver + " has crashed");
+
+
+
         }
     }
 

@@ -73,8 +73,8 @@ public abstract class PlayerState {
      * This method creates a new MessageBean instance associated with the player's
      * nickname, initializes state-specific commands, sets the name of the current
      * player state, and assigns the command registry before sending the message.
-     * It serves as a utility for handling state transitions and communicating
-     * changes effectively.
+     * It serves as a utility for handling state transitions and communicating info about
+     * current state after a player reconnection
      */
     private void prepareContext() {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
@@ -220,7 +220,7 @@ public abstract class PlayerState {
                 sendErrorMessage("The timer is on its maximum position, you can't start it again");
             } else {
                 try {
-                    gameController.getTimer().start();
+                    gameController.getBuildingTimer().start();
 
                     //Notify the client to start his local timer
                     messageBean.setTriggerTimer(true);
@@ -240,6 +240,81 @@ public abstract class PlayerState {
             }
         }
     }
+
+
+    /**
+     * Handles the disconnection of a player from the game.
+     * It updates the player's online status, decreases the count of connected players,
+     * and sends appropriate notifications to the disconnecting player and all other players.
+     * If only one player remains connected after the disconnection, it starts a timer
+     * for ending the game. Finally, it triggers the {@code automaticAction} defined
+     * by the player's current state
+     * @param inputCommand The input command indicating the disconnection.
+     */
+    protected void disconnectionCommand(InputCommand inputCommand){
+        if(getPlayer().getPlayerIsOnline()){
+            getPlayer().setPlayerIsOnline(false);
+            gameController.decreaseNumOfConnectedPlayers();
+
+            //Notify the network that this player should be disconnected
+            //This message is seen only by one player
+            messageBean.setDisconnect(true);
+            sendMessage("You have been disconnected");
+
+            //This message will be seen by all players in the game
+            generateAsynchronousMessage();
+            messageBean.setPromptForAll(true);
+            sendAsynchronousMessage("Player " + getPlayer().getNickname() + " has been disconnected" );
+
+            //If the game has no enough players to continue, stop it and start the timer
+            if(gameController.getNumOfConnectedPlayers() == 1){
+                try {
+                    //If this timer expires, then the game will end.
+                    gameController.getGameEndTimer().start();
+                } catch (StillRunningTimerException e) {
+                    logger.error("This timer should not be started twice");
+                }
+            }
+
+            //Performs the automatic action associated with this concrete state.
+            automaticAction();
+        }
+        else{
+            logger.error("Player " + getPlayer().getNickname() + " can't disconnect two times in a row");
+        }
+    }
+
+    /**
+     * Handles the reconnection of a previously disconnected player to the game.
+     * If successful, updates the player's online status and increases the count of connected players.
+     * When the second player reconnects, stops the game end timer and sends them an updated game and some
+     * info about the player's current state.
+     *
+     * @param inputCommand The input command triggering the reconnection action
+     */
+    protected void reconnectionCommand(InputCommand inputCommand){
+        if(!getPlayer().getPlayerIsOnline()){
+
+            getPlayer().setPlayerIsOnline(true);
+            gameController.increaseNumOfConnectedPlayers();
+
+            //This means that before this reconnection there was only one player active, so the endGame timer was running
+            if(gameController.getNumOfConnectedPlayers() == 2){
+                try {
+                    gameController.getGameEndTimer().stop();
+
+                    //Now the player should receive a new copy of all the game model, and some info about
+                    // his last state in the game.
+                    sendAllGameModel();
+                    prepareContext();
+                } catch (ExpiredTimerException e) {
+                    logger.debug("The game end timer has already expired, so the game is terminating");
+                }
+            }
+        }
+    }
+
+
 
     /**
      * Delete a ship component from the specified coordinates on the player's ship and places it in the ship discard.
@@ -360,6 +435,16 @@ public abstract class PlayerState {
         }
     }
 
+
+    /**
+     * Creates a new messageBean attaching to it a copy of all the game model, and sends it to the player.
+     */
+    private void sendAllGameModel(){
+        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
+        messageBean.setGame(game);
+        send(newMessageBean);
+    }
+
     /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
@@ -423,7 +508,7 @@ public abstract class PlayerState {
     }
 
     /**
-     * Given the x coordinate given by the player(4-based), it converts it server internal representation
+     * Given the x coordinate given by the player(4-based), it converts in server internal representation
      *
      * @param x the x-coordinate (input representation) to be transformed
      * @return the x coordinate used in this server(0-based)

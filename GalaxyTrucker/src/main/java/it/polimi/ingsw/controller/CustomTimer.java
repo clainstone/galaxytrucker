@@ -1,17 +1,10 @@
 package it.polimi.ingsw.controller;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.controller.turnHandler.TurnHandler;
-import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
+import it.polimi.ingsw.exceptions.ExpiredTimerException;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
-import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.controller.visitor.TimerVisitor;
+import it.polimi.ingsw.utils.MyLock;
 
-import java.util.ArrayList;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.locks.ReentrantLock;
@@ -23,44 +16,51 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 @JsonIgnoreProperties(value = {"flightBoard"})
 public class CustomTimer {
+    private final int maxTime;
+    private final MyLock mylock = new MyLock();
+    Task task;
     /**
      * it represents the Time since the timer has been started
      */
     private long startTime;
     private Timer timer;
     private GameController gameController;
-    private final ReentrantLock lock;
     private volatile Boolean isRunning;
-    private final int maxTime;
-    Task task;
+    private Runnable callBack;
 
-    public CustomTimer(GameController gameController, int maxTime) {
+    public CustomTimer(GameController gameController, int maxTime, Runnable callBack) {
         this.gameController = gameController;
         this.maxTime = maxTime;
-        lock = new ReentrantLock();
         isRunning = false;
+        this.callBack = callBack;
     }
 
     /**
      * Starts a new timer of {@code maxTime} milliseconds. Submit the task to an internal {@link Timer} object.
+     *
      * @throws StillRunningTimerException if the timer is still running and someone attempts to call this function
      */
-    public synchronized void start() throws StillRunningTimerException {
-        if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
-        isRunning = true;
-        startTime = System.currentTimeMillis();
-        task = new Task();
-        timer = new Timer(true);
-        timer.scheduleAtFixedRate(task, 0, 1000);
+    public void start() throws StillRunningTimerException {
+        synchronized (mylock) {
+            if (isRunning) throw new StillRunningTimerException("Timer is still running you can't start it again");
+            isRunning = true;
+            startTime = System.currentTimeMillis();
+            task = new Task();
+            timer = new Timer(true);
+            timer.scheduleAtFixedRate(task, 0, 1000);
+        }
     }
 
     /**
      * Stops the timer and cancels the internal {@link Timer} object.
+     * @throws ExpiredTimerException if the timer is already expired.
      */
-    public synchronized void stop() {
-        if (isRunning) {
-            isRunning = false;
-            timer.cancel();
+    public void stop() throws ExpiredTimerException {
+        synchronized (mylock) {
+            if (isRunning) {
+                isRunning = false;
+                timer.cancel();
+            } else throw new ExpiredTimerException("Timer expired");
         }
     }
 
@@ -73,10 +73,12 @@ public class CustomTimer {
             boolean toBeKilled = false;
             boolean expired = System.currentTimeMillis() - startTime > maxTime;
             if (expired) {
-                if (isRunning) {
-                    isRunning = false;
-                    toBeKilled = true;
-                    callback();
+                synchronized (mylock) {
+                    if (isRunning) {
+                        isRunning = false;
+                        toBeKilled = true;
+                        callBack.run();
+                    }
                 }
             }
             if (toBeKilled) {
@@ -85,18 +87,6 @@ public class CustomTimer {
         }
     }
 
-    /**
-     * Represents the callback that is executed every time that the timer expires.
-     * This is propagated to every {@link PlayerFiniteStateMachine} in order to be executed in the correct
-     * state where the player arrived.
-     */
-    private void callback() {
-        ArrayList<Player> players = new ArrayList<>(gameController.getGame().getActivePlayerList());
-        for (Player player : players) {
-            PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
-            finiteStateMachine.timerCallBack();
-        }
-    }
 
 }
 

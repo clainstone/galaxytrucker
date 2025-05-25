@@ -209,26 +209,10 @@ public abstract class TurnHandler {
         game.computeFinalScore();
     }
 
-    /**
-     * Ends the game by transitioning all defeated players into the end state
-     * and sending a termination message to the game controller.
-     * This method retrieves the list of defeated players from the game instance and
-     * iterates through each player. For each player, the method transitions their
-     * finite state machine to the "END" state. Following this, a {@code MessageBean}
-     * object is created, marked with a poison flag to indicate termination.
-     */
+
     protected void endGame() {
-        ArrayList<Player> players = new ArrayList<>(game.getDefeatedPlayersList());
-        players.addAll(game.getActivePlayerList());
-        for (Player player : players) {
-            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);
-        }
+        gameController.endGame();
 
-        MessageBean messageBean = new MessageBean();
-
-        //Kills this game
-        messageBean.setPoison(true);
-        send(messageBean);
     }
 
     /**

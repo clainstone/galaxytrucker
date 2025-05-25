@@ -208,7 +208,6 @@ public class Lobby {
 
             // Send a notification to the current player to initiate their disconnection sequence.
             MessageBean messageBean = new MessageBean(player);
-            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             send(messageBean);
         }
 

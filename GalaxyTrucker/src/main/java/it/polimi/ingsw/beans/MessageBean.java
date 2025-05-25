@@ -54,7 +54,7 @@ public class MessageBean implements Serializable {
     private AttributeExtractorVisitor attributeExtractorVisitor;
     private FlightBoard flightBoard;
 
-    //This is used by network to stop the listener thread listening from the controller where this message comes from
+    //This is used to kill the game.
     private Boolean poisonGame;
 
     //Name of the state to assign to the View
@@ -65,7 +65,8 @@ public class MessageBean implements Serializable {
 
 
     //This is used from network modules to disconnect a player( this attributes it read in the network module)
-    //This is usually sent by a controller that requested the disconnection of a player.
+    //This boolean needs a receiver to be used. So every time that this is true also the attribute 'receiver' needs to
+    //be non null.
     private Boolean disconnect;
 
     /**

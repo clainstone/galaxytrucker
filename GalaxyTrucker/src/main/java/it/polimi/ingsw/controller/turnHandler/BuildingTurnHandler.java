@@ -34,7 +34,7 @@ public class BuildingTurnHandler extends TurnHandler {
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean();
 
-        if (game.getIsTrial()) {
+        if (!game.getIsTrial()) {
             synchronized (gameContextBean) {
 
                 //Timer position starts from zero and increase every time it is started.
@@ -45,9 +45,9 @@ public class BuildingTurnHandler extends TurnHandler {
             }
         }
         try {
-            if (game.getIsTrial()) messageBean.setTriggerTimer(true);
+            if (!game.getIsTrial()) messageBean.setTriggerTimer(true);
             send(messageBean);
-            if (game.getIsTrial()) gameController.getTimer().start();
+            if (!game.getIsTrial()) gameController.getBuildingTimer().start();
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
             for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);

@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkSocket.SocketServer;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
@@ -15,11 +16,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
+import java.io.NotActiveException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
@@ -42,24 +45,18 @@ public class Server {
     // Extracted constants
     private static final int REGISTRY_PORT = 1234;
     private static final String SERVER_NAME = "Server";
-
+    private static Logger logger = LogManager.getLogger(Server.class);
+    private final ReentrantLock DATALOCK = new ReentrantLock();
     // Class fields
     private int net;
-    private final ReentrantLock DATALOCK = new ReentrantLock();
     private SocketServer socketServer;
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
     private ConcurrentHashMap<String, Controller> playerToControllers;
-    private CopyOnWriteArrayList<String> crashedPlayers;
+    private CopyOnWriteArrayList<String> disconnectedPlayers;
     private LobbyController lobbyController;
     private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
-    private static Logger logger = LogManager.getLogger(Server.class);
-
-
-    public static void main(String[] args) throws IOException {
-        Server server = new Server();
-    }
 
     public Server() throws IOException {
         initializeCollections();
@@ -70,21 +67,27 @@ public class Server {
 
     }
 
+    public static void main(String[] args) throws IOException {
+        Server server = new Server();
+    }
 
     private void initializeCollections() {
         controllerToPlayers = new ConcurrentHashMap<>();
         playerToControllers = new ConcurrentHashMap<>();
-        crashedPlayers = new CopyOnWriteArrayList<>();
+        disconnectedPlayers = new CopyOnWriteArrayList<>();
     }
 
     private void setupSOCKETServer() throws IOException {
         int net = 2;
         System.out.println("eccocii...");
-        socketServer = new SocketServer(this, REGISTRY_PORT+1);
+        socketServer = new SocketServer(this, REGISTRY_PORT + 1);
         socketServer.run();
         System.out.println("socket server started");
     }
-    public SocketServer getSocketServer() {return socketServer;}
+
+    public SocketServer getSocketServer() {
+        return socketServer;
+    }
 
     private void setupRMIServer() {
         try {
@@ -119,7 +122,7 @@ public class Server {
         synchronized (DATALOCK) {
 
             //if the player has no entries of his nickname in the server and wants to connect
-            if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !crashedPlayers.contains(sender)) {
+            if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !disconnectedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
 
                 //When the players connect, the lobbyController is the first controller to receive the message
@@ -128,7 +131,7 @@ public class Server {
             }
 
             //if the player has an entry of the chosen nickname in the server and wants to connect
-            else if (inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || crashedPlayers.contains(sender))) {
+            else if (inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || disconnectedPlayers.contains(sender))) {
                 logger.debug("Player:" + inputCommand.getSender() + "can't connect because his nickname is not unique");
                 nicknameTaken = true;
             }
@@ -168,13 +171,13 @@ public class Server {
 
         String receiver = messageBean.getReceiver();
         System.out.println("verifichiamo che il socketserver sia acceso");
-        if(serverRMI!=null && serverRMI.lookForPlayer(receiver)) {
+        if (serverRMI != null && serverRMI.lookForPlayer(receiver)) {
             if (serverRMI.lookForPlayer(receiver)) {
                 ServerRMI serverRMI1 = (ServerRMI) serverRMI;
                 serverRMI1.sendUpdate(messageBean);
             }
         } else if (socketServer != null && socketServer.lookforPlayer(receiver)) {
-            if(socketServer.lookforPlayer(receiver)) {
+            if (socketServer.lookforPlayer(receiver)) {
                 socketServer.sendUpdate(messageBean);
             }
         }
@@ -189,30 +192,51 @@ public class Server {
      * @param gameController the game controller associated with the players to be updated
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
-        ArrayList<String> players;
-        synchronized (DATALOCK) {
-            players = controllerToPlayers.get(gameController);
-        }
-        if (players != null) {
-            for (String player : players) {
 
-                //Set the receiver of the message to the player associated with the game controller
-                messageBean.setReceiver(player);
-                if (serverRMI.lookForPlayer(player)) {
+        //If the disconnect flag is true means that only the sender of the message needs to be disconnected, so
+        //the message doesn't need to be sent to every player in that game
+        if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
+            String receiver = messageBean.getReceiver();
+            if (receiver != null) {
+                if (serverRMI.lookForPlayer(receiver)) {
                     serverRMI.sendUpdate(messageBean);
                 }
-                try{
-                    if (socketServer.lookforPlayer(player)) {
+                try {
+                    if (socketServer.lookforPlayer(receiver)) {
                         socketServer.sendUpdate(messageBean);
                     }
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
+            } else {
+                logger.error("Receiver of a disconnection message can't be null");
+                throw new RuntimeException("Receiver of a disconnection message can't null");
             }
         } else {
-            logger.debug("This controller has been powered off");
-        }
+            ArrayList<String> players;
+            synchronized (DATALOCK) {
+                players = controllerToPlayers.get(gameController);
+            }
+            if (players != null) {
+                for (String player : players) {
 
+                    //Set the receiver of the message to the player associated with the game controller
+                    messageBean.setReceiver(player);
+                    if (serverRMI.lookForPlayer(player)) {
+                        serverRMI.sendUpdate(messageBean);
+                    }
+                    try {
+                        if (socketServer.lookforPlayer(player)) {
+                            socketServer.sendUpdate(messageBean);
+                        }
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } else {
+                logger.debug("This controller has been powered off");
+            }
+        }
     }
 
     /**
@@ -232,6 +256,7 @@ public class Server {
 
     /**
      * Manages the lifecycle of a game session including controller setup,player registration.
+     *
      * @param players list of player names participating in the game
      */
     private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) throws JsonProcessingException {
@@ -316,13 +341,31 @@ public class Server {
 
 
     /**
-     * Adds a player's name to the list of crashed players.
+     * Adds a player's name to the list of disconnected players.
      *
-     * @param player the name of the player to be added to the crashed players list
+     * @param player the name of the player to be added to the disconnected players list
      */
-    public void addCrashedPlayer(String player) {
+    public void addDisconnectedPlayer(String player) {
         synchronized (DATALOCK) {
-            crashedPlayers.add(player);
+            if(!disconnectedPlayers.contains(player)) {disconnectedPlayers.add(player);}
+            else throw new RuntimeException("Player already in disconnected players list");
+        }
+    }
+
+    /**
+     * Removes the player from the list of disconnected players if found, throws an exception if the player's nickname
+     * is not present in the list of disconnected players
+     * @param player the player nickname to restore
+     * @throws NotFoundException if the given nickname is not present in the list of disconnected players.
+     */
+    public void restoreDisconnectedPlayer(String player) throws NotFoundException{
+        synchronized (DATALOCK) {
+            if(disconnectedPlayers.contains(player)) {
+                disconnectedPlayers.remove(player);
+            }
+            else{
+                throw new NotFoundException("Player with that nickname was not disconnected");
+            }
         }
     }
 
@@ -333,7 +376,7 @@ public class Server {
      */
     public void removeCrashedPlayer(String player) {
         synchronized (DATALOCK) {
-            crashedPlayers.remove(player);
+            disconnectedPlayers.remove(player);
         }
     }
 
@@ -346,20 +389,21 @@ public class Server {
     public void removePlayerOccurences(String player) {
         synchronized (DATALOCK) {
             playerToControllers.remove(player);
-            crashedPlayers.remove(player);
+            disconnectedPlayers.remove(player);
         }
     }
 
     /**
      * Checks whether a player is already registered in this server, in particular:
-     *  - if the player is participating in a game or is subscribed to a lobby
-     *  - if the player has crashed.
+     * - if the player is participating in a game or is subscribed to a lobby
+     * - if the player has crashed.
+     *
      * @param player the player whom to perform the check
      * @return true if that player nickname has been found in server's data structures, false otherwise.
      */
     public boolean lookUpForName(String player) {
         synchronized (DATALOCK) {
-            return playerToControllers.containsKey(player) || crashedPlayers.contains(player);
+            return playerToControllers.containsKey(player) || disconnectedPlayers.contains(player);
         }
     }
 
