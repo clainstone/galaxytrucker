@@ -389,8 +389,6 @@ public class DrawTUI implements Draw {
         for (int j = 0; j < squareHeight; j++) {
             for (int i = 0; i < width; i++) {
                 tmpOutput.append(lineAsMultipleStrings.get(i).get(j));
-
-                tmpOutput.append(SPACE);
             }
             tmpOutput.append(NEWLINE);
         }
