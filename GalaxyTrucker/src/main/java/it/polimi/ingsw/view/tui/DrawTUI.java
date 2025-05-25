@@ -285,11 +285,12 @@ public class DrawTUI implements Draw {
     public String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
         try {
+            String callerName = playerView.getNickname(); //rilevante per scrivere le distanze relative
             FlightRoute flightroute = viewModel.getGame().getFlightRoute();
-            String callerName = playerView.getNickname();
 
         } catch (Exception e) {
-
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing flightboard");
         }
 
 
@@ -332,6 +333,12 @@ public class DrawTUI implements Draw {
     }
 
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
+    /**
+     * Creates a visual representation (in text form) of the ship of a specified {@link Player}.
+     * If the attributes argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
+     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
+     * @return a singular String, representing the entire ship desired
+     */
     public String printShip(String attributes) {
         String playerName;
 
@@ -355,6 +362,13 @@ public class DrawTUI implements Draw {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of a specified ship grid.
+     *
+     * @param shipToBePrinted the <code>ShipGrid</code> that needs to be represented
+     * @return a singular String, representing the entire ship grid, as desired
+     * @throws InvalidIndexException
+     */
     private String printShipGrid(ShipGrid shipToBePrinted) throws InvalidIndexException {
         int height = 5;
         StringBuilder finalOutput = new StringBuilder();
