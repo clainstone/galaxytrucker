@@ -33,10 +33,18 @@ public class SmallDeck extends Deck  {
     }
 
     /**
-     * Merges two decks into one
+     * Factory method to create an empty deck
+     * @return an empty instance of {@code SmallDeck} with no cards insidie it.
+     */
+    public static SmallDeck createEmpty(){
+        return new SmallDeck(new ArrayList<>());
+    }
+
+    /**
+     * Merges two decks into one. The cards from the provided deck are added to the current deck.
      *
-     * @param deck
-     * @return the merged SmallDeck
+     * @param deck the SmallDeck to merge with the current deck
+     * @return a new SmallDeck instance containing all cards from both decks
      */
     public SmallDeck mergeWithDeck(SmallDeck deck) {
         cards.addAll(deck.getCards());

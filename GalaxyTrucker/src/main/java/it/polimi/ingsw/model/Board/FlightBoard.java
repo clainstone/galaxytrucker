@@ -29,6 +29,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     private final int timerMaxSlots = 3;
     private final int LEVELTWODECKSIZE = 12;
     private final int TRIALGAMEDECKSIZE = 8;
+    private final int LEVEL_TWO_SMALL_DECK_SIZE =3;
     private transient SmallDeck firstDeck;
     private transient SmallDeck secondDeck;
     private transient SmallDeck thirdDeck;
@@ -62,13 +63,26 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         //it creates all components
         componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
         if (!isTrialRunFlightBoard) {
+
             firstDeck = deckMaster.generateSmallDeck();
             secondDeck = deckMaster.generateSmallDeck();
             thirdDeck = deckMaster.generateSmallDeck();
             fourthDeck = deckMaster.generateSmallDeck();
-            gameDeck = firstDeck.mergeWithDeck(secondDeck);
+
+            //This method returns a (shallow)copy of merged deck
+            gameDeck = firstDeck.mergeWithDeck(SmallDeck.createEmpty());
+            gameDeck = gameDeck.mergeWithDeck(secondDeck);
             gameDeck = gameDeck.mergeWithDeck(thirdDeck);
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
+
+            //Bug report in case of invalid deck sizes.
+            if(firstDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE || secondDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE ||
+                    thirdDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE || fourthDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE){
+                logger.error("First deck size :"+ firstDeck.size()+"," +
+                        " second deck size:"+secondDeck.size()+"," +
+                        " third deck size:"+thirdDeck.size()+"," +
+                        " fourth deck size:"+fourthDeck.size());
+            }
         } else {
             // if the game is a trial game smallDecks and timer are not used
             gameDeck = deckMaster.getTrialDeck();
