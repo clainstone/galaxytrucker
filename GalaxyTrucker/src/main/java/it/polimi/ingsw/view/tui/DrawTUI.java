@@ -268,13 +268,16 @@ public class DrawTUI implements Draw {
             StringBuilder builder = new StringBuilder();
             for (Player player : players) {
                 builder.append(player.getNickname()).append(TAB);
+
+
                 if (player.getRocketColor() != null) {
                     builder.append(drawRocket(player.getRocketColor()));
-                    builder.append(NEWLINE);
                 } else {
                     builder.append(CROSS_MARK);
-                    builder.append(NEWLINE);
                 }
+                //Mark to indicate what the nickname of the player who started this client is.
+                if(player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
+                builder.append(NEWLINE);
             }
             return builder.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
