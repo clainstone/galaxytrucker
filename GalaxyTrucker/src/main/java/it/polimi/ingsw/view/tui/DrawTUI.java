@@ -333,7 +333,7 @@ public class DrawTUI implements Draw {
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
     /**
      * Creates a visual representation (in text form) of the ship of a specified {@link Player}.
-     * If the attributes argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
+     * If the attribute argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
      * @return a singular String, representing the entire ship desired
      */
