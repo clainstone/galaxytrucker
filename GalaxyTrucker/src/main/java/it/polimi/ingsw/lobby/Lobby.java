@@ -127,7 +127,7 @@ public class Lobby {
         messageBean.setPlayerStateName(PlayerStateName.WAIT);
 
         //Sends a different prompt depending on the number of players in the lobby
-        if (players.size() < maxPlayers) messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined,wait for other players to join");
+        if (players.size() < maxPlayers) messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined,wait for other players to play");
         else messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined, game is starting");
 
         sendToAll(messageBean);
