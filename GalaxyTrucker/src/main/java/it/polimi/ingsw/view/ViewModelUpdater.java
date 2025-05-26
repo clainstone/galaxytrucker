@@ -256,9 +256,8 @@ public class ViewModelUpdater {
             this.statusCode = null;
             this.messageID = null;
         }
-
         //If messageBean.isPromptForAll() returns true all players should see that prompt.
-        else if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
+        if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
     }
