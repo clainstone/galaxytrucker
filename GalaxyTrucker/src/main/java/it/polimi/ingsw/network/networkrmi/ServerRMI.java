@@ -246,7 +246,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 // Remove the client from an active map.
                 viewMap.remove(nickname);
 
-                //Removes the executor from the map only if the player needs to be disconnected permanently
+                //Removes the executor from the map only if the player needs to be disconnected permanently(poison)
                 if (messageBean.getPoison() != null && messageBean.getPoison()) {
                     ExecutorService myExecutor = executorsMap.get(nickname);
                     executorsMap.remove(nickname);

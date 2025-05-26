@@ -271,7 +271,7 @@ public class Server {
      * @param receiver    the nickname of the player to receive the message
      * @param messageBean the message to be sent to the player
      */
-    private void sendToSinglePlayer(String receiver, MessageBean messageBean) {
+    public void sendToSinglePlayer(String receiver, MessageBean messageBean) {
         if (serverRMI.lookForPlayer(receiver)) {
             serverRMI.sendUpdate(messageBean);
         }
