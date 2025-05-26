@@ -71,8 +71,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public void toEntity() {
         shipGrid.toEntity();
     }
-
-
     public MyLock getLock() {
         return lock;
     }
