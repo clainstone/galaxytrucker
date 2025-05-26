@@ -181,14 +181,14 @@ public class BusyHandState extends PlayerState {
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getSecondDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setSecondDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You left that deck");
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                } else if (gameContextBean.getThirdDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setThirdDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
