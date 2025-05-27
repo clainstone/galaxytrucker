@@ -40,4 +40,9 @@ public class DrawGUI implements Draw {
                               CommandRegistry localCommandRegistry,StatusCode statusCode, Integer messageID) {
 
     }
+
+    @Override
+    public void drawStart() {
+
+    }
 }

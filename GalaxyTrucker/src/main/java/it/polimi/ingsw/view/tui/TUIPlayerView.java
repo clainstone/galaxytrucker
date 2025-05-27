@@ -61,7 +61,8 @@ public class TUIPlayerView implements PlayerView {
     public TUIPlayerView() throws IOException {
         localGame = new ViewModel();
         drawTui = new DrawTUI(localGame, this);
-        lightPlayerState = new LightPlayerState(this); //initialize Network Technology and Player's nickname
+        drawTui.drawStart();
+        lightPlayerState = new LightPlayerState(this);
         runCli();
     }
 

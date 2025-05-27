@@ -7,12 +7,12 @@ import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
-import it.polimi.ingsw.model.Player.Player;
 
 import java.util.*;
 
@@ -184,6 +184,10 @@ public class DrawTUI implements Draw {
 
 
     }
+    @Override
+    public void drawStart(){
+        updatePlayerView(printStartLogo());
+    }
 
 
     /**
@@ -276,11 +280,31 @@ public class DrawTUI implements Draw {
                     builder.append(CROSS_MARK);
                 }
                 //Mark to indicate what the nickname of the player who started this client is.
-                if(player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
+                if (player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
                 builder.append(NEWLINE);
             }
             return builder.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
+    String printStartLogo() {
+        return "\n" + YELLOW  +
+                "\n" +
+                " ▗▄▄▖     ▗▄▖     ▗▖        ▗▄▖     ▗▖  ▗▖    ▗▖  ▗▖           \n" +
+                "▐▌       ▐▌ ▐▌    ▐▌       ▐▌ ▐▌     ▝▚▞▘      ▝▚▞▘            \n" +
+                "▐▌▝▜▌    ▐▛▀▜▌    ▐▌       ▐▛▀▜▌      ▐▌        ▐▌             \n" +
+                "▝▚▄▞▘    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌    ▗▞▘▝▚▖      ▐▌             \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "    ▗▄▄▄▖    ▗▄▄▖     ▗▖ ▗▖     ▗▄▄▖    ▗▖ ▗▖    ▗▄▄▄▖    ▗▄▄▖ \n" +
+                "      █      ▐▌ ▐▌    ▐▌ ▐▌    ▐▌       ▐▌▗▞▘    ▐▌       ▐▌ ▐▌\n" +
+                "      █      ▐▛▀▚▖    ▐▌ ▐▌    ▐▌       ▐▛▚▖     ▐▛▀▀▘    ▐▛▀▚▖\n" +
+                "      █      ▐▌ ▐▌    ▝▚▄▞▘    ▝▚▄▄▖    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌\n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "\n" + RESET;
     }
 
     public String printFlightBoard(String attributes) {
@@ -334,9 +358,11 @@ public class DrawTUI implements Draw {
     }
 
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
+
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
      * If the <code>attributes</code> argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
+     *
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
      * @return a singular String, representing the entire ship desired
      */
@@ -365,6 +391,7 @@ public class DrawTUI implements Draw {
 
     /**
      * Creates a visual representation (in text form) of a specific ship grid.
+     *
      * @param shipToBePrinted the <code>ShipGrid</code> that needs to be represented
      * @return a singular String, representing the entire ship grid, as desired
      * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
@@ -383,8 +410,9 @@ public class DrawTUI implements Draw {
 
     /**
      * Creates a visual representation (in text form) of a specific line of a specific ship grid.
+     *
      * @param shipToBePrinted the <code>ShipGrid</code> whose line needs to be represented
-     * @param lineNumber the index of the line of the <code>ShipGrid</code>
+     * @param lineNumber      the index of the line of the <code>ShipGrid</code>
      * @return a singular String, representing a specific line of a specific ship grid, as desired
      * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
      */
@@ -427,6 +455,7 @@ public class DrawTUI implements Draw {
     /**
      * Creates a visual representation (in text form) of a generic empty square of a ship grid.
      * In case the <code>isLegal</code> argument is false, the square created also has a big red X in the center.
+     *
      * @param isLegal indicates whether it is allowed to insert a {@link ShipComponent} on this square or not
      * @return a singular String, representing a generic empty square of a ship grid, as desired
      */
@@ -535,6 +564,7 @@ public class DrawTUI implements Draw {
 
     /**
      * Creates a visual representation (in text form) of what is currently in the caller's {@link it.polimi.ingsw.model.Player.PlayerHand}.
+     *
      * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
      * @return a singular String, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>, as desired;
      * or

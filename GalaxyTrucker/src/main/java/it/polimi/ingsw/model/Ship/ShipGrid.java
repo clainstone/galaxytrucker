@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Represents the abstraction of the grid where ship component are placed. This class exposes method
+ * Represents the abstraction of the grid where ship components are placed. This class exposes methods
  * to set, remove, get or generally edit the configuration of tiles on the player's ship.
  *
  * @author Alessandro Palliccia, Pietro Pallotta
