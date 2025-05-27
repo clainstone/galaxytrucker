@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
+import it.polimi.ingsw.utils.MyProfiler;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.view.tui.CommandName;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The LightPlayerState class serves as an abstract representation of a player's state
@@ -54,11 +56,21 @@ public class LightPlayerState {
      */
     private PlayerStateName playerStateName;
 
+    /**
+     * Auto incrementale message id.
+     */
+    private AtomicInteger incrId;
+
+
+    private MyProfiler commandProfiler;
+
     public LightPlayerState(PlayerView playerView) {
         this.playerView = playerView;
         localCommandMap = new HashMap<>();
         localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
+        incrId = new AtomicInteger(0);
+        commandProfiler = new MyProfiler();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
         this.draw = playerView.getDrawer();
@@ -199,11 +211,13 @@ public class LightPlayerState {
      */
     private void sendCommand(InputCommand command) throws IOException {
         try {
+            //Adds info about the command to the profiler
+            commandProfiler.setCommandId(command.getMessageId(), command.getCommand());
+
             //Sends the command to the server
             playerView.sendCommand(command);
         } catch (RemoteException e) {
             draw.showError("An error occurred with RMI server");
-            logger.error(e);
         }
     }
 
@@ -278,6 +292,7 @@ public class LightPlayerState {
         inputCommand.setCommand(commandName);
         inputCommand.setSender(playerView.getNickname());
         inputCommand.setAttributes(attributes);
+        inputCommand.setMessageId(incrId.incrementAndGet());
         return inputCommand;
     }
 
@@ -425,8 +440,14 @@ public class LightPlayerState {
         }
         //Invoke the update command on the current draw class instance
         draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
+    }
 
-
+    /**
+     * Returns the command profiler.
+     * @return the command profiler.
+     */
+    public MyProfiler getCommandProfiler() {
+        return commandProfiler;
     }
 
 }
