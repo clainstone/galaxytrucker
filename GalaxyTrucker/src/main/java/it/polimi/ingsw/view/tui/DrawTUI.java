@@ -213,7 +213,7 @@ public class DrawTUI implements Draw {
         builder.append(">h : help").append(NEWLINE);
         builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
         builder.append(">dis : disconnect").append(NEWLINE);
-        builder.append(">reconn : <nickname> : reconnect to a game using your nickname>").append(NEWLINE);
+        builder.append(">reconn : <nickname> : reconnect to a game using your nickname").append(NEWLINE);
         if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
@@ -336,7 +336,7 @@ public class DrawTUI implements Draw {
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
-     * If the attributes argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
+     * If the <code>attributes</code> argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
      * @return a singular String, representing the entire ship desired
      */
@@ -426,7 +426,7 @@ public class DrawTUI implements Draw {
 
     /**
      * Creates a visual representation (in text form) of a generic empty square of a ship grid.
-     * In case the isLegal argument is false, the square created also has a big red X in the center.
+     * In case the <code>isLegal</code> argument is false, the square created also has a big red X in the center.
      * @param isLegal indicates whether it is allowed to insert a {@link ShipComponent} on this square or not
      * @return a singular String, representing a generic empty square of a ship grid, as desired
      */
