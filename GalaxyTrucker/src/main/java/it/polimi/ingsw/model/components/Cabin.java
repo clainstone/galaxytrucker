@@ -10,6 +10,7 @@ import it.polimi.ingsw.exceptions.CollectionSizeLimitExceeded;
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
+import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
@@ -24,6 +25,7 @@ import it.polimi.ingsw.view.tui.PrintVisitor;
 @JsonIgnoreProperties({"connectedAlienModules"})
 public class Cabin extends ShipComponent implements Serializable, DtoTransformingCloneable {
     private boolean isStarter;
+    private RocketColor starterColor;
     private LinkedList<CrewMember> crewMembers;
     private transient LinkedList<AlienModule> connectedAlienModules;
 
@@ -228,5 +230,13 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
      */
     public LinkedList<AlienModule> getModules() {
         return connectedAlienModules;
+    }
+
+    /**
+     * Returns the color of the starter cabin.
+     * @return returns the color of the starter cabin, otherwise null if the cabin is not a start one.
+     */
+    public RocketColor getStarterColor() {
+        return starterColor;
     }
 }

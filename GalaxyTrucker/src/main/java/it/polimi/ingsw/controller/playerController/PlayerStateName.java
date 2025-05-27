@@ -61,6 +61,9 @@ public enum PlayerStateName implements Serializable {
             return "Choose number of players, and type of the game";
         }
     },
+
+
+    //Game states
     WAIT {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
