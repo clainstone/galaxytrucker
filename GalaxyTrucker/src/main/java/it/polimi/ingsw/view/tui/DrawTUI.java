@@ -334,7 +334,7 @@ public class DrawTUI implements Draw {
 
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
     /**
-     * Creates a visual representation (in text form) of the ship of a specified {@link Player}.
+     * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
      * If the attributes argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
      * @return a singular String, representing the entire ship desired
@@ -363,11 +363,10 @@ public class DrawTUI implements Draw {
     }
 
     /**
-     * Creates a visual representation (in text form) of a specified ship grid.
-     *
+     * Creates a visual representation (in text form) of a specific ship grid.
      * @param shipToBePrinted the <code>ShipGrid</code> that needs to be represented
      * @return a singular String, representing the entire ship grid, as desired
-     * @throws InvalidIndexException
+     * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
      */
     private String printShipGrid(ShipGrid shipToBePrinted) throws InvalidIndexException {
         int height = 5;
@@ -381,6 +380,13 @@ public class DrawTUI implements Draw {
         return finalOutput.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of a specific line of a specific ship grid.
+     * @param shipToBePrinted the <code>ShipGrid</code> whose line needs to be represented
+     * @param lineNumber the index of the line of the <code>ShipGrid</code>
+     * @return a singular String, representing a specific line of a specific ship grid, as desired
+     * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
+     */
     private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) throws InvalidIndexException {
         int width = 7;
         int squareWidth = 23;
@@ -417,6 +423,12 @@ public class DrawTUI implements Draw {
         return tmpOutput.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of a generic empty square of a ship grid.
+     * In case the isLegal argument is false, the square created also has a big red X in the center.
+     * @param isLegal indicates whether it is allowed to insert a {@link ShipComponent} on this square or not
+     * @return a singular String, representing a generic empty square of a ship grid, as desired
+     */
     private String printEmptyGridSquare(boolean isLegal) {
         StringBuilder tmpOutput = new StringBuilder();
         int width = 21;
@@ -520,6 +532,12 @@ public class DrawTUI implements Draw {
         return tmpOutput.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of what is currently in the caller's {@link it.polimi.ingsw.model.Player.PlayerHand}.
+     * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
+     * @return a singular String, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>, as desired;
+     * or
+     */
     public String printHand(String attributes) {
         try {
             String callerName = playerView.getNickname();
@@ -538,7 +556,7 @@ public class DrawTUI implements Draw {
             throw new RuntimeException("Player not found when looking for player hand");
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("Error in printing hand");
+            throw new RuntimeException("Error in printing player hand");
         }
     }
 
