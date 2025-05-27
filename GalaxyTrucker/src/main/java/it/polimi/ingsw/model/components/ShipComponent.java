@@ -6,6 +6,7 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * ShipComponent abstract class. A concrete instance of this class represents a component of a spaceship.
@@ -199,4 +200,10 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
     }
 
     public abstract void accept(PrintVisitor printVisitor);
+
+    @Override
+    public boolean equals(Object o) {
+        ShipComponent shipComponent = (ShipComponent) o;
+        return shipComponent.id.equals(this.id);
+    }
 }
