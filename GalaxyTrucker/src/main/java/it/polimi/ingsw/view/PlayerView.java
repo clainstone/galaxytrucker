@@ -26,6 +26,7 @@ public interface PlayerView {
     public void setNetworkTechnology(NetworkTechnology network);
     public void connect(InputCommand command) throws IOException;
     public void disconnect(InputCommand command) throws IOException;
+    public void reconnect(InputCommand command) throws RemoteException;
     public PlayerStateName getPlayerState();
     public ClientSocket getClientSocket();
    public void setRemoteCommandRegistry(CommandRegistry commandRegistry);

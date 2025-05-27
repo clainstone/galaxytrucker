@@ -18,8 +18,8 @@ public class LostState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
-
+    protected void initializeCommands() {
+        super.initializeCommands();
     }
 
     @Override

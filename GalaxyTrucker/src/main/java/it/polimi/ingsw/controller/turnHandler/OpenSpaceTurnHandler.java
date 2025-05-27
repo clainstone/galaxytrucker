@@ -40,6 +40,11 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
     private void stepForward() {
         int enginePower = playerInTurn.getShip().calculateEnginePower();
+
+        //If the player declares zero engine power, he loses the game(in level two games)
+        if(enginePower == 0 && !game.getIsTrial()) {
+            playerInTurn.setHasLost(true);
+        }
         game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), enginePower);
 
         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());

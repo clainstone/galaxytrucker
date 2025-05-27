@@ -23,7 +23,9 @@ public class ChoosingToLandState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH,
                 "<choose>(yes|no)",
                 "now you can decide to land"), this::chooseToLandCommand);

@@ -7,10 +7,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.Command;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.exceptions.SolderedComponentException;
-import it.polimi.ingsw.exceptions.StillRunningTimerException;
+import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -35,7 +32,6 @@ import java.util.HashMap;
  * state as a private method, otherwise it's declared in this class as a protected method.
  */
 public abstract class PlayerState {
-    protected static Logger logger = LogManager.getLogger(PlayerState.class);
     /**
      * This indicates the offset between coordinates used in this application logic and coordinates used in the
      * original game (so the input that the player sends). In the application logic all coordinates are 0-based, either x
@@ -43,13 +39,14 @@ public abstract class PlayerState {
      */
     private static final int X_OFFSET = 4;
     private static final int Y_OFFSET = 5;
+    protected static Logger logger = LogManager.getLogger(PlayerState.class);
+    private final HashMap<CommandName, Command> commandByName;
+    private final CommandRegistry commandRegistry;
     protected Game game;
     protected PlayerStateName playerStateName;
     protected PlayerFiniteStateMachine playerFiniteStateMachine;
     protected GameController gameController;
     protected MessageBean messageBean;
-    private final HashMap<CommandName, Command> commandByName;
-    private final CommandRegistry commandRegistry;
 
     /**
      * Constructs a new PlayerState instance with the specified game, player finite state machine,
@@ -76,12 +73,12 @@ public abstract class PlayerState {
      * This method creates a new MessageBean instance associated with the player's
      * nickname, initializes state-specific commands, sets the name of the current
      * player state, and assigns the command registry before sending the message.
-     * It serves as a utility for handling state transitions and communicating
-     * changes effectively.
+     * It serves as a utility for handling state transitions and communicating info about
+     * current state after a player reconnection
      */
     private void prepareContext() {
         MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
-        initializeCommands(messageBean);
+        initializeCommands();
         setStateName(messageBean);
         setCommandRegistry(messageBean);
         updatePlayerField(messageBean);
@@ -94,7 +91,7 @@ public abstract class PlayerState {
      *
      * @param messageBean the MessageBean object containing the message(deltas) to be sent.
      */
-    private void send(MessageBean messageBean){
+    private void send(MessageBean messageBean) {
         playerFiniteStateMachine.getGameController().sendMessage(messageBean);
     }
 
@@ -103,6 +100,7 @@ public abstract class PlayerState {
      * it is executed. Otherwise, an invalid command message is sent to the player.
      * Every concrete state defines a set of executable commands, so the response of this function
      * can vary depending on the concrete state class.
+     *
      * @param message the InputCommand object containing the command and its associated details.
      */
     public void acceptMessage(InputCommand message) {
@@ -142,10 +140,11 @@ public abstract class PlayerState {
      * This method is called during the setup of the player's state and is expected to define
      * and configure all necessary commands associated with this state.
      * The implementation is let to the concrete state.
-     * @param messageBean the MessageBean object used to initialize and register
-     *                    commands associated with the current state
      */
-    protected abstract void initializeCommands(MessageBean messageBean);
+    protected void initializeCommands(){
+        commandByName.put(CommandName.DIS, this::disconnectionCommand);
+        commandByName.put(CommandName.RECONN, this::reconnectionCommand);
+    }
 
     /**
      * Registers a command and its associated definition within the command map and command registry.
@@ -223,7 +222,7 @@ public abstract class PlayerState {
                 sendErrorMessage("The timer is on its maximum position, you can't start it again");
             } else {
                 try {
-                    gameController.getTimer().start();
+                    gameController.getBuildingTimer().start();
 
                     //Notify the client to start his local timer
                     messageBean.setTriggerTimer(true);
@@ -243,6 +242,88 @@ public abstract class PlayerState {
             }
         }
     }
+
+
+    /**
+     * Handles the disconnection of a player from the game.
+     * It updates the player's online status, decreases the count of connected players,
+     * and sends appropriate notifications to the disconnecting player and all other players.
+     * If only one player remains connected after the disconnection, it starts a timer
+     * for ending the game. Finally, it triggers the {@code automaticAction} defined
+     * by the player's current state
+     *
+     * @param inputCommand The input command indicating the disconnection.
+     */
+    protected void disconnectionCommand(InputCommand inputCommand) {
+        if (getPlayer().getPlayerIsOnline()) {
+            getPlayer().setPlayerIsOnline(false);
+            gameController.decreaseNumOfConnectedPlayers();
+
+            //Notify the network that this player should be disconnected
+            //This message is seen only by one player
+            messageBean.setDisconnect(true);
+            messageBean.setReceiver(getPlayer().getNickname());
+
+            //Explicitly set the receiver of the message.
+            messageBean.setReceiver(getPlayer().getNickname());
+            sendMessage("You have been disconnected");
+
+            //This message will be seen by all players in the game
+            generateAsynchronousMessage();
+            messageBean.setPromptForAll(true);
+            sendAsynchronousMessage("Player " + getPlayer().getNickname() + " has been disconnected");
+
+            //If the game has no enough players to continue, stop it and start the timer
+            if (gameController.getNumOfConnectedPlayers() == 1) {
+                try {
+                    //If this timer expires, then the game will end.
+                    gameController.getGameEndTimer().start();
+                } catch (StillRunningTimerException e) {
+                    logger.error("This timer should not be started twice");
+                }
+            }
+
+            //Performs the automatic action associated with this concrete state.
+            automaticAction();
+        } else {
+            logger.debug("Player " + getPlayer().getNickname() + " can't disconnect two times in a row");
+        }
+    }
+
+    /**
+     * Handles the reconnection of a previously disconnected player to the game.
+     * If successful, updates the player's online status and increases the count of connected players.
+     * When the second player reconnects, stops the game end timer and sends them an updated game and some
+     * info about the player's current state.
+     *
+     * @param inputCommand The input command triggering the reconnection action
+     */
+    protected void reconnectionCommand(InputCommand inputCommand) {
+        if (!getPlayer().getPlayerIsOnline()) {
+
+            getPlayer().setPlayerIsOnline(true);
+            gameController.increaseNumOfConnectedPlayers();
+
+            //This means that before this reconnection there was only one player active, so the endGame timer was running
+            if (gameController.getNumOfConnectedPlayers() == 2) {
+                try {
+                    gameController.getGameEndTimer().stop();
+
+
+                } catch (ExpiredTimerException e) {
+                    logger.debug("The game end timer has already expired, so the game is terminating");
+                }
+            }
+            //Now the player should receive a new copy of all the game model, and some info about
+            // his last state in the game.
+            sendAllGameModel();
+            prepareContext();
+        }
+        else {
+            logger.debug("Player " + getPlayer().getNickname() + " can't reconnect two times in a row");
+        }
+    }
+
 
     /**
      * Delete a ship component from the specified coordinates on the player's ship and places it in the ship discard.
@@ -320,6 +401,59 @@ public abstract class PlayerState {
     }
 
     /**
+     * Executes the action of placing a rocket at a specified position on the flight board.
+     *
+     * @param inputCommand the input command containing attributes for executing the placement action.
+     */
+    protected void PlaceRocketCommand(InputCommand inputCommand) {
+        try {
+
+            //0
+            int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
+
+            game.getFlightBoard().setStartingPos(getPlayer(), position);
+            messageBean.setFlightBoard(game.getFlightBoard());
+            sendMessage("You placed your rocket");
+            playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            sendErrorMessage("Invalid input");
+        } catch (InvalidIndexException | AlreadyTakenPositionException e) {
+            sendErrorMessage(e.getMessage());
+        }
+    }
+
+    /**
+     * Executes the command to check the validity of the current player's ship.
+     *
+     * @param inputCommand The input command that triggered the ship check action.
+     */
+    protected void CheckShipCommand(InputCommand inputCommand) {
+
+        //Check the ship
+        game.getShipByPlayer(getPlayer()).checkShip();
+        messageBean.setPlayer(getPlayer());
+
+        //If the ship is correct, go to the next state to populate the ship
+        if (game.getShipByPlayer(getPlayer()).isErrorListEmpty()) {
+            sendMessage("Ship check successful");
+            playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
+        } else {
+            sendMessage("Ship check failed");
+            playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
+        }
+    }
+
+
+    /**
+     * Creates a new messageBean attaching to it a copy of all the game model, and sends it to the player.
+     */
+    private void sendAllGameModel() {
+        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
+        newMessageBean.setGame(game);
+        send(newMessageBean);
+    }
+
+    /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
      * This message is sent synchronously in direct response to a player's message, providing
@@ -382,7 +516,7 @@ public abstract class PlayerState {
     }
 
     /**
-     * Given the x coordinate given by the player(4-based), it converts it server internal representation
+     * Given the x coordinate given by the player(4-based), it converts in server internal representation
      *
      * @param x the x-coordinate (input representation) to be transformed
      * @return the x coordinate used in this server(0-based)

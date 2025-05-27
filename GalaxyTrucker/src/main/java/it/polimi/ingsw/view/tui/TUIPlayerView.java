@@ -124,6 +124,15 @@ public class TUIPlayerView implements PlayerView {
         else lightPlayerState.showError("You are not connected to the server");
     }
 
+    @Override
+    public void reconnect(InputCommand command) throws RemoteException {
+        if(network!=null) {
+            if (network.equals(NetworkTechnology.RMI)) reconnectToServerRMI(command);
+           // else reconnectToSocket(command);
+        }
+        else lightPlayerState.showError("You are not connected to the server");
+    }
+
 
     @Override
     public void disconnect(InputCommand command) throws IOException {
@@ -159,6 +168,10 @@ public class TUIPlayerView implements PlayerView {
 
     private void executeRMICommand(InputCommand command) throws RemoteException {
         clientRMI.execute(command);
+    }
+
+    private void reconnectToServerRMI(InputCommand command) throws RemoteException{
+        clientRMI.reconnect(command);
     }
 
     public void connectToSocket(InputCommand command) throws IOException {

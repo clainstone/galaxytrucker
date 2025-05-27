@@ -23,7 +23,9 @@ public class ChoosingRocketState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH,
                 "<color>(yellow|red|blue|green)",
                 "choose the color of your rocket"), this::chooseRocketCommand);

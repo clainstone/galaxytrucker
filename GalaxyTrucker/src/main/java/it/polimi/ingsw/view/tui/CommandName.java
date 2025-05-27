@@ -98,7 +98,10 @@ public enum CommandName implements Serializable {
     CLEAR,
 
     //Show players in game
-    P
+    P,
+
+    //Reconnect command
+    RECONN;
 
 
 

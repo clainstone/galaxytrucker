@@ -41,7 +41,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testCheckShip_NoErrorsUniConnector() throws Exception {
+    public void testUniversalConnector_ShouldNotAddError() throws Exception {
         Ship validShip = loadShipFromJson("shipGrid/valid_ship/valid_ship.json");
 
         validShip.checkShip();
@@ -49,16 +49,15 @@ public class ShipTest {
     }
 
     @Test
-    public void testCheckShip_NoErrorsSingleConnector() throws Exception {
+    public void testSingleConnector_ShouldNotAddError() throws Exception {
         Ship validShip = loadShipFromJson("shipGrid/valid_ship/valid_ship_single_connector.json");
 
         validShip.checkShip();
         assertTrue(validShip.getErrorList().isEmpty());
     }
 
-
     @Test
-    public void testCheckShip_NoErrorsDoubleConnector() throws Exception {
+    public void testDoubleConnector_ShouldNotAddError() throws Exception {
         Ship validShip = loadShipFromJson("shipGrid/valid_ship/valid_ship_double_connector.json");
 
         validShip.checkShip();
@@ -66,7 +65,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testSmoothAdjacentToSingleConnector() throws Exception {
+    public void smoothToSingle_ShouldAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_adjacent_single_error.json");
 
         ship.checkShip();
@@ -87,7 +86,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testSmoothAdjacentToDoubleConnector() throws Exception {
+    public void smoothToDouble_ShouldAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_adjacent_single_error.json");
 
         ship.checkShip();
@@ -108,7 +107,7 @@ public class ShipTest {
     }
 
     @Test
-    public void testSmoothAdjacentToUniversalConnector() throws Exception {
+    public void smoothToUniversal_ShouldAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_adjacent_universal_error.json");
 
         ship.checkShip();
@@ -129,7 +128,7 @@ public class ShipTest {
     }
 
     @Test
-    public void smoothAdjacentToSmooth_SmoothToSmooth() throws Exception {
+    public void smoothToSmooth_ShouldNotAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_no_error.json");
 
         ship.checkShip();
@@ -151,6 +150,24 @@ public class ShipTest {
     }
 
     @Test
+    public void smoothAdjacentToNull_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_adjacent_to_null.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasSmoothError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
+        assertFalse(hasSmoothError);
+    }
+
+    @Test
     public void isolatedSmoothComponent_ShouldNotAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_single.json");
 
@@ -169,8 +186,8 @@ public class ShipTest {
     }
 
     @Test
-    public void smoothAdjacentToNull_ShouldNotAddError() throws Exception {
-        Ship ship = loadShipFromJson("shipGrid/smooth_error/smooth_adjacent_to_null.json");
+    public void singleToSingle_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/single_to_single.json");
 
         ship.checkShip();
         List<ShipError> errors = ship.getErrorList();
@@ -181,10 +198,164 @@ public class ShipTest {
             System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
         }
 
-        boolean hasSmoothError = errors.stream()
-                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR);
-        assertFalse(hasSmoothError);
+        boolean hasMismatchError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH);
+        assertFalse(hasMismatchError);
     }
+
+    @Test
+    public void doubleToDouble_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/double_to_double.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasMismatch = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH);
+        assertFalse(hasMismatch);
+    }
+
+    @Test
+    public void singleToDouble_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/single_to_double.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1); // posizione di S1
+        assertTrue(found);
+    }
+
+    @Test
+    public void doubleToSingle_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/double_to_single_error.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void singleToNull_ShouldNotAddError()throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/single_to_null.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasMismatchError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH);
+        assertFalse(hasMismatchError);
+    }
+
+    @Test
+    public void doubleToNull_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/double_to_null.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertFalse(found);
+    }
+
+    @Test
+    public void universalToSingle_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/universal_to_single.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasMismatchError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH);
+        assertFalse(hasMismatchError);
+    }
+
+    @Test
+    public void universalToDouble_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/universal_to_double.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasMismatchError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH);
+        assertFalse(hasMismatchError);
+    }
+
+    @Test
+    public void universalToNull_ShouldNoTAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/connectorMismatch/universal_to_null.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CONNECTOR_MISMATCH
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertFalse(found);
+    }
+
+
 
     private Ship loadShipFromJson(String path) throws Exception {
         ObjectMapper mapper = new ObjectMapper();

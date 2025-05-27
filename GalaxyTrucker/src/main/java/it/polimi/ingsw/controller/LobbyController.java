@@ -151,7 +151,8 @@ public class LobbyController implements Controller {
      * @param messageBean the message containing the details of the lobby update to be sent
      */
     public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
-        server.sendLobbyUpdate(messageBean);
+        String receiver = messageBean.getReceiver();
+        server.sendToSinglePlayer(receiver,messageBean);
     }
 
     /**

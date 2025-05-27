@@ -26,7 +26,7 @@ public class MessageBean implements Serializable {
     private String receiver;
 
     //If the playerState, the prompt, the commandregistry, the status code or the messageID are not null then are updated
-    //only for the prompt receiver. See **singlePlayerUpdate** method in ViewModelUpdater class.
+    //only for the prompt receiver when the message is recevied in the client.
     private String promptReceiver;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;
@@ -54,7 +54,7 @@ public class MessageBean implements Serializable {
     private AttributeExtractorVisitor attributeExtractorVisitor;
     private FlightBoard flightBoard;
 
-    //This is used by network to stop the listener thread listening from the controller where this message comes from
+    //This is used to kill the game.
     private Boolean poisonGame;
 
     //Name of the state to assign to the View
@@ -65,7 +65,8 @@ public class MessageBean implements Serializable {
 
 
     //This is used from network modules to disconnect a player( this attributes it read in the network module)
-    //This is usually sent by a controller that requested the disconnection of a player.
+    //This boolean needs a receiver to be used. So every time that this is true also the attribute 'receiver' needs to
+    //be non null.
     private Boolean disconnect;
 
     /**

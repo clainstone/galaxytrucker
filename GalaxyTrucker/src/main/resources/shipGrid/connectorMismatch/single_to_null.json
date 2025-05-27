@@ -1,0 +1,19 @@
+[
+  [null, null, null],
+  [
+    null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "S0",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east": { "type": "SINGLE_CONNECTOR" },
+      "west": { "type": "SINGLE_CONNECTOR" }
+    },
+    null
+  ],
+  [null, null, null]
+]

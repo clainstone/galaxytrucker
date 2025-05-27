@@ -11,7 +11,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 
 /**
  * Represents the state of a player who is in the process of fixing their ship during gameplay.
- * This state allows players to perform specific actions, such as checking their ship and removing components from it.
+ * This state allows players to perform specific actions: checking their ship and removing components from it.
  */
 public class BuildingShipFixState extends PlayerState {
 
@@ -20,7 +20,8 @@ public class BuildingShipFixState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CS,
                 "",
                 "check your ship"), this::CheckShipCommand);
@@ -28,17 +29,6 @@ public class BuildingShipFixState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(4-10), <y>(5-9)",
                 "remove a component"), this::DeleteComponentCommand);
-    }
-
-    /**
-     * Processes an input command by transitioning the player state to CHECK_SHIP
-     * and delegating the command handling to that state.
-     *
-     * @param inputCommand an InputCommand object containing details of the command.
-     */
-    private void CheckShipCommand(InputCommand inputCommand) {
-        playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
-        playerFiniteStateMachine.acceptMessage(inputCommand);
     }
 
 

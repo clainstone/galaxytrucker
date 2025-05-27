@@ -72,7 +72,7 @@ public class Cannon extends ShipComponent implements Serializable, DtoTransformi
     /**
      * Check if it's Double
      */
-    public boolean getIsDouble() {
+    public boolean isDouble() {
         return this.isDouble;
     }
 

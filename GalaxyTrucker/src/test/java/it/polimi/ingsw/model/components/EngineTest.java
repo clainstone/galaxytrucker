@@ -33,9 +33,9 @@ public class EngineTest {
     @Test
     public void setIsDoubleTest() {
         engine.setIsDouble(true);
-        assertTrue(engine.getIsDouble());
+        assertTrue(engine.isDouble());
         engine.setIsDouble(false);
-        assertFalse(engine.getIsDouble());
+        assertFalse(engine.isDouble());
     }
 
     @Test

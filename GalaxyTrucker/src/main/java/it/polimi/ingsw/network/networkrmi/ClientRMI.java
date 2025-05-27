@@ -41,6 +41,15 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     /**
+     * Reconnects the client to the server using the provided input command.
+     * @param command the input command containing the necessary information to establish the reconnection
+     * @throws RemoteException if a communication-related error occurs during the connection process
+     */
+    public void reconnect(InputCommand command) throws RemoteException {
+        this.server.reconnect(command, this);
+    }
+
+    /**
      * Updates the view model with the provided message. This method submits
      * the update task to an executor service for asynchronous execution.
      * @param message the {@link MessageBean} containing the data to update the view model

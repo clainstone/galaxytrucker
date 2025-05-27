@@ -783,7 +783,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         tmpOutput.append(VERTICAL_LINE);
 
         //Gli unici Side laterali che vengono anche disegnati sulla prima riga sono il "dietro" dei motori doppi
-        if (west.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+        if (west.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
             tmpOutput.append(YELLOW + BACKSLASH + RESET);
         } else {
             tmpOutput.append(SPACE);
@@ -848,7 +848,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 6; i++) {
                         tmpOutput.append(SPACE);
                     }
@@ -881,7 +881,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     for (int i = 0; i < 4; i++) {
                         tmpOutput.append(SPACE);
                     }
@@ -923,7 +923,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 break;
         }
 
-        if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+        if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
             tmpOutput.append(YELLOW + SLASH + RESET);
         } else {
             tmpOutput.append(SPACE);
@@ -948,7 +948,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //continuo a costruirla passando ai primi 2 caratteri, che dipendono dal Side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -984,7 +984,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         } else {
             switch (north.getType()) {
                 case CANNON_HEAD:
-                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                         for (int i = 0; i < 4; i++) {
                             tmpOutput.append(SPACE);
                         }
@@ -1033,7 +1033,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //continuo a costruire la terza riga passando agli ultimi 2 caratteri (escluso il bordo), che dipendono dal Side east
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1078,7 +1078,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul Side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(YELLOW + SLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1088,7 +1088,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1139,7 +1139,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1149,7 +1149,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1189,7 +1189,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(YELLOW + BACKSLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1199,7 +1199,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(SPACE + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1254,7 +1254,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(SPACE + YELLOW + SLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1264,7 +1264,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(SPACE + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1309,7 +1309,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1319,7 +1319,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1370,7 +1370,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1380,7 +1380,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     tmpOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -1413,7 +1413,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(YELLOW + SLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1450,7 +1450,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         } else {
             switch (south.getType()) {
                 case CANNON_HEAD:
-                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                         for (int i = 0; i < 3; i++) {
                             tmpOutput.append(SPACE);
                         }
@@ -1489,7 +1489,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                     break;
                 case ENGINE_BACK:
-                    if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                    if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                         for (int i = 0; i < 3; i++) {
                             tmpOutput.append(SPACE);
                         }
@@ -1545,7 +1545,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1587,7 +1587,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //costruisco la parte centrale, che si basa sul Side south
         switch (south.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     tmpOutput.append(UNDERLINE);
 
                     tmpOutput.append(YELLOW + SLASH);
@@ -1626,7 +1626,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 3; i++) {
                         tmpOutput.append(UNDERLINE);
                     }
@@ -1743,7 +1743,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         finalOutput.append(VERTICAL_LINE);
 
         //Gli unici Side laterali che vengono anche disegnati sulla prima riga sono il "dietro" dei motori doppi
-        if (west.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+        if (west.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
             finalOutput.append(YELLOW + BACKSLASH + RESET);
         } else {
             finalOutput.append(SPACE);
@@ -1808,7 +1808,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 6; i++) {
                         finalOutput.append(SPACE);
                     }
@@ -1841,7 +1841,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     for (int i = 0; i < 4; i++) {
                         finalOutput.append(SPACE);
                     }
@@ -1896,7 +1896,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 break;
         }
 
-        if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+        if (east.getType() == SideType.ENGINE_BACK && component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
             finalOutput.append(YELLOW + SLASH + RESET);
         } else {
             finalOutput.append(SPACE);
@@ -1911,7 +1911,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //continuo a costruirla passando ai primi 2 caratteri, che dipendono dal Side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -1937,7 +1937,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo a costruire la parte centrale della terza riga, che si basa sul Side north
         switch (north.getType()) {
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 4; i++) {
                         finalOutput.append(SPACE);
                     }
@@ -1985,7 +1985,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //continuo a costruire la terza riga passando agli ultimi 2 caratteri (escluso il bordo), che dipendono dal Side east
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2017,7 +2017,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul Side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(YELLOW + SLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2027,7 +2027,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2068,7 +2068,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2078,7 +2078,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2104,7 +2104,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(YELLOW + BACKSLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2114,7 +2114,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(SPACE + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2155,7 +2155,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(SPACE + YELLOW + SLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2165,7 +2165,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(SPACE + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2197,7 +2197,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2207,7 +2207,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2247,7 +2247,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2257,7 +2257,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     finalOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.CANNON) {
@@ -2283,7 +2283,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //inizio dai primi 2 caratteri, che si basano sul side west
         switch (west.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(YELLOW + SLASH + RESET + SPACE);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2309,7 +2309,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //disegno il resto della settima riga, che varia in base a quale sia il Side south
         switch (south.getType()) {
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 4; i++) {
                         finalOutput.append(SPACE);
                     }
@@ -2348,7 +2348,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     for (int i = 0; i < 4; i++) {
                         finalOutput.append(SPACE);
                     }
@@ -2409,7 +2409,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //passo agli ultimi 2 caratteri (escluso il bordo)
         switch (east.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
                 } else {
                     if (component.getLoadType() != LoadType.ENGINE) {
@@ -2444,7 +2444,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         //costruisco la parte centrale, che si basa sul Side south
         switch (south.getType()) {
             case ENGINE_BACK:
-                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
                     finalOutput.append(UNDERLINE);
 
                     finalOutput.append(YELLOW + SLASH);
@@ -2483,7 +2483,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 }
                 break;
             case CANNON_HEAD:
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).getIsDouble()) {
+                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
                     for (int i = 0; i < 3; i++) {
                         finalOutput.append(UNDERLINE);
                     }

@@ -25,7 +25,9 @@ public class RemovingCrewState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove crew member"), this::removeCrewMemberCommand);
     }
 

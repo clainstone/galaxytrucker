@@ -13,7 +13,7 @@ public class EndState extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
 
     }
 

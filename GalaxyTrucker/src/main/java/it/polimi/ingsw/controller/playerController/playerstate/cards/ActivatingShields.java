@@ -31,7 +31,9 @@ public class ActivatingShields extends PlayerState {
     }
 
     @Override
-    protected void initializeCommands(MessageBean messageBean) {
+    protected void initializeCommands() {
+
+        super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.AS,
                 "<xShield>(4-10), <yShield>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
                 "activate your shields"), this::activatingShields);

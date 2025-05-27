@@ -2,6 +2,7 @@ package it.polimi.ingsw.lobby;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
@@ -17,21 +18,23 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * Represents a singular Lobby. It is created by a player, which is the first to join it. He also decides the number of players for this Lobby (between 2 and 4).
+ * Represents a singular Lobby. It is created by a player who is the first to join it.
+ * He also decides the number of players for this Lobby (between 2 and 4).
  * When there is the right number of players in this Lobby, this Lobby dies and the players go to the Game.
  * The management of the Lobby objects is done by the LobbyController.
  *
  * @author Daniele Panza
  */
 public class Lobby {
+    public static Logger logger = LogManager.getLogger(Lobby.class);
     private final LobbyController lobbyController;
     private final HashMap<String, PlayerStateName> stateMap = new HashMap<>();
     private final ArrayList<String> players = new ArrayList<>();
+    private final Integer WAIT_TIME_BEFORE_START = 500;
     private Integer maxPlayers;
     private Boolean gameType;
     private boolean isOpen = false;
     private boolean gameCreation = false;
-    public static Logger logger = LogManager.getLogger(Lobby.class);
 
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
@@ -42,21 +45,26 @@ public class Lobby {
      */
     public Lobby(LobbyController lobbyController, InputCommand inputCommand) throws IOException {
         this.lobbyController = lobbyController;
+
         setPlayerNickName(inputCommand);
+
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         messageBean = createCommandRegistry(messageBean);
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
-        send(messageBean);
+        sendToAll(messageBean);
     }
 
-
+    /**
+     * Creates the command registry to be sent to the player and adds it to the message bean
+     *
+     * @param messageBean the message to modify with the newly created command registry
+     * @return the modified message to be sent to the player
+     */
     private MessageBean createCommandRegistry(MessageBean messageBean) {
         CommandRegistry commandRegistry = new CommandRegistry();
 
         //Creates the corresponding command
-        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH,
-                "<num_of_players(2-4), <trial_game>(true|false)>",
-                "choose number of players and type of the game");
+        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH, "<num_of_players(2-4), <trial_game>(true|false)>", "choose number of players and type of the game");
 
         //Adds the command to his registry
         commandRegistry.addCommand(commandDefinition);
@@ -107,17 +115,39 @@ public class Lobby {
      * @param inputCommand the input command containing information such as the sender's details
      */
     public void registerPlayer(InputCommand inputCommand) throws IOException {
+
+        //Adds the sender of the message to the lobby's data structure.
         stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
         players.add(inputCommand.getSender());
-        logger.debug("Registering non host player " + inputCommand.getSender());
-        MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        messageBean.setPlayerStateName(PlayerStateName.WAIT);
-        messageBean.setPrompt("Waiting for other players to join");
-        send(messageBean);
 
+
+        MessageBean messageBean = new MessageBean(inputCommand.getSender());
+
+        //The player is put in the wait state until all players have joined
+        messageBean.setPlayerStateName(PlayerStateName.WAIT);
+
+        //Sends a different prompt depending on the number of players in the lobby
+        if (players.size() < maxPlayers) messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined,wait for other players to play");
+        else messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined, game is starting");
+
+        sendToAll(messageBean);
+
+
+        logger.debug("Registering non host player " + inputCommand.getSender());
         if (players.size() == maxPlayers) {
+
+            //Game creations starts
             gameCreation = true;
             isOpen = false;
+
+            //Wait before creating the game, this is necessary for a better user experience
+            try {
+                Thread.sleep(WAIT_TIME_BEFORE_START);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
+            //Effectively starts the process of creating the game
             startGame();
         }
     }
@@ -145,36 +175,60 @@ public class Lobby {
 
                 if (num > 4 || num < 2) {
                     messageBean.setPrompt("Please enter a number between 2 and 4");
-                    send(messageBean);
+                    sendToAll(messageBean);
                     return;
                 }
                 maxPlayers = num;
                 isOpen = true;
                 stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
                 messageBean.setPlayerStateName(PlayerStateName.WAIT);
-                messageBean.setPrompt("Waiting for other players to join");
-                send(messageBean);
+                sendToAll(messageBean);
             } catch (NumberFormatException | IndexOutOfBoundsException | JsonProcessingException e) {
                 messageBean.setPrompt("Please enter a number between 2 and 4");
-                send(messageBean);
-                return;
+                sendToAll(messageBean);
             } catch (IllegalArgumentException e) {
                 messageBean.setPrompt("Please enter a valid field");
-                send(messageBean);
+                sendToAll(messageBean);
             }
         } else {
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
             messageBean.setPrompt("You already decided to choose num of players");
-            send(messageBean);
+            sendToAll(messageBean);
         }
     }
 
-    public void send(MessageBean messageBean) throws IOException {
+
+    /**
+     * Sends the provided {@link MessageBean} to all players currently in the lobby.
+     * The method sets the receiver of the message to each player's nickname and delegates
+     * the actual sending to the {@link LobbyController}.
+     *
+     * @param messageBean the message to be sent to all players in the lobby
+     * @throws IOException if an I/O(socket error) occurs during message sending
+     */
+    private void sendToAll(MessageBean messageBean) throws IOException {
         for (String player : players) {
             messageBean.setReceiver(player);
+
+            //Means that the prompt of the message should be red by the client even if the "promptReceiver" of the message
+            //doesn't correspond to the nickname memorized in the client (the nickname that the player chosen)
+            //See ViewModelUpdater and MessageBean classes.
+            messageBean.setPromptForAll(true);
+
             lobbyController.sendLobbyUpdate(messageBean);
         }
 
+    }
+
+    /**
+     * Sends the message only to the player that is set as the receiver of this message using {@link MessageBean#setReceiver(String)}
+     * method.
+     *
+     * @param messageBean the message to forward to the player
+     * @throws IOException if the message has not been sent using socket network technology.
+     */
+    private void sendToSingle(MessageBean messageBean) throws IOException {
+        lobbyController.sendLobbyUpdate(messageBean);
     }
 
     /**
@@ -197,38 +251,44 @@ public class Lobby {
     }
 
     /**
-     * Handles the disconnection of all players from the lobby.
+     * Handles the disconnection of a player from the lobby. The disconnection from a lobby is permanent, so this means
+     * that the player is not considered as a part of the lobby after that the command is executed.
      *
-     * @param inputCommand The command that triggered the disconnection, potentially containing relevant data (though not explicitly used in this snippet).
+     * @param inputCommand The command that triggered the disconnection containing the name of the player to disconnect
      */
     public void disconnect(InputCommand inputCommand) throws IOException {
 
-        ArrayList<String> playersSnapshot = new ArrayList<>(players);
-        for (String player : playersSnapshot) {
+        String nick = inputCommand.getSender();
 
-            // Send a notification to the current player to initiate their disconnection sequence.
-            MessageBean messageBean = new MessageBean(player);
-            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
-            send(messageBean);
-        }
+        //Removes player from server data structures
+        removePlayer(nick);
 
-        //Poisons all players in the lobby. Every update with the send method is forwarded to all players in that lobby
-        MessageBean messageBean = new MessageBean();
+        //Sends the poison pill message to shut down the connection with that player
+        MessageBean messageBean = new MessageBean(nick);
+        messageBean.setReceiver(nick);
         messageBean.setPoison(true);
-        send(messageBean);
+        messageBean.setStatusCode(StatusCode.OK);
 
-        // Iterate through a copy of players list to safely remove players.
-        for (String player :playersSnapshot) {
-            removePlayer(player);
+        //Sends this message only to the player to disconnect
+        sendToSingle(messageBean);
+
+        //Sends a message to all remaining players to notify them that a player disconnected
+        MessageBean messageBean1 = new MessageBean();
+        messageBean1.setPrompt("Player:" + nick + " disconnected from the lobby");
+        sendToAll(messageBean1);
+
+        //If the disconnected player was the last in the lobby, removes any occurrence of the lobby from LobbyController
+        //mappings
+        if (players.isEmpty()) {
+            lobbyController.removeLobby(this);
         }
-
-        // Instruct the lobby controller to remove this lobby
-        lobbyController.removeLobby(this);
     }
 
 
     /**
-     * Removes a player from the lobby's internal data structures and notifies the lobby controller.
+     * Removes a player from the lobby's internal data structures and notifies the lobby controller to remove
+     * all player nickname occurrences from the server.
+     *
      * @param player The nickname of the player to remove.
      */
     private void removePlayer(String player) throws JsonProcessingException {
@@ -244,16 +304,14 @@ public class Lobby {
 
     /**
      * Determines if the lobby is in the setup phase.
-     * The lobby is considered to be setting up if there is exactly one player
+     * The lobby is considered to be set up if there is exactly one player
      * and that player is in the state of choosing the number of players.
      *
      * @return {@code true} if the lobby has one player and the player's state is
      * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
      */
     public boolean isLobbySettingUp() {
-        if (players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
-            return true;
-        } else return false;
+        return players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
     }
 
     /**

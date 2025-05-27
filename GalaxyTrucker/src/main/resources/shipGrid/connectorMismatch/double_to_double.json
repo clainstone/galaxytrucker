@@ -1,0 +1,35 @@
+[
+  [
+    null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "D1",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {"type": "DOUBLE_CONNECTOR"},
+      "south": {"type": "DOUBLE_CONNECTOR"},
+      "east": {"type": "DOUBLE_CONNECTOR"},
+      "west": {"type": "DOUBLE_CONNECTOR"}
+    },
+    null
+  ],
+  [
+    null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "D2",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {"type": "DOUBLE_CONNECTOR"},
+      "south": {"type": "DOUBLE_CONNECTOR"},
+      "east": {"type": "DOUBLE_CONNECTOR"},
+      "west": {"type": "DOUBLE_CONNECTOR"}
+    },
+    null
+  ],
+  [
+    null, null, null
+  ]
+]

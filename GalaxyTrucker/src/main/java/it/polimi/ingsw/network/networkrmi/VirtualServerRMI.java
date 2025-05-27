@@ -21,4 +21,6 @@ public interface VirtualServerRMI extends Remote {
 
     void execute(InputCommand inputCommand) throws RemoteException;
 
+    void reconnect(InputCommand inputCommand, VirtualViewRMI client) throws RemoteException;
+
 }

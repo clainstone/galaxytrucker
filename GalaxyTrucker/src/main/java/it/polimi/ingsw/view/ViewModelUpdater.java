@@ -67,7 +67,7 @@ public class ViewModelUpdater {
 
                 displayUpdate();
 
-                logger.debug("Updating view model");
+                lightPlayerState.getCommandProfiler().profile(messageBean.getMessageId());
             }
         }
         catch(Exception e){
@@ -149,7 +149,7 @@ public class ViewModelUpdater {
             try {
                 componentPool.removeUncoveredComponent(messageBean.getDrawnUncoveredTile());
             } catch (NoSuchElementException e) {
-                logger.error("Error while removing uncovered tile", e);
+                throw new RuntimeException("Error while removing uncovered tile", e);
             }
         }
     }
@@ -162,9 +162,9 @@ public class ViewModelUpdater {
             Game game = viewModel.getGame();
             ComponentPool componentPool = game.getComponentPool();
             try {
-                componentPool.removeCoveredComponent(messageBean.getDrawnUncoveredTile());
+                componentPool.removeCoveredComponent(messageBean.getDrawnCoveredTile());
             } catch (NoSuchElementException e) {
-                logger.error("Error while removing covered tile", e);
+                throw new RuntimeException("Error while removing covered tile", e);
             }
         }
     }
@@ -256,9 +256,8 @@ public class ViewModelUpdater {
             this.statusCode = null;
             this.messageID = null;
         }
-
         //If messageBean.isPromptForAll() returns true all players should see that prompt.
-        else if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
+        if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
     }
