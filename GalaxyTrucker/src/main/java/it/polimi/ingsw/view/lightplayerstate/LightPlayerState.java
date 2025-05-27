@@ -14,11 +14,9 @@ import org.apache.logging.log4j.Logger;
 import java.io.IOException;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.NoSuchElementException;
-import java.util.Scanner;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The LightPlayerState class serves as an abstract representation of a player's state
@@ -61,6 +59,8 @@ public class LightPlayerState {
      */
     private AtomicInteger incrId;
 
+    private final int START_ID_MAX_VALUE= (int) 10e6;
+
 
     private MyProfiler commandProfiler;
 
@@ -69,7 +69,7 @@ public class LightPlayerState {
         localCommandMap = new HashMap<>();
         localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
-        incrId = new AtomicInteger(0);
+        incrId = new AtomicInteger(new Random().nextInt(START_ID_MAX_VALUE));
         commandProfiler = new MyProfiler();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
