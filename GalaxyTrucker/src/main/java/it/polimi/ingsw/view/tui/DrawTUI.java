@@ -310,7 +310,7 @@ public class DrawTUI implements Draw {
     }
 
     public String printFlightBoard(String attributes) {
-        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare le posizioni iniziali, se un giocatore si trova su di quelle
+        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore si trova su di quelle
         try {
             String callerName = playerView.getNickname(); //rilevante per scrivere le distanze relative
             FlightRoute flightroute = viewModel.getGame().getFlightRoute();
@@ -386,10 +386,55 @@ public class DrawTUI implements Draw {
         return "Per evitare errori";
     }
 
-    public String printDice(String attributes) {
+    public String printDice(int value) {
+        switch(value) {
+            case 1:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|      ●      |" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            case 2:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●        |" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|        ●    |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            case 3:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●        |" + NEWLINE +
+                        "|      ●      |" + NEWLINE +
+                        "|        ●    |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            case 4:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            case 5:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|      ●      |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            case 6:
+                return  " _____________" + NEWLINE +
+                        "|             |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|    ●   ●    |" + NEWLINE +
+                        "|_____________|" + NEWLINE;
+            default:
+                throw new RuntimeException("Impossible dice number");
+        }
 
         /*
-
          _____________
         |             |
         |             |
@@ -432,9 +477,6 @@ public class DrawTUI implements Draw {
         |    ●   ●    |
         |_____________|
          */
-
-
-        return "Per evitare errori";
     }
 
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
@@ -555,8 +597,17 @@ public class DrawTUI implements Draw {
                     "|_____________________|" + NEWLINE;
         }
 
+        /*
+
+        StringBuilder tmpOutput = new StringBuilder();
+        int width = 21;
+        int height = 8;
+
+
+
+
         //stampo la prima riga, uguale in entrambe le situazioni
-        /*tmpOutput.append(printLine1());
+        tmpOutput.append(printLine1());
 
         //stampo la seconda riga, uguale in entrambe le situazioni
         tmpOutput.append(VERTICAL_LINE);
