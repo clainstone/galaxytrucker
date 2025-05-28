@@ -62,12 +62,10 @@ public class AbandonedShipTurnHandler extends TurnHandler {
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
-        //Retrieves from the attribute extractor the number of cre
-        crewMembersToBeRemoved = game.getAttributeExtractorVisitor().getLostCrewMembers();
-
-
+        //Reset the attribute that indicates if decide to land
         playerInTurn.setDecidedToLand(false);
-        playerInTurn.setCrewMembersToBeRemoved(crewMembersToBeRemoved);
+
+        //Moves the player to the state where he can choose to land and wait until the choice have been made
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
 
     }

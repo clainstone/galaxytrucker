@@ -512,6 +512,10 @@ public abstract class PlayerState {
      * It then invokes the game controller to process the game's turn logic.
      */
     protected void handleTurn() {
+
+        //Waits for a long period of time.
+        longWait();
+
         playerFiniteStateMachine.transition(PlayerStateName.WAIT);
         gameController.handleTurn();
     }
@@ -571,6 +575,33 @@ public abstract class PlayerState {
         Event event = new Event(getPlayer().getNickname(), text);
         messageBean.setEvent(event);
         gameController.addEvent(event);
+    }
+
+    /**
+     * Suspend this thread for a short period of time as indicated by {@link GameController#getShortDelayTime()}}
+     */
+    protected void shortWait(){
+        if(gameController.isDelayEnabled()){
+            try{
+                Thread.sleep(gameController.getShortDelayTime());
+            }
+            catch(InterruptedException e){
+                throw new RuntimeException(e);
+            }
+        }
+    }
+    /**
+     * Suspend this thread for a long period of time as indicated by {@link GameController#getLongDelayTime()}}
+     */
+    protected void longWait(){
+        if(gameController.isDelayEnabled()){
+            try{
+                Thread.sleep(gameController.getLongDelayTime());
+            }
+            catch(InterruptedException e){
+                throw new RuntimeException(e);
+            }
+        }
     }
 
 }

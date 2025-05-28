@@ -31,6 +31,9 @@ public class GameController implements Controller {
     private final int BUILDING_TIMER_DURATION = 30000;
     private final int GAME_END_TIMER_DURATION = 30000;
     private final Server server;
+    private final boolean DELAY_ENABLED = false;
+    private final int LONG_DELAY_TIME = 2000;
+    private final int SHORT_DELAY_TIME = 500;
     /*
      * Represents the current game instance within the GameController.
      * Serves as the main model entity managing core game functionalities,
@@ -38,13 +41,6 @@ public class GameController implements Controller {
      */
     private Game game;
     private ConcurrentHashMap<String, PlayerFiniteStateMachine> playersControllerMap;
-    private TurnHandlerContainer turnHandlerContainer;
-    private CardVisitor cardVisitor;
-    private CustomTimer buildingTimer;
-    private CustomTimer gameEndTimer;
-    private int numOfConnectedPlayers;
-    private EventRegistry eventRegistry;
-
     /**
      * Represents the callback to execute when the timer expires during the building phase.
      */
@@ -55,7 +51,6 @@ public class GameController implements Controller {
             finiteStateMachine.timerCallBack();
         }
     };
-
     /**
      * Represents the callback to execute when the timer expires (waiting for a reconnection of a player when only one
      * player remains).
@@ -64,6 +59,12 @@ public class GameController implements Controller {
         game.computeFinalScore();
         endGame();
     };
+    private TurnHandlerContainer turnHandlerContainer;
+    private CardVisitor cardVisitor;
+    private CustomTimer buildingTimer;
+    private CustomTimer gameEndTimer;
+    private int numOfConnectedPlayers;
+    private EventRegistry eventRegistry;
 
 
     public GameController(Server server) {
@@ -270,20 +271,45 @@ public class GameController implements Controller {
 
     /**
      * Adds an event to the event registry.
+     *
      * @param event the event to be added to the registry.
      */
-    public void addEvent(Event event){
+    public void addEvent(Event event) {
         eventRegistry.addEvent(event);
     }
 
     /**
      * Gets the event registry.
+     *
      * @return the event registry.
      */
-    public EventRegistry getEventRegistry(){
+    public EventRegistry getEventRegistry() {
         return eventRegistry;
     }
 
+    /**
+     * Gets if the delayed mode of the game is enabled.
+     * @return true if the delayed mode is enabled, false otherwise.
+     */
+    public boolean isDelayEnabled() {
+        return DELAY_ENABLED;
+    }
+
+    /**
+     * Gets the long delay time expressed in milliseconds.
+     * @return the long delay time.
+     */
+    public int getLongDelayTime() {
+        return LONG_DELAY_TIME;
+    }
+
+    /**
+     * Gets the short delay time expressed in milliseconds.
+     * @return the short delay time.
+     */
+    public int getShortDelayTime() {
+        return SHORT_DELAY_TIME;
+    }
 
 
 }
