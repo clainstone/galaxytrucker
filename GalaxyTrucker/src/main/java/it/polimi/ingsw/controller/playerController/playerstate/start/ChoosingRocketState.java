@@ -9,6 +9,7 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -60,8 +61,18 @@ public class ChoosingRocketState extends PlayerState {
                     //If the color is available, remove it from the list of remaining colors and assign it to the player
                     gameContextBean.getRemainingRocketColor().remove(rocketColor);
                     messageBean.setGameContextBean(gameContextBean);
+
+                    //Sets the rocket color in Player class
                     Player player = getPlayer();
                     player.setRocketColor(rocketColor);
+
+                    //Assign the corresponding cabin, given the rocket color chosen
+                    ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
+
+                    //Adds that cabin to the center of the ship.
+                    getPlayer().getShip().addComponentToCenter(starterCabin);
+
+
                     messageBean.setPlayer(player);
                     sendMessage("You have selected a rocket");
                     handleTurn();

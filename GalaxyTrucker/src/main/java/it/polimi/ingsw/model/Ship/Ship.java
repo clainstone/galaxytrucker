@@ -857,6 +857,17 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getCommunicatingCabins();
         }
     }
+
+    /**
+     * Adds a starter cabin to the center of the ship grid.
+     * @param component the starter cabin to be set in the center of the grid.
+     * @throws RuntimeException if the given component is not a starter cabin.
+     */
+    public void addComponentToCenter(ShipComponent component){
+        synchronized (lock){
+            shipGrid.addComponentToCenter(component);
+        }
+    }
 }
 
 /**

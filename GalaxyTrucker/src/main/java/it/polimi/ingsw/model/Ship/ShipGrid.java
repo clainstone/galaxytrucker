@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Represents the abstraction of the grid where ship component are placed. This class exposes method
+ * Represents the abstraction of the grid where ship components are placed. This class exposes methods
  * to set, remove, get or generally edit the configuration of tiles on the player's ship.
  *
  * @author Alessandro Palliccia, Pietro Pallotta
@@ -59,6 +59,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private final int BROWN_ALIEN_BONUS = 2;
 
     private ArrayList<Direction> protectedDirections;
+
+    //Center coordinates in server representation of the ship grid: server coordinates are 0-based, meanwhile
+    //client side coordinates are intended 4-based(X) and 5-based(Y)
+    private final Coordinates CENTER_COORDINATES = new Coordinates(3,2);
 
     public ShipGrid(boolean isTrialGame) {
 
@@ -1333,5 +1337,25 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             }
         }
         return false;
+    }
+
+    /**
+     * Adds a starter cabin to the center of the ship grid.
+     * @param component the starter cabin to be set in the center of the grid.
+     * @throws RuntimeException if the given component is not a starter cabin.
+     */
+    void addComponentToCenter(ShipComponent component){
+        try {
+            if (component.getLoadType().equals(LoadType.HUMAN)) {
+                Cabin cabin = (Cabin) component;
+                if (cabin.getIsStarter()) {
+                    setComponentAt(CENTER_COORDINATES, component);
+                } else throw new RuntimeException("Cabin must be a starter one");
+            } else throw new RuntimeException("Component must be of type human");
+        }
+        catch (BusyException | InvalidIndexException e){
+            throw new RuntimeException("Invalid behaviour", e);
+        }
+
     }
 }

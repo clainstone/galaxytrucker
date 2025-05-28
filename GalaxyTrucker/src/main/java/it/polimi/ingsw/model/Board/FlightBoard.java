@@ -12,6 +12,7 @@ import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
@@ -385,6 +386,17 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      */
     public synchronized void addUncoveredTile(ShipComponent tile) {
         componentPool.addUncoveredTile(tile);
+    }
+
+    /**
+     * Removes and retrieves a starter cabin of the specified color from the pool of starter cabins.
+     *
+     * @param color The {@link RocketColor} of the starter cabin to retrieve.
+     * @return The {@link ShipComponent} representing the starter cabin of the specified color.
+     * @throws RuntimeException if a cabin of the specified color is not found.
+     */
+    public synchronized ShipComponent removeAndGetStarterCabin(RocketColor color){
+        return componentPool.removeAndGetStarterCabin(color);
     }
 }
 

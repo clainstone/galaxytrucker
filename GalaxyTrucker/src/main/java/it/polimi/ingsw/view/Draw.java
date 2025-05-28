@@ -14,4 +14,6 @@ public interface Draw {
     public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
                               CommandRegistry localCommandRegistry,StatusCode statusCode, Integer messageID);
+
+    public void drawStart();
 }

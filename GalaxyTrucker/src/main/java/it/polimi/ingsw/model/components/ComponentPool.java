@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
+import it.polimi.ingsw.model.Player.RocketColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
+    private transient ArrayList<ShipComponent> starterCabins;
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
 
     /**
@@ -84,9 +86,23 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
 
         } catch (Exception e) {
             logger.error(e);
+            throw new RuntimeException(e);
         }
         coveredTiles = new ArrayList<>(tmp);
+
+        //Creates starting cabins loading them form resources
+        try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json");
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(reader))
+        ){
+            starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {});
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+
     }
+
+
 
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
@@ -171,5 +187,23 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         else{
             throw new NoSuchElementException();
         }
+    }
+
+    /**
+     * Removes and retrieves a starter cabin of the specified color from the list of starter cabins.
+     *
+     * @param color The {@link RocketColor} of the starter cabin to retrieve.
+     * @return The {@link ShipComponent} representing the starter cabin of the specified color.
+     * @throws RuntimeException if a cabin of the specified color is not found.
+     */
+    public ShipComponent removeAndGetStarterCabin(RocketColor color){
+        for(ShipComponent component : starterCabins){
+            Cabin cabin = (Cabin) component;
+            if(cabin.getStarterColor().equals(color)){
+                starterCabins.remove(component);
+                return cabin;
+            }
+        }
+        throw new RuntimeException("Cabin not found");
     }
 }

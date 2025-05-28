@@ -7,12 +7,12 @@ import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
-import it.polimi.ingsw.model.Player.Player;
 
 import java.util.*;
 
@@ -184,6 +184,10 @@ public class DrawTUI implements Draw {
 
 
     }
+    @Override
+    public void drawStart(){
+        updatePlayerView(printStartLogo());
+    }
 
 
     /**
@@ -276,11 +280,31 @@ public class DrawTUI implements Draw {
                     builder.append(CROSS_MARK);
                 }
                 //Mark to indicate what the nickname of the player who started this client is.
-                if(player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
+                if (player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
                 builder.append(NEWLINE);
             }
             return builder.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
+    String printStartLogo() {
+        return "\n" + YELLOW  +
+                "\n" +
+                " ▗▄▄▖     ▗▄▖     ▗▖        ▗▄▖     ▗▖  ▗▖    ▗▖  ▗▖           \n" +
+                "▐▌       ▐▌ ▐▌    ▐▌       ▐▌ ▐▌     ▝▚▞▘      ▝▚▞▘            \n" +
+                "▐▌▝▜▌    ▐▛▀▜▌    ▐▌       ▐▛▀▜▌      ▐▌        ▐▌             \n" +
+                "▝▚▄▞▘    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌    ▗▞▘▝▚▖      ▐▌             \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "    ▗▄▄▄▖    ▗▄▄▖     ▗▖ ▗▖     ▗▄▄▖    ▗▖ ▗▖    ▗▄▄▄▖    ▗▄▄▖ \n" +
+                "      █      ▐▌ ▐▌    ▐▌ ▐▌    ▐▌       ▐▌▗▞▘    ▐▌       ▐▌ ▐▌\n" +
+                "      █      ▐▛▀▚▖    ▐▌ ▐▌    ▐▌       ▐▛▚▖     ▐▛▀▀▘    ▐▛▀▚▖\n" +
+                "      █      ▐▌ ▐▌    ▝▚▄▞▘    ▝▚▄▄▖    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌\n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "                                                               \n" +
+                "\n" + RESET;
     }
 
     public String printFlightBoard(String attributes) {
