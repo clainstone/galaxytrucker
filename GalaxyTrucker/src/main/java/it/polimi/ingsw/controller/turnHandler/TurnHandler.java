@@ -5,7 +5,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.view.events.Event;
+import it.polimi.ingsw.utils.Event;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,18 +20,42 @@ import java.util.concurrent.Executors;
  * and delegate specific behavior to its subclasses.
  */
 public abstract class TurnHandler {
+    private static final Logger logger = LogManager.getLogger(TurnHandler.class);
+    private static int X_OFFSET = 4;
+    private static int Y_OFFSET = 5;
     protected GameController gameController;
     protected Game game;
-    private ExecutorService executor;
     protected TurnHandlerContainer turnHandlerContainer;
     protected int startingPlayers;
     protected int registeredPlayers;
     protected String currentPlayerName;
-    private static final Logger logger = LogManager.getLogger(TurnHandler.class);
 
 
-    private static int X_OFFSET = 4;
-    private static int Y_OFFSET = 5;
+    /**
+     * A Runnable instance designed to define the execution of turn-specific logic
+     * within the {@link TurnHandler}.
+     */
+    Runnable runnable1 = new Runnable() {
+        @Override
+        public void run() {
+            handle();
+        }
+    };
+    /**
+     * A predefined {@link Runnable} instance that encapsulates the logic for initiating
+     * the execution of a turn-handling process. This runnable is designed to invoke
+     * the {@code start()} method
+     */
+    Runnable runnable2 = new Runnable() {
+        @Override
+        public void run() {
+            start();
+            logger.debug("Running start method of a Turnhandler");
+        }
+
+        ;
+    };
+    private ExecutorService executor;
 
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
@@ -56,32 +80,9 @@ public abstract class TurnHandler {
      * This method leverages the {@link ExecutorService} provided in the class
      * to run the {@code runnable2} task asynchronously.
      */
-    public void startExecution(){ executor.execute(runnable2); }
-
-
-
-    /**
-     * A Runnable instance designed to define the execution of turn-specific logic
-     * within the {@link TurnHandler}.
-     */
-    Runnable runnable1 = new Runnable() {
-        @Override
-        public void run() {
-            handle();
-        }
-    };
-    /**
-     * A predefined {@link Runnable} instance that encapsulates the logic for initiating
-     * the execution of a turn-handling process. This runnable is designed to invoke
-     * the {@code start()} method
-     */
-    Runnable runnable2 = new Runnable() {
-        @Override
-        public void run() {
-            start();
-            logger.debug("Running start method of a Turnhandler");
-        };
-    };
+    public void startExecution() {
+        executor.execute(runnable2);
+    }
 
     /**
      * Defines the abstract method to handle the core logic of a game turn.
@@ -106,7 +107,7 @@ public abstract class TurnHandler {
      */
     protected void coreFunction() {
         ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
-        if(!game.getIsTrial()) {
+        if (!game.getIsTrial()) {
             for (Player player : playersList) {
                 if (checkLoss(player)) defeat(player);
             }
@@ -229,21 +230,22 @@ public abstract class TurnHandler {
     /**
      * Converts the given argument(4-based) to 0-based
      */
-    protected int xConverter(int x){
-        return x-X_OFFSET;
+    protected int xConverter(int x) {
+        return x - X_OFFSET;
     }
 
     /**
      * Converts the given arguments(5-based) to 0-based
      */
-    protected int yConverter(int y){
-        return y-Y_OFFSET;
+    protected int yConverter(int y) {
+        return y - Y_OFFSET;
     }
 
     /**
      * Executes the dice roll operation for a given player. This method triggers
      * the player's state transition to the "ROLL_DICE" state and waits for
      * the game controller's countdown latch to resume execution.
+     *
      * @param player the current player initiating the dice roll
      */
     protected void rollDice(Player player) {
@@ -251,7 +253,7 @@ public abstract class TurnHandler {
         try {
             gameController.getBarrier().await();
         } catch (InterruptedException e) {
-           logger.error("Thread interrupted while waiting for roll dice", e);
+            logger.error("Thread interrupted while waiting for roll dice", e);
         } catch (BrokenBarrierException e) {
             logger.error(e.getMessage());
         }
@@ -259,11 +261,12 @@ public abstract class TurnHandler {
 
     /**
      * Handles the transition of a player's state to the "ACCEPTING_REWARD" state
+     *
      * @param player the player who is transitioning to the "ACCEPTING_REWARD" state
      */
     protected void decideRewardAcceptance(Player player) {
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
-        try{
+        try {
             gameController.getBarrier().await();
         } catch (BrokenBarrierException e) {
             logger.error(e.getMessage());
@@ -271,16 +274,17 @@ public abstract class TurnHandler {
             logger.error("Thread interrupted while waiting for roll dice", e);
         }
     }
+
     /**
      * Registers a "system event" with the given text and updates the message bean.
      * The event is created with no associated player and added to the event registry.
      *
-     * @param text The text description of the event
+     * @param text        The text description of the event
      * @param messageBean The message bean to be updated with the new event
      */
-    protected void registerEvent(String text, MessageBean messageBean){
+    protected void registerEvent(String text, MessageBean messageBean) {
         Event event = new Event(null, text);
-        messageBean.setEvent(event);
+        messageBean.addEvent(event);
         gameController.addEvent(event);
     }
 
@@ -288,13 +292,13 @@ public abstract class TurnHandler {
      * Registers a player-specific event with the given text and updates the message bean.
      * The event is created with the specified player and added to the event registry.
      *
-     * @param text The text description of the event
-     * @param player The nickname of the player associated with this event
+     * @param text        The text description of the event
+     * @param player      The nickname of the player associated with this event
      * @param messageBean The message bean to be updated with the new event
      */
-    protected void registerEvent(String text, String player, MessageBean messageBean){
+    protected void registerEvent(String text, MessageBean messageBean, String player) {
         Event event = new Event(player, text);
-        messageBean.setEvent(event);
+        messageBean.addEvent(event);
         gameController.addEvent(event);
     }
 

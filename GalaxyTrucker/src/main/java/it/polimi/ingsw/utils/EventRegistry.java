@@ -1,4 +1,4 @@
-package it.polimi.ingsw.view.events;
+package it.polimi.ingsw.utils;
 
 import java.io.Serializable;
 import java.util.ArrayList;

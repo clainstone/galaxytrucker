@@ -13,6 +13,8 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -58,11 +60,18 @@ public class TurnCardState extends PlayerState {
                 synchronized (gameContextBean) {
                     gameContextBean.setCurrentCard(card);
                 }
+
+                //Replaces underscore with space in the card name
+                String cardName = card.getName();
+                String formattedName = cardName.replace("_", " ");
+
+                registerEvent(LogUtils.get(EventType.CARD_EXTRACTION, formattedName), messageBean);
+
                 card.accept(game.getAttributeExtractorVisitor());
                 messageBean.setFlightBoard(game.getFlightBoard());
                 messageBean.setAttributeExtractorVisitor(game.getAttributeExtractorVisitor());
                 messageBean.setGameContextBean(gameContextBean);
-                sendMessage("You draw a card");
+                sendMessage(null);
 
                 playerFiniteStateMachine.transition(PlayerStateName.WAIT);
 
@@ -70,6 +79,8 @@ public class TurnCardState extends PlayerState {
                 card.accept(gameController.getCardVisitor());
             }
             else{
+
+                //Mix the deck because the first card was not of the level of this game
                 gameDeck.mix();
                 messageBean.setFlightBoard(game.getFlightBoard());
                 sendErrorMessage("The first card was not of the level of this game, try again");
@@ -77,6 +88,7 @@ public class TurnCardState extends PlayerState {
         }
         else {
          logger.error("drawCardCommand called with empty deck, bug");
+         throw new RuntimeException("drawCardCommand called with empty deck, bug");
         }
     }
 

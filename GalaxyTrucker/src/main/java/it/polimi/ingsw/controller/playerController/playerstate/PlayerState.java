@@ -17,7 +17,7 @@ import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
-import it.polimi.ingsw.view.events.Event;
+import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -573,7 +573,7 @@ public abstract class PlayerState {
      */
     protected void registerEvent(String text, MessageBean messageBean){
         Event event = new Event(getPlayer().getNickname(), text);
-        messageBean.setEvent(event);
+        messageBean.addEvent(event);
         gameController.addEvent(event);
     }
 

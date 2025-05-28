@@ -10,8 +10,8 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.network.Server;
-import it.polimi.ingsw.view.events.Event;
-import it.polimi.ingsw.view.events.EventRegistry;
+import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

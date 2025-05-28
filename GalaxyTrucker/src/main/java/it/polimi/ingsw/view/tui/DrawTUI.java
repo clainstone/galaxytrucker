@@ -328,7 +328,6 @@ public class DrawTUI implements Draw {
     }
 
 
-
     String printDefeated(String attributes) {
         return "\n" + RED +
                 "\n" +
@@ -342,13 +341,13 @@ public class DrawTUI implements Draw {
                 "\n" + RESET;
     }
 
-    private String printFinalResults(){
+    private String printFinalResults() {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
         builder.append("GAME RESULTS:").append(NEWLINE);
         ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
         players.addAll(viewModel.getGame().getDefeatedPlayersList());
-        for(Player player : players) {
+        for (Player player : players) {
             ScoreBoard scoreBoard = player.getScoreBoard();
             builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor()));
             builder.append(TAB).append("Credits from adventure cards: ").
@@ -359,7 +358,7 @@ public class DrawTUI implements Draw {
                     append(player.getScoreBoard().getArrivalOrderBonus()).append(NEWLINE);
             builder.append(TAB).append("Lost components: ").
                     append(player.getScoreBoard().getLostComponents()).append(NEWLINE);
-            if(player.getScoreBoard().isWonCutestShip()) {
+            if (player.getScoreBoard().isWonCutestShip()) {
                 builder.append(TAB).append("Won the cutest ship prize: ").append(TROPHY).append(NEWLINE);
             }
         }
@@ -376,7 +375,7 @@ public class DrawTUI implements Draw {
         };
     }
 
-    String printEnd(String attributes){
+    String printEnd(String attributes) {
         StringBuilder builder = new StringBuilder(printEndLogo());
         builder.append(printFinalResults());
         return builder.toString();
@@ -390,7 +389,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printShipAndCrewToRemove(String attributes){
+    String printShipAndCrewToRemove(String attributes) {
         StringBuilder builder = new StringBuilder(printShip(null));
         builder.append(NEWLINE);
         builder.append(printCrewToRemove());
@@ -398,7 +397,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printShipAndGoodsToRemove(String attributes){
+    String printShipAndGoodsToRemove(String attributes) {
         StringBuilder builder = new StringBuilder(printShip(null));
         builder.append(NEWLINE);
         builder.append(printGoodsToRemove());
@@ -406,7 +405,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printShipAndBatteriesToRemove(String attributers){
+    String printShipAndBatteriesToRemove(String attributers) {
         StringBuilder builder = new StringBuilder(printShip(null));
         builder.append(NEWLINE);
         builder.append(printBatteriesToRemove());
@@ -414,31 +413,30 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printBatteriesToRemove(){
+    String printBatteriesToRemove() {
         Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
         int batteriesToRemove = player.getBatteryToBeRemoved();
 
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        builder.append("You need to remove "+ batteriesToRemove+"batteries");
+        builder.append("You need to remove " + batteriesToRemove + "batteries");
         builder.append(RESET).append(NEWLINE);
 
         return builder.toString();
     }
 
-    String printGoodsToLoad(){
+    String printGoodsToLoad() {
         Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
         ArrayList<Goods> tempGoods = player.getGoodsToLoad();
 
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        if(tempGoods.isEmpty()){
+        if (tempGoods.isEmpty()) {
             builder.append("You don't have any goods to load");
             builder.append(NEWLINE);
-        }
-        else{
+        } else {
             builder.append("NOTE: indexes start from 1").append(NEWLINE);
-            for(Goods goods : tempGoods) {
+            for (Goods goods : tempGoods) {
                 builder.append(drawGood(goods.getColor()));
                 builder.append(SPACE);
             }
@@ -449,7 +447,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printCrewToRemove(){
+    String printCrewToRemove() {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
         builder.append("You need to remove ");
@@ -461,19 +459,18 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    String printGoodsToRemove(){
+    String printGoodsToRemove() {
         Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
         ArrayList<Goods> mostValuableGoods = player.getMostValuableGoods();
 
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        if(mostValuableGoods.isEmpty()){
+        if (mostValuableGoods.isEmpty()) {
             builder.append("You don't have any goods to remove");
             builder.append(NEWLINE);
-        }
-        else{
+        } else {
             builder.append("NOTE: indexes start from 1").append(NEWLINE);
-            for(Goods goods : mostValuableGoods){
+            for (Goods goods : mostValuableGoods) {
                 builder.append(drawGood(goods.getColor()));
                 builder.append(SPACE);
             }

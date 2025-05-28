@@ -5,6 +5,8 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -52,20 +54,21 @@ public class ChoosingToLandState extends PlayerState {
 
                     if (getPlayer().getShip().getNumOfCrewMembers() >= crewToBeRemoved) {
 
-                        registerEvent("decided to land on the Abandoned Ship", messageBean);
+                        registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned ship"), messageBean);
+
                         sendMessage(null);
                         //Sets the numbers of crew members to be removed as indicated on the top of the card.
                         getPlayer().setCrewMembersToBeRemoved(game.getAttributeExtractorVisitor().getLostCrewMembers());
                         playerFiniteStateMachine.transition(PlayerStateName.REMOVING_CREW);
                     } else {
                         getPlayer().setDecidedToLand(false);
-                        registerEvent("decided not to land on the Abandoned Ship", messageBean);
+                        registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned ship"), messageBean);
                         sendErrorMessage("You can't land because you don't have enough crew members");
                         handleTurn();
                     }
                 } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
 
-                    registerEvent("decided to land on the Abandoned Station", messageBean);
+                    registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned station"), messageBean);
                     //Sets the goods that can be loaded
                     getPlayer().setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
                     playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
@@ -75,9 +78,11 @@ public class ChoosingToLandState extends PlayerState {
 
                 //Log the event
                 if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)) {
-                    registerEvent("decided not to land on the Abandoned Ship", messageBean);
+
+                    registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned ship"), messageBean);
                 } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
-                    registerEvent("decided not to land on the Abandoned Station", messageBean);
+
+                    registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned station"), messageBean);
                 }
 
                 //No specific text is sent to the player
@@ -97,9 +102,9 @@ public class ChoosingToLandState extends PlayerState {
 
         //Log the event
         if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)) {
-            registerEvent("decided not to land on the Abandoned Ship", messageBean);
+            registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned ship"), messageBean);
         } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
-            registerEvent("decided not to land on the Abandoned Station", messageBean);
+            registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned station"), messageBean);
         }
 
         getPlayer().setDecidedToLand(false);

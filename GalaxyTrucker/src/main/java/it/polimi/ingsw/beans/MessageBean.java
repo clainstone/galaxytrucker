@@ -4,16 +4,16 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.ViewModelUpdater;
-import it.polimi.ingsw.view.events.Event;
-import it.polimi.ingsw.view.events.EventRegistry;
+import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventRegistry;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 
 /**
  * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of JSON,
@@ -83,7 +83,7 @@ public class MessageBean implements Serializable {
 
     private EventRegistry eventRegistry;
 
-    private Event event;
+    private ArrayList<Event> eventList;
 
     /**
      * No-args constructor
@@ -322,19 +322,22 @@ public class MessageBean implements Serializable {
     }
 
     /**
-     * Sets the event associated with this MessageBean.
-     * @param event the event to be associated with this MessageBean.
+     * Adds the given event to the list of events associated with this MessageBean.
+     * @param event the event to be added to the list of events associated with this MessageBean.
      */
-    public void setEvent(Event event){
-        this.event = event;
+    public void addEvent(Event event){
+        if(eventList == null){
+            eventList = new ArrayList<>();
+        }
+        eventList.add(event);
     }
 
     /**
-     * Gets the event associated with this MessageBean.
-     * @return the event associated with this MessageBean.
+     * Gets the event list associated with this MessageBean.
+     * @return the event list associated with this MessageBean.
      */
-    public Event getEvent(){
-        return event;
+    public ArrayList<Event> getEventList(){
+        return eventList;
     }
 
     /**
