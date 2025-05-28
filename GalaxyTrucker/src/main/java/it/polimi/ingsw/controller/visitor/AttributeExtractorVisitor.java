@@ -87,6 +87,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         }
     }
 
+
     public void visit(PlanetCard planetCard) {
         this.name = planetCard.getName();
         this.level = planetCard.getLevel();
@@ -201,66 +202,132 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     //-------------
 
+
+    /**
+     * Gets the name of the card visited.
+     * @return the name of the card.
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * Gets the level of the card visited.
+     * @return the card level.
+     */
     public CardLevel getLevel() {
         return level;
     }
 
+    /**
+     * Checks if the visited card is a trial run card.
+     * @return {@code true} if the card is a trial run card, {@code false} otherwise.
+     */
     public boolean isTrialRunCard() {
         return trialRunCard;
     }
 
+    /**
+     * Gets the unique identifier of the card visited.
+     * @return the unique ID of the card.
+     */
     public String getUniqueID() {
         return uniqueID;
     }
 
+    /**
+     * Gets the number of days lost as an effect of the card.
+     * @return the number of lost days.
+     */
     public int getLostDays() {
         return lostDays;
     }
 
+    /**
+     * Gets the list of planets associated with the card (PlanetCard).
+     * @return an ArrayList of Planet objects, or null if not applicable.
+     */
     public ArrayList<Planet> getPlanetList() {
         return planetList;
     }
 
+    /**
+     * Gets the list of criteria associated with the card (CombatZoneCard).
+     * @return an ArrayList of Criterion objects, or null if not applicable.
+     */
     public ArrayList<Criterion> getCriterionList() {
         return criterionList;
     }
 
+    /**
+     * Gets the list of penalties associated with the card (CombatZoneCard).
+     * This is the entity representation.
+     * @return an ArrayList of Penalty objects, or null if not applicable.
+     */
     public ArrayList<Penalty> getPenaltyList() {
         return penaltyList;
     }
 
+    /**
+     * Gets the list of meteors associated with the card (MeteorCard).
+     * @return an ArrayList of Meteor objects, or null if not applicable.
+     */
     public ArrayList<Meteor> getMeteorList() {
         return meteorList;
     }
 
+    /**
+     * Gets the number of crew members lost as an effect of the card.
+     * @return the number of lost crew members.
+     */
     public int getLostCrewMembers() {
         return lostCrewMembers;
     }
 
+    /**
+     * Gets the number of credits gained as an effect of the card.
+     * @return the number of gained credits.
+     */
     public int getGainedCredits() {
         return gainedCredits;
     }
 
+    /**
+     * Gets the list of goods associated with the card.
+     * @return an ArrayList of Goods objects, or null if not applicable.
+     */
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
 
+    /**
+     * Gets the number of required crew members for an action on the card.
+     * @return the number of required crew members.
+     */
     public int getRequiredCrewMembers() {
         return requiredCrewMembers;
     }
 
+    /**
+     * Gets the required cannon strength for an action on the card.
+     * @return the required cannon strength.
+     */
     public int getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 
+    /**
+     * Gets the number of goods lost as an effect of the card.
+     * @return the number of lost goods.
+     */
     public int getLostGoods() {
         return lostGoods;
     }
 
+    /**
+     * Gets the list of cannon fire shots associated with the card .
+     * @return an ArrayList of CannonFire objects, or null if not applicable.
+     */
     public ArrayList<CannonFire> getShotsList() {
         return shotsList;
     }

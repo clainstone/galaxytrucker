@@ -5,6 +5,8 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
 
+
+
 public class AbandonedShipTurnHandler extends TurnHandler {
     private Player playerInTurn;
 
@@ -55,8 +57,12 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
+
+        //Gets the nickname of the first player in flight order
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
+
+        //Retrieves from the attribute extractor the number of cre
         crewMembersToBeRemoved = game.getAttributeExtractorVisitor().getLostCrewMembers();
 
 
