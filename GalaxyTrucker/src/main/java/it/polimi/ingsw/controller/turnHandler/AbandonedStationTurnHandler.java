@@ -10,6 +10,10 @@ import it.polimi.ingsw.utils.LogUtils;
 
 import java.util.ArrayList;
 
+
+/**
+ * Handle turns of the Abandoned Station card.
+ */
 public class AbandonedStationTurnHandler extends TurnHandler {
     private Player playerInTurn;
     private ArrayList<Goods> goodsList;

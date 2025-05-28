@@ -10,8 +10,12 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
+
+import java.util.ArrayList;
 
 /**
  * Represents the state in which a player selects their rocket's color. This state
@@ -34,13 +38,46 @@ public class ChoosingRocketState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        synchronized (game.getGameContextBean()){
+            ArrayList<RocketColor> remainingRocketColor = game.getGameContextBean().getRemainingRocketColor();
+            if(!remainingRocketColor.isEmpty()){
+
+                //Chooses the first rocket color that is free
+                RocketColor rocketColor = remainingRocketColor.get(0);
+
+                remainingRocketColor.remove(rocketColor);
+                messageBean.setGameContextBean(game.getGameContextBean());
+
+                //Sets the rocket color in Player class
+                Player player = getPlayer();
+                player.setRocketColor(rocketColor);
+
+                //Assign the corresponding cabin, given the rocket color chosen
+                ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
+
+                //Adds that cabin to the center of the ship.
+                getPlayer().getShip().addComponentToCenter(starterCabin);
+
+
+                messageBean.setPlayer(player);
+
+
+                //Registers the event of choosing the rocket color
+                registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
+                sendMessage(null);
+                handleTurn();
+            }
+            else {
+                logger.error("No remaining rocket color");
+                throw new RuntimeException("No remaining rocket color");
+            }
+        }
 
     }
 
     /**
      * Handles the player's rocket selection process by validating the input color
-     * and assigning it to the player if available. Provides appropriate feedback
-     * messages depending on the success or failure of the operation.
+     * and assigning it to the player if available.
      * @param inputCommand the command object containing details about the player's
      *                     input, including the rocket color
      */
@@ -72,9 +109,11 @@ public class ChoosingRocketState extends PlayerState {
                     //Adds that cabin to the center of the ship.
                     getPlayer().getShip().addComponentToCenter(starterCabin);
 
-
                     messageBean.setPlayer(player);
-                    sendMessage("You have selected a rocket");
+
+                    //Registers the event of choosing the rocket color
+                    registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
+                    sendMessage(null);
                     handleTurn();
                 } else {
                     sendErrorMessage("This rocket has already been taken, try again");

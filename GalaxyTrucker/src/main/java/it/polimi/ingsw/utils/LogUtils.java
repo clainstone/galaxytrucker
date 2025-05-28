@@ -25,6 +25,8 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.LOSING_FLIGHT_DAYS, "lost %d flight days");
         FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
         FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
+        FORMATTED_TEMPLATES.put(EventType.SELECT_ROCKET_COLOR, "selected %s rocket color");
+        FORMATTED_TEMPLATES.put(EventType.SAYED_START, "sayed start, the game has started");
     }
 
     /**

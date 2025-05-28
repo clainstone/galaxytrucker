@@ -7,7 +7,9 @@ import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 
-
+/**
+ * Handle turns of the Abandoned Ship card.
+ */
 public class AbandonedShipTurnHandler extends TurnHandler {
     private Player playerInTurn;
 

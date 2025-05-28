@@ -7,6 +7,8 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -44,7 +46,9 @@ public class StartState extends PlayerState {
             if (!someoneSaidStart) {
                 gameContextBean.setSomeoneSaidStart(true);
                 messageBean.setGameContextBean(gameContextBean);
-                sendMessage("You said start, game is starting");
+
+                registerEvent(LogUtils.get(EventType.SAYED_START), messageBean);
+                sendMessage(null);
                 handleTurn();
             } else {
                 sendErrorMessage("Someone already said start");
@@ -54,6 +58,6 @@ public class StartState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-
+        //Nothing to perform
     }
 }
