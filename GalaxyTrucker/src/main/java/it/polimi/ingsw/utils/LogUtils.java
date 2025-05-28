@@ -22,6 +22,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.DECIDED_TO_LAND, "decide to land on %s");
         FORMATTED_TEMPLATES.put(EventType.DECIDED_NOT_TO_LAND, "decide not to land on %s");
         FORMATTED_TEMPLATES.put(EventType.RECEIVING_CREDITS, "received %d credits");
+        FORMATTED_TEMPLATES.put(EventType.LOSING_FLIGHT_DAYS, "lost %d flight days");
         FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
         FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
     }

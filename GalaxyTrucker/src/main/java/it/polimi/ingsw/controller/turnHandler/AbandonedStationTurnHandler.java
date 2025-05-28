@@ -5,6 +5,8 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 
 import java.util.ArrayList;
 
@@ -20,56 +22,73 @@ public class AbandonedStationTurnHandler extends TurnHandler {
     @Override
     protected void handle() {
         if(playerInTurn.getDecidedToLand()) {
-            int lostDays = game.getAttributeExtractorVisitor().getLostDays();
-            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+
+            //The player decides to land so needs to receive bonuses/penalties
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+
+            //If the player decided to land, he loses days.
+            int lostDays = game.getAttributeExtractorVisitor().getLostDays();
+
+            registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
+
+            //Moves the player back in the flight route
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+
             messageBean.setPlayer(playerInTurn);
             messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setPrompt("You lost " + lostDays + " days");
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Abandoned Station"), messageBean);
             send(messageBean);
-
-            MessageBean messageBean2 = new MessageBean();
-            messageBean2.setPrompt("A player decided to land");
-            sendToAll(messageBean2);
-
             coreFunction();
         }
         else{
-            String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
-            if(nextPlayer!=null) playerInTurn = game.getPlayerByNickname(nextPlayer);
-            findPlayerWhoCanLand(nextPlayer);
+
+            //The player decided not to land, so the turn needs to be passed to the next player
+            String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            if(nextPlayerNick==null){
+
+                //If the current player was the last player in flight order.
+                MessageBean messageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Abandoned Station"), messageBean);
+                send(messageBean);
+
+                coreFunction();
+            }
+            else{
+
+                //If the current player was not the last player in flight order.
+                MessageBean messageBean = new MessageBean();
+
+                playerInTurn = game.getPlayerByNickname(nextPlayerNick);
+                playerInTurn.setDecidedToLand(false);
+
+                //A player is receiving the turn
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN, playerInTurn.getNickname() ), messageBean, playerInTurn.getNickname() );
+                send(messageBean);
+
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
+            }
         }
     }
 
     @Override
     public void start() {
-        requiredCrewMembers = game.getAttributeExtractorVisitor().getRequiredCrewMembers();
+
+        MessageBean messageBean = new MessageBean();
+
+
+        //Gets the nickname of the first player in flight order
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
-        goodsList = game.getAttributeExtractorVisitor().getGoodsList();
+        //Reset the attribute that indicates if decide to land
+        playerInTurn.setDecidedToLand(false);
 
-        findPlayerWhoCanLand(firstPlayer);
+        //A player is receiving the turn
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN, playerInTurn.getNickname() ), messageBean, playerInTurn.getNickname() );
+
+        //Moves the player to the state where he can choose to land and wait until the choice have been made
+        gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
+
     }
 
-    private void findPlayerWhoCanLand(String nextPlayer){
-        while(nextPlayer!=null){
-            if(playerInTurn.getShip().getNumOfCrewMembers() >= requiredCrewMembers){
-                playerInTurn.setGoodsToLoad(goodsList);
-                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
-                return;
-            }
-            else{
-                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                messageBean.setPrompt("You can't land on this planet");
-                send(messageBean);
-            }
-            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
-            if(nextPlayer!=null) playerInTurn = game.getPlayerByNickname(nextPlayer);
-        }
-        MessageBean messageBean = new MessageBean();
-        messageBean.setPrompt("No one can land on this planet due to crew members scarcity");
-        sendToAll(messageBean);
-        coreFunction();
-    }
 }

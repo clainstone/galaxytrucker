@@ -21,6 +21,8 @@ public class AbandonedShipTurnHandler extends TurnHandler {
     @Override
     protected void handle() {
         if(playerInTurn.getDecidedToLand()){
+
+            //The player decides to land so needs to receive bonuses/penalties
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
 
 
@@ -37,12 +39,20 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
             messageBean.setPlayer(playerInTurn);
             messageBean.setFlightBoard(game.getFlightBoard());
+
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Abandoned Ship"), messageBean);
             send(messageBean);
+
+            coreFunction();
 
         }
         else{
+
+            //The player decided not to land, so the turn needs to be passed to the next player
             String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
             if(nextPlayerNick==null){
+
+                //If the current player was the last player in flight order.
                 MessageBean messageBean = new MessageBean();
                 registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Abandoned Ship"), messageBean);
                 send(messageBean);
@@ -50,6 +60,8 @@ public class AbandonedShipTurnHandler extends TurnHandler {
                 coreFunction();
             }
             else{
+
+                //If the current player was not the last player in flight order.
                 MessageBean messageBean = new MessageBean();
 
                 playerInTurn = game.getPlayerByNickname(nextPlayerNick);
