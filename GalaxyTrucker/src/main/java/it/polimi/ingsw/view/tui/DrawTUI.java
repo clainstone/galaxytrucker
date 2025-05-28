@@ -336,7 +336,7 @@ public class DrawTUI implements Draw {
     //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
-     * If the <code>attributes</code> argument is empty or null, then it displays the ship of the <code>Player</code> who called this method.
+     * If the <code>attributes</code> argument is empty or null, it displays the ship of the <code>Player</code> who called this method.
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
      * @return a singular String, representing the entire ship desired
      */
@@ -366,7 +366,7 @@ public class DrawTUI implements Draw {
     /**
      * Creates a visual representation (in text form) of a specific ship grid.
      * @param shipToBePrinted the <code>ShipGrid</code> that needs to be represented
-     * @return a singular String, representing the entire ship grid, as desired
+     * @return a singular String, representing the entire ship grid desired
      * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
      */
     private String printShipGrid(ShipGrid shipToBePrinted) throws InvalidIndexException {
@@ -385,7 +385,7 @@ public class DrawTUI implements Draw {
      * Creates a visual representation (in text form) of a specific line of a specific ship grid.
      * @param shipToBePrinted the <code>ShipGrid</code> whose line needs to be represented
      * @param lineNumber the index of the line of the <code>ShipGrid</code>
-     * @return a singular String, representing a specific line of a specific ship grid, as desired
+     * @return a singular String, representing the desired line of the specified ship grid
      * @throws InvalidIndexException if it tries to draw a square of the board outside the board limits
      */
     private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) throws InvalidIndexException {
@@ -428,7 +428,7 @@ public class DrawTUI implements Draw {
      * Creates a visual representation (in text form) of a generic empty square of a ship grid.
      * In case the <code>isLegal</code> argument is false, the square created also has a big red X in the center.
      * @param isLegal indicates whether it is allowed to insert a {@link ShipComponent} on this square or not
-     * @return a singular String, representing a generic empty square of a ship grid, as desired
+     * @return a singular String, representing an empty square of a ship grid
      */
     private String printEmptyGridSquare(boolean isLegal) {
         StringBuilder tmpOutput = new StringBuilder();
@@ -536,8 +536,8 @@ public class DrawTUI implements Draw {
     /**
      * Creates a visual representation (in text form) of what is currently in the caller's {@link it.polimi.ingsw.model.Player.PlayerHand}.
      * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
-     * @return a singular String, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>, as desired;
-     * or
+     * @return a singular String, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>;
+     * or an error message, in case the caller's <code>PlayerHand</code> is empty
      */
     public String printHand(String attributes) {
         try {
@@ -561,6 +561,11 @@ public class DrawTUI implements Draw {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of a specific {@link Card}.
+     * @param cardToBePrinted the <code>Card</code> that needs to be represented
+     * @return a singular String, representing the desired <code>Card</code>
+     */
     private String printSpecificCard(Card cardToBePrinted) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
@@ -771,6 +776,11 @@ public class DrawTUI implements Draw {
          */
     }
 
+    /**
+     * Creates a visual representation (in text form) of the {@link Card} currently being played.
+     * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
+     * @return a singular String, representing the <code>Card</code> currently being played
+     */
     public String printCurrentCard(String attributes) {
         try {
             Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
@@ -781,6 +791,11 @@ public class DrawTUI implements Draw {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of a specific {@link Deck}.
+     * @param deckToBePrinted the <code>Deck</code> that needs to be represented
+     * @return a singular String, representing the desired <code>Deck</code> as a group of {@link Card}
+     */
     private String printHandCards(Deck deckToBePrinted) {
         ArrayList<ArrayList<String>> multipleCardContents = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
@@ -828,6 +843,11 @@ public class DrawTUI implements Draw {
         return finalOutput.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of a specific {@link ShipComponent}.
+     * @param component the <code>ShipComponent</code> that needs to be represented
+     * @return a singular String, representing the desired <code>ShipComponent</code>
+     */
     private String printComponent(ShipComponent component) {
         StringBuilder finalOutput = new StringBuilder();
 
@@ -974,6 +994,10 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
          */
     }
 
+    /**
+     * Creates a visual representation (in text form) of the first line of a generic {@link ShipComponent}.
+     * @return a singular String, representing the first line of a generic <code>ShipComponent</code>
+     */
     private String printLine1() {
         StringBuilder tmpOutput = new StringBuilder();
         int length = 21;
