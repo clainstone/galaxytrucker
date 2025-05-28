@@ -10,6 +10,8 @@ import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.ViewModelUpdater;
+import it.polimi.ingsw.view.events.Event;
+import it.polimi.ingsw.view.events.EventRegistry;
 
 import java.io.Serializable;
 
@@ -79,10 +81,13 @@ public class MessageBean implements Serializable {
 
     private StatusCode statusCode;
 
+    private EventRegistry eventRegistry;
+
+    private Event event;
+
     /**
      * No-args constructor
      */
-
     public MessageBean() {
     }
 
@@ -315,6 +320,40 @@ public class MessageBean implements Serializable {
     public void setStatusCode(StatusCode statusCode) {
         this.statusCode = statusCode;
     }
+
+    /**
+     * Sets the event associated with this MessageBean.
+     * @param event the event to be associated with this MessageBean.
+     */
+    public void setEvent(Event event){
+        this.event = event;
+    }
+
+    /**
+     * Gets the event associated with this MessageBean.
+     * @return the event associated with this MessageBean.
+     */
+    public Event getEvent(){
+        return event;
+    }
+
+    /**
+     * Gets the event registry associated with this MessageBean.
+     * @return the event registry associated with this MessageBean.
+     */
+    public EventRegistry getEventRegistry(){
+        return eventRegistry;
+    }
+
+    /**
+     * Sets and clone the event registry associated with this MessageBean.
+     * @param eventRegistry the event registry to be associated with this MessageBean.
+     */
+    public void setEventRegistryAndClone(EventRegistry eventRegistry){
+        this.eventRegistry = eventRegistry.clone();
+    }
+
+
 
 }
 

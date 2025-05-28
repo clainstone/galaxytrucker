@@ -17,6 +17,7 @@ import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
+import it.polimi.ingsw.view.events.Event;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -556,6 +557,20 @@ public abstract class PlayerState {
      */
     protected int yConverterReverse(int y) {
         return y + Y_OFFSET;
+    }
+
+
+    /**
+     * Registers a player event with the given text and updates the message bean.
+     * The event is created and associated with the player of this state and added to the event registry.
+     *
+     * @param text The text description of the event
+     * @param messageBean The message bean to be updated with the new event
+     */
+    protected void registerEvent(String text, MessageBean messageBean){
+        Event event = new Event(getPlayer().getNickname(), text);
+        messageBean.setEvent(event);
+        gameController.addEvent(event);
     }
 
 }

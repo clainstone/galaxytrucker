@@ -10,6 +10,8 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.network.Server;
+import it.polimi.ingsw.view.events.Event;
+import it.polimi.ingsw.view.events.EventRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,7 +43,7 @@ public class GameController implements Controller {
     private CustomTimer buildingTimer;
     private CustomTimer gameEndTimer;
     private int numOfConnectedPlayers;
-    private volatile boolean isGameStopped;
+    private EventRegistry eventRegistry;
 
     /**
      * Represents the callback to execute when the timer expires during the building phase.
@@ -80,6 +82,7 @@ public class GameController implements Controller {
         buildingTimer = new CustomTimer(this, BUILDING_TIMER_DURATION, buildingTimerCallback);
         gameEndTimer = new CustomTimer(this, GAME_END_TIMER_DURATION, gameEndCallback);
         playersControllerMap = new ConcurrentHashMap<>();
+        eventRegistry = new EventRegistry();
         turnHandlerContainer = new TurnHandlerContainer(this);
         turnHandlerContainer.setTurnHandler(new ChoosingRocketTurnHandler(this, turnHandlerContainer));
         numOfConnectedPlayers = game.getActivePlayerList().size();
@@ -264,6 +267,24 @@ public class GameController implements Controller {
         messageBean.setPoison(true);
         sendMessage(messageBean);
     }
+
+    /**
+     * Adds an event to the event registry.
+     * @param event the event to be added to the registry.
+     */
+    public void addEvent(Event event){
+        eventRegistry.addEvent(event);
+    }
+
+    /**
+     * Gets the event registry.
+     * @return the event registry.
+     */
+    public EventRegistry getEventRegistry(){
+        return eventRegistry;
+    }
+
+
 
 }
 

@@ -5,6 +5,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.view.events.Event;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -269,6 +270,32 @@ public abstract class TurnHandler {
         } catch (InterruptedException e) {
             logger.error("Thread interrupted while waiting for roll dice", e);
         }
+    }
+    /**
+     * Registers a "system event" with the given text and updates the message bean.
+     * The event is created with no associated player and added to the event registry.
+     *
+     * @param text The text description of the event
+     * @param messageBean The message bean to be updated with the new event
+     */
+    protected void registerEvent(String text, MessageBean messageBean){
+        Event event = new Event(null, text);
+        messageBean.setEvent(event);
+        gameController.addEvent(event);
+    }
+
+    /**
+     * Registers a player-specific event with the given text and updates the message bean.
+     * The event is created with the specified player and added to the event registry.
+     *
+     * @param text The text description of the event
+     * @param player The nickname of the player associated with this event
+     * @param messageBean The message bean to be updated with the new event
+     */
+    protected void registerEvent(String text, String player, MessageBean messageBean){
+        Event event = new Event(player, text);
+        messageBean.setEvent(event);
+        gameController.addEvent(event);
     }
 
 }
