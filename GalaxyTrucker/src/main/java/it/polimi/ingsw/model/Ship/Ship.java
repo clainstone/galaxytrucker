@@ -601,6 +601,17 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.addGoodAt(coordinates, good);
         }
     }
+    /**
+     * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
+     * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
+     * index is removed.
+     *
+     * @param coordinates the grid coordinates of the cargo bay
+     * @param index       the index of the good to be removed in the cargo bay
+     * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
+     * @throws EmptyCoordinatesException if there is no component located at the given coordinates
+     * @throws IndexOutOfBoundsException if the specified index exceeds the bounds of the goods collection in the cargo bay
+     */
     public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
         synchronized (lock) {
             return shipGrid.removeGoodAt(coordinates, index);
@@ -790,9 +801,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
     @JsonIgnore
-    public ArrayList<Goods> getMostValuableGoods() {
+    public ArrayList<Goods> getGoodsSorted() {
         synchronized (lock) {
-            return shipGrid.getMostValuableGoods();
+            return shipGrid.getGoodsSorted();
         }
     }
     /**

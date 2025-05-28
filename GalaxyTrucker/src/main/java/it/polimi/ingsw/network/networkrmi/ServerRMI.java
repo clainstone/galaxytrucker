@@ -276,7 +276,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 } catch (RemoteException e) {
                     // If sending fails, the client has crashed.
                     //No further crash handling is needed, this task is executed by the PingThread
-                    logger.debug("Player not found in the view map");
+                    logger.debug("Player not found in the view map", e);
                 }
             }
         }
@@ -314,7 +314,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             client.updateViewModel(messageBean);
             logger.debug(nickname + " is an invalid nickname");
         } catch (RemoteException e) {
-            logger.debug("A player chosen an invalid nickname, then crashed");
+            logger.debug("A player chosen an invalid nickname, then crashed", e);
         }
     }
 
@@ -377,7 +377,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                                         synchronized (mapsLock) {
                                             viewMap.remove(nick);
                                         }
-                                        logger.debug("Player " + nick + " crashed");
+                                        logger.debug("Player " + nick + " crashed", e);
                                         handleCrash(nick);
                                     }
                                 });
@@ -389,7 +389,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 try {
                     Thread.sleep(PING_THREAD_WAIT_MILLS);
                 } catch (InterruptedException e) {
-                    logger.debug("Ping thread interrupted");
+                    logger.debug("Ping thread interrupted", e);
                 }
             }
         }

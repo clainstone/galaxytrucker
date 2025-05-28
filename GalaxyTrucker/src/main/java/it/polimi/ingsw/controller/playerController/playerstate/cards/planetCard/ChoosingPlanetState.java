@@ -1,7 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard;
 
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Planet;
@@ -58,7 +57,7 @@ public class ChoosingPlanetState extends PlayerState {
                 HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
                 if ( planetMap.containsKey(index) && planetMap.get(index) != null) {
                     getPlayer().setChosenPlanet(planetMap.get(index));
-                    getPlayer().setTemporaryGoods(planetMap.get(index).getGoodsList());
+                    getPlayer().setGoodsToLoad(planetMap.get(index).getGoodsList());
                     planetMap.put(index, null);
                     messageBean.setPlayer(getPlayer());
                     messageBean.setGameContextBean(gameContextBean);

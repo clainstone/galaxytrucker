@@ -47,8 +47,8 @@ public class RemovingBatteriesState extends PlayerState {
             int y = yConverter(yExt);
 
             getPlayer().getShip().removeBatteryAt(new Coordinates(x,y));
+            getPlayer().decreaseBatteryToBeRemoved();
             messageBean.setPlayer(getPlayer());
-            batteriesToRemove--;
             if(batteriesToRemove == 0){
                 sendMessage("You removed all required batteries");
                 handleTurn();

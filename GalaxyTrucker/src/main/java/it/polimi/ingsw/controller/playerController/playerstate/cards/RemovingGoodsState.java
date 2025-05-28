@@ -20,7 +20,7 @@ import java.util.ArrayList;
 
 public class RemovingGoodsState extends PlayerState {
 
-    private ArrayList<Goods> goodsToBeRemoved;
+    private final ArrayList<Goods> goodsToBeRemoved;
 
     public RemovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -55,7 +55,7 @@ public class RemovingGoodsState extends PlayerState {
                 Goods good = cargoBay.getGood(index);
 
                 if(goodsToBeRemoved.contains(good)){
-                    goodsToBeRemoved.remove(good);
+                    getPlayer().removeGoodToBeRemoved(good);
                     getPlayer().getShip().removeGoodAt(new Coordinates(x,y), index);
                     messageBean.setPlayer(getPlayer());
                     sendMessage("You removed good at" + new Coordinates(x,y));

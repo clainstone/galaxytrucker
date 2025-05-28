@@ -15,7 +15,7 @@ package it.polimi.ingsw.model;
  */
 public interface DtoTransformingCloneable extends Cloneable {
     /**
-     * Creates a deep clone of this object, initializing internal "DTO attributes"
+     * Creates a deep clone of this object, initializing internal "DTO attributes" (if present)
      * (fields substituting non-serializable data for client transmission).
      * Other fields are also deep-cloned, often recursively applying this DTO transformation.
      *

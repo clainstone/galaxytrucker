@@ -7,8 +7,11 @@ import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.model.Player.ScoreBoard;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.Parser;
@@ -59,6 +62,7 @@ public class DrawTUI implements Draw {
     private final String ALIEN = "\uD83D\uDC7D";
     private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
+    private final String TROPHY = "\uE131";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
@@ -186,8 +190,9 @@ public class DrawTUI implements Draw {
 
 
     }
+
     @Override
-    public void drawStart(){
+    public void drawStart() {
         updatePlayerView(printStartLogo());
     }
 
@@ -248,7 +253,7 @@ public class DrawTUI implements Draw {
         ArrayList<RocketColor> rockets = viewModel.getGame().getGameContextBean().getRemainingRocketColor();
         if (!rockets.isEmpty()) {
             for (RocketColor rocketColor : rockets) {
-                builder.append(drawRocket(rocketColor));
+                builder.append(printRocket(rocketColor));
             }
         } else {
             builder.append(drawErrorMessage("No rockets left"));
@@ -256,7 +261,7 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-    private String drawRocket(RocketColor rocketColor) {
+    private String printRocket(RocketColor rocketColor) {
         StringBuilder builder = new StringBuilder();
         switch (rocketColor) {
             case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
@@ -277,7 +282,7 @@ public class DrawTUI implements Draw {
 
 
                 if (player.getRocketColor() != null) {
-                    builder.append(drawRocket(player.getRocketColor()));
+                    builder.append(printRocket(player.getRocketColor()));
                 } else {
                     builder.append(CROSS_MARK);
                 }
@@ -289,25 +294,196 @@ public class DrawTUI implements Draw {
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
-    String printStartLogo() {
-        return "\n" + YELLOW  +
+    private String printStartLogo() {
+        return "\n" + YELLOW +
                 "\n" +
-                " ▗▄▄▖     ▗▄▖     ▗▖        ▗▄▖     ▗▖  ▗▖    ▗▖  ▗▖           \n" +
-                "▐▌       ▐▌ ▐▌    ▐▌       ▐▌ ▐▌     ▝▚▞▘      ▝▚▞▘            \n" +
-                "▐▌▝▜▌    ▐▛▀▜▌    ▐▌       ▐▛▀▜▌      ▐▌        ▐▌             \n" +
-                "▝▚▄▞▘    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌    ▗▞▘▝▚▖      ▐▌             \n" +
-                "                                                               \n" +
-                "                                                               \n" +
-                "                                                               \n" +
-                "    ▗▄▄▄▖    ▗▄▄▖     ▗▖ ▗▖     ▗▄▄▖    ▗▖ ▗▖    ▗▄▄▄▖    ▗▄▄▖ \n" +
-                "      █      ▐▌ ▐▌    ▐▌ ▐▌    ▐▌       ▐▌▗▞▘    ▐▌       ▐▌ ▐▌\n" +
-                "      █      ▐▛▀▚▖    ▐▌ ▐▌    ▐▌       ▐▛▚▖     ▐▛▀▀▘    ▐▛▀▚▖\n" +
-                "      █      ▐▌ ▐▌    ▝▚▄▞▘    ▝▚▄▄▖    ▐▌ ▐▌    ▐▙▄▄▖    ▐▌ ▐▌\n" +
-                "                                                               \n" +
-                "                                                               \n" +
-                "                                                               \n" +
+                " ██████╗  █████╗ ██╗      █████╗ ██╗  ██╗██╗   ██╗            \n" +
+                "██╔════╝ ██╔══██╗██║     ██╔══██╗╚██╗██╔╝╚██╗ ██╔╝            \n" +
+                "██║  ███╗███████║██║     ███████║ ╚███╔╝  ╚████╔╝             \n" +
+                "██║   ██║██╔══██║██║     ██╔══██║ ██╔██╗   ╚██╔╝              \n" +
+                "╚██████╔╝██║  ██║███████╗██║  ██║██╔╝ ██╗   ██║               \n" +
+                " ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝               \n" +
+                "                                                              \n" +
+                "    ████████╗██████╗ ██╗   ██╗ ██████╗██╗  ██╗███████╗██████╗ \n" +
+                "    ╚══██╔══╝██╔══██╗██║   ██║██╔════╝██║ ██╔╝██╔════╝██╔══██╗\n" +
+                "       ██║   ██████╔╝██║   ██║██║     █████╔╝ █████╗  ██████╔╝\n" +
+                "       ██║   ██╔══██╗██║   ██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗\n" +
+                "       ██║   ██║  ██║╚██████╔╝╚██████╗██║  ██╗███████╗██║  ██║\n" +
+                "       ╚═╝   ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝\n" +
+                "                                                              \n" +
                 "\n" + RESET;
     }
+
+    private String printEndLogo() {
+        return "\n" +
+                "\n" + YELLOW +
+                "████████╗██╗  ██╗███████╗    ███████╗███╗   ██╗██████╗ \n" +
+                "╚══██╔══╝██║  ██║██╔════╝    ██╔════╝████╗  ██║██╔══██╗\n" +
+                "   ██║   ███████║█████╗      █████╗  ██╔██╗ ██║██║  ██║\n" +
+                "   ██║   ██╔══██║██╔══╝      ██╔══╝  ██║╚██╗██║██║  ██║\n" +
+                "   ██║   ██║  ██║███████╗    ███████╗██║ ╚████║██████╔╝\n" +
+                "   ╚═╝   ╚═╝  ╚═╝╚══════╝    ╚══════╝╚═╝  ╚═══╝╚═════╝ \n" +
+                "                                                       \n" +
+                "\n" + RESET;
+    }
+
+
+
+    String printDefeated(String attributes) {
+        return "\n" + RED +
+                "\n" +
+                "██╗   ██╗ ██████╗ ██╗   ██╗    ██╗      █████╗ ███╗   ██╗██████╗ ███████╗██████╗ \n" +
+                "╚██╗ ██╔╝██╔═══██╗██║   ██║    ██║     ██╔══██╗████╗  ██║██╔══██╗██╔════╝██╔══██╗\n" +
+                " ╚████╔╝ ██║   ██║██║   ██║    ██║     ███████║██╔██╗ ██║██║  ██║█████╗  ██║  ██║\n" +
+                "  ╚██╔╝  ██║   ██║██║   ██║    ██║     ██╔══██║██║╚██╗██║██║  ██║██╔══╝  ██║  ██║\n" +
+                "   ██║   ╚██████╔╝╚██████╔╝    ███████╗██║  ██║██║ ╚████║██████╔╝███████╗██████╔╝\n" +
+                "   ╚═╝    ╚═════╝  ╚═════╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚═════╝ \n" +
+                "                                                                                 \n" +
+                "\n" + RESET;
+    }
+
+    private String printFinalResults(){
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        builder.append("GAME RESULTS:").append(NEWLINE);
+        ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
+        players.addAll(viewModel.getGame().getDefeatedPlayersList());
+        for(Player player : players) {
+            ScoreBoard scoreBoard = player.getScoreBoard();
+            builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor()));
+            builder.append(TAB).append("Credits from adventure cards: ").
+                    append(player.getScoreBoard().getCreditsFromCards()).append(NEWLINE);
+            builder.append(TAB).append("Credits from selling goods: ").
+                    append(player.getScoreBoard().getCreditsFromSelling()).append(NEWLINE);
+            builder.append(TAB).append("Arrival order bonus: ").
+                    append(player.getScoreBoard().getArrivalOrderBonus()).append(NEWLINE);
+            builder.append(TAB).append("Lost components: ").
+                    append(player.getScoreBoard().getLostComponents()).append(NEWLINE);
+            if(player.getScoreBoard().isWonCutestShip()) {
+                builder.append(TAB).append("Won the cutest ship prize: ").append(TROPHY).append(NEWLINE);
+            }
+        }
+        builder.append(RESET);
+        return builder.toString();
+    }
+
+    String drawGood(GoodsColor goodsColor) {
+        return switch (goodsColor) {
+            case RED -> RED_CRATE;
+            case YELLOW -> YELLOW_CRATE;
+            case GREEN -> GREEN_CRATE;
+            case BLUE -> BLUE_CRATE;
+        };
+    }
+
+    String printEnd(String attributes){
+        StringBuilder builder = new StringBuilder(printEndLogo());
+        builder.append(printFinalResults());
+        return builder.toString();
+    }
+
+    String printShipAndGoodsToLoad(String attributes) {
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+        builder.append(printGoodsToLoad());
+
+        return builder.toString();
+    }
+
+    String printShipAndCrewToRemove(String attributes){
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+        builder.append(printCrewToRemove());
+
+        return builder.toString();
+    }
+
+    String printShipAndGoodsToRemove(String attributes){
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+        builder.append(printGoodsToRemove());
+
+        return builder.toString();
+    }
+
+    String printShipAndBatteriesToRemove(String attributers){
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+        builder.append(printBatteriesToRemove());
+
+        return builder.toString();
+    }
+
+    String printBatteriesToRemove(){
+        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        int batteriesToRemove = player.getBatteryToBeRemoved();
+
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        builder.append("You need to remove "+ batteriesToRemove+"batteries");
+        builder.append(RESET).append(NEWLINE);
+
+        return builder.toString();
+    }
+
+    String printGoodsToLoad(){
+        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        ArrayList<Goods> tempGoods = player.getGoodsToLoad();
+
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        if(tempGoods.isEmpty()){
+            builder.append("You don't have any goods to load");
+            builder.append(NEWLINE);
+        }
+        else{
+            builder.append("NOTE: indexes start from 1").append(NEWLINE);
+            for(Goods goods : tempGoods) {
+                builder.append(drawGood(goods.getColor()));
+                builder.append(SPACE);
+            }
+            builder.append(NEWLINE);
+        }
+        builder.append(RESET);
+
+        return builder.toString();
+    }
+
+    String printCrewToRemove(){
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        builder.append("You need to remove ");
+        builder.append(viewModel.getGame().getPlayerByNickname(playerView.getNickname()).getCrewMembersToBeRemoved());
+        builder.append("crew members");
+        builder.append(NEWLINE);
+        builder.append(RESET);
+
+        return builder.toString();
+    }
+
+    String printGoodsToRemove(){
+        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        ArrayList<Goods> mostValuableGoods = player.getMostValuableGoods();
+
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        if(mostValuableGoods.isEmpty()){
+            builder.append("You don't have any goods to remove");
+            builder.append(NEWLINE);
+        }
+        else{
+            builder.append("NOTE: indexes start from 1").append(NEWLINE);
+            for(Goods goods : mostValuableGoods){
+                builder.append(drawGood(goods.getColor()));
+                builder.append(SPACE);
+            }
+            builder.append(NEWLINE);
+        }
+        builder.append(RESET);
+
+        return builder.toString();
+    }
+
 
     public String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore si trova su di quelle

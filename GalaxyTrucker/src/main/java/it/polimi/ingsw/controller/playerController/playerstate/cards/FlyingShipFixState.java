@@ -31,7 +31,7 @@ public class FlyingShipFixState extends PlayerState {
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.RM,
                 "<x>(4-10), <y>(5-9)",
-                "select a component of the ship segment you intend to preserve"), this::selectSegmentCommand);
+                "select a coordinate of the branch of the ship segment you intend to preserve"), this::selectSegmentCommand);
     }
 
     @Override

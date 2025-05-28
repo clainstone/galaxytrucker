@@ -38,6 +38,31 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.EMPTY_HAND, drawTUI::printShip);
         grantStateDefaultCommand(PlayerStateName.BUSY_HAND, drawTUI::printHand);
         grantStateDefaultCommand(PlayerStateName.CHECK_SHIP, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.DEFEATED, drawTUI::printDefeated);
+        grantStateDefaultCommand(PlayerStateName.POPULATING_SHIP, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.BUILDING_SHIP_FIX, drawTUI::printShip);
+        //grantStateDefaultCommand(PlayerStateName.PLACING_ROCKET, drawTUI::printFlightBoard);
+        grantStateDefaultCommand(PlayerStateName.END, drawTUI::printEnd);
+        //grantStateDefaultCommand(PlayerStateName.TURN_CARD, drawTUI:printDeckTop);
+        grantStateDefaultCommand(PlayerStateName.CHOOSING_PLANET, drawTUI::printCurrentCard);
+        grantStateDefaultCommand(PlayerStateName.MOVING_GOODS, drawTUI::printShipAndGoodsToLoad);
+        grantStateDefaultCommand(PlayerStateName.ACTIVATING_CANNONS, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.METEOR_ACTIVATING_CANNONS, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.ACTIVATING_ENGINES, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.REMOVING_CREW, drawTUI::printShipAndCrewToRemove);
+        grantStateDefaultCommand(PlayerStateName.FLYING_SHIP_FIX, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.ACTIVATING_SHIELDS, drawTUI::printShip);
+        //grantStateDefaultCommand(PlayerStateName.ROLL_DICE, drawTUI:printDice);
+        grantStateDefaultCommand(PlayerStateName.CHOOSING_TO_LAND, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.REMOVING_GOODS, drawTUI::printShipAndGoodsToRemove);
+        grantStateDefaultCommand(PlayerStateName.REMOVING_BATTERIES, drawTUI::printShipAndBatteriesToRemove);
+        grantStateDefaultCommand(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS, drawTUI::printShip);
+        grantStateDefaultCommand(PlayerStateName.ACCEPTING_REWARD, drawTUI::printCurrentCard);
+        grantStateDefaultCommand(PlayerStateName.REMOVING_CREW_EPIDEMIC, drawTUI::printShip);
+
+
+
+
         //Other mappings for every state
 
     }

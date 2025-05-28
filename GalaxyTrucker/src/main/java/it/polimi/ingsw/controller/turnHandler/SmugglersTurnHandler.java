@@ -52,22 +52,22 @@ public class SmugglersTurnHandler extends TurnHandler{
         //LOSE
         if(firePower < requiredCannonStrength){
             phase = SmugglersPhase.LOSE;
-            ArrayList<Goods> mostValuable = playerInTurn.getShip().getMostValuableGoods();
-            ArrayList<Goods> mostValuableTruncated = mostValuable
+            ArrayList<Goods> goodsSorted = playerInTurn.getShip().getGoodsSorted();
+            ArrayList<Goods> mostValuableTruncated = goodsSorted
                     .stream().limit(lostGoods).collect(Collectors.toCollection(ArrayList::new));
 
-            if(mostValuable.size() == lostGoods){
+            if(goodsSorted.size() == lostGoods){
 
                 //Removes all goods from the ship
                 playerInTurn.getShip().removeAllGoods();
 
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                 messageBean.setPlayer(playerInTurn);
-                messageBean.setPrompt("You have lost " + mostValuable.size() + " goods");
+                messageBean.setPrompt("You have lost " + goodsSorted.size() + " goods");
                 send(messageBean);
                 nextPlayer();
             }
-            else if(mostValuable.size() > lostGoods){
+            else if(goodsSorted.size() > lostGoods){
 
                 //He can choose what goods to remove
                 playerInTurn.setMostValuableGoods(mostValuableTruncated);
@@ -81,14 +81,14 @@ public class SmugglersTurnHandler extends TurnHandler{
                 playerInTurn.getShip().removeAllGoods();
 
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                int delta = lostGoods - mostValuable.size();
+                int delta = lostGoods - goodsSorted.size();
                 int numOfBatteries = playerInTurn.getShip().getNumOfBatteries();
 
                 if(numOfBatteries<=delta){
                     //Removes all batteries
                     playerInTurn.getShip().removeAllBatteries();
                     messageBean.setPlayer(playerInTurn);
-                    messageBean.setPrompt("You have lost " + mostValuable.size() + " goods, and " + numOfBatteries + " batteries");
+                    messageBean.setPrompt("You have lost " + goodsSorted.size() + " goods, and " + numOfBatteries + " batteries");
                     send(messageBean);
                     nextPlayer();
                 }
@@ -118,7 +118,7 @@ public class SmugglersTurnHandler extends TurnHandler{
             if(playerInTurn.getAcceptedReward()) {
 
                 game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
-                playerInTurn.setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
+                playerInTurn.setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
 
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                 messageBean.setPlayer(playerInTurn);

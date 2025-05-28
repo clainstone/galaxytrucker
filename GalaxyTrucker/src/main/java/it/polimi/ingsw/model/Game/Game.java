@@ -66,16 +66,17 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             synchronized (this) {
 
                 //Shallow copy of these lists
-               if(activePlayerList!=null) clone.activePlayerList = new ArrayList<>(this.activePlayerList);
-               if(defeatedPlayersList!=null) clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
-               if(playerNickList!=null) clone.playerNickList = new ArrayList<>(this.playerNickList);
+                if (activePlayerList != null) clone.activePlayerList = new ArrayList<>(this.activePlayerList);
+                if (defeatedPlayersList != null) clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
+                if (playerNickList != null) clone.playerNickList = new ArrayList<>(this.playerNickList);
             }
 
             //Makes the deep copy of Player objects in these lists
-            if(activePlayerList!=null) clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
+            if (activePlayerList != null) clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
                     collect(Collectors.toCollection(ArrayList::new));
-            if(defeatedPlayersList!=null) clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
-                    collect(Collectors.toCollection(ArrayList::new));
+            if (defeatedPlayersList != null)
+                clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
+                        collect(Collectors.toCollection(ArrayList::new));
 
             clone.flightBoard = this.flightBoard.clone();
             clone.isTrial = this.isTrial;
@@ -330,7 +331,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * Computes the final score for all players in the game.
      */
-    public synchronized void computeFinalScore() {
+    public void computeFinalScore() {
 
         //Contains player that collected less exposed connectors
         ArrayList<Player> playersWithLessExposedConnectors = new ArrayList<>();
@@ -342,9 +343,23 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         allPlayersThatHavePlayed.addAll(defeatedPlayersList);
 
         for (Player player : allPlayersThatHavePlayed) {
+
+            //Sets the credits accumulated during
+            player.getScoreBoard().setCreditsFromCards(player.getCredits());
+
             if (activePlayerList.contains(player)) {
-                minimumExposedConnectors = computeArrivalOrder(player, playersWithLessExposedConnectors, minimumExposedConnectors);
+
+                //Only players that are arrived receive a prize for arriving order
+                computeArrivalOrder(player);
             }
+            else{
+
+                //Means that the player was in defeatedPlayerList
+                player.getScoreBoard().setEarlyLanded(true);
+                //No arrival order bonuses if the player early landed
+                player.getScoreBoard().setArrivalOrderBonus(0);
+            }
+            minimumExposedConnectors = computeExposedConnectors(player, playersWithLessExposedConnectors, minimumExposedConnectors);
             computeDiscardedComponents(player);
             computeRemainingGoods(player);
         }
@@ -354,47 +369,65 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
     /**
      * Computes and updates the arrival order for the given player, assigning credits based on
-     * their position.
+     * their position. Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard} class associated with
+     * the player
      *
-     * @param player                           the Player object whose arrival order is being computed
-     * @param playersWithLessExposedConnectors a list that stores players with the least exposed connectors
-     * @param minimumExposedConnectors         the current minimum number of exposed connectors among players
+     * @param player the Player object whose arrival order is being computed
      */
-    private int computeArrivalOrder(Player player, ArrayList<Player> playersWithLessExposedConnectors, int minimumExposedConnectors) {
+    private void computeArrivalOrder(Player player) {
 
         //checks arrival order
         int position = flightBoard.getPlayerPosition(player.getNickname());
-        if(position!=-1) {
+        if (position != 0) {
             player.addCredits(5 - position);
+
+            //Updates player's scoreboard class.
+            player.getScoreBoard().setEarlyLanded(false);
+            player.getScoreBoard().setArrivalOrderBonus(5-position);
         }
-            //checks num of exposed connectors, only players that are still in the game can get credits from arrival order
-            if (playersWithLessExposedConnectors.isEmpty()) {
-                minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
-                playersWithLessExposedConnectors.add(player);
-            } else {
-                if (getShipByPlayer(player).getNumOfExposedConnectors() < minimumExposedConnectors) {
-
-                    //If it found a player with less exposed connectors.
-                    minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
-
-                    //Removes all players
-                    playersWithLessExposedConnectors.clear();
-
-                    playersWithLessExposedConnectors.add(player);
-                } else if (getShipByPlayer(player).getNumOfExposedConnectors() == minimumExposedConnectors) {
-                    //More than one player can win the "most beautiful ship" prize
-
-                    //If this player has the same amount of exposed connector, adds it to the list.
-                    playersWithLessExposedConnectors.add(player);
-                }
-            }
-            return minimumExposedConnectors;
 
     }
 
     /**
-     * Computes the number of discarded components for the specified player and increases their credits accordingly.
+     * Computes the number of exposed connectors for a given player and updates the list of players with the least exposed connectors.
+     * This method checks the number of exposed connectors on the player's ship and compares it to the current minimum.
+     * If the player has fewer exposed connectors than the current minimum, the list of players with less exposed connectors is cleared,
+     * and the current player is added as the new sole entry. If the player has the same number of exposed connectors as the current minimum,
+     * the player is added to the list.
      *
+     * @param player                           The player whose exposed connectors are being computed.
+     * @param playersWithLessExposedConnectors The list of players with the least exposed connectors.
+     * @param minimumExposedConnectors         The current minimum number of exposed connectors. This value is updated if a player with fewer exposed connectors is found.
+     * @return The minimum number of exposed connectors found so far.
+     */
+    private int computeExposedConnectors(Player player, ArrayList<Player> playersWithLessExposedConnectors, int minimumExposedConnectors) {
+        //checks num of exposed connectors
+        if (playersWithLessExposedConnectors.isEmpty()) {
+            minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+            playersWithLessExposedConnectors.add(player);
+        } else {
+            if (getShipByPlayer(player).getNumOfExposedConnectors() < minimumExposedConnectors) {
+
+                //If it found a player with less exposed connectors.
+                minimumExposedConnectors = getShipByPlayer(player).getNumOfExposedConnectors();
+
+                //Removes all players
+                playersWithLessExposedConnectors.clear();
+
+                playersWithLessExposedConnectors.add(player);
+            } else if (getShipByPlayer(player).getNumOfExposedConnectors() == minimumExposedConnectors) {
+                //More than one player can win the "most beautiful ship" prize
+
+                //If this player has the same amount of exposed connector, adds it to the list.
+                playersWithLessExposedConnectors.add(player);
+            }
+        }
+        return minimumExposedConnectors;
+    }
+
+    /**
+     * Computes the number of discarded components for the specified player and decreases their credits accordingly.
+     * Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard} class associated with the player
      * @param player the Player whose discarded components are being computed. The player will have their credits
      *               reduced based on the number of discarded components.
      */
@@ -402,13 +435,17 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         //checks num of discarded components
         int discardedComponents = getShipByPlayer(player).getShipDiscart().getNumOfComponents();
         player.addCredits(-discardedComponents);
+
+        //Updates player's scoreboard
+        player.getScoreBoard().setLostComponents(discardedComponents);
     }
 
     /**
      * Computes and updates the remaining value of goods for the specified player.
      * The method calculates credits based on the types of goods present in the player's ship.
      * Credits are assigned differently based on whether the player is currently active.
-     *
+     * Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard} class associated with
+     * the player
      * @param player the Player object whose remaining goods are being computed
      */
     private void computeRemainingGoods(Player player) {
@@ -432,13 +469,18 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
                 }
             }
             int roundedValue = (int) Math.round(creditsFromSoldGoods);
+
+            //Updates scoreboard with credits obtained from selling goods.
+            player.getScoreBoard().setCreditsFromSelling(roundedValue);
+
             player.addCredits(roundedValue);
         }
     }
 
     /**
      * Awards the "Most Beautiful Ship" prize to players with the least exposed connectors.
-     * Adds 2 credits to every player in the provided list.
+     * Adds 2 credits to every player in the provided list. Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard}
+     * class associated with the player.
      *
      * @param playersWithLessExposedConnectors a list of players whose ships have the least exposed connectors
      */
@@ -446,9 +488,11 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         //adds 2 credits to every player that won the "Most beautiful ship" prize,
         for (Player player : playersWithLessExposedConnectors) {
             player.addCredits(2);
+
+            //Updates player scoreboard
+            player.getScoreBoard().setWonCutestShip(true);
         }
     }
-
 
 
 }

@@ -43,8 +43,9 @@ public class RemovingCrewState extends PlayerState {
             int y = yConverter(yExt);
 
             getPlayer().getShip().removeCrewMember(new Coordinates(x,y));
-            messageBean.setPlayer(getPlayer());
+            getPlayer().decreaseCrewMemberToRemove();
             crewToRemove--;
+            messageBean.setPlayer(getPlayer());
             if(crewToRemove == 0){
                 sendMessage("You removed all required crew members");
                 handleTurn();

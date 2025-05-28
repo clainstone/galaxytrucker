@@ -49,7 +49,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
         ArrayList<Player> players = game.getActivePlayerList();
         for (Player p : players) {
             p.setChosenPlanet(null);
-            p.setTemporaryGoods(null);
+            p.setGoodsToLoad(null);
         }
         synchronized (gameContextBean) {
             HashMap<Integer, Planet> remainingPlanet = new HashMap<>();

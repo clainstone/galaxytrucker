@@ -36,8 +36,16 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     private Planet chosenPlanet;
     private Direction shotsDirection;
     private RocketColor rocketColor;
-    private ArrayList<Goods> temporaryGoods;
 
+    /**
+     * Used to store goods to be loaded
+     */
+    private ArrayList<Goods> goodsToLoad;
+
+    /**
+     * Used to store most valuable goods (truncated to the number of goods to remove, indicated in the card)
+     * to be removed
+     */
     private ArrayList<Goods> mostValuableGoods;
     private String nickname;
 
@@ -50,6 +58,8 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     private boolean decidedToLand;
     private boolean hasLost;
     private boolean acceptedReward;
+
+    private ScoreBoard scoreBoard;
 
 
     /**
@@ -64,6 +74,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
         credits = 0;
         lastPlacedComponent = null;
         ship = new Ship(lock, isTrialGame);
+        scoreBoard = new ScoreBoard(lock);
         playerHand = new PlayerHand(lock);
     }
 
@@ -103,8 +114,10 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
                 clone.batteryToBeRemoved = this.batteryToBeRemoved;
                 clone.crewMembersToBeRemoved = this.crewMembersToBeRemoved;
 
-                clone.temporaryGoods = this.temporaryGoods != null ? new ArrayList<>(this.temporaryGoods) : null;
+                clone.goodsToLoad = this.goodsToLoad != null ? new ArrayList<>(this.goodsToLoad) : null;
                 clone.mostValuableGoods = this.mostValuableGoods != null ? new ArrayList<>(this.mostValuableGoods) : null;
+
+                clone.scoreBoard = this.scoreBoard!=null ? this.scoreBoard.clone() : null;
 
                 return clone;
 
@@ -312,22 +325,22 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      *
      * @return the list of temporary goods associated with the player
      */
-    public ArrayList<Goods> getTemporaryGoods() {
+    public ArrayList<Goods> getGoodsToLoad() {
         synchronized (lock) {
-            return temporaryGoods;
+            return goodsToLoad;
         }
     }
 
     /**
-     * Updates the temporary goods associated with the player.
+     * Updates goods that the player can load associated
      * These goods remain in this temporary storage until the player decides how to arrange them
      * in the available cargo bays or until they are lost due to insufficient storage capacity.
      *
-     * @param temporaryGoods the list of goods to be temporarily assigned to the player
+     * @param goodsToLoad the list of goods to be temporarily assigned to the player
      */
-    public void setTemporaryGoods(ArrayList<Goods> temporaryGoods) {
+    public void setGoodsToLoad(ArrayList<Goods> goodsToLoad) {
         synchronized (lock) {
-            this.temporaryGoods = temporaryGoods;
+            this.goodsToLoad = goodsToLoad;
         }
     }
 
@@ -427,7 +440,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      */
     public ArrayList<Goods> getMostValuableGoods() {
         synchronized (lock) {
-            return mostValuableGoods;
+            return new ArrayList<>(mostValuableGoods);
         }
     }
 
@@ -489,6 +502,40 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      */
     public MyLock getLock() {
         return lock;
+    }
+
+    /**
+     * Returns the score board associated with the player. It is populated in the end phase of the game
+     * @return the personal scoreboard of this player.
+     */
+    public ScoreBoard getScoreBoard() {
+        return scoreBoard;
+    }
+
+    public void decreaseCrewMemberToRemove(){
+        synchronized (lock) {
+            crewMembersToBeRemoved--;
+        }
+    }
+
+    /**
+     * Removes the given good from the list of the most valuable goods to be removed.
+     * See usage of {@link Player#setMostValuableGoods(ArrayList)}
+     * @param good the good to be removed.
+     */
+    public void removeGoodToBeRemoved(Goods good){
+        synchronized (lock){
+            mostValuableGoods.remove(good);
+        }
+    }
+
+    /**
+     * Decreases the number of battery to be removed
+     */
+    public void decreaseBatteryToBeRemoved(){
+        synchronized (lock){
+            batteryToBeRemoved--;
+        }
     }
 
 

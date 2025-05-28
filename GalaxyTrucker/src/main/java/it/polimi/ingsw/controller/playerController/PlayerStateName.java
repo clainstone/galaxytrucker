@@ -8,7 +8,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.RemovingBatteriesState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
-import it.polimi.ingsw.controller.playerController.playerstate.general.LostState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.DefeatedState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
@@ -130,15 +130,15 @@ public enum PlayerStateName implements Serializable {
             return "Check your ship";
         }
     },
-    LOST {
+    DEFEATED {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
-            return new LostState(game, playerFiniteStateMachine, this);
+            return new DefeatedState(game, playerFiniteStateMachine, this);
         }
 
         @Override
         public String getAction() {
-            return "You have lost the game, you can't perform any action";
+            return "You early landed, you can't perform any action until the game ends";
         }
     },
     POPULATING_SHIP {
@@ -149,7 +149,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "Populate your ship with humans and aliens";
+            return "Populate your ship";
         }
     },
     BUILDING_SHIP_FIX {

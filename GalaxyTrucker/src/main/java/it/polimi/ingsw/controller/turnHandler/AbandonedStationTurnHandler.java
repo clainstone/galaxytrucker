@@ -55,7 +55,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
     private void findPlayerWhoCanLand(String nextPlayer){
         while(nextPlayer!=null){
             if(playerInTurn.getShip().getNumOfCrewMembers() >= requiredCrewMembers){
-                playerInTurn.setTemporaryGoods(goodsList);
+                playerInTurn.setGoodsToLoad(goodsList);
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
                 return;
             }

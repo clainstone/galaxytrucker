@@ -311,7 +311,7 @@ public abstract class PlayerState {
 
 
                 } catch (ExpiredTimerException e) {
-                    logger.debug("The game end timer has already expired, so the game is terminating");
+                    logger.debug("The game end timer has already expired, so the game is terminating", e);
                 }
             }
             //Now the player should receive a new copy of all the game model, and some info about

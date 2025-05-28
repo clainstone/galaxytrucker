@@ -759,7 +759,7 @@ public class ShipGridTest {
     }
 
     @Test
-    public void testGetMostValuableGoods() throws Exception {
+    public void testGetGoodsSorted() throws Exception {
         Coordinates normalCargoCoords = new Coordinates(2, 1);
         Coordinates specialCargoCoords = new Coordinates(5, 0);
         CargoBay specialCargo = new CargoBay(new Side(), new Side(), new Side(), new Side(), CargoHoldType.SPECIAL, 2);
@@ -770,7 +770,7 @@ public class ShipGridTest {
         shipGrid.addGoodAt(normalCargoCoords,  new Goods(GoodsColor.YELLOW));
         shipGrid.addGoodAt(specialCargoCoords, new Goods(GoodsColor.RED));
 
-        ArrayList<Goods> goods = shipGrid.getMostValuableGoods();
+        ArrayList<Goods> goods = shipGrid.getGoodsSorted();
         assertEquals(4, goods.size());
         assertEquals(GoodsColor.RED, goods.get(0).getColor());
         assertEquals(GoodsColor.YELLOW, goods.get(1).getColor());

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -54,7 +53,7 @@ public class ChoosingToLandState extends PlayerState {
                     }
                 }
                 else if(game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)){
-                    getPlayer().setTemporaryGoods(game.getAttributeExtractorVisitor().getGoodsList());
+                    getPlayer().setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
                     playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
                 }
 

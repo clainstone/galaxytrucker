@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -67,7 +66,7 @@ public class MovingGoodsState extends PlayerState {
             int yExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
             int y = yConverter(yExt);
 
-            ArrayList<Goods> goodsList = getPlayer().getTemporaryGoods();
+            ArrayList<Goods> goodsList = getPlayer().getGoodsToLoad();
 
             //Removes the good from the temporary list
             Goods good = goodsList.remove(index);

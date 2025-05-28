@@ -1199,7 +1199,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return a list of Goods objects, sorted by their prioritization based on color categories.
      */
     @JsonIgnore
-    ArrayList<Goods> getMostValuableGoods() {
+    ArrayList<Goods> getGoodsSorted() {
         ArrayList<Goods> redList = new ArrayList<>();
         ArrayList<Goods> yellowList = new ArrayList<>();
         ArrayList<Goods> greenList = new ArrayList<>();

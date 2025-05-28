@@ -3,7 +3,6 @@ package it.polimi.ingsw.controller.turnHandler;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import org.apache.logging.log4j.LogManager;
@@ -199,7 +198,7 @@ public abstract class TurnHandler {
         messageBean.setGame(game);
         messageBean.setPrompt("You have lost");
         send(messageBean);
-        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.LOST);
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.DEFEATED);
     }
 
     /**
