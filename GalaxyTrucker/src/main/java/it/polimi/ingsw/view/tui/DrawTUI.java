@@ -341,6 +341,9 @@ public class DrawTUI implements Draw {
 
         Altro tipo di disegno, e altro esempio (le posizioni iniziali):
 
+
+        Versione iniziale:
+
         |\         |\         |\         |\         |\         |\         |\
         | \        | \        | \        | \        | \        | \        | \
         |  \       |  \       |  \       |  \       |  \       |  \       |  \
@@ -348,15 +351,61 @@ public class DrawTUI implements Draw {
         |  /       |  /       |  /       |  /       |  /       |  /       |  /
         | /        | /        | /        | /        | /        | /        | /
         |/         |/         |/         |/         |/         |/         |/
-      Player1    Player2
-        2°          1°
-      1 position behind
-      Distance: -1
+
+        Versione per nomi da 16 caratteri:
+
+        |\                 |\                 |\                 |\                 |\                 |\                 |\
+        | \                | \                | \                | \                | \                | \                | \
+        |  \               |  \               |  \               |  \               |  \               |  \               |  \
+        | 4 | ------------ | 3 | ------------ |   | ------------ | 2 | ------------ |   | ------------ |   | ------------ | 1 |
+        |  /               |  /               |  /               |  /               |  /               |  /               |  /
+        | /                | /                | /                | /                | /                | /                | /
+        |/                 |/                 |/                 |/                 |/                 |/                 |/
+ Asdrubalone23456   Asdrubalone23456                      Asdrubalone23456                                         Asdrubalone23456
+        E                  E                                     E                                                        E
+
+        Versione per nomi da 12 caratteri:
+
+        |\             |\             |\             |\             |\             |\             |\
+        | \            | \            | \            | \            | \            | \            | \
+        |  \           |  \           |  \           |  \           |  \           |  \           |  \
+        | 4 | -------- | 3 | -------- |   | -------- | 2 | -------- |   | -------- |   | -------- | 1 |
+        |  /           |  /           |  /           |  /           |  /           |  /           |  /
+        | /            | /            | /            | /            | /            | /            | /
+        |/             |/             |/             |/             |/             |/             |/
+   1234567890ab   1234567890ab                  1234567890ab                                 1234567890ab
+
+
+        |\                      |\         |\         |\                    |\
+        | \                     | \        | \        | \                   | \
+        |  \                    |  \       |  \       |  \                  |  \
+        | E | ----------------  | E | ---- |   | ---- | E | ----  ...  ---- | E |
+        |  /                    |  /       |  /       |  /                  |  /
+        | /                     | /        | /        | /                   | /
+        |/                      |/         |/         |/                    |/
+       Anna                    Pippo                  Ale                  Eugenio
+        4°                       3°                    2°                    1°
+      2 position behind      1 position behind        You                1 position ahead
+      Distance: -3              Distance: -2                              Distance: 3
 
 
          */
 
         return "per evitare errori";
+    }
+
+    private String printStartingFlightBoard(boolean isTrialGame) {
+        if(isTrialGame) {
+            return "aaa";
+        } else {
+            return  "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
+                    "| \\        | \\        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
+                    "|  \\       |  \\       |  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
+                    "| 4 | ---- | 3 | ---- |   | ---- | 2 | ---- |   | ---- |   | ---- | 1 |" + NEWLINE +
+                    "|  /       |  /       |  /       |  /       |  /       |  /       |  /" + NEWLINE +
+                    "| /        | /        | /        | /        | /        | /        | /" + NEWLINE +
+                    "|/         |/         |/         |/         |/         |/         |/" + NEWLINE;
+        }
     }
 
     public String printDeckTop(String attributes) {
@@ -521,6 +570,19 @@ public class DrawTUI implements Draw {
         int height = 5;
         StringBuilder finalOutput = new StringBuilder();
 
+        //STAMPO GLI INDICI SOPRA
+        for(int i = 4; i < 11; i++) {
+            for(int j = 0; j < 11; j++) {
+                finalOutput.append(SPACE);
+            }
+            finalOutput.append(i);
+            for(int j = 0; j < 11; j++) {
+                finalOutput.append(SPACE);
+            }
+        }
+        finalOutput.append(NEWLINE);
+
+
         for (int i = 0; i < height; i++) {
             //STAMPO UNA RIGA DELLA GRIGLIA
             finalOutput.append(printShipGridLine(shipToBePrinted, i));
@@ -539,7 +601,6 @@ public class DrawTUI implements Draw {
      */
     private String printShipGridLine(ShipGrid shipToBePrinted, int lineNumber) throws InvalidIndexException {
         int width = 7;
-        int squareWidth = 23;
         int squareHeight = 8;
         StringBuilder tmpOutput = new StringBuilder();
         ArrayList<Optional<ShipComponent>> line = shipToBePrinted.getConfiguration().get(lineNumber);
@@ -552,14 +613,18 @@ public class DrawTUI implements Draw {
                 lineAsMultipleStrings.add(componentAsMultipleStrings);
             } else {
                 Coordinates coordinatesToBeChecked = new Coordinates(i, lineNumber);
-                String emptySquareAsString;
-                emptySquareAsString = printEmptyGridSquare(shipToBePrinted.isCoordinateLegal(coordinatesToBeChecked));
+                String emptySquareAsString = printEmptyGridSquare(shipToBePrinted.isCoordinateLegal(coordinatesToBeChecked));
                 ArrayList<String> squareAsMultipleStrings = transformStringToArray(emptySquareAsString);
                 lineAsMultipleStrings.add(squareAsMultipleStrings);
             }
         }
 
         for (int j = 0; j < squareHeight; j++) {
+            if(j == 4) {
+                tmpOutput.append(lineNumber+5).append(SPACE);
+            } else {
+                tmpOutput.append(SPACE + SPACE);
+            }
             for (int i = 0; i < width; i++) {
                 tmpOutput.append(lineAsMultipleStrings.get(i).get(j));
             }
