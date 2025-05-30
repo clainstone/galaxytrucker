@@ -36,6 +36,7 @@ public class ChoosingRocketState extends PlayerState {
                 "choose the color of your rocket"), this::chooseRocketCommand);
     }
 
+    //Selects the first rocket color that is free and assigns it to the player
     @Override
     protected void automaticAction() {
         synchronized (game.getGameContextBean()){

@@ -2,11 +2,7 @@ package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.exceptions.BusyException;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.exceptions.*;
-
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
@@ -33,36 +29,27 @@ import java.util.stream.Collectors;
 @JsonIgnoreProperties("configuration")
 public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(ShipGrid.class);
-    private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
-    private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
-
     private final int HEIGHT = 5;
     private final int WIDTH = 7;
-
+    private final int PURPLE_ALIEN_BONUS = 2;
+    private final int BROWN_ALIEN_BONUS = 2;
+    //Center coordinates in server representation of the ship grid: server coordinates are 0-based, meanwhile
+    //client side coordinates are intended 4-based(X) and 5-based(Y)
+    private final Coordinates CENTER_COORDINATES = new Coordinates(3, 2);
+    private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
+    private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
-
-
     private ArrayList<Cannon> cannons;
     private ArrayList<Cabin> cabins;
     private ArrayList<Shield> shields;
     private ArrayList<CargoBay> cargoBayes;
     private ArrayList<Engine> engines;
     private ArrayList<Battery> batteries;
-
     private boolean isPurpleAlienPresent;
     private boolean isBrownAlienPresent;
-
     private double firePower;
     private double enginePower;
-
-    private final int PURPLE_ALIEN_BONUS = 2;
-    private final int BROWN_ALIEN_BONUS = 2;
-
     private ArrayList<Direction> protectedDirections;
-
-    //Center coordinates in server representation of the ship grid: server coordinates are 0-based, meanwhile
-    //client side coordinates are intended 4-based(X) and 5-based(Y)
-    private final Coordinates CENTER_COORDINATES = new Coordinates(3,2);
 
     public ShipGrid(boolean isTrialGame) {
 
@@ -86,6 +73,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             configuration.add(components);
         }
     }
+
     public ShipGrid() {
     }
 
@@ -125,12 +113,14 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new RuntimeException();
         }
     }
+
     private void cloneForbiddenCoordinates(ShipGrid clone) {
         clone.forbiddenCoordinates = new ArrayList<>();
         for (ArrayList<Boolean> row : forbiddenCoordinates) {
             clone.forbiddenCoordinates.add(new ArrayList<>(row));
         }
     }
+
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
@@ -181,6 +171,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
     }
+
     boolean isBrownAlienPresent() {
         return isBrownAlienPresent;
     }
@@ -188,27 +179,35 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     int getHEIGHT() {
         return HEIGHT;
     }
+
     int getWIDTH() {
         return WIDTH;
     }
+
     ArrayList<Direction> getProtectedDirections() {
         return protectedDirections;
     }
+
     ArrayList<Cabin> getCabins() {
         return cabins;
     }
+
     ArrayList<CargoBay> getCargoBayes() {
         return cargoBayes;
     }
+
     ArrayList<Engine> getEngines() {
         return engines;
     }
+
     ArrayList<Battery> getBatteries() {
         return batteries;
     }
+
     ArrayList<Cannon> getCannons() {
         return cannons;
     }
+
     ArrayList<Shield> getShields() {
         return shields;
     }
@@ -254,6 +253,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return !forbiddenCoordinates.get(coordinates.getY()).get(coordinates.getX());
     }
+
     /**
      * Retrieves the ship component located at the specified coordinates.
      *
@@ -284,6 +284,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return tmp;
     }
+
     /**
      * Calculates and returns the total number of crew members on board, including humans and aliens.
      *
@@ -325,6 +326,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         this.firePower = tmp;
         return tmp;
     }
+
     /**
      * Calculates the total engine power based on the active engines
      * If the engine is double and active, it gets deactivated after calculation.
@@ -359,6 +361,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     double getFirePower() {
         return firePower;
     }
+
     /**
      * Retrieves the power of the engine.
      *
@@ -388,6 +391,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         this.protectedDirections = directions;
         return directions;
     }
+
     /**
      * Calculates the coordinates that cannons protect based on the specified direction.
      * This method processes the cannons to determine which coordinates are within their range of protection
@@ -459,8 +463,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             battery.fillToMaxCharge();
         }
     }
+
     /**
      * Deactivates all active cannons in the current collection of cannons.
+     *
      * @deprecated because unused
      */
     public void deactivateCannons() {
@@ -496,6 +502,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                 break;
         }
     }
+
     /**
      * Adds a component to its respective type-specific list based on LoadType.
      */
@@ -521,6 +528,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                 break;
         }
     }
+
     /**
      * Updates alien presence flags if the cabin contains an alien crew member.
      */
@@ -567,6 +575,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         handleListsRemoval(optionalShipComponent.get());
         return optionalShipComponent.get();
     }
+
     /**
      * Sets a ship component at the specified coordinates on the ship's grid.
      * This method first validates if the provided coordinates are within the bounds of the grid.
@@ -607,6 +616,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         */
     }
+
     /**
      * Rotates the component at the specified coordinates by the given angle in the specified direction.
      * Rotation is only possible if a component exists at the coordinates and is not soldered.
@@ -637,6 +647,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     ArrayList<ArrayList<Boolean>> getForbiddenCoordinates() {
         return forbiddenCoordinates;
     }
+
     /**
      * This method is used to create the grid associated with player's ship
      *
@@ -688,6 +699,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return getConfiguration().get(component.getCoordinates().getY() - 1).get(component.getCoordinates().getX());
     }
+
     /**
      * This method is used to retrieve the component at east to the given parameter
      *
@@ -703,6 +715,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return getConfiguration().get(component.getCoordinates().getY()).get(component.getCoordinates().getX() + 1);
     }
+
     /**
      * This method is used to retrieve the component at south to the given parameter
      *
@@ -718,6 +731,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return getConfiguration().get(component.getCoordinates().getY() + 1).get(component.getCoordinates().getX());
     }
+
     /**
      * This method is used to retrieve the component at west to the given parameter
      *
@@ -744,6 +758,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     public boolean notAdjacentToNorthBorder(ShipComponent component) {
         return component.getCoordinates().getY() > 0;
     }
+
     /**
      * This method is used to know if the component is right to the right the left side of the ship board (so if a components got X=0)
      *
@@ -754,6 +769,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     public boolean notAdjacentToWestBorder(ShipComponent component) {
         return component.getCoordinates().getX() > 0;
     }
+
     /**
      * This method is used to know if the component is right to top the bottom side of the ship board (so if a components got Y=height-1)
      *
@@ -764,6 +780,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     public boolean notAdjacentToSouthBorder(ShipComponent component) {
         return component.getCoordinates().getY() < HEIGHT - 1;
     }
+
     /**
      * This method is used to know if the component is right to left the right side of the ship board (so if a components got X=width-1)
      *
@@ -795,6 +812,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             } else throw new InvalidIndexException("Not a cabin");
         } else throw new EmptyCoordinatesException("No such component");
     }
+
     /**
      * Adds an alien of the specified color to a cabin located at the given coordinates.
      *
@@ -828,6 +846,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             }
         } else throw new EmptyCoordinatesException("No such component");
     }
+
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
@@ -876,7 +895,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             if (newComponent.getLoadType().equals(LoadType.GOODS)) {
                 CargoBay cargoBay = (CargoBay) newComponent;
                 if (!(goods.getColor().equals(GoodsColor.RED) && !cargoBay.getCargoHoldType().equals(CargoHoldType.SPECIAL))) {
-                    if (cargoBay.getGoods().size() >= cargoBay.getCapacity()){
+                    if (cargoBay.getGoods().size() >= cargoBay.getCapacity()) {
                         throw new BusyException("Cargo bay is full");
                     }
                     cargoBay.addGoods(goods);
@@ -890,6 +909,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new EmptyCoordinatesException("No such component");
         }
     }
+
     /**
      * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
      * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
@@ -914,6 +934,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new EmptyCoordinatesException("No such component");
         }
     }
+
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
      *
@@ -968,6 +989,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new EmptyCoordinatesException("Empty coordinates");
         }
     }
+
     /**
      * Activates the engine located at the specified coordinates using the energy from the battery
      *
@@ -1000,6 +1022,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             }
         } else throw new EmptyCoordinatesException("Empty coordinates");
     }
+
     /**
      * Activates the shield of the ship using coordinates of the engine and battery components.
      *
@@ -1091,6 +1114,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             return null;
         }
     }
+
     /**
      * Determines if a given coordinate in a specific direction is always outside the range of a cannon shot or a meteor.
      *
@@ -1191,6 +1215,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return tmp;
     }
+
     /**
      * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
@@ -1243,6 +1268,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             cargoBay.reset();
         }
     }
+
     /**
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
@@ -1252,6 +1278,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             battery.reset();
         }
     }
+
     /**
      * Removes all crew members from all cabins. If a crew member is an alien,
      * checks the alien's color and updates the corresponding flags
@@ -1292,6 +1319,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         return communicatingCabins;
     }
+
     /**
      * Determines whether the given ship component is directly connected to a cabin.
      * The method checks all four cardinal directions (north, west, east, and south) to find an adjacent cabin.
@@ -1341,10 +1369,11 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
 
     /**
      * Adds a starter cabin to the center of the ship grid.
+     *
      * @param component the starter cabin to be set in the center of the grid.
      * @throws RuntimeException if the given component is not a starter cabin.
      */
-    void addComponentToCenter(ShipComponent component){
+    void addComponentToCenter(ShipComponent component) {
         try {
             if (component.getLoadType().equals(LoadType.HUMAN)) {
                 Cabin cabin = (Cabin) component;
@@ -1352,10 +1381,115 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                     setComponentAt(CENTER_COORDINATES, component);
                 } else throw new RuntimeException("Cabin must be a starter one");
             } else throw new RuntimeException("Component must be of type human");
-        }
-        catch (BusyException | InvalidIndexException e){
+        } catch (BusyException | InvalidIndexException e) {
             throw new RuntimeException("Invalid behaviour", e);
         }
+    }
 
+
+    /**
+     * Removes all components from the ship grid and returns them as a list.
+     * This method iterates through the entire grid configuration, collects all present components,
+     * clears their positions in the grid by setting them to empty, and returns the collected components.
+     *
+     * @return an ArrayList containing all ShipComponent objects that were present in the grid
+     */
+    ArrayList<ShipComponent> removeAndGetAllComponents() {
+        ArrayList<ShipComponent> tmp = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> list : configuration) {
+            for (Optional<ShipComponent> comp : list) {
+                if (comp.isPresent()) {
+                    tmp.add(comp.get());
+                    list.set(list.indexOf(comp), Optional.empty());
+                }
+            }
+        }
+        return tmp;
+    }
+
+    /**
+     * Fulfill every cabin that does not contain an alien with humans.
+     */
+    void populateShipWithHumans() {
+        for (Cabin cabin : cabins) {
+            cabin.fullFill();
+        }
+    }
+
+    /**
+     * Removes a specified number of battery charges and collects their associated coordinates.
+     * This is commonly used to remove a given number of batteries from the ship during automatic actions
+     * performed by the server when the player is disconnected
+     *
+     * @param number the total number of battery charges to remove
+     * @return an ArrayList of Coordinates representing the locations of the removed battery charges
+     * @throws RuntimeException if the specified number of charges cannot be removed
+     */
+    ArrayList<Coordinates> removeBatteries(int number) {
+        ArrayList<Coordinates> coordinates = new ArrayList<>();
+        for (Battery battery : batteries) {
+            int batteryCharge = battery.getCurrentCharge();
+            while (battery.getCurrentCharge() > 0) {
+                battery.consumeOneCharge();
+                number--;
+                coordinates.add(battery.getCoordinates());
+                if (number == 0) return coordinates;
+            }
+        }
+        throw new RuntimeException("Unable to find batteries");
+    }
+
+    /**
+     * Removes a specified number of crew members from the cabins and returns
+     * their coordinates.
+     * This is commonly used to remove a given number of crew members from the ship during automatic actions
+     * performed by the server when the player is disconnected
+     *
+     * @param number the number of crew members to be removed
+     * @return an ArrayList containing the coordinates of the removed crew members
+     * @throws RuntimeException if unable to find the specified number
+     *                          of crew members
+     */
+    ArrayList<Coordinates> removeCrewMembers(int number) {
+        ArrayList<Coordinates> coordinates = new ArrayList<>();
+        for (Cabin cabin : cabins) {
+            while (!cabin.isEmpty()) {
+                try {
+                    removeCrewMember(cabin.getCoordinates());
+                    number--;
+                    coordinates.add(cabin.getCoordinates());
+                    if (number == 0) return coordinates;
+                } catch (Exception e) {
+                    throw new RuntimeException("Unable to find crew members");
+                }
+
+            }
+        }
+        throw new RuntimeException("Unable to find crew members");
+    }
+
+    /**
+     * Removes the specified goods from the cargo bays and returns the coordinates of the cargo bays
+     * from which the goods were removed. If any of the goods cannot be found, a RuntimeException
+     * is thrown.
+     * @param goodsToBeRemoved a list of goods to be removed from the cargo bays
+     * @return a list of coordinates representing the locations of the cargo bays from which the goods were removed
+     * @throws RuntimeException if any of the specified goods cannot be found in the cargo bays
+     */
+    ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
+        ArrayList<Coordinates> coordinates = new ArrayList<>();
+        for (CargoBay cargoBay : cargoBayes) {
+            ArrayList<Goods> copy = new ArrayList(goodsToBeRemoved);
+            for (Goods good : copy) {
+                if (cargoBay.isEmpty()) break;
+                else if (cargoBay.containsGoods(good)) {
+                    cargoBay.removeGoods(good);
+                    goodsToBeRemoved.remove(good);
+                    coordinates.add(cargoBay.getCoordinates());
+                    if (goodsToBeRemoved.isEmpty()) return coordinates;
+                }
+            }
+        }
+        throw new RuntimeException("Unable to find goods");
     }
 }

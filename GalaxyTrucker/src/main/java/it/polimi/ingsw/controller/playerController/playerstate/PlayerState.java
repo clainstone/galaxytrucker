@@ -9,12 +9,16 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventRegistry;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.utils.Event;
@@ -22,6 +26,7 @@ import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -208,6 +213,47 @@ public abstract class PlayerState {
     protected abstract void automaticAction();
 
 
+
+
+    /**
+     * Removes destroyed components from the ship and processes the impact of a shot.
+     * This method updates the ship's state by removing the specific component at hit coordinates
+     * and any other disconnected components.
+     *
+     * @param direction the direction of the incoming shot
+     * @param shotCoordinate the coordinate value of the shot
+     * @param hitCoordinate the coordinates on the ship where the shot landed
+     * @param type the type of shot or action that caused the destruction
+     * @throws InvalidIndexException if the coordinates referred to an invalid position
+     * @throws EmptyCoordinatesException if the hit coordinates are empty or undefined
+     * @throws SolderedComponentException if the operation involves a soldered component
+     */
+    protected void removeDestroyedComponents(Direction direction, int shotCoordinate, Coordinates hitCoordinate, String type) throws InvalidIndexException, EmptyCoordinatesException, SolderedComponentException {
+        ShipComponent shipComponent = getPlayer().getShip().getComponentAt(hitCoordinate);
+        shipComponent.setIsSoldered(false);
+
+        //Removes the component at the impact coordinates
+        getPlayer().getShip().removeComponentAt(hitCoordinate);
+        getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
+        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()),
+                type , shotCoordinate, direction), messageBean);
+
+        //Removes every tile not connected to any other
+        ArrayList<ShipComponent> tilesRemoved = getPlayer().getShip().removeSingleComponents();
+        for(ShipComponent tile : tilesRemoved){
+            Coordinates newCoordinates = tile.getCoordinates();
+            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()),
+                    type , shotCoordinate, direction), messageBean);
+            getPlayer().getShip().getShipDiscart().addComponent(tile);
+        }
+        messageBean.setPlayer(getPlayer());
+        sendMessage(null);
+
+
+    }
+
+
+
     /**
      * Starts a new timer within the current game context. The method manages the state
      * of the timer, ensures that it cannot be started beyond its maximum allowed position,
@@ -223,6 +269,8 @@ public abstract class PlayerState {
                 sendErrorMessage("The timer is on its maximum position, you can't start it again");
             } else {
                 try {
+
+                    //Starts a new timer
                     gameController.getBuildingTimer().start();
 
                     //Notify the client to start his local timer
@@ -236,7 +284,10 @@ public abstract class PlayerState {
 
                     //Sets in order to show the prompt to all players in the game.
                     messageBean.setPromptForAll(true);
-                    sendMessage("Timer has started, now it is at position " + oldValue + 1);
+                    int nextPos = oldValue++;
+
+                    registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
+                    sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
                 } catch (StillRunningTimerException e) {
                     sendErrorMessage(e.getMessage());
                 }
@@ -272,6 +323,8 @@ public abstract class PlayerState {
             //This message will be seen by all players in the game
             generateAsynchronousMessage();
             messageBean.setPromptForAll(true);
+
+            registerEvent(LogUtils.get(EventType.DISCONNECTION), messageBean);
             sendAsynchronousMessage("Player " + getPlayer().getNickname() + " has been disconnected");
 
             //If the game has no enough players to continue, stop it and start the timer
@@ -315,8 +368,14 @@ public abstract class PlayerState {
                     logger.debug("The game end timer has already expired, so the game is terminating", e);
                 }
             }
+            //Registers the event and sends the message to the client
+            MessageBean newMessageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECONNECTION), newMessageBean);
+            send(newMessageBean);
+
             //Now the player should receive a new copy of all the game model, and some info about
             // his last state in the game.
+            sendEventRegistry();
             sendAllGameModel();
             prepareContext();
         }
@@ -356,7 +415,8 @@ public abstract class PlayerState {
             shipComponent = ship.removeComponentAt(coordinates);
             shipDiscart.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You removed the component, now has been placed in your ship discard");
+            registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
+            sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid input");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
@@ -393,7 +453,8 @@ public abstract class PlayerState {
             getPlayer().getShip().activateCannon(new Coordinates(xCannon, yCannon), new Coordinates(xBattery, yBattery));
 
             messageBean.setPlayer(getPlayer());
-            sendMessage("You activated the Cannons at " + xCannonExt + " and " + yCannonExt);
+            registerEvent(LogUtils.get(EventType.ACTIVATE_CANNON, xCannonExt, yCannonExt, xBatteryExt, yBatteryExt), messageBean);
+            sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -414,7 +475,8 @@ public abstract class PlayerState {
 
             game.getFlightBoard().setStartingPos(getPlayer(), position);
             messageBean.setFlightBoard(game.getFlightBoard());
-            sendMessage("You placed your rocket");
+            registerEvent(LogUtils.get(EventType.PLACE_ROCKET, position), messageBean);
+            sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid input");
@@ -434,12 +496,12 @@ public abstract class PlayerState {
         game.getShipByPlayer(getPlayer()).checkShip();
         messageBean.setPlayer(getPlayer());
 
-        //If the ship is correct, go to the next state to populate the ship
+        //If the ship is ok, go to the next state to populate the ship
         if (game.getShipByPlayer(getPlayer()).isErrorListEmpty()) {
             sendMessage("Ship check successful");
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         } else {
-            sendMessage("Ship check failed");
+            sendMessage("Ship check failed, there are some errors");
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }
@@ -452,6 +514,15 @@ public abstract class PlayerState {
         MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
         newMessageBean.setGame(game);
         send(newMessageBean);
+    }
+
+    /**
+     * Sends the event registry of the current game session.
+     */
+    private void sendEventRegistry(){
+        EventRegistry eventRegistry = gameController.getEventRegistry();
+        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
+        newMessageBean.setEventRegistryAndClone(eventRegistry);
     }
 
     /**

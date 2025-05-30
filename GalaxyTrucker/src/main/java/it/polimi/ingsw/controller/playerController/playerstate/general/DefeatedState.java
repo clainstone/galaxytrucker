@@ -9,9 +9,6 @@ public class DefeatedState extends PlayerState {
 
     public DefeatedState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-
-
-    //qualunque comando invia il player non puó fare niente, possibile override di acceptMessage() per inviare un messaggio di errore personalizzato
     }
 
     @Override

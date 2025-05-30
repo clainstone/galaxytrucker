@@ -3,9 +3,17 @@ package it.polimi.ingsw.controller.turnHandler;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.exceptions.SolderedComponentException;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -235,10 +243,33 @@ public abstract class TurnHandler {
     }
 
     /**
+     * Converts the given x-coordinate from the server's internal representation
+     * back to the player's input representation.
+     *
+     * @param x the x-coordinate (server representation) to be transformed
+     * @return the x-coordinate in the player's input representation (4-based)
+     */
+    protected int xConverterReverse(int x) {
+        return x + X_OFFSET;
+    }
+
+    /**
      * Converts the given arguments(5-based) to 0-based
      */
     protected int yConverter(int y) {
         return y - Y_OFFSET;
+    }
+
+
+    /**
+     * Converts the given y-coordinate from the server's internal representation
+     * back to the player's input representation.
+     *
+     * @param y the y-coordinate (server representation) to be transformed
+     * @return the y-coordinate in the player's input representation
+     */
+    protected int yConverterReverse(int y) {
+        return y + Y_OFFSET;
     }
 
     /**
@@ -273,6 +304,49 @@ public abstract class TurnHandler {
         } catch (InterruptedException e) {
             logger.error("Thread interrupted while waiting for roll dice", e);
         }
+    }
+
+
+    /**
+     * Removes destroyed components from the player's ship
+     * and sends notifications regarding the impacted components. It also handles
+     * the removal of single unattached components.
+     *
+     * @param direction       the direction of the shot causing the destruction
+     * @param shotCoordinate  the coordinate where the shot occurred
+     * @param hitCoordinate   the coordinates of the impacted component on the player's ship
+     * @param type            the type of the shot or event causing the destruction
+     * @param player          the player whose ship is being updated
+     * @param messageBean     the message bean
+     * @throws InvalidIndexException          if the provided coordinates are invalid
+     * @throws EmptyCoordinatesException      if the coordinates are empty or null
+     * @throws SolderedComponentException     if an error occurs with handling a soldered component
+     */
+    protected void removeDestroyedComponents(Direction direction, int shotCoordinate, Coordinates hitCoordinate, String type, Player player, MessageBean messageBean) throws InvalidIndexException, EmptyCoordinatesException, SolderedComponentException {
+        ShipComponent shipComponent = player.getShip().getComponentAt(hitCoordinate);
+        shipComponent.setIsSoldered(false);
+
+        //Removes the component at the impact coordinates
+        player.getShip().removeComponentAt(hitCoordinate);
+        player.getShip().getShipDiscart().addComponent(shipComponent);
+        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()),
+                type , shotCoordinate, direction), messageBean);
+
+        //Removes every tile not connected to any other
+        ArrayList<ShipComponent> tilesRemoved = player.getShip().removeSingleComponents();
+        for(ShipComponent tile : tilesRemoved){
+            MessageBean newMessageBean  = new MessageBean(player.getNickname());
+            Coordinates newCoordinates = tile.getCoordinates();
+            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()),
+                    type , shotCoordinate, direction), newMessageBean);
+            newMessageBean.setPlayer(player);
+            newMessageBean.setPrompt("You lost a component at " + xConverterReverse(newCoordinates.getX()) + " " + yConverterReverse(newCoordinates.getY()));
+            send(newMessageBean);
+            player.getShip().getShipDiscart().addComponent(tile);
+
+        }
+
+
     }
 
     /**

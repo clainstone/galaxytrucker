@@ -11,6 +11,8 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 /**
@@ -35,10 +37,30 @@ public class PlacingRocketState extends PlayerState {
 
 
 
-
-
     @Override
     protected void automaticAction() {
+        longWait();
 
+        int max = game.getActivePlayerListSize();
+        int i=1;
+
+        //Places the rocket in the first free position in the flight route
+        while(i<=max) {
+            try{
+
+                //Try to set the starting position of the player as i
+                game.getFlightBoard().setStartingPos(getPlayer(), i);
+                break;
+            } catch (InvalidIndexException e) {
+                throw new RuntimeException(e);
+            } catch (AlreadyTakenPositionException e) {
+                //If that position is already taken, try the next one
+                i++;
+            }
+        }
+
+        messageBean.setFlightBoard(game.getFlightBoard());
+        registerEvent(LogUtils.get(EventType.PLACE_ROCKET, i), messageBean);
+        playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
     }
 }

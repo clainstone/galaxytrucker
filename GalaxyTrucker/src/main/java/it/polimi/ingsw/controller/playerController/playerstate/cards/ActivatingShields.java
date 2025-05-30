@@ -12,6 +12,8 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
@@ -19,6 +21,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 
+/**
+ * Represents the state of a player when activating shields in the game.
+ */
 public class ActivatingShields extends PlayerState {
     private final int shotCoordinate;
     private final Direction shotDirection;
@@ -36,18 +41,26 @@ public class ActivatingShields extends PlayerState {
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.AS,
                 "<xShield>(4-10), <yShield>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
-                "activate your shields"), this::activatingShields);
+                "activate your shields"), this::activatingShieldsCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
-                "stop activating your shields"), this::stopActivatingShields);
+                "stop activating your shields"), this::stopActivatingShieldsCommand);
     }
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        stopActivatingShieldsCommand(null);
     }
 
-    private void activatingShields(InputCommand inputCommand) {
+    /**
+     * Activates the shields of the player's ship using specified battery coordinates.
+     * This method processes the input command to extract and convert coordinate information
+     * and then performs the shield activation.
+     * @param inputCommand the input command containing the attributes
+     */
+    private void activatingShieldsCommand(InputCommand inputCommand) {
     try{
 
         //0
@@ -69,40 +82,43 @@ public class ActivatingShields extends PlayerState {
         getPlayer().getShip().activateShield(new Coordinates(xShield, yShield), new Coordinates(xBattery, yBattery));
 
         messageBean.setPlayer(getPlayer());
-        sendMessage("You activated the shields at " + xShieldExt + " and " + yShieldExt);
+        registerEvent(LogUtils.get(EventType.ACTIVATE_SHIELD, xShieldExt, yShieldExt, xBatteryExt, yBatteryExt), messageBean);
+        sendMessage(null);
     } catch (InvalidIndexException | EmptyCoordinatesException e) {
         sendErrorMessage(e.getMessage());
     } catch(NumberFormatException | IndexOutOfBoundsException e){}
         sendErrorMessage("Invalid attributes");
     }
 
-    private void stopActivatingShields(InputCommand inputCommand) {
+    /**
+     * Stops the activation of the player's ship shields.
+     * This method processes the player's current shield-protected directions to determine
+     * if an incoming shot direction is blocked or results in damage to the ship. It registers
+     * events for shield usage, missed shots, component destruction, and possible ship fragmentation.
+     */
+    private void stopActivatingShieldsCommand(InputCommand inputCommand) {
+        registerEvent(LogUtils.get(EventType.STOP, "activating shields"), messageBean);
         ArrayList<Direction> protectedDirections = getPlayer().getShip().calcShieldProtectedDirection();
         if(protectedDirections.contains(shotDirection)){
             messageBean.setPlayer(getPlayer());
+            registerEvent(LogUtils.get(EventType.MISSED_SHOT, "shot", shotCoordinate, shotDirection), messageBean);
             sendMessage("Your shield worked correctly, the shot didn't hit you");
             handleTurn();
         }
         else{
-            //the component got destroyed
+            //The component got destroyed
             //Gets the coordinate of the component to be removed, this is also called in the turn handler
             Coordinates coordinates = getPlayer().getShip().isHitShot(shotDirection, shotCoordinate);
             if(coordinates!=null){
                 try {
-                    ShipComponent shipComponent = getPlayer().getShip().getComponentAt(coordinates);
-                    shipComponent.setIsSoldered(false);
-                    getPlayer().getShip().removeComponentAt(coordinates);
-                    getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
+
+                    removeDestroyedComponents(shotDirection, shotCoordinate, coordinates, "shot");
+
                     if(getPlayer().getShip().checkFragmentation()){
                         //The ship has been fragmented
-
-                        messageBean.setPlayer(getPlayer());
-                        sendMessage("You ship has been fragmented");
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
                     }
                     else{
-                        messageBean.setPlayer(getPlayer());
-                        sendMessage("Your ship has not been fragmented");
                         handleTurn();
                     }
                 } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
@@ -114,4 +130,5 @@ public class ActivatingShields extends PlayerState {
 
         }
     }
+
 }

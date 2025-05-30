@@ -6,11 +6,16 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.util.ArrayList;
+
 /**
- * Represents the state of a player who is in the process of fixing their ship during gameplay.
+ * Represents the state of a player in the process of fixing their ship during gameplay.
  * This state allows players to perform specific actions: checking their ship and removing components from it.
  */
 public class BuildingShipFixState extends PlayerState {
@@ -31,9 +36,28 @@ public class BuildingShipFixState extends PlayerState {
                 "remove a component"), this::DeleteComponentCommand);
     }
 
-
+    /**
+     * If the player disconnects in this phase loses all his ship component, so he get defeated.
+     */
     @Override
     protected void automaticAction() {
+        longWait();
 
+
+        //Retrieves every component from the ship grid
+        ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
+
+        //Adds every component that was present in the ship grid to the discard area
+        for(ShipComponent component : allComponents) {
+            getPlayer().getShip().getShipDiscart().addComponent(component);
+        }
+
+        getPlayer().setHasLost(true);
+        messageBean.setPlayer(getPlayer());
+
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
+        sendMessage(null);
+
+        handleTurn();
     }
 }

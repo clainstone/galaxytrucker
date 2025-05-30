@@ -67,6 +67,7 @@ public class TurnCardState extends PlayerState {
 
                 registerEvent(LogUtils.get(EventType.CARD_EXTRACTION, formattedName), messageBean);
 
+                //Extracts all attributes from the card to save them in the attribute extractor visitor
                 card.accept(game.getAttributeExtractorVisitor());
                 messageBean.setFlightBoard(game.getFlightBoard());
                 messageBean.setAttributeExtractorVisitor(game.getAttributeExtractorVisitor());

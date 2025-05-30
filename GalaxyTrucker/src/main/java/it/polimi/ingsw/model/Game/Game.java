@@ -141,6 +141,14 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     }
 
     /**
+     * Gets the size of the active player list
+     * @return the size of the list of active players.
+     */
+    public synchronized int getActivePlayerListSize() {
+        return activePlayerList.size();
+    }
+
+    /**
      * Extracts player nicknames from the provided {@code InputCommand} object
      * and populates the {@code playerNickList} with the extracted names.
      *

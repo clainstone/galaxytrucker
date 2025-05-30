@@ -83,7 +83,8 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * based on their positions.
      *
      * @param nick           the nickname of the player who is choosing a starting position
-     * @param positionChosen the desired starting position for the player (1-based index)
+     * @param positionChosen the desired starting position for the player (1-based index): 1 means first, 2 means second
+     *                       and so on...
      * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
      */
     public void setStartingPos(String nick, int positionChosen) throws AlreadyTakenPositionException { //é necessario controllare che un giocatore non possa scegliere una posizione giá presa

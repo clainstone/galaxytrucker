@@ -81,6 +81,10 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         return this.goods;
     }
 
+    public boolean containsGoods(Goods good) {
+        return goods.contains(good);
+    }
+
     public void setGoods(ArrayList<Goods> goods) {
         this.goods = new ArrayList<>(goods);
     }
@@ -114,6 +118,11 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
      */
     public void reset() {
         this.goods = new ArrayList<>();
+    }
+
+    public void removeGoods(Goods good) {
+        if(!goods.contains(good)) throw new RuntimeException("Goods not found");
+        goods.remove(good);
     }
 
     @Override

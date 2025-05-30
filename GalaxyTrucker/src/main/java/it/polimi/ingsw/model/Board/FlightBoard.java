@@ -256,6 +256,18 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         return deckMaster;
     }
 
+
+    /**
+     * Sets the starting position for a player in the flight route. This method ensures that
+     * the position chosen is valid and not already occupied by another player. If the position
+     * is available, the player is added to the flight route, and the list of players is sorted
+     * based on their positions.
+     *
+     * @param player          the player whose starting position needs to be set: a Player instance.
+     * @param positionChosen the desired starting position for the player (1-based index): 1 means first, 2 means second
+     *                       and so on...
+     * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
+     */
     public synchronized void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
         if (!(positionChosen > 0 && positionChosen <= game.getActivePlayerList().size())) {
             throw new InvalidIndexException("Invalid attribute");
@@ -398,6 +410,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public synchronized ShipComponent removeAndGetStarterCabin(RocketColor color){
         return componentPool.removeAndGetStarterCabin(color);
     }
+
 }
 
 

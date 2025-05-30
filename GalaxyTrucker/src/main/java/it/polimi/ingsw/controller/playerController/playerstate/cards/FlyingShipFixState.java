@@ -11,11 +11,19 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
 
+/**
+ * Represents a specific state that is responsible
+ * for handling the player's ship when it needs to be fixed. During this state, the
+ * player must select a connected component of the ship to preserve, while all other
+ * disconnected components will be removed from the ship.
+ */
 public class FlyingShipFixState extends PlayerState {
 
     public FlyingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -23,22 +31,49 @@ public class FlyingShipFixState extends PlayerState {
 
         //Computes connected components of this ship.
         getPlayer().getShip().calculateConnectedComponents();
+
+
     }
 
     @Override
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.RM,
+        initializeCommand(new CommandDefinition(CommandName.CH,
                 "<x>(4-10), <y>(5-9)",
                 "select a coordinate of the branch of the ship segment you intend to preserve"), this::selectSegmentCommand);
     }
 
     @Override
     protected void automaticAction() {
+        //Selects the first disconnected branch of the ship
+        ArrayList<ArrayList<Coordinates>> components = getPlayer().getShip().getConnectedComponent();
+        if(components!=null && components.size()>1){
 
+            //Retrieves the first coordinate of the first connected component to choose that component
+            Coordinates firstCoordinate = components.getFirst().getFirst();
+            //Gets the list of coordinates of other connected components
+            ArrayList<Coordinates> toBeRemoved = coordinatesToBeRemoved(firstCoordinate);
+
+            //Removes all ship component not contained in the fragment of the ship that the player desires to keep
+            removeAllComponents(toBeRemoved);
+            messageBean.setPlayer(getPlayer());
+            sendMessage(null);
+            handleTurn();
+        }
+        else{
+            throw new RuntimeException("Invalid behavior");
+        }
     }
 
+    /**
+     * Executes the command to select a segment of a ship based on the provided input.
+     * This method interprets the player's input coordinates, validates their presence
+     * in the ship components, and removes unwanted segments. If the input is invalid,
+     * an appropriate error message is sent.
+     *
+     * @param inputCommand the command input containing the player's specified coordinates
+     */
     private void selectSegmentCommand(InputCommand inputCommand) {
         try {
             //0
@@ -58,14 +93,7 @@ public class FlyingShipFixState extends PlayerState {
                 //Removes all ship component not contained in the fragment of the ship that the player desires to keep
                 removeAllComponents(toBeRemoved);
                 messageBean.setPlayer(getPlayer());
-                String prompt = "You removed components at:";
-                StringBuilder message = new StringBuilder(prompt);
-                for(Coordinates c : toBeRemoved) {
-                    int xCord = xConverterReverse(c.getX());
-                    int yCord = yConverterReverse(c.getY());
-                    message.append("(").append(xCord).append(",").append(yCord).append(")");
-                }
-                sendMessage(message.toString());
+                sendMessage(null);
                 handleTurn();
             }
             else{
@@ -97,8 +125,7 @@ public class FlyingShipFixState extends PlayerState {
             return tmp;
         }
         else{
-            logger.error("Invalid behavior");
-            return null;
+            throw new RuntimeException("Invalid behaviour");
         }
     }
 
@@ -128,7 +155,7 @@ public class FlyingShipFixState extends PlayerState {
     /**
      * Removes all components from the player's ship at the specified coordinates.
      * Each component at the provided coordinates is set to a non-soldered state
-     * and then removed from the ship.
+     * and then removed from the ship to be put in the ship discard.
      * @param coordinates the list of coordinates on the ship where components will be removed
      */
     private void removeAllComponents(ArrayList<Coordinates> coordinates){
@@ -138,9 +165,13 @@ public class FlyingShipFixState extends PlayerState {
                 shipComponent.setIsSoldered(false);
                 getPlayer().getShip().removeComponentAt(coordinate);
                 getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
+
+                //Logs the message
+                registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xConverterReverse(coordinate.getX()), yConverterReverse(coordinate.getY())), messageBean);
             }
         } catch (InvalidIndexException | SolderedComponentException | EmptyCoordinatesException e) {
             logger.error("Invalid behavior");
+            throw new RuntimeException(e);
         }
     }
 

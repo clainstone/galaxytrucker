@@ -182,20 +182,9 @@ public class PiratesCardTurnHandler extends TurnHandler {
             if (currentCannonFire.getSize().equals(Size.BIG)) {
                 try {
 
-                    //Unsolder the component, so it can be removed
-                    ShipComponent destroyed = player.getShip().getComponentAt(coordinates);
-                    destroyed.setIsSoldered(false);
-
-                    //Removes the component at that coordinate
-                    player.getShip().removeComponentAt(coordinates);
-
-                    //Adds the removed component to the ship discard
-                    player.getShip().getShipDiscart().addComponent(destroyed);
-
                     //Updates the player
                     MessageBean messageBean = new MessageBean(player.getNickname());
-                    messageBean.setPlayer(player);
-                    messageBean.setPrompt("You lost a component at" + coordinates);
+                    removeDestroyedComponents(direction, coordinate, coordinates, "big shot", player, messageBean);
                     send(messageBean);
 
                     if (player.getShip().checkFragmentation()) {

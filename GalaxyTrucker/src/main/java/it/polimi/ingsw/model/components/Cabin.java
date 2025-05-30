@@ -239,4 +239,18 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
     public RocketColor getStarterColor() {
         return starterColor;
     }
+
+    /**
+     * Ensures that the Cabin is sufficiently prepared with the appropriate number of CrewMembers.
+     * If the list of crew members is not empty and the first crew member is an alien, the method does nothing.
+     * Otherwise, it clears the existing crew member list and adds two new CrewMember instances to it.
+     */
+    public void fullFill(){
+        if(crewMembers != null && !crewMembers.isEmpty() && crewMembers.getFirst().isAlien()) return;
+        else{
+            crewMembers.clear();
+            crewMembers.addFirst(new CrewMember());
+            crewMembers.addFirst(new CrewMember());
+        }
+    }
 }

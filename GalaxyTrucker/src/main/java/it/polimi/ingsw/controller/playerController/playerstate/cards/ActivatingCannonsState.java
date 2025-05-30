@@ -9,9 +9,15 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+/**
+ * The ActivatingCannonsState class represents a specific state in a player's turn where the player is allowed
+ * to activate his cannons.
+ */
 public class ActivatingCannonsState extends PlayerState {
 
     public ActivatingCannonsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -29,16 +35,22 @@ public class ActivatingCannonsState extends PlayerState {
                 "",
                 "stop activating your cannons"), this::stopActivatingCannons);
     }
-    
 
-    
+
+    /**
+     * Stops the activation of cannons for the current player.
+     * @param command the input command
+     */
     private void stopActivatingCannons(InputCommand command) {
-        sendMessage("You stopped activating your cannons");
+        registerEvent(LogUtils.get(EventType.STOP, "activating cannons"), messageBean);
+        sendMessage(null);
         handleTurn();
     }
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        stopActivatingCannons(null);
     }
 }

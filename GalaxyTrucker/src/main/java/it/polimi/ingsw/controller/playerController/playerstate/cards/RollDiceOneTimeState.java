@@ -7,6 +7,8 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -29,13 +31,18 @@ public class RollDiceOneTimeState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-
+        //If this player is the leader and need to roll the dice, he can do it. Otherwise, the game could
+        //have remained blocked in this state.
+        longWait();
+        rollDiceCommand(null);
     }
 
     private void rollDiceCommand(InputCommand inputCommand) {
         game.getFlightBoard().rollDice();
         messageBean.setFlightBoard(game.getFlightBoard());
-        sendMessage("You rolled the dice, the result is: " + game.getFlightBoard().getDiceValue());
+        registerEvent(LogUtils.get(EventType.ROLL_DICE, game.getFlightBoard().getDiceValue()), messageBean);
+        messageBean.setPromptForAll(true);
+        sendMessage(getPlayer().getNickname() + " " + LogUtils.get(EventType.ROLL_DICE, game.getFlightBoard().getDiceValue()));
         try {
             gameController.getBarrier().await();
         } catch (InterruptedException | BrokenBarrierException e) {

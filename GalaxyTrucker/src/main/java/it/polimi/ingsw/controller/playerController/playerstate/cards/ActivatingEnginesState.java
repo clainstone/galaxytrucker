@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -9,9 +8,14 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+/**
+ * Represents the state in which a player needs to activate engines of his ship.
+ */
 public class ActivatingEnginesState extends PlayerState {
 
     public ActivatingEnginesState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -32,9 +36,18 @@ public class ActivatingEnginesState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        stopActivatingEngineCommand(null);
     }
-    
+
+    /**
+     * Activates the ship's engine using the specified engine and battery coordinates provided
+     * through the input command.
+     *
+     * @param inputCommand the input command containing the attributes for engine and battery
+     *                     coordinates
+     */
     private void activateEngineCommand(InputCommand inputCommand){
         try{
 
@@ -57,15 +70,22 @@ public class ActivatingEnginesState extends PlayerState {
             getPlayer().getShip().activateEngine(new Coordinates(xEngine, yEngine), new Coordinates(xBattery, yBattery));
 
             messageBean.setPlayer(getPlayer());
-            sendMessage("You activated the Engines at " + xEngineExt + " and " + yEngineExt);
+            registerEvent(LogUtils.get(EventType.ACTIVATE_ENGINE, xEngineExt, yEngineExt, xBatteryExt, yBatteryExt), messageBean);
+            sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             sendErrorMessage(e.getMessage());
         } catch(NumberFormatException | IndexOutOfBoundsException e){}
         sendErrorMessage("Invalid attributes");
     }
-    
+
+    /**
+     * Stops the activation process for the ship's engines and transitions
+     * to the next turn.
+     * @param inputCommand the input command
+     */
     private void stopActivatingEngineCommand(InputCommand inputCommand){
-        sendMessage("You stopped activating your engines");
+        registerEvent(LogUtils.get(EventType.STOP, "activating engines"), messageBean);
+        sendMessage(null);
         handleTurn();
     }
 }

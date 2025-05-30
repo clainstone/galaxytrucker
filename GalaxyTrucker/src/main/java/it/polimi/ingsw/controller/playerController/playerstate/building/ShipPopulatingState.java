@@ -1,25 +1,21 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.components.Battery;
 import it.polimi.ingsw.model.components.Cabin;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 /**
  * Represents the state of the player when they are populating a ship with human crew members
@@ -48,7 +44,7 @@ public class ShipPopulatingState extends PlayerState {
 
         //Level two actions----------------------------------------------
 
-        if(!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
                 "<x>(4-10), <y>(5-9), <color>(p|b)",
                 "place an alien"), this::addAlienCommand);
 
@@ -56,6 +52,22 @@ public class ShipPopulatingState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        longWait();
+
+        //Populates the ship only with humans, then pass the turn
+        getPlayer().getShip().populateShipWithHumans();
+        registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
+        sendMessage(null);
+        if (checkMembers()) {
+
+            //Initialize a new message bean
+            messageBean = new MessageBean();
+            fillBatteries();
+            registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
+            handleTurn();
+        } else {
+            throw new RuntimeException("The ship should be fulfilled now");
+        }
 
     }
 
@@ -79,7 +91,8 @@ public class ShipPopulatingState extends PlayerState {
 
             game.getShipByPlayer(getPlayer()).addHumanAt(new Coordinates(x, y));
             messageBean.setPlayer(getPlayer());
-            sendMessage("You correctly added a human to the ship");
+            registerEvent(LogUtils.get(EventType.ADD_HUMAN, xExt, yExt), messageBean);
+            sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
             sendErrorMessage(e.getMessage());
@@ -91,6 +104,7 @@ public class ShipPopulatingState extends PlayerState {
 
     /**
      * Adds an alien to a specified position on the ship based on the provided input command.
+     *
      * @param inputCommand the input command containing attributes that specify the coordinates
      *                     (x, y) and the color of the alien to be added
      */
@@ -108,14 +122,14 @@ public class ShipPopulatingState extends PlayerState {
             AlienColor alienColor = colorParser(inputCommand.getAttributesList().get(2));
             if ((alienColor.equals(AlienColor.BROWN) && !isBrownAlienPresent) || (alienColor.equals(AlienColor.PURPLE) && !isPurpleAlienPresent)) {
                 game.getShipByPlayer(getPlayer()).addAlienAt(new Coordinates(x, y), alienColor);
-                if(alienColor.equals(AlienColor.PURPLE)) {
+                if (alienColor.equals(AlienColor.PURPLE)) {
                     isPurpleAlienPresent = true;
-                }
-                else {
+                } else {
                     isBrownAlienPresent = true;
                 }
                 messageBean.setPlayer(getPlayer());
-                sendMessage("You correctly added a alien to the ship");
+                registerEvent(LogUtils.get(EventType.ADD_ALIEN, alienColor.toString(), xExt, yExt), messageBean);
+                sendMessage(null);
             } else {
                 sendErrorMessage("You already have that alien");
             }
@@ -132,15 +146,16 @@ public class ShipPopulatingState extends PlayerState {
      * If all cabins in the ship are fully occupied, the process is ended,
      * a success message is sent to the player, and the turn is handled.
      * Otherwise, it notifies the player about the insufficient number of humans.
+     *
      * @param inputCommand the input command sent by the player.
      */
     private void stopCommand(InputCommand inputCommand) {
-        if(checkMembers()){
+        if (checkMembers()) {
             fillBatteries();
-            sendMessage("You ended populating your ship");
+            registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
+            sendMessage(null);
             handleTurn();
-        }
-        else{
+        } else {
             sendMessage("Not enough humans");
         }
     }
@@ -160,12 +175,13 @@ public class ShipPopulatingState extends PlayerState {
 
     /**
      * Checks whether all cabins in the current player's ship are fully occupied.
+     *
      * @return {@code true} if all cabins are full, {@code false} otherwise
      */
-    private boolean checkMembers(){
+    private boolean checkMembers() {
         ArrayList<Cabin> cabins = game.getShipByPlayer(getPlayer()).getCabins();
-        for(Cabin cabin : cabins){
-            if(!cabin.isFull()) return false;
+        for (Cabin cabin : cabins) {
+            if (!cabin.isFull()) return false;
         }
         return true;
     }
@@ -173,7 +189,7 @@ public class ShipPopulatingState extends PlayerState {
     /**
      * Refills all the batteries of the player's ship to their maximum charge.
      */
-    private void fillBatteries(){
+    private void fillBatteries() {
         getPlayer().getShip().fillBatteries();
     }
 

@@ -11,7 +11,8 @@ import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 /**
- * Represents the state of a player who is in the process of checking their ship during the game.
+ * The ShipCheckState class represents the state of a player when they are checking
+ * errors of their ship in the game.
  */
 public class ShipCheckState extends PlayerState {
 
@@ -30,6 +31,8 @@ public class ShipCheckState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        longWait();
+
         CheckShipCommand(null);
     }
 

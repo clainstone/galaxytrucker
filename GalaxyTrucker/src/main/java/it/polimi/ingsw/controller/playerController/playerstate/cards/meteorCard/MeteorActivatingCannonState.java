@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -12,11 +11,17 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
 
+/**
+ * This state allows the player to activate their cannons to protect against incoming meteors
+ * or stop the activation process and evaluate the effects of cannon performance.
+ */
 public class MeteorActivatingCannonState extends PlayerState {
     private final Direction shotDirection;
     private final int shotCoordinate;
@@ -37,15 +42,15 @@ public class MeteorActivatingCannonState extends PlayerState {
                 "activate your cannons"), this::activateCannonCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
-                "stop activating your cannons"), this::stopActivatingCannons);
+                "stop activating your cannons"), this::stopActivatingCannonsCommand);
     }
 
     /**
-     * Stops the activation process of the cannons by determining if a shot has hit a target,
+     * Stops the activation process of the cannons by determining if a shot has hit a target
      * if the ship is protected by active cannons.
      * @param inputCommand the command received.
      */
-    private void stopActivatingCannons(InputCommand inputCommand) {
+    private void stopActivatingCannonsCommand(InputCommand inputCommand) {
         try {
 
             //Gets the protected coordinate by cannons given the direction of the meteor
@@ -59,33 +64,33 @@ public class MeteorActivatingCannonState extends PlayerState {
                 if(protectedCoordinates.contains(shotCoordinate)){
                    //Cannon worked correctly and destroyed the meteor.
                     messageBean.setPlayer(getPlayer());
-                    sendMessage("Your ship has not been hit");
+                    registerEvent(LogUtils.get(EventType.MISSED_SHOT, "big meteor", shotCoordinate, shotDirection), messageBean);
+                    sendMessage("Your ship has not been hit by meteor coming from " + shotCoordinate + " and " + shotDirection + " direction");
                     handleTurn();
                 }
 
                 else{
                     //KO
-                    shipComponent.setIsSoldered(false);
-                    getPlayer().getShip().removeComponentAt(coordinates);
-                    getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
-                    messageBean.setPlayer(getPlayer());
+                    removeDestroyedComponents(shotDirection, shotCoordinate, coordinates, "big meteor");
+
                     if(getPlayer().getShip().checkFragmentation()){
-                        sendMessage("You ship has been fragmented");
+                        //Ship has been fragmented
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
                     }
                     else{
                         messageBean.setPlayer(getPlayer());
-                        sendMessage("Your ship has not been fragmented");
                         handleTurn();
                     }
                 }
             }
             else{
                 logger.error("Invalid behaviour");
+                throw new RuntimeException();
             }
         }
         catch(InvalidIndexException | EmptyCoordinatesException | SolderedComponentException e) {
             logger.error("This should not happen");
+            throw new RuntimeException();
         }
     }
 
@@ -93,6 +98,9 @@ public class MeteorActivatingCannonState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        //Does nothing
+        stopActivatingCannonsCommand(null);
     }
 }

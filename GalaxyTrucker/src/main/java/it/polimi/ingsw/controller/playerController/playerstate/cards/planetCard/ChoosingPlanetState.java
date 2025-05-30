@@ -7,6 +7,8 @@ import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -34,7 +36,10 @@ public class ChoosingPlanetState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        //Automatically decides not to land
+        longWait();
 
+        stopChoosingPlanetCommand(null);
     }
 
     /**
@@ -61,7 +66,8 @@ public class ChoosingPlanetState extends PlayerState {
                     planetMap.put(index, null);
                     messageBean.setPlayer(getPlayer());
                     messageBean.setGameContextBean(gameContextBean);
-                    sendMessage("You correctly landed on a planet");
+                    registerEvent(LogUtils.get(EventType.LANDED_ON_PLANET, indexExt), messageBean);
+                    sendMessage(null);
                     handleTurn();
                 } else {
                     sendErrorMessage("You can't land on that planet");
@@ -80,7 +86,8 @@ public class ChoosingPlanetState extends PlayerState {
      * @param inputCommand the input command object
      */
     private void stopChoosingPlanetCommand(InputCommand inputCommand) {
-        sendMessage("You decided to not land on a planet");
+        registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "a planet"), messageBean);
+        sendMessage(null);
         handleTurn();
     }
 

@@ -11,6 +11,8 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -18,6 +20,10 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the removal of crew members from every interconnected cabin. This state is necessary for the game logic
+ * of the Epidemic card.
+ */
 public class RemovingCrewEpidemicState extends PlayerState {
     private ArrayList<Cabin> nonEmptyConnectedCabins;
 
@@ -25,6 +31,8 @@ public class RemovingCrewEpidemicState extends PlayerState {
         super(game, playerFiniteStateMachine, playerStateName);
          nonEmptyConnectedCabins = getPlayer().getShip().getCommunicatingCabins().stream().filter((el)->!el.isEmpty()).collect(Collectors.toCollection(ArrayList::new)
         );
+
+         //It is checked by the turn handler
         if(nonEmptyConnectedCabins.isEmpty()) logger.error("Invalid behaviour");
     }
 
@@ -35,6 +43,33 @@ public class RemovingCrewEpidemicState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove crew member"), this::removeCrewMemberCommand);
     }
 
+    @Override
+    protected void automaticAction() {
+
+        //Removes a crew member from every interconnected cabin.
+        for(Cabin cabin : nonEmptyConnectedCabins) {
+            Coordinates coordinates = cabin.getCoordinates();
+            try {
+                getPlayer().getShip().removeCrewMember(coordinates);
+            } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
+                throw new RuntimeException("This automatic action should not throw an exception");
+            }
+            registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
+        }
+        registerEvent(LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"), messageBean);
+        messageBean.setPlayer(getPlayer());
+        sendMessage(null);
+
+        handleTurn();
+    }
+
+    /**
+     * Processes a command to remove a crew member from a specified cabin.
+     * The cabin is identified by its coordinates provided as attributes of the {@code inputCommand}.
+     * Performs validation to ensure the coordinates are valid and correspond to a connected cabin.
+     *
+     * @param inputCommand the command containing the attributes (x, y coordinates) specifying the cabin location
+     */
     private void removeCrewMemberCommand(InputCommand inputCommand) {
         try{
 
@@ -52,13 +87,14 @@ public class RemovingCrewEpidemicState extends PlayerState {
 
                 messageBean.setPlayer(getPlayer());
 
-                messageBean.setPrompt("You removed crew member at "+new Coordinates(x,y));
+                registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(x), yConverterReverse(y)), messageBean);
                 if(nonEmptyConnectedCabins.isEmpty()){
-                    sendMessage("You removed all crew members from interconnected cabins");
+                    registerEvent(LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"), messageBean);
+                    sendMessage("You" + LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"));
                     handleTurn();
                 }
                 else{
-                    sendMessage("");
+                    sendMessage(null);
                 }
             }
             else{
@@ -73,6 +109,13 @@ public class RemovingCrewEpidemicState extends PlayerState {
         }
     }
 
+    /**
+     * Checks if the given coordinates correspond to a connected cabin.
+     * Iterates through the list of non-empty connected cabins and compares their coordinates with the specified input.
+     *
+     * @param coordinates the coordinates to check for a connected cabin
+     * @return true if the coordinates match a connected cabin, false otherwise
+     */
     private boolean isAConnectedCabin(Coordinates coordinates) {
         for(Cabin cabin : nonEmptyConnectedCabins) {
             if(cabin.getCoordinates().equals(coordinates)) {
@@ -82,6 +125,13 @@ public class RemovingCrewEpidemicState extends PlayerState {
         return false;
     }
 
+    /**
+     * Removes a cabin from the list of non-empty connected cabins based on the given coordinates.
+     * Iterates through the list of connected cabins and identifies the cabin matching the specified coordinates.
+     * If such a cabin is found, it is removed from the list.
+     *
+     * @param coordinates the coordinates of the cabin to be removed
+     */
     private void removeFromConnectedCabin(Coordinates coordinates) {
         Cabin foundCabin=null;
         for(Cabin cabin : nonEmptyConnectedCabins) {
@@ -94,8 +144,5 @@ public class RemovingCrewEpidemicState extends PlayerState {
     }
 
 
-    @Override
-    protected void automaticAction() {
 
-    }
 }

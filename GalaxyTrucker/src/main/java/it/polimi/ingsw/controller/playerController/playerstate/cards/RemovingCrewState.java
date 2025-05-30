@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -10,11 +9,19 @@ import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
-import java.util.NoSuchElementException;
+import java.util.ArrayList;
 
+/**
+ * Represents a state in which the player is tasked with removing a specified number of crew members
+ * from their ship.
+ * The state provides functionality to handle commands related to removing crew members and ensures
+ * that the correct number of removals is executed.
+ */
 public class RemovingCrewState extends PlayerState {
 
     private int crewToRemove;
@@ -31,6 +38,13 @@ public class RemovingCrewState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove crew member"), this::removeCrewMemberCommand);
     }
 
+    /**
+     * Processes the command to remove a crew member from the player's ship at the specified
+     * coordinates.
+     *
+     * @param inputCommand the command containing the attributes (x and y coordinates)
+     *                     that specify the location of the crew member to be removed
+     */
     private void removeCrewMemberCommand(InputCommand inputCommand) {
         try {
 
@@ -42,23 +56,23 @@ public class RemovingCrewState extends PlayerState {
             int yExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
             int y = yConverter(yExt);
 
-            getPlayer().getShip().removeCrewMember(new Coordinates(x,y));
+            getPlayer().getShip().removeCrewMember(new Coordinates(x, y));
             getPlayer().decreaseCrewMemberToRemove();
             crewToRemove--;
             messageBean.setPlayer(getPlayer());
-            if(crewToRemove == 0){
-                sendMessage("You removed all required crew members");
+            registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xExt, yExt), messageBean);
+            if (crewToRemove == 0) {
+                sendMessage("You " + LogUtils.get(EventType.STOP, "removing crew members"));
                 handleTurn();
-            }
-            else if(crewToRemove < 0){
+            } else if (crewToRemove < 0) {
                 logger.error("Crew members cannot be negative");
+                throw new RuntimeException("Crew members cannot be negative");
+            } else {
+                sendMessage(null);
             }
-            else{
-                sendMessage("You removed a crew member at" + new Coordinates(xConverterReverse(x),yConverterReverse(y)));
-            }
-        } catch (InvalidIndexException | EmptyCoordinatesException  | NotFoundException e) {
+        } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             sendErrorMessage(e.getMessage());
-        }catch(NumberFormatException | IndexOutOfBoundsException e){
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
         }
 
@@ -67,6 +81,14 @@ public class RemovingCrewState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-
+        //Removes the specified number of crew members from the ship.
+        ArrayList<Coordinates> crewRemoved = getPlayer().getShip().removeCrewMembers(crewToRemove);
+        for (Coordinates coordinates : crewRemoved) {
+            registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
+        }
+        messageBean.setPlayer(getPlayer());
+        registerEvent(LogUtils.get(EventType.STOP, "removing crew members"), messageBean);
+        sendMessage(null);
+        handleTurn();
     }
 }

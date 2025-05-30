@@ -1,7 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -17,11 +16,15 @@ import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.util.ArrayList;
+
 /**
- * Represents the state of a player their hand is empty
+ * Represents the state of a player when his hand is empty
  * during the ship-building phase. In this state, the player can perform actions such
  * as drawing new ship components (either covered or uncovered), placing their rocket to
  * signify completion of their ship, or interacting with their partially built ship by
@@ -77,7 +80,23 @@ public class EmptyHandState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-        //nothing to perform if the player is disconnected
+        longWait();
+
+        //Retrieves every component from the ship grid
+        ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
+
+        //Adds every component that was present in the ship grid to the discard area
+        for (ShipComponent component : allComponents) {
+            getPlayer().getShip().getShipDiscart().addComponent(component);
+        }
+
+        getPlayer().setHasLost(true);
+        messageBean.setPlayer(getPlayer());
+
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
+        sendMessage(null);
+
+        handleTurn();
     }
 
     /**
@@ -92,14 +111,17 @@ public class EmptyHandState extends PlayerState {
         Player player = getPlayer();
         try {
             ShipComponent shipComponent = game.getFlightBoard().uncoverCoveredComponent();
+
+            //Solders the last placed component
             player.solderLastPlacedComponent();
             player.getPlayerHand().setCurrentTile(shipComponent);
             messageBean.setPlayer(player);
             messageBean.setDrawnCoveredTile(shipComponent);
-            sendMessage("You have uncovered " + shipComponent.getName() + " tile");
+            registerEvent(LogUtils.get(EventType.DRAW_COVERED_CARD, shipComponent.getName().replace("_", " ")), messageBean);
+            sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (EmptyComponentPoolException e) {
-            sendMessage(e.getMessage());
+            sendErrorMessage(e.getMessage());
         }
     }
 
@@ -118,7 +140,7 @@ public class EmptyHandState extends PlayerState {
         int id;
         try {
 
-            //Represents the id of the cards
+            //Represents the id of the card
             //0(tiles id are 1-based, conversion is not necessary)
             id = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
@@ -128,7 +150,8 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(player);
             messageBean.setDrawnUncoveredTile(shipComponent);
             player.solderLastPlacedComponent();
-            sendMessage("You have uncovered " + shipComponent.getName() + " tile");
+            registerEvent(LogUtils.get(EventType.DRAW_UNCOVERED_CARD, shipComponent.getName().replace("_", " ")), messageBean);
+            sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (IndexOutOfBoundsException | NumberFormatException | InvalidIndexException e) {
             sendErrorMessage("Invalid attributes");
@@ -166,7 +189,8 @@ public class EmptyHandState extends PlayerState {
                             playerHand.setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            sendMessage("You have taken the first deck");
+                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "first"), messageBean);
+                            sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
                             sendErrorMessage("You can't watch now this deck");
@@ -179,7 +203,8 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            sendMessage("You have taken the second deck");
+                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "second"), messageBean);
+                            sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
                             sendErrorMessage("You can't watch now this deck");
@@ -192,7 +217,8 @@ public class EmptyHandState extends PlayerState {
                             getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
                             messageBean.setPlayer(getPlayer());
                             messageBean.setGameContextBean(gameContextBean);
-                            sendMessage("You have taken the third deck");
+                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "third"), messageBean);
+                            sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
                             sendErrorMessage("You can't watch now this deck");
@@ -246,7 +272,9 @@ public class EmptyHandState extends PlayerState {
             ship.setComponentAt(coordinates, component);
             getPlayer().setLastPlacedComponent(component);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You have placed " + component.getName() + " component");
+
+            registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
+            sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
         } catch (BusyException | InvalidIndexException e) {
@@ -282,7 +310,8 @@ public class EmptyHandState extends PlayerState {
             shipComponent = ship.removeComponentAt(coordinates);
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You removed the component, now is back in your hand");
+            registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
+            sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
@@ -333,7 +362,8 @@ public class EmptyHandState extends PlayerState {
                 Coordinates coordinates = new Coordinates(x, y);
                 ship.rotateComponentAt(coordinates, direction, angle);
                 messageBean.setPlayer(getPlayer());
-                sendMessage("You rotated " + direction.toString() + " " + angle);
+                registerEvent(LogUtils.get(EventType.ROTATE_COMPONENT, xExt, yExt, angle), messageBean);
+                sendMessage(null);
             }
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
@@ -354,10 +384,10 @@ public class EmptyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                sendAsynchronousMessage("Timer has elapsed");
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
                 playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
             } else {
-                sendAsynchronousMessage("Timer elapsed, but it's not on the last slot");
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
             }
         }
     }

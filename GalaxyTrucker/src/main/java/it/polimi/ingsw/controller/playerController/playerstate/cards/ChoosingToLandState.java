@@ -40,6 +40,12 @@ public class ChoosingToLandState extends PlayerState {
                 "now you can decide to land"), this::chooseToLandCommand);
     }
 
+    /**
+     * Processes the decision to land on an abandoned ship or station based on the player's input.
+     * The method evaluates the player's ability to land
+     *
+     * @param inputCommand the input command provided by the player
+     */
     private void chooseToLandCommand(InputCommand inputCommand) {
         getPlayer().setDecidedToLand(false);
         try {

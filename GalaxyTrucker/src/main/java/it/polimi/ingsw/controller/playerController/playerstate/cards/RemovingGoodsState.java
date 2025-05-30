@@ -13,11 +13,18 @@ import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.LoadType;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
 import java.util.ArrayList;
 
+/**
+ * Represents the state where the player is tasked with
+ * removing goods from his ship. This state focuses on handling the removal of specified
+ * goods based on their value (needs to be removed only the most valuable goods).
+ */
 public class RemovingGoodsState extends PlayerState {
 
     private final ArrayList<Goods> goodsToBeRemoved;
@@ -25,6 +32,7 @@ public class RemovingGoodsState extends PlayerState {
     public RemovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         goodsToBeRemoved = getPlayer().getMostValuableGoods();
+
     }
 
     @Override
@@ -34,6 +42,26 @@ public class RemovingGoodsState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM, "<index>,<x>(4-10), <y>(5-9)", "remove a good"), this::removeGoodCommand);
     }
 
+    @Override
+    protected void automaticAction() {
+        //Removes all goods
+        ArrayList<Coordinates> goodsRemoved = getPlayer().getShip().removeGoods(goodsToBeRemoved);
+        for(Coordinates coordinates : goodsRemoved){
+            registerEvent(LogUtils.get(EventType.REMOVED_GOOD, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
+        }
+        registerEvent(LogUtils.get(EventType.STOP, "removing goods"), messageBean);
+        messageBean.setPlayer(getPlayer());
+        sendMessage(null);
+        handleTurn();
+    }
+
+    /**
+     * Removes a specific good located in a designated cargo bay of the player's ship.
+     * The command verifies if the chosen ship component is a cargo bay and whether the good
+     * is flagged for removal
+     *
+     * @param inputCommand the input command containing the details for the removal operation
+     */
     private void removeGoodCommand(InputCommand inputCommand) {
         try{
 
@@ -58,13 +86,15 @@ public class RemovingGoodsState extends PlayerState {
                     getPlayer().removeGoodToBeRemoved(good);
                     getPlayer().getShip().removeGoodAt(new Coordinates(x,y), index);
                     messageBean.setPlayer(getPlayer());
-                    sendMessage("You removed good at" + new Coordinates(x,y));
+                    registerEvent(LogUtils.get(EventType.REMOVED_GOOD, xExt, yExt), messageBean);
+                    sendMessage(null);
                     if(goodsToBeRemoved.isEmpty()){
+                        registerEvent(LogUtils.get(EventType.STOP, "removing goods"), messageBean);
                         handleTurn();
                     }
                 }
                 else{
-                    sendMessage("This not a most valuable good");
+                    sendErrorMessage("This not a most valuable good");
                 }
 
             }
@@ -80,8 +110,5 @@ public class RemovingGoodsState extends PlayerState {
         }
     }
 
-    @Override
-    protected void automaticAction() {
 
-    }
 }

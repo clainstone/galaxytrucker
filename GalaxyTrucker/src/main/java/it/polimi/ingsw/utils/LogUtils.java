@@ -11,13 +11,14 @@ public class LogUtils {
      * Each template is associated with a specific {@link EventType} and can contain
      * format specifiers for dynamic content.
      */
-    private static HashMap<EventType, String> FORMATTED_TEMPLATES;
+    private static final HashMap<EventType, String> FORMATTED_TEMPLATES = new HashMap<>();
 
-    /**
+    /*
      * Static initializer block that populates the template map with predefined formats
      * for various event types.
      */
     static{
+        FORMATTED_TEMPLATES.put(EventType.GENERIC, "%s");
         FORMATTED_TEMPLATES.put(EventType.RECEIVING_TURN, "received the turn");
         FORMATTED_TEMPLATES.put(EventType.DECIDED_TO_LAND, "decide to land on %s");
         FORMATTED_TEMPLATES.put(EventType.DECIDED_NOT_TO_LAND, "decide not to land on %s");
@@ -27,6 +28,39 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
         FORMATTED_TEMPLATES.put(EventType.SELECT_ROCKET_COLOR, "selected %s rocket color");
         FORMATTED_TEMPLATES.put(EventType.SAYED_START, "sayed start, the game has started");
+        FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_BUILDING, "lose all his components because disconnected while building the ship");
+        FORMATTED_TEMPLATES.put(EventType.SET_TILE, "sets a tile in %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.BOOK_COMPONENT, "books a component");
+        FORMATTED_TEMPLATES.put(EventType.LEAVE_COMPONENT, "put back a component in the heap of uncovered tiles");
+        FORMATTED_TEMPLATES.put(EventType.DISCARD_DECK, "left the %s deck");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.DRAW_COVERED_CARD, "drew a covered tile: %s");
+        FORMATTED_TEMPLATES.put(EventType.DRAW_UNCOVERED_CARD, "drew an uncovered tile: %s");
+        FORMATTED_TEMPLATES.put(EventType.PEEK_PILE, "peeks the %s pile of cards");
+        FORMATTED_TEMPLATES.put(EventType.REMOVE_COMPONENT, "removed a component from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ROTATE_COMPONENT, "rotated a component at %d %d position by %d degrees");
+        FORMATTED_TEMPLATES.put(EventType.PLACE_ROCKET, "placed the rocket in the %sº position");
+        FORMATTED_TEMPLATES.put(EventType.ADD_HUMAN, "added a human at %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ADD_ALIEN, "added an alien of %s color at %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.STOP, "decided to stop %s");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_START, "started a new timer at position %d");
+        FORMATTED_TEMPLATES.put(EventType.DISCONNECTION, "disconnected from the game");
+        FORMATTED_TEMPLATES.put(EventType.RECONNECTION, "reconnected to the game");
+        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_CANNON, "activated a double cannon at position %d %d using a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.MISSED_SHOT, "has been missed by a %s coming from %d coordinate and %s direction");
+        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming from %d coordinate and %s direction");
+        FORMATTED_TEMPLATES.put(EventType.LANDED_ON_PLANET, "landed on the %dº planet");
+        FORMATTED_TEMPLATES.put(EventType.MOVED_GOOD, "moved a %s good to %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.REMOVED_GOOD, "removed a %s good from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_ENGINE, "activated a double engine at position %d %d using a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_SHIELD, "activated a shield at position %d %d using a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.EXPOSED_CONNECTORS_CALCULATION, "calculated %d exposed connectors");
+        FORMATTED_TEMPLATES.put(EventType.REMOVE_BATTERY, "removed a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.REMOVE_CREW_MEMBER, "removed a crew member from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ROLL_DICE, "rolled two dices, their sum is %d");
+
+
     }
 
     /**

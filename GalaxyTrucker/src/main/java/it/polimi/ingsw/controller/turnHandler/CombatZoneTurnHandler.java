@@ -318,20 +318,9 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 if (currentCannonFire.getSize().equals(Size.BIG)) {
                     try {
 
-                        //Unsolder the component, so it can be removed
-                        ShipComponent destroyed = playerInTurn.getShip().getComponentAt(coordinates);
-                        destroyed.setIsSoldered(false);
-
-                        //Removes the component at that coordinate
-                        playerInTurn.getShip().removeComponentAt(coordinates);
-
-                        //Adds the removed component to the ship discard
-                        playerInTurn.getShip().getShipDiscart().addComponent(destroyed);
-
                         //Updates the player
                         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                        messageBean.setPlayer(playerInTurn);
-                        messageBean.setPrompt("You lost a component at" + coordinates);
+                        removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
                         send(messageBean);
 
                         if (playerInTurn.getShip().checkFragmentation()) {

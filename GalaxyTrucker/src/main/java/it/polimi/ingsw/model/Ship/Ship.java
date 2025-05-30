@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
-import it.polimi.ingsw.model.Crew.*;
 import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,22 +17,36 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Enum to represent the color of a Node during the BFS algorithm.
+ * WHITE = not visited, GREY = visiting, BLACK = visited.
+ * Used in FragmentationChecker.
+ *
+ * @author Alessandro Palliccia
+ */
+@JsonIgnoreType
+enum NodeColor {
+    WHITE,
+    GREY,
+    BLACK
+}
+
 public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    private static final Logger logger = LogManager.getLogger(Ship.class);
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
     private MyLock lock;
-
     /**
      * Represents a collection of connected components within a graph structure.
      * Each connected component is represented as an ArrayList of coordinate objects.
      */
     private ArrayList<ArrayList<Coordinates>> connectedComponents;
-    private static final Logger logger = LogManager.getLogger(Ship.class);
 
     public Ship() {
         lock = new MyLock();
     }
+
     public Ship(MyLock lock, boolean isTrialGame) {
         this.lock = lock;
         this.shipGrid = new ShipGrid(isTrialGame);
@@ -56,6 +70,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     private ArrayList<ArrayList<Coordinates>> copyConnectedComponents() {
         ArrayList<ArrayList<Coordinates>> copy = new ArrayList<>();
         for (ArrayList<Coordinates> component : connectedComponents) {
@@ -63,14 +78,17 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
         }
         return copy;
     }
+
     @Override
     public void toDTO() {
         //There are no dto attributes
     }
+
     @Override
     public void toEntity() {
         shipGrid.toEntity();
     }
+
     public MyLock getLock() {
         return lock;
     }
@@ -78,6 +96,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<ShipError> getErrorList() {
         return errorList;
     }
+
     /**
      * Retrieves the reference to the list of battery containers
      *
@@ -87,6 +106,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Battery> getBatteries() {
         return shipGrid.getBatteries();
     }
+
     /**
      * Retrieves the reference to the list of engines
      *
@@ -96,6 +116,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Engine> getEngines() {
         return shipGrid.getEngines();
     }
+
     /**
      * Retrieves the reference to the list of cabins
      *
@@ -105,6 +126,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Cabin> getCabins() {
         return shipGrid.getCabins();
     }
+
     /**
      * Retrieves the reference to the list of cannons
      *
@@ -114,6 +136,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Cannon> getCannons() {
         return shipGrid.getCannons();
     }
+
     /**
      * Retrieves the reference to the list of shields
      *
@@ -123,6 +146,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Shield> getShields() {
         return shipGrid.getShields();
     }
+
     /**
      * Retrieves the reference to the list of cargo bayes
      *
@@ -160,6 +184,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             new FragmentationChecker(this, errorList).start();
         }
     }
+
     /**
      * This method is used to check if a component is causing an AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR.
      *
@@ -223,6 +248,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing a CONNECTOR_MISMATCH AssemblyErrorType .
      *
@@ -286,6 +312,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an ENGINE_BLOCKED AssemblyErrorType.
      *
@@ -309,6 +336,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an ENGINE_WRONG_DIRECTION AssemblyErrorType.
      *
@@ -324,6 +352,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an CANNON_BLOCKED AssemblyErrorType.
      *
@@ -379,6 +408,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             }
         }
     }
+
     /**
      * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType.
      *
@@ -457,6 +487,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return numOfExsposedConnectors;
         }
     }
+
     /**
      * Retrieves the ship grid associated with this ship.
      *
@@ -465,6 +496,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ShipGrid getShipGrid() {
         return shipGrid;
     }
+
     /**
      * Retrieves the ship discard associated with this ship
      *
@@ -485,6 +517,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return errorList.isEmpty();
         }
     }
+
     /**
      * Sets a ship component at the specified coordinates on the ship's grid.
      * This method first validates if the provided coordinates are within the bounds of the grid.
@@ -503,6 +536,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.setComponentAt(coordinates, component);
         }
     }
+
     /**
      * Retrieves the ship component located at the specified coordinates.
      *
@@ -521,6 +555,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             throw new EmptyCoordinatesException("Empty coordinates");
         }
     }
+
     /**
      * Removes a ship component located at the specified coordinates from the ship's configuration.
      *
@@ -535,6 +570,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.removeComponentAt(coordinates);
         }
     }
+
     /**
      * Rotates the component at the specified coordinates by the given angle in the specified direction.
      * Rotation is only possible if a component exists at the coordinates and is not soldered.
@@ -552,6 +588,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.rotateComponentAt(coordinates, direction, angle);
         }
     }
+
     /**
      * Retrieves the total number of components present in the ship's grid.
      *
@@ -563,6 +600,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getNumOfComponents();
         }
     }
+
     /**
      * Adds a human crew member at the specified coordinates on the ship's grid.
      *
@@ -573,6 +611,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.addHumanAt(coordinates);
         }
     }
+
     /**
      * Adds an alien of the specified color at the given coordinates on the ship's grid.
      *
@@ -587,6 +626,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.addAlienAt(coordinates, alienColor);
         }
     }
+
     /**
      * Adds a good object at the specified coordinates on the ship's grid.
      *
@@ -601,6 +641,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.addGoodAt(coordinates, good);
         }
     }
+
     /**
      * Removes a specific good from a cargo bay located at the specified coordinates on the ship grid.
      * If the component at the given coordinates is a cargo bay containing goods, the good at the specified
@@ -617,6 +658,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.removeGoodAt(coordinates, index);
         }
     }
+
     /**
      * Fills all the batteries of the ship to their maximum charge.
      */
@@ -625,6 +667,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.fillBatteries();
         }
     }
+
     /**
      * Returns the total number of crew members currently present in the ship.
      *
@@ -636,6 +679,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getNumOfCrewMembers();
         }
     }
+
     /**
      * Determines whether a shot in the specified direction and coordinate hits a target
      * on the ship's grid.
@@ -650,6 +694,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.isHitShot(direction, coordinate);
         }
     }
+
     /**
      * Checks for fragmentation in the current ship and updates the error map accordingly.
      *
@@ -663,6 +708,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return !tmp.isEmpty();
         }
     }
+
     /**
      * Calculates the firepower of the ship based on its grid configuration.
      *
@@ -673,6 +719,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calculateFirePower();
         }
     }
+
     /**
      * Calculates and returns the engine power of the ship.
      *
@@ -683,6 +730,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calculateEnginePower();
         }
     }
+
     /**
      * Activates the shield of the ship using coordinates of the engine and battery components.
      *
@@ -697,6 +745,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
         }
     }
+
     /**
      * Calculates and returns a list of directions that are protected by active shields.
      * Once a shield's directions are added, it is deactivated.
@@ -708,6 +757,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calcShieldProtectedDirections();
         }
     }
+
     /**
      * Activates a cannon at the specified coordinates.
      *
@@ -721,6 +771,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
         }
     }
+
     /**
      * Activates an engine at the specified coordinates.
      *
@@ -734,6 +785,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
         }
     }
+
     /**
      * Retrieves the list of connected components.
      *
@@ -745,6 +797,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return this.connectedComponents;
         }
     }
+
     /**
      * Sets the list of connected components.
      *
@@ -755,6 +808,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
         this.connectedComponents = connectedComponents;
     }
+
     /**
      * Computes the connected components of the ship structure using a FragmentationChecker.
      * and saves it in Ship class attributes. Those connected components can be retrieved using
@@ -762,9 +816,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void calculateConnectedComponents() {
         synchronized (lock) {
-            new FragmentationChecker(this, errorList).getConnectedComponents();
+            new FragmentationChecker(this, errorList).calculateConnectedComponents();
         }
     }
+
     /**
      * Calculates and returns a list of directions that are protected by active cannons.
      * The method checks the state and orientation of each cannon to determine the directions
@@ -779,6 +834,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.calcCannonProtectedCoordinates(direction);
         }
     }
+
     /**
      * Removes a crew member from the cabin located at the specified coordinates.
      * If the crew member is an alien, updates the state indicating if a purple or brown alien is present.
@@ -793,6 +849,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeCrewMember(coordinates);
         }
     }
+
     /**
      * Retrieves goods from all cargo bays, categorized by their colors.
      * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
@@ -806,6 +863,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getGoodsSorted();
         }
     }
+
     /**
      * Retrieves the total number of batteries' current charge.
      *
@@ -817,6 +875,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             return shipGrid.getNumOfBatteries();
         }
     }
+
     /**
      * Removes all goods from the ship grid.
      */
@@ -825,6 +884,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllGoods();
         }
     }
+
     /**
      * Removes all batteries from the collection by iterating through them
      * and calling the reset method on each battery.
@@ -834,6 +894,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllBatteries();
         }
     }
+
     /**
      * Removes a charge from a battery at the specified coordinates if a battery is present.
      *
@@ -847,6 +908,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeBatterChargeAt(coordinates);
         }
     }
+
     /**
      * Removes all crew members from all cabins. If a crew member is an alien,
      * checks the alien's color and updates the corresponding flags
@@ -857,6 +919,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             shipGrid.removeAllCrewMembers();
         }
     }
+
     /**
      * Retrieves a list of cabins that are connected to another cabin.
      *
@@ -871,14 +934,126 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
     /**
      * Adds a starter cabin to the center of the ship grid.
+     *
      * @param component the starter cabin to be set in the center of the grid.
      * @throws RuntimeException if the given component is not a starter cabin.
      */
-    public void addComponentToCenter(ShipComponent component){
-        synchronized (lock){
+    public void addComponentToCenter(ShipComponent component) {
+        synchronized (lock) {
             shipGrid.addComponentToCenter(component);
         }
     }
+
+
+    /**
+     * Removes all components from the ship grid and returns them as a list.
+     * This method iterates through the entire grid configuration, collects all present components,
+     * clears their positions in the grid by setting them to empty, and returns the collected components.
+     *
+     * @return an ArrayList containing all ShipComponent objects that were present in the grid
+     */
+    public ArrayList<ShipComponent> removeAndGetAllComponents() {
+        synchronized (lock) {
+            return shipGrid.removeAndGetAllComponents();
+        }
+    }
+
+    /**
+     * Fulfill every cabin that does not contain an alien with humans.
+     */
+    public void populateShipWithHumans() {
+        synchronized (lock) {
+            shipGrid.populateShipWithHumans();
+        }
+    }
+
+    /**
+     * Removes and destroys single-tile components from the ship grid.
+     * This method identifies components in the grid that consist of only a single tile, removes them
+     * from the connected components list, removes their representation from the ship grid, and
+     * returns a list of coordinates representing the tiles that were destroyed.
+     *
+     * @return An ArrayList of ShipComponent representing the single-tile components that were removed.
+     */
+    public ArrayList<ShipComponent> removeSingleComponents() {
+        synchronized (lock) {
+            ArrayList<ShipComponent> destroyedComponents = new ArrayList<>();
+
+            calculateConnectedComponents();
+            ArrayList<ArrayList<Coordinates>> connectedComponentsCopy = new ArrayList<>(connectedComponents);
+
+            //Iterates on the copy to avoid modification exception
+            for (ArrayList<Coordinates> list : connectedComponentsCopy) {
+                //Means that the component is composed only by one tile (not connected to any other tile)
+                if (list.size() == 1) {
+                    try {
+
+                        ShipComponent destroyedComponent = getComponentAt(list.getFirst());
+                        destroyedComponent.setIsSoldered(false);
+
+                        //Removes that tile from the ship grid
+                        removeComponentAt(list.getFirst());
+
+                        destroyedComponents.add(destroyedComponent);
+
+                        //Removes the component composed only by one tile from the list of connected components
+                        connectedComponents.remove(list);
+
+                    } catch (Exception e) {
+                        throw new RuntimeException("Should not happen", e);
+                    }
+                }
+            }
+
+            return destroyedComponents;
+        }
+    }
+
+    /**
+     * Removes a specified number of battery charges and collects their associated coordinates.
+     * This method is used to perform an automatic action when the player is disconnected.
+     *
+     * @param number the total number of battery charges to remove
+     * @return an ArrayList of Coordinates representing the locations of the removed battery charges
+     * @throws RuntimeException if the specified number of charges cannot be removed
+     */
+    public ArrayList<Coordinates> removeBatteries(int number) {
+        synchronized (lock) {
+            return shipGrid.removeBatteries(number);
+        }
+    }
+
+    /**
+     * Removes a specified number of crew members from the cabins and returns
+     * their coordinates.
+     * This is commonly used to remove a given number of crew members from the ship during automatic actions
+     * performed by the server when the player is disconnected
+     *
+     * @param number the number of crew members to be removed
+     * @return an ArrayList containing the coordinates of the removed crew members
+     * @throws RuntimeException if unable to find the specified number
+     *                          of crew members
+     */
+    public ArrayList<Coordinates> removeCrewMembers(int number) {
+        synchronized (lock) {
+            return shipGrid.removeCrewMembers(number);
+        }
+    }
+
+    /**
+     * Removes the specified goods from the cargo bays and returns the coordinates of the cargo bays
+     * from which the goods were removed. If any of the goods cannot be found, a RuntimeException
+     * is thrown.
+     * @param goodsToBeRemoved a list of goods to be removed from the cargo bays
+     * @return a list of coordinates representing the locations of the cargo bays from which the goods were removed
+     * @throws RuntimeException if any of the specified goods cannot be found in the cargo bays
+     */
+    public ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved){
+        synchronized (lock) {
+            return shipGrid.removeGoods(goodsToBeRemoved);
+        }
+    }
+
 }
 
 /**
@@ -888,12 +1063,9 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
  */
 @JsonIgnoreType
 class FragmentationChecker implements Serializable {
+    private static final Logger logger = LogManager.getLogger(FragmentationChecker.class);
     private final Ship ship;
     private final ArrayList<ShipError> errorList;
-    /**
-     * Represents the radix vertex where BFS algorithms starts
-     */
-    private Node radix;
     /**
      * Represents the graph used in BFS, every key represents a node, every value is a list of adjacent nodes
      * EXAMPLE :
@@ -915,8 +1087,10 @@ class FragmentationChecker implements Serializable {
      * A collection of nodes that are marked as "black" during the graph BFS search() method.
      */
     HashSet<Node> blackNodes;
-
-    private static final Logger logger = LogManager.getLogger(FragmentationChecker.class);
+    /**
+     * Represents the radix vertex where BFS algorithms starts
+     */
+    private Node radix;
 
     public FragmentationChecker(Ship ship, ArrayList<ShipError> errorMap) {
         this.ship = ship;
@@ -1111,7 +1285,7 @@ class FragmentationChecker implements Serializable {
      * algorithm to find and group these connected components.
      * Connected components can be retrieved using {@code getConnectedComponent} method
      */
-    public void getConnectedComponents() {
+    public void calculateConnectedComponents() {
         createAdjacencyMap();
         ArrayList<ArrayList<Coordinates>> connectedComponents = new ArrayList<>();
         ArrayList<Coordinates> foundComponents = new ArrayList<>();
@@ -1191,19 +1365,5 @@ class Node implements Serializable {
     public Coordinates getCoordinates() {
         return component.getCoordinates();
     }
-}
-
-/**
- * Enum to represent the color of a Node during the BFS algorithm.
- * WHITE = not visited, GREY = visiting, BLACK = visited.
- * Used in FragmentationChecker.
- *
- * @author Alessandro Palliccia
- */
-@JsonIgnoreType
-enum NodeColor {
-    WHITE,
-    GREY,
-    BLACK
 }
 

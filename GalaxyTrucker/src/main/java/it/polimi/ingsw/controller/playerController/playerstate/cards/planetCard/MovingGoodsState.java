@@ -10,6 +10,8 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
@@ -38,7 +40,10 @@ public class MovingGoodsState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        //Nothing to perform
+        stopMovingGoodsCommand(null);
     }
 
 
@@ -72,7 +77,8 @@ public class MovingGoodsState extends PlayerState {
             Goods good = goodsList.remove(index);
             getPlayer().getShip().addGoodAt(new Coordinates(x, y), good);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You correctly placed a good from the planet to your ship");
+            registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
+            sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
@@ -102,9 +108,10 @@ public class MovingGoodsState extends PlayerState {
             int yExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
             int y = yConverter(yExt);
 
-            getPlayer().getShip().removeGoodAt(new Coordinates(x, y), index);
+            Goods good = getPlayer().getShip().removeGoodAt(new Coordinates(x, y), index);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You correctly removed a good from your ship");
+            registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
+            sendMessage(null);
         } catch (IndexOutOfBoundsException | NumberFormatException e) {
             sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | InvalidIndexException e) {
@@ -150,7 +157,8 @@ public class MovingGoodsState extends PlayerState {
             Goods good = getPlayer().getShip().removeGoodAt(new Coordinates(xStart, yStart), index);
             getPlayer().getShip().addGoodAt(new Coordinates(xEnd, yEnd), good);
             messageBean.setPlayer(getPlayer());
-            sendMessage("You correctly moved a good inside your ship");
+            registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xEndExt, yEndExt), messageBean);
+            sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attributes");
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
@@ -163,7 +171,8 @@ public class MovingGoodsState extends PlayerState {
     This command is used to exit from this state
      */
     private void stopMovingGoodsCommand(InputCommand inputCommand) {
-        sendMessage("You stopped moving goods from your ship");
+        registerEvent(LogUtils.get(EventType.STOP, "moving goods"), messageBean);
+        sendMessage(null);
         handleTurn();
     }
 

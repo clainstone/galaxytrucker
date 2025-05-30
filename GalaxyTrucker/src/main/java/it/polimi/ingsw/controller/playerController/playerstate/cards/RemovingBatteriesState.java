@@ -9,11 +9,18 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.util.ArrayList;
 import java.util.NoSuchElementException;
 
+/**
+ * Represents the state of a player in which the player is tasked with removing a specified number of batteries.
+ * This can happen every time that the player doesn't own necessary goods to remove from the ship
+ */
 public class RemovingBatteriesState extends PlayerState {
 
     private int batteriesToRemove;
@@ -32,9 +39,26 @@ public class RemovingBatteriesState extends PlayerState {
 
     @Override
     protected void automaticAction() {
+        //Removes random batteries from the ship.
+       ArrayList<Coordinates> batteryRemoved = getPlayer().getShip().removeBatteries(batteriesToRemove);
 
+       for(Coordinates coordinates : batteryRemoved){
+           registerEvent(LogUtils.get(EventType.REMOVE_BATTERY, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
+       }
+
+       registerEvent(LogUtils.get(EventType.STOP, "removing batteries"), messageBean);
+
+       messageBean.setPlayer(getPlayer());
+       sendMessage(null);
+       handleTurn();
     }
 
+    /**
+     * Handles the removal of a battery from the player's ship based on the provided input command.
+     *
+     * @param inputCommand the command containing the attributes for x and y coordinates where the battery
+     *                     should be removed.
+     */
     private void removeBatteryCommand(InputCommand inputCommand){
         try {
 
@@ -49,15 +73,17 @@ public class RemovingBatteriesState extends PlayerState {
             getPlayer().getShip().removeBatteryAt(new Coordinates(x,y));
             getPlayer().decreaseBatteryToBeRemoved();
             messageBean.setPlayer(getPlayer());
+            registerEvent(LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt), messageBean);
             if(batteriesToRemove == 0){
-                sendMessage("You removed all required batteries");
+                registerEvent(LogUtils.get(EventType.STOP, "removing batteries"), messageBean);
+                sendMessage("You " + LogUtils.get(EventType.STOP, "removing batteries"));
                 handleTurn();
             }
             else if(batteriesToRemove < 0){
                 logger.error("Crew members cannot be negative");
             }
             else{
-                sendMessage("You removed a battery at" + new Coordinates(xConverterReverse(x),yConverterReverse(y)));
+                sendMessage("You " + LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt));
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
             sendErrorMessage(e.getMessage());

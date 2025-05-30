@@ -13,9 +13,12 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Ship.ShipDiscart;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 /**
@@ -91,10 +94,13 @@ public class BusyHandState extends PlayerState {
 
                 //Sets the component at the given position
                 game.getShipByPlayer(getPlayer()).setComponentAt(new Coordinates(x, y), heldTile.get());
+
+                //Resets the hand of the player
                 getPlayer().getPlayerHand().setCurrentTile(null);
                 getPlayer().setLastPlacedComponent(heldTile.get());
                 messageBean.setPlayer(getPlayer());
-                sendMessage("You have correctly placed component");
+                registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
+                sendMessage(null);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 sendErrorMessage("You don't have a tile in your hand");
@@ -121,10 +127,13 @@ public class BusyHandState extends PlayerState {
         if (!shipDiscart.isFull()) {
             if (heldTile.isPresent()) {
                 shipDiscart.addComponent(heldTile.get());
+
+                //Once that a tile has been booked it can be put back in the heap of uncovered components
                 heldTile.get().setCanBePutBack(false);
                 getPlayer().getPlayerHand().setCurrentTile(null);
                 messageBean.setPlayer(getPlayer());
-                sendMessage("You have booked a component");
+                registerEvent(LogUtils.get(EventType.BOOK_COMPONENT), messageBean);
+                sendMessage(null);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 sendErrorMessage("You don't have a tile in your hand");
@@ -137,7 +146,7 @@ public class BusyHandState extends PlayerState {
     /**
      * Handles the action of leaving a ship component that the player is currently holding.
      * If the held component is valid and can be returned, it is removed from the player's hand
-     * and placed back into the component pool, and a success message is sent to the player.
+     * and placed back into the component pool(uncovered).
      * If the player is not holding a component, or if the held component cannot be returned,
      * appropriate error messages are sent to the player.
      *
@@ -151,7 +160,8 @@ public class BusyHandState extends PlayerState {
             game.getFlightBoard().addUncoveredTile(leftTile);
             messageBean.setPlayer(getPlayer());
             messageBean.setLeftComponent(leftTile);
-            sendMessage("You have correctly left a component");
+            registerEvent(LogUtils.get(EventType.LEAVE_COMPONENT), messageBean);
+            sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
         } else if (heldTile.isEmpty()) {
             sendErrorMessage("You don't have a tile in your hand");
@@ -173,27 +183,39 @@ public class BusyHandState extends PlayerState {
         Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
+
+            //If the player is effectively holding a deck
             if (heldDeck.isPresent()) {
+
+                //If the player is holding the first deck
                 if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setFirstDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
-                    sendMessage("You left that deck");
+                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "first"), messageBean);
+                    sendMessage(null);
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getSecondDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+
+                }
+                //If the player is holding the second deck
+                else if (gameContextBean.getSecondDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setSecondDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
-                    sendMessage("You left that deck");
+                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "second"), messageBean);
+                    sendMessage(null);
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else if (gameContextBean.getThirdDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                }
+                //If the player is holding the third deck
+                else if (gameContextBean.getThirdDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
                     getPlayer().getPlayerHand().setWatchedSmallDeck(null);
                     gameContextBean.setThirdDeckHolder(null);
                     messageBean.setGameContextBean(gameContextBean);
                     messageBean.setPlayer(getPlayer());
-                    sendMessage("You left that deck");
+                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "third"), messageBean);
+                    sendMessage(null);
                     playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
                 } else {
                     logger.error("Illegal behavior");
@@ -231,17 +253,35 @@ public class BusyHandState extends PlayerState {
                 gameContextBean.setThirdDeckHolder(null);
                 messageBean.setGameContextBean(gameContextBean);
                 messageBean.setPlayer(getPlayer());
-                sendAsynchronousMessage("Timer has elapsed");
+
+                //Registers the event and sends an ack message
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
                 playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
             } else {
-                sendAsynchronousMessage("Timer elapsed, but it's not on the last slot");
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
             }
         }
     }
 
     @Override
     protected void automaticAction() {
+        longWait();
 
+        //Retrieves every component from the ship grid
+        ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
+
+        //Adds every component that was present in the ship grid to the discard area
+        for(ShipComponent component : allComponents) {
+            getPlayer().getShip().getShipDiscart().addComponent(component);
+        }
+
+        getPlayer().setHasLost(true);
+        messageBean.setPlayer(getPlayer());
+
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
+        sendMessage(null);
+
+        handleTurn();
     }
 
 
