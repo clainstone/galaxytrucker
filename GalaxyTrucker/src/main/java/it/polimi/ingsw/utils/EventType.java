@@ -7,7 +7,7 @@ import java.io.Serializable;
  * These events represent various game state transitions and player actions
  * that need to be logged during gameplay.
  */
-public enum EventType implements Serializable {
+public enum EventType  {
     GENERIC,
     RECEIVING_TURN_TO,
     DECIDED_TO_LAND,

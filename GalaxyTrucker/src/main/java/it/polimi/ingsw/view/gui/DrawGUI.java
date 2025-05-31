@@ -2,8 +2,11 @@ package it.polimi.ingsw.view.gui;
 
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.Draw;
+
+import java.util.ArrayList;
 
 public class DrawGUI implements Draw {
 
@@ -19,7 +22,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void executeDrawCommand( String command) {
+    public void executeDrawCommand(String command) {
 
     }
 
@@ -33,13 +36,11 @@ public class DrawGUI implements Draw {
 
     }
 
-
-
     @Override
-    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
-                              CommandRegistry localCommandRegistry,StatusCode statusCode, Integer messageID) {
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, CommandRegistry localCommandRegistry, StatusCode statusCode, Integer messageID, ArrayList<Event> eventsToBeShown) {
 
     }
+
 
     @Override
     public void drawStart() {

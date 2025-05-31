@@ -17,7 +17,8 @@ public class EventRegistry implements Serializable, Cloneable {
     private LinkedList<Event> eventListDesc;
 
     public EventRegistry() {
-
+        eventListAsc = new LinkedList<>();
+        eventListDesc = new LinkedList<>();
     }
 
     public synchronized EventRegistry clone() {
@@ -57,13 +58,13 @@ public class EventRegistry implements Serializable, Cloneable {
      * @param nickname The nickname of the player whose events should be retrieved, or null if only generic events
      *                 should be retrieved, e.g. "Game started" or "Game ended" events, or "Player joined" events,
      * @return An ArrayList containing all events in chronological order that belong to the specified player or a list
-     *         of generic events if the nickname is null.
+     * of generic events if the nickname is null.
      */
     public synchronized ArrayList<Event> getEventsByPlayer(String nickname) {
-        if (nickname == null) return eventListAsc.stream().filter(event -> event.getPlayer().equals(null)).
-                collect(Collectors.toCollection(ArrayList::new));
-        else return eventListAsc.stream().filter(event -> event.getPlayer().equals(nickname)).
-                collect(Collectors.toCollection(ArrayList::new));
+        if (nickname == null)
+            return eventListAsc.stream().filter(event -> event.getPlayer() == null).collect(Collectors.toCollection(ArrayList::new));
+        else
+            return eventListAsc.stream().filter(event -> event.getPlayer().equals(nickname)).collect(Collectors.toCollection(ArrayList::new));
     }
 
     /**
@@ -82,13 +83,13 @@ public class EventRegistry implements Serializable, Cloneable {
      * @param nickname The nickname of the player whose events should be retrieved, or null if only generic events
      *                 should be retrieved, e.g. "Game started" or "Game ended" events, or "Player joined" events,
      * @return An ArrayList containing n events in chronological order that belong to the specified player or a list
-     *         of generic events if the nickname is null.
+     * of generic events if the nickname is null.
      */
     public synchronized ArrayList<Event> getLastEventsByPlayer(int limit, String nickname) {
-        if (nickname == null) return eventListAsc.stream().limit(limit).filter(event -> event.getPlayer() == null).
-                sorted().collect(Collectors.toCollection(ArrayList::new));
-        else return eventListAsc.stream().limit(limit).filter(event -> event.getPlayer().equals(nickname)).
-                sorted().collect(Collectors.toCollection(ArrayList::new));
+        if (nickname == null)
+            return eventListAsc.stream().limit(limit).filter(event -> event.getPlayer() == null).sorted().collect(Collectors.toCollection(ArrayList::new));
+        else
+            return eventListAsc.stream().limit(limit).filter(event -> event.getPlayer().equals(nickname)).sorted().collect(Collectors.toCollection(ArrayList::new));
     }
 
 

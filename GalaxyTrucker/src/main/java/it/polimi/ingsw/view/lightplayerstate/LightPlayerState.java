@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
+import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.MyProfiler;
 import it.polimi.ingsw.utils.Parser;
 import it.polimi.ingsw.view.*;
@@ -12,6 +13,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.*;
@@ -425,7 +427,7 @@ public class LightPlayerState {
     }
 
 
-    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, ArrayList<Event> eventsToBeShown) {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
@@ -439,7 +441,7 @@ public class LightPlayerState {
             }
         }
         //Invoke the update command on the current draw class instance
-        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
+        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
     }
 
     /**

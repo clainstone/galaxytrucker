@@ -12,6 +12,8 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
+import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,9 +36,8 @@ public class ViewModelUpdater {
     private StatusCode statusCode;
     private Integer messageID;
     private PlayerStateName playerStateName;
-
     private String arrivedPrompt;
-    private ObjectMapper mapper = new ObjectMapper();
+    private ArrayList<Event> eventsToBeShown;
 
     public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean, LightPlayerState lightPlayerState) {
         this.playerView = playerView;
@@ -64,10 +65,12 @@ public class ViewModelUpdater {
                 updateAttributeExtractorVisitor();
                 updateFlightBoard();
                 singlePlayerUpdate();
+                updateEventRegistry();
 
                 displayUpdate();
 
-                lightPlayerState.getCommandProfiler().profile(messageBean.getMessageId());
+                //Used to inspect performances
+                //lightPlayerState.getCommandProfiler().profile(messageBean.getMessageId());
             }
         }
         catch(Exception e){
@@ -80,14 +83,38 @@ public class ViewModelUpdater {
      */
     private void displayUpdate(){
 
-        lightPlayerState.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID);
+        lightPlayerState.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID, eventsToBeShown);
     }
+
+    /**
+     * Updates the local event registry with the event list coming from the server
+     */
+    private void updateEventRegistry(){
+        EventRegistry eventRegistry = messageBean.getEventRegistry();
+        if(eventRegistry!=null){
+            viewModel.setEventRegistry(eventRegistry);
+        }
+
+        ArrayList<Event> eventList = messageBean.getEventList();
+        if(eventList!=null && !eventList.isEmpty()){
+            eventsToBeShown = eventList;
+            EventRegistry localEventRegistry = viewModel.getEventRegistry();
+            if(localEventRegistry==null){
+                localEventRegistry = new EventRegistry();
+            }
+            for(Event event: eventsToBeShown){
+                localEventRegistry.addEvent(event);
+            }
+        }
+        else eventsToBeShown = null;
+    }
+
 
 
     /**
      * Updates the instance of the local flight board.
      */
-    public void updateFlightBoard() {
+    private void updateFlightBoard() {
         if(viewModel.getGame()!=null) {
             if (messageBean.getFlightBoard() != null) {
                 FlightBoard flightBoard = messageBean.getFlightBoard();

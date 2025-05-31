@@ -6,7 +6,7 @@ import java.util.HashMap;
  * Utility class for formatting log messages based on predefined event types.
  * Contains static methods and templates for consistent message formatting across the application.
  */
-public class LogUtils implements Serializable {
+public class LogUtils  {
     /**
      * Map containing message templates for different event types.
      * Each template is associated with a specific {@link EventType} and can contain
