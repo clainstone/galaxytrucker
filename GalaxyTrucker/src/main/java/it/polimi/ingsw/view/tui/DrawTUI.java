@@ -310,10 +310,16 @@ public class DrawTUI implements Draw {
     }
 
     public String printFlightBoard(String attributes) {
-        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore si trova su di quelle
+        //per come ho pensato questo metodo, in realtà stampa la flightroute
         try {
             String callerName = playerView.getNickname(); //rilevante per scrivere le distanze relative
             FlightRoute flightroute = viewModel.getGame().getFlightRoute();
+
+            //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
+
+
+            //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -351,6 +357,7 @@ public class DrawTUI implements Draw {
         |  /       |  /       |  /       |  /       |  /       |  /       |  /
         | /        | /        | /        | /        | /        | /        | /
         |/         |/         |/         |/         |/         |/         |/
+        E          E          E          E          E          E          E
 
         Versione per nomi da 16 caratteri:
 
@@ -396,7 +403,14 @@ public class DrawTUI implements Draw {
 
     private String printStartingFlightBoard(boolean isTrialGame) {
         if(isTrialGame) {
-            return "aaa";
+            return "\n" +
+                    "        |\\         |\\         |\\         |\\         |\\" + NEWLINE +
+                    "        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
+                    "        |  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
+                    "        | 4 | ---- | 3 | ---- | 2 | ---- |   | ---- | 1 |" + NEWLINE +
+                    "        |  /       |  /       |  /       |  /       |  /" + NEWLINE +
+                    "        | /        | /        | /        | /        | /" + NEWLINE +
+                    "        |/         |/         |/         |/         |/" + NEWLINE;
         } else {
             return  "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
                     "| \\        | \\        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
@@ -408,8 +422,48 @@ public class DrawTUI implements Draw {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game}.
+     * @param attributes not used
+     * @return a singular String, representing the desired card's back
+     */
     public String printDeckTop(String attributes) {
+        try {
+            Deck deckToBeShown = viewModel.getGame().getFlightBoard().getGameDeck();
+            Card topCard;
 
+            if(deckToBeShown.getCards() != null && deckToBeShown.getCards().size() > 0) {
+                topCard = deckToBeShown.getCards().getFirst();
+            } else {
+                throw new RuntimeException("The deck is empty");
+            }
+
+            switch (topCard.getLevel()) {
+                case ONE:
+                    return  "         _______________" + NEWLINE +
+                            "        /               \\" + NEWLINE +
+                            "        |     _____     |" + NEWLINE +
+                            "        |      | |      |" + NEWLINE +
+                            "        |      | |      |" + NEWLINE +
+                            "        |     _|_|_     |" + NEWLINE +
+                            "        |               |" + NEWLINE +
+                            "        \\_______________/" + NEWLINE;
+                case TWO:
+                    return  "         _______________" + NEWLINE +
+                            "        /               \\" + NEWLINE +
+                            "        |  _____ _____  |" + NEWLINE +
+                            "        |   | |   | |   |" + NEWLINE +
+                            "        |   | |   | |   |" + NEWLINE +
+                            "        |  _|_|_ _|_|_  |" + NEWLINE +
+                            "        |               |" + NEWLINE +
+                            "        \\_______________/" + NEWLINE;
+                default:
+                    throw new RuntimeException("Unexpected card level");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing deckTop");
+        }
         /*
 
          _______________
@@ -430,11 +484,13 @@ public class DrawTUI implements Draw {
         |               |
         \_______________/
          */
-
-
-        return "Per evitare errori";
     }
 
+    /**
+     * Creates a visual representation (in text form) of a face of a Dice.
+     * @param value the number that came up on the Dice
+     * @return a singular String, representing the face of the Dice
+     */
     public String printDice(int value) {
         switch(value) {
             case 1:
