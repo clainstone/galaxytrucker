@@ -4,7 +4,12 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 
+/**
+ * Handle turn of Stardust card.
+ */
 public class StardustTurnHandler extends TurnHandler {
     Player playerInTurn;
 
@@ -17,12 +22,17 @@ public class StardustTurnHandler extends TurnHandler {
         String nextPlayer = game.getFlightBoard().getPreviousPlayer(playerInTurn.getNickname());
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
+
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors" ), messageBean, playerInTurn.getNickname() );
+            send(messageBean);
+
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);
         }
         else{
             MessageBean messageBean = new MessageBean();
-            messageBean.setPrompt("All players have calculated exposed connectors");
-            sendToAll(messageBean);
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Stardust"), messageBean);
+            send(messageBean);
 
             coreFunction();
         }
@@ -32,6 +42,10 @@ public class StardustTurnHandler extends TurnHandler {
     public void start() {
         String lastPlayer = game.getFlightBoard().getLastPlayer();
         playerInTurn = game.getPlayerByNickname(lastPlayer);
+
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors" ), messageBean, playerInTurn.getNickname() );
+        send(messageBean);
 
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);
     }

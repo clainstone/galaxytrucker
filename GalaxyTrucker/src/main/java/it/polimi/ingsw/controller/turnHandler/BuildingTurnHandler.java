@@ -7,17 +7,19 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.StillRunningTimerException;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 
 /**
- * Handle turns during the building phase of the game..
+ * Handle turns during the building phase of the game.
  */
 public class BuildingTurnHandler extends TurnHandler {
 
-    private static Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
+    private static final Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
 
     public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -30,6 +32,10 @@ public class BuildingTurnHandler extends TurnHandler {
     protected void handle() {
         registeredPlayers++;
         if (registeredPlayers == startingPlayers) {
+            MessageBean messageBean = new MessageBean();
+
+            registerEvent(LogUtils.get(EventType.PHASE_END, "Building phase"), messageBean);
+            send(messageBean);
 
             //If every player called the handle method, a card needs to be drawn.
             coreFunction();
@@ -63,17 +69,25 @@ public class BuildingTurnHandler extends TurnHandler {
             }
 
             //Starts the timer of the building phase.
-            if (!game.getIsTrial()) gameController.getBuildingTimer().start();
+            if (!game.getIsTrial()) {
+                gameController.getBuildingTimer().start();
+                registerEvent(LogUtils.get(EventType.TIMER_START_SYSTEM), messageBean);
+            }
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
 
 
-            registerEvent("The building phase has started. ", messageBean);
+            registerEvent(LogUtils.get(EventType.PHASE_START, "Building phase"), messageBean);
             send(messageBean);
+
+            MessageBean newMessageBean = new MessageBean();
+
             //Moves every player in the empty hand state.
             for (Player player : activePlayers) {
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "build his ship"), newMessageBean, player.getNickname());
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
                 finiteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             }
+            send(newMessageBean);
         } catch (StillRunningTimerException e) {
             logger.error("Can't start an already running timer.");
         }

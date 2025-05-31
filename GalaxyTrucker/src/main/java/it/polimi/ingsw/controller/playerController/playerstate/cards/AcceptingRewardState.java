@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -11,7 +10,6 @@ import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.tui.CommandName;
 
-import java.rmi.registry.Registry;
 import java.util.concurrent.BrokenBarrierException;
 
 /**
@@ -27,42 +25,38 @@ public class AcceptingRewardState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CH,
-                "<choose>(yes|no)",
-                "now you can decide to accept the reward"), this::acceptRewardCommand);
+        initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "now you can decide to accept the reward"), this::acceptRewardCommand);
     }
 
     /**
      * Processes the player's command to accept or decline a reward in the game.
      * The method validates the command's attributes and updates the player's status
      * accordingly.
-     * @param inputCommand an InputCommand object containing the player's input
      *
+     * @param inputCommand an InputCommand object containing the player's input
      */
-    private void acceptRewardCommand(InputCommand inputCommand){
-        try{
+    private void acceptRewardCommand(InputCommand inputCommand) {
+        try {
 
             //0
-            String attribute = inputCommand.getAttributesList().get(0);
+            String attribute = inputCommand.getAttributesList().getFirst();
 
-            if(attribute.equals("yes")){
+            if (attribute.equals("yes")) {
                 getPlayer().setAcceptedReward(true);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "has accepted the reward"), messageBean);
                 sendMessage(null);
                 gameController.getBarrier().await();
-            }
-            else if(attribute.equals("no")){
+            } else if (attribute.equals("no")) {
                 getPlayer().setAcceptedReward(false);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
                 sendMessage(null);
                 gameController.getBarrier().await();
-            }
-            else{
+            } else {
                 sendErrorMessage("Invalid attributes");
             }
-        }catch(NumberFormatException | IndexOutOfBoundsException e){
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attribute");
         } catch (BrokenBarrierException | InterruptedException e) {
             logger.error(e.getMessage());

@@ -25,4 +25,9 @@ public class Meteor implements Serializable {
     public Direction getMeteorDirection() {
         return meteorDirection;
     }
+
+    @Override
+    public String toString() {
+        return "Meteor: " + meteorDirection + " " + meteorSize;
+    }
 }

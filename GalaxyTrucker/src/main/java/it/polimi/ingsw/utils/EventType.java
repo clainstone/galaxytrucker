@@ -1,13 +1,15 @@
 package it.polimi.ingsw.utils;
 
+import java.io.Serializable;
+
 /**
  * Enumeration of event types used for logging game events.
  * These events represent various game state transitions and player actions
  * that need to be logged during gameplay.
  */
-public enum EventType {
+public enum EventType implements Serializable {
     GENERIC,
-    RECEIVING_TURN,
+    RECEIVING_TURN_TO,
     DECIDED_TO_LAND,
     DECIDED_NOT_TO_LAND,
     RECEIVING_CREDITS,
@@ -47,5 +49,25 @@ public enum EventType {
     EXPOSED_CONNECTORS_CALCULATION,
     REMOVE_BATTERY,
     REMOVE_CREW_MEMBER,
-    ROLL_DICE
+    ROLL_DICE,
+    PHASE_START,
+    TIMER_START_SYSTEM,
+    PHASE_END,
+    CURRENT_CRITERION_COMBAT_ZONE,
+    CURRENT_PENALTY_COMBAT_ZONE,
+    PLAYER_CRITERION_WINNER,
+    NOT_ENOUGH_ITEM,
+    CURRENT_SHOT,
+    CURRENT_METEOR,
+    BEEN_HIT,
+    BEEN_MISSED,
+    NO_CONNECTED_CABINS,
+    SURVIVED_TO_SHOT,
+    DECLARED_ENGINE_POWER,
+    ZERO_ENGINE_POWER_LOSE,
+    WON_AGAINST_ENEMY,
+    DREW_AGAINST_ENEMY,
+    LOST_AGAINST_ENEMY,
+    DECLARED_FIRE_POWER,
+    BEING_ATTACKED
 }

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -38,32 +37,20 @@ public class BusyHandState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.SET,
-                "<x>(4-10), <y>(5-9)",
-                "place component"), this::PlaceComponentAtCommand);
+        initializeCommand(new CommandDefinition(CommandName.SET, "<x>(4-10), <y>(5-9)", "place component"), this::PlaceComponentAtCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM,
-                "",
-                "leave this component"), this::LeaveComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "", "leave this component"), this::LeaveComponentCommand);
 
 
-        initializeCommand(new CommandDefinition(CommandName.PR,
-                "<index>(1-4)",
-                "place your rocket"), this::PlaceRocketCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>(1-4)", "place your rocket"), this::PlaceRocketCommand);
 
         //Level two actions----------------------------------------------
 
         if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.BOOK,
-                    "",
-                    "book this tile"), this::BookComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.BOOK, "", "book this tile"), this::BookComponentCommand);
 
-            initializeCommand(new CommandDefinition(CommandName.ST,
-                    "",
-                    "start the timer"), this::StartNewTimerCommand);
-            initializeCommand(new CommandDefinition(CommandName.DP,
-                    "",
-                    "discard the pile in your hand"), this::DiscardDeckCommand);
+            initializeCommand(new CommandDefinition(CommandName.ST, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.DP, "", "discard the pile in your hand"), this::DiscardDeckCommand);
         }
     }
 
@@ -271,7 +258,7 @@ public class BusyHandState extends PlayerState {
         ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
 
         //Adds every component that was present in the ship grid to the discard area
-        for(ShipComponent component : allComponents) {
+        for (ShipComponent component : allComponents) {
             getPlayer().getShip().getShipDiscart().addComponent(component);
         }
 

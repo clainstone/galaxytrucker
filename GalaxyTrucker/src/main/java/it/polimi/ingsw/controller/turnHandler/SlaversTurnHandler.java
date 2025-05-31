@@ -4,7 +4,12 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 
+/**
+ * Handle turns of the Slavers card.
+ */
 public class SlaversTurnHandler extends TurnHandler {
     private Player playerInTurn;
     private int lostDays;
@@ -27,8 +32,12 @@ public class SlaversTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
+
+        //The first phase of this card is always attacking.
+        //Every player should compare his cannon strength with the required strength of the enemy
         slaversPhase = SlaversPhase.ATTACKING;
 
+        //Store card's attributes
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
         gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
@@ -37,112 +46,160 @@ public class SlaversTurnHandler extends TurnHandler {
         attackNextPlayer();
     }
 
+    /**
+     * Calculates the cannon strength of the player's ship during the Slavers card
+     * and determines the outcome of the encounter against the enemy based on the
+     * required cannon strength.
+     */
     private void calculateCannonStrength() {
 
         double cannonStrength = playerInTurn.getShip().calculateFirePower();
-        if(cannonStrength < requiredCannonStrength) {
+
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.DECLARED_FIRE_POWER, cannonStrength), messageBean, playerInTurn.getNickname());
+
+
+        if (cannonStrength < requiredCannonStrength) {
+            registerEvent(LogUtils.get(EventType.LOST_AGAINST_ENEMY, "Slavers"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
             handleLose();
-        }
-        else if(cannonStrength == requiredCannonStrength) {
+        } else if (cannonStrength == requiredCannonStrength) {
+            registerEvent(LogUtils.get(EventType.DREW_AGAINST_ENEMY, "Slavers"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
             handleDraw();
-        }
-        else{
+        } else {
+            registerEvent(LogUtils.get(EventType.WON_AGAINST_ENEMY, "Slavers"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
             handleWin();
         }
     }
 
-    private void handleLose(){
-        //LOSE
-        int crewMembers = playerInTurn.getShip().getNumOfCrewMembers();
-        if(crewMembers <= lostCrewMembers) {
-            //Has lost the game because he lose all crew members
+    /**
+     * Handles the scenario where the player loses against the enemy
+     */
+    private void handleLose() {
 
+        int crewMembers = playerInTurn.getShip().getNumOfCrewMembers();
+
+        //If the player lost all crew members, he can't remove them from his ship
+        if (crewMembers < lostCrewMembers) {
+
+            //Removes all crew members from the ship
             playerInTurn.getShip().removeAllCrewMembers();
 
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            MessageBean messageBean = new MessageBean();
             messageBean.setPlayer(playerInTurn);
-            messageBean.setPrompt("You lose all your crew members");
-
+            registerEvent(LogUtils.get(EventType.NOT_ENOUGH_ITEM, "crew members"), messageBean, playerInTurn.getNickname());
             send(messageBean);
 
             attackNextPlayer();
 
-        }
-        else{
+        } else {
             //Can choose what crew members remove
-
             slaversPhase = SlaversPhase.LOSE;
+
+            //This will be retrieved by the state that handles the removal of crew members
             playerInTurn.setCrewMembersToBeRemoved(lostCrewMembers);
+
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "remove crew members"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
 
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_CREW);
         }
     }
 
-    private void handleDraw(){
-        //DRAW
-
-        MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-        messageBean.setPrompt("You drew with this enemy, nothing happen to you");
-        send(messageBean);
-
+    /**
+     * Handles the scenario where the player drew against the enemy
+     */
+    private void handleDraw() {
+        //Nothing happens to the player, but the enemy continues to attack players in flight order
         attackNextPlayer();
     }
 
-    private void handleWin(){
+    /**
+     * Handles the scenario where the player won against the enemy
+     */
+    private void handleWin() {
         //WIN
+        //Wait for the player to accept the reward
         decideRewardAcceptance(playerInTurn);
-        if(playerInTurn.getAcceptedReward()){
+        if (playerInTurn.getAcceptedReward()) {
+            //The player accepted the reward, so he gains credits and lost days
+
             playerInTurn.addCredits(gainedCredits);
             game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            MessageBean messageBean = new MessageBean();
             messageBean.setPlayer(playerInTurn);
             messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setPrompt("You gained " + gainedCredits + " credits, but you lost " + lostDays + " days" );
+
+            registerEvent(LogUtils.get(EventType.RECEIVING_CREDITS, gainedCredits), messageBean, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
+
+
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
+
             send(messageBean);
-
-            MessageBean messageBean2 = new MessageBean();
-            messageBean2.setPrompt("The enemy has been defeated");
-            sendToAll(messageBean2);
-
             coreFunction();
-        }
-        else{
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-            messageBean.setPrompt("You decided to not accept the reward");
+        } else {
+            //The player didn't accept the reward.
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
             send(messageBean);
-
-            MessageBean messageBean2 = new MessageBean();
-            messageBean2.setPrompt("The enemy has been defeated");
-            sendToAll(messageBean2);
 
             coreFunction();
         }
     }
 
+    /**
+     * Executes the process of attacking the next player in the game during the Slavers turn card
+     * This method determines the next player to attack and transitions his state to the activating cannons state
+     */
     private void attackNextPlayer() {
         slaversPhase = SlaversPhase.ATTACKING;
         String nextPlayer;
+
+        //Finds the next player to attack
         if (playerInTurn == null) {
             nextPlayer = game.getFlightBoard().getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
             nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
-          if(nextPlayer != null)  playerInTurn = game.getPlayerByNickname(nextPlayer);
+            if (nextPlayer != null) playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
+
+        //If the current player was the last in flight order, this means that the enemy wasn't defeated yet
         if (nextPlayer != null) {
+
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.BEING_ATTACKED), messageBean, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate cannons"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_CANNONS);
         } else {
+
             MessageBean messageBean = new MessageBean();
-            messageBean.setPrompt("All players have been attacked");
-            sendToAll(messageBean);
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
+            send(messageBean);
 
             coreFunction();
         }
     }
 
+    /**
+     * Enum that represents the phases of the Slavers card.
+     */
     enum SlaversPhase {
+
+        //The enemy is attacking players
         ATTACKING,
+
+        //The enemy defeated a player, so he needs to remove crew members from his ship
         LOSE
     }
 }

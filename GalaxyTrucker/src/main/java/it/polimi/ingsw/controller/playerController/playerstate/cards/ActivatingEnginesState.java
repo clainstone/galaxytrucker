@@ -74,8 +74,10 @@ public class ActivatingEnginesState extends PlayerState {
             sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             sendErrorMessage(e.getMessage());
-        } catch(NumberFormatException | IndexOutOfBoundsException e){}
-        sendErrorMessage("Invalid attributes");
+        } catch(NumberFormatException | IndexOutOfBoundsException e){
+            sendErrorMessage("Invalid attributes");
+        }
+
     }
 
     /**

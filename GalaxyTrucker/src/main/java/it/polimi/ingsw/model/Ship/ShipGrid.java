@@ -125,10 +125,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         clone.configurationNoOptional = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
             clone.configurationNoOptional.add(new ArrayList<>(row).stream().map((a) -> {
-                        if (a != null) return a.clone();
-                        else return null;
-                    }).
-                    collect(Collectors.toCollection(ArrayList::new)));
+                if (a != null) return a.clone();
+                else return null;
+            }).collect(Collectors.toCollection(ArrayList::new)));
         }
     }
 
@@ -555,8 +554,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws SolderedComponentException if the component at the specified coordinates is soldered and cannot be removed
      * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
      */
-    ShipComponent removeComponentAt(Coordinates coordinates) throws
-            EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
+    ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
@@ -589,8 +587,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws InvalidIndexException if the specified coordinates (x or y) are outside the
      *                               valid bounds of the ship's grid.
      */
-    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws
-            BusyException, InvalidIndexException {
+    public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
@@ -629,8 +626,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws EmptyCoordinatesException  If there is no component at the specified coordinates.
      * @throws InvalidIndexException      If the coordinates are invalid .
      */
-    void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws
-            SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
+    void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isEmpty()) {
             throw new EmptyCoordinatesException("Empty coordinates, not available");
@@ -656,25 +652,14 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private void initializeForbiddenCoordinates(boolean isTrialGame) {
         ArrayList<ArrayList<Boolean>> res;
         if (isTrialGame) {
-            Boolean[][] startValues = {
-                    {true, true, true, false, true, true, true},
-                    {true, true, false, false, false, true, true},
-                    {true, false, false, false, false, false, true},
-                    {true, false, false, false, false, false, true},
-                    {true, false, false, true, false, false, true}};
+            Boolean[][] startValues = {{true, true, true, false, true, true, true}, {true, true, false, false, false, true, true}, {true, false, false, false, false, false, true}, {true, false, false, false, false, false, true}, {true, false, false, true, false, false, true}};
             res = new ArrayList<>();
             for (Boolean[] level1 : startValues) {
                 ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
                 res.add(list);
             }
         } else {
-            Boolean[][] startValues = {
-                    {true, true, false, true, false, true, true},
-                    {true, false, false, false, false, false, true},
-                    {false, false, false, false, false, false, false},
-                    {false, false, false, false, false, false, false},
-                    {false, false, false, true, false, false, false}
-            };
+            Boolean[][] startValues = {{true, true, false, true, false, true, true}, {true, false, false, false, false, false, true}, {false, false, false, false, false, false, false}, {false, false, false, false, false, false, false}, {false, false, false, true, false, false, false}};
             res = new ArrayList<>();
             for (Boolean[] level1 : startValues) {
                 ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
@@ -802,8 +787,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws InvalidIndexException     if the coordinates are not valid within the ship grid
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      */
-    void addHumanAt(Coordinates coordinates) throws
-            InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
+    void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -823,8 +807,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws EmptyCoordinatesException   if no ship component exists at the specified coordinates
      * @throws CollectionSizeLimitExceeded if adding the alien exceeds the maximum allowable size of the collection
      */
-    void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws
-            InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
+    void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, EmptyCoordinatesException, CollectionSizeLimitExceeded {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             try {
@@ -887,8 +870,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      * @throws BusyException             if the cargo bay is currently occupied
      */
-    void addGoodAt(Coordinates coordinates, Goods goods) throws
-            InvalidIndexException, EmptyCoordinatesException, BusyException {
+    void addGoodAt(Coordinates coordinates, Goods goods) throws InvalidIndexException, EmptyCoordinatesException, BusyException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -921,8 +903,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws EmptyCoordinatesException if there is no component located at the given coordinates
      * @throws IndexOutOfBoundsException if the specified index exceeds the bounds of the goods collection in the cargo bay
      */
-    Goods removeGoodAt(Coordinates coordinates, int index) throws
-            InvalidIndexException, EmptyCoordinatesException, IndexOutOfBoundsException {
+    Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, EmptyCoordinatesException, IndexOutOfBoundsException {
         Optional<ShipComponent> component = getComponentAt(coordinates);
         if (component.isPresent()) {
             ShipComponent newComponent = component.get();
@@ -968,8 +949,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws InvalidIndexException     if the provided coordinates or the configuration do not allow for the operation by game rules
      * @throws EmptyCoordinatesException if either the cannon or battery coordinates do not reference a valid component
      */
-    void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws
-            InvalidIndexException, EmptyCoordinatesException {
+    void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> cannonOpt = getComponentAt(cannonCoordinates);
         Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
         if (cannonOpt.isPresent() && batteryOpt.isPresent()) {
@@ -1001,8 +981,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws EmptyCoordinatesException if the provided engine or battery coordinates do not correspond
      *                                   to any components
      */
-    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws
-            InvalidIndexException, EmptyCoordinatesException {
+    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> engineOpt = getComponentAt(engineCoordinates);
         Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
         if (engineOpt.isPresent() && batteryOpt.isPresent()) {
@@ -1032,8 +1011,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *                                   provided coordinates do not correspond to a valid shield and battery
      * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
      */
-    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws
-            InvalidIndexException, EmptyCoordinatesException {
+    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
         Optional<ShipComponent> shieldOpt = getComponentAt(shieldCoordinates);
         Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
         if (shieldOpt.isPresent() && batteryOpt.isPresent()) {
@@ -1093,8 +1071,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             while (!isCoordinateLegal(searchCoordinates)) {
                 searchCoordinates = shifter.apply(searchCoordinates);
                 // Avoid infinite loop if we reach a border
-                if (searchCoordinates.getX() < 0 || searchCoordinates.getX() >= WIDTH ||
-                        searchCoordinates.getY() < 0 || searchCoordinates.getY() >= HEIGHT) {
+                if (searchCoordinates.getX() < 0 || searchCoordinates.getX() >= WIDTH || searchCoordinates.getY() < 0 || searchCoordinates.getY() >= HEIGHT) {
                     return null;
                 }
             }
@@ -1152,8 +1129,8 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                     AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (adjacentComponent.getSouth().isConnector() && component.getNorth().isConnector() &&
-                            alienModule.getColor().equals(alienColor)) return true;
+                    if (adjacentComponent.getSouth().isConnector() && component.getNorth().isConnector() && alienModule.getColor().equals(alienColor))
+                        return true;
                 }
             }
         }
@@ -1166,8 +1143,8 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                     AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (adjacentComponent.getEast().isConnector() && component.getWest().isConnector() &&
-                            alienModule.getColor().equals(alienColor)) return true;
+                    if (adjacentComponent.getEast().isConnector() && component.getWest().isConnector() && alienModule.getColor().equals(alienColor))
+                        return true;
                 }
             }
         }
@@ -1180,8 +1157,8 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                     AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (adjacentComponent.getWest().isConnector() && component.getEast().isConnector() &&
-                            alienModule.getColor().equals(alienColor)) return true;
+                    if (adjacentComponent.getWest().isConnector() && component.getEast().isConnector() && alienModule.getColor().equals(alienColor))
+                        return true;
                 }
             }
         }
@@ -1194,8 +1171,8 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
                     AlienModule alienModule = (AlienModule) adjacentComponent;
 
                     //I'm assuming that these connectors are compatible, this should be always true.
-                    if (adjacentComponent.getNorth().isConnector() && component.getSouth().isConnector() &&
-                            alienModule.getColor().equals(alienColor)) return true;
+                    if (adjacentComponent.getNorth().isConnector() && component.getSouth().isConnector() && alienModule.getColor().equals(alienColor))
+                        return true;
                 }
             }
         }
@@ -1311,8 +1288,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
             try {
-                if (isConnectedToCabin(cabin))
-                    communicatingCabins.add(cabin);
+                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
             } catch (OutOfBoundException e) {
                 logger.error("Invalid behaviour");
             }
@@ -1472,6 +1448,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * Removes the specified goods from the cargo bays and returns the coordinates of the cargo bays
      * from which the goods were removed. If any of the goods cannot be found, a RuntimeException
      * is thrown.
+     *
      * @param goodsToBeRemoved a list of goods to be removed from the cargo bays
      * @return a list of coordinates representing the locations of the cargo bays from which the goods were removed
      * @throws RuntimeException if any of the specified goods cannot be found in the cargo bays
@@ -1479,7 +1456,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
         ArrayList<Coordinates> coordinates = new ArrayList<>();
         for (CargoBay cargoBay : cargoBayes) {
-            ArrayList<Goods> copy = new ArrayList(goodsToBeRemoved);
+            ArrayList<Goods> copy = new ArrayList<>(goodsToBeRemoved);
             for (Goods good : copy) {
                 if (cargoBay.isEmpty()) break;
                 else if (cargoBay.containsGoods(good)) {

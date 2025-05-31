@@ -22,7 +22,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        if(playerInTurn.getDecidedToLand()){
+        if (playerInTurn.getDecidedToLand()) {
 
             //The player decides to land so needs to receive bonuses/penalties
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -47,12 +47,11 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
             coreFunction();
 
-        }
-        else{
+        } else {
 
             //The player decided not to land, so the turn needs to be passed to the next player
             String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
-            if(nextPlayerNick==null){
+            if (nextPlayerNick == null) {
 
                 //If the current player was the last player in flight order.
                 MessageBean messageBean = new MessageBean();
@@ -60,8 +59,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
                 send(messageBean);
 
                 coreFunction();
-            }
-            else{
+            } else {
 
                 //If the current player was not the last player in flight order.
                 MessageBean messageBean = new MessageBean();
@@ -71,7 +69,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
                 playerInTurn.setCrewMembersToBeRemoved(crewMembersToBeRemoved);
 
                 //A player is receiving the turn
-                registerEvent(LogUtils.get(EventType.RECEIVING_TURN, playerInTurn.getNickname() ), messageBean, playerInTurn.getNickname() );
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose to land on the Abandoned Ship"), messageBean, playerInTurn.getNickname());
                 send(messageBean);
 
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);
@@ -81,6 +79,11 @@ public class AbandonedShipTurnHandler extends TurnHandler {
         }
     }
 
+
+    /**
+     * Starts the handling for the abandoned ship turn.
+     * This method initializes the turn by determining the first player in flight order
+     */
     @Override
     public void start() {
         MessageBean messageBean = new MessageBean();
@@ -94,7 +97,8 @@ public class AbandonedShipTurnHandler extends TurnHandler {
         playerInTurn.setDecidedToLand(false);
 
         //A player is receiving the turn
-        registerEvent(LogUtils.get(EventType.RECEIVING_TURN, playerInTurn.getNickname() ), messageBean, playerInTurn.getNickname() );
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose to land on the Abandoned Ship"), messageBean, playerInTurn.getNickname());
+        send(messageBean);
 
         //Moves the player to the state where he can choose to land and wait until the choice have been made
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CHOOSING_TO_LAND);

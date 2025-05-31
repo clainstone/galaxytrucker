@@ -1,11 +1,9 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -27,17 +25,13 @@ public class BuildingShipFixState extends PlayerState {
     @Override
     protected void initializeCommands() {
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CS,
-                "",
-                "check your ship"), this::CheckShipCommand);
+        initializeCommand(new CommandDefinition(CommandName.CS, "", "check your ship"), this::CheckShipCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM,
-                "<x>(4-10), <y>(5-9)",
-                "remove a component"), this::DeleteComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove a component"), this::DeleteComponentCommand);
     }
 
     /**
-     * If the player disconnects in this phase loses all his ship component, so he get defeated.
+     * If the player disconnects in this phase loses all his ship component, so he gets defeated.
      */
     @Override
     protected void automaticAction() {
@@ -48,7 +42,7 @@ public class BuildingShipFixState extends PlayerState {
         ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
 
         //Adds every component that was present in the ship grid to the discard area
-        for(ShipComponent component : allComponents) {
+        for (ShipComponent component : allComponents) {
             getPlayer().getShip().getShipDiscart().addComponent(component);
         }
 

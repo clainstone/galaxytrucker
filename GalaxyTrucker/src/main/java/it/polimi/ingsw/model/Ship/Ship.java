@@ -970,9 +970,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * Removes and destroys single-tile components from the ship grid.
      * This method identifies components in the grid that consist of only a single tile, removes them
-     * from the connected components list, removes their representation from the ship grid, and
-     * returns a list of coordinates representing the tiles that were destroyed.
-     *
+     * from the connected components list, removes their representation from the ship grid
      * @return An ArrayList of ShipComponent representing the single-tile components that were removed.
      */
     public ArrayList<ShipComponent> removeSingleComponents() {

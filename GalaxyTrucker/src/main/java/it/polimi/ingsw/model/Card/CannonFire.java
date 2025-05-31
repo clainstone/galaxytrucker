@@ -28,4 +28,9 @@ public class CannonFire implements Serializable {
     public void setSize(Size size) {
         this.size = size;
     }
+
+    @Override
+    public String toString() {
+        return "CannonFire: " + direction + " " + size;
+    }
 }

@@ -1,11 +1,12 @@
 package it.polimi.ingsw.utils;
 
+import java.io.Serializable;
 import java.util.HashMap;
 /**
  * Utility class for formatting log messages based on predefined event types.
  * Contains static methods and templates for consistent message formatting across the application.
  */
-public class LogUtils {
+public class LogUtils implements Serializable {
     /**
      * Map containing message templates for different event types.
      * Each template is associated with a specific {@link EventType} and can contain
@@ -18,14 +19,15 @@ public class LogUtils {
      * for various event types.
      */
     static{
+
+        //-----Player specific templates-----
+
         FORMATTED_TEMPLATES.put(EventType.GENERIC, "%s");
-        FORMATTED_TEMPLATES.put(EventType.RECEIVING_TURN, "received the turn");
+        FORMATTED_TEMPLATES.put(EventType.RECEIVING_TURN_TO, "received the turn to %s");
         FORMATTED_TEMPLATES.put(EventType.DECIDED_TO_LAND, "decide to land on %s");
         FORMATTED_TEMPLATES.put(EventType.DECIDED_NOT_TO_LAND, "decide not to land on %s");
         FORMATTED_TEMPLATES.put(EventType.RECEIVING_CREDITS, "received %d credits");
         FORMATTED_TEMPLATES.put(EventType.LOSING_FLIGHT_DAYS, "lost %d flight days");
-        FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
-        FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
         FORMATTED_TEMPLATES.put(EventType.SELECT_ROCKET_COLOR, "selected %s rocket color");
         FORMATTED_TEMPLATES.put(EventType.SAYED_START, "sayed start, the game has started");
         FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_BUILDING, "lose all his components because disconnected while building the ship");
@@ -33,8 +35,6 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.BOOK_COMPONENT, "books a component");
         FORMATTED_TEMPLATES.put(EventType.LEAVE_COMPONENT, "put back a component in the heap of uncovered tiles");
         FORMATTED_TEMPLATES.put(EventType.DISCARD_DECK, "left the %s deck");
-        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
-        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
         FORMATTED_TEMPLATES.put(EventType.DRAW_COVERED_CARD, "drew a covered tile: %s");
         FORMATTED_TEMPLATES.put(EventType.DRAW_UNCOVERED_CARD, "drew an uncovered tile: %s");
         FORMATTED_TEMPLATES.put(EventType.PEEK_PILE, "peeks the %s pile of cards");
@@ -59,17 +59,53 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.REMOVE_BATTERY, "removed a battery from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.REMOVE_CREW_MEMBER, "removed a crew member from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.ROLL_DICE, "rolled two dices, their sum is %d");
+        FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
+
+
+
+        //-----Game generic templates-----
+
+        FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
+        FORMATTED_TEMPLATES.put(EventType.PHASE_START, "%s has started");
+        FORMATTED_TEMPLATES.put(EventType.PHASE_END, "%s has ended");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
+
+
+
+        //-----Cards specific templates-----
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_CRITERION_COMBAT_ZONE, "The current criterion of Combat Zone card is %s");
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_PENALTY_COMBAT_ZONE, "The current penalty of Combat Zone card is %s");
+        FORMATTED_TEMPLATES.put(EventType.PLAYER_CRITERION_WINNER, "was the player with less %s");
+        FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s %s");
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with %d index");
+        FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
+        FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by the %s");
+        FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any connected cabin in his ship");
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with %d index");
+        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to shot %s");
+        FORMATTED_TEMPLATES.put(EventType.DECLARED_ENGINE_POWER, "declared %d engine power");
+        FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because declared 0 engine power");
+        FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
+        FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy so it will continue to attack other players");
+        FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
+        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f fire power");
+        FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
+
+
+
 
 
     }
 
     /**
-     * Formats a message based on the event type and provided arguments.
+     * Retrieves a formatted message corresponding to the specified event type by replacing
+     * placeholders in the template with the provided arguments.
      *
-     * @param eventType The type of event for which to generate the message
-     * @param args Variable arguments to be inserted into the message template
-     * @return A formatted string message
-     * @throws RuntimeException if the event type is not defined in the templates
+     * @param eventType the type of event for which the message template is retrieved
+     * @param args the values to replace placeholders in the retrieved template
+     * @return the formatted message string based on the specified event type and arguments
      */
     public static String get(EventType eventType, Object... args ){
         String template = FORMATTED_TEMPLATES.get(eventType);

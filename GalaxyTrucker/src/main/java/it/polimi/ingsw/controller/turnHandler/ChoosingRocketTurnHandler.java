@@ -7,6 +7,8 @@ import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 
 import java.util.ArrayList;
 
@@ -25,16 +27,17 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        if(choosingRocketPhase) handleChoosingRocketPhase();
+        if (choosingRocketPhase) handleChoosingRocketPhase();
         else handleStartPhase();
     }
 
     @Override
-    public void start(){
+    public void start() {
         addRocketColors();
         setSomeoneSaidStart();
         MessageBean messageBean = new MessageBean();
         messageBean.setGameContextBean(game.getGameContextBean());
+        registerEvent(LogUtils.get(EventType.PHASE_START, "Rocket selection phase"), messageBean);
         send(messageBean);
     }
 
@@ -52,6 +55,10 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     private void handleChoosingRocketPhase() {
         choosingRocketRegisteredPlayers++;
         if (choosingRocketRegisteredPlayers == game.getActivePlayerList().size()) {
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.PHASE_END, "Rocket selection phase"), messageBean);
+
+
             ArrayList<Player> activePlayers = new ArrayList<>(game.getActivePlayerList());
             for (Player player : activePlayers) {
                 PlayerFiniteStateMachine finiteStateMachine = gameController.getPlayerFiniteStateMachine(player);
@@ -59,7 +66,8 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
             }
             choosingRocketPhase = false;
             startPhase = true;
-        } else return;
+        } else {
+        }
     }
 
     /**
@@ -83,9 +91,6 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
             gameContextBean.setSomeoneSaidStart(false);
         }
     }
-
-
-
 
 
 }

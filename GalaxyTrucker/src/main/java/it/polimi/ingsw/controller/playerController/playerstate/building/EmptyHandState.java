@@ -40,39 +40,23 @@ public class EmptyHandState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.DC,
-                "",
-                "draw a covered tile"), this::DrawCoveredCardCommand);
+        initializeCommand(new CommandDefinition(CommandName.DC, "", "draw a covered tile"), this::DrawCoveredCardCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.DU,
-                "<id>(1-156)",
-                "draw an uncovered tile"), this::DrawUncoveredCardCommand);
+        initializeCommand(new CommandDefinition(CommandName.DU, "<id>(1-156)", "draw an uncovered tile"), this::DrawUncoveredCardCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.PR,
-                "<index>(1-4)",
-                "place your rocket"), this::PlaceRocketCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>(1-4)", "place your rocket"), this::PlaceRocketCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM,
-                "<x>(4-10), <y>(5-9)",
-                "remove a component"), this::RemoveComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove a component"), this::RemoveComponentCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RT,
-                "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)",
-                "rotate component"), this::RotateComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RT, "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)", "rotate component"), this::RotateComponentCommand);
 
         //Level two actions----------------------------------------------
 
         if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.T,
-                    "",
-                    "start the timer"), this::StartNewTimerCommand);
-            initializeCommand(new CommandDefinition(CommandName.PP,
-                    "<index>(1-3)",
-                    "peek a pile of cards"), this::PeekPileOfCardsCommand);
+            initializeCommand(new CommandDefinition(CommandName.T, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.PP, "<index>(1-3)", "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
-            initializeCommand(new CommandDefinition(CommandName.PBC,
-                    "<index>(1-2), <x>(4-10), <y>(5-9)",
-                    "place a booked component"), this::PlaceBookedComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.PBC, "<index>(1-2), <x>(4-10), <y>(5-9)", "place a booked component"), this::PlaceBookedComponentCommand);
         }
 
     }
@@ -142,7 +126,7 @@ public class EmptyHandState extends PlayerState {
 
             //Represents the id of the card
             //0(tiles id are 1-based, conversion is not necessary)
-            id = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            id = Integer.parseInt(inputCommand.getAttributesList().getFirst());
 
             ShipComponent shipComponent = game.getFlightBoard().removeUncoveredComponent(id);
             PlayerHand playerHand = player.getPlayerHand();
@@ -175,7 +159,7 @@ public class EmptyHandState extends PlayerState {
             try {
 
                 //0(this is 1-based), no need to convert to 0-based
-                whichDeck = Integer.parseInt(inputCommand.getAttributesList().get(0));
+                whichDeck = Integer.parseInt(inputCommand.getAttributesList().getFirst());
 
                 GameContextBean gameContextBean = game.getGameContextBean();
                 String playerNick = playerFiniteStateMachine.getPlayerName();

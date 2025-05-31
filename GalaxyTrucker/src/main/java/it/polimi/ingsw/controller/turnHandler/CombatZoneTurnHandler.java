@@ -10,7 +10,8 @@ import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -47,6 +48,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     @Override
     public void start() {
 
+        //Will be incremented when the current criterion is processed
         criterionIndex = -1;
 
         //Starts processing card logic
@@ -66,14 +68,24 @@ public class CombatZoneTurnHandler extends TurnHandler {
         playerInTurn = null;
         playerState = null;
         if (criterionIndex == game.getAttributeExtractorVisitor().getCriterionList().size()) {
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Combat zone"), messageBean);
+            send(messageBean);
+
 
             //The last criterion has been reached, so the processing of this card has ended.
             coreFunction();
         } else {
+            MessageBean messageBean = new MessageBean();
 
             //Updates the current criterion and penalty
             currentCriterion = game.getAttributeExtractorVisitor().getCriterionList().get(criterionIndex);
             currentPenalty = game.getAttributeExtractorVisitor().getPenaltyList().get(criterionIndex);
+
+            registerEvent(LogUtils.get(EventType.CURRENT_CRITERION_COMBAT_ZONE, currentCriterion.toString()), messageBean);
+            registerEvent(LogUtils.get(EventType.CURRENT_PENALTY_COMBAT_ZONE, currentPenalty.toString()), messageBean);
+            send(messageBean);
+
             switch (currentCriterion) {
                 case CREW -> crewCriterionLogic();
                 case FIREPOWER -> firePowerCriterionLogic();
@@ -103,6 +115,11 @@ public class CombatZoneTurnHandler extends TurnHandler {
      */
     private void crewCriterionLogic() {
         playerInTurn = lessMetricPlayer(Criterion.CREW);
+
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.PLAYER_CRITERION_WINNER, currentCriterion), messageBean, playerInTurn.getNickname());
+        send(messageBean);
+
         nextPenaltyLogic();
     }
 
@@ -121,17 +138,24 @@ public class CombatZoneTurnHandler extends TurnHandler {
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate cannons"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
 
             //Sets the current player state to ACTIVATING_CANNONS
             playerState = PlayerStateName.ACTIVATING_CANNONS;
-
             //executes the transition
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_CANNONS);
         } else {
+            MessageBean messageBean = new MessageBean();
+
             //means that the last player was reached
 
             //Updates the player in turn with who has less firepower
             playerInTurn = lessMetricPlayer(Criterion.FIREPOWER);
+
+            registerEvent(LogUtils.get(EventType.PLAYER_CRITERION_WINNER, currentCriterion), messageBean, playerInTurn.getNickname());
 
             //Steps forward to penalty apply
             nextPenaltyLogic();
@@ -153,6 +177,9 @@ public class CombatZoneTurnHandler extends TurnHandler {
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
 
             //Sets the current player state to ACTIVATING_ENGINES
             playerState = PlayerStateName.ACTIVATING_ENGINES;
@@ -160,10 +187,13 @@ public class CombatZoneTurnHandler extends TurnHandler {
             //executes the transition
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
         } else {
-            //means that the last player was reached
+            MessageBean messageBean = new MessageBean();
 
+            //means that the last player was reached
             //Updates the player in turn with who has less engine power
             playerInTurn = lessMetricPlayer(Criterion.ENGINEPOWER);
+
+            registerEvent(LogUtils.get(EventType.PLAYER_CRITERION_WINNER, currentCriterion), messageBean, playerInTurn.getNickname());
 
             //Steps forward to penalty apply
             nextPenaltyLogic();
@@ -184,13 +214,14 @@ public class CombatZoneTurnHandler extends TurnHandler {
             //Sends an update to the client
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
             messageBean.setFlightBoard(game.getFlightBoard());
-            messageBean.setPrompt("You have lost " + lostDays + " days");
+            registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
             send(messageBean);
 
             //Pass to the next criterion
             nextCriterionLogic();
         } else {
             logger.error("Invalid behaviour");
+            throw new RuntimeException("Invalid behaviour");
         }
     }
 
@@ -205,19 +236,23 @@ public class CombatZoneTurnHandler extends TurnHandler {
             //Now "getLostItems" is referring to crew members
             int lostMembers = currentPenalty.getLostItems().get();
 
-            /*
-            - If the player doesn't have enough crew members, he loses by default
-            - If the player has the same numbers of humans as those to remove, he loses by default
-             */
-            if (playerInTurn.getShip().getNumOfCrewMembers() <= lostMembers) {
+
+            //If the player doesn't have enough crew members, he loses by default: all his crew members are removed.
+            if (playerInTurn.getShip().getNumOfCrewMembers() < lostMembers) {
                 if (!game.getIsTrial()) playerInTurn.setHasLost(true);
                 playerInTurn.getShip().removeAllCrewMembers();
                 //Sends an update to the client
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                 messageBean.setPlayer(playerInTurn);
-                messageBean.setPrompt("You have lost all your crew members");
+
+                registerEvent(LogUtils.get(EventType.NOT_ENOUGH_ITEM, "crew members", "so he removed all his crew members"), messageBean, playerInTurn.getNickname());
+
+                messageBean.setPrompt(null);
                 send(messageBean);
             } else {
+                MessageBean messageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "remove crew members"), messageBean, playerInTurn.getNickname());
+                send(messageBean);
 
                 //If the player has enough crew members to remove
                 playerState = PlayerStateName.REMOVING_CREW;
@@ -234,41 +269,34 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private void applyGoodsPenalty() {
         int lostGoods = currentPenalty.getLostItems().get();
         ArrayList<Goods> goodsSorted = playerInTurn.getShip().getGoodsSorted();
-        ArrayList<Goods> mostValuableTruncated = goodsSorted
-                .stream().limit(lostGoods).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Goods> mostValuableTruncated = goodsSorted.stream().limit(lostGoods).collect(Collectors.toCollection(ArrayList::new));
 
-        if (goodsSorted.size() == lostGoods) {
+        if (goodsSorted.size() >= lostGoods) {
 
-            //Removes all goods from the ship
-            playerInTurn.getShip().removeAllGoods();
-
-            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-            messageBean.setPlayer(playerInTurn);
-            messageBean.setPrompt("You have lost " + goodsSorted.size() + " goods");
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "remove goods"), messageBean, playerInTurn.getNickname());
             send(messageBean);
-            nextCriterionLogic();
-        } else if (goodsSorted.size() > lostGoods) {
 
             //He can choose what goods to remove
             playerInTurn.setMostValuableGoods(mostValuableTruncated);
             playerState = PlayerStateName.REMOVING_GOODS;
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_GOODS);
-            return;
         } else {
-            //Not enough goods,remove all of them if presents, remove batteries if presents
+
 
             //Removes all goods from the ship
             playerInTurn.getShip().removeAllGoods();
 
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.NOT_ENOUGH_ITEM, "goods", "so he's going to remove all goods and batteries"), messageBean, playerInTurn.getNickname());
             int delta = lostGoods - goodsSorted.size();
             int numOfBatteries = playerInTurn.getShip().getNumOfBatteries();
 
-            if (numOfBatteries <= delta) {
+            if (numOfBatteries < delta) {
                 //Removes all batteries
                 playerInTurn.getShip().removeAllBatteries();
                 messageBean.setPlayer(playerInTurn);
-                messageBean.setPrompt("You have lost " + goodsSorted.size() + " goods, and " + numOfBatteries + " batteries");
+                registerEvent(LogUtils.get(EventType.NOT_ENOUGH_ITEM, "batteries", "so he's going to remove all batteries"), messageBean, playerInTurn.getNickname());
                 send(messageBean);
                 nextCriterionLogic();
             } else {
@@ -276,10 +304,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
                 playerInTurn.setBatteryToBeRemoved(delta);
                 messageBean.setPlayer(playerInTurn);
-                send(messageBean);
                 playerState = PlayerStateName.REMOVING_BATTERIES;
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "remove batteries"), messageBean, playerInTurn.getNickname());
+                send(messageBean);
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.REMOVING_BATTERIES);
-                return;
             }
         }
     }
@@ -297,10 +325,15 @@ public class CombatZoneTurnHandler extends TurnHandler {
         rollDice(playerInTurn);
         int result = game.getFlightBoard().getDiceValue();
         while (shotIndex < shotsList.size()) {
+
             int coordinate = 0;
 
             //Gets the shots
             CannonFire currentCannonFire = shotsList.get(shotIndex);
+
+            MessageBean newMessageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
+            send(newMessageBean);
 
             //Gets the direction of the shot
             Direction direction = currentCannonFire.getDirection();
@@ -313,6 +346,11 @@ public class CombatZoneTurnHandler extends TurnHandler {
             //Retrieves if the ship is hit
             Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
             if (coordinates != null) {
+                MessageBean messageBean3 = new MessageBean(playerInTurn.getNickname());
+                registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())),
+                        messageBean3, playerInTurn.getNickname());
+                send(messageBean3);
+
 
                 //If the shot is big, the component is always destroyed
                 if (currentCannonFire.getSize().equals(Size.BIG)) {
@@ -321,9 +359,16 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         //Updates the player
                         MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
                         removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
+
+                        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
+                                "big shot", coordinate, direction), messageBean, playerInTurn.getNickname());
+
                         send(messageBean);
 
                         if (playerInTurn.getShip().checkFragmentation()) {
+                            MessageBean messageBean2 = new MessageBean();
+                            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "fix his ship"), messageBean2, playerInTurn.getNickname());
+                            send(messageBean2);
 
                             //The ship has been fragmented, so the player needs to remove tiles.
                             playerState = PlayerStateName.FLYING_SHIP_FIX;
@@ -334,8 +379,13 @@ public class CombatZoneTurnHandler extends TurnHandler {
                     } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
                         //Catch clause should be impossible due to checks that has been done before
                         logger.error("Invalid behaviour");
+                        throw new RuntimeException("Invalid behaviour");
                     }
                 } else {
+                    MessageBean messageBean4 = new MessageBean();
+                    registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
+                    send(messageBean4);
+
                     //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
                     playerInTurn.setShotsDirection(direction);
                     playerInTurn.setShotsCoordinate(coordinate);
@@ -348,8 +398,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 }
             } else {
                 //The player is safe because the shot missed his ship
-                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                messageBean.setPrompt("Shots from the" + direction.toString().toLowerCase() + "missed your ship");
+                MessageBean messageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
                 send(messageBean);
             }
             shotIndex++;
