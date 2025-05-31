@@ -31,7 +31,7 @@ public class PlacingRocketState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.PR,
-                "<index>(1-4)",
+                "<index>",
                 "place your rocket"), this::PlaceRocketCommand);
     }
 

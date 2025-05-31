@@ -64,7 +64,7 @@ public class Lobby {
         CommandRegistry commandRegistry = new CommandRegistry();
 
         //Creates the corresponding command
-        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH, "<num_of_players>(2-4)>, <trial_game>(true|false)>", "choose number of players and type of the game");
+        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CH, "<num_of_players> <trial_game>(true|false)>", "choose game");
 
         //Adds the command to his registry
         commandRegistry.addCommand(commandDefinition);

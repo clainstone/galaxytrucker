@@ -37,12 +37,12 @@ public class BusyHandState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.SET, "<x>(4-10), <y>(5-9)", "place component"), this::PlaceComponentAtCommand);
+        initializeCommand(new CommandDefinition(CommandName.SET, "<x> <y>", "place tile"), this::PlaceComponentAtCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM, "", "leave this component"), this::LeaveComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "", "leave this tile"), this::LeaveComponentCommand);
 
 
-        initializeCommand(new CommandDefinition(CommandName.PR, "<index>(1-4)", "place your rocket"), this::PlaceRocketCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place rocket"), this::PlaceRocketCommand);
 
         //Level two actions----------------------------------------------
 

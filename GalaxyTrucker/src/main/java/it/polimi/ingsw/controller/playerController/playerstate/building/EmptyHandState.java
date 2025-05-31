@@ -42,21 +42,21 @@ public class EmptyHandState extends PlayerState {
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.DC, "", "draw a covered tile"), this::DrawCoveredCardCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.DU, "<id>(1-156)", "draw an uncovered tile"), this::DrawUncoveredCardCommand);
+        initializeCommand(new CommandDefinition(CommandName.DU, "<id>", "draw an uncovered tile"), this::DrawUncoveredCardCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.PR, "<index>(1-4)", "place your rocket"), this::PlaceRocketCommand);
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place your rocket"), this::PlaceRocketCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove a component"), this::RemoveComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove a tile"), this::RemoveComponentCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RT, "<x>(4-10), <y>(5-9), <direction>(cw|ccw), <angle>(0|90|180|270|360)", "rotate component"), this::RotateComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RT, "<x> <y> <angle>", "rotate tile clockwise"), this::RotateComponentCommand);
 
         //Level two actions----------------------------------------------
 
         if (!game.getIsTrial()) {
             initializeCommand(new CommandDefinition(CommandName.T, "", "start the timer"), this::StartNewTimerCommand);
-            initializeCommand(new CommandDefinition(CommandName.PP, "<index>(1-3)", "peek a pile of cards"), this::PeekPileOfCardsCommand);
+            initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
-            initializeCommand(new CommandDefinition(CommandName.PBC, "<index>(1-2), <x>(4-10), <y>(5-9)", "place a booked component"), this::PlaceBookedComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.PBC, "<index> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
         }
 
     }
@@ -335,10 +335,10 @@ public class EmptyHandState extends PlayerState {
             y = yConverter(yExt);
 
             //2
-            direction = directionParser(inputCommand.getAttributesList().get(2));
+            angle = Integer.parseInt(inputCommand.getAttributesList().get(2));
 
-            //3
-            angle = Integer.parseInt(inputCommand.getAttributesList().get(3));
+
+            direction = RotateDirection.CLOCKWISE;
 
             if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
                 sendErrorMessage("Invalid angle");

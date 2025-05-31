@@ -25,9 +25,9 @@ public class BuildingShipFixState extends PlayerState {
     @Override
     protected void initializeCommands() {
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CS, "", "check your ship"), this::CheckShipCommand);
+        initializeCommand(new CommandDefinition(CommandName.CS, "", "check ship"), this::CheckShipCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove a component"), this::DeleteComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove tile"), this::DeleteComponentCommand);
     }
 
     /**

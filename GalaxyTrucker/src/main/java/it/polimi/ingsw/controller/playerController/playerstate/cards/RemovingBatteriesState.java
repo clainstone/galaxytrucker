@@ -34,7 +34,7 @@ public class RemovingBatteriesState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove a battery"), this::removeBatteryCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove battery"), this::removeBatteryCommand);
     }
 
     @Override

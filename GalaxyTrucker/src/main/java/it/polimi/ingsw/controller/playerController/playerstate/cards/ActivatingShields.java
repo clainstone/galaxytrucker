@@ -40,11 +40,11 @@ public class ActivatingShields extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.AS,
-                "<xShield>(4-10), <yShield>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
-                "activate your shields"), this::activatingShieldsCommand);
+                "<xShield> <yShield> <xBattery> <yBattery>",
+                "activate shield"), this::activatingShieldsCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
-                "stop activating your shields"), this::stopActivatingShieldsCommand);
+                "stop activating"), this::stopActivatingShieldsCommand);
     }
 
     @Override

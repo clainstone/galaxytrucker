@@ -39,7 +39,7 @@ public class RemovingGoodsState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.RM, "<index>,<x>(4-10), <y>(5-9)", "remove a good"), this::removeGoodCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<index> <x> <y>", "remove a good"), this::removeGoodCommand);
     }
 
     @Override

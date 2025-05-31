@@ -30,8 +30,8 @@ public class ChoosingPlanetState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CH, "<index>(1-5)", "choose a planet"), this::choosePlanetCommand);
-        initializeCommand(new CommandDefinition(CommandName.S, "", "stop choosing planet"), this::stopChoosingPlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.CH, "<index>", "choose a planet"), this::choosePlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.S, "", "stop choosing"), this::stopChoosingPlanetCommand);
     }
 
     @Override

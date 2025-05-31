@@ -32,8 +32,8 @@ public class ChoosingRocketState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH,
-                "<color>(yellow|red|blue|green)",
-                "choose the color of your rocket"), this::chooseRocketCommand);
+                "<color>",
+                "choose the color"), this::chooseRocketCommand);
     }
 
     //Selects the first rocket color that is free and assigns it to the player

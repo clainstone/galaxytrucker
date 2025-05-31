@@ -27,11 +27,11 @@ public class ActivatingEnginesState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.AS,
-                "<xEngine>(4-10), <yEngine>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
-                "activate your engine"), this::activateEngineCommand);
+                "<xEngine> <yEngine> <xBattery> <yBattery>",
+                "activate engine"), this::activateEngineCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
-                "stop activating your engine"), this::stopActivatingEngineCommand);
+                "stop activating"), this::stopActivatingEngineCommand);
     }
 
     @Override

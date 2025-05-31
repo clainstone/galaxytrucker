@@ -203,7 +203,10 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
 
     @Override
     public boolean equals(Object o) {
-        ShipComponent shipComponent = (ShipComponent) o;
-        return shipComponent.id.equals(this.id);
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ShipComponent that = (ShipComponent) o;
+        return Objects.equals(id, that.id);
     }
+
 }

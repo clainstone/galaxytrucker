@@ -29,11 +29,11 @@ public class ActivatingCannonsState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.AC,
-                "<xCannon>(4-10), <yCannon>(5-9), <xBattery>(4-10), <yBattery>(5-9)",
-                "activate your cannons"), this::activateCannonCommand);
+                "<xCannon> <yCannon> <xBattery> <yBattery>",
+                "activate cannon"), this::activateCannonCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
-                "stop activating your cannons"), this::stopActivatingCannons);
+                "stop activating"), this::stopActivatingCannons);
     }
 
 

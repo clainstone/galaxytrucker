@@ -252,22 +252,24 @@ public class DrawTUI implements Draw {
         builder.append("-".repeat(10)).append(NEWLINE);
         builder.append("Info : ").append(playerStateName.getAction()).append(NEWLINE);
         builder.append("Available commands:").append(NEWLINE);
-        builder.append(">h : help").append(NEWLINE);
-        builder.append(">conn : <nickname> : connect using your nickname").append(NEWLINE);
-        builder.append(">dis : disconnect").append(NEWLINE);
-        builder.append(">reconn : <nickname> : reconnect to a game using your nickname").append(NEWLINE);
+        builder.append("h -> help").append(NEWLINE);
+        builder.append("conn <nickname> -> connect").append(NEWLINE);
+        builder.append("dis -> disconnect").append(NEWLINE);
+        builder.append("reconn <nickname> -> reconnect").append(NEWLINE);
+
+
         if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
-                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
+                builder.append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
+                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(NEWLINE);
             }
         }
         if (remoteCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(">").append(command.getName().toString().toLowerCase(Locale.ROOT)).append(":").append(SPACE)
-                        .append(command.getHints()).append(":").append(command.getDescription()).append(NEWLINE);
+                builder.append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
+                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(NEWLINE);
             }
         }
         builder.append("-".repeat(10));

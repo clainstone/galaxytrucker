@@ -35,7 +35,7 @@ public class RemovingCrewState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x>(4-10), <y>(5-9)", "remove crew member"), this::removeCrewMemberCommand);
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove crew member"), this::removeCrewMemberCommand);
     }
 
     /**

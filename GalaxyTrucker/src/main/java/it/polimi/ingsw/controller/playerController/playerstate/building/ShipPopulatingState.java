@@ -36,8 +36,8 @@ public class ShipPopulatingState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.HUM,
-                "<x>(4-10), <y>(5-9)",
-                "place a human"), this::addHumanCommand);
+                "<x> <y>",
+                "place human"), this::addHumanCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,
                 "",
                 "stop populating your ship"), this::stopCommand);
@@ -45,7 +45,7 @@ public class ShipPopulatingState extends PlayerState {
         //Level two actions----------------------------------------------
 
         if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
-                "<x>(4-10), <y>(5-9), <color>(p|b)",
+                "<x> <y> <color>(p|b)",
                 "place an alien"), this::addAlienCommand);
 
     }

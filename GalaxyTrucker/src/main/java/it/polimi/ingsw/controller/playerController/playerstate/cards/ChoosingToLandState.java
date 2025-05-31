@@ -37,7 +37,7 @@ public class ChoosingToLandState extends PlayerState {
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH,
                 "<choose>(yes|no)",
-                "now you can decide to land"), this::chooseToLandCommand);
+                "decide to land"), this::chooseToLandCommand);
     }
 
     /**

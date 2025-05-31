@@ -25,7 +25,7 @@ public class AcceptingRewardState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "now you can decide to accept the reward"), this::acceptRewardCommand);
+        initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
     }
 
     /**

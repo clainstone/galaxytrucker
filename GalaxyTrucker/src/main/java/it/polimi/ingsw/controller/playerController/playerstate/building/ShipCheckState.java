@@ -26,7 +26,7 @@ public class ShipCheckState extends PlayerState {
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CS,
                 "",
-                "check your ship"), this::CheckShipCommand);
+                "check ship"), this::CheckShipCommand);
     }
 
     @Override
