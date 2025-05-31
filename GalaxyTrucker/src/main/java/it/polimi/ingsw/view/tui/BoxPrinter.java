@@ -1,0 +1,219 @@
+package it.polimi.ingsw.view.tui;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+
+/**
+ * This class provides utilities for generating a boxed text display by formatting strings
+ * within a box-like structure.
+ */
+public class BoxPrinter {
+
+    private static final int LEFT_PADDING = 1;
+    private static final int RIGHT_PADDING = 1;
+
+    private static final String SEPARATOR_HORIZ = "─";
+    private static final String SEPARATOR_VERT = "│";
+    private static final String PADDING_CHAR = " ";
+
+    private static final String TOP_LEFT_CORNER = "┌";
+    private static final String TOP_RIGHT_CORNER = "┐";
+    private static final String BOTTOM_LEFT_CORNER = "└";
+    private static final String BOTTOM_RIGHT_CORNER = "┘";
+
+    private static final String NEWLINE = "\n";
+
+
+    /**
+     * Combines multiple StringBuilder objects, each representing a text box, into a unified representation.
+     * Each box is printed line by line, with appropriate alignment and formatting.
+     *
+     * @param boxes an array of StringBuilder objects, where each object contains the text to be framed as a box
+     * @return a StringBuilder containing the combined boxed representation of all input boxes
+     */
+    public static StringBuilder printBoxes(StringBuilder... boxes) {
+        StringBuilder builder = new StringBuilder();
+
+        ArrayList<StringBuilder> singleBoxes = new ArrayList<>();
+        for (StringBuilder box : boxes) {
+
+            //If the box is empty, skip it
+           if(!box.isEmpty()) singleBoxes.add(printSingleBox(box));
+        }
+
+        ArrayList<ArrayList<String>> boxesLines = new ArrayList<>();
+        for (StringBuilder singleBox : singleBoxes) {
+            ArrayList<String> boxLines = toArray(singleBox);
+            boxesLines.add(boxLines);
+        }
+
+        int maxArrayLength = findLongestArrayLength(boxesLines);
+
+        addPaddingLines(boxesLines, maxArrayLength);
+
+        int lineIndex = 0;
+
+
+        while (lineIndex < maxArrayLength) {
+            for (ArrayList<String> lines : boxesLines) {
+                builder.append(lines.get(lineIndex));
+            }
+            lineIndex++;
+            builder.append(NEWLINE);
+        }
+
+        return builder;
+    }
+
+    /**
+     * Generates a single boxed representation of the text contained in the provided StringBuilder.
+     * Each line of the input text is enclosed in box borders, with appropriate padding and alignment.
+     *
+     * @param stringBuilder the StringBuilder containing the text to be enclosed in the box
+     * @return a new StringBuilder containing the formatted boxed representation of the text
+     */
+    public static StringBuilder printSingleBox(StringBuilder stringBuilder) {
+        ArrayList<String> lines = toArray(stringBuilder);
+        int maxLengthLine = findLongestLine(lines);
+
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i == 0) {
+                printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, false);
+            } else if (i == lines.size() - 1) {
+                printSingleBoxRaw(result, maxLengthLine, lines.get(i), false, true);
+            } else {
+                printSingleBoxRaw(result, maxLengthLine, lines.get(i), false, false);
+            }
+        }
+        return result;
+    }
+
+
+    private static void addPaddingLines(ArrayList<ArrayList<String>> boxesLines, int maxArrayLength) {
+        for (ArrayList<String> lines : boxesLines) {
+            for (int i = 0; maxArrayLength - lines.size() > 0; i++) {
+
+                //Hyp: every box got lines of the same length
+                lines.add(lines.size()-1,getPaddingLine(lines.get(0).length()));
+            }
+        }
+    }
+
+
+    private static String getPaddingLine(int length) {
+        StringBuilder paddingLine = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            if (i == 0) paddingLine.append(SEPARATOR_VERT);
+            else if (i == length - 1) paddingLine.append(SEPARATOR_VERT);
+            else paddingLine.append(PADDING_CHAR);
+
+        }
+        return paddingLine.toString();
+    }
+
+
+
+
+    /**
+     * Prints a single line within a box-like structure into a StringBuilder. Handles optional first line
+     * and last line additions for top and bottom borders of the box respectively.
+     *
+     * @param stringBuilder the StringBuilder used to store the box's content
+     * @param maxLengthLine the length of the longest line in the box for alignment purposes
+     * @param lineToPrint   the actual content of the line to be printed inside the box
+     * @param firstLine     a boolean indicating whether this line is the first line in the box
+     * @param lastLine      a boolean indicating whether this line is the last line in the box
+     */
+    private static void printSingleBoxRaw(StringBuilder stringBuilder, int maxLengthLine, String lineToPrint, boolean firstLine, boolean lastLine) {
+        int remainingPadding = maxLengthLine - lineToPrint.length();
+        if (firstLine) {
+
+            //If this is the first line, add a horizontal separator of the box
+            int totalLength = LEFT_PADDING + RIGHT_PADDING + maxLengthLine + 2;
+            for (int i = 0; i < totalLength; i++) {
+                if (i == 0) stringBuilder.append(TOP_LEFT_CORNER);
+                else if(i == totalLength-1) stringBuilder.append(TOP_RIGHT_CORNER);
+                else stringBuilder.append(SEPARATOR_HORIZ);
+            }
+            stringBuilder.append(NEWLINE);
+        }
+        stringBuilder.append(SEPARATOR_VERT);
+        addPadding(stringBuilder, LEFT_PADDING);
+        stringBuilder.append(lineToPrint);
+
+        //Adds extra space until the line is aligned with the other lines
+        addPadding(stringBuilder, remainingPadding);
+        addPadding(stringBuilder, RIGHT_PADDING);
+        stringBuilder.append(SEPARATOR_VERT);
+        stringBuilder.append(NEWLINE);
+
+        if (lastLine) {
+            //If this is the last line, add a horizontal separator of the box
+            int totalLength = LEFT_PADDING + RIGHT_PADDING + maxLengthLine + 2;
+            for (int i = 0; i < totalLength; i++) {
+                if (i == 0) stringBuilder.append(BOTTOM_LEFT_CORNER);
+                else if(i == totalLength-1) stringBuilder.append(BOTTOM_RIGHT_CORNER);
+                else stringBuilder.append(SEPARATOR_HORIZ);
+            }
+            stringBuilder.append(NEWLINE);
+        }
+
+    }
+
+
+    /**
+     * Adds a specified amount of padding to the given StringBuilder using a predefined padding character.
+     *
+     * @param stringBuilder the StringBuilder to which padding will be added
+     * @param padding       the number of padding characters to append
+     * @return the updated StringBuilder with the added padding
+     */
+    private static StringBuilder addPadding(StringBuilder stringBuilder, int padding) {
+        for (int i = 0; i < padding; i++) {
+            stringBuilder.append(PADDING_CHAR);
+        }
+        return stringBuilder;
+    }
+
+    /**
+     * Converts the content of the provided StringBuilder into an ArrayList of strings.
+     * Each line in the StringBuilder is treated as a separate string.
+     *
+     * @param stringBuilder the StringBuilder containing the text to be split into lines
+     * @return an ArrayList containing strings where each element corresponds to a line from the input
+     */
+    private static ArrayList<String> toArray(StringBuilder stringBuilder) {
+        String[] strings = stringBuilder.toString().split("\\R");
+        return new ArrayList<>(Arrays.asList(strings));
+
+    }
+
+    /**
+     * Determines the length of the longest string in the provided list of strings.
+     *
+     * @param lines an ArrayList of strings where each string represents a line to be evaluated
+     * @return the length of the longest string in the input list
+     */
+    private static int findLongestLine(ArrayList<String> lines) {
+        int longestLine = 0;
+        for (String line : lines) {
+            if (line.length() > longestLine) {
+                longestLine = line.length();
+            }
+        }
+        return longestLine;
+    }
+
+    private static int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
+        int longestLine = 0;
+        for (ArrayList<String> line : lines) {
+            if (line.size() > longestLine) {
+                longestLine = line.size();
+            }
+        }
+        return longestLine;
+    }
+
+
+}
