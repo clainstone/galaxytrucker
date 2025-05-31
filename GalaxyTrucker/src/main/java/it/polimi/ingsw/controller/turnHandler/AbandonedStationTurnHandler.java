@@ -3,12 +3,9 @@ package it.polimi.ingsw.controller.turnHandler;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-
-import java.util.ArrayList;
 
 
 /**
@@ -16,8 +13,7 @@ import java.util.ArrayList;
  */
 public class AbandonedStationTurnHandler extends TurnHandler {
     private Player playerInTurn;
-    private ArrayList<Goods> goodsList;
-    private int requiredCrewMembers;
+
 
     public AbandonedStationTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);

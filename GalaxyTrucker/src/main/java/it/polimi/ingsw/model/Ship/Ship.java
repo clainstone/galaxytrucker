@@ -26,9 +26,7 @@ import java.util.stream.Collectors;
  */
 @JsonIgnoreType
 enum NodeColor {
-    WHITE,
-    GREY,
-    BLACK
+    WHITE, GREY, BLACK
 }
 
 public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
@@ -36,7 +34,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     private ShipGrid shipGrid;
     private ShipDiscart shipDiscart;
     private ArrayList<ShipError> errorList;
-    private MyLock lock;
+    private final MyLock lock;
     /**
      * Represents a collection of connected components within a graph structure.
      * Each connected component is represented as an ArrayList of coordinate objects.
@@ -971,6 +969,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Removes and destroys single-tile components from the ship grid.
      * This method identifies components in the grid that consist of only a single tile, removes them
      * from the connected components list, removes their representation from the ship grid
+     *
      * @return An ArrayList of ShipComponent representing the single-tile components that were removed.
      */
     public ArrayList<ShipComponent> removeSingleComponents() {
@@ -1042,11 +1041,12 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Removes the specified goods from the cargo bays and returns the coordinates of the cargo bays
      * from which the goods were removed. If any of the goods cannot be found, a RuntimeException
      * is thrown.
+     *
      * @param goodsToBeRemoved a list of goods to be removed from the cargo bays
      * @return a list of coordinates representing the locations of the cargo bays from which the goods were removed
      * @throws RuntimeException if any of the specified goods cannot be found in the cargo bays
      */
-    public ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved){
+    public ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
         synchronized (lock) {
             return shipGrid.removeGoods(goodsToBeRemoved);
         }
@@ -1123,11 +1123,8 @@ class FragmentationChecker implements Serializable {
     private void createAdjacencyMap() {
         ShipGrid shipGrid = ship.getShipGrid(); //takes a reference to the current shipgrid
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration(); //get the configuration of the current shipGrid
-        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-        while (iter.hasNext()) {
-            Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
-            while (iter2.hasNext()) {
-                Optional<ShipComponent> opt = iter2.next();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            for (Optional<ShipComponent> opt : optionals) {
                 if (opt.isPresent()) {
                     ShipComponent component = opt.get();
                     Node node = getNodeOrCreate(component); //creates a new node that encapsulate the current component in the iteration
@@ -1247,9 +1244,9 @@ class FragmentationChecker implements Serializable {
      */
     private void checkFinalOutcome(ArrayList<ShipComponent> componentsFounded) {
         ArrayList<ShipComponent> shipComponents = flatTwoLevelArrayList(ship.getShipGrid().getConfiguration());
-        if (shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded)) {
-            return;
-        } else errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
+        if (!(shipComponents.size() == componentsFounded.size() && shipComponents.containsAll(componentsFounded))) {
+            errorList.add(new ShipError(radix.getComponent().getCoordinates(), AssemblyErrorType.SHIP_FRAGMENTED));
+        }
     }
 
     /**
@@ -1289,11 +1286,8 @@ class FragmentationChecker implements Serializable {
         ArrayList<Coordinates> foundComponents = new ArrayList<>();
         ShipGrid shipGrid = ship.getShipGrid();
         ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-        while (iter.hasNext()) {
-            Iterator<Optional<ShipComponent>> iter2 = iter.next().iterator();
-            while (iter2.hasNext()) {
-                Optional<ShipComponent> opt = iter2.next();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            for (Optional<ShipComponent> opt : optionals) {
                 if (opt.isPresent()) {
                     ShipComponent component = opt.get();
 

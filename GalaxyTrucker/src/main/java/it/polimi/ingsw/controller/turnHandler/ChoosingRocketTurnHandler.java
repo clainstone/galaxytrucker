@@ -66,7 +66,6 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
             }
             choosingRocketPhase = false;
             startPhase = true;
-        } else {
         }
     }
 

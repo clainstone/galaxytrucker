@@ -40,7 +40,8 @@ public class CardVisitor {
     }
 
     public void visit(EpidemicCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new EpidemicTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(MeteorCard card) {
@@ -74,7 +75,8 @@ public class CardVisitor {
         turnHandlerContainer.setTurnHandler(new SmugglersTurnHandler(gameController, turnHandlerContainer));
     }
     public void visit(StardustCard card) {
-
+        TurnHandlerContainer turnHandlerContainer = gameController.getTurnHandlerContainer();
+        turnHandlerContainer.setTurnHandler(new StardustTurnHandler(gameController, turnHandlerContainer));
     }
 
     public void visit(SabotageCard card) {
