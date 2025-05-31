@@ -627,6 +627,7 @@ public class DrawTUI implements Draw {
         StringBuilder finalOutput = new StringBuilder();
 
         //STAMPO GLI INDICI SOPRA
+        finalOutput.append(SPACE + SPACE); //offset per via degli indici laterali
         for(int i = 4; i < 11; i++) {
             for(int j = 0; j < 11; j++) {
                 finalOutput.append(SPACE);
