@@ -101,7 +101,10 @@ public enum CommandName implements Serializable {
     P,
 
     //Reconnect command
-    RECONN;
+    RECONN,
+
+    //Early land
+    Q
 
 
 

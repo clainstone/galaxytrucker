@@ -150,6 +150,7 @@ public abstract class PlayerState {
     protected void initializeCommands(){
         commandByName.put(CommandName.DIS, this::disconnectionCommand);
         commandByName.put(CommandName.RECONN, this::reconnectionCommand);
+        initializeCommand(new CommandDefinition(CommandName.Q, "", "early lands" ), this::earlyLandingCommand);
     }
 
     /**
@@ -293,6 +294,19 @@ public abstract class PlayerState {
                 }
             }
         }
+    }
+
+    /**
+     * Executes the early landing command for the player. This method marks the player as having lost
+     *
+     * @param inputCommand the input command triggering the early landing logic
+     */
+    protected void earlyLandingCommand(InputCommand inputCommand){
+        getPlayer().setHasLost(true);
+
+        messageBean.setPlayer(getPlayer());
+        registerEvent(LogUtils.get(EventType.EARLY_LANDING), messageBean);
+        sendMessage(null);
     }
 
 

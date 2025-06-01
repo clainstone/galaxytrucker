@@ -59,6 +59,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.REMOVE_CREW_MEMBER, "removed a crew member from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.ROLL_DICE, "rolled two dices, their sum is %d");
         FORMATTED_TEMPLATES.put(EventType.CARD_EXTRACTION, "extracted %s card");
+        FORMATTED_TEMPLATES.put(EventType.EARLY_LANDING, "will land as soon as the next card is drawn");
 
 
 
