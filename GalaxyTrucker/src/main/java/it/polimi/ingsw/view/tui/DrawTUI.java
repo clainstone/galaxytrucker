@@ -16,6 +16,7 @@ import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.BoxPrinter;
 import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.*;
 
@@ -161,10 +162,18 @@ public class DrawTUI implements Draw {
     }
 
     @Override
-    public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+    public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+
+        int MAX_EVENTS_TO_PRINT = 10;
+
         if (playerStateName != null) {
-            String string = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
-            updatePlayerView(string);
+            StringBuilder helpBuilder = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+
+            StringBuilder eventsBuilder = printEvents(MAX_EVENTS_TO_PRINT);
+
+            StringBuilder mergedBoxes = BoxPrinter.printBoxes(helpBuilder,eventsBuilder);
+
+            updatePlayerView(mergedBoxes.toString());
 
             //The default drawing of the current state
             renderCurrentState(playerStateName);
@@ -187,13 +196,13 @@ public class DrawTUI implements Draw {
 
 
         //First: the help message
-        showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+        showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
 
         //Second: the message from the server
         printPrompt(prompt, statusCode);
 
         // Third: prints player-specific, or generic events arrived from the server.
-        printEvents(eventsToBeShown);
+        //printEvents(eventsToBeShown);
 
 
     }
@@ -208,14 +217,33 @@ public class DrawTUI implements Draw {
         }
     }
 
+    private StringBuilder printEvents(int numbers){
+        EventRegistry eventRegistry = viewModel.getEventRegistry();
+        if(eventRegistry!=null) {
+            ArrayList<Event> events = eventRegistry.getLastEvents(numbers);
+
+            StringBuilder result = new StringBuilder();
+            for (Event event : events) {
+                String eventString = drawEvent(event, event.getPlayer());
+                result.append(eventString);
+                result.append(NEWLINE);
+            }
+            return result;
+        }
+        else{
+            return new StringBuilder();
+        }
+    }
+
 
     private String drawEvent(Event event, String playerNickname) {
         StringBuilder builder = new StringBuilder();
-        builder.append("[").append(event.getTimeStamp()).append("]");
+        builder.append(WHITE).append("[").append(event.getTimeStamp().toString()).append("]").append(RESET);
+        builder.append(SPACE);
         if (playerNickname == null) {
             builder.append(event.getText());
         } else {
-            builder.append(getColor(playerNickname)).append(playerNickname).append(RESET).append(SPACE);
+            builder.append(getColor(playerNickname) != null ? getColor(playerNickname) : PURPLE).append(playerNickname).append(RESET).append(SPACE);
             builder.append(event.getText());
         }
 
@@ -245,9 +273,9 @@ public class DrawTUI implements Draw {
      * @param localCommandRegistry  the local command registry containing commands specific to the local context
      * @param remoteCommandRegistry the remote command registry containing commands accessible through remote interactions
      * @param playerStateName       the current player state name used to provide context in the help message
-     * @return a formatted string representing the help message with command details
+     * @return a StringBuilder containing the formatted string of the help menu
      */
-    String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
+    StringBuilder printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW).append("Info : ").append(playerStateName.getAction()).append(RESET).append(NEWLINE);
         builder.append(YELLOW).append("Available commands:").append(RESET).append(NEWLINE);
@@ -271,7 +299,7 @@ public class DrawTUI implements Draw {
                         .append(command.getHints()).append(" -> ").append(command.getDescription()).append(RESET).append(NEWLINE);
             }
         }
-        return BoxPrinter.printSingleBox(builder).toString();
+        return builder;
     }
 
     private String drawErrorMessage(String string) {
@@ -307,7 +335,7 @@ public class DrawTUI implements Draw {
      *
      * @param player the nickname of the player whose rocket color is being retrieved
      * @return the color of the player's rocket
-     * or null if the game is not initialized
+     * or purple if the player hasn't a rocket assigned
      */
     private String getColor(String player) {
         if (viewModel.getGame() != null) {
@@ -330,12 +358,12 @@ public class DrawTUI implements Draw {
                                 return YELLOW;
                             }
                         }
-                    } else return "";
+                    } else return PURPLE;
                 }
             }
-            throw new RuntimeException("Player not found");
+            return PURPLE;
         }
-        return null;
+        return PURPLE;
     }
 
     String printPlayers(String attributes) {

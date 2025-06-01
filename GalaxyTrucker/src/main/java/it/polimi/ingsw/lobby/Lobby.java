@@ -129,7 +129,7 @@ public class Lobby {
 
         //Sends a different prompt depending on the number of players in the lobby
         if (players.size() < maxPlayers) {
-            registerEvent(LogUtils.get(EventType.JOINED_LOBBY), messageBean, inputCommand.getSender());
+            registerEvent(LogUtils.get(EventType.JOINED_LOBBY, ""), messageBean, inputCommand.getSender());
         } else {
             registerEvent(LogUtils.get(EventType.JOINED_LOBBY, "now the lobby is closed"), messageBean, inputCommand.getSender());
         }

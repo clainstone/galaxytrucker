@@ -200,7 +200,7 @@ public class LightPlayerState {
 
 
     public void drawHelpMessage() {
-        draw.showHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+        draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
     /**

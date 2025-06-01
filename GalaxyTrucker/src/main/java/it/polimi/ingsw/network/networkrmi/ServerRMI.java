@@ -377,7 +377,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                                         synchronized (mapsLock) {
                                             viewMap.remove(nick);
                                         }
-                                        logger.debug("Player " + nick + " crashed", e);
+                                        logger.debug("Player " + nick + " crashed");
                                         handleCrash(nick);
                                     }
                                 });

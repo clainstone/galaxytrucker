@@ -3,6 +3,11 @@ package it.polimi.ingsw.utils;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.time.temporal.ChronoUnit;
+
 /**
  * Represents an event that occurs during gameplay.
  * Events store information about what happened, which player was involved, and when it occurred.
@@ -10,7 +15,7 @@ import java.time.LocalDateTime;
 public class Event implements Serializable, Comparable<Event> {
     private final String player;
     private final String text;
-    private final LocalDateTime timeStamp;
+    private final LocalTime timeStamp;
 
     /**
      * Creates a new Event with the specified player and descriptive text.
@@ -22,7 +27,10 @@ public class Event implements Serializable, Comparable<Event> {
     public Event(String player, String text) {
         this.text = text;
         this.player = player;
-        timeStamp = LocalDateTime.now();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+        timeStamp = LocalDateTime.now().toLocalTime().truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**
@@ -57,7 +65,7 @@ public class Event implements Serializable, Comparable<Event> {
      *
      * @return The event timestamp
      */
-    public LocalDateTime getTimeStamp(){
+    public LocalTime getTimeStamp(){
         return timeStamp;
     }
 }

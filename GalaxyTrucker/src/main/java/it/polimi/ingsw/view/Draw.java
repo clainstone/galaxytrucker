@@ -14,7 +14,7 @@ public interface Draw {
     public void renderCurrentState(PlayerStateName stateName);
     public void executeDrawCommand(String command);
     public void renderLastDrawCommand();
-    public void showHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
+    public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName stateName);
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
                               CommandRegistry localCommandRegistry, StatusCode statusCode, Integer messageID, ArrayList<Event> eventsToBeShown);
 

@@ -32,7 +32,7 @@ public class DrawGUI implements Draw {
     }
 
     @Override
-    public void showHelpMessage(CommandRegistry remoteCommandRegistry, CommandRegistry localCommandRegistry, PlayerStateName stateName) {
+    public void showContext(CommandRegistry remoteCommandRegistry, CommandRegistry localCommandRegistry, PlayerStateName stateName) {
 
     }
 

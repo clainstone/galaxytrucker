@@ -94,7 +94,7 @@ public class LogUtils {
 
         //-----Lobby specific templates-----
         FORMATTED_TEMPLATES.put(EventType.JOINED_LOBBY, "registered to this lobby %s");
-        FORMATTED_TEMPLATES.put(EventType.DECIDED_GAME, "decide to play a %s with %d players");
+        FORMATTED_TEMPLATES.put(EventType.DECIDED_GAME, "decided to play a %s with %d players");
         FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_LOBBY, "disconnected from this lobby");
 
 

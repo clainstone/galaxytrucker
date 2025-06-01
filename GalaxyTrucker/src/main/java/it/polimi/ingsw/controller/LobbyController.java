@@ -2,6 +2,7 @@ package it.polimi.ingsw.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.lobby.Lobby;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
@@ -51,7 +52,14 @@ public class LobbyController implements Controller {
             disconnect(message);
             logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
         } else {
-            //Da finire
+
+            //This command can't be executed in the lobby controller
+            MessageBean messageBean = new MessageBean(message.getSender());
+            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+            messageBean.setMessageId(message.getMessageId());
+            messageBean.setPrompt("Invalid command");
+            messageBean.setReceiver(message.getSender());
+            sendLobbyUpdate(messageBean);
         }
     }
 
