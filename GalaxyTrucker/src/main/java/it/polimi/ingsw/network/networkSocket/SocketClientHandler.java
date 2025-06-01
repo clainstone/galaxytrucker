@@ -1,18 +1,11 @@
 package it.polimi.ingsw.network.networkSocket;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.view.tui.CommandName;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.io.*;
-import java.rmi.RemoteException;
-import java.util.HashMap;
 
 
 public class SocketClientHandler {
@@ -55,10 +48,11 @@ public class SocketClientHandler {
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
                 serverSocket.setPlayersMap(nickname, this);
+                serverSocket.connect(command);
             }
         }
 
-        server.executeRMICommand(command);
+        //server.executeRMICommand(command);
         while (true){
             InputCommand command1 = new InputCommand();
             try {
@@ -69,8 +63,30 @@ public class SocketClientHandler {
             if(command1.getCommand().equals(CommandName.DIS)){
                 server.getSocketServer().disconnect(command1);
             }
-            server.executeRMICommand(command1);
+            else{
+                server.executeRMICommand(command1);
+            }
         }
+    }
+    public void handleCrash() {
+        /*
+         * Sends a command to the controller associated with the client that crashed to notify it that.
+         * For example, if a player crashes when he is participating in an active game, the controller activates
+         * the "automatic mode" for that player.
+         */
+
+        InputCommand inputCommand = new InputCommand();
+        inputCommand.setSender(nickname);
+        inputCommand.setCommand(CommandName.DIS);
+        try {
+            server.executeRMICommand(inputCommand);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public void SendCommandToServer(InputCommand command) throws IOException {
+        server.executeRMICommand(command);
     }
 
     /**

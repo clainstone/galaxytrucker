@@ -113,13 +113,13 @@ public class Server {
      * @param inputCommand the command to be executed
      */
     public void executeRMICommand(InputCommand inputCommand) throws IOException {
+        System.out.print("sono dentro");
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;
 
         // Register a new player if needed
         synchronized (DATALOCK) {
-
             //if the player has no entries of his nickname in the server and wants to connect
             if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !disconnectedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());
@@ -131,7 +131,7 @@ public class Server {
 
             //if the player has an entry of the chosen nickname in the server and wants to connect
             else if (inputCommand.getCommand().equals(CommandName.CONN) && (playerToControllers.containsKey(sender) || disconnectedPlayers.contains(sender))) {
-                logger.debug("Player:" + inputCommand.getSender() + "can't connect because his nickname is not unique");
+                logger.debug("Player:" + inputCommand.getSender() + " can't connect because his nickname is not unique");
                 nicknameTaken = true;
             }
             controller = playerToControllers.get(sender);
@@ -251,12 +251,8 @@ public class Server {
                 if (serverRMI.lookForPlayer(player)) {
                     serverRMI.sendUpdate(messageBean);
                 }
-                try {
-                    if (socketServer.lookforPlayer(player)) {
-                        socketServer.sendUpdate(messageBean);
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+                if (socketServer.lookforPlayer(player)) {
+                    socketServer.sendUpdate(messageBean);
                 }
             }
         } else {
@@ -275,12 +271,8 @@ public class Server {
         if (serverRMI.lookForPlayer(receiver)) {
             serverRMI.sendUpdate(messageBean);
         }
-        try {
-            if (socketServer.lookforPlayer(receiver)) {
-                socketServer.sendUpdate(messageBean);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        if (socketServer.lookforPlayer(receiver)) {
+            socketServer.sendUpdate(messageBean);
         }
     }
 

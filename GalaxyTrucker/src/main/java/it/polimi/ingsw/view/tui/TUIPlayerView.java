@@ -185,7 +185,6 @@ public class TUIPlayerView implements PlayerView {
 
     private void executeSocketCommand(InputCommand command) throws IOException {
         clientSocket.execute(command);
-        //da scrivere quando si scrive socket.
     }
 
     /**
