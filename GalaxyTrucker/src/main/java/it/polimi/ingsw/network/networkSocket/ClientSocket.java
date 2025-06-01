@@ -67,7 +67,7 @@ public class ClientSocket implements VirtualViewSocket {
             try {
                 listen();
             } catch (ClassNotFoundException | IOException e) {
-                throw new RuntimeException(e);
+                System.out.println("Disconnesso dal gioco");
             }
         });
         T.start();
@@ -81,10 +81,13 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
-        writer.writeObject(command);
+        execute(command);
+        /*
         socket.close();
         writer.close();
         receiver.close();
+
+         */
     }
 
     /**
@@ -115,8 +118,9 @@ public class ClientSocket implements VirtualViewSocket {
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
+
             if(serverResponse.getPoison()!=null && serverResponse.getPoison() == Boolean.TRUE){
-                break;
+                continue;
             }
             updateViewModel(serverResponse);
         }
@@ -129,6 +133,7 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws RemoteException
      */
     public void updateViewModel(MessageBean message) throws RemoteException {
+        System.out.println("ora aggiorno il model");
         executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }

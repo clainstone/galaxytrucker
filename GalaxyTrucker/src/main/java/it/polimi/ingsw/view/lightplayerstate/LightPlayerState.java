@@ -272,7 +272,6 @@ public class LightPlayerState {
     private void disconnect() throws IOException {
         try {
             playerView.disconnect(createInputCommand(CommandName.DIS, ""));
-
             resetRemoteCommandRegistry();
         } catch (RemoteException e) {
             draw.showError("An error occurred disconnecting from RMI server");

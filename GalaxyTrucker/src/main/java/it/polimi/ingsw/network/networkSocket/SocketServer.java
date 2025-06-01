@@ -6,12 +6,14 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
+import it.polimi.ingsw.network.networkrmi.VirtualViewRMI;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -21,6 +23,7 @@ import java.util.concurrent.Executors;
 public class SocketServer implements VIrtualServerSocket {
     private ArrayList<String>nick_of_players;
     private Server server;
+    private Object lock2 = new Object();
     private Object lock = new Object();
     private HashMap<String, SocketClientHandler> players_map;
     private List<SocketClientHandler> clients = new ArrayList<>();
@@ -36,6 +39,7 @@ public class SocketServer implements VIrtualServerSocket {
      * @throws IOException
      */
     public SocketServer(Server server, int port) throws IOException {
+        this.executorsMap = new ConcurrentHashMap<>();
         this.players_map = new HashMap<>();
         this.server = server;
         this.listenSocket = new ServerSocket(port);
@@ -91,7 +95,7 @@ public class SocketServer implements VIrtualServerSocket {
             else {
                 nick_of_players.add(sender);
                 //Assign an executor to this player
-                executorsMap.put(command.getSender(), Executors.newSingleThreadExecutor());
+                executorsMap.put(sender, Executors.newSingleThreadExecutor());
                 ExecutorService myExecutor = executorsMap.get(sender);
                 myExecutor.execute(() -> {
                     try {
@@ -110,9 +114,24 @@ public class SocketServer implements VIrtualServerSocket {
      * @param command
      * @throws IOException
      */
-    public void disconnect(InputCommand command) throws IOException{
-        synchronized (this.clients) {
-              nick_of_players.remove(command.getSender());
+    public void disconnect(InputCommand command) throws IOException {
+        String Client = command.getSender();
+        synchronized (lock) {
+            SocketClientHandler handler = players_map.get(Client);
+            //If client is null means that another thread removed it.
+            if (handler != null) {
+                ExecutorService myExecutor = executorsMap.get(Client);
+                if (myExecutor != null) {
+                    myExecutor.execute(() -> {
+                        //sends a disconnection command inside the controller
+                        try {
+                            server.executeRMICommand(command);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                }
+            }
         }
     }
 
@@ -159,12 +178,77 @@ public class SocketServer implements VIrtualServerSocket {
      * @param messageBean
      * @throws IOException
      */
+    public void sendUpdate(MessageBean messageBean) {
+
+        // Check if the message is a poison pill or a disconnect instruction.
+        if (messageBean.getPoison() != null && messageBean.getPoison() || messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
+
+            // Player is being disconnected either by a poison pill or an explicit disconnect.
+            String nickname = messageBean.getReceiver();
+
+
+            SocketClientHandler handler = null;
+            messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
+            messageBean.setPrompt("You have been disconnected from Socket server");
+            synchronized (lock) {
+
+                handler = findVirtualViewForReceiver(messageBean.getReceiver());
+
+                // Remove the client from an active map.
+                players_map.remove(nickname);
+
+                //Removes the executor from the map only if the player needs to be disconnected permanently(poison)
+                if (messageBean.getPoison() != null && messageBean.getPoison()) {
+                    ExecutorService myExecutor = executorsMap.get(nickname);
+                    executorsMap.remove(nickname);
+                    nick_of_players.remove(nickname);
+                    if (myExecutor != null) myExecutor.shutdownNow();
+                }
+            }
+            // If the client's view was found, send the disconnection message.
+            if (handler != null) {
+                try {
+                    handler.updateViewModel(messageBean);
+                } catch (RemoteException e) {
+
+                    //No further crash handling is needed
+                    logger.debug(e);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            } else logger.debug("VirtualView is null");
+        } else {
+
+            // This is a regular update message.
+            SocketClientHandler handler;
+            synchronized (lock) {
+                handler = findVirtualViewForReceiver(messageBean.getReceiver());
+            }
+            if (handler != null) {
+                try {
+                    handler.updateViewModel(messageBean);
+                } catch (RemoteException e) {
+                    // If sending fails, the client has crashed.
+                    //No further crash handling is needed, this task is executed by the PingThread
+                    logger.debug("Player not found in the view map");
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+    }
+    private SocketClientHandler findVirtualViewForReceiver(String receiver) {
+        return players_map.getOrDefault(receiver, null);
+    }
+    /*
     public void sendUpdate(MessageBean messageBean) throws IOException {
-        synchronized (lock){
+        synchronized (lock2){
             String receiver = messageBean.getReceiver();
             players_map.get(receiver).updateViewModel(messageBean);
         }
     }
+
+     */
 
     @Override
     public void execute(InputCommand command) {
