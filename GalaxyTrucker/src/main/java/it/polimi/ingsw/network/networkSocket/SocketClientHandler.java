@@ -14,37 +14,35 @@ import java.io.*;
 import java.rmi.RemoteException;
 import java.util.HashMap;
 
-/**
- * HEYEYYYY, let's get straight to what RunVirtualView does: it waits for the clients to send the first command "CONN nickname", adds the nickname to the playersmap
- * and it executes the command from the BIG server through sever.executeRMIcommand(command), after that it waits again for the next commands that will come.
- * from the server and UpdateViewModel command will come and the Handler would send it right away to the client, but there's a twist:
- * SOCKETS CAN ONLY READ STRINGS!!!!!!!!!!!!!!!!!!!!!!
- * so what do we do? we serialize MESSAGES into STRINGS so that the client can then deserialize into MESSAGES and treat them as nothing happened
- *
- * AND WE got a problem right here, Jackson can't serialize the messagebean due to an unknown problem, AND WE NEED YOUUU TO SOLVE IT
- *
- * ROLL UP YOUR SLEEVES AND SOLVE IT, beacuse the guy that is actually in charge doesn't know how to do so but instead has the time to make these comments creative.
- */
-
-
 
 public class SocketClientHandler {
     private String nickname;
-    private ObjectMapper mapper = new ObjectMapper();
     private Server server;
     private ObjectInputStream reader;
     private ObjectOutputStream writer;
     private VIrtualServerSocket serverSocket;
-    private static Logger logger = LogManager.getLogger(SocketClientHandler.class);
 
-
+    /**
+     * the SocketClientHandler class handles each client, it helps the server also to synchronize each player, it gets executed directly with the runVirtualView,
+     * it's executed by a thread created inside SocketServer, and it's linked with a client.
+     * @param serverSocket
+     * @param server
+     * @param reader
+     * @param writer
+     */
     public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, ObjectInputStream reader, ObjectOutputStream writer){
         this.reader = reader;
         this.writer = writer;
         this.server = server;
         this.serverSocket = serverSocket;
-        //mapper.registerModule(new Jdk8Module());
     }
+
+    /**
+     * the runVirtualView Method waits for a command sent by the client linked, if the command si CONN then it updates the PlayersMap, synchronized with the SocketServer,
+     * then the command will be sent to the server for the execution, after that it stays on listen for new commands, if the command is DIS then it just disconnects, if otherwise then the
+     * command will be sent to the server again
+     * @throws IOException
+     */
     public void runVirtualView() throws IOException {
         InputCommand command = null;
         try {
@@ -75,6 +73,11 @@ public class SocketClientHandler {
         }
     }
 
+    /**
+     * this method sends the MessageBean to the client linked with this istance and it will be processed by the client to update its model
+     * @param messageBean
+     * @throws IOException
+     */
     public void updateViewModel(MessageBean messageBean) throws IOException {
         writer.writeObject(messageBean);
     }
