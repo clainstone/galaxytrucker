@@ -10,10 +10,10 @@ import java.io.*;
 
 public class SocketClientHandler {
     private String nickname;
-    private Server server;
-    private ObjectInputStream reader;
-    private ObjectOutputStream writer;
-    private VIrtualServerSocket serverSocket;
+    private final Server server;
+    private final ObjectInputStream reader;
+    private final ObjectOutputStream writer;
+    private final VIrtualServerSocket serverSocket;
 
     /**
      * the SocketClientHandler class handles each client, it helps the server also to synchronize each player, it gets executed directly with the runVirtualView,
@@ -50,26 +50,25 @@ public class SocketClientHandler {
                 serverSocket.setPlayersMap(nickname, this);
                 serverSocket.connect(command, this);
             }
+        } else if (command.getCommand().equals(CommandName.RECONN)) {
+            synchronized (serverSocket) {
+                serverSocket.setPlayersMap(nickname, this);
+                server.getSocketServer().reconnect(command, this);
+            }
         }
 
         //server.executeRMICommand(command);
         while (true){
-            System.out.println("\n ASCOLTANDO IL PROSSIMO COMANDO \n");
             InputCommand command1 = new InputCommand();
             try {
-                if (!((command1 = (InputCommand) reader.readObject() )!= null)) break;
+                if ((command1 = (InputCommand) reader.readObject()) == null) break;
             } catch (ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
-            System.out.println("Executando comando " + command1.getCommand().toString());
             switch (command1.getCommand()){
                 case CommandName.DIS:
                     System.out.println("DIS");
                     server.getSocketServer().disconnect(command1);
-                    break;
-                case CommandName.RECONN:
-                    System.out.println("RECONN");
-                    server.getSocketServer().reconnect(command1, this);
                     break;
                 default:
                     server.executeRMICommand(command1);

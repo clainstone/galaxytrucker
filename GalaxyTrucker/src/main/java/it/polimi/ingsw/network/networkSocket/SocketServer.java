@@ -76,7 +76,6 @@ public class SocketServer implements VIrtualServerSocket {
      * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
      */
     public void reconnect(InputCommand inputCommand, SocketClientHandler client) {
-        System.out.println("gentile processo ordunque");
         String sender = inputCommand.getSender();
         try {
             //Restores the players as non-disconnected player

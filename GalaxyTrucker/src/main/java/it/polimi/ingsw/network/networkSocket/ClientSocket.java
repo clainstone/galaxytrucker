@@ -106,7 +106,6 @@ public class ClientSocket implements VirtualViewSocket {
      */
     @Override
     public void execute(InputCommand command) throws IOException {
-        System.out.println("Executando comando " + command.getCommand().toString());
         writer.writeObject(command);
     }
 
