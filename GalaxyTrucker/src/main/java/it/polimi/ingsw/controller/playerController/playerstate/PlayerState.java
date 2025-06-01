@@ -72,6 +72,8 @@ public abstract class PlayerState {
         commandRegistry = new CommandRegistry();
 
         prepareContext();
+
+        messageBean = new MessageBean(getPlayer().getNickname());
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
@@ -331,7 +333,6 @@ public abstract class PlayerState {
             messageBean.setReceiver(getPlayer().getNickname());
 
             //Explicitly set the receiver of the message.
-            messageBean.setReceiver(getPlayer().getNickname());
             sendMessage("You have been disconnected");
 
             //This message will be seen by all players in the game

@@ -5,6 +5,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * Represents a lightweight player in a game, storing the player's name and position in the flightRoute
@@ -46,5 +47,16 @@ public class LightPlayer implements Serializable, DtoTransformingCloneable {
             throw new RuntimeException(e);
         }
     }
+
+
+    @Override
+    public boolean equals(Object o){
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        LightPlayer that = (LightPlayer) o;
+        return Objects.equals(this.playerName, that.playerName);
+    }
+
+
 
 }

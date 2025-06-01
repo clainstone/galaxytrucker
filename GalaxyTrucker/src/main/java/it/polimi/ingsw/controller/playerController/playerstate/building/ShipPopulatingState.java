@@ -56,6 +56,7 @@ public class ShipPopulatingState extends PlayerState {
 
         //Populates the ship only with humans, then pass the turn
         getPlayer().getShip().populateShipWithHumans();
+        messageBean.setPlayer(getPlayer());
         registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
         sendMessage(null);
         if (checkMembers()) {

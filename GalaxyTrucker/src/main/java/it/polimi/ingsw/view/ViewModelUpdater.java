@@ -215,30 +215,31 @@ public class ViewModelUpdater {
      * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
      * with the lists of active and defeated players in the game's current state.
      */
+    /**
+     * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
+     * with the lists of active and defeated players in the game's current state.
+     */
     private void updatePlayer() {
-        if(viewModel.getGame()!=null) {
-            if (messageBean.getPlayer() != null) {
-                Game game = viewModel.getGame();
-                Player updatedPlayer = messageBean.getPlayer();
-                updatedPlayer.toEntity();
-                ArrayList<Player> activePlayerList = game.getActivePlayerList();
-                ArrayList<Player> defeatedPlayersList = game.getDefeatedPlayersList();
-                for (Player p : activePlayerList) {
-                    if (p.getNickname().equals(updatedPlayer.getNickname())) {
-                        activePlayerList.remove(p);
-                        activePlayerList.add(updatedPlayer);
-                        return;
-                    }
+        if (viewModel.getGame() != null && messageBean.getPlayer() != null) {
+            Game game = viewModel.getGame();
+            Player updatedPlayer = messageBean.getPlayer();
+            updatedPlayer.toEntity();
+            ArrayList<Player> activePlayerList = game.getActivePlayerList();
+            ArrayList<Player> defeatedPlayersList = game.getDefeatedPlayersList();
+
+            for (int i = 0; i < activePlayerList.size(); i++) {
+                if (activePlayerList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
+                    activePlayerList.set(i, updatedPlayer);
+                    return;
                 }
-                for (Player p : defeatedPlayersList) {
-                    if (p.getNickname().equals(updatedPlayer.getNickname())) {
-                        defeatedPlayersList.remove(p);
-                        defeatedPlayersList.add(updatedPlayer);
-                        return;
-                    }
-                }
-                throw new RuntimeException("Race condition detected");
             }
+            for (int i = 0; i < defeatedPlayersList.size(); i++) {
+                if (defeatedPlayersList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
+                    defeatedPlayersList.set(i, updatedPlayer);
+                    return;
+                }
+            }
+            throw new RuntimeException("Race condition detected");
         }
     }
 
