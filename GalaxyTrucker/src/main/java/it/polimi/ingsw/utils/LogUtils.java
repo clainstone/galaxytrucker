@@ -77,7 +77,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.CURRENT_CRITERION_COMBAT_ZONE, "The current criterion of Combat Zone card is %s");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_PENALTY_COMBAT_ZONE, "The current penalty of Combat Zone card is %s");
         FORMATTED_TEMPLATES.put(EventType.PLAYER_CRITERION_WINNER, "was the player with less %s");
-        FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s %s");
+        FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with %d index");
         FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
         FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by the %s");
@@ -89,7 +89,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
         FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy so it will continue to attack other players");
         FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
-        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f fire power");
+        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f.1 fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
 
 
