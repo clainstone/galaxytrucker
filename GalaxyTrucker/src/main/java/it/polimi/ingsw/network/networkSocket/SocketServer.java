@@ -1,13 +1,12 @@
 package it.polimi.ingsw.network.networkSocket;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
-import it.polimi.ingsw.network.networkrmi.VirtualViewRMI;
-import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -69,6 +68,54 @@ public class SocketServer implements VIrtualServerSocket {
             }).start();
         }
     }
+    /**
+     * Reconnects a client. Sends back an error message if the client nickname is not present
+     * in the list of disconnected players, otherwise sends the reconnection command to the game controller.
+     *
+     * @param inputCommand the command containing player information
+     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     */
+    public void reconnect(InputCommand inputCommand, SocketClientHandler client) {
+        System.out.println("gentile processo ordunque");
+        String sender = inputCommand.getSender();
+        try {
+            //Restores the players as non-disconnected player
+            server.restoreDisconnectedPlayer(sender);
+            synchronized (lock) {
+
+                players_map.put(sender, client);
+
+                //Gets the executor assigned to the player, if present. In fact, if the player was previously connected
+                //with Socket should be then able to reconnect with RMI and vice versa
+                ExecutorService myExecutor = executorsMap.get(sender);
+                if (myExecutor != null) {
+                    myExecutor.execute(() -> {
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                } else {
+                    ExecutorService newExecutor = Executors.newSingleThreadExecutor();
+                    executorsMap.put(sender, newExecutor);
+                    newExecutor.execute(() -> {
+                        try {
+                            server.executeRMICommand(inputCommand);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+
+                }
+            }
+        } catch (NotFoundException e) {
+
+            //Sends an error message
+            String prompt = "This nickname doesn't belong to a disconnected player";
+            handleInvalidName(inputCommand, client, prompt);
+        }
+    }
 
     /**
      * the connect method is executed when the Client command is CONN and creates a new thread that makes the command processed by the server only if the nickname has never been inserted before
@@ -76,7 +123,7 @@ public class SocketServer implements VIrtualServerSocket {
      * @throws IOException
      */
     @Override
-    public void connect(InputCommand command) throws IOException{
+    public void connect(InputCommand command, SocketClientHandler client) throws IOException{
         boolean found = false;
         /*every player is associated with a single thread executor, that maintains an internal queue to handle
            submitted tasks
@@ -102,7 +149,10 @@ public class SocketServer implements VIrtualServerSocket {
                 });
             }
         }
-        if(found) handleInvalidName(command);
+        if(found){
+            String prompt = "Nickname already taken";
+            handleInvalidName(command, client, prompt);
+        }
     }
 
     /**
@@ -111,11 +161,12 @@ public class SocketServer implements VIrtualServerSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
+        System.out.println("CACCA CULO");
         String Client = command.getSender();
         synchronized (lock) {
-            SocketClientHandler handler = players_map.get(Client);
+            SocketClientHandler handler22 = players_map.get(Client);
             //If client is null means that another thread removed it.
-            if (handler != null) {
+            if (handler22 != null) {
                 ExecutorService myExecutor = executorsMap.get(Client);
                 if (myExecutor != null) {
                     myExecutor.execute(() -> {
@@ -145,16 +196,22 @@ public class SocketServer implements VIrtualServerSocket {
         players_map.put(nickname, socketClientHandler);
     }
 
-    private void handleInvalidName(InputCommand inputCommand) throws IOException{
+    private void handleInvalidName(InputCommand inputCommand, SocketClientHandler client, String prompt) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);
-        messageBean.setPrompt("Invalid nickname, is already taken. Please try again.");
+        messageBean.setMessageId(inputCommand.getMessageId());
+        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+        messageBean.setPrompt(prompt);
+
+        //Sets the state on the client.
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
         try {
-            Map_of_clients_handler.get(inputCommand.getSender()).updateViewModel(messageBean);
+            client.updateViewModel(messageBean);
             logger.debug(nickname + " is an invalid nickname");
+        } catch (RemoteException e) {
+            logger.debug("A player chosen an invalid nickname, then crashed");
         } catch (IOException e) {
-            logger.debug("A player chosen an already taken nickname, then crashed");
+            throw new RuntimeException(e);
         }
     }
 
@@ -185,12 +242,12 @@ public class SocketServer implements VIrtualServerSocket {
             String nickname = messageBean.getReceiver();
 
 
-            SocketClientHandler handler = null;
+            SocketClientHandler handler2 = null;
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             messageBean.setPrompt("You have been disconnected from Socket server");
             synchronized (lock) {
 
-                handler = findVirtualViewForReceiver(messageBean.getReceiver());
+                handler2 = findVirtualViewForReceiver(messageBean.getReceiver());
 
                 // Remove the client from an active map.
                 players_map.remove(nickname);
@@ -204,27 +261,27 @@ public class SocketServer implements VIrtualServerSocket {
                 }
             }
             // If the client's view was found, send the disconnection message.
-            if (handler != null) {
+            if (handler2 != null) {
                 try {
-                    handler.updateViewModel(messageBean);
+                    handler2.updateViewModel(messageBean);
                 } catch (RemoteException e) {
 
                     //No further crash handling is needed
                     logger.debug(e);
                 } catch (IOException e) {
-                    handler.handleCrash();
+                    handler2.handleCrash();
                 }
             } else logger.debug("VirtualView is null");
         } else {
 
             // This is a regular update message.
-            SocketClientHandler handler;
+            SocketClientHandler handler3;
             synchronized (lock) {
-                handler = findVirtualViewForReceiver(messageBean.getReceiver());
+                handler3 = findVirtualViewForReceiver(messageBean.getReceiver());
             }
-            if (handler != null) {
+            if (handler3 != null) {
                 try {
-                    handler.updateViewModel(messageBean);
+                    handler3.updateViewModel(messageBean);
                 } catch (RemoteException e) {
                     // If sending fails, the client has crashed.
                     //No further crash handling is needed, this task is executed by the PingThread

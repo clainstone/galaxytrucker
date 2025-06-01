@@ -113,7 +113,6 @@ public class Server {
      * @param inputCommand the command to be executed
      */
     public void executeRMICommand(InputCommand inputCommand) throws IOException {
-        System.out.print("sono dentro");
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;

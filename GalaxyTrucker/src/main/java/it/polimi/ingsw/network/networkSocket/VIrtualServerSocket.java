@@ -6,8 +6,9 @@ import java.io.IOException;
 import java.util.HashMap;
 
 public interface VIrtualServerSocket {
-    void connect(InputCommand command) throws IOException;
     void execute(InputCommand command);
+
+    void connect(InputCommand command, SocketClientHandler client) throws IOException;
 
     HashMap<String, SocketClientHandler> getPlayers_map();
 

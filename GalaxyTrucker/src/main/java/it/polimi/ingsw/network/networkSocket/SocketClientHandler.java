@@ -48,23 +48,32 @@ public class SocketClientHandler {
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
                 serverSocket.setPlayersMap(nickname, this);
-                serverSocket.connect(command);
+                serverSocket.connect(command, this);
             }
         }
 
         //server.executeRMICommand(command);
         while (true){
+            System.out.println("\n ASCOLTANDO IL PROSSIMO COMANDO \n");
             InputCommand command1 = new InputCommand();
             try {
                 if (!((command1 = (InputCommand) reader.readObject() )!= null)) break;
             } catch (ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
-            if(command1.getCommand().equals(CommandName.DIS)){
-                server.getSocketServer().disconnect(command1);
-            }
-            else{
-                server.executeRMICommand(command1);
+            System.out.println("Executando comando " + command1.getCommand().toString());
+            switch (command1.getCommand()){
+                case CommandName.DIS:
+                    System.out.println("DIS");
+                    server.getSocketServer().disconnect(command1);
+                    break;
+                case CommandName.RECONN:
+                    System.out.println("RECONN");
+                    server.getSocketServer().reconnect(command1, this);
+                    break;
+                default:
+                    server.executeRMICommand(command1);
+                    break;
             }
         }
     }

@@ -262,6 +262,8 @@ public class LightPlayerState {
         } catch (RemoteException e) {
             playerStateName = PlayerStateName.CHOOSE_NICKNAME;
             draw.showError("An error occurred reconnecting to RMI server");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 
