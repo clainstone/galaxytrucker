@@ -143,6 +143,15 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
         playerHand = playerHandDTO.getEntity();
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Player player = (Player) o;
+        return nickname.equals(player.nickname);
+    }
+
+
     /**
      * Getter of the player's name
      *

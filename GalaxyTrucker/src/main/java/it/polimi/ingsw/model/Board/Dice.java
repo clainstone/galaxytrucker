@@ -67,6 +67,6 @@ public class Dice implements Serializable, DtoTransformingCloneable {
             logger.error("Dice clone not supported", e);
             throw new RuntimeException();
         }
-
     }
+
 }

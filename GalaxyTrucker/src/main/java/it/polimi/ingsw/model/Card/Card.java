@@ -5,9 +5,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
+import it.polimi.ingsw.model.Board.LightPlayer;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * Represents an abstract Card
@@ -111,5 +113,14 @@ public abstract class Card  {
      * @return a new {@code CardDTO} instance populated with the values from this {@code Card}
      */
     public abstract CardDTO getDTO();
+
+    @Override
+    public boolean equals(Object o){
+        if(this==o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Card that = (Card) o;
+        return Objects.equals(this.uniqueID, that.uniqueID);
+    }
+
 
 }

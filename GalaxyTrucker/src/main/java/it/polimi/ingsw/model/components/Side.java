@@ -71,4 +71,12 @@ public class Side implements Serializable, DtoTransformingCloneable {
     public void setExposed(boolean exposed) {
         this.exposed = exposed;
     }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        Side side = (Side) o;
+        return type == side.type;
+    }
 }

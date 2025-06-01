@@ -33,4 +33,5 @@ public class Alien extends CrewMember implements Serializable {
     public void setColor(AlienColor color) {
         this.color = color;
     }
+
 }

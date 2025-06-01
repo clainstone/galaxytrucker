@@ -85,6 +85,14 @@ public class MessageBean implements Serializable {
 
     private ArrayList<Event> eventList;
 
+
+    /*
+    A player that has been defeated a need to be moved locally from the list of active player to the
+    list of defeated player. This is way more efficient than sending the entire list of active players to the client
+    every time a player is defeated.
+     */
+    private String defeatedPlayer;
+
     /**
      * No-args constructor
      */
@@ -354,6 +362,15 @@ public class MessageBean implements Serializable {
      */
     public void setEventRegistryAndClone(EventRegistry eventRegistry){
         this.eventRegistry = eventRegistry.clone();
+    }
+
+
+    public String getDefeatedPlayer() {
+        return defeatedPlayer;
+    }
+
+    public void setDefeatedPlayer(String defeatedPlayer) {
+        this.defeatedPlayer = defeatedPlayer;
     }
 
 

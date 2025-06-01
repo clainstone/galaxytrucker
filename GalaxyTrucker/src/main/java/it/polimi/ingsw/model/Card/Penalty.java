@@ -60,4 +60,15 @@ public class Penalty  {
         return dto;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Penalty penalty = (Penalty) o;
+        return type == penalty.type &&
+                lostItems.equals(penalty.lostItems) &&
+                numOfShots.equals(penalty.numOfShots) &&
+                shotsList.equals(penalty.shotsList);
+    }
+
 }

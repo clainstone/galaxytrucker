@@ -34,6 +34,14 @@ public class ShipError implements Serializable , DtoTransformingCloneable {
         }
     }
 
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        ShipError shipError = (ShipError) o;
+        return coordinates.equals(shipError.coordinates) && assemblyErrorType == shipError.assemblyErrorType;
+    }
+
     /**
      * Returns coordinates where the error occurred
      * @return the coordinates where the error happened

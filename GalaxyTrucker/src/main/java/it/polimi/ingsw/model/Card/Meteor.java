@@ -30,4 +30,12 @@ public class Meteor implements Serializable {
     public String toString() {
         return "Meteor: " + meteorDirection + " " + meteorSize;
     }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        Meteor that = (Meteor) o;
+        return meteorDirection == that.meteorDirection && meteorSize == that.meteorSize;
+    }
 }

@@ -30,4 +30,13 @@ public class Goods implements Serializable {
         return color;
     }
     public void setColor(GoodsColor color) { this.color = color; }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Goods goods = (Goods) o;
+        return color == goods.color;
+    }
 }

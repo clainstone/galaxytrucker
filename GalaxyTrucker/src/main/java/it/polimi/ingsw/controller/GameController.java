@@ -171,6 +171,7 @@ public class GameController implements Controller {
         logger.debug("Sending message: {}", message.getPrompt());
         logger.debug("Message sent to: {}", message.getPromptReceiver());
         logger.debug("The PlayerState sent is" + message.getPlayerStateName());
+        logger.debug("Active players size " + game.getActivePlayerList().size() +  "Defeated players size " + game.getDefeatedPlayersList().size());
     }
 
     /**
@@ -258,12 +259,22 @@ public class GameController implements Controller {
     public void endGame() {
         ArrayList<Player> players = new ArrayList<>(game.getDefeatedPlayersList());
         players.addAll(game.getActivePlayerList());
+
+
+        //Update Player to be able to print final score infos
+        for(Player player : players){
+            MessageBean messageBean = new MessageBean();
+            messageBean.setPlayer(player);
+            sendMessage(messageBean);
+        }
+
+
+        //Executes final transition for all players
         for (Player player : players) {
             getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);
         }
 
-        MessageBean messageBean = new MessageBean();
-
+        MessageBean messageBean = new MessageBean();;
         //Kills this game
         messageBean.setPoison(true);
         sendMessage(messageBean);

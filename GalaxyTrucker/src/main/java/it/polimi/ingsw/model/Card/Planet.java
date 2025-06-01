@@ -32,4 +32,12 @@ public class Planet implements Serializable {
         return goodsList.get(index);
     }
 
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        Planet planet = (Planet) o;
+        return goodsList.equals(planet.goodsList);
+    }
+
 }

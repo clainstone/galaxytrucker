@@ -15,13 +15,15 @@ import java.io.Serializable;
  */
 public class Coordinates implements Serializable, DtoTransformingCloneable {
 
-    private static Logger logger = LogManager.getLogger(Coordinates.class);
+    private static final Logger logger = LogManager.getLogger(Coordinates.class);
 
     private int x;
     private int y;
+
     /**
      * Constructor of Coordinates.
      * Construct a coordinate pair for grid positioning.
+     *
      * @param x the row index
      * @param y the column index
      */
@@ -31,18 +33,29 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
     }
 
     /**
-     *Default constructor
+     * Default constructor
      */
-    public Coordinates(){}
+    public Coordinates() {
+    }
+
     /**
      * Gets the row index (X-coordinates)
      */
-    public int getX() { return x; }
-    public void setX(int x) { this.x = x; }
+    public int getX() {
+        return x;
+    }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+
     /**
      * Gets the column index (Y-coordinates)
      */
-    public int getY() { return y; }
+    public int getY() {
+        return y;
+    }
+
     public void setY(int y) {
     }
 
@@ -58,12 +71,19 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
             clone.x = this.x;
             clone.y = this.y;
             return clone;
-        }
-        catch (CloneNotSupportedException e) {
+        } catch (CloneNotSupportedException e) {
             logger.error("Coordinates clone not supported", e);
             throw new RuntimeException();
         }
-        }
+    }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || getClass() != o.getClass()) return false;
+        Coordinates that = (Coordinates) o;
+        return x == that.x && y == that.y;
+    }
 
 
 }

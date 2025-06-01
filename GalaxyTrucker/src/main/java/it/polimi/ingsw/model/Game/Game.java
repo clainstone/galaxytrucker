@@ -137,7 +137,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * the active players in the game
      */
     public synchronized ArrayList<Player> getActivePlayerList() {
-        return activePlayerList;
+        return new ArrayList<>(activePlayerList);
     }
 
     /**
@@ -146,6 +146,11 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public synchronized int getActivePlayerListSize() {
         return activePlayerList.size();
+    }
+
+
+    public synchronized void setActivePlayerList(ArrayList<Player> activePlayerList) {
+        this.activePlayerList = activePlayerList;
     }
 
     /**
@@ -221,7 +226,11 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Gets the reference to the list of defeated players
      */
     public synchronized ArrayList<Player> getDefeatedPlayersList() {
-        return defeatedPlayersList;
+        return new ArrayList<>(defeatedPlayersList);
+    }
+
+    public synchronized void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
+        this.defeatedPlayersList = defeatedPlayersList;
     }
 
     /**

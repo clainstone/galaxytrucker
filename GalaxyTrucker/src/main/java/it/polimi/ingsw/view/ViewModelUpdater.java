@@ -230,12 +230,14 @@ public class ViewModelUpdater {
             for (int i = 0; i < activePlayerList.size(); i++) {
                 if (activePlayerList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
                     activePlayerList.set(i, updatedPlayer);
+                    game.setActivePlayerList( activePlayerList );
                     return;
                 }
             }
             for (int i = 0; i < defeatedPlayersList.size(); i++) {
                 if (defeatedPlayersList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
                     defeatedPlayersList.set(i, updatedPlayer);
+                    game.setDefeatedPlayersList( defeatedPlayersList );
                     return;
                 }
             }
