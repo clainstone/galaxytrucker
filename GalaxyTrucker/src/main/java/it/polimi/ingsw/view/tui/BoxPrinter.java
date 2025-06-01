@@ -95,7 +95,7 @@ public class BoxPrinter {
             for (int i = 0; maxArrayLength - lines.size() > 0; i++) {
 
                 //Hyp: every box got lines of the same length
-                lines.add(lines.size()-1,getPaddingLine(lines.get(0).length()));
+                lines.add(lines.size()-1,getPaddingLine(lengthNoAnsi(lines.getFirst())));
             }
         }
     }
@@ -126,7 +126,7 @@ public class BoxPrinter {
      * @param lastLine      a boolean indicating whether this line is the last line in the box
      */
     private static void printSingleBoxRaw(StringBuilder stringBuilder, int maxLengthLine, String lineToPrint, boolean firstLine, boolean lastLine) {
-        int remainingPadding = maxLengthLine - lineToPrint.length();
+        int remainingPadding = maxLengthLine - lengthNoAnsi(lineToPrint);
         if (firstLine) {
 
             //If this is the first line, add a horizontal separator of the box
@@ -198,8 +198,8 @@ public class BoxPrinter {
     private static int findLongestLine(ArrayList<String> lines) {
         int longestLine = 0;
         for (String line : lines) {
-            if (line.length() > longestLine) {
-                longestLine = line.length();
+            if (lengthNoAnsi(line) > longestLine) {
+                longestLine = lengthNoAnsi(line);
             }
         }
         return longestLine;
@@ -213,6 +213,16 @@ public class BoxPrinter {
             }
         }
         return longestLine;
+    }
+
+    /**
+     * Returns the length of the provided string, without any ANSI escape codes.
+     * @param string the string to be evaluated, which may contain ANSI escape codes.
+     * @return the length of the string, without any ANSI escape codes.
+     */
+    private static int lengthNoAnsi(String string){
+        String tmp = string.replaceAll("\\u001B\\[[\\d;]*m", "");
+        return tmp.length();
     }
 
 

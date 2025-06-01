@@ -248,33 +248,29 @@ public class DrawTUI implements Draw {
      */
     String printHelpMessage(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
         StringBuilder builder = new StringBuilder();
-        builder.append(YELLOW);
-        builder.append("-".repeat(10)).append(NEWLINE);
-        builder.append("Info : ").append(playerStateName.getAction()).append(NEWLINE);
-        builder.append("Available commands:").append(NEWLINE);
-        builder.append("h -> help").append(NEWLINE);
-        builder.append("conn <nickname> -> connect").append(NEWLINE);
-        builder.append("dis -> disconnect").append(NEWLINE);
-        builder.append("reconn <nickname> -> reconnect").append(NEWLINE);
+        builder.append(YELLOW).append("Info : ").append(playerStateName.getAction()).append(RESET).append(NEWLINE);
+        builder.append(YELLOW).append("Available commands:").append(RESET).append(NEWLINE);
+        builder.append(YELLOW).append("h -> help").append(RESET).append(NEWLINE);
+        builder.append(YELLOW).append("conn <nickname> -> connect").append(RESET).append(NEWLINE);
+        builder.append(YELLOW).append("dis -> disconnect").append(RESET).append(NEWLINE);
+        builder.append(YELLOW).append("reconn <nickname> -> reconnect").append(RESET).append(NEWLINE);
 
 
         if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
-                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(NEWLINE);
+                builder.append(YELLOW).append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
+                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(RESET).append(NEWLINE);
             }
         }
         if (remoteCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = remoteCommandRegistry.getCommands();
             for (CommandDefinition command : commands) {
-                builder.append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
-                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(NEWLINE);
+                builder.append(YELLOW).append(command.getName().toString().toLowerCase(Locale.ROOT)).append(SPACE)
+                        .append(command.getHints()).append(" -> ").append(command.getDescription()).append(RESET).append(NEWLINE);
             }
         }
-        builder.append("-".repeat(10));
-        builder.append(RESET);
-        return builder.toString();
+        return BoxPrinter.printSingleBox(builder).toString();
     }
 
     private String drawErrorMessage(String string) {
