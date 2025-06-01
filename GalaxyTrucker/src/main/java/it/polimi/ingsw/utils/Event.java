@@ -30,7 +30,7 @@ public class Event implements Serializable, Comparable<Event> {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
 
-        timeStamp = LocalDateTime.now().toLocalTime().truncatedTo(ChronoUnit.SECONDS);
+        timeStamp = LocalDateTime.now().toLocalTime();
     }
 
     /**
@@ -66,6 +66,6 @@ public class Event implements Serializable, Comparable<Event> {
      * @return The event timestamp
      */
     public LocalTime getTimeStamp(){
-        return timeStamp;
+        return timeStamp.truncatedTo(ChronoUnit.SECONDS);
     }
 }
