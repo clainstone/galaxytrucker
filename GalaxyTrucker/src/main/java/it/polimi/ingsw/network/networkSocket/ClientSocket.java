@@ -133,7 +133,6 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws RemoteException
      */
     public void updateViewModel(MessageBean message) throws RemoteException {
-        System.out.println("ora aggiorno il model");
         executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }

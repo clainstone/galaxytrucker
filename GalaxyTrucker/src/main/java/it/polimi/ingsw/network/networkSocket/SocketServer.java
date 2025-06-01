@@ -174,9 +174,11 @@ public class SocketServer implements VIrtualServerSocket {
     }
 
     /**
-     * sendUpdate sends the MessageBean to the client that will be used to update the Model
-     * @param messageBean
-     * @throws IOException
+     * Sends an update to the specified receiver using the provided messageBean.
+     * The method checks the internal mapping for the associated VirtualViewRMI instance
+     * of the receiver, and if found, forwards the update to the view model.
+     *
+     * @param messageBean the message to be sent
      */
     public void sendUpdate(MessageBean messageBean) {
 
@@ -240,15 +242,6 @@ public class SocketServer implements VIrtualServerSocket {
     private SocketClientHandler findVirtualViewForReceiver(String receiver) {
         return players_map.getOrDefault(receiver, null);
     }
-    /*
-    public void sendUpdate(MessageBean messageBean) throws IOException {
-        synchronized (lock2){
-            String receiver = messageBean.getReceiver();
-            players_map.get(receiver).updateViewModel(messageBean);
-        }
-    }
-
-     */
 
     @Override
     public void execute(InputCommand command) {
