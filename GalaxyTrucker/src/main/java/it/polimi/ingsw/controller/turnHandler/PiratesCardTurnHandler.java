@@ -69,8 +69,6 @@ public class PiratesCardTurnHandler extends TurnHandler {
         gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
         requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
 
-        String firstPlayer = game.getFlightBoard().getFirstPlayer();
-        playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         handleCannonActivationPhase();
 

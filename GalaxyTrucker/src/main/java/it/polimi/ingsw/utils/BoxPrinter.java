@@ -9,6 +9,7 @@ import java.util.Arrays;
  */
 public class BoxPrinter {
 
+    //Blank spaces between the text and left/right sides
     private static final int LEFT_PADDING = 1;
     private static final int RIGHT_PADDING = 1;
 
@@ -102,30 +103,6 @@ public class BoxPrinter {
     }
 
 
-    private static void addPaddingLines(ArrayList<ArrayList<String>> boxesLines, int maxArrayLength) {
-        for (ArrayList<String> lines : boxesLines) {
-            for (int i = 0; maxArrayLength - lines.size() > 0; i++) {
-
-                //Hyp: every box got lines of the same length
-                lines.add(lines.size()-1,getPaddingLine(lengthNoAnsi(lines.getFirst())));
-            }
-        }
-    }
-
-
-    private static String getPaddingLine(int length) {
-        StringBuilder paddingLine = new StringBuilder();
-        for (int i = 0; i < length; i++) {
-            if (i == 0) paddingLine.append(SEPARATOR_VERT);
-            else if (i == length - 1) paddingLine.append(SEPARATOR_VERT);
-            else paddingLine.append(PADDING_CHAR);
-
-        }
-        return paddingLine.toString();
-    }
-
-
-
 
     /**
      * Prints a single line within a box-like structure into a StringBuilder. Handles optional first line
@@ -172,6 +149,32 @@ public class BoxPrinter {
         }
 
     }
+
+
+    private static void addPaddingLines(ArrayList<ArrayList<String>> boxesLines, int maxArrayLength) {
+        for (ArrayList<String> lines : boxesLines) {
+            for (int i = 0; maxArrayLength - lines.size() > 0; i++) {
+
+                //Hyp: every box got lines of the same length
+                lines.add(lines.size()-1,getPaddingLine(lengthNoAnsi(lines.getFirst())));
+            }
+        }
+    }
+
+
+    private static String getPaddingLine(int length) {
+        StringBuilder paddingLine = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            if (i == 0) paddingLine.append(SEPARATOR_VERT);
+            else if (i == length - 1) paddingLine.append(SEPARATOR_VERT);
+            else paddingLine.append(PADDING_CHAR);
+
+        }
+        return paddingLine.toString();
+    }
+
+
+
 
 
     /**
