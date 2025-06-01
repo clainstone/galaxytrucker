@@ -129,12 +129,6 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws RemoteException
      */
     public void updateViewModel(MessageBean message) throws RemoteException {
-        try {
-            String jsonString = mapper.writeValueAsString(message);
-            System.out.println(jsonString);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
         executor.submit(() -> {playerView.updateViewModel(message);});
     }
 }
