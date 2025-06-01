@@ -51,7 +51,7 @@ public class LobbyController implements Controller {
             disconnect(message);
             logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
         } else {
-            logger.error("Client sends an invalid command,that command should be checked in the client");
+            //Da finire
         }
     }
 
@@ -89,7 +89,7 @@ public class LobbyController implements Controller {
 
                             //Wait 100ms.
                             try {
-                                Thread.sleep(500);
+                                Thread.sleep(100);
                             }catch (InterruptedException e){
                                 throw new RuntimeException();
                             }

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.view.tui;
+package it.polimi.ingsw.utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;

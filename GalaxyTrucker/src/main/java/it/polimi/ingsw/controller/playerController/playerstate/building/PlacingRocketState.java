@@ -1,14 +1,9 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.utils.EventType;

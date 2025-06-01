@@ -1,11 +1,9 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;

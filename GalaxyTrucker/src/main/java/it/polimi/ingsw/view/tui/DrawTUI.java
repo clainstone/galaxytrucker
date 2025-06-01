@@ -14,8 +14,9 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Player.ScoreBoard;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.utils.BoxPrinter;
 import it.polimi.ingsw.utils.Event;
-import it.polimi.ingsw.utils.Parser;
+import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.*;
 
 import java.util.*;
@@ -142,7 +143,7 @@ public class DrawTUI implements Draw {
         DrawCommand drawCommand = drawCommands.get(commandName);
 
         //Removes first token(the command name).
-        String attributes = Parser.removeFirstToken(command);
+        String attributes = MyParser.removeFirstToken(command);
 
         //Calls the correct command only with a list of attributes, that list needs to be parsed.
         String result = drawCommand.execute(attributes);

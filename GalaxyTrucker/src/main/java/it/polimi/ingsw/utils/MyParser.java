@@ -1,8 +1,6 @@
 package it.polimi.ingsw.utils;
 
-import java.text.ParseException;
-
-public class Parser {
+public class MyParser {
 
 
     public static Boolean parseToBoolean(String input) throws IllegalArgumentException {

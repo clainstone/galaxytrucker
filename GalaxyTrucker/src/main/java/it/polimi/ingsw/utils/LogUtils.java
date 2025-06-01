@@ -1,12 +1,11 @@
 package it.polimi.ingsw.utils;
 
-import java.io.Serializable;
 import java.util.HashMap;
 /**
  * Utility class for formatting log messages based on predefined event types.
  * Contains static methods and templates for consistent message formatting across the application.
  */
-public class LogUtils  {
+public class LogUtils {
     /**
      * Map containing message templates for different event types.
      * Each template is associated with a specific {@link EventType} and can contain
@@ -64,7 +63,6 @@ public class LogUtils  {
 
 
         //-----Game generic templates-----
-
         FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
         FORMATTED_TEMPLATES.put(EventType.PHASE_START, "%s has started");
         FORMATTED_TEMPLATES.put(EventType.PHASE_END, "%s has ended");
@@ -92,6 +90,12 @@ public class LogUtils  {
         FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
+
+
+        //-----Lobby specific templates-----
+        FORMATTED_TEMPLATES.put(EventType.JOINED_LOBBY, "registered to this lobby %s");
+        FORMATTED_TEMPLATES.put(EventType.DECIDED_GAME, "decide to play a %s with %d players");
+        FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_LOBBY, "disconnected from this lobby");
 
 
 

@@ -6,19 +6,17 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.MyProfiler;
-import it.polimi.ingsw.utils.Parser;
+import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.*;
 import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
-import java.lang.reflect.Array;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The LightPlayerState class serves as an abstract representation of a player's state
@@ -104,7 +102,7 @@ public class LightPlayerState {
         // Parse the input string into tokens
         Scanner scanner = new Scanner(string);
         String commandName;
-        String attributes = Parser.removeFirstToken(string);
+        String attributes = MyParser.removeFirstToken(string);
 
         if (scanner.hasNext()) {
             commandName = scanner.next().toUpperCase(Locale.US);
@@ -398,7 +396,7 @@ public class LightPlayerState {
      */
     private void chooseNetworkTechnology(String command) throws IOException {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
-            String attributes = Parser.removeFirstToken(command);
+            String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
             try {
                 int choice = scanner.nextInt();

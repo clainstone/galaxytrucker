@@ -1,6 +1,6 @@
 package it.polimi.ingsw;
 
-import it.polimi.ingsw.view.tui.BoxPrinter;
+import it.polimi.ingsw.utils.BoxPrinter;
 
 public class fakeMain {
 

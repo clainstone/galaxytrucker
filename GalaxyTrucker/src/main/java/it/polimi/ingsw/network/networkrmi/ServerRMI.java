@@ -32,10 +32,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private final ConcurrentHashMap<String, ExecutorService> executorsMap;
 
     /**
-     * Creates a new ServerRMI instance that manages messages coming from and to the clients that use RMI.
+     * Initializes a new instance of the ServerRMI class.
      *
-     * @param server
-     * @throws RemoteException
+     * @param server the server instance associated with this RMI server
+     * @throws RemoteException if there is an error during remote method invocation
      */
     public ServerRMI(Server server) throws RemoteException {
         this.server = server;

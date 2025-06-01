@@ -6,7 +6,10 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.utils.Parser;
+import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.utils.LogUtils;
+import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.CommandDefinition;
 import it.polimi.ingsw.view.CommandRegistry;
 import it.polimi.ingsw.view.tui.CommandName;
@@ -30,7 +33,7 @@ public class Lobby {
     private final LobbyController lobbyController;
     private final HashMap<String, PlayerStateName> stateMap = new HashMap<>();
     private final ArrayList<String> players = new ArrayList<>();
-    private final Integer WAIT_TIME_BEFORE_START = 500;
+    private final int WAIT_TIME_BEFORE_START = 0;
     private Integer maxPlayers;
     private Boolean gameType;
     private boolean isOpen = false;
@@ -49,7 +52,7 @@ public class Lobby {
         setPlayerNickName(inputCommand);
 
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
-        messageBean = createCommandRegistry(messageBean);
+        createCommandRegistry(messageBean);
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
         sendToAll(messageBean);
     }
@@ -58,9 +61,8 @@ public class Lobby {
      * Creates the command registry to be sent to the player and adds it to the message bean
      *
      * @param messageBean the message to modify with the newly created command registry
-     * @return the modified message to be sent to the player
      */
-    private MessageBean createCommandRegistry(MessageBean messageBean) {
+    private void createCommandRegistry(MessageBean messageBean) {
         CommandRegistry commandRegistry = new CommandRegistry();
 
         //Creates the corresponding command
@@ -71,7 +73,6 @@ public class Lobby {
 
         //Adds the registry to the message bean
         messageBean.setCommandRegistry(commandRegistry);
-        return messageBean;
     }
 
 
@@ -127,8 +128,11 @@ public class Lobby {
         messageBean.setPlayerStateName(PlayerStateName.WAIT);
 
         //Sends a different prompt depending on the number of players in the lobby
-        if (players.size() < maxPlayers) messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined,wait for other players to play");
-        else messageBean.setPrompt("Player:" + inputCommand.getSender() + " joined, game is starting");
+        if (players.size() < maxPlayers) {
+            registerEvent(LogUtils.get(EventType.JOINED_LOBBY), messageBean, inputCommand.getSender());
+        } else {
+            registerEvent(LogUtils.get(EventType.JOINED_LOBBY, "now the lobby is closed"), messageBean, inputCommand.getSender());
+        }
 
         sendToAll(messageBean);
 
@@ -170,30 +174,25 @@ public class Lobby {
                 int num = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
                 //1
-                gameType = Parser.parseToBoolean(inputCommand.getAttributesList().get(1));
+                gameType = MyParser.parseToBoolean(inputCommand.getAttributesList().get(1));
 
 
                 if (num > 4 || num < 2) {
-                    messageBean.setPrompt("Please enter a number between 2 and 4");
-                    sendToAll(messageBean);
-                    return;
+                    sendErrorMessage("The number of players must be between 2 and 4", messageBean);
                 }
-                maxPlayers = num;
-                isOpen = true;
-                stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
-                messageBean.setPlayerStateName(PlayerStateName.WAIT);
-                sendToAll(messageBean);
-            } catch (NumberFormatException | IndexOutOfBoundsException | JsonProcessingException e) {
-                messageBean.setPrompt("Please enter a number between 2 and 4");
-                sendToAll(messageBean);
-            } catch (IllegalArgumentException e) {
-                messageBean.setPrompt("Please enter a valid field");
-                sendToAll(messageBean);
+                else {
+                    maxPlayers = num;
+                    isOpen = true;
+                    stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
+                    messageBean.setPlayerStateName(PlayerStateName.WAIT);
+                    registerEvent(LogUtils.get(EventType.DECIDED_GAME, gameType ? "trial game" : "level two game", num), messageBean, inputCommand.getSender());
+                    sendToAll(messageBean);
+                }
+            } catch (IndexOutOfBoundsException | JsonProcessingException | IllegalArgumentException e) {
+                sendErrorMessage("Invalid input", messageBean);
             }
         } else {
-            MessageBean messageBean = new MessageBean(inputCommand.getSender());
-            messageBean.setPrompt("You already decided to choose num of players");
-            sendToAll(messageBean);
+            throw new IllegalStateException("The number of players has already been chosen");
         }
     }
 
@@ -274,11 +273,10 @@ public class Lobby {
 
         //Sends a message to all remaining players to notify them that a player disconnected
         MessageBean messageBean1 = new MessageBean();
-        messageBean1.setPrompt("Player:" + nick + " disconnected from the lobby");
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_LOBBY), messageBean1, nick);
         sendToAll(messageBean1);
 
-        //If the disconnected player was the last in the lobby, removes any occurrence of the lobby from LobbyController
-        //mappings
+        //If the disconnected player was the last in the lobby, removes any occurrence of the lobby from LobbyController mappings
         if (players.isEmpty()) {
             lobbyController.removeLobby(this);
         }
@@ -322,5 +320,47 @@ public class Lobby {
      */
     public boolean isGameBeingCreated() {
         return gameCreation;
+    }
+
+
+    /**
+     * Sends an error message to a single player using the provided message details.
+     * Updates the {@link MessageBean} with the error message and sets the status
+     * code to {@code StatusCode.BAD_REQUEST}.
+     *
+     * @param message     the error message to be sent
+     * @param messageBean the {@link MessageBean} object to be updated and sent
+     */
+    private void sendErrorMessage(String message, MessageBean messageBean) {
+        messageBean.setPrompt(message);
+        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+        try {
+            sendToAll(messageBean);
+        } catch (IOException e) {
+            logger.error("Error sending error message to all players", e);
+        }
+    }
+
+    /**
+     * Registers an event with a given text and adds it to the provided message bean.
+     *
+     * @param text        the description of the event being registered
+     * @param messageBean the message bean to which the event will be added
+     */
+    private void registerEvent(String text, MessageBean messageBean) {
+        Event event = new Event(null, text);
+        messageBean.addEvent(event);
+    }
+
+    /**
+     * Registers an event with the specified text and player nickname and adds it to the provided message bean.
+     *
+     * @param text        the description of the event being registered
+     * @param messageBean the message bean to which the event will be added
+     * @param player      the nickname of the player associated with the event
+     */
+    private void registerEvent(String text, MessageBean messageBean, String player) {
+        Event event = new Event(player, text);
+        messageBean.addEvent(event);
     }
 }
