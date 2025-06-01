@@ -16,20 +16,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * BUT WHAT ABOUT THE CLIENT SOCKET, if you're starting reading from here, I suggest returning from the socket server, since this is the order I am writing with
- * well this class is a bit of a mess it has 4 constructs, 3 of them are unused, WHY NOT DELETING THEM?, beacuse you never know, also the listen method is useless.
+ * this class creates the socket client and manages the client's data, each time it stays on listen when connected and each time it updates the User model when needed.
+ * the update is done through a serialization of the message received from the server
  *
- * we only use 4 methods here, the most important is execute(command), very simple, takes a command, serializes it, sends it back to the server(which was waiting for that command),
- * wait for the MessageUpdate from the server, so the client deserializes it and call UpdateViewModel
- *
- * HOPE THESE FEW COMMENTS HELPED THE READER TO UNDERSTAND THE SOCKET'S WORLD, IF STILL IN DOUBT AND NEED SOME MORE INFORMATION DON'T BE AFRAID TO ASK ;)
  */
 
 
-
 public class ClientSocket implements VirtualViewSocket {
-    //private final VIrtualServerSocket serverSocket;
-    //private final TUIPlayerView playerView;
     private ExecutorService executor;
     private PlayerView playerView;
     private ObjectMapper mapper = new ObjectMapper();
@@ -39,46 +32,36 @@ public class ClientSocket implements VirtualViewSocket {
     public Socket socket;
     public ObjectOutputStream writer;
     public ObjectInputStream receiver;
-    public ClientSocket(VIrtualServerSocket server, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-        this.ip = SOCKET_IP;
-        this.port = SOCKET_PORT;
-        //this.serverSocket = server;
-        this.socket = new Socket(ip, port);
-        //this.inputStream = new InputStreamReader(socket.getInputStream());
-        //this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        //this.reader = new BufferedReader(inputStream);
-    }
 
-    public ClientSocket(Socket socket) throws IOException {
-        this.ip = socket.getInetAddress().getHostAddress();
-        this.port = socket.getPort();
-        //this.inputStream = new InputStreamReader(socket.getInputStream());
-        //this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        //this.reader = new BufferedReader(inputStream);
-    }
+    /**
+     * ClientSocket constructor,it creates the socket and sets the server's IP and the port which will be used,
+     * it also creates the writer and the receiver stream, both useful to send and receive data from the server
+     * @param view
+     * @param SOCKET_IP
+     * @param SOCKET_PORT
+     * @throws IOException
+     */
 
     public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
-        //mapper.registerModule(new Jdk8Module());
+
         this.playerView = view;
-        //this.serverSocket = null;//stil working on it
+
         this.ip = SOCKET_IP;
         this.port = SOCKET_PORT;
         this.socket = new Socket(ip, port);
         this.writer = new ObjectOutputStream(socket.getOutputStream());
         this.receiver = new ObjectInputStream(socket.getInputStream());
         executor = Executors.newSingleThreadExecutor();
-        //this.nickname = view.getNickname();
+
     }
 
-    public ClientSocket(){}
-
+    /**
+     * the connect method is called in the server class, it creates a new thread that puts the client listen, and it will stay on listen
+     * util the server response is poisoned, while another process executes the command CONN
+     * @param command
+     * @throws IOException
+     */
     public void connect(InputCommand command) throws IOException {
-        /*
-        this.socket = new Socket(ip, port);
-        this.inputStream = new InputStreamReader(socket.getInputStream());
-        this.outputStream = new OutputStreamWriter(socket.getOutputStream());
-        this.reader = new BufferedReader(inputStream);
-        */
 
         Thread T = new Thread(()-> {
             try {
@@ -92,6 +75,11 @@ public class ClientSocket implements VirtualViewSocket {
         execute(command);
     }
 
+    /**
+     * after receiving the DIS command, it gets processed and then we close each Input stream, Output Stream and the client
+     * @param command
+     * @throws IOException
+     */
     public void disconnect(InputCommand command) throws IOException {
         writer.writeObject(command);
         socket.close();
@@ -99,21 +87,34 @@ public class ClientSocket implements VirtualViewSocket {
         receiver.close();
     }
 
+    /**
+     * nickname getter, is useful to take tracks of the player inside the game
+     * @return  nickname
+     */
+
     public String getNickname() {
         return nickname;
     }
 
-
+    /**
+     * the execute methods return to server the command just typed by the player
+     * @param command
+     * @throws IOException
+     */
     @Override
     public void execute(InputCommand command) throws IOException {
-        //qui parte la deserilizzazione del comando in string
         writer.writeObject(command);
     }
 
-
+    /**
+     * the listen method stays on listen for every message from the server, it breaks only if the server response is poisoned,
+     * so if the server receives a DIS command
+     * @throws IOException
+     * @throws ClassNotFoundException
+     */
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
-        while ((serverResponse = (MessageBean) receiver.readObject()) != null) {  // Blocks until server sends data
+        while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
             if(serverResponse.getPoison()!=null && serverResponse.getPoison() == Boolean.TRUE){
                 break;
             }
@@ -121,6 +122,12 @@ public class ClientSocket implements VirtualViewSocket {
         }
     }
 
+    /**
+     * the UpdateViewModel is used to update the Client Model with the MessageBean sent by the server
+     * it gets serialized withe the standard serialization method provided by java
+     * @param message
+     * @throws RemoteException
+     */
     public void updateViewModel(MessageBean message) throws RemoteException {
         try {
             String jsonString = mapper.writeValueAsString(message);
