@@ -78,11 +78,23 @@ public class BoxPrinter {
 
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < lines.size(); i++) {
+            //Need to prent the upper horizontal side of the box
             if (i == 0) {
-                printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, false);
-            } else if (i == lines.size() - 1) {
+                //This is the case when the string builder passed to this function has only one line of text.
+                //This is both the first and the last line
+                if(lines.size() == 1) {
+                    printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, true);
+                }
+                else{
+                    printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, false);
+                }
+            }
+            //Need to prent the lower horizontal side of the box
+            else if (i == lines.size() - 1) {
                 printSingleBoxRaw(result, maxLengthLine, lines.get(i), false, true);
-            } else {
+            }
+            //Normal raw of the box
+            else {
                 printSingleBoxRaw(result, maxLengthLine, lines.get(i), false, false);
             }
         }

@@ -164,7 +164,7 @@ public class DrawTUI implements Draw {
     @Override
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
-        int MAX_EVENTS_TO_PRINT = 10;
+        int MAX_EVENTS_TO_PRINT = 20;
 
         if (playerStateName != null) {
             StringBuilder helpBuilder = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
