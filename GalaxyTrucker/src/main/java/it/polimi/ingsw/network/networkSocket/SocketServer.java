@@ -7,6 +7,7 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualViewRMI;
+import it.polimi.ingsw.view.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -63,12 +64,7 @@ public class SocketServer implements VIrtualServerSocket {
                 try {
                     handler.runVirtualView();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-                try {
-                    listenSocket.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    handler.handleCrash();
                 }
             }).start();
         }
@@ -216,7 +212,7 @@ public class SocketServer implements VIrtualServerSocket {
                     //No further crash handling is needed
                     logger.debug(e);
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    handler.handleCrash();
                 }
             } else logger.debug("VirtualView is null");
         } else {

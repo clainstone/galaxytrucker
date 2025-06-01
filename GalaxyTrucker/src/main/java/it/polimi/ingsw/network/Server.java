@@ -120,7 +120,6 @@ public class Server {
 
         // Register a new player if needed
         synchronized (DATALOCK) {
-            System.out.println("sono anche dentro al blocco sincronizzato");
             //if the player has no entries of his nickname in the server and wants to connect
             if (inputCommand.getCommand().equals(CommandName.CONN) && !playerToControllers.containsKey(sender) && !disconnectedPlayers.contains(sender)) {
                 logger.debug("Player was not found, now is inserted in the list. " + "Command:" + inputCommand.getCommand());

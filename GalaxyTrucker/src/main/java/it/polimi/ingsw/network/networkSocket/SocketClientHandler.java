@@ -68,6 +68,22 @@ public class SocketClientHandler {
             }
         }
     }
+    public void handleCrash() {
+        /*
+         * Sends a command to the controller associated with the client that crashed to notify it that.
+         * For example, if a player crashes when he is participating in an active game, the controller activates
+         * the "automatic mode" for that player.
+         */
+
+        InputCommand inputCommand = new InputCommand();
+        inputCommand.setSender(nickname);
+        inputCommand.setCommand(CommandName.DIS);
+        try {
+            server.executeRMICommand(inputCommand);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
 
     public void SendCommandToServer(InputCommand command) throws IOException {
         server.executeRMICommand(command);
