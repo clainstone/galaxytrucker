@@ -116,8 +116,10 @@ public class ClientSocket implements VirtualViewSocket {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
 
-            if(serverResponse.getPoison()!=null && serverResponse.getPoison() == Boolean.TRUE){
-                continue;
+            if(serverResponse.getPoison()!=null && serverResponse.getPoison() || serverResponse.getDisconnect() != null && serverResponse.getDisconnect()){
+                socket.close();
+                writer.close();
+                receiver.close();
             }
             updateViewModel(serverResponse);
         }
