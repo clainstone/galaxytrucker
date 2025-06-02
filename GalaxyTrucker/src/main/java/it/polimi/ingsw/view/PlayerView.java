@@ -30,5 +30,6 @@ public interface PlayerView {
     public PlayerStateName getPlayerState();
     public ClientSocket getClientSocket();
    public void setRemoteCommandRegistry(CommandRegistry commandRegistry);
+   public ViewModel getViewModel();
 
 }
