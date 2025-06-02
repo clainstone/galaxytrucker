@@ -55,7 +55,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      */
     public FlightBoard(boolean flag, Game game) {
         //it creates all game's cardsLevelTwo
-        deckMaster = new DeckMaster();
+        deckMaster = new DeckMaster(flag);
         isTrialRunFlightBoard = flag;
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;

@@ -29,6 +29,8 @@ public class DeckMaster extends Deck implements Serializable {
      * DeckMaster constructor, it creates all cardsLevelTwo instances
      */
     private static final Logger logger = LogManager.getLogger(LobbyController.class);
+    //Used for debug purposes, in this mode only one type of card is available
+    private transient final boolean CUSTOM_MODE_ENABLED = false;
 
 
     public DeckMaster() {
@@ -38,8 +40,9 @@ public class DeckMaster extends Deck implements Serializable {
 
     public DeckMaster(boolean trial) {
         cards = new ArrayList<>();
-        if(trial) createCardsTrial();
-        else createCardsLevelTwo();
+        if (trial) createCardsTrial();
+        else if (!CUSTOM_MODE_ENABLED) createCardsLevelTwo();
+        else createCustomCards();
     }
 
 
@@ -140,6 +143,37 @@ public class DeckMaster extends Deck implements Serializable {
         mapper.registerModule(new Jdk8Module());
 
         try (InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cardsTrial/trialCards.json");
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
+        ) {
+            tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
+            }));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        cards = new ArrayList<>(tmp);
+    }
+
+    /**
+     * Initializes and populates the 'cards' field with custom game cards by reading data
+     * from a JSON file. This should be used only for DEBUG PURPOSES.
+     */
+    private void createCustomCards(){
+        String CUSTOM_CARDS_PATH = "epidemicCards.json";
+
+        logger.warn("CUSTOM MODE ENABLED, THIS IS NOT A PRODUCTION CODE!");
+        logger.warn("If you are not debugging, please remove the 'CUSTOM_MODE_ENABLED' flag!");
+        logger.warn("YOU CAN DISABLE CUSTOM MODE AT THE TOP OF DECKMASTER CLASS");
+        logger.warn("The custom cards path is: " + CUSTOM_CARDS_PATH);
+
+
+        //Add the path to the index
+        ArrayList<Card> tmp = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        //Registers java8 module
+        mapper.registerModule(new Jdk8Module());
+
+        try (InputStream fileReader = getClass().getClassLoader().getResourceAsStream("customgames/" + CUSTOM_CARDS_PATH);
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
         ) {
             tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
