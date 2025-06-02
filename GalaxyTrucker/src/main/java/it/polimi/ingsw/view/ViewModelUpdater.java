@@ -107,18 +107,22 @@ public class ViewModelUpdater {
         EventRegistry eventRegistry = messageBean.getEventRegistry();
         if(eventRegistry!=null){
             viewModel.setEventRegistry(eventRegistry);
+            logger.debug("Set event registry size" + eventRegistry.getEvents().size());
+            return;
         }
-
         ArrayList<Event> eventList = messageBean.getEventList();
         if(eventList!=null && !eventList.isEmpty()){
             eventsToBeShown = eventList;
             EventRegistry localEventRegistry = viewModel.getEventRegistry();
             if(localEventRegistry==null){
                 localEventRegistry = new EventRegistry();
+                viewModel.setEventRegistry(localEventRegistry);
+
             }
             for(Event event: eventsToBeShown){
                 localEventRegistry.addEvent(event);
             }
+
         }
         else eventsToBeShown = null;
     }

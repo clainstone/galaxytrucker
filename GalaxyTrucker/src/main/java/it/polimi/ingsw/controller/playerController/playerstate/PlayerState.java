@@ -538,6 +538,7 @@ public abstract class PlayerState {
         EventRegistry eventRegistry = gameController.getEventRegistry();
         MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
         newMessageBean.setEventRegistryAndClone(eventRegistry);
+        send(newMessageBean);
     }
 
     /**
