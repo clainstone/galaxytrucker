@@ -1,16 +1,12 @@
 package it.polimi.ingsw.view;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
@@ -66,6 +62,7 @@ public class ViewModelUpdater {
                 updateFlightBoard();
                 singlePlayerUpdate();
                 updateEventRegistry();
+                resetIfDisconnect();
 
                 displayUpdate();
 
@@ -87,24 +84,41 @@ public class ViewModelUpdater {
     }
 
     /**
+     * Resets the local game model and event registry in the ViewModel if a disconnect action
+     * is indicated by the MessageBean.
+     */
+    private void resetIfDisconnect(){
+
+        //Initialize the local game model and event registry if the disconnect action is indicated by the MessageBean.
+        if(messageBean.getDisconnect()!=null && messageBean.getDisconnect()){
+            viewModel.setGame(null);
+            viewModel.setEventRegistry(new EventRegistry());
+        }
+    }
+
+    /**
      * Updates the local event registry with the event list coming from the server
      */
     private void updateEventRegistry(){
         EventRegistry eventRegistry = messageBean.getEventRegistry();
         if(eventRegistry!=null){
             viewModel.setEventRegistry(eventRegistry);
+            logger.debug("Set event registry size" + eventRegistry.getEvents().size());
+            return;
         }
-
         ArrayList<Event> eventList = messageBean.getEventList();
         if(eventList!=null && !eventList.isEmpty()){
             eventsToBeShown = eventList;
             EventRegistry localEventRegistry = viewModel.getEventRegistry();
             if(localEventRegistry==null){
                 localEventRegistry = new EventRegistry();
+                viewModel.setEventRegistry(localEventRegistry);
+
             }
             for(Event event: eventsToBeShown){
                 localEventRegistry.addEvent(event);
             }
+
         }
         else eventsToBeShown = null;
     }
@@ -268,7 +282,7 @@ public class ViewModelUpdater {
      */
     private void singlePlayerUpdate() {
 
-        if (messageBean.getPromptReceiver()!=null && messageBean.getPromptReceiver().equals(playerView.getNickname())) {
+        if (messageBean.getPrivateInfoReceiver()!=null && messageBean.getPrivateInfoReceiver().equals(playerView.getNickname())) {
 
             //The information in the messageBean is for the player associated with the playerView.
             setPlayerState();
@@ -277,7 +291,7 @@ public class ViewModelUpdater {
             updateStatusCode();
             updateMessageID();
         }
-        else if(messageBean.getPromptReceiver()!=null && !messageBean.getPromptReceiver().equals(playerView.getNickname())){
+        else if(messageBean.getPrivateInfoReceiver()!=null && !messageBean.getPrivateInfoReceiver().equals(playerView.getNickname())){
 
             //The information in the messageBean is not for the player associated with the playerView.
             this.playerStateName = null;
