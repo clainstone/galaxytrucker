@@ -143,6 +143,7 @@ public class Server {
             messageBean.setPoison(true);
             messageBean.setPrompt("Invalid nickname");
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+            messageBean.setReceiver(inputCommand.getSender());
 
             //Sends the update to the player
             sendLobbyUpdate(messageBean);
