@@ -281,12 +281,10 @@ public class SocketServer implements VIrtualServerSocket {
             if (handler3 != null) {
                 try {
                     handler3.updateViewModel(messageBean);
-                } catch (RemoteException e) {
+                } catch (IOException e) {
                     // If sending fails, the client has crashed.
                     //No further crash handling is needed, this task is executed by the PingThread
                     logger.debug("Player not found in the view map");
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
                 }
             }
         }

@@ -82,12 +82,9 @@ public class ClientSocket implements VirtualViewSocket {
      */
     public void disconnect(InputCommand command) throws IOException {
         execute(command);
-        /*
-        socket.close();
-        writer.close();
-        receiver.close();
-
-         */
+//        socket.close();
+//        writer.close();
+//        receiver.close(); 
     }
 
     /**
