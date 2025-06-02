@@ -16,8 +16,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
- * This class is a Java Bean used to transmit changes and updates to players, it can be serialized as a string of JSON,
- * or sent as an object with RMI network technology. All value must be reference type and not primitive type, in order to
+ * This class is a Java Bean used to transmit changes and updates to players
+ *  All value must be reference type and not primitive type, to
  * check their nullity in the client, in  {@link ViewModelUpdater#update()}}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -27,14 +27,14 @@ public class MessageBean implements Serializable {
     //This is used only by the network module to send a message to a specific player.
     private String receiver;
 
-    //If the playerState, the prompt, the commandregistry, the status code or the messageID are not null then are updated
-    //only for the prompt receiver when the message is recevied in the client.
-    private String promptReceiver;
+    //If the playerState, the prompt, the command registry, the status code or the messageID are not null then are updated
+    //only for this player when the message is received in the client.
+    private String privateInfoReceiver;
     private Player player; //se esiste questo attributo allora il prompt receiver deve essere sempre e solo uno(altrimenti ambiguitá)
     private String prompt;
 
     /**
-     * Indicates whether the game prompts all players for input or a single player indicated in receiver
+     * Indicates whether the game prompts all players for input or a single player indicated in the receiver
      * attribute.
      */
     private Boolean isPromptForAll;
@@ -78,11 +78,14 @@ public class MessageBean implements Serializable {
      */
     private Integer messageId;
 
-
+    //Status code sent back. This is the same that the player sent in the input message.
+    //This can be empty in case of asynchronous updates.
     private StatusCode statusCode;
 
+    //The event registry used to store events logged during the game flow
     private EventRegistry eventRegistry;
 
+    //List of events to be transmitted to all clients in a given game
     private ArrayList<Event> eventList;
 
 
@@ -100,7 +103,7 @@ public class MessageBean implements Serializable {
     }
 
     public MessageBean(Player receiver) {
-        this.promptReceiver = receiver.getNickname(); //to change promptReceivers it's necessary to call setPromptReceivers
+        this.privateInfoReceiver = receiver.getNickname(); //to change promptReceivers it's necessary to call setPromptReceivers
     }
 
     /**
@@ -109,7 +112,7 @@ public class MessageBean implements Serializable {
      * @param nickname the nickname of the player receiving this Message. This method sets the prompt receiver
      */
     public MessageBean(String nickname) {
-        this.promptReceiver = nickname;
+        this.privateInfoReceiver = nickname;
     }
 
 
@@ -227,8 +230,8 @@ public class MessageBean implements Serializable {
         this.receiver = receiver;
     }
 
-    public String getPromptReceiver() {
-        return promptReceiver;
+    public String getPrivateInfoReceiver() {
+        return privateInfoReceiver;
     }
 
     public void setPoison(Boolean poisonGame) {

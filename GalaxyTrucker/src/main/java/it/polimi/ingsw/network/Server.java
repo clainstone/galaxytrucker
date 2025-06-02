@@ -198,7 +198,7 @@ public class Server {
             //In this case the receiver is only the player that needs to be disconnected.
             //The value of "receiver", in this case, is set inside the controller because this message should not
             // arrive to every player
-            String receiver = messageBean.getPromptReceiver();
+            String receiver = messageBean.getPrivateInfoReceiver();
             if (receiver != null) {
                 // If it's an explicit disconnect, record it in the main server.
 

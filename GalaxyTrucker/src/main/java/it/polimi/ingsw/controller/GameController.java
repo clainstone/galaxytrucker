@@ -170,7 +170,7 @@ public class GameController implements Controller {
     public void sendMessage(MessageBean message) {
         server.processGameMessages(message, this);
         logger.debug("Sending message: {}", message.getPrompt());
-        logger.debug("Message sent to: {}", message.getPromptReceiver());
+        logger.debug("Message sent to: {}", message.getPrivateInfoReceiver());
         logger.debug("The PlayerState sent is" + message.getPlayerStateName());
         logger.debug("Active players size " + game.getActivePlayerList().size() +  "Defeated players size " + game.getDefeatedPlayersList().size());
     }
