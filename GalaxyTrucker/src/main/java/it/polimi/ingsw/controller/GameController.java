@@ -29,11 +29,12 @@ public class GameController implements Controller {
     private static final Logger logger = LogManager.getLogger(GameController.class);
     private final CyclicBarrier barrier = new CyclicBarrier(2);
     private final int BUILDING_TIMER_DURATION = 30000;
-    private final int GAME_END_TIMER_DURATION = 5000;
+    private final int GAME_END_TIMER_DURATION = 30000;
     private final Server server;
     private final boolean DELAY_ENABLED = false;
     private final int LONG_DELAY_TIME = 2000;
     private final int SHORT_DELAY_TIME = 500;
+
     /*
      * Represents the current game instance within the GameController.
      * Serves as the main model entity managing core game functionalities,

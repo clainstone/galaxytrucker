@@ -66,6 +66,7 @@ public class ViewModelUpdater {
                 updateFlightBoard();
                 singlePlayerUpdate();
                 updateEventRegistry();
+                resetIfDisconnect();
 
                 displayUpdate();
 
@@ -84,6 +85,19 @@ public class ViewModelUpdater {
     private void displayUpdate(){
 
         lightPlayerState.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID, eventsToBeShown);
+    }
+
+    /**
+     * Resets the local game model and event registry in the ViewModel if a disconnect action
+     * is indicated by the MessageBean.
+     */
+    private void resetIfDisconnect(){
+
+        //Initialize the local game model and event registry if the disconnect action is indicated by the MessageBean.
+        if(messageBean.getDisconnect()!=null && messageBean.getDisconnect()){
+            viewModel.setGame(null);
+            viewModel.setEventRegistry(new EventRegistry());
+        }
     }
 
     /**
