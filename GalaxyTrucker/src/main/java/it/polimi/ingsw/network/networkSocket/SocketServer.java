@@ -286,7 +286,7 @@ public class SocketServer implements VIrtualServerSocket {
                     //No further crash handling is needed, this task is executed by the PingThread
                     logger.debug("Player not found in the view map");
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                   // throw new RuntimeException(e);
                 }
             }
         }
