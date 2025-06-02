@@ -166,18 +166,16 @@ public class DrawTUI implements Draw {
 
         int MAX_EVENTS_TO_PRINT = 20;
 
-        if (playerStateName != null) {
-            StringBuilder helpBuilder = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
+        StringBuilder helpBuilder = printHelpMessage(localCommandRegistry, remoteCommandRegistry, playerStateName);
 
-            StringBuilder eventsBuilder = printEvents(MAX_EVENTS_TO_PRINT);
+        StringBuilder eventsBuilder = printEvents(MAX_EVENTS_TO_PRINT);
 
-            StringBuilder mergedBoxes = BoxPrinter.printBoxes(helpBuilder, eventsBuilder);
+        StringBuilder mergedBoxes = BoxPrinter.printBoxes(helpBuilder, eventsBuilder);
 
-            updatePlayerView(mergedBoxes.toString());
+        updatePlayerView(mergedBoxes.toString());
 
-            //The default drawing of the current state
-            renderCurrentState(playerStateName);
-        }
+        renderCurrentState(playerStateName);
+
     }
 
     private void printPrompt(String prompt, StatusCode statusCode) {

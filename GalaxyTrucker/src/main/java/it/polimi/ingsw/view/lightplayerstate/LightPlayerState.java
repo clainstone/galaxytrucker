@@ -430,17 +430,18 @@ public class LightPlayerState {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
-
         if (playerStateName != null) {
             this.playerStateName = playerStateName;
             if (playerStateName.equals(PlayerStateName.WAIT)) {
-
                 //Resets the remote command registry if the server imposed the WAIT state
                 this.remoteCommandRegistry = new CommandRegistry();
             }
         }
-        //Invoke the update command on the current draw class instance
-        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
+        //Renders the current view only if the server sends back an id correlated to a previous request, or
+        //if the server assigned a new state to the player
+        if(messageID!=null || playerStateName!=null){
+            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
+        }
     }
 
     /**
