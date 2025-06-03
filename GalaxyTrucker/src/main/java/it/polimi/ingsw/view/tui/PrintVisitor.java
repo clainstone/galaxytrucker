@@ -31,10 +31,10 @@ public class PrintVisitor {
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
     private final String RESET = "\u001B[0m";
-    private final String YELLOW_CRATE = "\uD83D\uDFE8";
-    private final String BLUE_CRATE = "\uD83D\uDFE6";
-    private final String RED_CRATE = "\uD83D\uDFE5";
-    private final String GREEN_CRATE = "\uD83D\uDFE9";
+    private final String YELLOW_CRATE = YELLOW + "[]" + RESET;
+    private final String BLUE_CRATE = BLUE + "[]" + RESET;
+    private final String RED_CRATE = RED + "[]" + RESET;
+    private final String GREEN_CRATE = GREEN + "[]" + RESET;
     private final String PLANET1 = "\uD83E\uDE90";
     private final String PLANET2 = "\uD83C\uDF15";
     private final String PLANET3 = "\uD83C\uDF11";

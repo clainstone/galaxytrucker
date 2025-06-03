@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
  *
  * @author alessandro
  */
-
 public class FlightRoute implements Serializable, DtoTransformingCloneable {
 
     private static final Logger logger = LogManager.getLogger(FlightRoute.class);

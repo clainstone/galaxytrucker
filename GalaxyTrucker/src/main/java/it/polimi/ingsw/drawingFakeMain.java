@@ -6,7 +6,6 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
-import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
@@ -82,14 +81,14 @@ public class drawingFakeMain {
         //Registers java8 module
         mapper.registerModule(new Jdk8Module());
 
-        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("cards/index.txt");
+        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("cardsLevelTwo/index.txt");
              BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))
         ) {
             String fileName = indexBufferedReader.readLine();
             while (fileName != null) {
 
                 try (
-                        InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cards/" + fileName);
+                        InputStream fileReader = getClass().getClassLoader().getResourceAsStream("cardsLevelTwo/" + fileName);
                         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader));
                 ) {
                     tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<Card>>() {
@@ -149,222 +148,6 @@ public class drawingFakeMain {
         return tmp.get(i);
     }
 
-    public String printCurrentCard(String attributes) {
-        PrintVisitor printVisitor = new PrintVisitor();
-        int maxLineLength = 0;
-        StringBuilder finalOutput = new StringBuilder();
-        ArrayList<String> finalAttributes;
-        int currentLineLength;
-        int totalSpace;
-
-        // Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
-
-        //RIGA TEMPORANEA
-        Card cardToBePrinted = this.createCard(10);
-
-        cardToBePrinted.accept(printVisitor);
-
-        finalAttributes = printVisitor.getAttributes();
-        //calcolo la larghezza massima della carta
-        for (String line : finalAttributes) {
-            if (line.length() > maxLineLength) {
-                maxLineLength = line.length();
-            }
-        }
-        maxLineLength = maxLineLength + 4;
-
-        //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
-        finalOutput.append(SPACE);
-        for (int i = 0; i < maxLineLength; i++) {
-            finalOutput.append(UNDERLINE);
-        }
-        finalOutput.append(SPACE).append(NEWLINE);
-
-        finalOutput.append(SLASH);
-        for (int i = 0; i < maxLineLength; i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(BACKSLASH).append(NEWLINE);
-
-        finalOutput.append(VERTICAL_LINE);
-        currentLineLength = finalAttributes.getFirst().length();
-        totalSpace = maxLineLength - currentLineLength;
-        for (int i = 0; i < totalSpace / 2; i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(finalAttributes.getFirst());
-        for (int i = 0; i < totalSpace - (totalSpace / 2); i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(VERTICAL_LINE);
-        finalOutput.append(NEWLINE);
-
-        finalOutput.append(VERTICAL_LINE);
-        for (int i = 0; i < maxLineLength; i++) {
-            finalOutput.append(SPACE);
-        }
-        finalOutput.append(VERTICAL_LINE);
-        finalOutput.append(NEWLINE);
-
-        for (int i = 1; i < finalAttributes.size(); i++) {
-            String currentLine = finalAttributes.get(i);
-            currentLineLength = currentLine.length();
-            totalSpace = maxLineLength - currentLineLength;
-            finalOutput.append(VERTICAL_LINE);
-
-            for (int j = 0; j < totalSpace / 2; j++) {
-                finalOutput.append(SPACE);
-            }
-
-            finalOutput.append(finalAttributes.get(i));
-            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                finalOutput.append(SPACE);
-            }
-            finalOutput.append(VERTICAL_LINE);
-            finalOutput.append(NEWLINE);
-        }
-
-        finalOutput.append(BACKSLASH);
-        for (int i = 0; i < maxLineLength; i++) {
-            finalOutput.append(UNDERLINE);
-        }
-        finalOutput.append(SLASH).append(NEWLINE);
-
-        return finalOutput.toString();
-
-    /*
-    riferimento:
-
-    Il senso è:
-    nome carta
-    giorni persi
-    requisiti
-    potenziali perdite
-    potenziali vincite
-
-
-    Il trucco dovrebbe essere il seguente:
-
-    Scrivo il contenuto delle stringhe che devo stampare
-    Trovo quella più lunga.
-    A lei aggiungo |, 2 spazi, la stringa, 2 spazi, |
-    Conto il numero di caratteri di questa stringa costruita.
-    Uso questa info per creare le altre righe (in base alle regole che avevo scritto e che sono andate cancellate)
-
-    Potrei semplicemente trovare la riga più lunga, tramite un ciclo for?
-
-
-    Adesso provo a scrivere tutte le possibili righe, tramite l'uso di esempi di output
-
-    (Lettera singola sta al posto di una emoji)
-     _________________________
-    /                         \
-    |    ABANDONED STATION    |
-    |                         |
-    | Lost travel days: 1  |
-    | Crewmembers required: 5 |
-    |  Available goods: C C   |
-    \_________________________/
-
-     _____________________________
-    /                             \
-    |           SLAVERS           |
-    |                             |
-    |   Lost travel days: 1    |
-    | Cannon strength required: 6 |
-    |   Lost crewmembers: 3    |
-    |     Available credits: 5     |
-    \_____________________________/
-
-     ________________________
-    /                        \
-    |        PLANETS         |
-    |                        |
-    | Lost travel days: 3 |
-    |      P: C C C C C      |
-    |        P: C C C        |
-    |       P: C C C C       |
-    |         P: C C         |
-    \________________________/
-
-     _____________________________
-    /                             \
-    |          SMUGGLERS          |
-    |                             |
-    |   Lost travel days: 1    |
-    | Cannon strength required: 8 |
-    |      Lost goods: 3       |
-    |   Available goods: C C C    |
-    \_____________________________/
-
-     _____________________________
-    /                             \
-    |           PIRATES           |
-    |                             |
-    |   Lost travel days: 1    |
-    | Cannon strength required: 5 |
-    |       Incoming shots:       |
-    |         Top: F F F          |
-    |     Available credits: 4     |
-    \_____________________________/
-
-     ________________________
-    /                        \
-    |     ABANDONED SHIP     |
-    |                        |
-    | Lost travel days: 1 |
-    | Lost crewmembers: 4 |
-    |  Available credits: 6   |
-    \________________________/
-
-     ____________
-    /            \
-    | OPEN SPACE |
-    |            |
-    \____________/
-
-     __________
-    /          \
-    | EPIDEMIC |
-    |          |
-    \__________/
-
-     __________
-    /          \
-    | STARDUST |
-    |          |
-    \__________/
-
-     ______________
-    /              \
-    | METEOR SWARM |
-    |   Top: M M   |
-    | Left: M M M  |
-    \______________/
-
-    Per la pioggia di meteore è rilevante capire come vengono distribuite dentro la List nella classe MeteorCard, per poterle mostrare a schermo nel giusto ordine
-    Discorso analogo per i proiettili dei pirati e della combat zone
-     ______________________________________
-    /                                      \
-    |             COMBAT ZONE              |
-    |                                      |
-    | First criterion: fewest crewmembers  |
-    |  First penalty: 3 travel days lost   |
-    | Second criterion: lowest enginepower |
-    |  Second penalty: 2 crewmembers lost  |
-    |  Third criterion: lowest firepower   |
-    |   Third penalty: 2 shots incoming    |
-    |             Bottom: F F              |
-    \______________________________________/
-
-
-
-
-     */
-        //inoltre, non riesco a capire come centrare le scritte
-        //(anche qui discorso analogo, posso centrarle se tengo come riferimento un tipo specifico di carta, ma non un solo codice per tutte)
-    }
-
     public String printSpecificCard(Card cardToBePrinted) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
@@ -378,8 +161,8 @@ public class drawingFakeMain {
         finalAttributes = printVisitor.getAttributes();
         //calcolo la larghezza massima della carta
         for (String line : finalAttributes) {
-            if (line.length() > maxLineLength) {
-                maxLineLength = line.length();
+            if (getStringLengthWithoutANSI(line) > maxLineLength) {
+                maxLineLength = getStringLengthWithoutANSI(line);
             }
         }
         maxLineLength = maxLineLength + 4;
@@ -398,7 +181,7 @@ public class drawingFakeMain {
         finalOutput.append(BACKSLASH).append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
-        currentLineLength = finalAttributes.getFirst().length();
+        currentLineLength = getStringLengthWithoutANSI(finalAttributes.getFirst());
         totalSpace = maxLineLength - currentLineLength;
         for (int i = 0; i < totalSpace / 2; i++) {
             finalOutput.append(SPACE);
@@ -419,7 +202,7 @@ public class drawingFakeMain {
 
         for (int i = 1; i < finalAttributes.size(); i++) {
             String currentLine = finalAttributes.get(i);
-            currentLineLength = currentLine.length();
+            currentLineLength = getStringLengthWithoutANSI(currentLine);
             totalSpace = maxLineLength - currentLineLength;
             finalOutput.append(VERTICAL_LINE);
 
@@ -1713,6 +1496,9 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         return tmpOutput.toString();
     }
 
+    /**
+     * @deprecated
+     */
     public String oldPrintComponent(String attributes) {
         PrintVisitor printVisitor = new PrintVisitor();
         StringBuilder finalOutput = new StringBuilder();

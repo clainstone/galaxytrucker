@@ -855,8 +855,6 @@ public class DrawTUI implements Draw {
          */
     }
 
-    //immagino che la String attributes contenga esattamente il nome del giocatore di cui si vuole vedere la nave. Se è vuota, si mostra la nave del giocatore chiamante? (a cui appartiene la playerView)
-
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
      * If the <code>attributes</code> argument is empty or null, it displays the ship of the <code>Player</code> who called this method.
@@ -1154,8 +1152,8 @@ public class DrawTUI implements Draw {
 
         //calcolo la larghezza massima della carta
         for (String line : cardContent) {
-            if (line.length() > maxLineLength) {
-                maxLineLength = line.length();
+            if (getStringLengthWithoutANSI(line) > maxLineLength) {
+                maxLineLength = getStringLengthWithoutANSI(line);
             }
         }
         maxLineLength = maxLineLength + 4;
@@ -1174,7 +1172,7 @@ public class DrawTUI implements Draw {
         finalOutput.append(BACKSLASH).append(NEWLINE);
 
         finalOutput.append(VERTICAL_LINE);
-        currentLineLength = cardContent.getFirst().length();
+        currentLineLength = getStringLengthWithoutANSI(cardContent.getFirst());
         totalSpace = maxLineLength - currentLineLength;
         for (int i = 0; i < totalSpace / 2; i++) {
             finalOutput.append(SPACE);
@@ -1195,7 +1193,7 @@ public class DrawTUI implements Draw {
 
         for (int i = 1; i < cardContent.size(); i++) {
             String currentLine = cardContent.get(i);
-            currentLineLength = currentLine.length();
+            currentLineLength = getStringLengthWithoutANSI(currentLine);
             totalSpace = maxLineLength - currentLineLength;
             finalOutput.append(VERTICAL_LINE);
 
@@ -1390,7 +1388,7 @@ public class DrawTUI implements Draw {
 
         //calcolo la larghezza delle singole carte
         for (ArrayList<String> cardContent : multipleCardContents) {
-            maxLineLengths.add(cardContent.getFirst().length());
+            maxLineLengths.add(getStringLengthWithoutANSI(cardContent.getFirst()));
         }
 
         //calcolo l'altezza massima delle carte (in numero di righe)
