@@ -133,7 +133,7 @@ public class MessageBean implements Serializable {
      * @param drawnUncoveredTile the drawn-uncovered tile component to be updated in the local model of the client.
      */
     public void setDrawnUncoveredTile(ShipComponent drawnUncoveredTile) {
-        this.drawnUncoveredTile = drawnUncoveredTile;
+        this.drawnUncoveredTile = drawnUncoveredTile.clone();
     }
 
     public ShipComponent getDrawnCoveredTile() {
@@ -145,7 +145,7 @@ public class MessageBean implements Serializable {
      * @param drawnCoveredTile the drawn-covered tile component to be updated in the local model of the client.
      */
     public void setDrawnCoveredTile(ShipComponent drawnCoveredTile) {
-        this.drawnCoveredTile = drawnCoveredTile;
+        this.drawnCoveredTile = drawnCoveredTile.clone();
     }
 
     public Game getGame() {
@@ -190,7 +190,7 @@ public class MessageBean implements Serializable {
     }
 
     public void setLeftComponent(ShipComponent leaveComponent) {
-        this.leftComponent = leaveComponent;
+        this.leftComponent = leaveComponent.clone();
     }
 
 

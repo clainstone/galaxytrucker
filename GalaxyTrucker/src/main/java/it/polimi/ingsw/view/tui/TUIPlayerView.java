@@ -272,4 +272,8 @@ public class TUIPlayerView implements PlayerView {
         lightPlayerState.setRemoteCommandRegistry(commandRegistry);
     }
 
+    public ViewModel getViewModel() {
+        return localGame;
+    }
+
 }

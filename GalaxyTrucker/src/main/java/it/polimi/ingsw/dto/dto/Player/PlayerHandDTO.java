@@ -35,6 +35,7 @@ public class PlayerHandDTO implements Serializable, Cloneable {
         PlayerHand playerHand = new PlayerHand();
         playerHand.setCurrentTile(currentTile);
         if(watchedSmallDeck!=null)  playerHand.setWatchedSmallDeck(watchedSmallDeck.getEntity());
+        else playerHand.setWatchedSmallDeck(null);
         return playerHand;
     }
 

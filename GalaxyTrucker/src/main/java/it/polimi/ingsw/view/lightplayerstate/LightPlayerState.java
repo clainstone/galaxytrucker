@@ -5,6 +5,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.utils.Event;
+import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.MyProfiler;
 import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.*;
@@ -74,7 +75,7 @@ public class LightPlayerState {
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
         this.draw = playerView.getDrawer();
-        drawHelpMessage();
+        drawContext();
     }
 
     /**
@@ -109,7 +110,7 @@ public class LightPlayerState {
 
             switch (commandName) {
                 case "H" ->{
-                    drawHelpMessage();
+                    drawContext();
                     break;
                 }
                 case "DIS" ->{
@@ -199,7 +200,7 @@ public class LightPlayerState {
     }
 
 
-    public void drawHelpMessage() {
+    public void drawContext() {
         draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
 
@@ -273,8 +274,19 @@ public class LightPlayerState {
      */
     private void disconnect() throws IOException {
         try {
-            playerView.disconnect(createInputCommand(CommandName.DIS, ""));
-            resetRemoteCommandRegistry();
+            if(playerStateName.equals(PlayerStateName.END)) {
+                //Resets the client: the player decided to quit after the end of the game
+                ViewModel viewModel = playerView.getViewModel();
+                viewModel.setGame(null);
+                viewModel.setEventRegistry(new EventRegistry());
+                resetRemoteCommandRegistry();
+                playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
+                drawContext();
+            }
+            else {
+                playerView.disconnect(createInputCommand(CommandName.DIS, ""));
+                resetRemoteCommandRegistry();
+            }
         } catch (RemoteException e) {
             draw.showError("An error occurred disconnecting from RMI server");
         }
@@ -330,7 +342,7 @@ public class LightPlayerState {
      */
     public void showError(String error) {
         draw.showError(error);
-        drawHelpMessage();
+        drawContext();
     }
 
     /**
@@ -405,12 +417,12 @@ public class LightPlayerState {
                     playerView.createRMIClient();
                     playerView.setNetworkTechnology(NetworkTechnology.RMI);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
-                    drawHelpMessage();
+                    drawContext();
                 } else if (choice == 2) {
                     playerView.createSocketCLient();
                     playerView.setNetworkTechnology(NetworkTechnology.SOCKET);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
-                    drawHelpMessage();
+                    drawContext();
                 } else {
                     showError("Please enter 1 or 2");
                 }
@@ -430,17 +442,18 @@ public class LightPlayerState {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
-
         if (playerStateName != null) {
             this.playerStateName = playerStateName;
             if (playerStateName.equals(PlayerStateName.WAIT)) {
-
                 //Resets the remote command registry if the server imposed the WAIT state
                 this.remoteCommandRegistry = new CommandRegistry();
             }
         }
-        //Invoke the update command on the current draw class instance
-        draw.displayUpdate(prompt, playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
+        //Renders the current view only if the server sends back an id correlated to a previous request, or
+        //if the server assigned a new state to the player
+        if(messageID!=null || playerStateName!=null){
+            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
+        }
     }
 
     /**

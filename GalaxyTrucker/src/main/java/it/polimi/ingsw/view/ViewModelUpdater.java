@@ -103,7 +103,6 @@ public class ViewModelUpdater {
         EventRegistry eventRegistry = messageBean.getEventRegistry();
         if(eventRegistry!=null){
             viewModel.setEventRegistry(eventRegistry);
-            logger.debug("Set event registry size" + eventRegistry.getEvents().size());
             return;
         }
         ArrayList<Event> eventList = messageBean.getEventList();
