@@ -1,27 +1,21 @@
 package it.polimi.ingsw;
 
-import it.polimi.ingsw.utils.BoxPrinter;
-import it.polimi.ingsw.utils.Event;
-import it.polimi.ingsw.utils.EventType;
+import it.polimi.ingsw.view.gui.utils.CardPicLoader;
+
+import java.util.HashMap;
 
 public class fakeMain {
 
-public static void main(String[] args) {
-   StringBuilder builder = new StringBuilder();
-    final String PLANET4 = "\uD83C\uDF0F";
-   final String SMALL_FIRE = "\uD83E\uDE78";
+    public static void main(String[] args) {
 
-    final String RED = "\u001B[31m";
-    final String GREEN = "\u001B[32m";
-   final String YELLOW = "\u001B[33m";
-    final String BATTERY = "\uD83D\uDD0B";
-   builder.append("Ciao");
-   builder.append(YELLOW).append(" \u25A0").append(" \u25A0");
-   System.out.println(BoxPrinter.printBoxes(builder));
+        CardPicLoader cardPicLoader = new CardPicLoader();
+        cardPicLoader.deserialize();
+        HashMap<String,String> pathMap = cardPicLoader.getCardIdToPath();
+        for(String s : pathMap.keySet()){
+            System.out.println(s + " " + pathMap.get(s));
+        }
 
 
-   System.out.println("|      |\n" +
-           "|   \uD83E\uDE78 |");
 
-
-}}
+    }
+}

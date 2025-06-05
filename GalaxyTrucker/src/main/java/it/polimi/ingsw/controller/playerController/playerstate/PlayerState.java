@@ -13,7 +13,7 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventRegistry;
@@ -410,7 +410,7 @@ public abstract class PlayerState {
         int y;
         Ship ship = getPlayer().getShip();
         ShipComponent shipComponent;
-        ShipDiscart shipDiscart = ship.getShipDiscart();
+        ShipDiscard shipDiscard = ship.getShipDiscart();
         try {
 
             //0
@@ -428,7 +428,7 @@ public abstract class PlayerState {
             component.setIsSoldered(false);
 
             shipComponent = ship.removeComponentAt(coordinates);
-            shipDiscart.addComponent(shipComponent);
+            shipDiscard.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
             sendMessage(null);

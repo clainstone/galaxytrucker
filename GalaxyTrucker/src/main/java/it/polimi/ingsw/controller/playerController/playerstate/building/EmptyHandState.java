@@ -12,7 +12,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.PlayerHand;
 import it.polimi.ingsw.model.Ship.Ship;
-import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -235,7 +235,7 @@ public class EmptyHandState extends PlayerState {
         int whichComponent;
         int x;
         int y;
-        ShipDiscart shipDiscart = game.getShipByPlayer(getPlayer()).getShipDiscart();
+        ShipDiscard shipDiscard = game.getShipByPlayer(getPlayer()).getShipDiscart();
         Ship ship = getPlayer().getShip();
         try {
 
@@ -252,7 +252,7 @@ public class EmptyHandState extends PlayerState {
             y = yConverter(yExt);
 
             Coordinates coordinates = new Coordinates(x, y);
-            ShipComponent component = shipDiscart.removeComponent(whichComponent);
+            ShipComponent component = shipDiscard.removeComponent(whichComponent);
             ship.setComponentAt(coordinates, component);
             getPlayer().setLastPlacedComponent(component);
             messageBean.setPlayer(getPlayer());
