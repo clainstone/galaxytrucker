@@ -10,7 +10,7 @@ public class AlienModuleViewModel extends ShipComponentViewModel {
 
     private final ObjectProperty<AlienColor> color = new SimpleObjectProperty<>();
 
-    public AlienModuleViewModel(ShipComponent componentModel, String imagePath, String id) {
+    public AlienModuleViewModel( String imagePath, String id) {
         super(imagePath, id);
     }
 

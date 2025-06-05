@@ -8,7 +8,7 @@ import it.polimi.ingsw.view.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.view.gui.viewmodel.interaction.ComponentInteractionHandler;
 import javafx.beans.property.*;
 
-public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
+public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
     private final StringProperty id = new SimpleStringProperty();
     private final ObjectProperty<Side> north = new SimpleObjectProperty<>();
     private final ObjectProperty<Side> south = new SimpleObjectProperty<>();
