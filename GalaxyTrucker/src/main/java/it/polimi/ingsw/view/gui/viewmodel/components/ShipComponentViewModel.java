@@ -1,0 +1,69 @@
+package it.polimi.ingsw.view.gui.viewmodel.components;
+
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.LoadType;
+import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.model.components.Side;
+import it.polimi.ingsw.view.gui.ViewModelUpdatableFromPOJO;
+import it.polimi.ingsw.view.gui.viewmodel.interaction.ComponentInteractionHandler;
+import javafx.beans.property.*;
+
+public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
+    private ShipComponent componentModel;
+
+    private final StringProperty id = new SimpleStringProperty();
+    private final ObjectProperty<Side> north = new SimpleObjectProperty<>();
+    private final ObjectProperty<Side> south = new SimpleObjectProperty<>();
+    private final ObjectProperty<Side> east = new SimpleObjectProperty<>();
+    private final ObjectProperty<Side> west = new SimpleObjectProperty<>();
+    private final ObjectProperty<Coordinates> coordinates = new SimpleObjectProperty<>();
+    private final ObjectProperty<LoadType> loadType = new SimpleObjectProperty<>();
+    private final StringProperty name = new SimpleStringProperty();
+    private final BooleanProperty isSoldered = new SimpleBooleanProperty();
+    private final BooleanProperty canBePutBack = new SimpleBooleanProperty();
+
+    // Specific property to hold the image path, determined by ViewModel logic
+    private final StringProperty imagePath = new SimpleStringProperty();
+    private final StringProperty backImagePath = new SimpleStringProperty();
+
+    public ShipComponentViewModel(ShipComponent componentModel, String imagePath) {
+        this.componentModel = componentModel;
+        this.imagePath.set(imagePath);
+    }
+
+    public StringProperty idProperty() { return id; }
+    public ObjectProperty<Side> northProperty() { return north; }
+    public ObjectProperty<Side> southProperty() { return south; }
+    public ObjectProperty<Side> eastProperty() { return east; }
+    public ObjectProperty<Side> westProperty() { return west; }
+    public ObjectProperty<Coordinates> coordinatesProperty() { return coordinates; }
+    public ObjectProperty<LoadType> loadTypeProperty() { return loadType; }
+    public StringProperty nameProperty() { return name; }
+    public BooleanProperty isSolderedProperty() { return isSoldered; }
+    public BooleanProperty canBePutBackProperty() { return canBePutBack; }
+    public StringProperty imagePathProperty() { return imagePath; }
+
+
+    @Override
+    public void updateFromModel(ShipComponent  shipComponent) {
+        this.componentModel=shipComponent;
+
+        this.id.set(shipComponent.getId());
+        this.north.set(shipComponent.getNorth());
+        this.south.set(shipComponent.getSouth());
+        this.east.set(shipComponent.getEast());
+        this.west.set(shipComponent.getWest());
+        this.coordinates.set(shipComponent.getCoordinates());
+        this.loadType.set(shipComponent.getLoadType());
+        this.name.set(shipComponent.getName());
+        this.isSoldered.set(shipComponent.getIsSoldered());
+        this.canBePutBack.set(shipComponent.canBePutBack());
+
+
+    }
+
+    @Override
+    public ShipComponent getPOJOModel() {
+        return null;
+    }
+}
