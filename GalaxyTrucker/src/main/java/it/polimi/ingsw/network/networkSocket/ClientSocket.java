@@ -127,7 +127,7 @@ public class ClientSocket implements VirtualViewSocket {
 
     /**
      * the UpdateViewModel is used to update the Client Model with the MessageBean sent by the server
-     * it gets serialized withe the standard serialization method provided by java
+     * it gets serialized with the standard serialization method provided by java
      * @param message
      * @throws RemoteException
      */
