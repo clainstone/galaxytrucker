@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
+    private ArrayList<ShipComponent> allTiles;
     private transient ArrayList<ShipComponent> starterCabins;
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
 
@@ -45,6 +46,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
                 clone.coveredTiles = coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
             if (this.uncoveredTiles != null)
                 clone.uncoveredTiles = uncoveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            if(this.allTiles!=null) clone.allTiles = allTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
             return clone;
         }
         catch (CloneNotSupportedException e) {
@@ -89,6 +91,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             throw new RuntimeException(e);
         }
         coveredTiles = new ArrayList<>(tmp);
+        allTiles = new ArrayList<>(tmp);
 
         //Creates starting cabins loading them form resources
         try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json");
@@ -112,6 +115,11 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     public ArrayList<ShipComponent> getCoveredTiles() {
         return coveredTiles;
     }
+
+    public ArrayList<ShipComponent> getAllTiles() {
+        return allTiles;
+    }
+
     public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
         this.coveredTiles = coveredTiles;
     }
