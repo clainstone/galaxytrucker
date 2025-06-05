@@ -25,9 +25,9 @@ public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipCo
     private final StringProperty backImagePath = new SimpleStringProperty();
     private ShipComponent componentModel;
 
-    public ShipComponentViewModel(ShipComponent componentModel, String imagePath) {
-        this.componentModel = componentModel;
+    public ShipComponentViewModel( String imagePath, String id) {
         this.imagePath.set(imagePath);
+        this.id.set(id);
     }
 
     public StringProperty idProperty() {
