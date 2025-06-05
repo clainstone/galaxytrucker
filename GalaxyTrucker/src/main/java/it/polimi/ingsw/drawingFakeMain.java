@@ -352,7 +352,7 @@ public class drawingFakeMain {
     public String printBigBoxedComponents(int num) {
         StringBuilder[] tmpOutput = new StringBuilder[num];
 
-        for(int i = 0; i < 4; i++) {
+        for(int i = 0; i < num; i++) {
             StringBuilder output = new StringBuilder();
             output.append(printComponent(i+15));
             tmpOutput[i] = output;

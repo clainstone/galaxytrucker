@@ -691,6 +691,7 @@ public class DrawTUI implements Draw {
     }
 
     public String printUncoveredTiles(String attributes) {
+        StringBuilder[] output = new StringBuilder[5];
 
         try {
             ArrayList<ShipComponent> uncoveredTiles = viewModel.getGame().getComponentPool().getUncoveredTiles();
@@ -700,25 +701,27 @@ public class DrawTUI implements Draw {
                 if(uncoveredTiles.size() > 5) {
                     //STAMPO LE PRIME 5 IN UNA BOX SOLA
                     for(int i = 0; i < 5; i++) {
-                        printComponent(uncoveredTiles.get(i));
+                        StringBuilder tmpOutput = new StringBuilder();
+                        tmpOutput.append(printComponent(uncoveredTiles.get(i)));
+                        output[i] = tmpOutput;
                     }
                 } else {
                     //LE STAMPO TUTTE
                     for(int i = 0; i < uncoveredTiles.size(); i++) {
-                        printComponent(uncoveredTiles.get(i));
+                        StringBuilder tmpOutput = new StringBuilder();
+                        tmpOutput.append(printComponent(uncoveredTiles.get(i)));
+                        output[i] = tmpOutput;
                     }
                 }
 
+                return BoxPrinter.printSingleBigBox(output).toString();
+
                 //VA POI FATTO UN COMANDO DEL TIPO "SHOW NEXT" CHE MOSTRA LE SUCCESSIVE 5.
             }
-
-
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing uncovered tiles");
         }
-
-        return "Per evitare errori";
     }
 
     /**
