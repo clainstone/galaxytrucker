@@ -17,11 +17,4 @@ public interface ViewModelUpdatableFromPOJO<POJOType> {
      */
    public void updateFromModel(POJOType pojo);
 
-    /**
-     * Returns the reference to the POJO Model object that this ViewModel is wrapping.
-     * This is useful for the ViewModelUpdater to access the underlying POJO Model
-     * and for helper methods to compare POJO references or IDs.
-     * @return The instance of the POJO Model associated with this ViewModel.
-     */
-    POJOType getPOJOModel();
 }

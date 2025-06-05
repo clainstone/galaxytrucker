@@ -167,6 +167,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         configuration = res;
     }
 
+    public ArrayList<ArrayList<ShipComponent>> getConfigurationNoOptional() {
+        return configurationNoOptional;
+    }
+
     boolean isPurpleAlienPresent() {
         return isPurpleAlienPresent;
     }

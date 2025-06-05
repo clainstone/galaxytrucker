@@ -47,7 +47,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
      *
      * @return the current value of the dice as an integer
      */
-    synchronized int getCurrValue(){
+   public synchronized int getCurrValue(){
         return currValue;
     }
 

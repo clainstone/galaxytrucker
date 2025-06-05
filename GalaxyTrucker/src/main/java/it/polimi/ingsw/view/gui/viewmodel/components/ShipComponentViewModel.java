@@ -91,8 +91,4 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
         this.rotationAngle.set(shipComponent.getRotationAngle());
     }
 
-    @Override
-    public ShipComponent getPOJOModel() {
-        return null;
-    }
 }

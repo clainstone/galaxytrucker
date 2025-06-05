@@ -30,4 +30,8 @@ public class CannonViewModel extends ShipComponentViewModel {
         this.isDouble.set(cannonModel.isDouble());
         this.isActive.set(cannonModel.getIsActive());
     }
+
+    public void ciao(){
+        ComponentPoolViewModel.start();
+    }
 }

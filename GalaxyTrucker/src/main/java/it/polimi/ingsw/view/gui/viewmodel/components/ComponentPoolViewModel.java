@@ -11,28 +11,28 @@ import javafx.collections.ObservableList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ComponentPoolViewModel implements ViewModelUpdatableFromPOJO<ComponentPool> {
-    private final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
-    private final ListProperty<ShipComponentViewModel> uncoveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
-    private final Map<String, ShipComponentViewModel> componentViewModelRegistry = new HashMap<>();
-    private ComponentPool model;
+public class ComponentPoolViewModel  {
+    private static final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private static final ListProperty<ShipComponentViewModel> uncoveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private static final Map<String, ShipComponentViewModel> componentViewModelRegistry = new HashMap<>();
 
-    public ComponentPoolViewModel() {
+
+    public static void start(){
         initializeMappings();
     }
 
-    public ListProperty<ShipComponentViewModel> coveredTilesProperty() {
+    public static ListProperty<ShipComponentViewModel> coveredTilesProperty() {
         return coveredTiles;
     }
 
-    public ListProperty<ShipComponentViewModel> uncoveredTilesProperty() {
+    public static ListProperty<ShipComponentViewModel> uncoveredTilesProperty() {
         return uncoveredTiles;
     }
 
-    @Override
-    public void updateFromModel(ComponentPool model) {
 
-        this.model = model;
+
+
+    public static void updateFromModel(ComponentPool model) {
 
         // Update the covered tiles
         updateObservableList(coveredTiles, model.getCoveredTiles());
@@ -50,7 +50,7 @@ public class ComponentPoolViewModel implements ViewModelUpdatableFromPOJO<Compon
      * @param observableList The target observable list of ViewModels to update.
      * @param modelList      The source list of ShipComponent models.
      */
-    private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, Iterable<ShipComponent> modelList) {
+    private static void updateObservableList(ObservableList<ShipComponentViewModel> observableList, Iterable<ShipComponent> modelList) {
 
         // Create a temporary list to hold the ViewModels that should be in the observableList
         ObservableList<ShipComponentViewModel> newViewModels = FXCollections.observableArrayList();
@@ -76,7 +76,7 @@ public class ComponentPoolViewModel implements ViewModelUpdatableFromPOJO<Compon
      * @param model The ShipComponent model for which to get or create a ViewModel.
      * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
      */
-    private ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
+    public static ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
         String id = model.getId();
         ShipComponentViewModel vm = componentViewModelRegistry.get(id);
 
@@ -85,16 +85,10 @@ public class ComponentPoolViewModel implements ViewModelUpdatableFromPOJO<Compon
         return vm;
     }
 
-    @Override
-    public ComponentPool getPOJOModel() {
-        return model;
-    }
-
-
     /**
      * Loads images paths and saves them in the viewModel
      */
-    public void initializeMappings() {
+    public static void initializeMappings() {
         final String basePath = "/graphic/tiles";
         final String prefix = "GT-new_tiles_16_for web";
         final String suffix = ".jpg";

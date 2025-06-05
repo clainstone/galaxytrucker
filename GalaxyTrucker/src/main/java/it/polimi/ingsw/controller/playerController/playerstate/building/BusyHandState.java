@@ -9,7 +9,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.Ship.ShipDiscart;
+import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
@@ -109,11 +109,11 @@ public class BusyHandState extends PlayerState {
      * @param inputCommand the input command provided by the player for booking a component.
      */
     private void BookComponentCommand(InputCommand inputCommand) {
-        ShipDiscart shipDiscart = getPlayer().getShip().getShipDiscart();
+        ShipDiscard shipDiscard = getPlayer().getShip().getShipDiscart();
         Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
-        if (!shipDiscart.isFull()) {
+        if (!shipDiscard.isFull()) {
             if (heldTile.isPresent()) {
-                shipDiscart.addComponent(heldTile.get());
+                shipDiscard.addComponent(heldTile.get());
 
                 //Once that a tile has been booked it can be put back in the heap of uncovered components
                 heldTile.get().setCanBePutBack(false);

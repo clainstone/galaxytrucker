@@ -9,8 +9,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 
@@ -18,9 +16,9 @@ import java.util.stream.Collectors;
  * Represents the discard zone of every ship. This class contains discarded components (lost) during the flight, and
  * booked components during the building phase.
  */
-public class ShipDiscart implements Serializable, DtoTransformingCloneable {
+public class ShipDiscard implements Serializable, DtoTransformingCloneable {
 
-    private static Logger logger = LogManager.getLogger(ShipDiscart.class);
+    private static Logger logger = LogManager.getLogger(ShipDiscard.class);
     private ArrayList<ShipComponent> components;
     private int numOfComponents;
     private final int buildMaxComponents = 2;
@@ -29,13 +27,13 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
     /**
      * Used by jackson
      */
-    public ShipDiscart() {
+    public ShipDiscard() {
         lock = new MyLock();
     }
     /**
-     * Constructs a new {@code ShipDiscart} instance.
+     * Constructs a new {@code ShipDiscard} instance.
      */
-    public ShipDiscart(MyLock lock) {
+    public ShipDiscard(MyLock lock) {
         this.lock = lock;
         this.numOfComponents = 0;
         this.components = new ArrayList<>();
@@ -51,9 +49,9 @@ public class ShipDiscart implements Serializable, DtoTransformingCloneable {
     }
 
     @Override
-    public ShipDiscart clone() {
+    public ShipDiscard clone() {
         try{
-           ShipDiscart clone = (ShipDiscart) super.clone();
+           ShipDiscard clone = (ShipDiscard) super.clone();
            if(components!=null) clone.components = components.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
            clone.numOfComponents = numOfComponents;
            return clone;
