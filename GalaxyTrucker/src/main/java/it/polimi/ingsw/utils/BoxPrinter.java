@@ -40,7 +40,7 @@ public class BoxPrinter {
         for (StringBuilder box : boxes) {
 
             //If the box is empty, skip it
-           if(!box.isEmpty()) singleBoxes.add(printSingleBox(box));
+           if(box != null && !box.isEmpty()) singleBoxes.add(printSingleBox(box));
         }
 
         ArrayList<ArrayList<String>> boxesLines = new ArrayList<>();
@@ -115,7 +115,7 @@ public class BoxPrinter {
         StringBuilder result = new StringBuilder();
 
         for(StringBuilder stringBuilder : stringBuilders) {
-            if(!stringBuilder.isEmpty()) {
+            if(stringBuilder != null && !stringBuilder.isEmpty()) {
                 ArrayList<String> lines = toArray(stringBuilder);
                 contentToBeBoxed.add(lines);
             }
