@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
@@ -36,9 +37,16 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
     private Boolean canBePutBack;
 
     /**
+     * Indicates the rotation of the ship component, this can be 0,90,180,270
+     */
+    private int rotationAngle;
+
+    /**
      * Void constructor used to deserialize from a json file using Jackson library
      */
-    public ShipComponent() {}
+    public ShipComponent() {
+        rotationAngle = 0;
+    }
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
         this.south = south;
@@ -178,7 +186,7 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
      */
     public void rotate(RotateDirection direction) throws IllegalArgumentException {
         Side temp;
-        if (direction == null) { throw new IllegalArgumentException("Direction cannot be null"); }
+        if (direction == null) {throw new IllegalArgumentException("Rotation direction invalid");}
         switch (direction) {
             case CLOCKWISE:
                 temp = north;
@@ -186,6 +194,8 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
                 west = south;
                 south = east;
                 east = temp;
+                rotationAngle = Math.floorMod(rotationAngle + 90, 360);
+
                 break;
             case COUNTERCLOCKWISE:
                 temp = north;
@@ -193,6 +203,7 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
                 east = south;
                 south = west;
                 west = temp;
+                rotationAngle = Math.floorMod(rotationAngle - 90, 360);
                 break;
             default:
                 throw new IllegalArgumentException("Rotation direction invalid");
@@ -207,6 +218,14 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
         if (o == null || getClass() != o.getClass()) return false;
         ShipComponent that = (ShipComponent) o;
         return Objects.equals(id, that.id);
+    }
+
+    public int getRotationAngle() {
+        return rotationAngle;
+    }
+
+    public void setRotationAngle(int rotationAngle){
+        this.rotationAngle=rotationAngle;
     }
 
 }
