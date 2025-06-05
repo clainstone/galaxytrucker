@@ -23,6 +23,7 @@ public class BoxPrinter {
     private static final String BOTTOM_RIGHT_CORNER = "┘";
 
     private static final String NEWLINE = "\n";
+    private static final String SPACE = " ";
 
 
     /**
@@ -102,7 +103,48 @@ public class BoxPrinter {
         return result;
     }
 
+    /**
+     * Combines multiple StringBuilder objects into a unified box representation.
+     * The box is printed line by line, with appropriate alignment and formatting.
+     * @param stringBuilders an array of StringBuilder objects, where each object contains text to be framed in the box
+     * @return a StringBuilder containing the combined boxed representation of all input StringBuilders
+     * @author Daniele Panza
+     */
+    public static StringBuilder printSingleBigBox(StringBuilder... stringBuilders) {
+        ArrayList<ArrayList<String>> contentToBeBoxed = new ArrayList<>();
+        StringBuilder result = new StringBuilder();
 
+        for(StringBuilder stringBuilder : stringBuilders) {
+            if(!stringBuilder.isEmpty()) {
+                ArrayList<String> lines = toArray(stringBuilder);
+                contentToBeBoxed.add(lines);
+            }
+        }
+
+        int maxArrayLength = findLongestArrayLength(contentToBeBoxed);
+
+        for(ArrayList<String> lines : contentToBeBoxed) {
+            if(lines.size() < maxArrayLength) {
+                int maxLength = findLongestLine(lines);
+                StringBuilder tmpBuilder = new StringBuilder();
+
+                for(int i = 0; i < maxLength; i++) {
+                    tmpBuilder.append(SPACE);
+                }
+                lines.add(tmpBuilder.toString());
+            }
+        }
+
+        for (int j = 0; j < maxArrayLength; j++) {
+            for (int i = 0; i < contentToBeBoxed.size(); i++) {
+                result.append(contentToBeBoxed.get(i).get(j));
+                result.append(SPACE + SPACE + SPACE);
+            }
+            result.append(NEWLINE);
+        }
+
+        return printSingleBox(result);
+    }
 
     /**
      * Prints a single line within a box-like structure into a StringBuilder. Handles optional first line

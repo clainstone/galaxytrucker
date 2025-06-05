@@ -20,6 +20,7 @@ import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.MyParser;
 import it.polimi.ingsw.view.*;
 
+import java.lang.reflect.Array;
 import java.util.*;
 
 /**
@@ -687,6 +688,37 @@ public class DrawTUI implements Draw {
                     "| /        | /        | /        | /        | /        | /        | /" + NEWLINE +
                     "|/         |/         |/         |/         |/         |/         |/" + NEWLINE;
         }
+    }
+
+    public String printUncoveredTiles(String attributes) {
+
+        try {
+            ArrayList<ShipComponent> uncoveredTiles = viewModel.getGame().getComponentPool().getUncoveredTiles();
+            if (uncoveredTiles.isEmpty()) {
+                return "There are no uncovered tiles";
+            } else {
+                if(uncoveredTiles.size() > 5) {
+                    //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                    for(int i = 0; i < 5; i++) {
+                        printComponent(uncoveredTiles.get(i));
+                    }
+                } else {
+                    //LE STAMPO TUTTE
+                    for(int i = 0; i < uncoveredTiles.size(); i++) {
+                        printComponent(uncoveredTiles.get(i));
+                    }
+                }
+
+                //VA POI FATTO UN COMANDO DEL TIPO "SHOW NEXT" CHE MOSTRA LE SUCCESSIVE 5.
+            }
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing uncovered tiles");
+        }
+
+        return "Per evitare errori";
     }
 
     /**
@@ -2589,8 +2621,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * @author Daniele Panza
      */
     private ArrayList<String> transformStringToArray(String stringToBeChanged) {
-        ArrayList<String> transformedString = new ArrayList<>(Arrays.asList(stringToBeChanged.split("\n")));
-        return transformedString;
+        return new ArrayList<>(Arrays.asList(stringToBeChanged.split("\n")));
     }
 
     /**

@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
 import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.utils.BoxPrinter;
 import it.polimi.ingsw.view.tui.PrintVisitor;
 
 import java.io.*;
@@ -340,6 +341,26 @@ public class drawingFakeMain {
         return tmpOutput.toString();
     }
 
+    public String printBoxedComponent(String attributes) {
+        String componentToBePrinted = printComponent(140);
+        StringBuilder tmpOutput = new StringBuilder();
+        tmpOutput.append(componentToBePrinted);
+        tmpOutput = BoxPrinter.printSingleBox(tmpOutput);
+        return tmpOutput.toString();
+    }
+
+    public String printBigBoxedComponents(int num) {
+        StringBuilder[] tmpOutput = new StringBuilder[num];
+
+        for(int i = 0; i < num; i++) {
+            StringBuilder output = new StringBuilder();
+            output.append(printComponent(i+15));
+            tmpOutput[i] = output;
+        }
+
+        return BoxPrinter.printSingleBigBox(tmpOutput).toString();
+    }
+
     public String printHandDeck(String attributes) {
         ArrayList<ArrayList<String>> multipleFinalLines = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
@@ -391,11 +412,11 @@ public class drawingFakeMain {
         return finalOutput.toString();
     }
 
-    public String printComponent(String attributes) {
+    public String printComponent(int number) {
         StringBuilder finalOutput = new StringBuilder();
 
         //AREA TEMPORANEA
-        ShipComponent component = createShipComponent(142);
+        ShipComponent component = createShipComponent(number);
         //FINE AREA
 
         finalOutput.append(printLine1());

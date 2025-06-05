@@ -30,6 +30,11 @@ public class PrintVisitor {
     private final String PURPLE = "\u001B[35m";
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
+    private final String RED_BACKGROUND = "\u001B[41m";
+    private final String GREEN_BACKGROUND = "\u001B[42m";
+    private final String YELLOW_BACKGROUND = "\u001B[43m";
+    private final String BLUE_BACKGROUND = "\u001B[44m";
+    private final String PURPLE_BACKGROUND = "\u001B[45m";
     private final String RESET = "\u001B[0m";
     private final String YELLOW_CRATE = YELLOW + "[]" + RESET;
     private final String BLUE_CRATE = BLUE + "[]" + RESET;
@@ -48,12 +53,6 @@ public class PrintVisitor {
     private final String BATTERY = "\uD83D\uDD0B";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
-
-    private final String RED_BACKGROUND = "\u001B[41m";
-    private final String GREEN_BACKGROUND = "\u001B[42m";
-    private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[44m";
-    private final String PURPLE_BACKGROUND = "\u001B[45m";
 
     public PrintVisitor() {
         attributes = new ArrayList<>();
