@@ -9,8 +9,6 @@ import it.polimi.ingsw.view.gui.viewmodel.interaction.ComponentInteractionHandle
 import javafx.beans.property.*;
 
 public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
-    private ShipComponent componentModel;
-
     private final StringProperty id = new SimpleStringProperty();
     private final ObjectProperty<Side> north = new SimpleObjectProperty<>();
     private final ObjectProperty<Side> south = new SimpleObjectProperty<>();
@@ -21,33 +19,65 @@ public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipCo
     private final StringProperty name = new SimpleStringProperty();
     private final BooleanProperty isSoldered = new SimpleBooleanProperty();
     private final BooleanProperty canBePutBack = new SimpleBooleanProperty();
-
+    private final IntegerProperty rotationAngle = new SimpleIntegerProperty();
     // Specific property to hold the image path, determined by ViewModel logic
     private final StringProperty imagePath = new SimpleStringProperty();
     private final StringProperty backImagePath = new SimpleStringProperty();
+    private ShipComponent componentModel;
 
     public ShipComponentViewModel(ShipComponent componentModel, String imagePath) {
         this.componentModel = componentModel;
         this.imagePath.set(imagePath);
     }
 
-    public StringProperty idProperty() { return id; }
-    public ObjectProperty<Side> northProperty() { return north; }
-    public ObjectProperty<Side> southProperty() { return south; }
-    public ObjectProperty<Side> eastProperty() { return east; }
-    public ObjectProperty<Side> westProperty() { return west; }
-    public ObjectProperty<Coordinates> coordinatesProperty() { return coordinates; }
-    public ObjectProperty<LoadType> loadTypeProperty() { return loadType; }
-    public StringProperty nameProperty() { return name; }
-    public BooleanProperty isSolderedProperty() { return isSoldered; }
-    public BooleanProperty canBePutBackProperty() { return canBePutBack; }
-    public StringProperty imagePathProperty() { return imagePath; }
+    public StringProperty idProperty() {
+        return id;
+    }
+
+    public ObjectProperty<Side> northProperty() {
+        return north;
+    }
+
+    public ObjectProperty<Side> southProperty() {
+        return south;
+    }
+
+    public ObjectProperty<Side> eastProperty() {
+        return east;
+    }
+
+    public ObjectProperty<Side> westProperty() {
+        return west;
+    }
+
+    public ObjectProperty<Coordinates> coordinatesProperty() {
+        return coordinates;
+    }
+
+    public ObjectProperty<LoadType> loadTypeProperty() {
+        return loadType;
+    }
+
+    public StringProperty nameProperty() {
+        return name;
+    }
+
+    public BooleanProperty isSolderedProperty() {
+        return isSoldered;
+    }
+
+    public BooleanProperty canBePutBackProperty() {
+        return canBePutBack;
+    }
+
+    public StringProperty imagePathProperty() {
+        return imagePath;
+    }
 
 
     @Override
-    public void updateFromModel(ShipComponent  shipComponent) {
-        this.componentModel=shipComponent;
-
+    public void updateFromModel(ShipComponent shipComponent) {
+        this.componentModel = shipComponent;
         this.id.set(shipComponent.getId());
         this.north.set(shipComponent.getNorth());
         this.south.set(shipComponent.getSouth());
@@ -58,8 +88,7 @@ public class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipCo
         this.name.set(shipComponent.getName());
         this.isSoldered.set(shipComponent.getIsSoldered());
         this.canBePutBack.set(shipComponent.canBePutBack());
-
-
+        this.rotationAngle.set(shipComponent.getRotationAngle());
     }
 
     @Override
