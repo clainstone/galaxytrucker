@@ -61,10 +61,10 @@ public class DrawTUI implements Draw {
     private final String BLUE_CRATE = BLUE + "[]" + RESET;
     private final String RED_CRATE = RED + "[]" + RESET;
     private final String GREEN_CRATE = GREEN + "[]" + RESET;
-    private final String PLANET1 = "\uD83E\uDE90";
-    private final String PLANET2 = "\uD83C\uDF15";
-    private final String PLANET3 = "\uD83C\uDF11";
-    private final String PLANET4 = "\uD83C\uDF0F";
+    private final String PLANET1 = "o";
+    private final String PLANET2 = "O";
+    private final String PLANET3 = "0";
+    private final String PLANET4 = "*";
     private final String SMALL_FIRE = "s ";
     private final String BIG_FIRE = "S ";
     private final String SMALL_METEOR = "m ";

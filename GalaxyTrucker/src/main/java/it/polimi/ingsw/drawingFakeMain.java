@@ -35,29 +35,6 @@ public class drawingFakeMain {
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
     private final String RESET = "\u001B[0m";
-    private final String YELLOW_CRATE = "\uD83D\uDFE8";
-    private final String BLUE_CRATE = "\uD83D\uDFE6";
-    private final String RED_CRATE = "\uD83D\uDFE5";
-    private final String GREEN_CRATE = "\uD83D\uDFE9";
-    private final String PLANET1 = "\uD83E\uDE90";
-    private final String PLANET2 = "\uD83C\uDF15";
-    private final String PLANET3 = "\uD83C\uDF11";
-    private final String PLANET4 = "\uD83C\uDF0F";
-    private final String SMALL_FIRE = "\uD83E\uDE78";
-    private final String BIG_FIRE = "\uD83D\uDD25";
-    private final String SMALL_METEOR = "\u2604";
-    private final String BIG_METEOR = "\uD83D\uDD25";
-    private final String ALIEN = "\uD83D\uDC7D";
-    private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
-    private final String BATTERY = "\uD83D\uDD0B";
-    private final String ROCKET = "\uD83D\uDE80";
-    private final String CROSS_MARK = "\u274C";
-
-    private final String RED_BACKGROUND = "\u001B[41m";
-    private final String GREEN_BACKGROUND = "\u001B[42m";
-    private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[44m";
-    private final String PURPLE_BACKGROUND = "\u001B[45m";
 
     /**
      * Turns a directory in a Set of Strings of the names of the files in such directory.
@@ -111,7 +88,7 @@ public class drawingFakeMain {
         cards.add(createCard(6));
         cards.add(createCard(20));
         cards.add(createCard(8));
-        cards.add(createCard(30));
+        cards.add(createCard(26));
         cards.add(createCard(16));
 
         Deck tmp = new Deck();
