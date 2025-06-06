@@ -65,8 +65,10 @@ public class DrawTUI implements Draw {
     private final String PLANET2 = "\uD83C\uDF15";
     private final String PLANET3 = "\uD83C\uDF11";
     private final String PLANET4 = "\uD83C\uDF0F";
-    private final String SMALL_FIRE = "\uD83E\uDE78";
-    private final String BIG_FIRE = "\uD83D\uDD25";
+    private final String SMALL_FIRE = "s ";
+    private final String BIG_FIRE = "S ";
+    private final String SMALL_METEOR = "m ";
+    private final String BIG_METEOR = "M ";
     private final String ALIEN = "\uD83D\uDC7D";
     private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
