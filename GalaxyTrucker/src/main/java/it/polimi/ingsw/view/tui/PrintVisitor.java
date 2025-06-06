@@ -50,7 +50,6 @@ public class PrintVisitor {
     private final String BIG_METEOR = "M ";
     private final String ALIEN = "A ";
     private final String ASTRONAUT = "H ";
-    private final String BATTERY = "\uD83D\uDD0B";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
@@ -817,12 +816,8 @@ public class PrintVisitor {
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);
 
-        for (int i = 0; i < shipComponent.getCurrentCharge(); i++) {
-            attributesBuilder.append(BATTERY);
-        }
-
         //DA DECIDERE SE TENERE:
-        attributesBuilder.append("/" + shipComponent.getMaxCharge());
+        attributesBuilder.append(shipComponent.getCurrentCharge() + "/" + shipComponent.getMaxCharge() + " charges");
 
         attributes.add(attributesBuilder.toString());
         attributesBuilder.setLength(0);

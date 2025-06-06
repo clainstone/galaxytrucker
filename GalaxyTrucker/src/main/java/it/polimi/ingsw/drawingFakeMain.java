@@ -332,7 +332,7 @@ public class drawingFakeMain {
 
         for(int i = 0; i < num; i++) {
             StringBuilder output = new StringBuilder();
-            output.append(printComponent(i+35));
+            output.append(printComponent(i+15));
             tmpOutput[i] = output;
         }
 
