@@ -51,19 +51,22 @@ public class DrawTUI implements Draw {
     private final String PURPLE = "\u001B[35m";
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
+    private final String RED_BACKGROUND = "\u001B[41m";
+    private final String GREEN_BACKGROUND = "\u001B[42m";
+    private final String YELLOW_BACKGROUND = "\u001B[43m";
+    private final String BLUE_BACKGROUND = "\u001B[44m";
+    private final String PURPLE_BACKGROUND = "\u001B[45m";
     private final String RESET = "\u001B[0m";
-    private final String YELLOW_CRATE = "\uD83D\uDFE8";
-    private final String BLUE_CRATE = "\uD83D\uDFE6";
-    private final String RED_CRATE = "\uD83D\uDFE5";
-    private final String GREEN_CRATE = "\uD83D\uDFE9";
+    private final String YELLOW_CRATE = YELLOW + "[]" + RESET;
+    private final String BLUE_CRATE = BLUE + "[]" + RESET;
+    private final String RED_CRATE = RED + "[]" + RESET;
+    private final String GREEN_CRATE = GREEN + "[]" + RESET;
     private final String PLANET1 = "\uD83E\uDE90";
     private final String PLANET2 = "\uD83C\uDF15";
     private final String PLANET3 = "\uD83C\uDF11";
     private final String PLANET4 = "\uD83C\uDF0F";
     private final String SMALL_FIRE = "\uD83E\uDE78";
     private final String BIG_FIRE = "\uD83D\uDD25";
-    private final String SMALL_METEOR = "\u2604";
-    private final String BIG_METEOR = "\uD83D\uDD25";
     private final String ALIEN = "\uD83D\uDC7D";
     private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
@@ -71,11 +74,6 @@ public class DrawTUI implements Draw {
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
-    private final String RED_BACKGROUND = "\u001B[41m";
-    private final String GREEN_BACKGROUND = "\u001B[42m";
-    private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[44m";
-    private final String PURPLE_BACKGROUND = "\u001B[45m";
 
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
@@ -690,6 +688,12 @@ public class DrawTUI implements Draw {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of the first 5 uncovered {@link ShipComponent}, if there are any present.
+     *
+     * @param attributes not used
+     * @return a singular String, representing the desired <code>ShipComponents</code>
+     */
     public String printUncoveredTiles(String attributes) {
         StringBuilder[] output = new StringBuilder[5];
 
@@ -698,16 +702,16 @@ public class DrawTUI implements Draw {
             if (uncoveredTiles.isEmpty()) {
                 return "There are no uncovered tiles";
             } else {
-                if(uncoveredTiles.size() > 5) {
+                if (uncoveredTiles.size() > 5) {
                     //STAMPO LE PRIME 5 IN UNA BOX SOLA
-                    for(int i = 0; i < 5; i++) {
+                    for (int i = 0; i < 5; i++) {
                         StringBuilder tmpOutput = new StringBuilder();
                         tmpOutput.append(printComponent(uncoveredTiles.get(i)));
                         output[i] = tmpOutput;
                     }
                 } else {
                     //LE STAMPO TUTTE
-                    for(int i = 0; i < uncoveredTiles.size(); i++) {
+                    for (int i = 0; i < uncoveredTiles.size(); i++) {
                         StringBuilder tmpOutput = new StringBuilder();
                         tmpOutput.append(printComponent(uncoveredTiles.get(i)));
                         output[i] = tmpOutput;
@@ -717,6 +721,9 @@ public class DrawTUI implements Draw {
                 return BoxPrinter.printSingleBigBox(output).toString();
 
                 //VA POI FATTO UN COMANDO DEL TIPO "SHOW NEXT" CHE MOSTRA LE SUCCESSIVE 5.
+
+                //BISOGNEREBBE, INOLTRE, MOSTRARE L'INDICE CHE I GIOCATORI DEVONO SCEGLIERE PER SELEZIONARE QUEL COMPONENTE.
+                //ATTUALMENTE TALE INDICE E' QUELLO GENERICO DELLE TILES, MA CREDO ABBIA PIU' SENSO QUELLO DELL'ARRAY output
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -728,7 +735,7 @@ public class DrawTUI implements Draw {
      * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game}.
      *
      * @param attributes not used
-     * @return a singular String, representing the desired card's back
+     * @return a singular String, representing the desired <code>Card</code>'s back
      */
     public String printDeckTop(String attributes) {
         try {

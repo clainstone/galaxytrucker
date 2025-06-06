@@ -46,8 +46,6 @@ public class PrintVisitor {
     private final String PLANET4 = "\uD83C\uDF0F";
     private final String SMALL_FIRE = "\uD83E\uDE78";
     private final String BIG_FIRE = "\uD83D\uDD25";
-    private final String SMALL_METEOR = "\u2604";
-    private final String BIG_METEOR = "\uD83D\uDD25";
     private final String ALIEN = "\uD83D\uDC7D";
     private final String ASTRONAUT = "\uD83D\uDC68" + "\u200D" + "\uD83D\uDE80";
     private final String BATTERY = "\uD83D\uDD0B";
@@ -462,9 +460,9 @@ public class PrintVisitor {
                         attributesBuilder.append("Top: ");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
-                        attributesBuilder.append(SMALL_FIRE);
+                        attributesBuilder.append("m ");
                     } else {
-                        attributesBuilder.append(BIG_FIRE);
+                        attributesBuilder.append("M ");
                     }
                     if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.TOP) {
                         attributes.add(attributesBuilder.toString());
@@ -476,9 +474,9 @@ public class PrintVisitor {
                         attributesBuilder.append("Bottom: ");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
-                        attributesBuilder.append(SMALL_FIRE);
+                        attributesBuilder.append("m ");
                     } else {
-                        attributesBuilder.append(BIG_FIRE);
+                        attributesBuilder.append("M ");
                     }
                     if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.BOTTOM) {
                         attributes.add(attributesBuilder.toString());
@@ -490,9 +488,9 @@ public class PrintVisitor {
                         attributesBuilder.append("Left: ");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
-                        attributesBuilder.append(SMALL_FIRE);
+                        attributesBuilder.append("m ");
                     } else {
-                        attributesBuilder.append(BIG_FIRE);
+                        attributesBuilder.append("M ");
                     }
                     if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.LEFT) {
                         attributes.add(attributesBuilder.toString());
@@ -504,9 +502,9 @@ public class PrintVisitor {
                         attributesBuilder.append("Right: ");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
-                        attributesBuilder.append(SMALL_FIRE);
+                        attributesBuilder.append("m ");
                     } else {
-                        attributesBuilder.append(BIG_FIRE);
+                        attributesBuilder.append("M ");
                     }
                     if (i != (meteorList.size() - 1) && meteorList.get(i + 1).getMeteorDirection() != Direction.RIGHT) {
                         attributes.add(attributesBuilder.toString());

@@ -112,6 +112,7 @@ public class drawingFakeMain {
         cards.add(createCard(20));
         cards.add(createCard(8));
         cards.add(createCard(30));
+        cards.add(createCard(16));
 
         Deck tmp = new Deck();
         tmp.setCards(cards);
@@ -354,7 +355,7 @@ public class drawingFakeMain {
 
         for(int i = 0; i < num; i++) {
             StringBuilder output = new StringBuilder();
-            output.append(printComponent(i+15));
+            output.append(printComponent(i+35));
             tmpOutput[i] = output;
         }
 
