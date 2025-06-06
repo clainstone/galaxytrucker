@@ -59,7 +59,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         isTrialRunFlightBoard = flag;
         flightRoute = new FlightRoute(isTrialRunFlightBoard); //non controllato
         this.game = game;
-        this.dice = new Dice(0);
+        this.dice = new Dice();
         //if this is a trial run it's there is no need to create smallDecks, because players use only 8 cardsLevelTwo
         //it creates all components
         componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());

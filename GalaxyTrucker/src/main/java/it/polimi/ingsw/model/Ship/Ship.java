@@ -32,7 +32,7 @@ enum NodeColor {
 public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     private static final Logger logger = LogManager.getLogger(Ship.class);
     private ShipGrid shipGrid;
-    private ShipDiscart shipDiscart;
+    private ShipDiscard shipDiscard;
     private ArrayList<ShipError> errorList;
     private final MyLock lock;
     /**
@@ -48,7 +48,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public Ship(MyLock lock, boolean isTrialGame) {
         this.lock = lock;
         this.shipGrid = new ShipGrid(isTrialGame);
-        this.shipDiscart = new ShipDiscart(lock);
+        this.shipDiscard = new ShipDiscard(lock);
         errorList = new ArrayList<>();
     }
 
@@ -58,7 +58,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             try {
                 Ship clone = (Ship) super.clone();
                 clone.shipGrid = this.shipGrid.clone();
-                clone.shipDiscart = this.shipDiscart.clone();
+                clone.shipDiscard = this.shipDiscard.clone();
                 clone.errorList = new ArrayList<>(this.errorList);
                 if (this.connectedComponents != null) clone.connectedComponents = copyConnectedComponents();
                 return clone;
@@ -500,8 +500,8 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @return the instance of the ship discard
      */
-    public ShipDiscart getShipDiscart() {
-        return shipDiscart;
+    public ShipDiscard getShipDiscart() {
+        return shipDiscard;
     }
 
     /**
