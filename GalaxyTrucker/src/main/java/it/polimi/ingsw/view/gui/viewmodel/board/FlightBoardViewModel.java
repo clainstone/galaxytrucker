@@ -18,7 +18,6 @@ import java.util.Map;
 
 public class FlightBoardViewModel {
 
-    private static final ObjectProperty<DiceViewModel> dice = new SimpleObjectProperty<>(new DiceViewModel());
     private static final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
 
     private static final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
@@ -61,10 +60,6 @@ public class FlightBoardViewModel {
         return gameObservableDeck;
     }
 
-    public static ObjectProperty<DiceViewModel> diceProperty() {
-        return dice;
-    }
-
     public static BooleanProperty isTrialRunFlightBoardProperty() {
         return isTrialRunFlightBoard;
     }
@@ -72,7 +67,7 @@ public class FlightBoardViewModel {
 
     public static void updateFromModel(FlightBoard model) {
         // Update nested ViewModels
-        dice.get().updateFromModel(model.getDice());
+        DiceViewModel.updateFromModel(model.getDice());
         FlightRouteViewModel.updateFromModel(model.getFlightRoute());
 
         // Update static ComponentPoolViewModel
