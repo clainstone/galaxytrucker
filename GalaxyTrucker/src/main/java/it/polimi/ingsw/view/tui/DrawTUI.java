@@ -75,7 +75,6 @@ public class DrawTUI implements Draw {
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
-
     /*
     Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
      */
@@ -690,38 +689,50 @@ public class DrawTUI implements Draw {
     }
 
     /**
-     * Creates a visual representation (in text form) of the first 5 uncovered {@link ShipComponent}, if there are any present.
+     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}, if there are any present.
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>ShipComponents</code>
      */
     public String printUncoveredTiles(String attributes) {
         StringBuilder[] output = new StringBuilder[5];
+        StringBuilder finalOutput = new StringBuilder();
 
         try {
             ArrayList<ShipComponent> uncoveredTiles = viewModel.getGame().getComponentPool().getUncoveredTiles();
             if (uncoveredTiles.isEmpty()) {
                 return "There are no uncovered tiles";
             } else {
-                if (uncoveredTiles.size() > 5) {
-                    //STAMPO LE PRIME 5 IN UNA BOX SOLA
-                    for (int i = 0; i < 5; i++) {
-                        StringBuilder tmpOutput = new StringBuilder();
-                        tmpOutput.append(printComponent(uncoveredTiles.get(i)));
-                        output[i] = tmpOutput;
-                    }
-                } else {
-                    //LE STAMPO TUTTE
-                    for (int i = 0; i < uncoveredTiles.size(); i++) {
-                        StringBuilder tmpOutput = new StringBuilder();
-                        tmpOutput.append(printComponent(uncoveredTiles.get(i)));
-                        output[i] = tmpOutput;
+                int numOfTiles = uncoveredTiles.size();
+                int currentTile = 0;
+
+                while(currentTile < numOfTiles) {
+                    if ((numOfTiles-currentTile) > 5) {
+                        //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                        for (int i = 0; i < 5; i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    } else {
+                        //LE STAMPO TUTTE
+                        for (int i = 0; i < (numOfTiles-currentTile); i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
                     }
                 }
 
-                return BoxPrinter.printSingleBigBox(output).toString();
-
-                //VA POI FATTO UN COMANDO DEL TIPO "SHOW NEXT" CHE MOSTRA LE SUCCESSIVE 5.
+                return finalOutput.toString();
 
                 //BISOGNEREBBE, INOLTRE, MOSTRARE L'INDICE CHE I GIOCATORI DEVONO SCEGLIERE PER SELEZIONARE QUEL COMPONENTE.
                 //ATTUALMENTE TALE INDICE E' QUELLO GENERICO DELLE TILES, MA CREDO ABBIA PIU' SENSO QUELLO DELL'ARRAY output

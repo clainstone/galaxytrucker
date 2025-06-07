@@ -50,8 +50,6 @@ public class PrintVisitor {
     private final String BIG_METEOR = "M ";
     private final String ALIEN = "A ";
     private final String ASTRONAUT = "H ";
-    private final String ROCKET = "\uD83D\uDE80";
-    private final String CROSS_MARK = "\u274C";
 
     public PrintVisitor() {
         attributes = new ArrayList<>();
