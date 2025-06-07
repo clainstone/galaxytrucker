@@ -339,6 +339,11 @@ public class drawingFakeMain {
         return BoxPrinter.printSingleBigBox(tmpOutput).toString();
     }
 
+    public int getIntLength(int num) {
+        String numStr = String.valueOf(num);
+        return numStr.length();
+    }
+
     public String printHandDeck(String attributes) {
         ArrayList<ArrayList<String>> multipleFinalLines = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();

@@ -8,7 +8,7 @@ public class drawingFakeMainTest {
     public void drawingFakeMainTest() {
         drawingFakeMain prova = new drawingFakeMain();
 
-        System.out.println(prova.printBigBoxedComponents(10));
+        System.out.println(prova.getIntLength(10));
     }
 
 }

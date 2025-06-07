@@ -705,6 +705,7 @@ public class DrawTUI implements Draw {
             } else {
                 int numOfTiles = uncoveredTiles.size();
                 int currentTile = 0;
+                int tileSize = 23;
 
                 while(currentTile < numOfTiles) {
                     if ((numOfTiles-currentTile) > 5) {
@@ -712,6 +713,24 @@ public class DrawTUI implements Draw {
                         for (int i = 0; i < 5; i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+
+                            for(int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
                             output[i] = tmpOutput;
                             currentTile++;
                         }
@@ -719,10 +738,32 @@ public class DrawTUI implements Draw {
                         finalOutput.append(BoxPrinter.printSingleBigBox(output));
                         finalOutput.append(NEWLINE + NEWLINE);
                     } else {
-                        //LE STAMPO TUTTE
+                        //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                        for(int i = 0; i < 5; i++) {
+                            output[i] = null;
+                        }
+
                         for (int i = 0; i < (numOfTiles-currentTile); i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+
+                            for(int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
                             output[i] = tmpOutput;
                             currentTile++;
                         }
@@ -2655,5 +2696,10 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      */
     private int getStringLengthWithoutANSI(String str) {
         return str.replaceAll("(\\x9B|\\x1B\\[)[0-?]*[ -\\/]*[@-~]", "").length();
+    }
+
+    private int getIntLength(int num) {
+        String numStr = String.valueOf(num);
+        return numStr.length();
     }
 }
