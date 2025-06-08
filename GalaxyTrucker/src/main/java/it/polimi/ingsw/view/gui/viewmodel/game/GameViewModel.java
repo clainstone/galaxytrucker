@@ -49,6 +49,10 @@ public class GameViewModel {
         return isTrial;
     }
 
+    public static void setIsTrial(boolean trial){
+        isTrial.set(trial);
+    }
+
 
 
     public static void updateFromModel(Game model) {

@@ -6,60 +6,71 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.Dragboard;
-import javafx.scene.input.TransferMode;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 
 
-public class CardView extends Pane {
+public class CardView extends StackPane {
 
-    private CardViewModel model;
-    private BooleanProperty isFrontShown = new SimpleBooleanProperty(false);
+    private final CardViewModel model;
+    private final BooleanProperty isFrontShown = new SimpleBooleanProperty(false);
+    private final ImageView frontView;
+    private final ImageView backView;
 
-    public CardView(CardViewModel model){
+    public CardView(CardViewModel model) {
         this.model = model;
-        Image frontImage = new Image(model.frontImagePathProperty().get());
-        ImageView fronView = new ImageView(frontImage);
-        fronView.setSmooth(true);
-        fronView.setCache(true);
-        fronView.setPreserveRatio(true);
 
-        fronView.setFitHeight(AppConstants.CARD_HEIGHT);
 
-        Image backImage = new Image(model.backImagePathProperty().get());
-        ImageView backView = new ImageView(backImage);
+        Image frontImage = new Image(model.frontImagePathProperty().get(), true);
+        frontView = new ImageView(frontImage);
+        frontView.setSmooth(true);
+        frontView.setCache(true);
+        frontView.setPreserveRatio(true);
+        frontView.setFitHeight(AppConstants.CARD_HEIGHT);
+
+
+        Image backImage = new Image(model.backImagePathProperty().get(), true);
+        backView = new ImageView(backImage);
         backView.setSmooth(true);
         backView.setCache(true);
-        backView.fitWidthProperty().bind(fronView.fitWidthProperty());
-        backView.fitHeightProperty().bind(fronView.fitHeightProperty());
-        backView.preserveRatioProperty().bind(fronView.preserveRatioProperty());
 
 
-        StackPane root = new StackPane();
-        root.getChildren().addAll(fronView, backView);
-        root.prefWidthProperty().bind(this.widthProperty());
-        root.prefHeightProperty().bind(this.heightProperty());
-        this.getChildren().add(root);
+        backView.fitHeightProperty().bind(frontView.fitHeightProperty());
+        backView.preserveRatioProperty().bind(frontView.preserveRatioProperty());
+
+
+        Rectangle frontClip = new Rectangle();
+        frontClip.widthProperty().bind(this.widthProperty());
+        frontClip.heightProperty().bind(this.heightProperty());
+        frontClip.setArcWidth(15.0);
+        frontClip.setArcHeight(15.0);
+        frontView.setClip(frontClip);
+
+
+        Rectangle backClip = new Rectangle();
+        backClip.widthProperty().bind(this.widthProperty());
+        backClip.heightProperty().bind(this.heightProperty());
+        backClip.setArcWidth(15.0);
+        backClip.setArcHeight(15.0);
+        backView.setClip(backClip);
+
+
+        this.getChildren().addAll(frontView, backView);
+
+
+        setShowFront(false);
 
         isFrontShown.addListener((observable, oldValue, newValue) -> {
-            if(newValue){
-                backView.setVisible(false);
-                fronView.setVisible(true);
-            }else{
-                backView.setVisible(true);
-                fronView.setVisible(false);
-            }
-        });
-
-        root.setOnMouseClicked((e)->{
-            isFrontShown.set(!isFrontShown.get());
-        });
-
-
-        this.setOnDragDetected((e) -> {
-            Dragboard db = this.startDragAndDrop(TransferMode.COPY);
+            frontView.setVisible(newValue);
+            backView.setVisible(!newValue);
         });
     }
 
+    public void turnCard() {
+        isFrontShown.set(!isFrontShown.get());
+    }
+
+    public void setShowFront(boolean showFront) {
+        isFrontShown.set(showFront);
+    }
 }

@@ -8,9 +8,11 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 
-public class RocketView extends Pane {
+public class RocketView extends AnchorPane {
 
     RocketViewModel model;
 
@@ -28,6 +30,9 @@ public class RocketView extends Pane {
 
         imageView.setFitWidth(AppConstants.ROCKET_WIDTH);
         imageView.setFitHeight(AppConstants.ROCKET_HEIGHT);
+
+        imageView.setTranslateY(-17);
+        imageView.setTranslateX(-10);
 
         getChildren().add(imageView);
 

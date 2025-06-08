@@ -1,19 +1,14 @@
 package it.polimi.ingsw.view.gui;
 
-import it.polimi.ingsw.model.Card.CardLevel;
-import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.model.Goods.GoodsColor;
-import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.view.gui.panes.battery.BatteryView;
-import it.polimi.ingsw.view.gui.panes.card.CardView;
-import it.polimi.ingsw.view.gui.panes.crew.AlienView;
-import it.polimi.ingsw.view.gui.panes.goods.GoodsView;
-import it.polimi.ingsw.view.gui.panes.rocket.RocketView;
+import it.polimi.ingsw.view.gui.panes.flightboard.FlightRoutePane;
 import it.polimi.ingsw.view.gui.viewmodel.board.FlightBoardViewModel;
-import it.polimi.ingsw.view.gui.viewmodel.card.CardViewModel;
+import it.polimi.ingsw.view.gui.viewmodel.board.FlightRouteViewModel;
+import it.polimi.ingsw.view.gui.viewmodel.game.GameViewModel;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class MainAppTest extends Application {
@@ -25,7 +20,10 @@ public class MainAppTest extends Application {
     @Override
     public void start(Stage primaryStage) {
         Pane root = new Pane();
-
+        root.setPrefSize(AppConstants.PRIMARY_STAGE_WIDTH, AppConstants.PRIMARY_STAGE_HEIGHT);
+        GameViewModel.setIsTrial(false);
+        FlightBoardViewModel.start();
+        /*
         AlienView firstAlien = new AlienView(AlienColor.PURPLE);
         firstAlien.setLayoutX(150);
         firstAlien.setLayoutY(150);
@@ -79,15 +77,57 @@ public class MainAppTest extends Application {
         CardView cardView = new CardView(viewModel);
         cardView.setLayoutX(200);
         cardView.setLayoutY(300);
-
-
         root.getChildren().addAll(cardView);
+
+        ListProperty<CardViewModel> cardList = new SimpleListProperty<>(FXCollections.observableArrayList());
+        CardViewModel card1 = FlightBoardViewModel.getViewModel("1");
+        card1.setBackImagePath(CardLevel.TWO);
+        cardList.get().add(card1);
+        CardViewModel card2 = FlightBoardViewModel.getViewModel("2");
+        card2.setBackImagePath(CardLevel.TWO);
+        cardList.get().add(card2);
+        CardViewModel card3 = FlightBoardViewModel.getViewModel("3");
+        card3.setBackImagePath(CardLevel.TWO);
+        cardList.get().add(card3);
+
+        SmallDeckViewModel model = new SmallDeckViewModel();
+        model.setCardsProperty(cardList);
+        SmallDeckView smallDeckView = new SmallDeckView(model);
+        smallDeckView.setLayoutX(600);
+        smallDeckView.setLayoutY(300);
+        root.getChildren().addAll(smallDeckView);
+
+         */
+        FlightRouteViewModel.setImagePath();
+        FlightRoutePane flightRouteView = new FlightRoutePane(null);
+
+
+        root.getChildren().addAll(flightRouteView);
 
         Scene scene = new Scene(root);
 
+        primaryStage.setOnShown(event -> {
+            flightRouteView.layoutXProperty().bind(
+                    root.widthProperty()
+                            .subtract(flightRouteView.widthProperty())
+                            .divide(2)
+            );
+            flightRouteView.layoutYProperty().bind(
+                    root.heightProperty()
+                            .subtract(flightRouteView.heightProperty())
+                            .divide(2)
+            );
+            System.out.println("Centering bindings applied on stage shown.");
+            System.out.println("Root size: " + root.getWidth() + "x" + root.getHeight());
+            System.out.println("FlightRouteView pref size: " + flightRouteView.getPrefWidth() + "x" + flightRouteView.getPrefHeight());
+        });
+
+        flightRouteView.prefWidthProperty().bind(root.widthProperty());
+        flightRouteView.prefHeightProperty().bind(root.heightProperty());
+
         primaryStage.setTitle("Galaxy Trucker");
-        primaryStage.setWidth(1000);
-        primaryStage.setHeight(1000);
+        primaryStage.setMinWidth(AppConstants.PRIMARY_STAGE_WIDTH);
+        primaryStage.setMinHeight(AppConstants.PRIMARY_STAGE_HEIGHT);
 
         scene.setOnDragOver(event -> event.acceptTransferModes(javafx.scene.input.TransferMode.COPY));
 
