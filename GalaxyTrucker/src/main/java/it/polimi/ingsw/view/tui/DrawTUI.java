@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Board.FlightRoute;
+import it.polimi.ingsw.model.Board.LightPlayer;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Deck.Deck;
@@ -576,15 +577,30 @@ public class DrawTUI implements Draw {
 
 
     public String printFlightBoard(String attributes) {
-        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore si trova su di quelle
+        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore non ha ancora scelto dove piazzare il proprio razzo
         try {
             String callerName = playerView.getNickname(); //rilevante per scrivere le distanze relative
             FlightRoute flightroute = viewModel.getGame().getFlightRoute();
+            ArrayList<Player> activePlayers = viewModel.getGame().getActivePlayerList();
+            ArrayList<Player> deadPlayers = viewModel.getGame().getDefeatedPlayersList();
+            int totalPlayers = activePlayers.size() + deadPlayers.size();
+            StringBuilder output = new StringBuilder();
+
+            ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
             //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
+            if(lightPlayers.size() < totalPlayers) {
+                output.append(printStartingFlightBoard(viewModel.getGame().getIsTrial()));
+
+                //ORA VANNO AGGIUNTI I RAZZETTI COLORATI, SE CI SONO DEI GIOCATORI GIà POSIZIONATI
+            } else {
+                //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+
+            }
+
+            return output.toString();
 
 
-            //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
 
 
         } catch (Exception e) {
@@ -663,22 +679,29 @@ public class DrawTUI implements Draw {
 
 
          */
-
-        return "per evitare errori";
     }
 
+    /**
+     * Creates a visual representation (in text form) of the starting {@link it.polimi.ingsw.model.Board.FlightBoard},
+     * without representing the player rockets.
+     * In case the <code>isTrialGame</code> argument is true, the starting {@link it.polimi.ingsw.model.Board.FlightBoard}
+     * represented is the trial one.
+     *
+     * @param isTrialGame indicates whether the current {@link it.polimi.ingsw.model.Game.Game} is a trial one or not
+     * @return a singular String, representing the starting {@link it.polimi.ingsw.model.Board.FlightBoard} desired
+     * @author Daniele Panza
+     */
     private String printStartingFlightBoard(boolean isTrialGame) {
         if (isTrialGame) {
-            return "\n" +
-                    "        |\\         |\\         |\\         |\\         |\\" + NEWLINE +
-                    "        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
-                    "        |  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
-                    "        | 4 | ---- | 3 | ---- | 2 | ---- |   | ---- | 1 |" + NEWLINE +
-                    "        |  /       |  /       |  /       |  /       |  /" + NEWLINE +
-                    "        | /        | /        | /        | /        | /" + NEWLINE +
-                    "        |/         |/         |/         |/         |/" + NEWLINE;
+            return  "|\\         |\\         |\\         |\\         |\\" + NEWLINE +
+                    "| \\        | \\        | \\        | \\        | \\" + NEWLINE +
+                    "|  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
+                    "| 4 | ---- | 3 | ---- | 2 | ---- |   | ---- | 1 |" + NEWLINE +
+                    "|  /       |  /       |  /       |  /       |  /" + NEWLINE +
+                    "| /        | /        | /        | /        | /" + NEWLINE +
+                    "|/         |/         |/         |/         |/" + NEWLINE;
         } else {
-            return "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
+            return  "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
                     "| \\        | \\        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
                     "|  \\       |  \\       |  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
                     "| 4 | ---- | 3 | ---- |   | ---- | 2 | ---- |   | ---- |   | ---- | 1 |" + NEWLINE +
@@ -693,6 +716,7 @@ public class DrawTUI implements Draw {
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>ShipComponents</code>
+     * @author Daniele Panza
      */
     public String printUncoveredTiles(String attributes) {
         StringBuilder[] output = new StringBuilder[5];
@@ -789,6 +813,7 @@ public class DrawTUI implements Draw {
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>Card</code>'s back
+     * @author Daniele Panza
      */
     public String printDeckTop(String attributes) {
         try {
@@ -854,6 +879,7 @@ public class DrawTUI implements Draw {
      *
      * @param value the number that came up on the Dice
      * @return a singular String, representing the face of the Dice
+     * @author Daniele Panza
      */
     public String printDice(int value) {
         switch (value) {
@@ -2698,6 +2724,12 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         return str.replaceAll("(\\x9B|\\x1B\\[)[0-?]*[ -\\/]*[@-~]", "").length();
     }
 
+    /**
+     * Calculates the length (in characters) of a <code>int</code>.
+     * @param num the <code>int</code> whose length needs to be calculated
+     * @return the length of the inputted <code>int</code>
+     * @author Daniele Panza
+     */
     private int getIntLength(int num) {
         String numStr = String.valueOf(num);
         return numStr.length();
