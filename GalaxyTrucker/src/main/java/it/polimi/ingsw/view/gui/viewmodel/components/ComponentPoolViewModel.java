@@ -2,7 +2,6 @@ package it.polimi.ingsw.view.gui.viewmodel.components;
 
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.view.gui.ViewModelUpdatableFromPOJO;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
@@ -135,7 +134,7 @@ public class ComponentPoolViewModel  {
             if (index >= alien_low && index <= alien_high) {
                 componentViewModelRegistry.put(indexString, new AlienModuleViewModel(path, indexString));
             } else if (index >= battery_low && index <= battery_high) {
-                componentViewModelRegistry.put(indexString, new BatteryViewModel(path, indexString));
+                componentViewModelRegistry.put(indexString, new BatteryContainerViewModel(path, indexString));
             } else if (index >= cabin_low && index <= cabin_high) {
                 componentViewModelRegistry.put(indexString, new CabinViewModel(path, indexString));
             } else if (index >= cargo_bay_low && index <= cargo_bay_high) {

@@ -25,6 +25,9 @@ public class FlightRouteViewModel  {
     private static final Map<String, LightPlayerViewModel> playerViewModelRegistry = new HashMap<>();
 
 
+    private FlightRouteViewModel() {
+
+    }
 
     public static IntegerProperty firstStartingPosProperty() {
         return firstStartingPos;

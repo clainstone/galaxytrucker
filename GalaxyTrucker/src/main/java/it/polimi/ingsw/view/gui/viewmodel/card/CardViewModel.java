@@ -11,6 +11,12 @@ import javafx.beans.property.StringProperty;
 
 public class CardViewModel {
 
+    private final String prefix = "graphic/cards";
+
+    private final String levelOneBackPath = prefix + "/GT-cards_I_IT_0121.jpg";
+    private final String levelTwoBackPath = prefix + "/GT-cards_II_IT_0121.jpg";
+
+
     private final StringProperty name = new SimpleStringProperty();
     private final ObjectProperty<CardLevel> level = new SimpleObjectProperty<>();
     private final BooleanProperty isTrialRunCard = new SimpleBooleanProperty();
@@ -23,7 +29,8 @@ public class CardViewModel {
 
     public CardViewModel(String frontImagePath, String id) {
         this.uniqueID.set(id);
-        this.frontImagePath.set(frontImagePath);// Assumes a generic back image for all cards
+        this.frontImagePath.set(prefix + frontImagePath);
+        // Assumes a generic back image for all cards
     }
 
     public StringProperty nameProperty() {
@@ -50,6 +57,19 @@ public class CardViewModel {
         return backImagePath;
     }
 
+    //TODO remove this method once debugging ends
+    public void setBackImagePath(CardLevel level) {
+        switch (level) {
+            case ONE -> {
+                backImagePath.set(levelOneBackPath);
+            }
+            case TWO -> {
+                backImagePath.set(levelTwoBackPath);
+            }
+        }
+    }
+
+
     public void updateOnceFromModel(Card model) {
 
         //Update only the first time
@@ -57,9 +77,10 @@ public class CardViewModel {
             this.name.set(model.getName());
             this.level.set(model.getLevel());
             this.isTrialRunCard.set(model.isTrialRunCard());
-            this.uniqueID.set(model.getUniqueID());
 
             firstTime= true;
         }
     }
+
+
 }

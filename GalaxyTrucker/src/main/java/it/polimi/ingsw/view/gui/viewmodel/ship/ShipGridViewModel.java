@@ -6,8 +6,11 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.view.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.view.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.view.gui.viewmodel.components.ShipComponentViewModel;
+import it.polimi.ingsw.view.gui.viewmodel.game.GameViewModel;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -17,8 +20,10 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
+    private final String levelOneShipGridPath = "graphic/cardboard/cardboard-1.jpg";
+    private final String levelTwoShipGridPath = "graphic/cardboard/cardboard-1b.jpg";
 
-
+    private final StringProperty imagePath = new SimpleStringProperty();
     private final ListProperty<ShipComponentViewModel> tilesProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
 
     public ShipGridViewModel() {
@@ -32,7 +37,14 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
                 filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
 
         updateObservableList(tilesProperty, nonNull);
-
+        if(imagePath.get()==null){
+            boolean trialGame = GameViewModel.isTrialProperty().get();
+            if(trialGame){
+                imagePath.set(levelOneShipGridPath);
+            }else{
+                imagePath.set(levelTwoShipGridPath);
+            }
+        }
     }
 
     private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, ArrayList<ShipComponent> modelList){

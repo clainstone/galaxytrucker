@@ -20,7 +20,7 @@ public class GameContextBeanViewModel {
     private static final IntegerProperty currentTimerPosition = new SimpleIntegerProperty();
     private static final ObjectProperty<CardViewModel> currentCard = new SimpleObjectProperty<>();
 
-    public GameContextBeanViewModel() {
+    private GameContextBeanViewModel() {
 
     }
 

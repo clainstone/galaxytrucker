@@ -5,12 +5,12 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 
-public class BatteryViewModel extends ShipComponentViewModel {
+public class BatteryContainerViewModel extends ShipComponentViewModel {
 
     private final IntegerProperty maxCharge = new SimpleIntegerProperty();
     private final IntegerProperty currentCharge = new SimpleIntegerProperty();
 
-    public BatteryViewModel( String imagePath, String id) {
+    public BatteryContainerViewModel(String imagePath, String id) {
         super( imagePath, id);
     }
 
