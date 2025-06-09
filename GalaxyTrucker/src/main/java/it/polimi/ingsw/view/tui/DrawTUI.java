@@ -592,6 +592,12 @@ public class DrawTUI implements Draw {
             if(lightPlayers.size() < totalPlayers) {
                 output.append(printStartingFlightBoard(viewModel.getGame().getIsTrial()));
 
+                if(!lightPlayers.isEmpty()) {
+
+
+                 //   getColor() per prendere il colore del razzetto (dando in input il nome del giocatore)
+                 //   printRocket() per ricevere i razzetti, pronti alla stampa (dando in input il colore)
+                }
                 //ORA VANNO AGGIUNTI I RAZZETTI COLORATI, SE CI SONO DEI GIOCATORI GIà POSIZIONATI
             } else {
                 //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
