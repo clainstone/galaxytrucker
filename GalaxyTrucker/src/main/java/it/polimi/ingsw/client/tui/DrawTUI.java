@@ -742,22 +742,24 @@ public class DrawTUI{
                             output[i] = null;
                         }
 
-                        for (int i = 0; i < (numOfTiles-currentTile); i++) {
+                        int numOfRemainingTiles = numOfTiles - currentTile;
+                        for (int i = 0; i < numOfRemainingTiles; i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                            int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
 
                             for(int j = 0; j < tileSize; j++) {
                                 tmpOutput.append(SPACE);
                             }
                             tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(currentTile);
+                            int numberLength = getIntLength(id);
                             int totalSpace = tileSize - numberLength;
 
                             for (int j = 0; j < totalSpace / 2; j++) {
                                 tmpOutput.append(SPACE);
                             }
-                            tmpOutput.append(currentTile);
+                            tmpOutput.append(id);
                             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                                 tmpOutput.append(SPACE);
                             }

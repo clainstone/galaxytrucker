@@ -104,7 +104,10 @@ public enum CommandName implements Serializable {
     RECONN,
 
     //Early land
-    Q
+    Q,
+
+    //Show uncovered tiles
+    UN
 
 
 
