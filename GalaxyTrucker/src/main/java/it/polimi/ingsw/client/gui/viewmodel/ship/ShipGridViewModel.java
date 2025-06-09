@@ -37,7 +37,7 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
 
         updateObservableList(tilesProperty, nonNull);
         if(imagePath.get()==null){
-            boolean trialGame = GameViewModel.isTrialProperty().get();
+            boolean trialGame = GameViewModel.getInstance().isTrialProperty().get();
             if(trialGame){
                 imagePath.set(levelOneShipGridPath);
             }else{

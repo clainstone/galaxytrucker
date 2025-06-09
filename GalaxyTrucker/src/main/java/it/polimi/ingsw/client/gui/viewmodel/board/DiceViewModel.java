@@ -6,12 +6,18 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
 public class DiceViewModel {
+    private static DiceViewModel instance;
 
     private static final ObjectProperty<ConcreteDiceViewModel> firstDice = new SimpleObjectProperty<>();
     private static final ObjectProperty<ConcreteDiceViewModel> secondDice = new SimpleObjectProperty<>();
 
-    public DiceViewModel() {
+    private DiceViewModel() {}
 
+    public static DiceViewModel getInstance() {
+        if (instance == null) {
+            instance = new DiceViewModel();
+        }
+        return instance;
     }
 
 

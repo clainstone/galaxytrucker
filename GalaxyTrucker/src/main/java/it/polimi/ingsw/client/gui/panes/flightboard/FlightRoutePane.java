@@ -48,7 +48,7 @@ public class FlightRoutePane extends StackPane{
         backGroundImageView = new ImageView(backGroundImage);
         backGroundImageView.setMouseTransparent(true);
 
-        Image image = new Image(FlightRouteViewModel.imagePathProperty().get());
+        Image image = new Image(FlightRouteViewModel.getInstance().imagePathProperty().get());
         imageView = new ImageView(image);
         imageView.setPreserveRatio(true);
         imageView.setFitWidth(image.getWidth()*1.3);
@@ -147,13 +147,13 @@ public class FlightRoutePane extends StackPane{
     private void createGameDeck() {
 
         ListProperty<CardViewModel> cardList = new SimpleListProperty<>(FXCollections.observableArrayList());
-        CardViewModel card1 = FlightBoardViewModel.getViewModel("1");
+        CardViewModel card1 = FlightBoardViewModel.getInstance().getViewModel("1");
         card1.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card1);
-        CardViewModel card2 = FlightBoardViewModel.getViewModel("2");
+        CardViewModel card2 = FlightBoardViewModel.getInstance().getViewModel("2");
         card2.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card2);
-        CardViewModel card3 = FlightBoardViewModel.getViewModel("3");
+        CardViewModel card3 = FlightBoardViewModel.getInstance().getViewModel("3");
         card3.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card3);
 
@@ -174,13 +174,13 @@ public class FlightRoutePane extends StackPane{
 
 
         ListProperty<CardViewModel> cardList = new SimpleListProperty<>(FXCollections.observableArrayList());
-        CardViewModel card1 = FlightBoardViewModel.getViewModel("1");
+        CardViewModel card1 = FlightBoardViewModel.getInstance().getViewModel("1");
         card1.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card1);
-        CardViewModel card2 = FlightBoardViewModel.getViewModel("2");
+        CardViewModel card2 = FlightBoardViewModel.getInstance().getViewModel("2");
         card2.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card2);
-        CardViewModel card3 = FlightBoardViewModel.getViewModel("3");
+        CardViewModel card3 = FlightBoardViewModel.getInstance().getViewModel("3");
         card3.setBackImagePath(CardLevel.TWO);
         cardList.get().add(card3);
 

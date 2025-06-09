@@ -15,64 +15,71 @@ import java.util.Map;
 
 public class FlightBoardViewModel {
 
-    private static final String levelOneBoardPath = "graphic/cardboard/cardboard-3.png";
-    private static final String levelTwoBoardPath = "graphic/cardboard/cardboard-5.png";
+    private static FlightBoardViewModel instance;
 
-    private static final StringProperty imagePath = new SimpleStringProperty();
+    private final String levelOneBoardPath = "graphic/cardboard/cardboard-3.png";
+    private final String levelTwoBoardPath = "graphic/cardboard/cardboard-5.png";
 
-    private static final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
-    private static final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
-    private static final ObjectProperty<SmallDeckViewModel> secondObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
-    private static final ObjectProperty<SmallDeckViewModel> thirdObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
-    private static final ObjectProperty<SmallDeckViewModel> fourthObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
-    private static final ObjectProperty<SmallDeckViewModel> gameObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
+    private final StringProperty imagePath = new SimpleStringProperty();
+
+    private final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
+    private final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
+    private final ObjectProperty<SmallDeckViewModel> secondObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
+    private final ObjectProperty<SmallDeckViewModel> thirdObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
+    private final ObjectProperty<SmallDeckViewModel> fourthObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
+    private final ObjectProperty<SmallDeckViewModel> gameObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
 
     private static final Map<String, CardViewModel> cardsViewModelRegistry = new HashMap<>();
 
     private FlightBoardViewModel(){
-
-    }
-
-    public static void start() {
         initializeMappings();
         ComponentPoolViewModel.start();
     }
 
+    public static FlightBoardViewModel getInstance(){
+        if(instance==null) instance = new FlightBoardViewModel();
+        return instance;
+    }
+
+    public static void start(){
+        instance = new FlightBoardViewModel();
+    }
+
 
     // Getter for firstObservableDeck Property
-    public static ObservableObjectValue<SmallDeckViewModel> firstObservableDeckProperty() {
+    public ObservableObjectValue<SmallDeckViewModel> firstObservableDeckProperty() {
         return firstObservableDeck;
     }
 
     // Getter for secondObservableDeck Property
-    public static ObservableObjectValue<SmallDeckViewModel> secondObservableDeckProperty() {
+    public ObservableObjectValue<SmallDeckViewModel> secondObservableDeckProperty() {
         return secondObservableDeck;
     }
 
     // Getter for thirdObservableDeck Property
-    public static ObservableObjectValue<SmallDeckViewModel> thirdObservableDeckProperty() {
+    public ObservableObjectValue<SmallDeckViewModel> thirdObservableDeckProperty() {
         return thirdObservableDeck;
     }
 
     // Getter for fourthObservableDeck Property
-    public static ObservableObjectValue<SmallDeckViewModel> fourthObservableDeckProperty() {
+    public ObservableObjectValue<SmallDeckViewModel> fourthObservableDeckProperty() {
         return fourthObservableDeck;
     }
 
     // Getter for gameObservableDeck Property
-    public static ObservableObjectValue<SmallDeckViewModel> gameObservableDeckProperty() {
+    public ObservableObjectValue<SmallDeckViewModel> gameObservableDeckProperty() {
         return gameObservableDeck;
     }
 
-    public static BooleanProperty isTrialRunFlightBoardProperty() {
+    public BooleanProperty isTrialRunFlightBoardProperty() {
         return isTrialRunFlightBoard;
     }
 
 
-    public static void updateFromModel(FlightBoard model) {
+    public void updateFromModel(FlightBoard model) {
         // Update nested ViewModels
         DiceViewModel.updateFromModel(model.getDice());
-        FlightRouteViewModel.updateFromModel(model.getFlightRoute());
+        FlightRouteViewModel.getInstance().updateFromModel(model.getFlightRoute());
 
         // Update static ComponentPoolViewModel
         ComponentPoolViewModel.updateFromModel(model.getComponentPool());
@@ -93,18 +100,18 @@ public class FlightBoardViewModel {
         }
     }
 
-    public static CardViewModel getAndUpdateViewModel(Card model) {
+    public CardViewModel getAndUpdateViewModel(Card model) {
         String id = model.getUniqueID();
         CardViewModel vm = cardsViewModelRegistry.get(id);
         vm.updateOnceFromModel(model);
         return vm;
     }
 
-    public static CardViewModel getViewModel(String id) {
+    public CardViewModel getViewModel(String id) {
         return cardsViewModelRegistry.get(id);
     }
 
-    private static void initializeMappings() {
+    private void initializeMappings() {
         HashMap<String, String> cardIdToPathHashMap;
         CardPicLoader picLoader = new CardPicLoader();
         picLoader.deserialize();

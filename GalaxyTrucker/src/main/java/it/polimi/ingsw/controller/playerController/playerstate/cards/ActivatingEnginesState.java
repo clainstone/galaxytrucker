@@ -26,7 +26,7 @@ public class ActivatingEnginesState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.AS,
+        initializeCommand(new CommandDefinition(CommandName.AE,
                 "<xEngine> <yEngine> <xBattery> <yBattery>",
                 "activate engine"), this::activateEngineCommand);
         initializeCommand(new CommandDefinition(CommandName.ST,

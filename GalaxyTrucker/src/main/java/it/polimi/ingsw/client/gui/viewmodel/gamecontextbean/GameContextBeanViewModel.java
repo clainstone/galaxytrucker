@@ -11,53 +11,60 @@ import javafx.collections.FXCollections;
 
 public class GameContextBeanViewModel {
 
-    private static final StringProperty firstDeckHolder = new SimpleStringProperty();
-    private static final StringProperty secondDeckHolder = new SimpleStringProperty();
-    private static final StringProperty thirdDeckHolder = new SimpleStringProperty();
-    private static final MapProperty<Integer, Planet> remainingPlanet = new SimpleMapProperty<>(FXCollections.observableHashMap());
-    private static final ListProperty<RocketColor> remainingRocketColor = new SimpleListProperty<>(FXCollections.observableArrayList());
-    private static final BooleanProperty someoneSaidStart = new SimpleBooleanProperty();
-    private static final IntegerProperty currentTimerPosition = new SimpleIntegerProperty();
-    private static final ObjectProperty<CardViewModel> currentCard = new SimpleObjectProperty<>();
+    private static GameContextBeanViewModel instance;
 
-    private GameContextBeanViewModel() {
+    private final StringProperty firstDeckHolder = new SimpleStringProperty();
+    private final StringProperty secondDeckHolder = new SimpleStringProperty();
+    private final StringProperty thirdDeckHolder = new SimpleStringProperty();
+    private final MapProperty<Integer, Planet> remainingPlanet = new SimpleMapProperty<>(FXCollections.observableHashMap());
+    private final ListProperty<RocketColor> remainingRocketColor = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private final BooleanProperty someoneSaidStart = new SimpleBooleanProperty();
+    private final IntegerProperty currentTimerPosition = new SimpleIntegerProperty();
+    private final ObjectProperty<CardViewModel> currentCard = new SimpleObjectProperty<>();
 
+    private GameContextBeanViewModel() {}
+
+    public static GameContextBeanViewModel getInstance() {
+        if(instance == null) {
+            instance = new GameContextBeanViewModel();
+        }
+        return instance;
     }
 
-    public static StringProperty firstDeckHolderProperty() {
+    public StringProperty firstDeckHolderProperty() {
         return firstDeckHolder;
     }
 
-    public static StringProperty secondDeckHolderProperty() {
+    public StringProperty secondDeckHolderProperty() {
         return secondDeckHolder;
     }
 
-    public static StringProperty thirdDeckHolderProperty() {
+    public StringProperty thirdDeckHolderProperty() {
         return thirdDeckHolder;
     }
 
-    public static MapProperty<Integer, Planet> remainingPlanetProperty() {
+    public  MapProperty<Integer, Planet> remainingPlanetProperty() {
         return remainingPlanet;
     }
 
-    public static ListProperty<RocketColor> remainingRocketColorProperty() {
+    public  ListProperty<RocketColor> remainingRocketColorProperty() {
         return remainingRocketColor;
     }
 
-    public static BooleanProperty someoneSaidStartProperty() {
+    public  BooleanProperty someoneSaidStartProperty() {
         return someoneSaidStart;
     }
 
-    public static IntegerProperty currentTimerPositionProperty() {
+    public  IntegerProperty currentTimerPositionProperty() {
         return currentTimerPosition;
     }
 
-    public static ObjectProperty<CardViewModel> currentCardProperty() {
+    public  ObjectProperty<CardViewModel> currentCardProperty() {
         return currentCard;
     }
 
 
-    public static void updateFromModel(GameContextBean model) {
+    public  void updateFromModel(GameContextBean model) {
         firstDeckHolder.set(model.getFirstDeckHolder());
         secondDeckHolder.set(model.getSecondDeckHolder());
         thirdDeckHolder.set(model.getThirdDeckHolder());
@@ -80,9 +87,8 @@ public class GameContextBeanViewModel {
 
         // Update currentCard (CardViewModel)
         if (model.getCurrentCard() != null) {
-
             Card currentCardModel = model.getCurrentCard();
-            CardViewModel vm = FlightBoardViewModel.getAndUpdateViewModel(currentCardModel);
+            CardViewModel vm = FlightBoardViewModel.getInstance().getAndUpdateViewModel(currentCardModel);
             currentCard.set(vm);
         } else {
             currentCard.set(null);

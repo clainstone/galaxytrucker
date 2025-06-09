@@ -1,35 +1,41 @@
 package it.polimi.ingsw.client.gui.viewmodel;
 
-import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.network.NetworkTechnology;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
 public class ViewModelGUI {
-    private static final StringProperty username = new SimpleStringProperty();
-    private static final ObjectProperty<NetworkTechnology> netWorkTechnology = new SimpleObjectProperty<>();
+    private static ViewModelGUI instance;
 
-    private ViewModelGUI(){
+    private final StringProperty username = new SimpleStringProperty();
+    private final ObjectProperty<NetworkTechnology> netWorkTechnology = new SimpleObjectProperty<>();
 
+    private ViewModelGUI() {
     }
 
-    public void start(){
+    public static ViewModelGUI getInstance() {
+        if (instance == null) {
+            instance = new ViewModelGUI();
+        }
+        return instance;
+    }
+
+    public void start() {
         GameViewModel.start();
     }
 
-
-
-    public static StringProperty usernameProperty(){
+    public StringProperty usernameProperty() {
         return username;
     }
 
-    public static ObjectProperty<NetworkTechnology> playerIDProperty(){
+    public ObjectProperty<NetworkTechnology> playerIDProperty() {
         return netWorkTechnology;
     }
 
-    public static void updateUsername(String username){
-        ViewModelGUI.username.set(username);
+    public void updateUsername(String username) {
+        ViewModelGUI.getInstance().username.set(username);
     }
 }

@@ -94,10 +94,10 @@ public class MainAppTest extends Application {
 
          */
         StackPane root = new StackPane(); // Usa StackPane direttamente
-        GameViewModel.setIsTrial(false);
+        GameViewModel.getInstance().setIsTrial(false);
         FlightBoardViewModel.start();
 
-        FlightRouteViewModel.setImagePath();
+        FlightRouteViewModel.getInstance().setImagePath();
         FlightRoutePane flightRouteView = new FlightRoutePane(null);
 
         root.getChildren().add(flightRouteView);

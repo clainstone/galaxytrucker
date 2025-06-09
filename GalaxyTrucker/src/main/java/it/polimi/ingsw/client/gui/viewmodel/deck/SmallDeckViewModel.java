@@ -29,7 +29,7 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
             for (Card model : modelList) {
                 // Ensure the model has an ID for proper lookup
                 if (model.getUniqueID() != null) {
-                    CardViewModel vm = FlightBoardViewModel.getAndUpdateViewModel(model);
+                    CardViewModel vm = FlightBoardViewModel.getInstance().getAndUpdateViewModel(model);
                     newViewModels.add(vm);
                 }
             }

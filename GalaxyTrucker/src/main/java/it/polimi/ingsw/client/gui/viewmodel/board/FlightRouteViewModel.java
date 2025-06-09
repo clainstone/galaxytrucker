@@ -1,8 +1,8 @@
 package it.polimi.ingsw.client.gui.viewmodel.board;
 
+import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Board.LightPlayer;
-import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -10,61 +10,66 @@ import javafx.collections.ObservableList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class FlightRouteViewModel  {
+public class FlightRouteViewModel {
 
-    private static final String prefix = "graphic/cardboard";
+    private static FlightRouteViewModel instance;
 
-    private static final String levelOneFlightBoard = prefix + "/cardboard-3.png";
-    private static final String levelTwoFlightBoard = prefix + "/cardboard-5.png";
+    private final String prefix = "graphic/cardboard";
 
-    private static StringProperty imagePath = new SimpleStringProperty();
-    private static boolean firstTime = true;
-
-    private static final IntegerProperty firstStartingPos = new SimpleIntegerProperty();
-    private static final IntegerProperty secondStartingPos = new SimpleIntegerProperty();
-    private static final IntegerProperty thirdStartingPos = new SimpleIntegerProperty();
-    private static final IntegerProperty fourthStartingPos = new SimpleIntegerProperty();
-    private static final IntegerProperty maxPos = new SimpleIntegerProperty();
-    private static final ListProperty<LightPlayerViewModel> playersOrderList = new SimpleListProperty<>(FXCollections.observableArrayList());
-
+    private final String levelOneFlightBoard = prefix + "/cardboard-3.png";
+    private final String levelTwoFlightBoard = prefix + "/cardboard-5.png";
+    private final IntegerProperty firstStartingPos = new SimpleIntegerProperty();
+    private final IntegerProperty secondStartingPos = new SimpleIntegerProperty();
+    private final IntegerProperty thirdStartingPos = new SimpleIntegerProperty();
+    private final IntegerProperty fourthStartingPos = new SimpleIntegerProperty();
+    private final IntegerProperty maxPos = new SimpleIntegerProperty();
+    private final ListProperty<LightPlayerViewModel> playersOrderList = new SimpleListProperty<>(FXCollections.observableArrayList());
     // Internal registry for managing LightPlayerViewModel instances by player name
-    private static final Map<String, LightPlayerViewModel> playerViewModelRegistry = new HashMap<>();
+    private final Map<String, LightPlayerViewModel> playerViewModelRegistry = new HashMap<>();
+    private StringProperty imagePath = new SimpleStringProperty();
+    private boolean firstTime = true;
 
 
-    private FlightRouteViewModel() {
+    private FlightRouteViewModel() {}
 
+    public static FlightRouteViewModel getInstance() {
+        if (instance == null) {
+            instance = new FlightRouteViewModel();
+        }
+        return instance;
     }
 
-    public static IntegerProperty firstStartingPosProperty() {
+
+    public IntegerProperty firstStartingPosProperty() {
         return firstStartingPos;
     }
 
-    public static IntegerProperty secondStartingPosProperty() {
+    public IntegerProperty secondStartingPosProperty() {
         return secondStartingPos;
     }
 
-    public static IntegerProperty thirdStartingPosProperty() {
+    public IntegerProperty thirdStartingPosProperty() {
         return thirdStartingPos;
     }
 
-    public static IntegerProperty fourthStartingPosProperty() {
+    public IntegerProperty fourthStartingPosProperty() {
         return fourthStartingPos;
     }
 
-    public static IntegerProperty maxPosProperty() {
+    public IntegerProperty maxPosProperty() {
         return maxPos;
     }
 
-    public static StringProperty imagePathProperty() {
+    public StringProperty imagePathProperty() {
         return imagePath;
     }
 
-    public static ListProperty<LightPlayerViewModel> playersOrderListProperty() {
+    public ListProperty<LightPlayerViewModel> playersOrderListProperty() {
         return playersOrderList;
     }
 
 
-    public static void updateFromModel(FlightRoute model) {
+    public void updateFromModel(FlightRoute model) {
         firstStartingPos.set(model.getFirstStartingPos());
         secondStartingPos.set(model.getSecondStartingPos());
         thirdStartingPos.set(model.getThirdStartingPos());
@@ -73,22 +78,20 @@ public class FlightRouteViewModel  {
 
         // Update the list of LightPlayerViewModels
         updateObservableList(model.getPlayersOrderList());
-        if(firstTime){
-            if(GameViewModel.isTrialProperty().get()){
+        if (firstTime) {
+            if (GameViewModel.getInstance().isTrialProperty().get()) {
                 imagePath.set(levelOneFlightBoard);
-            }
-            else {
+            } else {
                 imagePath.set(levelTwoFlightBoard);
             }
             firstTime = false;
         }
     }
 
-    public static void setImagePath(){
-        if(GameViewModel.isTrialProperty().get()){
+    public void setImagePath() {
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
             imagePath.set(levelOneFlightBoard);
-        }
-        else {
+        } else {
             imagePath.set(levelTwoFlightBoard);
         }
     }
@@ -99,7 +102,7 @@ public class FlightRouteViewModel  {
      *
      * @param modelList The source list of LightPlayer models.
      */
-    private static void updateObservableList(Iterable<LightPlayer> modelList) {
+    private void updateObservableList(Iterable<LightPlayer> modelList) {
 
         ObservableList<LightPlayerViewModel> newViewModels = FXCollections.observableArrayList();
 
@@ -111,7 +114,7 @@ public class FlightRouteViewModel  {
                 }
             }
         }
-        FlightRouteViewModel.playersOrderList.setAll(newViewModels);
+        playersOrderList.setAll(newViewModels);
     }
 
     /**
@@ -122,7 +125,7 @@ public class FlightRouteViewModel  {
      * @param model The LightPlayer model for which to get or create a LocalModel.
      * @return The corresponding LightPlayerViewModel instance.
      */
-    private static LightPlayerViewModel getOrCreateLightPlayerViewModel(LightPlayer model) {
+    private LightPlayerViewModel getOrCreateLightPlayerViewModel(LightPlayer model) {
         String playerName = model.getPlayerName();
         LightPlayerViewModel vm = playerViewModelRegistry.get(playerName);
 
