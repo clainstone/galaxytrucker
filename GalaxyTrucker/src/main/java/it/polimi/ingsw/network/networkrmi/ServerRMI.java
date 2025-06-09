@@ -7,7 +7,7 @@ import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
-import it.polimi.ingsw.view.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -54,7 +54,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * {@code viewMap} and in {@code Server} data structures.
      *
      * @param inputCommand the command sent by the client
-     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client client
      */
     @Override
     public void connect(InputCommand inputCommand, VirtualViewRMI client) {
@@ -104,7 +104,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * in the list of disconnected players, otherwise sends the reconnection command to the game controller.
      *
      * @param inputCommand the command containing player information
-     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client client
      */
     @Override
     public void reconnect(InputCommand inputCommand, VirtualViewRMI client) {
@@ -207,10 +207,10 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     }
 
     /**
-     * Checks if a player with the given nickname is present in this server's view map.
+     * Checks if a player with the given nickname is present in this server's client map.
      *
      * @param playerNickname the nickname of the player to search for
-     * @return true if the player is found in the view map, false otherwise
+     * @return true if the player is found in the client map, false otherwise
      */
     @Override
     public boolean lookForPlayer(String playerNickname) {
@@ -223,7 +223,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     /**
      * Sends an update to the specified receiver using the provided messageBean.
      * The method checks the internal mapping for the associated VirtualViewRMI instance
-     * of the receiver, and if found, forwards the update to the view model.
+     * of the receiver, and if found, forwards the update to the client model.
      *
      * @param messageBean the message to be sent
      */
@@ -253,7 +253,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     if (myExecutor != null) myExecutor.shutdownNow();
                 }
             }
-            // If the client's view was found, send the disconnection message.
+            // If the client's client was found, send the disconnection message.
             if (virtualViewRMI != null) {
                 try {
                     virtualViewRMI.updateViewModel(messageBean);
@@ -276,7 +276,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 } catch (RemoteException e) {
                     // If sending fails, the client has crashed.
                     //No further crash handling is needed, this task is executed by the PingThread
-                    logger.debug("Player not found in the view map", e);
+                    logger.debug("Player not found in the client map", e);
                 }
             }
         }
@@ -299,7 +299,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
      * and resets the client state to choose a new nickname.
      *
      * @param inputCommand the command sent by the client, containing the invalid nickname
-     * @param client       the VirtualViewRMI instance representing the client's remote view
+     * @param client       the VirtualViewRMI instance representing the client's remote client
      */
     private void handleInvalidName(InputCommand inputCommand, VirtualViewRMI client, String prompt) {
         String nickname = inputCommand.getSender();

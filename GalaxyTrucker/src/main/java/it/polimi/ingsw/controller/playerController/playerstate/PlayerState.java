@@ -19,10 +19,10 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.view.CommandDefinition;
-import it.polimi.ingsw.view.CommandRegistry;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandRegistry;
 import it.polimi.ingsw.utils.Event;
-import it.polimi.ingsw.view.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

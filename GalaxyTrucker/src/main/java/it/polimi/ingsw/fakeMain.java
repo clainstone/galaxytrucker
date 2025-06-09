@@ -1,6 +1,6 @@
 package it.polimi.ingsw;
 
-import it.polimi.ingsw.view.gui.utils.CardPicLoader;
+import it.polimi.ingsw.client.gui.utils.CardPicLoader;
 
 import java.util.HashMap;
 

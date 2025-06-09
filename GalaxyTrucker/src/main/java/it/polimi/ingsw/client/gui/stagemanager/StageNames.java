@@ -1,0 +1,11 @@
+package it.polimi.ingsw.client.gui.stagemanager;
+
+public enum StageNames {
+    LOGIN_STAGE,
+    MY_SHIP_STAGE,
+    OTHER_SHIP_STAGE,
+    UNCOVERED_TILES_STAGE,
+    COVERED_TILES_STAGE,
+    FLIGHT_BOARD_STAGE,
+    END_GAME_STAGE
+}

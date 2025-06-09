@@ -4,9 +4,7 @@ import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.SabotageCardDTO;
-import it.polimi.ingsw.view.tui.PrintVisitor;
-
-import java.io.Serializable;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 /**
  * @author Alessandro Palliccia

@@ -7,7 +7,7 @@ import it.polimi.ingsw.exceptions.OutOfBoundException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.view.tui.PrintVisitor;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.LinkedList;

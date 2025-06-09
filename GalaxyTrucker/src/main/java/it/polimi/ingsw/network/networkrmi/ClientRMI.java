@@ -1,30 +1,27 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.client.ViewModelUpdater;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.view.PlayerView;
 
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.function.Consumer;
 
 public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Serializable {
-    private final PlayerView playerView;
     private final VirtualServerRMI server;
     private ExecutorService executor;
 
-    public ClientRMI(VirtualServerRMI server, PlayerView playerView) throws RemoteException {
+    public ClientRMI(VirtualServerRMI server) throws RemoteException {
         this.server = server;
-        this.playerView = playerView;
         executor = Executors.newSingleThreadExecutor();
     }
 
     /**
      * Connects the client to the server using the provided input command.
+     *
      * @param command the input command containing the necessary information to establish the connection
      * @throws RemoteException if a communication-related error occurs during the connection process
      */
@@ -42,6 +39,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
 
     /**
      * Reconnects the client to the server using the provided input command.
+     *
      * @param command the input command containing the necessary information to establish the reconnection
      * @throws RemoteException if a communication-related error occurs during the connection process
      */
@@ -50,21 +48,21 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     /**
-     * Updates the view model with the provided message. This method submits
+     * Updates the client model with the provided message. This method submits
      * the update task to an executor service for asynchronous execution.
-     * @param message the {@link MessageBean} containing the data to update the view model
+     *
+     * @param message the {@link MessageBean} containing the data to update the client model
      * @throws RemoteException if there is a communication-related exception during the execution
      */
     @Override
     public void updateViewModel(MessageBean message) throws RemoteException {
-        executor.submit(() -> {playerView.updateViewModel(message);});
+        executor.submit(() -> {ViewModelUpdater.getInstance().update(message);});
     }
 
     /**
      * Empty method that represents the operation of pinging a player client
+     *
      * @throws RemoteException if the player has not been reached
      */
-    public void ping() throws RemoteException {
-
-    }
+    public void ping() throws RemoteException {}
 }

@@ -15,7 +15,7 @@ import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
-import it.polimi.ingsw.view.tui.PrintVisitor;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 /**
  * JAVADOC CHECKED(temp note)

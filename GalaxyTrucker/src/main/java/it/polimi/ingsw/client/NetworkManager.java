@@ -1,0 +1,74 @@
+package it.polimi.ingsw.client;
+
+import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.network.NetworkTechnology;
+import it.polimi.ingsw.network.networkSocket.ClientSocket;
+import it.polimi.ingsw.network.networkrmi.ClientRMI;
+import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
+
+import java.io.IOException;
+import java.rmi.NotBoundException;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+public class NetworkManager {
+
+    private final String serverIp;
+    private final int serverPort;
+    private final ClientController clientController;
+
+    private ClientRMI clientRMI;
+    private ClientSocket clientSocket;
+
+    private NetworkTechnology networkTechnology;
+
+    public NetworkManager(String ip, int port, ClientController clientController) {
+        this.serverIp = ip;
+        this.serverPort = port;
+        this.clientController = clientController;
+    }
+
+    public void updateNetworkTechnology(NetworkTechnology networkTechnology) throws IOException, NotBoundException {
+        this.networkTechnology = networkTechnology;
+        if (networkTechnology == NetworkTechnology.RMI) {
+
+            Registry registry = LocateRegistry.getRegistry(serverIp, serverPort);
+            String RMI_SERVER_NAME = "Server";
+            VirtualServerRMI server = (VirtualServerRMI) registry.lookup(RMI_SERVER_NAME);
+            clientRMI = new ClientRMI(server);
+
+        } else if (networkTechnology == NetworkTechnology.SOCKET) {
+            clientSocket = new ClientSocket(clientController, serverIp, serverPort);
+        }
+
+    }
+
+    public void connect(InputCommand command) throws IOException, NotBoundException, InterruptedException {
+        switch (networkTechnology) {
+            case RMI -> clientRMI.connect(command);
+            case SOCKET -> clientSocket.connect(command);
+        }
+    }
+
+    public void reconnect(InputCommand command) throws IOException, NotBoundException {
+        switch (networkTechnology) {
+            case RMI -> clientRMI.reconnect(command);
+            case SOCKET -> clientSocket.connect(command);
+        }
+    }
+
+    public void execute(InputCommand inputCommand) throws IOException, NotBoundException {
+        switch (networkTechnology) {
+            case RMI -> clientRMI.execute(inputCommand);
+            case SOCKET -> clientSocket.execute(inputCommand);
+        }
+    }
+
+    public void disconnect(InputCommand command) throws IOException, NotBoundException {
+        switch (networkTechnology) {
+            case RMI -> clientRMI.disconnect(command);
+            case SOCKET -> clientSocket.disconnect(command);
+        }
+    }
+
+}

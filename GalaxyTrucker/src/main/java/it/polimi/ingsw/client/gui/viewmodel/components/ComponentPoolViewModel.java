@@ -1,0 +1,160 @@
+package it.polimi.ingsw.client.gui.viewmodel.components;
+
+import it.polimi.ingsw.model.components.ComponentPool;
+import it.polimi.ingsw.model.components.ShipComponent;
+import javafx.beans.property.ListProperty;
+import javafx.beans.property.SimpleListProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ComponentPoolViewModel  {
+    private static final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private static final ListProperty<ShipComponentViewModel> uncoveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private static final Map<String, ShipComponentViewModel> componentViewModelRegistry = new HashMap<>();
+
+
+    public static void start(){
+        initializeMappings();
+    }
+
+    public static ListProperty<ShipComponentViewModel> coveredTilesProperty() {
+        return coveredTiles;
+    }
+
+    public static ListProperty<ShipComponentViewModel> uncoveredTilesProperty() {
+        return uncoveredTiles;
+    }
+
+
+
+
+    public static void updateFromModel(ComponentPool model) {
+
+        // Update the covered tiles
+        updateObservableList(coveredTiles, model.getCoveredTiles());
+
+        // Update the uncovered tiles
+        updateObservableList(uncoveredTiles, model.getUncoveredTiles());
+
+
+    }
+
+    /**
+     * Helper method to update an observable list of ShipComponentViewModels based on a list of ShipComponent models.
+     * It reuses existing ViewModels or creates new ones as needed.
+     *
+     * @param observableList The target observable list of ViewModels to update.
+     * @param modelList      The source list of ShipComponent models.
+     */
+    private static void updateObservableList(ObservableList<ShipComponentViewModel> observableList, Iterable<ShipComponent> modelList) {
+
+        // Create a temporary list to hold the ViewModels that should be in the observableList
+        ObservableList<ShipComponentViewModel> newViewModels = FXCollections.observableArrayList();
+
+        // Populate the temporary list with up-to-date ViewModels
+        if (modelList != null) {
+            for (ShipComponent model : modelList) {
+                if (model.getId() != null) { // Ensure the model has an ID for proper lookup
+                    ShipComponentViewModel vm = getAndUpdateViewModel(model);
+                    newViewModels.add(vm);
+                }
+            }
+        }
+        //Updates the observable list with the new client models.
+        observableList.setAll(newViewModels);
+    }
+
+
+    /**
+     * Retrieves an existing ShipComponentViewModel from the registry.
+     * It then updates the LocalModel's properties from the model.
+     *
+     * @param model The ShipComponent model for which to get or create a LocalModel.
+     * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
+     */
+    public static ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
+        String id = model.getId();
+        ShipComponentViewModel vm = componentViewModelRegistry.get(id);
+
+        // Always update the LocalModel's properties from the current model state
+        vm.updateFromModel(model);
+        return vm;
+    }
+
+    /**
+     * Loads images paths and saves them in the viewModel
+     */
+    public static void initializeMappings() {
+        final String basePath = "/graphic/tiles";
+        final String prefix = "GT-new_tiles_16_for web";
+        final String suffix = ".jpg";
+        final int maxTiles = 156;
+
+        final int alien_low = 137;
+        final int alien_high = 148;
+
+        final int battery_low = 1;
+        final int battery_high = 17;
+
+        final int cabin_low = 35;
+        final int cabin_high = 51;
+
+        final int cargo_bay_low = 18;
+        final int cargo_bay_high = 32;
+
+        final int red_cargo_bay_low = 62;
+        final int red_cargo_bay_high = 70;
+
+        final int cannon_low = 101;
+        final int cannon_high = 136;
+
+        final int engine_low = 71;
+        final int engine_high = 100;
+
+        final int shield_low = 149;
+        final int shield_high = 156;
+
+        final int red_starter = 52;
+        final int blue_starter = 33;
+        final int green_starter = 34;
+        final int yellow_starter = 61;
+
+        final int structural_low = 53;
+        final int structural_high = 60;
+
+
+        int index = 1;
+
+        for (index = 1; index <= maxTiles; index++) {
+            String indexString = Integer.toString(index);
+            String path = basePath + prefix + index + suffix;
+            if (index >= alien_low && index <= alien_high) {
+                componentViewModelRegistry.put(indexString, new AlienModuleViewModel(path, indexString));
+            } else if (index >= battery_low && index <= battery_high) {
+                componentViewModelRegistry.put(indexString, new BatteryContainerViewModel(path, indexString));
+            } else if (index >= cabin_low && index <= cabin_high) {
+                componentViewModelRegistry.put(indexString, new CabinViewModel(path, indexString));
+            } else if (index >= cargo_bay_low && index <= cargo_bay_high) {
+                componentViewModelRegistry.put(indexString, new CargoBayViewModel(path, indexString));
+            } else if (index >= red_cargo_bay_low && index <= red_cargo_bay_high) {
+                componentViewModelRegistry.put(indexString, new CargoBayViewModel(path, indexString));
+            } else if (index >= cannon_low && index <= cannon_high) {
+                componentViewModelRegistry.put(indexString, new CannonViewModel(path, indexString));
+            } else if (index >= engine_low && index <= engine_high) {
+                componentViewModelRegistry.put(indexString, new EngineViewModel(path, indexString));
+            } else if (index == red_starter || index == yellow_starter || index == green_starter || index == blue_starter) {
+                componentViewModelRegistry.put(indexString, new CabinViewModel(path, indexString));
+            } else if (index >= structural_low && index <= structural_high) {
+                componentViewModelRegistry.put(indexString, new StructuralModuleViewModel(path, indexString));
+            } else {
+                componentViewModelRegistry.put(indexString, new ShieldViewModel(path, indexString));
+            }
+
+
+        }
+
+    }
+}

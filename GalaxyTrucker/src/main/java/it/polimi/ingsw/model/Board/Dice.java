@@ -29,6 +29,13 @@ public class Dice implements Serializable, DtoTransformingCloneable {
         secondDice = new ConcreteDice();
     }
 
+    public ConcreteDice getFirstDice() {
+        return firstDice;
+    }
+
+    public ConcreteDice getSecondDice() {
+        return secondDice;
+    }
 
     /**
      * Rolls both dice, generating new random values for each.
@@ -68,5 +75,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
             throw new RuntimeException();
         }
     }
+
+
 
 }

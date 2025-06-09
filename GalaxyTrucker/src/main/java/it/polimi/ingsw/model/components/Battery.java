@@ -1,7 +1,7 @@
 package it.polimi.ingsw.model.components;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
-import it.polimi.ingsw.view.tui.PrintVisitor;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.Serializable;
