@@ -73,7 +73,7 @@ public class SocketServer implements VIrtualServerSocket {
      * in the list of disconnected players, otherwise sends the reconnection command to the game controller.
      *
      * @param inputCommand the command containing player information
-     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client view
+     * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client client
      */
     public void reconnect(InputCommand inputCommand, SocketClientHandler client) {
         String sender = inputCommand.getSender();
@@ -228,7 +228,7 @@ public class SocketServer implements VIrtualServerSocket {
     /**
      * Sends an update to the specified receiver using the provided messageBean.
      * The method checks the internal mapping for the associated VirtualViewRMI instance
-     * of the receiver, and if found, forwards the update to the view model.
+     * of the receiver, and if found, forwards the update to the client model.
      *
      * @param messageBean the message to be sent
      */
@@ -259,7 +259,7 @@ public class SocketServer implements VIrtualServerSocket {
                     if (myExecutor != null) myExecutor.shutdownNow();
                 }
             }
-            // If the client's view was found, send the disconnection message.
+            // If the client's client was found, send the disconnection message.
             if (handler2 != null) {
                 try {
                     handler2.updateViewModel(messageBean);
@@ -284,7 +284,7 @@ public class SocketServer implements VIrtualServerSocket {
                 } catch (IOException e) {
                     // If sending fails, the client has crashed.
                     //No further crash handling is needed, this task is executed by the PingThread
-                    logger.debug("Player not found in the view map");
+                    logger.debug("Player not found in the client map");
                 }
             }
         }

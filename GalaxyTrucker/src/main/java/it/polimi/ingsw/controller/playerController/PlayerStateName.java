@@ -13,14 +13,14 @@ import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.view.lightplayerstate.LightPlayerState;
+import it.polimi.ingsw.client.tui.TUIClientController;
 
 import java.io.Serializable;
 
 /**
  * Enum representing various states a player can be in within the application.
  * Each enum value corresponds to a specific state and provides a method to
- * create an instance of the respective {@link LightPlayerState}.
+ * create an instance of the respective {@link TUIClientController}.
  */
 public enum PlayerStateName implements Serializable {
 

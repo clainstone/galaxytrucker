@@ -7,7 +7,7 @@ import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.view.tui.PrintVisitor;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.ArrayList;

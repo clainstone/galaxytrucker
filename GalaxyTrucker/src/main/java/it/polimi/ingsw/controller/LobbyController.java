@@ -6,7 +6,7 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.lobby.Lobby;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
-import it.polimi.ingsw.view.tui.CommandName;
+import it.polimi.ingsw.client.tui.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.messages;
 
-import it.polimi.ingsw.view.tui.CommandName;
+import it.polimi.ingsw.client.tui.CommandName;
 
 import java.io.Serializable;
 import java.util.ArrayList;

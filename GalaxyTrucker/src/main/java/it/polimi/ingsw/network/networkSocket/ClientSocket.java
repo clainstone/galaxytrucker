@@ -1,13 +1,10 @@
 package it.polimi.ingsw.network.networkSocket;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.client.tui.MainTUI;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.view.PlayerView;
-import it.polimi.ingsw.view.tui.CommandName;
-import it.polimi.ingsw.view.tui.TUIPlayerView;
+import it.polimi.ingsw.client.PlayerView;
 
 import java.io.*;
 import java.net.Socket;
@@ -42,7 +39,7 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
 
-    public ClientSocket(TUIPlayerView view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
+    public ClientSocket(MainTUI view, String SOCKET_IP, int SOCKET_PORT) throws IOException {
 
         this.playerView = view;
 

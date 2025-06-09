@@ -7,8 +7,8 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.view.CommandRegistry;
-import it.polimi.ingsw.view.ViewModelUpdater;
+import it.polimi.ingsw.client.CommandRegistry;
+import it.polimi.ingsw.client.ViewModelUpdater;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 
@@ -49,7 +49,7 @@ public class MessageBean implements Serializable {
     private ShipComponent leftComponent;
     private GameContextBean gameContextBean;
 
-    //This is used to trigger timer in the view
+    //This is used to trigger timer in the client
     private Boolean triggerTimer;
 
     //This is used in UI logic

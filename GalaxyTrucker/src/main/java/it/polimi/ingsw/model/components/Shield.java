@@ -2,7 +2,7 @@ package it.polimi.ingsw.model.components;
 
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
-import it.polimi.ingsw.view.tui.PrintVisitor;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 import java.io.Serializable;
 import java.util.ArrayList;

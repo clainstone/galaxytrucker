@@ -7,8 +7,8 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.view.CommandDefinition;
-import it.polimi.ingsw.view.tui.CommandName;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.tui.CommandName;
 
 /**
  * The ActivatingCannonsState class represents a specific state in a player's turn where the player is allowed

@@ -2,15 +2,13 @@ package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.view.PlayerView;
+import it.polimi.ingsw.client.PlayerView;
 
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.function.Consumer;
 
 public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Serializable {
     private final PlayerView playerView;
@@ -50,9 +48,9 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     /**
-     * Updates the view model with the provided message. This method submits
+     * Updates the client model with the provided message. This method submits
      * the update task to an executor service for asynchronous execution.
-     * @param message the {@link MessageBean} containing the data to update the view model
+     * @param message the {@link MessageBean} containing the data to update the client model
      * @throws RemoteException if there is a communication-related exception during the execution
      */
     @Override

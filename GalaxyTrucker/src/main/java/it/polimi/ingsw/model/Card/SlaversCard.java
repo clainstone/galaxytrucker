@@ -5,9 +5,7 @@ import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.SlaversCardDTO;
-import it.polimi.ingsw.view.tui.PrintVisitor;
-
-import java.io.Serializable;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 
 /**Represents the slavers Card
  * @author Alessandro Palliccia
