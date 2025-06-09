@@ -30,9 +30,13 @@ public class MainTUI {
         Scanner scan = new Scanner(System.in);
         while (true) {
             String string = scan.nextLine();
+            TUIClientController.clearScreen();
             if(string.equals("POISON")) break;
-            synchronized (LocalModel.getInstance()) {
-                TUIClientController.getInstance().acceptCommand(string);
+            else if(string.equals("clear")) TUIClientController.clearScreen();
+            else {
+                synchronized (LocalModel.getInstance()) {
+                    TUIClientController.getInstance().acceptCommand(string);
+                }
             }
         }
     }

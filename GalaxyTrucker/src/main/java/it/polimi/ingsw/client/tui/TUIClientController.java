@@ -13,10 +13,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Random;
-import java.util.Scanner;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -331,8 +328,9 @@ public class TUIClientController implements ClientController {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
             String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
-            int choice = scanner.nextInt();
+
             try {
+                int choice = scanner.nextInt();
                 if (choice == 1) {
                     networkManager.updateNetworkTechnology(NetworkTechnology.RMI);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
@@ -348,6 +346,9 @@ public class TUIClientController implements ClientController {
             catch (NotBoundException | IOException e){
                 playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
                 showError("Network error");
+            }
+            catch (NoSuchElementException e){
+                showError("Please enter a number");
             }
         } else {
             showError("You can't decide network technology now");
@@ -369,6 +370,7 @@ public class TUIClientController implements ClientController {
         //Renders the current client only if the server sends back an id correlated to a previous request, or
         //if the server assigned a new state to the player
         if (messageID != null || playerStateName != null) {
+            clearScreen();
             draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
         }
     }
@@ -390,6 +392,25 @@ public class TUIClientController implements ClientController {
     @Override
     public void notifyError(String text) {
 
+    }
+
+    public static void clearScreen() {
+        try {
+            //Windows compatibility
+            if (System.getProperty("os.name").contains("Windows")) {
+
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+            }
+            //Unix-like compatibility
+            else {
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
+            }
+        } catch (IOException | InterruptedException e) {
+
+            System.err.println("Errore durante la pulizia della console: " + e.getMessage());
+        }
     }
 
 }
