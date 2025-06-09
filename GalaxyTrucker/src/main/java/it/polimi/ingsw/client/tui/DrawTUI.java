@@ -558,7 +558,7 @@ public class DrawTUI{
 
             //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
             if(lightPlayers.size() < totalPlayers) {
-                output.append(printStartingFlightBoard(viewModel.getGame().getIsTrial()));
+                output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
 
                 if(!lightPlayers.isEmpty()) {
 
