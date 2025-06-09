@@ -98,6 +98,9 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.DECIDED_GAME, "decided to play a %s with %d players");
         FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_LOBBY, "disconnected from this lobby");
 
+        //-----Server specific templates-----
+        FORMATTED_TEMPLATES.put(EventType.SERVER_ERROR, "Error connecting to the server, try again");
+        FORMATTED_TEMPLATES.put(EventType.SERVER_OFFLINE, "Server is offline, try again");
 
 
 

@@ -28,6 +28,10 @@ public class GameViewModel {
     private static final Map<String, PlayerViewModel> playerViewModelRegistry = new HashMap<>();
 
 
+    private GameViewModel(){
+
+    }
+
     public static void start() {
         FlightBoardViewModel.start();
     }
@@ -44,6 +48,11 @@ public class GameViewModel {
     public static BooleanProperty isTrialProperty() {
         return isTrial;
     }
+
+    public static void setIsTrial(boolean trial){
+        isTrial.set(trial);
+    }
+
 
 
     public static void updateFromModel(Game model) {

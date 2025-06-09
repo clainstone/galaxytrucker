@@ -7,10 +7,7 @@ import it.polimi.ingsw.view.gui.utils.CardPicLoader;
 import it.polimi.ingsw.view.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.view.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.view.gui.viewmodel.deck.SmallDeckViewModel;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.*;
 import javafx.beans.value.ObservableObjectValue;
 
 import java.util.HashMap;
@@ -18,9 +15,12 @@ import java.util.Map;
 
 public class FlightBoardViewModel {
 
-    private static final ObjectProperty<DiceViewModel> dice = new SimpleObjectProperty<>(new DiceViewModel());
-    private static final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
+    private static final String levelOneBoardPath = "graphic/cardboard/cardboard-3.png";
+    private static final String levelTwoBoardPath = "graphic/cardboard/cardboard-5.png";
 
+    private static final StringProperty imagePath = new SimpleStringProperty();
+
+    private static final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
     private static final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
     private static final ObjectProperty<SmallDeckViewModel> secondObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
     private static final ObjectProperty<SmallDeckViewModel> thirdObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
@@ -29,6 +29,9 @@ public class FlightBoardViewModel {
 
     private static final Map<String, CardViewModel> cardsViewModelRegistry = new HashMap<>();
 
+    private FlightBoardViewModel(){
+
+    }
 
     public static void start() {
         initializeMappings();
@@ -61,10 +64,6 @@ public class FlightBoardViewModel {
         return gameObservableDeck;
     }
 
-    public static ObjectProperty<DiceViewModel> diceProperty() {
-        return dice;
-    }
-
     public static BooleanProperty isTrialRunFlightBoardProperty() {
         return isTrialRunFlightBoard;
     }
@@ -72,7 +71,7 @@ public class FlightBoardViewModel {
 
     public static void updateFromModel(FlightBoard model) {
         // Update nested ViewModels
-        dice.get().updateFromModel(model.getDice());
+        DiceViewModel.updateFromModel(model.getDice());
         FlightRouteViewModel.updateFromModel(model.getFlightRoute());
 
         // Update static ComponentPoolViewModel
@@ -85,6 +84,13 @@ public class FlightBoardViewModel {
 
         // Update direct properties
         isTrialRunFlightBoard.set(model.getIsTrialRunFlightBoard());
+
+        if(imagePath.get()==null){
+            if(model.getIsTrialRunFlightBoard()){
+                imagePath.set(levelOneBoardPath);
+            }
+            else imagePath.set(levelTwoBoardPath);
+        }
     }
 
     public static CardViewModel getAndUpdateViewModel(Card model) {
@@ -92,6 +98,10 @@ public class FlightBoardViewModel {
         CardViewModel vm = cardsViewModelRegistry.get(id);
         vm.updateOnceFromModel(model);
         return vm;
+    }
+
+    public static CardViewModel getViewModel(String id) {
+        return cardsViewModelRegistry.get(id);
     }
 
     private static void initializeMappings() {

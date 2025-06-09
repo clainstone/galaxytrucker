@@ -1,0 +1,10 @@
+package it.polimi.ingsw.view.gui.panes.ship;
+
+import javafx.scene.layout.VBox;
+
+public class ShipGridPane extends VBox {
+
+    public ShipGridPane() {
+
+    }
+}

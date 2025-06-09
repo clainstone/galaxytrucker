@@ -42,6 +42,10 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
         return cardsProperty;
     }
 
+    public void setCardsProperty(ListProperty<CardViewModel> property){
+        this.cardsProperty.set(property);
+    }
+
     @Override
     public void updateFromModel(SmallDeck model) {
         updateObservableList(cardsProperty, model.getCards());

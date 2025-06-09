@@ -2,10 +2,8 @@ package it.polimi.ingsw.view.gui.viewmodel.board;
 
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Board.LightPlayer;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ListProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleListProperty;
+import it.polimi.ingsw.view.gui.viewmodel.game.GameViewModel;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -13,6 +11,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FlightRouteViewModel  {
+
+    private static final String prefix = "graphic/cardboard";
+
+    private static final String levelOneFlightBoard = prefix + "/cardboard-3.png";
+    private static final String levelTwoFlightBoard = prefix + "/cardboard-5.png";
+
+    private static StringProperty imagePath = new SimpleStringProperty();
+    private static boolean firstTime = true;
 
     private static final IntegerProperty firstStartingPos = new SimpleIntegerProperty();
     private static final IntegerProperty secondStartingPos = new SimpleIntegerProperty();
@@ -25,6 +31,9 @@ public class FlightRouteViewModel  {
     private static final Map<String, LightPlayerViewModel> playerViewModelRegistry = new HashMap<>();
 
 
+    private FlightRouteViewModel() {
+
+    }
 
     public static IntegerProperty firstStartingPosProperty() {
         return firstStartingPos;
@@ -46,6 +55,10 @@ public class FlightRouteViewModel  {
         return maxPos;
     }
 
+    public static StringProperty imagePathProperty() {
+        return imagePath;
+    }
+
     public static ListProperty<LightPlayerViewModel> playersOrderListProperty() {
         return playersOrderList;
     }
@@ -60,6 +73,24 @@ public class FlightRouteViewModel  {
 
         // Update the list of LightPlayerViewModels
         updateObservableList(model.getPlayersOrderList());
+        if(firstTime){
+            if(GameViewModel.isTrialProperty().get()){
+                imagePath.set(levelOneFlightBoard);
+            }
+            else {
+                imagePath.set(levelTwoFlightBoard);
+            }
+            firstTime = false;
+        }
+    }
+
+    public static void setImagePath(){
+        if(GameViewModel.isTrialProperty().get()){
+            imagePath.set(levelOneFlightBoard);
+        }
+        else {
+            imagePath.set(levelTwoFlightBoard);
+        }
     }
 
     /**
