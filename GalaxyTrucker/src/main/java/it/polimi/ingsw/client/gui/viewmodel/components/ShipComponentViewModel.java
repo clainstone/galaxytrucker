@@ -20,7 +20,7 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
     private final BooleanProperty isSoldered = new SimpleBooleanProperty();
     private final BooleanProperty canBePutBack = new SimpleBooleanProperty();
     private final IntegerProperty rotationAngle = new SimpleIntegerProperty();
-    // Specific property to hold the image path, determined by ViewModel logic
+    // Specific property to hold the image path, determined by LocalModel logic
     private final StringProperty imagePath = new SimpleStringProperty();
     private final StringProperty backImagePath = new SimpleStringProperty();
     private ShipComponent componentModel;

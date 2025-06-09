@@ -70,16 +70,16 @@ public class ComponentPoolViewModel  {
 
     /**
      * Retrieves an existing ShipComponentViewModel from the registry.
-     * It then updates the ViewModel's properties from the model.
+     * It then updates the LocalModel's properties from the model.
      *
-     * @param model The ShipComponent model for which to get or create a ViewModel.
+     * @param model The ShipComponent model for which to get or create a LocalModel.
      * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
      */
     public static ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
         String id = model.getId();
         ShipComponentViewModel vm = componentViewModelRegistry.get(id);
 
-        // Always update the ViewModel's properties from the current model state
+        // Always update the LocalModel's properties from the current model state
         vm.updateFromModel(model);
         return vm;
     }

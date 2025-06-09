@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.tui;
 
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.client.DrawCommand;
 

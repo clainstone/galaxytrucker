@@ -5,11 +5,11 @@ import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class MainApp extends Application {
+public class MainGUI extends Application {
 
   private static String[] mainArgs;
 
-    private static final Logger log = LogManager.getLogger(MainApp.class);
+    private static final Logger log = LogManager.getLogger(MainGUI.class);
 
     public static void main(String[] args) {
         mainArgs = args;
@@ -20,7 +20,7 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
         primaryStage.setTitle("Galaxy Trucker");
         try {
-            GameClientController.start(primaryStage, mainArgs[0], Integer.parseInt(mainArgs[1]));
+            GUIClientController.start(primaryStage, mainArgs[0], Integer.parseInt(mainArgs[1]));
             primaryStage.show();
         }
         catch (NumberFormatException e){

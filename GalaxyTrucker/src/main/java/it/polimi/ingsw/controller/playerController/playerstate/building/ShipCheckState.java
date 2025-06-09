@@ -5,7 +5,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 
 /**
  * The ShipCheckState class represents the state of a player when they are checking

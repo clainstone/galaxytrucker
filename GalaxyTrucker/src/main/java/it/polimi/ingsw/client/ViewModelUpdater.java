@@ -3,7 +3,6 @@ package it.polimi.ingsw.client;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
-import it.polimi.ingsw.client.tui.TUIClientController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
@@ -22,12 +21,11 @@ import java.util.NoSuchElementException;
  * with the player's client. It's
  */
 public class ViewModelUpdater {
-    private static Logger logger = LogManager.getLogger(ViewModelUpdater.class);
 
-    private PlayerView playerView;
-    private final ViewModel viewModel;
+    public static ViewModelUpdater instance;
+    private static final Logger logger = LogManager.getLogger(ViewModelUpdater.class);
+    public ClientController clientController;
     private MessageBean messageBean;
-    private TUIClientController TUIClientController;
     private CommandRegistry arrivedCommandRegistry;
     private StatusCode statusCode;
     private Integer messageID;
@@ -35,24 +33,32 @@ public class ViewModelUpdater {
     private String arrivedPrompt;
     private ArrayList<Event> eventsToBeShown;
 
-    public ViewModelUpdater(PlayerView playerView, ViewModel viewModel, MessageBean messageBean, TUIClientController TUIClientController) {
-        this.playerView = playerView;
-        this.viewModel = viewModel;
-        this.messageBean = messageBean;
-        this.TUIClientController = TUIClientController;
+    private ViewModelUpdater(ClientController clientController) {
+        this.clientController = clientController;
     }
 
+    public static ViewModelUpdater getInstance() {
+        if(instance==null) throw new RuntimeException("ViewModelUpdater not initialized");
+        else return instance;
+    }
+
+    public static void start(ClientController clientController) {
+      instance = new ViewModelUpdater(clientController);
+    }
+
+
     /**
-     * Updates various components and synchronized data within the ViewModel.
+     * Updates various components and synchronized data within the LocalModel.
      * This method ensures that all critical aspects of the game state are refreshed
      * by invoking a series of private update operations. The updates include game state,
      * player details, component pool, context information, ships, attribute extractors,
-     * and flight boards. The method is synchronized on the ViewModel to maintain thread safety
+     * and flight boards. The method is synchronized on the LocalModel to maintain thread safety
      * during the update process.
      */
-    public void update() {
+    public void update(MessageBean messageBean) {
+        this.messageBean = messageBean;
         try {
-            synchronized (playerView) {
+            synchronized (LocalModel.getInstance()) {
                 updateAllGame();
                 updatePlayer();
                 updateComponentPool();
@@ -69,8 +75,7 @@ public class ViewModelUpdater {
                 //Used to inspect performances
                 //TUIClientController.getCommandProfiler().profile(messageBean.getMessageId());
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -78,61 +83,58 @@ public class ViewModelUpdater {
     /**
      * Informs the player client to display the help message associated with the player's current state.
      */
-    private void displayUpdate(){
-
-        TUIClientController.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID, eventsToBeShown);
+    private void displayUpdate() {
+        clientController.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID);
     }
 
     /**
-     * Resets the local game model and event registry in the ViewModel if a disconnect action
+     * Resets the local game model and event registry in the LocalModel if a disconnect action
      * is indicated by the MessageBean.
      */
-    private void resetIfDisconnect(){
+    private void resetIfDisconnect() {
 
         //Initialize the local game model and event registry if the disconnect action is indicated by the MessageBean.
-        if(messageBean.getDisconnect()!=null && messageBean.getDisconnect()){
-            viewModel.setGame(null);
-            viewModel.setEventRegistry(new EventRegistry());
+        if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
+            LocalModel.getInstance().setGame(null);
+            LocalModel.getInstance().setEventRegistry(new EventRegistry());
         }
     }
 
     /**
      * Updates the local event registry with the event list coming from the server
      */
-    private void updateEventRegistry(){
+    private void updateEventRegistry() {
         EventRegistry eventRegistry = messageBean.getEventRegistry();
-        if(eventRegistry!=null){
-            viewModel.setEventRegistry(eventRegistry);
+        if (eventRegistry != null) {
+            LocalModel.getInstance().setEventRegistry(eventRegistry);
             return;
         }
         ArrayList<Event> eventList = messageBean.getEventList();
-        if(eventList!=null && !eventList.isEmpty()){
+        if (eventList != null && !eventList.isEmpty()) {
             eventsToBeShown = eventList;
-            EventRegistry localEventRegistry = viewModel.getEventRegistry();
-            if(localEventRegistry==null){
+            EventRegistry localEventRegistry = LocalModel.getInstance().getEventRegistry();
+            if (localEventRegistry == null) {
                 localEventRegistry = new EventRegistry();
-                viewModel.setEventRegistry(localEventRegistry);
+                LocalModel.getInstance().setEventRegistry(localEventRegistry);
 
             }
-            for(Event event: eventsToBeShown){
+            for (Event event : eventsToBeShown) {
                 localEventRegistry.addEvent(event);
             }
 
-        }
-        else eventsToBeShown = null;
+        } else eventsToBeShown = null;
     }
-
 
 
     /**
      * Updates the instance of the local flight board.
      */
     private void updateFlightBoard() {
-        if(viewModel.getGame()!=null) {
+        if (LocalModel.getInstance().getGame() != null) {
             if (messageBean.getFlightBoard() != null) {
                 FlightBoard flightBoard = messageBean.getFlightBoard();
                 flightBoard.toEntity();
-                Game game = viewModel.getGame();
+                Game game = LocalModel.getInstance().getGame();
                 game.setFlightBoard(flightBoard);
             }
         }
@@ -142,9 +144,9 @@ public class ViewModelUpdater {
      * Updates the reference of the local attributeExtractorVisitor.
      */
     private void updateAttributeExtractorVisitor() {
-        if(viewModel.getGame()!=null) {
+        if (LocalModel.getInstance().getGame() != null) {
             if (messageBean.getAttributeExtractorVisitor() != null) {
-                Game game = viewModel.getGame();
+                Game game = LocalModel.getInstance().getGame();
                 game.setAttributeExtractorVisitor(messageBean.getAttributeExtractorVisitor());
             }
         }
@@ -155,13 +157,13 @@ public class ViewModelUpdater {
      * Updates the GameContextBean reference coming from the server-side model.
      */
     private void updateGameContextBean() {
-        if(viewModel.getGame()!=null){
-        GameContextBean gameContextBean = messageBean.getGameContextBean();
-        if (gameContextBean != null) {
-            gameContextBean.toEntity();
-            Game game = viewModel.getGame();
-            game.setGameContextBean(gameContextBean);
-        }
+        if (LocalModel.getInstance().getGame() != null) {
+            GameContextBean gameContextBean = messageBean.getGameContextBean();
+            if (gameContextBean != null) {
+                gameContextBean.toEntity();
+                Game game = LocalModel.getInstance().getGame();
+                game.setGameContextBean(gameContextBean);
+            }
         }
     }
 
@@ -171,7 +173,7 @@ public class ViewModelUpdater {
      * uncovered tiles, covered tiles, and left components.
      */
     private void updateComponentPool() {
-        if(viewModel.getGame()!=null) {
+        if (LocalModel.getInstance().getGame() != null) {
             updateDrawnUncoveredTileAction();
             updateDrawnCoveredTileAction();
             updateLeftTileAction();
@@ -184,7 +186,7 @@ public class ViewModelUpdater {
      */
     private void updateDrawnUncoveredTileAction() {
         if (messageBean.getDrawnUncoveredTile() != null) {
-            Game game = viewModel.getGame();
+            Game game = LocalModel.getInstance().getGame();
             ComponentPool componentPool = game.getComponentPool();
             try {
                 componentPool.removeUncoveredComponent(messageBean.getDrawnUncoveredTile());
@@ -199,7 +201,7 @@ public class ViewModelUpdater {
      */
     private void updateDrawnCoveredTileAction() {
         if (messageBean.getDrawnCoveredTile() != null) {
-            Game game = viewModel.getGame();
+            Game game = LocalModel.getInstance().getGame();
             ComponentPool componentPool = game.getComponentPool();
             try {
                 componentPool.removeCoveredComponent(messageBean.getDrawnCoveredTile());
@@ -217,24 +219,18 @@ public class ViewModelUpdater {
      */
     private void updateLeftTileAction() {
         if (messageBean.getLeftComponent() != null) {
-            Game game = viewModel.getGame();
+            Game game = LocalModel.getInstance().getGame();
             FlightBoard flightBoard = game.getFlightBoard();
             flightBoard.addUncoveredTile(messageBean.getLeftComponent());
         }
     }
-
-
-    /**
-     * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
-     * with the lists of active and defeated players in the game's current state.
-     */
     /**
      * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
      * with the lists of active and defeated players in the game's current state.
      */
     private void updatePlayer() {
-        if (viewModel.getGame() != null && messageBean.getPlayer() != null) {
-            Game game = viewModel.getGame();
+        if (LocalModel.getInstance().getGame() != null && messageBean.getPlayer() != null) {
+            Game game = LocalModel.getInstance().getGame();
             Player updatedPlayer = messageBean.getPlayer();
             updatedPlayer.toEntity();
             ArrayList<Player> activePlayerList = game.getActivePlayerList();
@@ -243,14 +239,14 @@ public class ViewModelUpdater {
             for (int i = 0; i < activePlayerList.size(); i++) {
                 if (activePlayerList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
                     activePlayerList.set(i, updatedPlayer);
-                    game.setActivePlayerList( activePlayerList );
+                    game.setActivePlayerList(activePlayerList);
                     return;
                 }
             }
             for (int i = 0; i < defeatedPlayersList.size(); i++) {
                 if (defeatedPlayersList.get(i).getNickname().equals(updatedPlayer.getNickname())) {
                     defeatedPlayersList.set(i, updatedPlayer);
-                    game.setDefeatedPlayersList( defeatedPlayersList );
+                    game.setDefeatedPlayersList(defeatedPlayersList);
                     return;
                 }
             }
@@ -260,14 +256,14 @@ public class ViewModelUpdater {
 
 
     /**
-     * Updates all the local game state within the ViewModel using the latest game data from the MessageBean.
+     * Updates all the local game state within the LocalModel.getInstance() using the latest game data from the MessageBean.
      * This is commonly used to send data at the beginning of the game or when a player reconnects after a crash.
      */
     private void updateAllGame() {
         if (messageBean.getGame() != null) {
             Game game = messageBean.getGame();
             game.toEntity();
-            viewModel.setGame(game);
+            LocalModel.getInstance().setGame(game);
         }
     }
 
@@ -277,11 +273,10 @@ public class ViewModelUpdater {
      * This method verifies that the receiver of the {@code MessageBean} is not null. If the receiver matches
      * the nickname of the player associated with the {@code PlayerView}, the method updates the player's
      * with his private infos
-     *
      */
     private void singlePlayerUpdate() {
 
-        if (messageBean.getPrivateInfoReceiver()!=null && messageBean.getPrivateInfoReceiver().equals(playerView.getNickname())) {
+        if (messageBean.getPrivateInfoReceiver() != null && messageBean.getPrivateInfoReceiver().equals(clientController.getNickname())) {
 
             //The information in the messageBean is for the player associated with the playerView.
             setPlayerState();
@@ -289,8 +284,7 @@ public class ViewModelUpdater {
             updateCommandRegistry();
             updateStatusCode();
             updateMessageID();
-        }
-        else if(messageBean.getPrivateInfoReceiver()!=null && !messageBean.getPrivateInfoReceiver().equals(playerView.getNickname())){
+        } else if (messageBean.getPrivateInfoReceiver() != null && !messageBean.getPrivateInfoReceiver().equals(clientController.getNickname())) {
 
             //The information in the messageBean is not for the player associated with the playerView.
             this.playerStateName = null;
@@ -300,7 +294,7 @@ public class ViewModelUpdater {
             this.messageID = null;
         }
         //If messageBean.isPromptForAll() returns true all players should see that prompt.
-        if (messageBean.isPromptForAll()!=null && messageBean.isPromptForAll()) {
+        if (messageBean.isPromptForAll() != null && messageBean.isPromptForAll()) {
             updateLastArrivedPrompt();
         }
     }
@@ -311,13 +305,7 @@ public class ViewModelUpdater {
      * saves it in the state variable of this class.
      */
     private void updateLastArrivedPrompt() {
-        String prompt = messageBean.getPrompt();
-        if(prompt!=null){
-            arrivedPrompt = prompt;
-        }
-        else{
-            arrivedPrompt = null;
-        }
+        arrivedPrompt = messageBean.getPrompt();
 
     }
 
@@ -328,10 +316,9 @@ public class ViewModelUpdater {
      */
     private void setPlayerState() {
         PlayerStateName playerStateName = messageBean.getPlayerStateName();
-        if(playerStateName!=null) {
+        if (playerStateName != null) {
             this.playerStateName = messageBean.getPlayerStateName();
-        }
-        else{
+        } else {
             this.playerStateName = null;
         }
     }
@@ -344,13 +331,7 @@ public class ViewModelUpdater {
      * is passed to the {@code TUIClientController} object associated with the player's client.
      */
     private void updateCommandRegistry() {
-        CommandRegistry commandRegistry = messageBean.getCommandRegistry();
-        if(commandRegistry!=null) {
-            arrivedCommandRegistry = commandRegistry;
-        }
-        else{
-            arrivedCommandRegistry = null;
-        }
+        arrivedCommandRegistry = messageBean.getCommandRegistry();
     }
 
 
@@ -358,24 +339,12 @@ public class ViewModelUpdater {
      * Updates the state variable of this class associated with the status code of every player request with the value
      * present in the message bean. If null, let it as null.
      */
-    private void updateStatusCode(){
-        StatusCode statusCode = messageBean.getStatusCode();
-        if(statusCode!=null){
-            this.statusCode = statusCode;
-        }
-        else{
-            this.statusCode = null;
-        }
+    private void updateStatusCode() {
+        this.statusCode = messageBean.getStatusCode();
     }
 
-    private void updateMessageID(){
-        Integer messageID = messageBean.getMessageId();
-        if(messageID!=null){
-            this.messageID = messageID;
-        }
-        else{
-            this.messageID = null;
-        }
+    private void updateMessageID() {
+        this.messageID = messageBean.getMessageId();
     }
 
 

@@ -1,7 +1,5 @@
 package it.polimi.ingsw.client;
 
-import it.polimi.ingsw.client.tui.CommandName;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;

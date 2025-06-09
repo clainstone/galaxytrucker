@@ -1,18 +1,23 @@
 package it.polimi.ingsw.client.gui;
 
+import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.ClientController;
+import it.polimi.ingsw.client.CommandRegistry;
+import it.polimi.ingsw.client.NetworkManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import javafx.stage.Stage;
 
 import java.util.function.Consumer;
 
 
-public class GameClientController {
+public class GUIClientController implements ClientController {
 
     private static Stage primaryStage;
     private static NetworkManager networkManager;
 
-    private GameClientController(){
+    private GUIClientController(){
 
     }
 
@@ -20,7 +25,7 @@ public class GameClientController {
         primaryStage = primary;
         StageManager.start(primaryStage);
         GameViewModel.start();
-        networkManager = new NetworkManager(ip, port);
+       // networkManager = new NetworkManager(ip, port,this);
     }
 
 
@@ -40,9 +45,20 @@ public class GameClientController {
         System.exit(0);
     }
 
-    public static void notifyError(String text){
+    @Override
+    public void notifyError(String text){
 
 
+    }
+
+    @Override
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+
+    }
+
+    @Override
+    public String getNickname() {
+        return "";
     }
 
 }

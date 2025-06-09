@@ -19,7 +19,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 
 import java.util.ArrayList;
 

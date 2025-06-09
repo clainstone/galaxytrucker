@@ -117,9 +117,9 @@ public class FlightRouteViewModel  {
     /**
      * Retrieves an existing LightPlayerViewModel from the registry or creates a new one
      * if it doesn't already exist for the given LightPlayer model.
-     * It then updates the ViewModel's properties from the model.
+     * It then updates the LocalModel's properties from the model.
      *
-     * @param model The LightPlayer model for which to get or create a ViewModel.
+     * @param model The LightPlayer model for which to get or create a LocalModel.
      * @return The corresponding LightPlayerViewModel instance.
      */
     private static LightPlayerViewModel getOrCreateLightPlayerViewModel(LightPlayer model) {
@@ -130,7 +130,7 @@ public class FlightRouteViewModel  {
             vm = new LightPlayerViewModel();
             playerViewModelRegistry.put(playerName, vm);
         }
-        // Always update the ViewModel's properties
+        // Always update the LocalModel's properties
         vm.updateFromModel(model);
         return vm;
     }

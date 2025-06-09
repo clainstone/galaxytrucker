@@ -18,7 +18,7 @@ import java.util.ArrayList;
 /**
  * This class is a Java Bean used to transmit changes and updates to players
  *  All value must be reference type and not primitive type, to
- * check their nullity in the client, in  {@link ViewModelUpdater#update()}}.
+ * check their nullity in the client, in  {@link ViewModelUpdater#update(MessageBean)}}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {

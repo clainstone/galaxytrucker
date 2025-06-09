@@ -3,15 +3,22 @@ package it.polimi.ingsw.client;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventRegistry;
 
-/**
- * Wrapper class for local game instance.
- */
-public class ViewModel {
+
+public class LocalModel {
     private Game game;
     private EventRegistry eventRegistry;
 
-    public ViewModel() {
+    private static LocalModel instance;
+
+    private LocalModel() {
         eventRegistry = new EventRegistry();
+    }
+
+    public static LocalModel getInstance() {
+        if(instance == null) {
+            instance = new LocalModel();
+        }
+        return instance;
     }
 
     public Game getGame() {
@@ -21,7 +28,6 @@ public class ViewModel {
     public void setGame(Game game) {
         this.game = game;
     }
-
 
     public EventRegistry getEventRegistry() {
         return eventRegistry;

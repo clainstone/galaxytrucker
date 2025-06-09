@@ -9,7 +9,7 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 /**
  * Represents the state of a player in the Galaxy Trucker game when they have
  * finished building their ship (or the timer has forced them to stop) and are

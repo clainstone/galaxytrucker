@@ -92,9 +92,9 @@ public class GameViewModel {
     /**
      * Retrieves an existing PlayerViewModel from the registry or creates a new one
      * if it doesn't already exist for the given Player model.
-     * It then updates the ViewModel's properties from the model.
+     * It then updates the LocalModel's properties from the model.
      *
-     * @param model The Player model for which to get or create a ViewModel.
+     * @param model The Player model for which to get or create a LocalModel.
      * @return The corresponding PlayerViewModel instance.
      */
     private static PlayerViewModel getOrCreatePlayerViewModel(Player model) {
@@ -105,7 +105,7 @@ public class GameViewModel {
             vm = new PlayerViewModel();
             playerViewModelRegistry.put(nickname, vm);
         }
-        // Always update the ViewModel's properties
+        // Always update the LocalModel's properties
         vm.updateFromModel(model);
         return vm;
     }

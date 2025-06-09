@@ -29,11 +29,7 @@ import java.util.*;
  * @author Alessandro Palliccia
  * @author Daniele Panza
  */
-public class DrawTUI implements Draw {
-
-    private final PlayerView playerView;
-    private final ViewModel viewModel;
-
+public class DrawTUI{
     //ANSI colors area
     private final String NEWLINE = "\n";
     private final String SPACE = " ";
@@ -89,9 +85,7 @@ public class DrawTUI implements Draw {
     private HashMap<PlayerStateName, DrawCommand> stateDefaultDrawCommands;
 
 
-    public DrawTUI(ViewModel viewModel, PlayerView playerView) {
-        this.viewModel = viewModel;
-        this.playerView = playerView;
+    public DrawTUI() {
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
 
@@ -105,7 +99,6 @@ public class DrawTUI implements Draw {
      *
      * @param error the error message to be displayed
      */
-    @Override
     public void showError(String error) {
         String errorRed = RED + error + RESET;
         updatePlayerView(errorRed);
@@ -117,7 +110,6 @@ public class DrawTUI implements Draw {
      *
      * @param playerStateName the name of the current light player state
      */
-    @Override
     public void renderCurrentState(PlayerStateName playerStateName) {
         if (stateDefaultDrawCommands.containsKey(playerStateName)) {
             DrawCommand defaultCommand = stateDefaultDrawCommands.get(playerStateName);
@@ -135,7 +127,6 @@ public class DrawTUI implements Draw {
      * @param command the input string representing the drawing command to be executed. The string
      *                includes a command name as its first token followed by the attributes.
      */
-    @Override
     public void executeDrawCommand(String command) {
 
         //The control about the presence of the first token is done by the caller
@@ -151,16 +142,7 @@ public class DrawTUI implements Draw {
         updatePlayerView(result);
     }
 
-    /**
-     * Renders the result of the most recent drawing command executed.
-     * This should be called after that a player sent a command to display the last client that he sees.
-     */
-    @Override
-    public void renderLastDrawCommand() {
-        //Utile per la gui non per la tui.
-    }
 
-    @Override
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
         int MAX_EVENTS_TO_PRINT = 20;
@@ -187,9 +169,8 @@ public class DrawTUI implements Draw {
         }
     }
 
-    @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
-                              CommandRegistry localCommandRegistry, StatusCode statusCode, Integer messageID, ArrayList<Event> eventsToBeShown) {
+                              CommandRegistry localCommandRegistry, StatusCode statusCode, Integer messageID) {
 
 
         //First: the help message
@@ -204,18 +185,8 @@ public class DrawTUI implements Draw {
 
     }
 
-
-    private void printEvents(ArrayList<Event> events) {
-        if (events != null) {
-            for (Event event : events) {
-                String eventString = drawEvent(event, event.getPlayer());
-                updatePlayerView(eventString);
-            }
-        }
-    }
-
     private StringBuilder printEvents(int numbers) {
-        EventRegistry eventRegistry = viewModel.getEventRegistry();
+        EventRegistry eventRegistry = LocalModel.getInstance().getEventRegistry();
         if (eventRegistry != null) {
             ArrayList<Event> events = eventRegistry.getLastEvents(numbers);
 
@@ -246,8 +217,6 @@ public class DrawTUI implements Draw {
         return builder.toString();
     }
 
-
-    @Override
     public void drawStart() {
         updatePlayerView(printStartLogo());
     }
@@ -257,7 +226,7 @@ public class DrawTUI implements Draw {
      * Sends the output to the playerView
      */
     private void updatePlayerView(String output) {
-        playerView.printOut(output);
+        System.out.println(output);
     }
 
 
@@ -304,7 +273,7 @@ public class DrawTUI implements Draw {
 
     String printRemainingRockets(String attributes) {
         StringBuilder builder = new StringBuilder();
-        ArrayList<RocketColor> rockets = viewModel.getGame().getGameContextBean().getRemainingRocketColor();
+        ArrayList<RocketColor> rockets = LocalModel.getInstance().getGame().getGameContextBean().getRemainingRocketColor();
         if (!rockets.isEmpty()) {
             for (RocketColor rocketColor : rockets) {
                 builder.append(printRocket(rocketColor));
@@ -337,9 +306,9 @@ public class DrawTUI implements Draw {
      * or purple if the player hasn't a rocket assigned
      */
     private String getColor(String player) {
-        if (viewModel.getGame() != null) {
-            ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
-            players.addAll(viewModel.getGame().getDefeatedPlayersList());
+        if (LocalModel.getInstance().getGame() != null) {
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
             for (Player p : players) {
                 if (p.getNickname().equals(player)) {
                     if (p.getRocketColor() != null) {
@@ -366,9 +335,9 @@ public class DrawTUI implements Draw {
     }
 
     String printPlayers(String attributes) {
-        if (viewModel.getGame() != null) {
-            ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
-            players.addAll(viewModel.getGame().getDefeatedPlayersList());
+        if (LocalModel.getInstance().getGame() != null) {
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
             StringBuilder builder = new StringBuilder();
             for (Player player : players) {
                 builder.append(player.getNickname()).append(TAB);
@@ -380,7 +349,7 @@ public class DrawTUI implements Draw {
                     builder.append(CROSS_MARK);
                 }
                 //Mark to indicate what the nickname of the player who started this client is.
-                if (player.getNickname().equals(playerView.getNickname())) builder.append(TAB).append("<-");
+                if (player.getNickname().equals(TUIClientController.getInstance().getNickname())) builder.append(TAB).append("<-");
                 builder.append(NEWLINE);
             }
             return builder.toString();
@@ -438,8 +407,8 @@ public class DrawTUI implements Draw {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
         builder.append("GAME RESULTS:").append(NEWLINE);
-        ArrayList<Player> players = viewModel.getGame().getActivePlayerList();
-        players.addAll(viewModel.getGame().getDefeatedPlayersList());
+        ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+        players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
         for (Player player : players) {
             ScoreBoard scoreBoard = player.getScoreBoard();
             builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor()));
@@ -507,7 +476,7 @@ public class DrawTUI implements Draw {
     }
 
     String printBatteriesToRemove() {
-        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        Player player = LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname());
         int batteriesToRemove = player.getBatteryToBeRemoved();
 
         StringBuilder builder = new StringBuilder();
@@ -519,7 +488,7 @@ public class DrawTUI implements Draw {
     }
 
     String printGoodsToLoad() {
-        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        Player player = LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname());
         ArrayList<Goods> tempGoods = player.getGoodsToLoad();
 
         StringBuilder builder = new StringBuilder();
@@ -544,7 +513,7 @@ public class DrawTUI implements Draw {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
         builder.append("You need to remove ");
-        builder.append(viewModel.getGame().getPlayerByNickname(playerView.getNickname()).getCrewMembersToBeRemoved());
+        builder.append(LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname()).getCrewMembersToBeRemoved());
         builder.append("crew members");
         builder.append(NEWLINE);
         builder.append(RESET);
@@ -553,7 +522,7 @@ public class DrawTUI implements Draw {
     }
 
     String printGoodsToRemove() {
-        Player player = viewModel.getGame().getPlayerByNickname(playerView.getNickname());
+        Player player = LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname());
         ArrayList<Goods> mostValuableGoods = player.getMostValuableGoods();
 
         StringBuilder builder = new StringBuilder();
@@ -578,8 +547,8 @@ public class DrawTUI implements Draw {
     public String printFlightBoard(String attributes) {
         //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore si trova su di quelle
         try {
-            String callerName = playerView.getNickname(); //rilevante per scrivere le distanze relative
-            FlightRoute flightroute = viewModel.getGame().getFlightRoute();
+            String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
+            FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
 
             //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
 
@@ -698,7 +667,7 @@ public class DrawTUI implements Draw {
         StringBuilder[] output = new StringBuilder[5];
 
         try {
-            ArrayList<ShipComponent> uncoveredTiles = viewModel.getGame().getComponentPool().getUncoveredTiles();
+            ArrayList<ShipComponent> uncoveredTiles = LocalModel.getInstance().getGame().getComponentPool().getUncoveredTiles();
             if (uncoveredTiles.isEmpty()) {
                 return "There are no uncovered tiles";
             } else {
@@ -739,7 +708,7 @@ public class DrawTUI implements Draw {
      */
     public String printDeckTop(String attributes) {
         try {
-            Deck deckToBeShown = viewModel.getGame().getFlightBoard().getGameDeck();
+            Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
             Card topCard;
 
             if (deckToBeShown.getCards() != null && deckToBeShown.getCards().size() > 0) {
@@ -908,12 +877,12 @@ public class DrawTUI implements Draw {
 
         try {
             if (attributes == null || attributes.isEmpty()) {
-                playerName = playerView.getNickname();
+                playerName = TUIClientController.getInstance().getNickname();
             } else {
                 playerName = attributes;
             }
 
-            ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
+            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
             for (int i = 0; i < playerList.size(); i++) {
                 if (playerList.get(i).getNickname().equals(playerName)) {
                     return printShipGrid(playerList.get(i).getShip().getShipGrid());
@@ -1152,8 +1121,8 @@ public class DrawTUI implements Draw {
      */
     public String printHand(String attributes) {
         try {
-            String callerName = playerView.getNickname();
-            ArrayList<Player> playerList = viewModel.getGame().getActivePlayerList();
+            String callerName = TUIClientController.getInstance().getNickname();
+            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
             for (int i = 0; i < playerList.size(); i++) {
                 if (playerList.get(i).getNickname().equals(callerName)) {
                     if (playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
@@ -1398,7 +1367,7 @@ public class DrawTUI implements Draw {
      */
     public String printCurrentCard(String attributes) {
         try {
-            Card cardToBePrinted = viewModel.getGame().getGameContextBean().getCurrentCard();
+            Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
             return printSpecificCard(cardToBePrinted);
         } catch (Exception e) {
             e.printStackTrace();

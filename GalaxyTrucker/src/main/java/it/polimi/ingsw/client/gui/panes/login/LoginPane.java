@@ -1,6 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.login;
 
-import it.polimi.ingsw.client.gui.GameClientController;
+import it.polimi.ingsw.client.gui.GUIClientController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -65,7 +65,7 @@ public class LoginPane extends VBox {
         messageLabel = new Label("");
         messageLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 14px;");
 
-        exitButton.setOnMouseClicked(event -> GameClientController.handleExitRequest());
+        exitButton.setOnMouseClicked(event -> GUIClientController.handleExitRequest());
 
         this.getChildren().addAll(titleLabel, inputGrid, exitButton);
     }

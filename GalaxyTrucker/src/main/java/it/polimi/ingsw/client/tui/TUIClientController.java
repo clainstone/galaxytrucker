@@ -1,21 +1,22 @@
 package it.polimi.ingsw.client.tui;
 
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.*;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
-import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
-import it.polimi.ingsw.utils.MyProfiler;
 import it.polimi.ingsw.utils.MyParser;
-import it.polimi.ingsw.client.*;
+import it.polimi.ingsw.utils.MyProfiler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
-import java.rmi.RemoteException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Scanner;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -26,12 +27,14 @@ import java.util.concurrent.atomic.AtomicInteger;
  * for various player states. Almost every of these states has a corresponding state in the server that executes
  * business logic on the remote model.
  */
-public class TUIClientController {
+public class TUIClientController implements ClientController {
+
     private static final Logger logger = LogManager.getLogger(TUIClientController.class);
-    /**
-     * Reference to the used playerView, it can be MainTUI or GUIPlayerView
-     */
-    protected PlayerView playerView;
+    private static TUIClientController instance;
+    private final int START_ID_MAX_VALUE = (int) 10e6;
+    private final NetworkManager networkManager;
+    private String nickname;
+    private DrawTUI draw;
     /**
      * The `localCommandMap` is used for actions or behaviors that deal with updates
      * to the local model or client, which do not require server communication. An
@@ -46,26 +49,17 @@ public class TUIClientController {
     private final CommandRegistry localCommandRegistry;
     private CommandRegistry remoteCommandRegistry;
     /**
-     * Represents an instance of the {@code Draw} interface used within the current player state.
-     */
-    private final Draw draw;
-    /**
      * Name of this state
      */
     private PlayerStateName playerStateName;
-
     /**
      * Auto incrementale message id.
      */
-    private AtomicInteger incrId;
+    private final AtomicInteger incrId;
+    private final MyProfiler commandProfiler;
 
-    private final int START_ID_MAX_VALUE= (int) 10e6;
-
-
-    private MyProfiler commandProfiler;
-
-    public TUIClientController(PlayerView playerView) {
-        this.playerView = playerView;
+    private TUIClientController(String ip, int port) {
+        networkManager = new NetworkManager(ip, port, this);
         localCommandMap = new HashMap<>();
         localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
@@ -73,8 +67,17 @@ public class TUIClientController {
         commandProfiler = new MyProfiler();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
-        this.draw = playerView.getDrawer();
+        this.draw = new DrawTUI();
+        draw.drawStart();
         drawContext();
+    }
+
+    public static TUIClientController getInstance() {
+        return instance;
+    }
+
+    public static void start(String ip, int port) {
+        instance = new TUIClientController(ip, port);
     }
 
     /**
@@ -85,7 +88,7 @@ public class TUIClientController {
     private void initializeLocalCommands() {
         initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
         initializeLocalCommand(new CommandDefinition(CommandName.P, "", "show players in game"), this::executeDrawCommand);
-        //va completata con tutti gli altri comandi di visualizzazione
+        // TODO va completata con tutti gli altri comandi di visualizzazione
 
 
     }
@@ -108,24 +111,24 @@ public class TUIClientController {
             commandName = scanner.next().toUpperCase(Locale.US);
 
             switch (commandName) {
-                case "H" ->{
+                case "H" -> {
                     drawContext();
                     break;
                 }
-                case "DIS" ->{
-                    // Only allow disconnect if not in initial states
+                case "DIS" -> {
+                    //Allow disconnect if not in initial states
                     if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                         disconnect();
                     else showError("You can't execute disconnection command now");
                 }
-                case "CONN" ->{
-                    // Only allow connecting in the CHOOSE_NICKNAME state
+                case "CONN" -> {
+                    //Allow connecting in the CHOOSE_NICKNAME state
                     if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                         showError("You can't execute connection command now");
                     else connect(attributes);
                 }
-                case "RECONN" ->{
-                    // Only allow reconnecting in the CHOOSE_NICKNAME state
+                case "RECONN" -> {
+                    //Allow reconnecting in the CHOOSE_NICKNAME state
                     if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                         showError("You can't execute reconnection command now");
                     else reconnect(attributes);
@@ -142,9 +145,8 @@ public class TUIClientController {
                             if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
                                 // Otherwise, send the command to the server
                                 InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
-                                sendCommand(inputCommand);
-                            }
-                            else{
+                                execute(inputCommand);
+                            } else {
                                 showError("You can't execute this command now");
                             }
                         }
@@ -160,45 +162,6 @@ public class TUIClientController {
             showError("Empty command");
         }
     }
-
-    /**
-     * Determines if the provided string represents a help command.
-     * A help command is identified by the first token in the string being "h".
-     *
-     * @param string the input string to be analyzed, where the first token
-     *               is checked to determine if it matches the help command identifier
-     * @return true if the first token of the input string is "h";
-     * false otherwise
-     */
-    private boolean canProcessHelpCommand(String string) {
-        return string.equals(CommandName.H.toString());
-    }
-
-    /**
-     * Determines if the provided string represents a "disconnect" command.
-     * A "disconnect" command is identified if the string matches the "DIS" command name.
-     *
-     * @param string the input string to be analyzed to check if it corresponds to the "disconnect" command
-     * @return true if the input string matches the "disconnect" command identifier; false otherwise
-     */
-    private boolean canProcessDisconnectCommand(String string) {
-
-        return string.equals(CommandName.DIS.toString());
-    }
-
-    /**
-     * Determines if the provided string represents a "connect" command.
-     * A "connect" command is identified if the string matches the "CONN" command name.
-     *
-     * @param string the input string to be analyzed
-     * @return true if the input string matches the "connect" command identifier;
-     * false otherwise
-     */
-    private boolean canProcessConnectCommand(String string) {
-        return string.equals(CommandName.CONN.toString());
-    }
-
-
     public void drawContext() {
         draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }
@@ -209,14 +172,12 @@ public class TUIClientController {
      *
      * @param command the {@code InputCommand} object representing the command to be sent to the server.
      */
-    private void sendCommand(InputCommand command) throws IOException {
+    private void execute(InputCommand command) throws IOException {
         try {
             //Adds info about the command to the profiler
             commandProfiler.setCommandId(command.getMessageId(), command.getCommand());
-
-            //Sends the command to the server
-            playerView.sendCommand(command);
-        } catch (RemoteException e) {
+            networkManager.execute(command);
+        } catch (NotBoundException e) {
             draw.showError("An error occurred with RMI server");
         }
     }
@@ -225,19 +186,20 @@ public class TUIClientController {
      * Connects the player to the server using a predefined input command.
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
+     *
      * @param attributes the string containing the name of the player
      */
     private void connect(String attributes) throws IOException {
         try {
             Scanner scanner = new Scanner(attributes);
             if (scanner.hasNext()) {
-                String nickname = scanner.next();
-                playerView.setNickname(nickname);
-                playerView.connect(createInputCommand(CommandName.CONN, ""));
+                nickname = scanner.next();
+                InputCommand inputCommand = createInputCommand(CommandName.CONN, "");
+                networkManager.connect(inputCommand);
             } else {
                 showError("Enter your nickname");
             }
-        } catch (RemoteException e) {
+        } catch (NotBoundException | IOException | InterruptedException e) {
             playerStateName = PlayerStateName.CHOOSE_NICKNAME;
             draw.showError("An error occurred connecting to RMI server");
         }
@@ -247,23 +209,22 @@ public class TUIClientController {
      * Reconnects the player to the server using a predefined input command.
      * This method attempts to re-establish a connection by invoking the {@code reconnect} method of the
      * associated {@code PlayerView} instance. When a player reconnects to the server must indicate his name.
+     *
      * @param attributes the string containing the name of the player
      */
     private void reconnect(String attributes) {
         try {
             Scanner scanner = new Scanner(attributes);
             if (scanner.hasNext()) {
-                String nickname = scanner.next();
-                playerView.setNickname(nickname);
-                playerView.reconnect(createInputCommand(CommandName.RECONN, ""));
+                this.nickname = scanner.next();
+                InputCommand inputCommand = createInputCommand(CommandName.RECONN, "");
+                networkManager.reconnect(inputCommand);
             } else {
                 showError("Enter your nickname");
             }
-        } catch (RemoteException e) {
+        } catch (NotBoundException | IOException e) {
             playerStateName = PlayerStateName.CHOOSE_NICKNAME;
             draw.showError("An error occurred reconnecting to RMI server");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -271,23 +232,23 @@ public class TUIClientController {
      * Disconnects the player from the server by invoking the {@code disconnect} method
      * of the associated {@code PlayerView} instance.
      */
-    private void disconnect() throws IOException {
-        try {
-            if(playerStateName.equals(PlayerStateName.END)) {
-                //Resets the client: the player decided to quit after the end of the game
-                ViewModel viewModel = playerView.getViewModel();
-                viewModel.setGame(null);
-                viewModel.setEventRegistry(new EventRegistry());
+    private void disconnect(){
+        if (playerStateName.equals(PlayerStateName.END)) {
+
+            LocalModel.getInstance().setGame(null);
+            LocalModel.getInstance().setEventRegistry(new EventRegistry());
+            resetRemoteCommandRegistry();
+            playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
+            drawContext();
+        } else {
+            try {
+                InputCommand inputCommand = createInputCommand(CommandName.DIS, "");
+                networkManager.disconnect(inputCommand);
                 resetRemoteCommandRegistry();
-                playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
-                drawContext();
             }
-            else {
-                playerView.disconnect(createInputCommand(CommandName.DIS, ""));
-                resetRemoteCommandRegistry();
+            catch (NotBoundException | IOException e){
+                showError("An error occurred disconnecting from server");
             }
-        } catch (RemoteException e) {
-            draw.showError("An error occurred disconnecting from RMI server");
         }
     }
 
@@ -302,7 +263,7 @@ public class TUIClientController {
     private InputCommand createInputCommand(CommandName commandName, String attributes) {
         InputCommand inputCommand = new InputCommand();
         inputCommand.setCommand(commandName);
-        inputCommand.setSender(playerView.getNickname());
+        inputCommand.setSender(nickname);
         inputCommand.setAttributes(attributes);
         inputCommand.setMessageId(incrId.incrementAndGet());
         return inputCommand;
@@ -319,18 +280,8 @@ public class TUIClientController {
      *                          associated with the command to be executed locally.
      */
     private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
-
         localCommandRegistry.addCommand(commandDefinition);
         localCommandMap.put(commandDefinition.getName(), command);
-    }
-
-    /**
-     * Retrieves the Draw instance associated with the current player state.
-     *
-     * @return the Draw object used for rendering and managing display functionality
-     */
-    protected Draw getDrawer() {
-        return draw;
     }
 
     /**
@@ -362,42 +313,11 @@ public class TUIClientController {
     }
 
     /**
-     * Retrieves the name of the current player state.
-     *
-     * @return an instance of {@code PlayerStateName} representing the name of this player state
-     */
-    public PlayerStateName getPlayerStateName() {
-        return playerStateName;
-    }
-
-    /**
-     * Sets the current state name of the player.
-     * If the new state is {@code PlayerStateName.WAIT}, the remote command registry is reset.
-     *
-     * @param playerStateName the {@code PlayerStateName} representing the new state to be assigned to the player
-     */
-    public void setPlayerStateName(PlayerStateName playerStateName) {
-        if (playerStateName.equals(PlayerStateName.WAIT)) resetRemoteCommandRegistry();
-        this.playerStateName = playerStateName;
-    }
-
-    /**
      * Resets the remote command registry by assigning a new {@code CommandRegistry} instance.
      * This is typically called when the player enters the WAIT state.
      */
     private void resetRemoteCommandRegistry() {
         remoteCommandRegistry = new CommandRegistry();
-    }
-
-
-    /**
-     * Sets the remote command registry
-     *
-     * @param remoteCommandRegistry the {@code CommandRegistry} instance
-     *                              to be set as the remote command registry.
-     */
-    public void setRemoteCommandRegistry(CommandRegistry remoteCommandRegistry) {
-        this.remoteCommandRegistry = remoteCommandRegistry;
     }
 
     /**
@@ -410,34 +330,31 @@ public class TUIClientController {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
             String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
+            int choice = scanner.nextInt();
             try {
-                int choice = scanner.nextInt();
                 if (choice == 1) {
-                    playerView.createRMIClient();
-                    playerView.setNetworkTechnology(NetworkTechnology.RMI);
+                    networkManager.updateNetworkTechnology(NetworkTechnology.RMI);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
                     drawContext();
                 } else if (choice == 2) {
-                    playerView.createSocketCLient();
-                    playerView.setNetworkTechnology(NetworkTechnology.SOCKET);
+                    networkManager.updateNetworkTechnology(NetworkTechnology.SOCKET);
                     playerStateName = PlayerStateName.CHOOSE_NICKNAME;
                     drawContext();
                 } else {
                     showError("Please enter 1 or 2");
                 }
-            } catch (NoSuchElementException e) {
-                showError("Invalid input");
-            } catch (RemoteException | NotBoundException e) {
+            }
+            catch (NotBoundException | IOException e){
                 playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
-                showError("Error creating RMI client");
+                showError("Network error");
             }
         } else {
             showError("You can't decide network technology now");
         }
     }
 
-
-    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, ArrayList<Event> eventsToBeShown) {
+    @Override
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
@@ -450,17 +367,28 @@ public class TUIClientController {
         }
         //Renders the current client only if the server sends back an id correlated to a previous request, or
         //if the server assigned a new state to the player
-        if(messageID!=null || playerStateName!=null){
-            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID, eventsToBeShown);
+        if (messageID != null || playerStateName != null) {
+            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
         }
     }
 
     /**
      * Returns the command profiler.
+     *
      * @return the command profiler.
      */
     public MyProfiler getCommandProfiler() {
         return commandProfiler;
+    }
+
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    @Override
+    public void notifyError(String text) {
+
     }
 
 }

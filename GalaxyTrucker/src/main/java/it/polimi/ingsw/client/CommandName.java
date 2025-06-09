@@ -1,4 +1,4 @@
-package it.polimi.ingsw.client.tui;
+package it.polimi.ingsw.client;
 
 import java.io.Serializable;
 

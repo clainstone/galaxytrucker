@@ -11,7 +11,7 @@ import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.tui.CommandName;
+import it.polimi.ingsw.client.CommandName;
 
 /**
  * Represents the state in which a player needs to activate engines of his ship.
