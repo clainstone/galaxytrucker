@@ -8,7 +8,6 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class MainAppTest extends Application {
@@ -19,10 +18,7 @@ public class MainAppTest extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        Pane root = new Pane();
-        root.setPrefSize(AppConstants.PRIMARY_STAGE_WIDTH, AppConstants.PRIMARY_STAGE_HEIGHT);
-        GameViewModel.setIsTrial(false);
-        FlightBoardViewModel.start();
+
         /*
         AlienView firstAlien = new AlienView(AlienColor.PURPLE);
         firstAlien.setLayoutX(150);
@@ -98,40 +94,29 @@ public class MainAppTest extends Application {
         root.getChildren().addAll(smallDeckView);
 
          */
+        StackPane root = new StackPane(); // Usa StackPane direttamente
+        GameViewModel.setIsTrial(false);
+        FlightBoardViewModel.start();
+
         FlightRouteViewModel.setImagePath();
         FlightRoutePane flightRouteView = new FlightRoutePane(null);
 
-
-        root.getChildren().addAll(flightRouteView);
+        root.getChildren().add(flightRouteView);
 
         Scene scene = new Scene(root);
 
-        primaryStage.setOnShown(event -> {
-            flightRouteView.layoutXProperty().bind(
-                    root.widthProperty()
-                            .subtract(flightRouteView.widthProperty())
-                            .divide(2)
-            );
-            flightRouteView.layoutYProperty().bind(
-                    root.heightProperty()
-                            .subtract(flightRouteView.heightProperty())
-                            .divide(2)
-            );
-            System.out.println("Centering bindings applied on stage shown.");
-            System.out.println("Root size: " + root.getWidth() + "x" + root.getHeight());
-            System.out.println("FlightRouteView pref size: " + flightRouteView.getPrefWidth() + "x" + flightRouteView.getPrefHeight());
+        primaryStage.setOnShown((e)->{
+            flightRouteView.onShow();
         });
 
-        flightRouteView.prefWidthProperty().bind(root.widthProperty());
-        flightRouteView.prefHeightProperty().bind(root.heightProperty());
-
         primaryStage.setTitle("Galaxy Trucker");
-        primaryStage.setMinWidth(AppConstants.PRIMARY_STAGE_WIDTH);
-        primaryStage.setMinHeight(AppConstants.PRIMARY_STAGE_HEIGHT);
-
-        scene.setOnDragOver(event -> event.acceptTransferModes(javafx.scene.input.TransferMode.COPY));
+        primaryStage.setWidth(AppConstants.PRIMARY_STAGE_MIN_WIDTH);
+        primaryStage.setHeight(AppConstants.PRIMARY_STAGE_MIN_HEIGHT);
+        primaryStage.setMinWidth(AppConstants.PRIMARY_STAGE_MIN_WIDTH);
+        primaryStage.setMinHeight(AppConstants.PRIMARY_STAGE_MIN_HEIGHT);
 
         primaryStage.setScene(scene);
         primaryStage.show();
+
     }
 }

@@ -40,5 +40,9 @@ public class GameClientController {
         System.exit(0);
     }
 
+    public static void notifyError(String text){
+
+
+    }
 
 }

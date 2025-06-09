@@ -38,6 +38,9 @@ public class CardView extends StackPane {
         backView.fitHeightProperty().bind(frontView.fitHeightProperty());
         backView.preserveRatioProperty().bind(frontView.preserveRatioProperty());
 
+        this.prefWidthProperty().bind(backView.fitWidthProperty());
+        this.prefHeightProperty().bind(backView.fitHeightProperty());
+
 
         Rectangle frontClip = new Rectangle();
         frontClip.widthProperty().bind(this.widthProperty());

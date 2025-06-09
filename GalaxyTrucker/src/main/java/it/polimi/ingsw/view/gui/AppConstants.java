@@ -2,8 +2,8 @@ package it.polimi.ingsw.view.gui;
 
 public class AppConstants {
 
-    public static final int PRIMARY_STAGE_WIDTH = 1920;
-    public static final int PRIMARY_STAGE_HEIGHT = 1080;
+    public static final int PRIMARY_STAGE_MIN_WIDTH = 1920;
+    public static final int PRIMARY_STAGE_MIN_HEIGHT = 1080;
 
     public static final int GOODS_WIDTH = 30;
     public static final int GOODS_HEIGTH = 30;

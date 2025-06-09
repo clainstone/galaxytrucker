@@ -13,24 +13,27 @@ import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 
 import java.util.HashMap;
 
-public class FlightRoutePane extends Pane {
-
-
+public class FlightRoutePane extends StackPane{
 
     private final HashMap<Integer, RocketPositionPane> rocketPositionPanes = new HashMap<>();
     private final ImageView imageView;
-    private final AnchorPane overlayPane;
+    private final Pane overlayPane;
+    private Image backGroundImage;
+    private ImageView backGroundImageView;
+    private Pane itemsPane;
     private double scaleFactor;
     private HBox rocketsStart;
+
+    private StackPane boardContainer;
 
     private SmallDeckView gameDeck;
     private SmallDeckView firstDeck;
@@ -41,24 +44,48 @@ public class FlightRoutePane extends Pane {
 
     public FlightRoutePane(FlightRouteViewModel model) {
 
-        Image backGroundImage = new Image(AppConstants.BACKGROUND_PATH);
-        ImageView backGroundImageView = new ImageView(backGroundImage);
+        this.setBackground(Background.EMPTY);
+        this.setPickOnBounds(false);
+
+        backGroundImage = new Image(AppConstants.BACKGROUND_PATH);
+        backGroundImageView = new ImageView(backGroundImage);
+        backGroundImageView.setMouseTransparent(true);
 
         Image image = new Image(FlightRouteViewModel.imagePathProperty().get());
         imageView = new ImageView(image);
         imageView.setPreserveRatio(true);
-        imageView.setSmooth(true);
-        imageView.setCache(true);
-        imageView.setFitWidth(AppConstants.FLIGHTROUTE_WIDTH);
-        scaleFactor = AppConstants.FLIGHTROUTE_WIDTH / image.getWidth();
+        imageView.setFitWidth(image.getWidth()*1.3);
+        imageView.setFitHeight(image.getHeight()*1.3);
+        imageView.setMouseTransparent(true);
 
-        overlayPane = new AnchorPane();
+        overlayPane = new Pane();
+        overlayPane.minWidthProperty().bind(imageView.fitWidthProperty());
+        overlayPane.maxWidthProperty().bind(imageView.fitWidthProperty());
+        overlayPane.minHeightProperty().bind(imageView.fitHeightProperty());
+        overlayPane.maxHeightProperty().bind(imageView.fitHeightProperty());
         overlayPane.setPickOnBounds(false);
 
-        overlayPane.prefWidthProperty().bind(this.widthProperty());
-        overlayPane.prefHeightProperty().bind(this.heightProperty());
 
-        this.getChildren().addAll(backGroundImageView,imageView, overlayPane);
+        // Assicurati che il background si adatti alle dimensioni del contenitore
+        backGroundImageView.fitWidthProperty().bind(this.widthProperty());
+        backGroundImageView.fitHeightProperty().bind(this.heightProperty());
+        backGroundImageView.setPreserveRatio(false); // Per riempire completamente
+
+
+
+        this.getChildren().addAll(backGroundImageView, imageView, overlayPane);
+
+    }
+
+    public void onShow(){
+
+
+        scaleFactor = imageView.getFitWidth()/imageView.getImage().getWidth();
+
+        System.out.println(overlayPane.widthProperty());
+        System.out.println(overlayPane.heightProperty());
+
+
 
 
         createRocketPositionPanes();
@@ -161,11 +188,14 @@ public class FlightRoutePane extends Pane {
         cardList.get().add(card3);
 
         SmallDeckViewModel model = new SmallDeckViewModel();
+        model.setCardsProperty(cardList);
         SmallDeckView smallDeckView = new SmallDeckView(model);
-        smallDeckView.setLayoutX(145 * scaleFactor);
-        smallDeckView.setLayoutY(497 * scaleFactor);
-        smallDeckView.setRotate(45);
+        smallDeckView.setTranslateX(114);
+        smallDeckView.setTranslateY(657);
+        smallDeckView.setRotate(35);
+        smallDeckView.setPickOnBounds(false);
         overlayPane.getChildren().add(smallDeckView);
+
 
 
     }

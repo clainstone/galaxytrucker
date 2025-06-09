@@ -4,6 +4,7 @@ import it.polimi.ingsw.view.gui.panes.card.CardView;
 import it.polimi.ingsw.view.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.view.gui.viewmodel.deck.SmallDeckViewModel;
 import javafx.scene.Node;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.StackPane;
 
 import java.util.ListIterator;
@@ -17,20 +18,22 @@ public class SmallDeckView extends StackPane {
 
     public SmallDeckView(SmallDeckViewModel model) {
         this.model = model;
-
+        this.setPickOnBounds(false);
+        this.setBackground(Background.EMPTY);
         ListIterator<CardViewModel> iterator = model.cardsProperty().get().listIterator(model.cardsProperty().get().size());
         while (iterator.hasPrevious()) {
             CardViewModel card = iterator.previous();
             CardView cardView = new CardView(card);
-
             //TODO remove this
             cardView.setShowFront(true);
-
+            cardView.prefWidthProperty().bind(this.widthProperty());
+            cardView.prefHeightProperty().bind(this.heightProperty());
             this.getChildren().add(cardView);
         }
 
         this.setOnMouseClicked((e) -> {
             moveTopCardBottom();
+            e.consume();
         });
     }
 
