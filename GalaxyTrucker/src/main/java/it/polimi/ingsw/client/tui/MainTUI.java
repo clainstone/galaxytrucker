@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.tui;
 
 
+import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.ViewModelUpdater;
 
 import java.io.IOException;
@@ -30,7 +31,7 @@ public class MainTUI {
         while (true) {
             String string = scan.nextLine();
             if(string.equals("POISON")) break;
-            synchronized (this) {
+            synchronized (LocalModel.getInstance()) {
                 TUIClientController.getInstance().acceptCommand(string);
             }
         }
