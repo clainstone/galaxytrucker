@@ -569,23 +569,78 @@ public class DrawTUI{
             String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
             FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            ArrayList<Player> deadPlayers = LocalModel.getInstance().getGame().getDefeatedPlayersList();
-            int totalPlayers = activePlayers.size() + deadPlayers.size();
+            int totalPlayers = activePlayers.size();
             StringBuilder output = new StringBuilder();
-
             ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
             //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
             if(lightPlayers.size() < totalPlayers) {
+                String[] rocketsInOrder = new String[4];
+
+                //inizialmente le posizioni le considero tutte vuote
+                for(int i = 0; i < rocketsInOrder.length; i++) {
+                    rocketsInOrder[i] = " ";
+                }
+
                 output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
 
+                //Se ci sono dei giocatori che hanno già piazzato il razzo, allora inserisco il loro razzo dentro rocketsInOrder
                 if(!lightPlayers.isEmpty()) {
+                    ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
 
+                    while(lightPlayerIterator.hasPrevious()) {
+                        LightPlayer lightPlayer = lightPlayerIterator.previous();
+                        int playerPosition = lightPlayer.getPlayerPos();
+                        String color = getColor(lightPlayer.getPlayerName());
+                        RocketColor rocketColor = RocketColor.valueOf(color);
 
-                 //   getColor() per prendere il colore del razzetto (dando in input il nome del giocatore)
-                 //   printRocket() per ricevere i razzetti, pronti alla stampa (dando in input il colore)
+                        rocketsInOrder[playerPosition] = printRocket(rocketColor);
+                    }
                 }
-                //ORA VANNO AGGIUNTI I RAZZETTI COLORATI, SE CI SONO DEI GIOCATORI GIà POSIZIONATI
+
+                if(LocalModel.getInstance().getGame().getIsTrial()) {
+                    output.append(rocketsInOrder[0]);
+
+                    for(int i = 1; i < 10; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[1]);
+
+                    for(int i = 1; i < 10; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[2]);
+
+                    for(int i = 1; i < 21; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[3]);
+                    output.append(NEWLINE);
+                } else {
+                    output.append(rocketsInOrder[0]);
+
+                    for(int i = 1; i < 10; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[1]);
+
+                    for(int i = 1; i < 21; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[2]);
+
+                    for(int i = 1; i < 32; i++) {
+                        output.append(SPACE);
+                    }
+
+                    output.append(rocketsInOrder[3]);
+                    output.append(NEWLINE);
+                }
             } else {
                 //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
 
