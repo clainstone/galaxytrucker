@@ -135,7 +135,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         }
         ShipComponent component = coveredTiles.get(new Random().nextInt(coveredTiles.size()));
         coveredTiles.remove(component);
-        uncoveredTiles.add(component);
         return component;
     }
     /**
