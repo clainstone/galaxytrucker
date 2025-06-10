@@ -86,6 +86,7 @@ public class TUIClientController implements ClientController {
         initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
         initializeLocalCommand(new CommandDefinition(CommandName.P, "", "show players in game"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"), this::executeDrawCommand);
+        initializeLocalCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"), this::executeDrawCommand);
         // TODO va completata con tutti gli altri comandi di visualizzazione
 
 

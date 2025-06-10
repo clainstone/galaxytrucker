@@ -107,8 +107,8 @@ public enum CommandName implements Serializable {
     Q,
 
     //Show uncovered tiles
-    UN
+    UN,
 
-
-
+    //Show flight board
+    BOARD
 }

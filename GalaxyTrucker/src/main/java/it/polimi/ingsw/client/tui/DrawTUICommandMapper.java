@@ -70,9 +70,9 @@ public class DrawTUICommandMapper {
 
     private void mapCommands(){
 
-
         grantCommand(CommandName.P, drawTUI::printPlayers);
         grantCommand(CommandName.UN, drawTUI::printUncoveredTiles);
+        grantCommand(CommandName.BOARD, drawTUI::printFlightBoard);
         //Other mappings for every local command
 
     }

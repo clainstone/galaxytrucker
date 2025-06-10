@@ -90,11 +90,20 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
 
         // the first player that has finished to build can either choose to be in the last position
         int effectivePositionChosen;
-        if (positionChosen == 1)
-            effectivePositionChosen = firstStartingPos; //if the player has chosen to be the first then he occupies the 0 position in the grid
-        else if (positionChosen == 2) effectivePositionChosen = secondStartingPos;
-        else if (positionChosen == 3) effectivePositionChosen = thirdStartingPos;
-        else effectivePositionChosen = fourthStartingPos;
+        switch(positionChosen) {
+            case 1:
+                effectivePositionChosen = firstStartingPos; //if the player has chosen to be the first then he occupies the 0 position in the grid
+                break;
+            case 2:
+                effectivePositionChosen = secondStartingPos;
+                break;
+            case 3:
+                effectivePositionChosen = thirdStartingPos;
+                break;
+            default:
+                effectivePositionChosen = fourthStartingPos;
+                break;
+        }
         if (!findPositionConflicts(effectivePositionChosen)) {
             playersOrderList.add(new LightPlayer(nick, effectivePositionChosen));
             playersOrderList.sort(new PositionComparator());

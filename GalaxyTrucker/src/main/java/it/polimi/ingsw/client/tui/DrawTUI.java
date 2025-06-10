@@ -591,6 +591,19 @@ public class DrawTUI{
                     while(lightPlayerIterator.hasPrevious()) {
                         LightPlayer lightPlayer = lightPlayerIterator.previous();
                         int playerPosition = lightPlayer.getPlayerPos();
+
+                        if(playerPosition == flightroute.getFirstStartingPos()) {
+                            playerPosition = 3;
+                        } else if(playerPosition == flightroute.getSecondStartingPos()) {
+                            playerPosition = 2;
+                        } else if(playerPosition == flightroute.getThirdStartingPos()) {
+                            playerPosition = 1;
+                        } else if(playerPosition == flightroute.getFourthStartingPos()) {
+                            playerPosition = 0;
+                        } else {
+                            throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
+                        }
+
                         String color = getColor(lightPlayer.getPlayerName());
                         RocketColor rocketColor = RocketColor.valueOf(color);
 
@@ -643,14 +656,10 @@ public class DrawTUI{
                 }
             } else {
                 //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
-
+                throw new RuntimeException("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
             }
 
             return output.toString();
-
-
-
-
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing flightboard");
