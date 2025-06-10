@@ -61,12 +61,12 @@ public class DrawTUI{
     private final String PLANET2 = "O";
     private final String PLANET3 = "0";
     private final String PLANET4 = "*";
-    private final String SMALL_FIRE = "s ";
-    private final String BIG_FIRE = "S ";
-    private final String SMALL_METEOR = "m ";
-    private final String BIG_METEOR = "M ";
-    private final String ALIEN = "A ";
-    private final String ASTRONAUT = "H ";
+    private final String SMALL_FIRE = " s";
+    private final String BIG_FIRE = " S";
+    private final String SMALL_METEOR = " m";
+    private final String BIG_METEOR = " M";
+    private final String ALIEN = " A";
+    private final String ASTRONAUT = " H";
     private final String TROPHY = "\uE131";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
@@ -293,6 +293,20 @@ public class DrawTUI{
             case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
             case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
             case null -> builder.append(CROSS_MARK).append(TAB);
+        }
+        return builder.toString();
+
+    }
+
+    private String printRocketNoTab(RocketColor rocketColor) {
+
+        StringBuilder builder = new StringBuilder();
+        switch (rocketColor) {
+            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET);
+            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET);
+            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET);
+            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET);
+            case null -> builder.append(CROSS_MARK);
         }
         return builder.toString();
 
@@ -579,7 +593,7 @@ public class DrawTUI{
 
                 //inizialmente le posizioni le considero tutte vuote
                 for(int i = 0; i < rocketsInOrder.length; i++) {
-                    rocketsInOrder[i] = " ";
+                    rocketsInOrder[i] = SPACE;
                 }
 
                 output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
@@ -605,28 +619,48 @@ public class DrawTUI{
                         }
 
                         String color = getColor(lightPlayer.getPlayerName());
+
+                        switch(color) {
+                            case RED:
+                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.RED);
+                                break;
+                            case GREEN:
+                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.GREEN);
+                                break;
+                            case BLUE:
+                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.BLUE);
+                                break;
+                            case YELLOW:
+                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.YELLOW);
+                                break;
+                            default:
+                                throw new RuntimeException("Player has no correct Rocketcolor");
+                        }
+                        /*
                         RocketColor rocketColor = RocketColor.valueOf(color);
 
-                        rocketsInOrder[playerPosition] = printRocket(rocketColor);
+                        rocketsInOrder[playerPosition] = printRocketNoTab(rocketColor);
+
+                         */
                     }
                 }
 
                 if(LocalModel.getInstance().getGame().getIsTrial()) {
                     output.append(rocketsInOrder[0]);
 
-                    for(int i = 1; i < 10; i++) {
+                    for(int i = 0; i < 10; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[1]);
 
-                    for(int i = 1; i < 10; i++) {
+                    for(int i = 0; i < 10; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[2]);
 
-                    for(int i = 1; i < 21; i++) {
+                    for(int i = 0; i < 21; i++) {
                         output.append(SPACE);
                     }
 
@@ -635,19 +669,19 @@ public class DrawTUI{
                 } else {
                     output.append(rocketsInOrder[0]);
 
-                    for(int i = 1; i < 10; i++) {
+                    for(int i = 0; i < 10; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[1]);
 
-                    for(int i = 1; i < 21; i++) {
+                    for(int i = 0; i < 21; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[2]);
 
-                    for(int i = 1; i < 32; i++) {
+                    for(int i = 0; i < 32; i++) {
                         output.append(SPACE);
                     }
 

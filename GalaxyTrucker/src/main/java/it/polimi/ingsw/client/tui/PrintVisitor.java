@@ -44,12 +44,12 @@ public class PrintVisitor {
     private final String PLANET2 = "O";
     private final String PLANET3 = "0";
     private final String PLANET4 = "*";
-    private final String SMALL_FIRE = "s ";
-    private final String BIG_FIRE = "S ";
-    private final String SMALL_METEOR = "m ";
-    private final String BIG_METEOR = "M ";
-    private final String ALIEN = "A ";
-    private final String ASTRONAUT = "H ";
+    private final String SMALL_FIRE = " s";
+    private final String BIG_FIRE = " S";
+    private final String SMALL_METEOR = " m";
+    private final String BIG_METEOR = " M";
+    private final String ALIEN = " A";
+    private final String ASTRONAUT = " H";
 
     public PrintVisitor() {
         attributes = new ArrayList<>();
@@ -172,7 +172,7 @@ public class PrintVisitor {
                 switch (currentShot.getDirection()) {
                     case TOP:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
-                            attributesBuilder.append("Top: ");
+                            attributesBuilder.append("Top:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -186,7 +186,7 @@ public class PrintVisitor {
                         break;
                     case BOTTOM:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
-                            attributesBuilder.append("Bottom: ");
+                            attributesBuilder.append("Bottom:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -200,7 +200,7 @@ public class PrintVisitor {
                         break;
                     case LEFT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
-                            attributesBuilder.append("Left: ");
+                            attributesBuilder.append("Left:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -214,7 +214,7 @@ public class PrintVisitor {
                         break;
                     case RIGHT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
-                            attributesBuilder.append("Right: ");
+                            attributesBuilder.append("Right:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -273,7 +273,7 @@ public class PrintVisitor {
                 switch (currentShot.getDirection()) {
                     case TOP:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
-                            attributesBuilder.append("Top: ");
+                            attributesBuilder.append("Top:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -287,7 +287,7 @@ public class PrintVisitor {
                         break;
                     case BOTTOM:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
-                            attributesBuilder.append("Bottom: ");
+                            attributesBuilder.append("Bottom:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -301,7 +301,7 @@ public class PrintVisitor {
                         break;
                     case LEFT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
-                            attributesBuilder.append("Left: ");
+                            attributesBuilder.append("Left:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -315,7 +315,7 @@ public class PrintVisitor {
                         break;
                     case RIGHT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
-                            attributesBuilder.append("Right: ");
+                            attributesBuilder.append("Right:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -374,7 +374,7 @@ public class PrintVisitor {
                 switch (currentShot.getDirection()) {
                     case TOP:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
-                            attributesBuilder.append("Top: ");
+                            attributesBuilder.append("Top:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -388,7 +388,7 @@ public class PrintVisitor {
                         break;
                     case BOTTOM:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
-                            attributesBuilder.append("Bottom: ");
+                            attributesBuilder.append("Bottom:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -402,7 +402,7 @@ public class PrintVisitor {
                         break;
                     case LEFT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
-                            attributesBuilder.append("Left: ");
+                            attributesBuilder.append("Left:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -416,7 +416,7 @@ public class PrintVisitor {
                         break;
                     case RIGHT:
                         if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
-                            attributesBuilder.append("Right: ");
+                            attributesBuilder.append("Right:");
                         }
                         if (currentShot.getSize() == Size.SMALL) {
                             attributesBuilder.append(SMALL_FIRE);
@@ -456,7 +456,7 @@ public class PrintVisitor {
             switch (currentMeteor.getMeteorDirection()) {
                 case TOP:
                     if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.TOP) {
-                        attributesBuilder.append("Top: ");
+                        attributesBuilder.append("Top:");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_METEOR);
@@ -470,7 +470,7 @@ public class PrintVisitor {
                     break;
                 case BOTTOM:
                     if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.BOTTOM) {
-                        attributesBuilder.append("Bottom: ");
+                        attributesBuilder.append("Bottom:");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_METEOR);
@@ -484,7 +484,7 @@ public class PrintVisitor {
                     break;
                 case LEFT:
                     if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.LEFT) {
-                        attributesBuilder.append("Left: ");
+                        attributesBuilder.append("Left:");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_METEOR);
@@ -498,7 +498,7 @@ public class PrintVisitor {
                     break;
                 case RIGHT:
                     if (i == 0 || meteorList.get(i - 1).getMeteorDirection() != Direction.RIGHT) {
-                        attributesBuilder.append("Right: ");
+                        attributesBuilder.append("Right:");
                     }
                     if (currentMeteor.getMeteorSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_METEOR);
@@ -551,7 +551,7 @@ public class PrintVisitor {
             switch (currentShot.getDirection()) {
                 case TOP:
                     if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.TOP) {
-                        attributesBuilder.append("Top: ");
+                        attributesBuilder.append("Top:");
                     }
                     if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
@@ -565,7 +565,7 @@ public class PrintVisitor {
                     break;
                 case BOTTOM:
                     if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.BOTTOM) {
-                        attributesBuilder.append("Bottom: ");
+                        attributesBuilder.append("Bottom:");
                     }
                     if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
@@ -579,7 +579,7 @@ public class PrintVisitor {
                     break;
                 case LEFT:
                     if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.LEFT) {
-                        attributesBuilder.append("Left: ");
+                        attributesBuilder.append("Left:");
                     }
                     if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
@@ -593,7 +593,7 @@ public class PrintVisitor {
                     break;
                 case RIGHT:
                     if (i == 0 || shotsList.get(i - 1).getDirection() != Direction.RIGHT) {
-                        attributesBuilder.append("Right: ");
+                        attributesBuilder.append("Right:");
                     }
                     if (currentShot.getSize() == Size.SMALL) {
                         attributesBuilder.append(SMALL_FIRE);
