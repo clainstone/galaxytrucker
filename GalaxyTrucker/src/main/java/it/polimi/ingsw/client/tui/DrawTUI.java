@@ -593,7 +593,7 @@ public class DrawTUI{
 
                 //inizialmente le posizioni le considero tutte vuote
                 for(int i = 0; i < rocketsInOrder.length; i++) {
-                    rocketsInOrder[i] = SPACE;
+                    rocketsInOrder[i] = SPACE + SPACE;
                 }
 
                 output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
@@ -648,19 +648,19 @@ public class DrawTUI{
                 if(LocalModel.getInstance().getGame().getIsTrial()) {
                     output.append(rocketsInOrder[0]);
 
-                    for(int i = 0; i < 10; i++) {
+                    for(int i = 0; i < 9; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[1]);
 
-                    for(int i = 0; i < 10; i++) {
+                    for(int i = 0; i < 9; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[2]);
 
-                    for(int i = 0; i < 21; i++) {
+                    for(int i = 0; i < 20; i++) {
                         output.append(SPACE);
                     }
 
@@ -669,19 +669,19 @@ public class DrawTUI{
                 } else {
                     output.append(rocketsInOrder[0]);
 
-                    for(int i = 0; i < 10; i++) {
+                    for(int i = 0; i < 9; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[1]);
 
-                    for(int i = 0; i < 21; i++) {
+                    for(int i = 0; i < 20; i++) {
                         output.append(SPACE);
                     }
 
                     output.append(rocketsInOrder[2]);
 
-                    for(int i = 0; i < 32; i++) {
+                    for(int i = 0; i < 31; i++) {
                         output.append(SPACE);
                     }
 
