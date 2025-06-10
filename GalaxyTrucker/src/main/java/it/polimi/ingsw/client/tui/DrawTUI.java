@@ -467,10 +467,29 @@ public class DrawTUI{
         return builder.toString();
     }
 
-    String printShipAndBatteriesToRemove(String attributers) {
+    String printShipAndBatteriesToRemove(String attributes) {
         StringBuilder builder = new StringBuilder(printShip(null));
         builder.append(NEWLINE);
         builder.append(printBatteriesToRemove());
+
+        return builder.toString();
+    }
+
+    String printShipAndHand(String attributes) {
+        int subjectHeight;
+        ArrayList<String> subjectAsStrings;
+
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+
+        subjectAsStrings = transformStringToArray(printHand(null));
+        subjectHeight = subjectAsStrings.size();
+
+        for (int j = 0; j < subjectHeight; j++) {
+            builder.append(SPACE + SPACE);
+            builder.append(subjectAsStrings.get(j));
+            builder.append(NEWLINE);
+        }
 
         return builder.toString();
     }
@@ -613,7 +632,7 @@ public class DrawTUI{
         |  /       |  /       |  /       |  /       |  /       |  /       |  /
         | /        | /        | /        | /        | /        | /        | /
         |/         |/         |/         |/         |/         |/         |/
-        E          E          E          E          E          E          E
+        E          E                     E                                E
 
         Versione per nomi da 16 caratteri:
 

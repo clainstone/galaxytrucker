@@ -37,7 +37,7 @@ public class DrawTUICommandMapper {
 
         grantStateDefaultCommand(PlayerStateName.CHOOSING_ROCKET, drawTUI::printRemainingRockets);
         grantStateDefaultCommand(PlayerStateName.EMPTY_HAND, drawTUI::printShip);
-        grantStateDefaultCommand(PlayerStateName.BUSY_HAND, drawTUI::printHand);
+        grantStateDefaultCommand(PlayerStateName.BUSY_HAND, drawTUI::printShipAndHand);
         grantStateDefaultCommand(PlayerStateName.CHECK_SHIP, drawTUI::printShip);
         grantStateDefaultCommand(PlayerStateName.DEFEATED, drawTUI::printDefeated);
         grantStateDefaultCommand(PlayerStateName.POPULATING_SHIP, drawTUI::printShip);
