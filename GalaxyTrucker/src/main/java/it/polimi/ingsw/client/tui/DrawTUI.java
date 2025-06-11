@@ -576,129 +576,129 @@ public class DrawTUI{
         return builder.toString();
     }
 
-
     public String printFlightBoard(String attributes) {
-        //per come ho pensato questo metodo, in realtà stampa la flightroute. Stavo pensando di stampare tutte le posizioni iniziali, se un giocatore non ha ancora scelto dove piazzare il proprio razzo
-        try {
-            String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
-            FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
-            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            int totalPlayers = activePlayers.size();
-            StringBuilder output = new StringBuilder();
-            ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
+        if (LocalModel.getInstance().getGame() != null) {
+            try {
+                String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
+                FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
+                ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+                int totalPlayers = activePlayers.size();
+                StringBuilder output = new StringBuilder();
+                ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
-            //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
-            if(lightPlayers.size() < totalPlayers) {
-                String[] rocketsInOrder = new String[4];
+                //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
+                if (lightPlayers.size() < totalPlayers) {
+                    String[] rocketsInOrder = new String[4];
 
-                //inizialmente le posizioni le considero tutte vuote
-                for(int i = 0; i < rocketsInOrder.length; i++) {
-                    rocketsInOrder[i] = SPACE + SPACE;
-                }
+                    //inizialmente le posizioni le considero tutte vuote
+                    for (int i = 0; i < rocketsInOrder.length; i++) {
+                        rocketsInOrder[i] = SPACE + SPACE;
+                    }
 
-                output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
+                    output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
 
-                //Se ci sono dei giocatori che hanno già piazzato il razzo, allora inserisco il loro razzo dentro rocketsInOrder
-                if(!lightPlayers.isEmpty()) {
-                    ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
+                    //Se ci sono dei giocatori che hanno già piazzato il razzo, allora inserisco il loro razzo dentro rocketsInOrder
+                    if (!lightPlayers.isEmpty()) {
+                        ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
 
-                    while(lightPlayerIterator.hasPrevious()) {
-                        LightPlayer lightPlayer = lightPlayerIterator.previous();
-                        int playerPosition = lightPlayer.getPlayerPos();
+                        while (lightPlayerIterator.hasPrevious()) {
+                            LightPlayer lightPlayer = lightPlayerIterator.previous();
+                            int playerPosition = lightPlayer.getPlayerPos();
 
-                        if(playerPosition == flightroute.getFirstStartingPos()) {
-                            playerPosition = 3;
-                        } else if(playerPosition == flightroute.getSecondStartingPos()) {
-                            playerPosition = 2;
-                        } else if(playerPosition == flightroute.getThirdStartingPos()) {
-                            playerPosition = 1;
-                        } else if(playerPosition == flightroute.getFourthStartingPos()) {
-                            playerPosition = 0;
-                        } else {
-                            throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
-                        }
+                            if (playerPosition == flightroute.getFirstStartingPos()) {
+                                playerPosition = 3;
+                            } else if (playerPosition == flightroute.getSecondStartingPos()) {
+                                playerPosition = 2;
+                            } else if (playerPosition == flightroute.getThirdStartingPos()) {
+                                playerPosition = 1;
+                            } else if (playerPosition == flightroute.getFourthStartingPos()) {
+                                playerPosition = 0;
+                            } else {
+                                throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
+                            }
 
-                        String color = getColor(lightPlayer.getPlayerName());
+                            String color = getColor(lightPlayer.getPlayerName());
 
-                        switch(color) {
-                            case RED:
-                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.RED);
-                                break;
-                            case GREEN:
-                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.GREEN);
-                                break;
-                            case BLUE:
-                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.BLUE);
-                                break;
-                            case YELLOW:
-                                rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.YELLOW);
-                                break;
-                            default:
-                                throw new RuntimeException("Player has no correct Rocketcolor");
-                        }
+                            switch (color) {
+                                case RED:
+                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.RED);
+                                    break;
+                                case GREEN:
+                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.GREEN);
+                                    break;
+                                case BLUE:
+                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.BLUE);
+                                    break;
+                                case YELLOW:
+                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.YELLOW);
+                                    break;
+                                default:
+                                    throw new RuntimeException("Player has no correct Rocketcolor");
+                            }
+
                         /*
                         RocketColor rocketColor = RocketColor.valueOf(color);
 
                         rocketsInOrder[playerPosition] = printRocketNoTab(rocketColor);
 
                          */
-                    }
-                }
-
-                if(LocalModel.getInstance().getGame().getIsTrial()) {
-                    output.append(rocketsInOrder[0]);
-
-                    for(int i = 0; i < 9; i++) {
-                        output.append(SPACE);
+                        }
                     }
 
-                    output.append(rocketsInOrder[1]);
+                    if (LocalModel.getInstance().getGame().getIsTrial()) {
+                        output.append(rocketsInOrder[0]);
 
-                    for(int i = 0; i < 9; i++) {
-                        output.append(SPACE);
+                        for (int i = 0; i < 9; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[1]);
+
+                        for (int i = 0; i < 9; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[2]);
+
+                        for (int i = 0; i < 20; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[3]);
+                        output.append(NEWLINE);
+                    } else {
+                        output.append(rocketsInOrder[0]);
+
+                        for (int i = 0; i < 9; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[1]);
+
+                        for (int i = 0; i < 20; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[2]);
+
+                        for (int i = 0; i < 31; i++) {
+                            output.append(SPACE);
+                        }
+
+                        output.append(rocketsInOrder[3]);
+                        output.append(NEWLINE);
                     }
-
-                    output.append(rocketsInOrder[2]);
-
-                    for(int i = 0; i < 20; i++) {
-                        output.append(SPACE);
-                    }
-
-                    output.append(rocketsInOrder[3]);
-                    output.append(NEWLINE);
                 } else {
-                    output.append(rocketsInOrder[0]);
-
-                    for(int i = 0; i < 9; i++) {
-                        output.append(SPACE);
-                    }
-
-                    output.append(rocketsInOrder[1]);
-
-                    for(int i = 0; i < 20; i++) {
-                        output.append(SPACE);
-                    }
-
-                    output.append(rocketsInOrder[2]);
-
-                    for(int i = 0; i < 31; i++) {
-                        output.append(SPACE);
-                    }
-
-                    output.append(rocketsInOrder[3]);
-                    output.append(NEWLINE);
+                    //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+                    throw new RuntimeException("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
                 }
-            } else {
-                //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
-                throw new RuntimeException("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
+
+                return output.toString();
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing flightboard");
             }
-
-            return output.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing flightboard");
-        }
-
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
 
         /*
 
@@ -810,96 +810,95 @@ public class DrawTUI{
      * @author Daniele Panza
      */
     public String printUncoveredTiles(String attributes) {
-        StringBuilder[] output = new StringBuilder[5];
-        StringBuilder finalOutput = new StringBuilder();
+        if (LocalModel.getInstance().getGame() != null) {
+            StringBuilder[] output = new StringBuilder[5];
+            StringBuilder finalOutput = new StringBuilder();
 
-        try {
-            ArrayList<ShipComponent> uncoveredTiles = LocalModel.getInstance().getGame().getComponentPool().getUncoveredTiles();
-            if (uncoveredTiles.isEmpty()) {
-                return "There are no uncovered tiles";
-            } else {
-                int numOfTiles = uncoveredTiles.size();
-                int currentTile = 0;
-                int tileSize = 23;
+            try {
+                ArrayList<ShipComponent> uncoveredTiles = LocalModel.getInstance().getGame().getComponentPool().getUncoveredTiles();
+                if (uncoveredTiles.isEmpty()) {
+                    return "There are no uncovered tiles";
+                } else {
+                    int numOfTiles = uncoveredTiles.size();
+                    int currentTile = 0;
+                    int tileSize = 23;
 
-                while(currentTile < numOfTiles) {
-                    if ((numOfTiles-currentTile) > 5) {
-                        //STAMPO LE PRIME 5 IN UNA BOX SOLA
-                        for (int i = 0; i < 5; i++) {
-                            StringBuilder tmpOutput = new StringBuilder();
-                            tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
-                            int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
+                    while (currentTile < numOfTiles) {
+                        if ((numOfTiles - currentTile) > 5) {
+                            //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                            for (int i = 0; i < 5; i++) {
+                                StringBuilder tmpOutput = new StringBuilder();
+                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
 
-                            for(int j = 0; j < tileSize; j++) {
-                                tmpOutput.append(SPACE);
+                                for (int j = 0; j < tileSize; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                int numberLength = getIntLength(id);
+                                int totalSpace = tileSize - numberLength;
+
+                                for (int j = 0; j < totalSpace / 2; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(id);
+                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                output[i] = tmpOutput;
+                                currentTile++;
                             }
-                            tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(id);
-                            int totalSpace = tileSize - numberLength;
-
-                            for (int j = 0; j < totalSpace / 2; j++) {
-                                tmpOutput.append(SPACE);
+                            finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                            finalOutput.append(NEWLINE + NEWLINE);
+                        } else {
+                            //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                            for (int i = 0; i < 5; i++) {
+                                output[i] = null;
                             }
-                            tmpOutput.append(id);
-                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                                tmpOutput.append(SPACE);
-                            }
-                            tmpOutput.append(NEWLINE);
 
-                            output[i] = tmpOutput;
-                            currentTile++;
+                            int numOfRemainingTiles = numOfTiles - currentTile;
+                            for (int i = 0; i < numOfRemainingTiles; i++) {
+                                StringBuilder tmpOutput = new StringBuilder();
+                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
+
+                                for (int j = 0; j < tileSize; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                int numberLength = getIntLength(id);
+                                int totalSpace = tileSize - numberLength;
+
+                                for (int j = 0; j < totalSpace / 2; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(id);
+                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                output[i] = tmpOutput;
+                                currentTile++;
+                            }
+
+                            finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                            finalOutput.append(NEWLINE + NEWLINE);
                         }
-
-                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
-                        finalOutput.append(NEWLINE + NEWLINE);
-                    } else {
-                        //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
-                        for(int i = 0; i < 5; i++) {
-                            output[i] = null;
-                        }
-
-                        int numOfRemainingTiles = numOfTiles - currentTile;
-                        for (int i = 0; i < numOfRemainingTiles; i++) {
-                            StringBuilder tmpOutput = new StringBuilder();
-                            tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
-                            int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
-
-                            for(int j = 0; j < tileSize; j++) {
-                                tmpOutput.append(SPACE);
-                            }
-                            tmpOutput.append(NEWLINE);
-
-                            int numberLength = getIntLength(id);
-                            int totalSpace = tileSize - numberLength;
-
-                            for (int j = 0; j < totalSpace / 2; j++) {
-                                tmpOutput.append(SPACE);
-                            }
-                            tmpOutput.append(id);
-                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                                tmpOutput.append(SPACE);
-                            }
-                            tmpOutput.append(NEWLINE);
-
-                            output[i] = tmpOutput;
-                            currentTile++;
-                        }
-
-                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
-                        finalOutput.append(NEWLINE + NEWLINE);
                     }
+
+                    return finalOutput.toString();
                 }
-
-                return finalOutput.toString();
-
-                //BISOGNEREBBE, INOLTRE, MOSTRARE L'INDICE CHE I GIOCATORI DEVONO SCEGLIERE PER SELEZIONARE QUEL COMPONENTE.
-                //ATTUALMENTE TALE INDICE E' QUELLO GENERICO DELLE TILES, MA CREDO ABBIA PIU' SENSO QUELLO DELL'ARRAY output
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing uncovered tiles");
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing uncovered tiles");
-        }
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
     /**
@@ -922,23 +921,23 @@ public class DrawTUI{
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return "         _______________" + NEWLINE +
-                            "        /               \\" + NEWLINE +
-                            "        |     _____     |" + NEWLINE +
-                            "        |      | |      |" + NEWLINE +
-                            "        |      | |      |" + NEWLINE +
-                            "        |     _|_|_     |" + NEWLINE +
-                            "        |               |" + NEWLINE +
-                            "        \\_______________/" + NEWLINE;
+                    return  "   _______________" + NEWLINE +
+                            "  /               \\" + NEWLINE +
+                            "  |     _____     |" + NEWLINE +
+                            "  |      | |      |" + NEWLINE +
+                            "  |      | |      |" + NEWLINE +
+                            "  |     _|_|_     |" + NEWLINE +
+                            "  |               |" + NEWLINE +
+                            "  \\_______________/" + NEWLINE;
                 case TWO:
-                    return "         _______________" + NEWLINE +
-                            "        /               \\" + NEWLINE +
-                            "        |  _____ _____  |" + NEWLINE +
-                            "        |   | |   | |   |" + NEWLINE +
-                            "        |   | |   | |   |" + NEWLINE +
-                            "        |  _|_|_ _|_|_  |" + NEWLINE +
-                            "        |               |" + NEWLINE +
-                            "        \\_______________/" + NEWLINE;
+                    return  "   _______________" + NEWLINE +
+                            "  /               \\" + NEWLINE +
+                            "  |  _____ _____  |" + NEWLINE +
+                            "  |   | |   | |   |" + NEWLINE +
+                            "  |   | |   | |   |" + NEWLINE +
+                            "  |  _|_|_ _|_|_  |" + NEWLINE +
+                            "  |               |" + NEWLINE +
+                            "  \\_______________/" + NEWLINE;
                 default:
                     throw new RuntimeException("Unexpected card level");
             }
