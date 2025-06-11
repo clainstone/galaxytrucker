@@ -585,7 +585,6 @@ public class DrawTUI {
                 StringBuilder output = new StringBuilder();
                 ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
-
                 //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
                 if (lightPlayers.size() < activePlayers.size()) {
                     String[] rocketsInOrder = new String[4];
@@ -695,6 +694,7 @@ public class DrawTUI {
                     if (!lightPlayers.isEmpty()) {
                         ArrayList<ArrayList<String>> triangles = new ArrayList<>();
                         ArrayList<ArrayList<String>> descriptions = new ArrayList<>();
+                        ArrayList<Integer> positions = new ArrayList<>();
                         ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
                         String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
                         int callerPosition = flightroute.getPlayerActualPosition(callerName);
@@ -712,6 +712,9 @@ public class DrawTUI {
                             StringBuilder descriptionBuilder = new StringBuilder();
                             int currentLineLength;
                             int spaceAvailable;
+
+                            //mi segno la posizione del giocatore (serve dopo, per gestire le distanze tra i triangoli)
+                            positions.add(playerPosition);
 
                             //Costruisco il triangolo
                             triangles.add(transformStringToArray(printFlightBoardTriangle(rocketColor)));
@@ -741,10 +744,11 @@ public class DrawTUI {
                             }
                             descriptionBuilder.append(NEWLINE);
 
-                            if(playerRelativePositionFromCaller == 0) {
+                            if (playerRelativePositionFromCaller == 0) {
                                 //Sono sicuro che il player attuale è il caller, quindi ho da stampare una sola riga
                                 spaceAvailable = maxSpaceForDescriptionLine - 3;
 
+                                //passo alla terza riga
                                 for (int i = 0; i < spaceAvailable / 2; i++) {
                                     descriptionBuilder.append(SPACE);
                                 }
@@ -753,10 +757,16 @@ public class DrawTUI {
                                     descriptionBuilder.append(SPACE);
                                 }
                                 descriptionBuilder.append(NEWLINE);
-                            } else if(playerRelativePositionFromCaller > 0) {
+
+                                //faccio la quarta riga vuota
+                                for (int i = 0; i < maxSpaceForDescriptionLine; i++) {
+                                    descriptionBuilder.append(SPACE);
+                                }
+                                descriptionBuilder.append(NEWLINE);
+                            } else if (playerRelativePositionFromCaller > 0) {
                                 //il player attuale si trova indietro rispetto al caller
 
-                                //stampo la terza riga
+                                //passo alla terza riga
                                 spaceAvailable = maxSpaceForDescriptionLine - 17;
 
                                 for (int i = 0; i < spaceAvailable / 2; i++) {
@@ -768,7 +778,7 @@ public class DrawTUI {
                                 }
                                 descriptionBuilder.append(NEWLINE);
 
-                                //stampo la quarta riga
+                                //passo alla quarta riga
                                 spaceAvailable = maxSpaceForDescriptionLine - 12;
 
                                 for (int i = 0; i < spaceAvailable / 2; i++) {
@@ -782,7 +792,7 @@ public class DrawTUI {
                             } else {
                                 //il player attuale si trova avanti rispetto al caller
 
-                                //stampo la terza riga
+                                //passo alla terza riga
                                 spaceAvailable = maxSpaceForDescriptionLine - 16;
 
                                 for (int i = 0; i < spaceAvailable / 2; i++) {
@@ -794,7 +804,7 @@ public class DrawTUI {
                                 }
                                 descriptionBuilder.append(NEWLINE);
 
-                                //stampo la quarta riga
+                                //passo alla quarta riga
                                 spaceAvailable = maxSpaceForDescriptionLine - 11;
 
                                 for (int i = 0; i < spaceAvailable / 2; i++) {
@@ -810,24 +820,45 @@ public class DrawTUI {
                             descriptions.add(transformStringToArray(descriptionBuilder.toString()));
                         }
 
+                        for (int i = 0; i < triangles.getFirst().size(); i++) {
+                            for (int j = 0; j < triangles.size(); j++) {
+                                if (j == 0) {
+                                    for (int k = 0; k < 9; k++) {
+                                        output.append(SPACE);
+                                    }
+                                }
+                                output.append(triangles.get(j).get(i));
+
+                                if (i != 3) {
+                                    for (int k = 0; k < 17; k++) {
+                                        output.append(SPACE);
+                                    }
+                                } else if (j != triangles.size() - 1) {
+                                    if (positions.get(j + 1) > positions.get(j) + 1) {
+                                        output.append(" ----  ...  ---- ");
+                                    } else {
+                                        output.append(" --------------- ");
+                                    }
+                                }
+                            }
+                            output.append(NEWLINE);
+                        }
+
+                        for (int i = 0; i < descriptions.getFirst().size(); i++) {
+                            for(int j = 0; j < descriptions.size(); j++) {
+                                output.append(descriptions.get(j).get(i));
+
+                                for(int k = 0; k < 3; k++) {
+                                    output.append(SPACE);
+                                }
+                            }
+                            output.append(NEWLINE);
+                        }
                     } else {
                         return drawErrorMessage("The flightBoard is empty");
                     }
-
-
-                    //uso il iteratore al contrario (come già fatto), e per ogni LightPlayer che incontro,
-                    // disegno il suo triangolo, con dentro il suo razzetto, e le sue info sotto, calcolate rispetto a quelle del callerName
-
-                    //poi, se esiste un giocatore successivo, controllo la sua distanza:
-                    //se è distante 1, allora disegno solo ----, altrimenti anche ... nel mezzo
-
-                    //potrei salvare i triangoli (con descrizione sotto) dentro un arrayList di arrayList di String (come ho fatto con printHandCards)
-                    //e poi unirli assieme aggiungendo le ---- e ... quando lo faccio.
-                    //i triangoli li creo così, mentre le scritte sotto le creo a parte, con larghezze predefinite come indicato nella sezione commentata sotto
-
-                    return drawErrorMessage("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
                 } else {
-                    throw new RuntimeException("Error in printing flightBoard. There seems to be more players with rockets on the board, than there are active players in this game");
+                    throw new RuntimeException("Error in printing flightBoard. There seems to be more players with rockets placed on the board, than there are active players in this game");
                 }
 
                 return output.toString();
