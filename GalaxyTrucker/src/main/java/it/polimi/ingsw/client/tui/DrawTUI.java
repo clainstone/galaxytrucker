@@ -30,7 +30,7 @@ import java.util.*;
  * @author Alessandro Palliccia
  * @author Daniele Panza
  */
-public class DrawTUI{
+public class DrawTUI {
     //ANSI colors area
     private final String NEWLINE = "\n";
     private final String SPACE = " ";
@@ -363,7 +363,8 @@ public class DrawTUI{
                     builder.append(CROSS_MARK);
                 }
                 //Mark to indicate what the nickname of the player who started this client is.
-                if (player.getNickname().equals(TUIClientController.getInstance().getNickname())) builder.append(TAB).append("<-");
+                if (player.getNickname().equals(TUIClientController.getInstance().getNickname()))
+                    builder.append(TAB).append("<-");
                 builder.append(NEWLINE);
             }
             return builder.toString();
@@ -786,7 +787,7 @@ public class DrawTUI{
      */
     private String printStartingFlightBoard(boolean isTrialGame) {
         if (isTrialGame) {
-            return  "|\\         |\\         |\\         |\\         |\\" + NEWLINE +
+            return "|\\         |\\         |\\         |\\         |\\" + NEWLINE +
                     "| \\        | \\        | \\        | \\        | \\" + NEWLINE +
                     "|  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
                     "| 4 | ---- | 3 | ---- | 2 | ---- |   | ---- | 1 |" + NEWLINE +
@@ -794,7 +795,7 @@ public class DrawTUI{
                     "| /        | /        | /        | /        | /" + NEWLINE +
                     "|/         |/         |/         |/         |/" + NEWLINE;
         } else {
-            return  "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
+            return "|\\         |\\         |\\         |\\         |\\         |\\         |\\" + NEWLINE +
                     "| \\        | \\        | \\        | \\        | \\        | \\        | \\" + NEWLINE +
                     "|  \\       |  \\       |  \\       |  \\       |  \\       |  \\       |  \\" + NEWLINE +
                     "| 4 | ---- | 3 | ---- |   | ---- | 2 | ---- |   | ---- |   | ---- | 1 |" + NEWLINE +
@@ -823,7 +824,7 @@ public class DrawTUI{
                 } else {
                     int numOfTiles = uncoveredTiles.size();
                     int currentTile = 0;
-                    int tileSize = 23;
+                    int tileSize = 23; //larghezza di una singola tile, come pensata e disegnata dal metodo printComponent()
 
                     while (currentTile < numOfTiles) {
                         if ((numOfTiles - currentTile) > 5) {
@@ -915,7 +916,7 @@ public class DrawTUI{
             Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
             Card topCard;
 
-            if (deckToBeShown.getCards() != null && deckToBeShown.getCards().size() > 0) {
+            if (deckToBeShown.getCards() != null && !deckToBeShown.getCards().isEmpty()) {
                 topCard = deckToBeShown.getCards().getFirst();
             } else {
                 throw new RuntimeException("The deck is empty");
@@ -923,7 +924,7 @@ public class DrawTUI{
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return  " _______________" + NEWLINE +
+                    return " _______________" + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|     _____     |" + NEWLINE +
                             "|      | |      |" + NEWLINE +
@@ -932,7 +933,7 @@ public class DrawTUI{
                             "|               |" + NEWLINE +
                             "\\_______________/" + NEWLINE;
                 case TWO:
-                    return  " _______________" + NEWLINE +
+                    return " _______________" + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|  _____ _____  |" + NEWLINE +
                             "|   | |   | |   |" + NEWLINE +
@@ -1088,9 +1089,9 @@ public class DrawTUI{
             }
 
             ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
-            for (int i = 0; i < playerList.size(); i++) {
-                if (playerList.get(i).getNickname().equals(playerName)) {
-                    return printShipGrid(playerList.get(i).getShip().getShipGrid());
+            for (Player player : playerList) {
+                if (player.getNickname().equals(playerName)) {
+                    return printShipGrid(player.getShip().getShipGrid());
                 }
             }
             throw new RuntimeException("Player not found when looking for player ship");
@@ -1328,12 +1329,12 @@ public class DrawTUI{
         try {
             String callerName = TUIClientController.getInstance().getNickname();
             ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
-            for (int i = 0; i < playerList.size(); i++) {
-                if (playerList.get(i).getNickname().equals(callerName)) {
-                    if (playerList.get(i).getPlayerHand().getCurrentTile().isPresent()) {
-                        return printComponent(playerList.get(i).getPlayerHand().getCurrentTile().get());
-                    } else if (playerList.get(i).getPlayerHand().getWatchedSmallDeck().isPresent()) {
-                        return printHandCards(playerList.get(i).getPlayerHand().getWatchedSmallDeck().get());
+            for (Player player : playerList) {
+                if (player.getNickname().equals(callerName)) {
+                    if (player.getPlayerHand().getCurrentTile().isPresent()) {
+                        return printComponent(player.getPlayerHand().getCurrentTile().get());
+                    } else if (player.getPlayerHand().getWatchedSmallDeck().isPresent()) {
+                        return printHandCards(player.getPlayerHand().getWatchedSmallDeck().get());
                     } else {
                         return "Hand is empty";
                     }
@@ -1365,11 +1366,7 @@ public class DrawTUI{
         cardContent = printVisitor.getAttributes();
 
         //calcolo la larghezza massima della carta
-        for (String line : cardContent) {
-            if (getStringLengthWithoutANSI(line) > maxLineLength) {
-                maxLineLength = getStringLengthWithoutANSI(line);
-            }
-        }
+        maxLineLength = findLongestLine(cardContent);
         maxLineLength = maxLineLength + 4;
 
         //creo le righe una per volta, e le inserisco in fila dentro lo StringBuilder
@@ -1588,43 +1585,43 @@ public class DrawTUI{
      * @author Daniele Panza
      */
     private String printHandCards(Deck deckToBePrinted) {
-        ArrayList<ArrayList<String>> multipleCardContents = new ArrayList<>();
+        ArrayList<ArrayList<String>> cards = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
-        ArrayList<Integer> maxCardHeight = new ArrayList<>();
+        ArrayList<Integer> maxCardHeights = new ArrayList<>();
         StringBuilder finalOutput = new StringBuilder();
         int maxHeightIndex = 0;
 
         for (Card currentCard : deckToBePrinted.getCards()) {
             String cardAsString = printSpecificCard(currentCard);
             ArrayList<String> cardAsMultipleString = transformStringToArray(cardAsString);
-            multipleCardContents.add(cardAsMultipleString);
+            cards.add(cardAsMultipleString);
         }
 
         //calcolo la larghezza delle singole carte
-        for (ArrayList<String> cardContent : multipleCardContents) {
-            maxLineLengths.add(getStringLengthWithoutANSI(cardContent.getFirst()));
+        for (ArrayList<String> card : cards) {
+            maxLineLengths.add(getStringLengthWithoutANSI(card.getFirst()));
         }
 
-        //calcolo l'altezza massima delle carte (in numero di righe)
-        for (int i = 0; i < multipleCardContents.size(); i++) {
-            maxCardHeight.add(multipleCardContents.get(i).size());
+        //calcolo l'altezza delle singole carte (in numero di righe)
+        for (ArrayList<String> card : cards) {
+            maxCardHeights.add(card.size());
         }
 
         //calcolo l'indice della carta con più righe
-        for (int i = 0; i < multipleCardContents.size(); i++) {
-            if (maxCardHeight.get(i) > maxCardHeight.get(maxHeightIndex)) {
+        for (int i = 0; i < cards.size(); i++) {
+            if (maxCardHeights.get(i) > maxCardHeights.get(maxHeightIndex)) {
                 maxHeightIndex = i;
             }
         }
 
-        for (int j = 0; j < maxCardHeight.get(maxHeightIndex); j++) {
-            for (int i = 0; i < multipleCardContents.size(); i++) {
-                if (j >= maxCardHeight.get(i)) {
+        for (int j = 0; j < maxCardHeights.get(maxHeightIndex); j++) {
+            for (int i = 0; i < cards.size(); i++) {
+                if (j >= maxCardHeights.get(i)) {
                     for (int k = 0; k < maxLineLengths.get(i); k++) {
                         finalOutput.append(SPACE);
                     }
                 } else {
-                    finalOutput.append(multipleCardContents.get(i).get(j));
+                    finalOutput.append(cards.get(i).get(j));
                 }
                 finalOutput.append(SPACE + SPACE);
             }
@@ -2658,8 +2655,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     private String printLine8(ShipComponent component) {
         StringBuilder tmpOutput = new StringBuilder();
         int length = 21;
-        Side east = component.getEast();
-        Side west = component.getWest();
         Side south = component.getSouth();
 
         //passo a costruire l'ultima riga
@@ -2821,6 +2816,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
 
     /**
      * Calculates the length (in characters) of a <code>int</code>.
+     *
      * @param num the <code>int</code> whose length needs to be calculated
      * @return the length of the inputted <code>int</code>
      * @author Daniele Panza
@@ -2828,5 +2824,22 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     private int getIntLength(int num) {
         String numStr = String.valueOf(num);
         return numStr.length();
+    }
+
+    /**
+     * Determines the length of the longest <code>String</code>> in the provided <code>ArrayList</code> of <code>String</code>s.
+     *
+     * @param lines the <code>ArrayList</code> of <code>String</code>s to be evaluated
+     * @return the length of the longest <code>String</code> in the <code>lines</code> argument
+     * @author Alessandro
+     */
+    private int findLongestLine(ArrayList<String> lines) {
+        int longestLine = 0;
+        for (String line : lines) {
+            if (getStringLengthWithoutANSI(line) > longestLine) {
+                longestLine = getStringLengthWithoutANSI(line);
+            }
+        }
+        return longestLine;
     }
 }

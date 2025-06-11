@@ -247,10 +247,11 @@ public class BoxPrinter {
     }
 
     /**
-     * Determines the length of the longest string in the provided list of strings.
+     * Determines the length of the longest <code>String</code>> in the provided <code>ArrayList</code> of <code>String</code>s.
      *
-     * @param lines an ArrayList of strings where each string represents a line to be evaluated
-     * @return the length of the longest string in the input list
+     * @param lines the <code>ArrayList</code> of <code>String</code>s to be evaluated
+     * @return the length of the longest <code>String</code> in the <code>lines</code> argument
+     * @author Alessandro
      */
     private static int findLongestLine(ArrayList<String> lines) {
         int longestLine = 0;
@@ -262,6 +263,13 @@ public class BoxPrinter {
         return longestLine;
     }
 
+    /**
+     * Determines the length of the longest <code>ArrayList</code>> in the provided <code>ArrayList</code> of <code>ArrayList</code>s of <code>String</code>s.
+     *
+     * @param lines the <code>ArrayList</code>  of <code>ArrayList</code>s of <code>String</code>s to be evaluated
+     * @return the length of the longest <code>ArrayList</code> in the <code>lines</code> argument
+     * @author Alessandro
+     */
     private static int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
         int longestLine = 0;
         for (ArrayList<String> line : lines) {
