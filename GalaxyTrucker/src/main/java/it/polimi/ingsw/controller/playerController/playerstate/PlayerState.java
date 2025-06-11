@@ -351,7 +351,6 @@ public abstract class PlayerState {
                     logger.error("This timer should not be started twice");
                 }
             }
-
             //Performs the automatic action associated with this concrete state.
             automaticAction();
         } else {
@@ -393,6 +392,7 @@ public abstract class PlayerState {
             sendEventRegistry();
             sendAllGameModel();
             prepareContext();
+
         }
         else {
             logger.debug("Player " + getPlayer().getNickname() + " can't reconnect two times in a row");

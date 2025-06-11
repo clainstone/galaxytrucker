@@ -1,12 +1,12 @@
 package it.polimi.ingsw.client.gui.viewmodel.board;
 
 
-import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.client.gui.utils.CardPicLoader;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
+import it.polimi.ingsw.model.Board.FlightBoard;
+import it.polimi.ingsw.model.Card.Card;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableObjectValue;
 
@@ -15,13 +15,11 @@ import java.util.Map;
 
 public class FlightBoardViewModel {
 
+    private static final Map<String, CardViewModel> cardsViewModelRegistry = new HashMap<>();
     private static FlightBoardViewModel instance;
-
     private final String levelOneBoardPath = "graphic/cardboard/cardboard-3.png";
     private final String levelTwoBoardPath = "graphic/cardboard/cardboard-5.png";
-
     private final StringProperty imagePath = new SimpleStringProperty();
-
     private final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
     private final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
     private final ObjectProperty<SmallDeckViewModel> secondObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
@@ -29,19 +27,17 @@ public class FlightBoardViewModel {
     private final ObjectProperty<SmallDeckViewModel> fourthObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
     private final ObjectProperty<SmallDeckViewModel> gameObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
 
-    private static final Map<String, CardViewModel> cardsViewModelRegistry = new HashMap<>();
-
-    private FlightBoardViewModel(){
+    private FlightBoardViewModel() {
         initializeMappings();
         ComponentPoolViewModel.start();
     }
 
-    public static FlightBoardViewModel getInstance(){
-        if(instance==null) instance = new FlightBoardViewModel();
+    public static FlightBoardViewModel getInstance() {
+        if (instance == null) instance = new FlightBoardViewModel();
         return instance;
     }
 
-    public static void start(){
+    public static void start() {
         instance = new FlightBoardViewModel();
     }
 
@@ -78,25 +74,25 @@ public class FlightBoardViewModel {
 
     public void updateFromModel(FlightBoard model) {
         // Update nested ViewModels
-        DiceViewModel.updateFromModel(model.getDice());
+        DiceViewModel.getInstance().updateFromModel(model.getDice());
         FlightRouteViewModel.getInstance().updateFromModel(model.getFlightRoute());
 
         // Update static ComponentPoolViewModel
         ComponentPoolViewModel.updateFromModel(model.getComponentPool());
-        firstObservableDeck.get().updateFromModel(model.getFirstDeck());
-        secondObservableDeck.get().updateFromModel(model.getSecondDeck());
-        thirdObservableDeck.get().updateFromModel(model.getThirdDeck());
-
+        if (!model.getIsTrialRunFlightBoard()) {
+            firstObservableDeck.get().updateFromModel(model.getFirstDeck());
+            secondObservableDeck.get().updateFromModel(model.getSecondDeck());
+            thirdObservableDeck.get().updateFromModel(model.getThirdDeck());
+        }
         gameObservableDeck.get().updateFromModel(model.getGameDeck());
 
         // Update direct properties
         isTrialRunFlightBoard.set(model.getIsTrialRunFlightBoard());
 
-        if(imagePath.get()==null){
-            if(model.getIsTrialRunFlightBoard()){
+        if (imagePath.get() == null) {
+            if (model.getIsTrialRunFlightBoard()) {
                 imagePath.set(levelOneBoardPath);
-            }
-            else imagePath.set(levelTwoBoardPath);
+            } else imagePath.set(levelTwoBoardPath);
         }
     }
 

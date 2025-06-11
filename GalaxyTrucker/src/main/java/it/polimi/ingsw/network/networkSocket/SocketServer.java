@@ -240,7 +240,6 @@ public class SocketServer implements VIrtualServerSocket {
             // Player is being disconnected either by a poison pill or an explicit disconnect.
             String nickname = messageBean.getReceiver();
 
-
             SocketClientHandler handler2 = null;
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             messageBean.setPrompt("You have been disconnected from Socket server");

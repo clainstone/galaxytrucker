@@ -1,16 +1,19 @@
 package it.polimi.ingsw.client.gui;
 
 import it.polimi.ingsw.beans.StatusCode;
-import it.polimi.ingsw.client.ClientController;
-import it.polimi.ingsw.client.CommandRegistry;
-import it.polimi.ingsw.client.NetworkManager;
+import it.polimi.ingsw.client.*;
+import it.polimi.ingsw.client.gui.request.Request;
+import it.polimi.ingsw.client.gui.request.RequestsRegistry;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.viewmodel.eventregistry.EventRegistryViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -21,64 +24,68 @@ import java.util.function.Consumer;
 public class GUIClientController implements ClientController {
 
     private static GUIClientController instance;
-    private static Stage primaryStage;
-    private static NetworkManager networkManager;
+    private Stage primaryStage;
+    private NetworkManager networkManager;
     private String nickname;
+    private ObjectProperty<PlayerStateName> currentState;
 
-    private GUIClientController(){
+    private GUIClientController() {
 
     }
 
-    public static GUIClientController getInstance(){
-        if(instance == null){
+    public static GUIClientController getInstance() {
+        if (instance == null) {
             instance = new GUIClientController();
         }
         return instance;
     }
 
-    public static void start(Stage primary, String ip, int port){
+    public void start(Stage primary, String ip, int port) {
         primaryStage = primary;
-        networkManager = new NetworkManager(ip, port,getInstance());
-        instance = new GUIClientController();
-        StageManager.start(primaryStage);
+        currentState = new SimpleObjectProperty<>();
+        ViewModelUpdater.start(this);
+        networkManager = new NetworkManager(ip, port, getInstance());
         GameViewModel.start();
-       // networkManager = new NetworkManager(ip, port,this);
+        StageManager.getInstance().start(primaryStage);
     }
 
 
-    public static void handleExitRequest() {
+    public void handleExitRequest() {
         System.out.println("Application exit requested. Initiating shutdown sequence...");
         Consumer<Boolean> callback = (confirmed) -> {
             if (confirmed) {
-                exit(primaryStage);
+                exit();
             }
         };
-        StageManager.showConfirmationDialog("Exit", "Are you sure you want to exit?", callback);
+        StageManager.getInstance().showConfirmationDialog("Exit", "Are you sure you want to exit?", callback);
     }
 
-    private static void exit(Stage primaryStage){
-        StageManager.closeStages();
+    public void exit() {
+        StageManager.getInstance().closeStages();
         primaryStage.close();
         System.exit(0);
     }
 
-    public void chooseNetworkTechnology(int network){
-       try {
-           switch (network) {
-               case 1:
-                   networkManager.updateNetworkTechnology(NetworkTechnology.RMI);
-                   break;
-               case 2:
-                   networkManager.updateNetworkTechnology(NetworkTechnology.SOCKET);
-                   break;
-           }
-       }
-       catch (NotBoundException | IOException e){
-           notifyError(LogUtils.get(EventType.SERVER_ERROR));
-       }
+    public ObjectProperty<PlayerStateName> getCurrentState() {
+        return currentState;
     }
 
-    public void connect(InputCommand command)  {
+    public void chooseNetworkTechnology(int network) {
+        try {
+            switch (network) {
+                case 1:
+                    networkManager.updateNetworkTechnology(NetworkTechnology.RMI);
+                    break;
+                case 2:
+                    networkManager.updateNetworkTechnology(NetworkTechnology.SOCKET);
+                    break;
+            }
+        } catch (NotBoundException | IOException e) {
+            notifyError(LogUtils.get(EventType.SERVER_ERROR));
+        }
+    }
+
+    public void connect(InputCommand command) {
         try {
             networkManager.connect(command);
         } catch (IOException | NotBoundException | InterruptedException e) {
@@ -86,7 +93,7 @@ public class GUIClientController implements ClientController {
         }
     }
 
-    public void reconnect(InputCommand command)  {
+    public void reconnect(InputCommand command) {
         try {
             networkManager.reconnect(command);
         } catch (IOException | NotBoundException e) {
@@ -102,7 +109,7 @@ public class GUIClientController implements ClientController {
         }
     }
 
-    public void disconnect(InputCommand command){
+    public void disconnect(InputCommand command) {
         try {
             networkManager.disconnect(command);
         } catch (IOException | NotBoundException e) {
@@ -111,18 +118,42 @@ public class GUIClientController implements ClientController {
     }
 
     @Override
-    public void notifyError(String text){
+    public void notifyError(String text) {
+        StageManager.getInstance().getCurrentPane().showError(text);
+    }
 
+    public void notifyInfo(String text) {
+        StageManager.getInstance().getCurrentPane().showInfo(text);
     }
 
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+        if (LocalModel.getInstance().getGame() != null)
+            GameViewModel.getInstance().updateFromModel(LocalModel.getInstance().getGame());
+        EventRegistryViewModel.getInstance().updateFromModel(LocalModel.getInstance().getEventRegistry());
+        if (statusCode != null && messageID != null) {
+            Request request = RequestsRegistry.getInstance().getRequest(messageID);
+            if (request != null) request.setStatusCodeProperty(statusCode);
+        }
+        if (prompt != null) {
+            if (statusCode != null) {
+                if (statusCode.equals(StatusCode.OK)) {
+                    notifyInfo(prompt);
+                } else notifyError(prompt);
+            } else notifyInfo(prompt);
+        }
+        if (playerStateName != null) {
+            currentState.set(playerStateName);
+        }
+    }
 
+    private void executeStateRelatedAction(PlayerStateName stateName) {
+        DrawGUICommandMapper.getInstance().executeCommand(stateName);
     }
 
     @Override
     public String getNickname() {
-       return nickname;
+        return nickname;
     }
 
     public void setNickname(String nickname) {

@@ -28,8 +28,8 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
     private String thirdDeckHolder;
     private HashMap<Integer, Planet> remainingPlanet;
     private ArrayList<RocketColor> remainingRocketColor;
-    private Boolean someoneSaidStart;
-    private Integer currentTimerPosition;
+    private boolean someoneSaidStart;
+    private int currentTimerPosition;
     private transient Card currentCard;
     private CardDTO currentCardDTO;
 

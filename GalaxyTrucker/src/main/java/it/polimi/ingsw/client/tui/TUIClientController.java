@@ -398,7 +398,6 @@ public class TUIClientController implements ClientController {
         try {
             //Windows compatibility
             if (System.getProperty("os.name").contains("Windows")) {
-
                 new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
                 new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
             }
