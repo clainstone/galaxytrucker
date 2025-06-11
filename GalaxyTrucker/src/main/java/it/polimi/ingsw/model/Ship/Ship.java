@@ -318,7 +318,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkEngineBlocked(ShipComponent component) {
-        //SOUTH CHECK
         synchronized (lock) {
             if (component.getLoadType().equals(LoadType.ENGINE)) {
                 if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
@@ -358,7 +357,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkCannonBlocked(ShipComponent component) {
-
         synchronized (lock) {
             //NORTH CHECK
             if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
@@ -418,7 +416,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             int x = component.getCoordinates().getX();
             int y = component.getCoordinates().getY();
             if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
-                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS));
             }
         }
     }
