@@ -580,15 +580,14 @@ public class DrawTUI {
     public String printFlightBoard(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             try {
-                String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
                 FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
                 ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-                int totalPlayers = activePlayers.size();
                 StringBuilder output = new StringBuilder();
                 ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
+
                 //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
-                if (lightPlayers.size() < totalPlayers) {
+                if (lightPlayers.size() < activePlayers.size()) {
                     String[] rocketsInOrder = new String[4];
 
                     //inizialmente le posizioni le considero tutte vuote
@@ -691,9 +690,49 @@ public class DrawTUI {
                     }
 
                     output.append(NEWLINE).append(printPlayers(null));
-                } else {
+                } else if(lightPlayers.size() == activePlayers.size()) {
                     //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
-                    throw new RuntimeException("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
+                    if (!lightPlayers.isEmpty()) {
+                        ArrayList<ArrayList<String>> triangles = new ArrayList<>();
+                        ArrayList<ArrayList<String>> descriptions = new ArrayList<>();
+                        ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
+                        String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
+                        int callerPosition = flightroute.getPlayerActualPosition(callerName);
+                        int callerRelativePosition = flightroute.getPlayerPosition(callerName);
+
+                        while (lightPlayerIterator.hasPrevious()) {
+                            int playerRelativePosition = lightPlayerIterator.previousIndex()+1;
+                            LightPlayer lightPlayer = lightPlayerIterator.previous();
+                            String playerColor = getColor(lightPlayer.getPlayerName());
+                            RocketColor rocketColor = RocketColor.valueOf(playerColor);
+                            int playerPosition = lightPlayer.getPlayerPos();
+                            int distanceFromCaller = playerPosition - callerPosition;
+                            int playerRelativePositionFromCaller = playerRelativePosition - callerRelativePosition; //se positivo, il player è dietro al caller, se negativo è avanti
+                            int maxSpaceForDescriptionLine = 19;
+
+                            triangles.add(transformStringToArray(printFlightBoardTriangle(rocketColor)));
+
+
+                        }
+
+                    } else {
+                        return drawErrorMessage("The flightBoard is empty");
+                    }
+
+
+                        //uso il iteratore al contrario (come già fatto), e per ogni LightPlayer che incontro,
+                    // disegno il suo triangolo, con dentro il suo razzetto, e le sue info sotto, calcolate rispetto a quelle del callerName
+
+                    //poi, se esiste un giocatore successivo, controllo la sua distanza:
+                    //se è distante 1, allora disegno solo ----, altrimenti anche ... nel mezzo
+
+                    //potrei salvare i triangoli (con descrizione sotto) dentro un arrayList di arrayList di String (come ho fatto con printHandCards)
+                    //e poi unirli assieme aggiungendo le ---- e ... quando lo faccio.
+                    //i triangoli li creo così, mentre le scritte sotto le creo a parte, con larghezze predefinite come indicato nella sezione commentata sotto
+
+                    return drawErrorMessage("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
+                } else {
+                    throw new RuntimeException("Error in printing flightBoard. There seems to be more players with rockets on the board, than there are active players in this game");
                 }
 
                 return output.toString();
@@ -735,41 +774,25 @@ public class DrawTUI {
         |/         |/         |/         |/         |/         |/         |/
         E          E                     E                                E
 
-        Versione per nomi da 16 caratteri:
+        Versione durante il volo:
+             |\                    |\                    |\                    |\
+             | \                   | \                   | \                   | \
+             |  \                  |  \                  |  \                  |  \
+             | E | --------------- | E | ----  ...  ---- | E | ----  ...  ---- | E |
+             |  /                  |  /                  |  /                  |  /
+             | /                   | /                   | /                   | /
+             |/                    |/                    |/                    |/
+    12345678ABC12345678
+           Anna                  Pippo                  Ale                  Eugenio
+             4°                    3°                    2°                    1°
+     2 position behind     1 position behind            You             1 position ahead
+       Distance: -3            Distance: -2                              Distance: 3
 
-        |\                 |\                 |\                 |\                 |\                 |\                 |\
-        | \                | \                | \                | \                | \                | \                | \
-        |  \               |  \               |  \               |  \               |  \               |  \               |  \
-        | 4 | ------------ | 3 | ------------ |   | ------------ | 2 | ------------ |   | ------------ |   | ------------ | 1 |
-        |  /               |  /               |  /               |  /               |  /               |  /               |  /
-        | /                | /                | /                | /                | /                | /                | /
-        |/                 |/                 |/                 |/                 |/                 |/                 |/
- Asdrubalone23456   Asdrubalone23456                      Asdrubalone23456                                         Asdrubalone23456
-        E                  E                                     E                                                        E
-
-        Versione per nomi da 12 caratteri:
-
-        |\             |\             |\             |\             |\             |\             |\
-        | \            | \            | \            | \            | \            | \            | \
-        |  \           |  \           |  \           |  \           |  \           |  \           |  \
-        | 4 | -------- | 3 | -------- |   | -------- | 2 | -------- |   | -------- |   | -------- | 1 |
-        |  /           |  /           |  /           |  /           |  /           |  /           |  /
-        | /            | /            | /            | /            | /            | /            | /
-        |/             |/             |/             |/             |/             |/             |/
-   1234567890ab   1234567890ab                  1234567890ab                                 1234567890ab
-
-
-        |\                      |\         |\         |\                    |\
-        | \                     | \        | \        | \                   | \
-        |  \                    |  \       |  \       |  \                  |  \
-        | E | ----------------  | E | ---- |   | ---- | E | ----  ...  ---- | E |
-        |  /                    |  /       |  /       |  /                  |  /
-        | /                     | /        | /        | /                   | /
-        |/                      |/         |/         |/                    |/
-       Anna                    Pippo                  Ale                  Eugenio
-        4°                       3°                    2°                    1°
-      2 position behind      1 position behind        You                1 position ahead
-      Distance: -3              Distance: -2                              Distance: 3
+    Uso lo stesso codice per le scritte centrate che ho usato negli altri metodi.
+    La larghezza di riferimento deve essere di minimo 17 (la scritta più larga "x position behind").
+    Ipotizzando la necessità di 1 spazio di distanza dal bordo a sx, e di 1 a dx, questo equivale a 4 trattini (----)
+    e a una larghezza di 19.
+    Per consentire la larghezza giusta per i ..., occorre avere distanza di 3 SPACE tra i vari blocchi da 19 caratteri delle scritte.
 
 
          */
@@ -782,7 +805,7 @@ public class DrawTUI {
      * represented is the trial one.
      *
      * @param isTrialGame indicates whether the current {@link it.polimi.ingsw.model.Game.Game} is a trial one or not
-     * @return a singular String, representing the starting {@link it.polimi.ingsw.model.Board.FlightBoard} desired
+     * @return a singular <code>String</code>>, representing the starting {@link it.polimi.ingsw.model.Board.FlightBoard} desired
      * @author Daniele Panza
      */
     private String printStartingFlightBoard(boolean isTrialGame) {
@@ -803,6 +826,24 @@ public class DrawTUI {
                     "| /        | /        | /        | /        | /        | /        | /" + NEWLINE +
                     "|/         |/         |/         |/         |/         |/         |/" + NEWLINE;
         }
+    }
+
+    /**
+     * Creates a visual representation (in text form) of a singular, occupied, triangular spot on the {@link it.polimi.ingsw.model.Board.FlightBoard}.
+     * It includes the colored rocket of a player, as if he is currently in the spot.
+     *
+     * @param rocketColor the color of the rocket that needs to be represented inside this spot
+     * @return a singular <code>String</code>, representing the triangular spot, as desired
+     * @author Daniele Panza
+     */
+    private String printFlightBoardTriangle(RocketColor rocketColor) {
+        return "|\\" + NEWLINE +
+                "| \\" + NEWLINE +
+                "|  \\" + NEWLINE +
+                "|" + printRocketNoTab(rocketColor) + " |" + NEWLINE +
+                "|  /" + NEWLINE +
+                "| /" + NEWLINE +
+                "|/" + NEWLINE;
     }
 
     /**
@@ -1336,7 +1377,7 @@ public class DrawTUI {
                     } else if (player.getPlayerHand().getWatchedSmallDeck().isPresent()) {
                         return printHandCards(player.getPlayerHand().getWatchedSmallDeck().get());
                     } else {
-                        return "Hand is empty";
+                        return drawErrorMessage("Your hand is empty");
                     }
                 }
             }

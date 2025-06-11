@@ -275,8 +275,19 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * or 0 if the player does not exist in the list
      */
     @JsonIgnore
-    int getPlayerPosition(String nick) {
+    public int getPlayerPosition(String nick) {
         return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
+    }
+
+    /**
+     * Retrieves the actual current position of a player within the flight route based on their nickname.
+     *
+     * @param nick the nickname of the player whose position is to be retrieved
+     * @return the position on the flight route of the chosen player
+     */
+    @JsonIgnore
+    public int getPlayerActualPosition(String nick) {
+        return playersOrderList.get(playersOrderList.indexOf(getLightPlayer(nick))).getPlayerPos();
     }
 
     /**
