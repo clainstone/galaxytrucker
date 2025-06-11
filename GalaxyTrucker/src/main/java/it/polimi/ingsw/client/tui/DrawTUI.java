@@ -577,6 +577,15 @@ public class DrawTUI {
         return builder.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of the {@link it.polimi.ingsw.model.Board.FlightBoard}.
+     * In case not all the {@link Player}s have already positioned their rocket in one of the starting spots,
+     * it represents the correct starting {@link it.polimi.ingsw.model.Board.FlightBoard}, with the already placed rockets.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, representing the useful parts of the {@link it.polimi.ingsw.model.Board.FlightBoard}
+     * @author Daniele Panza
+     */
     public String printFlightBoard(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             try {
@@ -775,6 +784,18 @@ public class DrawTUI {
         }
     }
 
+    /**
+     * Creates a visual representation (in text form) of the given player's rockets, spaced apart so that they are positioned under a spot
+     * in the starting area of the {@link it.polimi.ingsw.model.Board.FlightBoard}.
+     * In case the <code>isTrialGame</code> argument is true, the starting {@link it.polimi.ingsw.model.Board.FlightBoard}
+     * taken as reference is the trial one.
+     *
+     * @param isTrialGame indicates whether the current {@link it.polimi.ingsw.model.Game.Game} is a trial one or not
+     * @param rocketsInOrder an <code>Array</code>> of <code>String</code>, each representing one of the rockets (or empty spaces)
+     *                       that needs to be represented.
+     * @return a singular <code>String</code>, representing the rockets, in the order desired, and with the correct spacing
+     * @author Daniele Panza
+     */
     private String printStartingFlightBoardRockets(boolean isTrialGame, String... rocketsInOrder) {
         StringBuilder tmpOutput = new StringBuilder();
 
