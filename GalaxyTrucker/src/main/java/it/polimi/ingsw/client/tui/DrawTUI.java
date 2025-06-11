@@ -602,34 +602,21 @@ public class DrawTUI {
 
                         while (lightPlayerIterator.hasPrevious()) {
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
-                            int playerPosition = lightPlayer.getPlayerPos();
-
-                            if (playerPosition == flightroute.getFirstStartingPos()) {
-                                playerPosition = 3;
-                            } else if (playerPosition == flightroute.getSecondStartingPos()) {
-                                playerPosition = 2;
-                            } else if (playerPosition == flightroute.getThirdStartingPos()) {
-                                playerPosition = 1;
-                            } else if (playerPosition == flightroute.getFourthStartingPos()) {
-                                playerPosition = 0;
-                            } else {
-                                throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
-                            }
-
+                            int playerPosition = flightroute.getPlayerPosition(lightPlayer.getPlayerName());
                             String color = getColor(lightPlayer.getPlayerName());
 
                             switch (color) {
                                 case RED:
-                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.RED);
+                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.RED);
                                     break;
                                 case GREEN:
-                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.GREEN);
+                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.GREEN);
                                     break;
                                 case BLUE:
-                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.BLUE);
+                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.BLUE);
                                     break;
                                 case YELLOW:
-                                    rocketsInOrder[playerPosition] = printRocketNoTab(RocketColor.YELLOW);
+                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.YELLOW);
                                     break;
                                 default:
                                     throw new RuntimeException("Player has no correct Rocketcolor");
@@ -638,7 +625,7 @@ public class DrawTUI {
                         /*
                         RocketColor rocketColor = RocketColor.valueOf(color);
 
-                        rocketsInOrder[playerPosition] = printRocketNoTab(rocketColor);
+                        rocketsInOrder[playerPosition-1] = printRocketNoTab(rocketColor);
 
                          */
                         }
@@ -701,17 +688,10 @@ public class DrawTUI {
                         int callerRelativePosition = flightroute.getPlayerPosition(callerName);
 
                         while (lightPlayerIterator.hasPrevious()) {
-                            int playerRelativePosition = lightPlayerIterator.previousIndex() + 1;
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
                             String playerColor = getColor(lightPlayer.getPlayerName());
                             RocketColor rocketColor = RocketColor.valueOf(playerColor);
                             int playerPosition = lightPlayer.getPlayerPos();
-                            int distanceFromCaller = playerPosition - callerPosition;
-                            int playerRelativePositionFromCaller = playerRelativePosition - callerRelativePosition; //se positivo, il player è dietro al caller, se negativo è avanti
-                            int maxSpaceForDescriptionLine = 19;
-                            StringBuilder descriptionBuilder = new StringBuilder();
-                            int currentLineLength;
-                            int spaceAvailable;
 
                             //mi segno la posizione del giocatore (serve dopo, per gestire le distanze tra i triangoli)
                             positions.add(playerPosition);
@@ -719,105 +699,8 @@ public class DrawTUI {
                             //Costruisco il triangolo
                             triangles.add(transformStringToArray(printFlightBoardTriangle(rocketColor)));
 
-                            //Costruisco la descrizione, partendo dal nome del giocatore
-                            currentLineLength = getStringLengthWithoutANSI(lightPlayer.getPlayerName());
-                            spaceAvailable = maxSpaceForDescriptionLine - currentLineLength;
-
-                            for (int i = 0; i < spaceAvailable / 2; i++) {
-                                descriptionBuilder.append(SPACE);
-                            }
-                            descriptionBuilder.append(lightPlayer.getPlayerName());
-                            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                descriptionBuilder.append(SPACE);
-                            }
-                            descriptionBuilder.append(NEWLINE);
-
-                            //passo alla seconda riga della descrizione, la posizione relativa agli altri (1°, 2°, ...)
-                            spaceAvailable = maxSpaceForDescriptionLine - 2;
-
-                            for (int i = 0; i < spaceAvailable / 2; i++) {
-                                descriptionBuilder.append(SPACE);
-                            }
-                            descriptionBuilder.append(playerRelativePosition).append("°");
-                            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                descriptionBuilder.append(SPACE);
-                            }
-                            descriptionBuilder.append(NEWLINE);
-
-                            if (playerRelativePositionFromCaller == 0) {
-                                //Sono sicuro che il player attuale è il caller, quindi ho da stampare una sola riga
-                                spaceAvailable = maxSpaceForDescriptionLine - 3;
-
-                                //passo alla terza riga
-                                for (int i = 0; i < spaceAvailable / 2; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append("You");
-                                for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-
-                                //faccio la quarta riga vuota
-                                for (int i = 0; i < maxSpaceForDescriptionLine; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-                            } else if (playerRelativePositionFromCaller > 0) {
-                                //il player attuale si trova indietro rispetto al caller
-
-                                //passo alla terza riga
-                                spaceAvailable = maxSpaceForDescriptionLine - 17;
-
-                                for (int i = 0; i < spaceAvailable / 2; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(playerRelativePositionFromCaller).append(" position behind");
-                                for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-
-                                //passo alla quarta riga
-                                spaceAvailable = maxSpaceForDescriptionLine - 12;
-
-                                for (int i = 0; i < spaceAvailable / 2; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append("Distance: ").append(distanceFromCaller);
-                                for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-                            } else {
-                                //il player attuale si trova avanti rispetto al caller
-
-                                //passo alla terza riga
-                                spaceAvailable = maxSpaceForDescriptionLine - 16;
-
-                                for (int i = 0; i < spaceAvailable / 2; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(playerRelativePositionFromCaller * (-1)).append(" position ahead");
-                                for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-
-                                //passo alla quarta riga
-                                spaceAvailable = maxSpaceForDescriptionLine - 11;
-
-                                for (int i = 0; i < spaceAvailable / 2; i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append("Distance: ").append(distanceFromCaller);
-                                for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
-                                    descriptionBuilder.append(SPACE);
-                                }
-                                descriptionBuilder.append(NEWLINE);
-                            }
-
-                            descriptions.add(transformStringToArray(descriptionBuilder.toString()));
+                            //Costruisco la descrizione
+                            descriptions.add(transformStringToArray(printFlightBoardPlayerDescription(lightPlayer, flightroute, callerName)));
                         }
 
                         for (int i = 0; i < triangles.getFirst().size(); i++) {
@@ -845,10 +728,10 @@ public class DrawTUI {
                         }
 
                         for (int i = 0; i < descriptions.getFirst().size(); i++) {
-                            for(int j = 0; j < descriptions.size(); j++) {
+                            for (int j = 0; j < descriptions.size(); j++) {
                                 output.append(descriptions.get(j).get(i));
 
-                                for(int k = 0; k < 3; k++) {
+                                for (int k = 0; k < 3; k++) {
                                     output.append(SPACE);
                                 }
                             }
@@ -950,6 +833,130 @@ public class DrawTUI {
                 "|  / " + NEWLINE +
                 "| /  " + NEWLINE +
                 "|/   " + NEWLINE;
+    }
+
+    /**
+     * Creates a visual representation of the data related to a single {@link LightPlayer},
+     * comparing it to a specific player, the caller.
+     *
+     * @param lightPlayer the {@link LightPlayer} whose data needs to be represented
+     * @param flightroute the {@link FlightRoute} on which the <code>lightPlayer</code> is located
+     * @param callerName  the name of the player with whom the <code>lightPlayer</code> needs to be compared
+     * @return a singular <code>String</code>, representing the data requested, in the correct formatting
+     * @author Daniele Panza
+     */
+    private String printFlightBoardPlayerDescription(LightPlayer lightPlayer, FlightRoute flightroute, String callerName) {
+        String playerName = lightPlayer.getPlayerName();
+        int callerPosition = flightroute.getPlayerActualPosition(callerName);
+        int callerRelativePosition = flightroute.getPlayerPosition(callerName);
+        int playerPosition = lightPlayer.getPlayerPos();
+        int playerRelativePosition = flightroute.getPlayerPosition(playerName);
+        int distanceFromCaller = playerPosition - callerPosition;
+        int playerRelativePositionFromCaller = playerRelativePosition - callerRelativePosition; //se positivo, il player è dietro al caller, se negativo è avanti
+        int maxSpaceForDescriptionLine = 19;
+        StringBuilder descriptionBuilder = new StringBuilder();
+        int currentLineLength;
+        int spaceAvailable;
+
+        //parto dalla prima riga, con il nome del giocatore
+        currentLineLength = getStringLengthWithoutANSI(playerName);
+        spaceAvailable = maxSpaceForDescriptionLine - currentLineLength;
+
+        for (int i = 0; i < spaceAvailable / 2; i++) {
+            descriptionBuilder.append(SPACE);
+        }
+        descriptionBuilder.append(playerName);
+        for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+            descriptionBuilder.append(SPACE);
+        }
+        descriptionBuilder.append(NEWLINE);
+
+        //passo alla seconda riga della descrizione, la posizione relativa agli altri (1°, 2°, ...)
+        spaceAvailable = maxSpaceForDescriptionLine - 2;
+
+        for (int i = 0; i < spaceAvailable / 2; i++) {
+            descriptionBuilder.append(SPACE);
+        }
+        descriptionBuilder.append(playerRelativePosition).append("°");
+        for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+            descriptionBuilder.append(SPACE);
+        }
+        descriptionBuilder.append(NEWLINE);
+
+        if (playerRelativePositionFromCaller == 0) {
+            //Sono sicuro che il player attuale è il caller, quindi ho da stampare una sola riga
+            spaceAvailable = maxSpaceForDescriptionLine - 3;
+
+            //passo alla terza riga
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append("You");
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+
+            //faccio la quarta riga vuota
+            for (int i = 0; i < maxSpaceForDescriptionLine; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+        } else if (playerRelativePositionFromCaller > 0) {
+            //il player attuale si trova indietro rispetto al caller
+
+            //passo alla terza riga
+            spaceAvailable = maxSpaceForDescriptionLine - 17;
+
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(playerRelativePositionFromCaller).append(" position behind");
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+
+            //passo alla quarta riga
+            spaceAvailable = maxSpaceForDescriptionLine - 12;
+
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append("Distance: ").append(distanceFromCaller);
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+        } else {
+            //il player attuale si trova avanti rispetto al caller
+
+            //passo alla terza riga
+            spaceAvailable = maxSpaceForDescriptionLine - 16;
+
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(playerRelativePositionFromCaller * (-1)).append(" position ahead");
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+
+            //passo alla quarta riga
+            spaceAvailable = maxSpaceForDescriptionLine - 11;
+
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append("Distance: ").append(distanceFromCaller);
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+        }
+
+        return descriptionBuilder.toString();
     }
 
     /**
