@@ -3,8 +3,9 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.MyLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -622,6 +623,92 @@ public class ShipTest {
                 .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS);
         assertFalse(hasOutOfBounds);
     }
+
+    @Test
+    public void testGetComponentAt_presentComponent() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(2, 2);
+        ShipComponent component = ship.getComponentAt(coordinates);
+        assertNotNull(component);
+        assertEquals("C1", component.getId());
+        assertEquals("CABIN", component.getName());
+    }
+
+    @Test
+    public void testGetComponentAt_emptyCoordinates_throwsException() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(0, 0);
+        assertThrows(EmptyCoordinatesException.class, () -> ship.getComponentAt(coordinates));
+    }
+
+    @Test
+    public void testGetComponentAt_invalidCoordinates_throwsException() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(-1, 0);
+        assertThrows(InvalidIndexException.class, () -> ship.getComponentAt(coordinates));
+    }
+
+    @Test
+    public void noConnectors_ShouldReturnZero() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/no_connectors.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    public void allSidesConnectorsWithNoAdjacent_ShouldReturnFour() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/all_sides_connectors_no_adjacent.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(4, result);
+    }
+
+    @Test
+    public void allSidesConnectorsWithMatchingAdjacent_ShouldReturnZero() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/all_connected_sides.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    public void someSidesConnectorsWithNoAdjacent_ShouldReturnTwo() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/some_connectors.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(2, result);
+    }
+
+    @Test
+    public void connectorFacingOutOfBounds_ShouldBeCounted() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/connector_on_border.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(1, result);
+    }
+
+    @Test
+    public void connectorFacingEmptyCell_ShouldBeCounted() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/connector_to_empty.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(1, result);
+    }
+
+
 
 
     private Ship loadShipFromJson(String path) throws Exception {
