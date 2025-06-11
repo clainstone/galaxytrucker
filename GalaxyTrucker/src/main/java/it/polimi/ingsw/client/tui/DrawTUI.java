@@ -688,6 +688,8 @@ public class DrawTUI{
                         output.append(rocketsInOrder[3]);
                         output.append(NEWLINE);
                     }
+
+                    output.append(NEWLINE).append(printPlayers(null));
                 } else {
                     //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
                     throw new RuntimeException("Temporary. THIS PART HAS NOT YET BEEN DEVELOPED");
@@ -921,23 +923,23 @@ public class DrawTUI{
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return  "   _______________" + NEWLINE +
-                            "  /               \\" + NEWLINE +
-                            "  |     _____     |" + NEWLINE +
-                            "  |      | |      |" + NEWLINE +
-                            "  |      | |      |" + NEWLINE +
-                            "  |     _|_|_     |" + NEWLINE +
-                            "  |               |" + NEWLINE +
-                            "  \\_______________/" + NEWLINE;
+                    return  " _______________" + NEWLINE +
+                            "/               \\" + NEWLINE +
+                            "|     _____     |" + NEWLINE +
+                            "|      | |      |" + NEWLINE +
+                            "|      | |      |" + NEWLINE +
+                            "|     _|_|_     |" + NEWLINE +
+                            "|               |" + NEWLINE +
+                            "\\_______________/" + NEWLINE;
                 case TWO:
-                    return  "   _______________" + NEWLINE +
-                            "  /               \\" + NEWLINE +
-                            "  |  _____ _____  |" + NEWLINE +
-                            "  |   | |   | |   |" + NEWLINE +
-                            "  |   | |   | |   |" + NEWLINE +
-                            "  |  _|_|_ _|_|_  |" + NEWLINE +
-                            "  |               |" + NEWLINE +
-                            "  \\_______________/" + NEWLINE;
+                    return  " _______________" + NEWLINE +
+                            "/               \\" + NEWLINE +
+                            "|  _____ _____  |" + NEWLINE +
+                            "|   | |   | |   |" + NEWLINE +
+                            "|   | |   | |   |" + NEWLINE +
+                            "|  _|_|_ _|_|_  |" + NEWLINE +
+                            "|               |" + NEWLINE +
+                            "\\_______________/" + NEWLINE;
                 default:
                     throw new RuntimeException("Unexpected card level");
             }
