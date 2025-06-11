@@ -20,11 +20,11 @@ public class MainGUI extends Application {
     public void start(Stage primaryStage) {
         primaryStage.setTitle("Galaxy Trucker");
         try {
-            GUIClientController.start(primaryStage, mainArgs[0], Integer.parseInt(mainArgs[1]));
+            GUIClientController.getInstance().start(primaryStage, mainArgs[0], Integer.parseInt(mainArgs[1]));
             primaryStage.show();
         }
         catch (NumberFormatException e){
-            throw new IllegalArgumentException("Invalid port number");
+            System.err.println("Invalid port number. Please try again.");
         }
     }
 }

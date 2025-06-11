@@ -449,7 +449,8 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      */
     public ArrayList<Goods> getMostValuableGoods() {
         synchronized (lock) {
-            return new ArrayList<>(mostValuableGoods);
+           if(mostValuableGoods!=null) return new ArrayList<>(mostValuableGoods);
+           else return null;
         }
     }
 

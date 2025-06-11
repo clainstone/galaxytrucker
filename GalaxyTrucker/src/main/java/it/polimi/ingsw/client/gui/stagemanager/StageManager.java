@@ -1,8 +1,8 @@
 package it.polimi.ingsw.client.gui.stagemanager;
 
+import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.model.Card.Direction;
-import it.polimi.ingsw.client.gui.panes.login.LoginView;
-import it.polimi.ingsw.client.gui.panes.View;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -11,28 +11,44 @@ import java.util.function.Consumer;
 
 public class StageManager {
 
-    private final static HashMap<StageNames, Direction> stagesPositions = new HashMap<>();
-    private final static HashMap<StageNames, View> stages = new HashMap<>();
-    private static Stage primaryStage;
-    private static View currentView;
+    private static StageManager instance;
 
-    public static void start(Stage primary) {
+    private HashMap<StageNames, Direction> stagesPositions = new HashMap<>();
+    private HashMap<StageNames, DynamicPane> stages = new HashMap<>();
+    private Stage primaryStage;
+    private DynamicPane currentView;
+
+    private StageManager() {}
+
+    public static StageManager getInstance() {
+        if(instance == null)
+            instance = new StageManager();
+        return instance;
+    }
+
+    public void start(Stage primary) {
         primaryStage = primary;
-        LoginView loginView = new LoginView();
-        stages.put(StageNames.LOGIN_STAGE, loginView);
-        currentView = loginView;
-        primaryStage.setScene(new Scene(loginView.getRoot()));
+        LoginPane loginPane = new LoginPane();
+        stages.put(StageNames.LOGIN_STAGE, loginPane);
+        currentView = loginPane;
+        Scene scene = new Scene(loginPane, 600, 600);
+        scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+        primaryStage.setScene(scene);
     }
 
     //TODO logica di transizione tra diversi stage
 
 
-    public static void showConfirmationDialog(String title, String message, Consumer<Boolean> confirmListener) {
-        currentView.showConfirmationDialog(title, message, confirmListener);
+    public void showConfirmationDialog(String title, String message, Consumer<Boolean> confirmListener) {
+        //TODO finire
     }
 
-    public static void closeStages() {
+    public void closeStages() {
 
+    }
+
+    public synchronized DynamicPane getCurrentPane(){
+        return currentView;
     }
 
 

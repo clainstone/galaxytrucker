@@ -1,14 +1,14 @@
 package it.polimi.ingsw.client.gui.viewmodel.player;
 
+import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
+import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.ship.ShipViewModel;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
-import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
-import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
-import it.polimi.ingsw.client.gui.viewmodel.ship.ShipViewModel;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,7 +23,7 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
     private final ObjectProperty<ShipViewModel> ship = new SimpleObjectProperty<>(new ShipViewModel());
     private final ObjectProperty<PlayerHandViewModel> playerHand = new SimpleObjectProperty<>(new PlayerHandViewModel());
     private final BooleanProperty playerIsOnline = new SimpleBooleanProperty();
-    private final ObjectProperty<RocketColor> rocketColor = new SimpleObjectProperty<>();
+    private final ObjectProperty<RocketViewModel> rocketViewModel = new SimpleObjectProperty<>();
     private final ObjectProperty<ShipComponentViewModel> lastPlacedComponent = new SimpleObjectProperty<>();
     private final ObjectProperty<Planet> chosenPlanet = new SimpleObjectProperty<>();
     private final BooleanProperty decidedToLand = new SimpleBooleanProperty();
@@ -62,8 +62,8 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         return playerIsOnline;
     }
 
-    public ObjectProperty<RocketColor> rocketColorProperty() {
-        return rocketColor;
+    public ObjectProperty<RocketViewModel> rocketColorProperty() {
+        return rocketViewModel;
     }
 
     public ObjectProperty<ShipComponentViewModel> lastPlacedComponentProperty() {
@@ -121,7 +121,8 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         this.nickname.set(model.getNickname());
         this.credits.set(model.getCredits());
         this.playerIsOnline.set(model.getPlayerIsOnline());
-        this.rocketColor.set(model.getRocketColor());
+        if (model.getRocketColor() != null)
+            this.rocketViewModel.set(RocketViewModel.createRocket(model.getRocketColor()));
         this.chosenPlanet.set(model.getChosenPlanet());
         this.decidedToLand.set(model.getDecidedToLand());
         this.hasLost.set(model.hasLost());
@@ -147,8 +148,9 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         }
 
         // Update list properties
-        updateObservableList(this.goodsToLoad, model.getGoodsToLoad());
-        updateObservableList(this.mostValuableGoods, model.getMostValuableGoods());
+        if (model.getGoodsToLoad() != null) updateObservableList(this.goodsToLoad, model.getGoodsToLoad());
+        if (model.getMostValuableGoods() != null)
+            updateObservableList(this.mostValuableGoods, model.getMostValuableGoods());
     }
 
     /**

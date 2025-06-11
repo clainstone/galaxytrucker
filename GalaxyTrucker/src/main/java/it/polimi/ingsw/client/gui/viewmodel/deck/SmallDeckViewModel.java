@@ -24,7 +24,7 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
         // Create a temporary list to hold the ViewModels that should be in the observableList
         ObservableList<CardViewModel> newViewModels = FXCollections.observableArrayList();
 
-        // Populate the temporary list with up-to-date ViewModels
+        // Populate the temporary list with the updated ViewModels
         if (modelList != null) {
             for (Card model : modelList) {
                 // Ensure the model has an ID for proper lookup
@@ -48,6 +48,6 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
 
     @Override
     public void updateFromModel(SmallDeck model) {
-        updateObservableList(cardsProperty, model.getCards());
+       if(model.getCards()!=null) updateObservableList(cardsProperty, model.getCards());
     }
 }

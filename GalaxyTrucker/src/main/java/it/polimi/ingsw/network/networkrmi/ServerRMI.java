@@ -239,6 +239,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             VirtualViewRMI virtualViewRMI = null;
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             messageBean.setPrompt("You have been disconnected from RMI server");
+            messageBean.setStatusCode(StatusCode.OK);
             synchronized (mapsLock) {
 
                 virtualViewRMI = findVirtualViewForReceiver(messageBean.getReceiver());

@@ -45,7 +45,8 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
             deckVm.updateFromModel(modelDeck);
             watchedSmallDeck.set(deckVm);
         } else {
-            watchedSmallDeck.set(null); // Clear the watched deck if none is present
+            // Clear the watched deck if none is present
+            watchedSmallDeck.set(null);
         }
     }
 
