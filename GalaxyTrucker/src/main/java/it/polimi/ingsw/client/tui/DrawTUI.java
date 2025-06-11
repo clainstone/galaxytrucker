@@ -631,49 +631,7 @@ public class DrawTUI {
                         }
                     }
 
-                    if (LocalModel.getInstance().getGame().getIsTrial()) {
-                        output.append(rocketsInOrder[0]);
-
-                        for (int i = 0; i < 9; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[1]);
-
-                        for (int i = 0; i < 9; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[2]);
-
-                        for (int i = 0; i < 20; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[3]);
-                        output.append(NEWLINE);
-                    } else {
-                        output.append(rocketsInOrder[0]);
-
-                        for (int i = 0; i < 9; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[1]);
-
-                        for (int i = 0; i < 20; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[2]);
-
-                        for (int i = 0; i < 31; i++) {
-                            output.append(SPACE);
-                        }
-
-                        output.append(rocketsInOrder[3]);
-                        output.append(NEWLINE);
-                    }
+                    output.append(printStartingFlightBoardRockets(LocalModel.getInstance().getGame().getIsTrial(), rocketsInOrder));
 
                     output.append(NEWLINE).append(printPlayers(null));
                 } else if (lightPlayers.size() == activePlayers.size()) {
@@ -815,6 +773,56 @@ public class DrawTUI {
                     "| /        | /        | /        | /        | /        | /        | /" + NEWLINE +
                     "|/         |/         |/         |/         |/         |/         |/" + NEWLINE;
         }
+    }
+
+    private String printStartingFlightBoardRockets(boolean isTrialGame, String... rocketsInOrder) {
+        StringBuilder tmpOutput = new StringBuilder();
+
+        if (isTrialGame) {
+            tmpOutput.append(rocketsInOrder[0]);
+
+            for (int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[1]);
+
+            for (int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[2]);
+
+            for (int i = 0; i < 20; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[3]);
+            tmpOutput.append(NEWLINE);
+        } else {
+            tmpOutput.append(rocketsInOrder[0]);
+
+            for (int i = 0; i < 9; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[1]);
+
+            for (int i = 0; i < 20; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[2]);
+
+            for (int i = 0; i < 31; i++) {
+                tmpOutput.append(SPACE);
+            }
+
+            tmpOutput.append(rocketsInOrder[3]);
+            tmpOutput.append(NEWLINE);
+        }
+
+        return tmpOutput.toString();
     }
 
     /**
