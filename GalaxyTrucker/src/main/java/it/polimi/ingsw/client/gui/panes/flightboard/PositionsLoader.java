@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.client.LocalModel;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -64,15 +65,13 @@ public class PositionsLoader {
 
     }
 
-    public RocketPositionPanePosition getPositionLevelTwo(int ordinal){
-        return positionsLevelTwo.get(ordinal);
-    }
-
-    public RocketPositionPanePosition getPositionTrial(int ordinal){
-        return positionsTrial.get(ordinal);
-    }
 
     public HashMap<Integer, RocketPositionPanePosition> getPositionsLevelTwo(){
         return positionsLevelTwo;
     }
+    public HashMap<Integer, RocketPositionPanePosition> getPositionsTrial(){
+        return positionsTrial;
+    }
+
+
 }

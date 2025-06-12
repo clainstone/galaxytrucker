@@ -17,13 +17,8 @@ public class RocketPositionPanePosition {
     public double getValue_x() {
         return value_x;
     }
-    public void setValue_x(int value_x) {
-        this.value_x = value_x;
-    }
+
     public double getValue_y() {
         return value_y;
-    }
-    public void setValue_y(int value_y) {
-        this.value_y = value_y;
     }
 }

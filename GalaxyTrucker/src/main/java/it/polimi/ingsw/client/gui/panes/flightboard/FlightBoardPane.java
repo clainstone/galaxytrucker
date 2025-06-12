@@ -6,6 +6,7 @@ import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
@@ -36,7 +37,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         setUpFlightRouteImage();
         setUpFlightRouteOverlay();
         setUpStartingRocketPanes();
-        setUpRocketPanes();
+        createFlightBoard();
         this.getChildren().add(flightRoutePane);
 
         //TODO
@@ -100,7 +101,15 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRouteOverlay.getChildren().add(stackPane);
     }
 
-    private void setUpRocketPanes() {
+    private void createFlightBoard() {
+        FlightRoutePane flightRoutePane = new FlightRoutePane();
+        flightRoutePane.setPickOnBounds(false);
+        flightRoutePane.maxWidthProperty().bind(flightRouteOverlay.widthProperty());
+        flightRoutePane.maxHeightProperty().bind(flightRouteOverlay.heightProperty());
+        flightRoutePane.minWidthProperty().bind(flightRouteOverlay.widthProperty());
+        flightRoutePane.minHeightProperty().bind(flightRouteOverlay.heightProperty());
+        StackPane.setAlignment(flightRoutePane, Pos.CENTER);
+        flightRouteOverlay.getChildren().add(flightRoutePane);
     }
 
     @Override
