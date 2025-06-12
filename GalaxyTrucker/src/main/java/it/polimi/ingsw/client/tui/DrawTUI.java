@@ -790,7 +790,7 @@ public class DrawTUI {
      * In case the <code>isTrialGame</code> argument is true, the starting {@link it.polimi.ingsw.model.Board.FlightBoard}
      * taken as reference is the trial one.
      *
-     * @param isTrialGame indicates whether the current {@link it.polimi.ingsw.model.Game.Game} is a trial one or not
+     * @param isTrialGame    indicates whether the current {@link it.polimi.ingsw.model.Game.Game} is a trial one or not
      * @param rocketsInOrder an <code>Array</code>> of <code>String</code>, each representing one of the rockets (or empty spaces)
      *                       that needs to be represented.
      * @return a singular <code>String</code>, representing the rockets, in the order desired, and with the correct spacing
