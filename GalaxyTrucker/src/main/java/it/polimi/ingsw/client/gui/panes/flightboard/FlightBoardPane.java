@@ -42,7 +42,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         //TODO
         //this.getChildren().add(gameInfoPane);
 
-        StackPane.setAlignment(gameInfoPane, Pos.CENTER_LEFT);
     }
 
     private void setupWallpaper() {
@@ -71,28 +70,34 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRouteOverlay.maxHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
         flightRouteOverlay.minWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
         flightRouteOverlay.minHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
+        flightRouteOverlay.setStyle("-fx-border-color: rgba(0, 0, 0, 0.5); -fx-border-width: 5");
         flightRoutePane.getChildren().add(flightRouteOverlay);
     }
 
     private void setUpStartingRocketPanes() {
-
         StackPane stackPane = new StackPane();
-
-        StartingRocketHBox startingRocketHBox = new StartingRocketHBox();
-
+        StartingRocketBox startingRocketHBox = new StartingRocketBox();
         if (GameViewModel.getInstance().isTrialProperty().get()) {
-            //TODO
-        } else {
-            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3428));
-            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(0.035));
-            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3156));
-            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.054));
-            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3156));
-            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.054));
+            System.out.println("Trial mode");
+            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(103.0/985));
+            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(83.0/546));
+            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0/985));
+            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0/546));
+            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0/985));
+            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0/546));
             StackPane.setAlignment(startingRocketHBox, Pos.CENTER);
-            stackPane.getChildren().add(startingRocketHBox);
-            flightRouteOverlay.getChildren().add(stackPane);
+        } else {
+            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(0.1137));
+            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(0.1596));
+            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.085));
+            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.073));
+            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.085));
+            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.073));
+            StackPane.setAlignment(startingRocketHBox, Pos.CENTER);
         }
+
+        stackPane.getChildren().add(startingRocketHBox);
+        flightRouteOverlay.getChildren().add(stackPane);
     }
 
     private void setUpRocketPanes() {

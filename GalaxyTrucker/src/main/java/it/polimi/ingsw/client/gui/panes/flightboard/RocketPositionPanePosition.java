@@ -3,8 +3,8 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 public class RocketPositionPanePosition {
 
     private int ordinal;
-    private int base_x;
-    private int base_y;
+    private double value_x;
+    private double value_y;
 
     public RocketPositionPanePosition(){}
 
@@ -14,14 +14,16 @@ public class RocketPositionPanePosition {
     public void setOrdinal(int ordinal) {
         this.ordinal = ordinal;
     }
-    public int getBase_x() {
-        return base_x;
+    public double getValue_x() {
+        return value_x;
     }
-    public void setBase_x(int base_x) {
-        this.base_x = base_x;
+    public void setValue_x(int value_x) {
+        this.value_x = value_x;
     }
-    public int getBase_y() {
-        return base_y;
+    public double getValue_y() {
+        return value_y;
     }
-    public void setBase_y(int base_y) {}
+    public void setValue_y(int value_y) {
+        this.value_y = value_y;
+    }
 }

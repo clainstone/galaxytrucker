@@ -12,33 +12,46 @@ import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class StartingRocketHBox extends HBox implements DynamicPane {
+public class StartingRocketBox extends Pane implements DynamicPane {
 
     private final int ROCKET_SPACING = 30;
+
+    private final int yellowX = 0;
+    private final int yellowY = 10;
+
+    private final int redX = 40;
+    private final int redY = 10;
+
+    private final int blueX = 0;
+    private final int blueY = 40;
+
+    private final int greenX = 65;
+    private final int greenY = 0;
+
 
     private ObservableList<RocketViewModel> rockets;
     private HashMap<RocketViewModel, RocketView> viewModelViewMap;
 
 
-    public StartingRocketHBox() {
+    public StartingRocketBox() {
         rockets = GameContextBeanViewModel.getInstance().remainingRocketColorProperty();
         viewModelViewMap = new HashMap<>();
-        this.setAlignment(Pos.CENTER);
+
         setupBindings();
     }
 
     private void setupBindings() {
         for (RocketViewModel rocket : rockets) {
             RocketView rv = createRocket(rocket);
+
             viewModelViewMap.put(rocket, rv);
             getChildren().add(rv);
         }
@@ -68,14 +81,28 @@ public class StartingRocketHBox extends HBox implements DynamicPane {
                 }
             }
         });
-
-        this.spacingProperty().bind(this.widthProperty().divide(8));
-
     }
 
 
     private RocketView createRocket(RocketViewModel rocket) {
         RocketView rv = new RocketView(rocket);
+        switch (rocket.getRocketColor()) {
+            case YELLOW:
+                rv.setLayoutX(yellowX);
+                rv.setLayoutY(yellowY);
+                break;
+            case RED:
+                rv.setLayoutX(redX);
+                rv.setLayoutY(redY);
+                break;
+            case BLUE:
+                rv.setLayoutX(blueX);
+                rv.setLayoutY(blueY);
+                break;
+            case GREEN:
+                rv.setLayoutX(greenX);
+                rv.setLayoutY(greenY);
+        }
         rv.setOnClickDetectedCallback((e) -> {
             Request request = new Request();
             request.getStatusCodeProperty().addListener((obs, oldVal, newVal) -> {

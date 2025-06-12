@@ -18,6 +18,7 @@ public class RocketView extends AnchorPane {
 
     public RocketView(RocketViewModel model) {
         this.model = model;
+        this.setPickOnBounds(false);
         Image image = new Image(model.imagePathProperty().get());
         ImageView imageView = new ImageView(image);
         imageView.setPreserveRatio(true);

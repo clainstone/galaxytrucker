@@ -1,92 +1,92 @@
 [
   {
     "ordinal": 0,
-    "base_x": 625,
-    "base_y": 95
+    "value_x": 0.6345,
+    "value_y": 0.1740
   },
   {
     "ordinal": 1,
-    "base_x": 715,
-    "base_y": 125
+    "value_x": 0.7259,
+    "value_y": 0.2289
   },
   {
     "ordinal": 2,
-    "base_x": 800,
-    "base_y": 181
+    "value_x": 0.8122,
+    "value_y": 0.3315
   },
   {
     "ordinal": 3,
-    "base_x": 841,
-    "base_y": 283
+    "value_x": 0.8538,
+    "value_y": 0.5183
   },
   {
     "ordinal": 4,
-    "base_x": 792,
-    "base_y": 373
+    "value_x": 0.8041,
+    "value_y": 0.6832
   },
   {
     "ordinal": 5,
-    "base_x": 709,
-    "base_y": 425
+    "value_x": 0.7200,
+    "value_y": 0.7784
   },
   {
     "ordinal": 6,
-    "base_x": 618,
-    "base_y": 454
+    "value_x": 0.6274,
+    "value_y": 0.8315
   },
   {
     "ordinal": 7,
-    "base_x": 524,
-    "base_y": 466
+    "value_x": 0.5320,
+    "value_y": 0.8535
   },
   {
     "ordinal": 8,
-    "base_x": 432,
-    "base_y": 465
+    "value_x": 0.4386,
+    "value_y": 0.8516
   },
   {
     "ordinal": 9,
-    "base_x": 339,
-    "base_y": 451
+    "value_x": 0.3442,
+    "value_y": 0.8260
   },
   {
     "ordinal": 10,
-    "base_x": 249,
-    "base_y": 423
+    "value_x": 0.2528,
+    "value_y": 0.7747
   },
   {
     "ordinal": 11,
-    "base_x": 166,
-    "base_y": 366
+    "value_x": 0.1685,
+    "value_y": 0.6703
   },
   {
     "ordinal": 12,
-    "base_x": 124,
-    "base_y": 266
+    "value_x": 0.1259,
+    "value_y": 0.4872
   },
   {
     "ordinal": 13,
-    "base_x": 175,
-    "base_y": 173
+    "value_x": 0.1777,
+    "value_y": 0.3168
   },
   {
     "ordinal": 14,
-    "base_x": 256,
-    "base_y": 122
+    "value_x": 0.2600,
+    "value_y": 0.2234
   },
   {
     "ordinal": 15,
-    "base_x": 348,
-    "base_y": 94
+    "value_x": 0.3533,
+    "value_y": 0.1722
   },
   {
     "ordinal": 16,
-    "base_x": 441,
-    "base_y": 81
+    "value_x": 0.4477,
+    "value_y": 0.1483
   },
   {
     "ordinal": 17,
-    "base_x": 533,
-    "base_y": 81
+    "value_x": 0.5411,
+    "value_y": 0.1483
   }
 ]

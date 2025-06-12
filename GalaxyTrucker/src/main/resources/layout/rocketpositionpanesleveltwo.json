@@ -1,122 +1,122 @@
 [
   {
     "ordinal": 0,
-    "base_x": 725,
-    "base_y": 124
+    "value_x": 0.6872,
+    "value_y": 0.1941
   },
   {
     "ordinal": 1,
-    "base_x": 800,
-    "base_y": 157
+    "value_x": 0.7583,
+    "value_y": 0.2457
   },
   {
     "ordinal": 2,
-    "base_x": 866,
-    "base_y": 204
+    "value_x": 0.8209,
+    "value_y": 0.3192
   },
   {
     "ordinal": 3,
-    "base_x": 915,
-    "base_y": 280
+    "value_x": 0.8673,
+    "value_y": 0.4382
   },
   {
     "ordinal": 4,
-    "base_x": 909,
-    "base_y": 373
+    "value_x": 0.8616,
+    "value_y": 0.5837
   },
   {
     "ordinal": 5,
-    "base_x": 854,
-    "base_y": 439
+    "value_x": 0.8095,
+    "value_y": 0.6870
   },
   {
     "ordinal": 6,
-    "base_x": 786,
-    "base_y": 486
+    "value_x": 0.7450,
+    "value_y": 0.7590
   },
   {
     "ordinal": 7,
-    "base_x": 711,
-    "base_y": 513
+    "value_x": 0.6749,
+    "value_y": 0.8028
   },
   {
     "ordinal": 8,
-    "base_x": 630,
-    "base_y": 531
+    "value_x": 0.5972,
+    "value_y": 0.8300
   },
   {
     "ordinal": 9,
-    "base_x": 554,
-    "base_y": 540
+    "value_x": 0.5251,
+    "value_y": 0.8451
   },
   {
     "ordinal": 10,
-    "base_x": 473,
-    "base_y": 538
+    "value_x": 0.4483,
+    "value_y": 0.8420
   },
   {
     "ordinal": 11,
-    "base_x": 396,
-    "base_y": 529
+    "value_x": 0.3754,
+    "value_y": 0.8279
   },
   {
     "ordinal": 12,
-    "base_x": 317,
-    "base_y": 510
+    "value_x": 0.3005,
+    "value_y": 0.7981
   },
   {
     "ordinal": 13,
-    "base_x": 242,
-    "base_y": 478
+    "value_x": 0.2294,
+    "value_y": 0.7480
   },
   {
     "ordinal": 14,
-    "base_x": 174,
-    "base_y": 430
+    "value_x": 0.1649,
+    "value_y": 0.6729
   },
   {
     "ordinal": 15,
-    "base_x": 126,
-    "base_y": 354
+    "value_x": 0.1194,
+    "value_y": 0.5540
   },
   {
     "ordinal": 16,
-    "base_x": 134,
-    "base_y": 261
+    "value_x": 0.1270,
+    "value_y": 0.4084
   },
   {
     "ordinal": 17,
-    "base_x": 188,
-    "base_y": 195
+    "value_x": 0.1782,
+    "value_y": 0.3052
   },
   {
     "ordinal": 18,
-    "base_x": 255,
-    "base_y": 151
+    "value_x": 0.2417,
+    "value_y": 0.2363
   },
   {
     "ordinal": 19,
-    "base_x": 333,
-    "base_y": 121
+    "value_x": 0.3156,
+    "value_y": 0.1894
   },
   {
     "ordinal": 20,
-    "base_x": 411,
-    "base_y": 103
+    "value_x": 0.3896,
+    "value_y": 0.1612
   },
   {
     "ordinal": 21,
-    "base_x": 486,
-    "base_y": 97
+    "value_x": 0.4607,
+    "value_y": 0.1518
   },
   {
     "ordinal": 22,
-    "base_x": 567,
-    "base_y": 97
+    "value_x": 0.5374,
+    "value_y": 0.1518
   },
   {
     "ordinal": 23,
-    "base_x": 645,
-    "base_y": 108
+    "value_x": 0.6114,
+    "value_y": 0.1690
   }
 ]
