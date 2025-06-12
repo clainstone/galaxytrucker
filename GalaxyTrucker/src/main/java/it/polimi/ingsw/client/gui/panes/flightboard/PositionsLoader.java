@@ -48,7 +48,8 @@ public class PositionsLoader {
         catch(Exception e){
             throw new RuntimeException(e);
         }
-
+        mapper = new ObjectMapper();
+        tmp = new ArrayList<>();
         try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream(prefix + rocketPositionPanesTrial));
             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
         ){

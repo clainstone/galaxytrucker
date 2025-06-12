@@ -271,9 +271,18 @@ public class LoginPane extends StackPane implements DynamicPane {
                 if (newVal.equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
                     showLayer(fourthLayer);
                 } else if (newVal.equals(PlayerStateName.WAIT)) {
-                    showLayer(fifthLayer);
+                    if((CommandName) selectedToggle.getUserData() == CommandName.CONN) showLayer(fifthLayer);
+                    else{
+                        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
+                        StageManager.getInstance().createOtherStages();
+                        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+                    }
                 } else {
-                    //TODO show the flightboard
+                    if((CommandName) selectedToggle.getUserData() == CommandName.RECONN){
+                        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
+                        StageManager.getInstance().createOtherStages();
+                        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+                    }
                 }
                 GUIClientController.getInstance().getCurrentState().removeListener(nickChoicePlayerStateNameListener);
             });

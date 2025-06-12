@@ -6,9 +6,7 @@ import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.ParallelTransition;
-import javafx.animation.Transition;
 import javafx.animation.TranslateTransition;
-import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -69,12 +67,12 @@ public class StageManager {
             Pane rootContainer = (Pane) primaryStage.getScene().getRoot();
 
             if (currentPane == null) {
-                rootContainer.getChildren().add((Pane)nextPane);
+                rootContainer.getChildren().add((Pane) nextPane);
                 currentPane = nextPane;
                 return;
             }
 
-            rootContainer.getChildren().add((Pane)nextPane);
+            rootContainer.getChildren().add((Pane) nextPane);
 
             TranslateTransition leavingTransition = currentPane.translate(direction, true);
             TranslateTransition arrivingTransition = nextPane.translate(direction, false);
@@ -84,7 +82,7 @@ public class StageManager {
             parallelTransition.setAutoReverse(false);
 
             parallelTransition.setOnFinished(event -> {
-                rootContainer.getChildren().remove((Pane)leavingTransition.getNode());
+                rootContainer.getChildren().remove((Pane) leavingTransition.getNode());
                 currentPane = nextPane;
             });
 
@@ -174,6 +172,14 @@ public class StageManager {
 
     public ReadOnlyDoubleProperty sceneHeightProperty() {
         return primaryStage.getScene().heightProperty();
+    }
+
+    public void showError(String text) {
+        if (currentPane != null) currentPane.showError(text);
+    }
+
+    public void showInfo(String text) {
+        if (currentPane != null) currentPane.showInfo(text);
     }
 
 

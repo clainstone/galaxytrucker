@@ -10,6 +10,7 @@ import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Alert;
@@ -36,6 +37,7 @@ public class StartingRocketBox extends Pane implements DynamicPane {
     private final int greenX = 65;
     private final int greenY = 0;
 
+    ChangeListener<StatusCode> rocketChoiceStatusCodeListener;
 
     private ObservableList<RocketViewModel> rockets;
     private HashMap<RocketViewModel, RocketView> viewModelViewMap;
@@ -55,29 +57,26 @@ public class StartingRocketBox extends Pane implements DynamicPane {
             viewModelViewMap.put(rocket, rv);
             getChildren().add(rv);
         }
-        rockets.addListener(new ListChangeListener<RocketViewModel>() {
-            @Override
-            public void onChanged(Change<? extends RocketViewModel> c) {
-                while (c.next()) {
-                    if (c.wasRemoved()) {
-                        List<RocketViewModel> removedRockets = new ArrayList<>(c.getRemoved());
-                        Platform.runLater(() -> {
-                            for (RocketViewModel rocket : removedRockets) {
+        rockets.addListener((ListChangeListener<RocketViewModel>) c -> {
+            while (c.next()) {
+                if (c.wasRemoved()) {
+                    List<RocketViewModel> removedRockets = new ArrayList<>(c.getRemoved());
+                    Platform.runLater(() -> removedRockets.forEach(
+                            rocket -> {
                                 getChildren().remove(viewModelViewMap.get(rocket));
                                 viewModelViewMap.remove(rocket);
                             }
-                        });
-                    }
-                    if (c.wasAdded()) {
-                        List<RocketViewModel> addedRockets = new ArrayList<>(c.getAddedSubList());
-                        Platform.runLater(() -> {
-                            for (RocketViewModel rocket : addedRockets) {
+                    ));
+                }
+                if (c.wasAdded()) {
+                    List<RocketViewModel> addedRockets = new ArrayList<>(c.getAddedSubList());
+                    Platform.runLater(() -> addedRockets.forEach(
+                            rocket -> {
                                 RocketView rv = createRocket(rocket);
                                 viewModelViewMap.put(rocket, rv);
                                 getChildren().add(rv);
                             }
-                        });
-                    }
+                    ));
                 }
             }
         });
@@ -105,13 +104,15 @@ public class StartingRocketBox extends Pane implements DynamicPane {
         }
         rv.setOnClickDetectedCallback((e) -> {
             Request request = new Request();
-            request.getStatusCodeProperty().addListener((obs, oldVal, newVal) -> {
+            rocketChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
                 if (newVal.equals(StatusCode.OK)) {
                     showInfo("Rocket selected");
                 } else {
                     showError("Error: " + newVal.toString());
                 }
-            });
+                request.getStatusCodeProperty().removeListener(rocketChoiceStatusCodeListener);
+            };
+            request.getStatusCodeProperty().addListener(rocketChoiceStatusCodeListener);
             CommandGenerator.getInstance().chooseRocketCommand(request, rv.getRocketColorString());
         });
         rv.setVisible(true);

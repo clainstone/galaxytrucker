@@ -250,7 +250,7 @@ public class CommandGenerator {
 
     public void drawCardCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.DC, "");
+        InputCommand inputCommand = createInputCommand(CommandName.D, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 

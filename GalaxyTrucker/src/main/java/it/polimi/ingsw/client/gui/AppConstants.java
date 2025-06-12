@@ -28,6 +28,15 @@ public class AppConstants {
 
     public static final double TRANSLATE_TRANSITION_DURATION = 500;
 
+
+    public static final int TRIAL_BOARD_WIDTH = 985;
+    public static final int TRIAL_BOARD_HEIGHT = 546;
+
+    public static final int LEVEL_TWO_BOARD_WIDTH = 1055;
+    public static final int LEVEL_TWO_BOARD_HEIGHT = 639;
+
+
+
     public static final String BACKGROUND_PATH = "graphic/background/background.jpg";
 
 

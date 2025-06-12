@@ -6,11 +6,12 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
 
 
-public class CardView extends StackPane {
+public class CardView extends Pane {
 
     private final CardViewModel model;
     private final BooleanProperty isFrontShown = new SimpleBooleanProperty(false);
@@ -21,25 +22,15 @@ public class CardView extends StackPane {
         this.model = model;
 
 
-        Image frontImage = new Image(model.frontImagePathProperty().get(), true);
+        Image frontImage = new Image(model.frontImagePathProperty().get());
         frontView = new ImageView(frontImage);
-        frontView.setSmooth(true);
-        frontView.setCache(true);
-        frontView.setPreserveRatio(true);
-        frontView.setFitHeight(AppConstants.CARD_HEIGHT);
 
-
-        Image backImage = new Image(model.backImagePathProperty().get(), true);
+        Image backImage = new Image(model.backImagePathProperty().get());
         backView = new ImageView(backImage);
-        backView.setSmooth(true);
-        backView.setCache(true);
-
-
         backView.fitHeightProperty().bind(frontView.fitHeightProperty());
-        backView.preserveRatioProperty().bind(frontView.preserveRatioProperty());
-
-        this.prefWidthProperty().bind(backView.fitWidthProperty());
-        this.prefHeightProperty().bind(backView.fitHeightProperty());
+        backView.fitWidthProperty().bind(frontView.fitWidthProperty());
+        frontView.fitWidthProperty().bind(this.widthProperty());
+        frontView.fitHeightProperty().bind(this.heightProperty());
 
 
         Rectangle frontClip = new Rectangle();

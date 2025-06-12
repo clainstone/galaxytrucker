@@ -6,7 +6,6 @@ import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
-import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
@@ -37,7 +36,9 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         setUpFlightRouteImage();
         setUpFlightRouteOverlay();
         setUpStartingRocketPanes();
-        createFlightBoard();
+        createFlightRoute();
+        createGameDeck();
+
         this.getChildren().add(flightRoutePane);
 
         //TODO
@@ -80,12 +81,12 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         StartingRocketBox startingRocketHBox = new StartingRocketBox();
         if (GameViewModel.getInstance().isTrialProperty().get()) {
             System.out.println("Trial mode");
-            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(103.0/985));
-            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(83.0/546));
-            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0/985));
-            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0/546));
-            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0/985));
-            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0/546));
+            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(103.0 / 985));
+            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(83.0 / 546));
+            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0 / 985));
+            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0 / 546));
+            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(98.0 / 985));
+            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(53.0 / 546));
             StackPane.setAlignment(startingRocketHBox, Pos.CENTER);
         } else {
             stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(0.1137));
@@ -101,7 +102,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRouteOverlay.getChildren().add(stackPane);
     }
 
-    private void createFlightBoard() {
+    private void createFlightRoute() {
         FlightRoutePane flightRoutePane = new FlightRoutePane();
         flightRoutePane.setPickOnBounds(false);
         flightRoutePane.maxWidthProperty().bind(flightRouteOverlay.widthProperty());
@@ -110,6 +111,36 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRoutePane.minHeightProperty().bind(flightRouteOverlay.heightProperty());
         StackPane.setAlignment(flightRoutePane, Pos.CENTER);
         flightRouteOverlay.getChildren().add(flightRoutePane);
+    }
+
+    private void createGameDeck() {
+        GameDeckPane gameDeckPane = new GameDeckPane();
+        gameDeckPane.setPickOnBounds(false);
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(487.0/AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(195.0/AppConstants.TRIAL_BOARD_HEIGHT));
+            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.TRIAL_BOARD_HEIGHT));
+            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.TRIAL_BOARD_HEIGHT));
+            StackPane.setAlignment(gameDeckPane, Pos.CENTER);
+        }
+        else{
+            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(543.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(234.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            StackPane.setAlignment(gameDeckPane, Pos.CENTER);
+        }
+        gameDeckPane.setVisible(false);
+        gameDeckPane.setSpacing(40);
+        gameDeckPane.setVisible(true);
+
+        //TODO remove this
+        gameDeckPane.setStyle("-fx-border-color: red; -fx-border-width: 2;");
+        flightRouteOverlay.getChildren().add(gameDeckPane);
     }
 
     @Override
