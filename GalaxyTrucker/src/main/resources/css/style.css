@@ -1,0 +1,18 @@
+.toggle-button {
+    -fx-background-color: #ECEFF4;
+    -fx-text-fill: #4C566A;
+    -fx-border-color: #D8DEE9;
+    -fx-border-width: 1px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
+}
+
+.toggle-button:hover {
+    -fx-background-color: #E5E9F0;
+}
+
+.toggle-button:selected {
+    -fx-background-color: #8FBCBB;
+    -fx-text-fill: white;
+    -fx-border-color: #8FBCBB;
+}

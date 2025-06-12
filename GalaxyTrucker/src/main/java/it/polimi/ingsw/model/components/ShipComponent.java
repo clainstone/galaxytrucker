@@ -32,8 +32,8 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
     private Coordinates coordinates;
     private LoadType loadType;
     private String name;
-    private Boolean isSoldered;
-    private Boolean canBePutBack;
+    private boolean isSoldered;
+    private boolean canBePutBack;
 
     /**
      * Indicates the rotation of the ship component, this can be 0,90,180,270

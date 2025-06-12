@@ -3,8 +3,9 @@ package it.polimi.ingsw.model.Ship;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import it.polimi.ingsw.model.components.Coordinates;
-import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.MyLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -354,6 +355,359 @@ public class ShipTest {
                         && e.getCoordinates().getY() == 1);
         assertFalse(found);
     }
+
+    @Test
+    public void engineWithFreeSpaceBehind_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_clear_behind.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasEngineBlocked = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_BLOCKED);
+        assertFalse(hasEngineBlocked);
+    }
+
+    @Test
+    public void engineBlockedByComponent_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_blocked_by_component.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_BLOCKED
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void engineCorrectDirection_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_correct_direction.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasWrongDirection = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_WRONG_DIRECTION
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertFalse(hasWrongDirection);
+    }
+
+    @Test
+    public void engineFacingNorth_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_wrong_direction_north.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_WRONG_DIRECTION
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void engineFacingEast_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_wrong_direction_east.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_WRONG_DIRECTION
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void engineFacingWest_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/engine/engine_wrong_direction_west.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.ENGINE_WRONG_DIRECTION
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void cannonFacingComponent_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/cannon/cannon_blocked_north.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CANNON_BLOCKED
+                        && e.getCoordinates().getX() == 1
+                        && e.getCoordinates().getY() == 1);
+        assertTrue(found);
+    }
+
+    @Test
+    public void cannonFacingOutOfShip_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/cannon/cannon_north_border.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasBlockedError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CANNON_BLOCKED);
+        assertFalse(hasBlockedError);
+    }
+
+    @Test
+    public void cannonFacingEmptySpace_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/cannon/cannon_facing_void.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasBlockedError = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.CANNON_BLOCKED);
+        assertFalse(hasBlockedError);
+    }
+
+    @Test
+    public void singleComponentInsideBounds_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/outOfBounds/valid_single_component.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasOutOfBounds = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS);
+        assertFalse(hasOutOfBounds);
+    }
+
+    @Test
+    public void singleComponentOutOfBounds_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/outOfBounds/forbidden_single_component.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean found = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS
+                        && e.getCoordinates().getX() == 0
+                        && e.getCoordinates().getY() == 0);
+        assertTrue(found);
+    }
+
+    @Test
+    public void multipleComponentsAllOutOfBounds_ShouldAddErrors() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/outOfBounds/multiple_all_forbidden.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        long count = errors.stream()
+                .filter(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS)
+                .count();
+        assertEquals(2, count);
+    }
+
+    @Test
+    public void multipleComponents_OneOutOfBounds_ShouldAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/outOfBounds/multiple_with_one_forbidden.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        long count = errors.stream()
+                .filter(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS)
+                .count();
+        assertEquals(2, count);
+    }
+
+    @Test
+    public void allComponentsOnValidCoordinates_ShouldNotAddError() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/outOfBounds/all_valid_coordinates.json");
+
+        ship.checkShip();
+        List<ShipError> errors = ship.getErrorList();
+
+        System.out.println("Errori trovati:");
+        for (ShipError error : errors) {
+            System.out.println("  Tipo: " + error.getAssemblyErrorType());
+            System.out.println("  Coordinate: (" + error.getCoordinates().getX() + "," + error.getCoordinates().getY() + ")");
+        }
+
+        boolean hasOutOfBounds = errors.stream()
+                .anyMatch(e -> e.getAssemblyErrorType() == AssemblyErrorType.OUT_OF_BOUNDS);
+        assertFalse(hasOutOfBounds);
+    }
+
+    @Test
+    public void testGetComponentAt_presentComponent() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(2, 2);
+        ShipComponent component = ship.getComponentAt(coordinates);
+        assertNotNull(component);
+        assertEquals("C1", component.getId());
+        assertEquals("CABIN", component.getName());
+    }
+
+    @Test
+    public void testGetComponentAt_emptyCoordinates_throwsException() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(0, 0);
+        assertThrows(EmptyCoordinatesException.class, () -> ship.getComponentAt(coordinates));
+    }
+
+    @Test
+    public void testGetComponentAt_invalidCoordinates_throwsException() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/general/general_component.json");
+        Coordinates coordinates = new Coordinates(-1, 0);
+        assertThrows(InvalidIndexException.class, () -> ship.getComponentAt(coordinates));
+    }
+
+    @Test
+    public void noConnectors_ShouldReturnZero() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/no_connectors.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    public void allSidesConnectorsWithNoAdjacent_ShouldReturnFour() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/all_sides_connectors_no_adjacent.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(4, result);
+    }
+
+    @Test
+    public void allSidesConnectorsWithMatchingAdjacent_ShouldReturnZero() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/all_connected_sides.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    public void someSidesConnectorsWithNoAdjacent_ShouldReturnTwo() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/some_connectors.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(2, result);
+    }
+
+    @Test
+    public void connectorFacingOutOfBounds_ShouldBeCounted() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/connector_on_border.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(1, result);
+    }
+
+    @Test
+    public void connectorFacingEmptyCell_ShouldBeCounted() throws Exception {
+        Ship ship = loadShipFromJson("shipGrid/exposedConnectors/connector_to_empty.json");
+
+        int result = ship.getNumOfExposedConnectors();
+        System.out.println("Numero di connettori esposti: " + result);
+
+        assertEquals(1, result);
+    }
+
 
 
 

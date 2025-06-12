@@ -1,21 +1,24 @@
 package it.polimi.ingsw.client.gui.panes.rocket;
 
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.Dragboard;
-import javafx.scene.input.TransferMode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
+
+
+import java.util.Locale;
+import java.util.function.Consumer;
 
 public class RocketView extends AnchorPane {
 
-    RocketViewModel model;
+    private RocketViewModel model;
+    private Consumer<MouseEvent> onClickDetectedCallback;
 
-    public RocketView(RocketColor rocketColor){
-        model = new RocketViewModel(rocketColor);
+    public RocketView(RocketViewModel model) {
+        this.model = model;
+        this.setPickOnBounds(false);
         Image image = new Image(model.imagePathProperty().get());
         ImageView imageView = new ImageView(image);
         imageView.setPreserveRatio(true);
@@ -23,7 +26,11 @@ public class RocketView extends AnchorPane {
         imageView.setCache(true);
 
         imageView.setOnMouseClicked(e -> {
-            imageView.setRotate(imageView.getRotate() + 90);
+            if(onClickDetectedCallback!=null) {
+                System.out.println("Rocket clicked");
+                onClickDetectedCallback.accept(e);
+            }
+            else System.out.println("No callback set for rocket");
         });
 
         imageView.setFitWidth(AppConstants.ROCKET_WIDTH);
@@ -31,20 +38,16 @@ public class RocketView extends AnchorPane {
 
         imageView.setTranslateY(-17);
         imageView.setTranslateX(-10);
-
         getChildren().add(imageView);
 
-        this.setOnDragDetected((e) -> {
-            Dragboard db = this.startDragAndDrop(TransferMode.COPY);
-
-            ClipboardContent content = new ClipboardContent();
-            content.putString("Circle source text");
-            db.setContent(content);
-        });
     }
 
-    public static RocketView createRocketView(RocketColor rocketColor){
-        return new RocketView(rocketColor);
+
+    public void setOnClickDetectedCallback(Consumer<MouseEvent> callback) {
+        this.onClickDetectedCallback = callback;
     }
 
+    public String getRocketColorString(){
+        return model.getRocketColor().toString().toLowerCase(Locale.US);
+    }
 }

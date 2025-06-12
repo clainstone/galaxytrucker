@@ -95,7 +95,6 @@ public class EmptyHandState extends PlayerState {
         Player player = getPlayer();
         try {
             ShipComponent shipComponent = game.getFlightBoard().uncoverCoveredComponent();
-
             //Solders the last placed component
             player.solderLastPlacedComponent();
             player.getPlayerHand().setCurrentTile(shipComponent);

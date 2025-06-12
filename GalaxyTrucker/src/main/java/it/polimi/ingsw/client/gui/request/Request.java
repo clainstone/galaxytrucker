@@ -1,6 +1,9 @@
 package it.polimi.ingsw.client.gui.request;
 
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableObjectValue;
 
 import java.time.LocalDateTime;
@@ -8,12 +11,14 @@ import java.time.LocalDateTime;
 public class Request {
 
     private Integer messageID;
-    private ObservableObjectValue<StatusCode> statusCodeProperty;
+    private ObjectProperty<StatusCode> statusCodeProperty;
     private LocalDateTime timeStamp;
+    private ObjectProperty<PlayerStateName> stateAssignedProperty;
 
-    public Request(Integer messageID) {
-        this.messageID = messageID;
+    public Request() {
         timeStamp = LocalDateTime.now();
+        statusCodeProperty = new SimpleObjectProperty<>();
+        stateAssignedProperty = new SimpleObjectProperty<>();
     }
 
 
@@ -24,8 +29,14 @@ public class Request {
     public ObservableObjectValue<StatusCode> getStatusCodeProperty() {
         return statusCodeProperty;
     }
-    public void setStatusCodeProperty(ObservableObjectValue<StatusCode> statusCodeProperty) {
-        this.statusCodeProperty = statusCodeProperty;
+    public void setStatusCodeProperty(StatusCode statusCode) {
+        this.statusCodeProperty.set(statusCode);
+    }
+    public ObjectProperty<PlayerStateName> getStateAssignedProperty() {
+        return stateAssignedProperty;
+    }
+    public void setStateAssignedProperty(PlayerStateName stateAssigned) {
+        this.stateAssignedProperty.set(stateAssigned);
     }
 
     public void setId(int id){

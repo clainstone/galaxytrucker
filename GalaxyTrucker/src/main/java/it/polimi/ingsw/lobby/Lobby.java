@@ -54,6 +54,8 @@ public class Lobby {
         MessageBean messageBean = new MessageBean(inputCommand.getSender());
         createCommandRegistry(messageBean);
         messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
+        messageBean.setStatusCode(StatusCode.OK);
+        messageBean.setMessageId(inputCommand.getMessageId());
         sendToAll(messageBean);
     }
 
@@ -134,6 +136,8 @@ public class Lobby {
             registerEvent(LogUtils.get(EventType.JOINED_LOBBY, "now the lobby is closed"), messageBean, inputCommand.getSender());
         }
 
+        messageBean.setStatusCode(StatusCode.OK);
+        messageBean.setMessageId(inputCommand.getMessageId());
         sendToAll(messageBean);
 
 
@@ -143,13 +147,6 @@ public class Lobby {
             //Game creations starts
             gameCreation = true;
             isOpen = false;
-
-            //Wait before creating the game, this is necessary for a better user experience
-            try {
-                Thread.sleep(WAIT_TIME_BEFORE_START);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
-            }
 
             //Effectively starts the process of creating the game
             startGame();
@@ -178,6 +175,7 @@ public class Lobby {
 
 
                 if (num > 4 || num < 2) {
+                    messageBean.setMessageId(inputCommand.getMessageId());
                     sendErrorMessage("The number of players must be between 2 and 4", messageBean);
                 }
                 else {
@@ -186,9 +184,12 @@ public class Lobby {
                     stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
                     messageBean.setPlayerStateName(PlayerStateName.WAIT);
                     registerEvent(LogUtils.get(EventType.DECIDED_GAME, gameType ? "trial game" : "level two game", num), messageBean, inputCommand.getSender());
+                    messageBean.setStatusCode(StatusCode.OK);
+                    messageBean.setMessageId(inputCommand.getMessageId());
                     sendToAll(messageBean);
                 }
             } catch (IndexOutOfBoundsException | JsonProcessingException | IllegalArgumentException e) {
+                messageBean.setMessageId(inputCommand.getMessageId());
                 sendErrorMessage("Invalid input", messageBean);
             }
         } else {
@@ -267,6 +268,7 @@ public class Lobby {
         messageBean.setReceiver(nick);
         messageBean.setPoison(true);
         messageBean.setStatusCode(StatusCode.OK);
+        messageBean.setMessageId(inputCommand.getMessageId());
 
         //Sends this message only to the player to disconnect
         sendToSingle(messageBean);

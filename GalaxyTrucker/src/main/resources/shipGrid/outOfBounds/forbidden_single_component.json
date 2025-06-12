@@ -1,0 +1,19 @@
+[
+  [
+    {
+      "name": "CABIN",
+      "id": "C1",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SMOOTH" },
+      "south": { "type": "SMOOTH" },
+      "east":  { "type": "SMOOTH" },
+      "west":  { "type": "SMOOTH" }
+    },
+    null,
+    null
+  ],
+  [null, null, null],
+  [null, null, null]
+]

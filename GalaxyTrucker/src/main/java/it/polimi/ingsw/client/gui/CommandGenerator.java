@@ -50,6 +50,12 @@ public class CommandGenerator {
         GUIClientController.getInstance().disconnect(inputCommand);
     }
 
+    public void gameChoiceCommand(Request request, String isTrial, String playerNumber){
+        prepareRequest(request);
+        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(playerNumber,isTrial));
+        GUIClientController.getInstance().execute(inputCommand);
+    }
+
     public void checkShipCommand(Request request){
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CS, "");

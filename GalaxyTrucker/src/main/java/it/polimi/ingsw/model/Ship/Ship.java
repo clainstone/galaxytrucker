@@ -318,7 +318,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkEngineBlocked(ShipComponent component) {
-        //SOUTH CHECK
         synchronized (lock) {
             if (component.getLoadType().equals(LoadType.ENGINE)) {
                 if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
@@ -358,7 +357,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkCannonBlocked(ShipComponent component) {
-
         synchronized (lock) {
             //NORTH CHECK
             if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
@@ -418,7 +416,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
             int x = component.getCoordinates().getX();
             int y = component.getCoordinates().getY();
             if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
-                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
+                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS));
             }
         }
     }
@@ -432,7 +430,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public int getNumOfExposedConnectors() {
         synchronized (lock) {
-            int numOfExsposedConnectors = 0;
+            int numOfExposedConnectors = 0;
             ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
             for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
                 for (Optional<ShipComponent> opt : optionals) {
@@ -442,47 +440,47 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
                         if (side.isConnector()) {
                             try {
                                 Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                                if (adjacent.isEmpty()) numOfExposedConnectors++;
                             } catch (OutOfBoundException e) {
                                 //this exception is thrown if the component is the one furthest north
-                                numOfExsposedConnectors++;
+                                numOfExposedConnectors++;
                             }
                         }
                         side = componente.getSouth();
                         if (side.isConnector()) {
                             try {
                                 Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                                if (adjacent.isEmpty()) numOfExposedConnectors++;
                             } catch (OutOfBoundException e) {
                                 //this exception is thrown if the component is the one furthest south
-                                numOfExsposedConnectors++;
+                                numOfExposedConnectors++;
                             }
                         }
                         side = componente.getEast();
                         if (side.isConnector()) {
                             try {
                                 Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                                if (adjacent.isEmpty()) numOfExposedConnectors++;
                             } catch (OutOfBoundException e) {
                                 //this exception is thrown if the component is the one furthest east
-                                numOfExsposedConnectors++;
+                                numOfExposedConnectors++;
                             }
                         }
                         side = componente.getWest();
                         if (side.isConnector()) {
                             try {
                                 Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                                if (adjacent.isEmpty()) numOfExsposedConnectors++;
+                                if (adjacent.isEmpty()) numOfExposedConnectors++;
                             } catch (OutOfBoundException e) {
                                 //this exception is thrown if the component is the one furthest west
-                                numOfExsposedConnectors++;
+                                numOfExposedConnectors++;
                             }
                         }
 
                     }
                 }
             }
-            return numOfExsposedConnectors;
+            return numOfExposedConnectors;
         }
     }
 
@@ -694,20 +692,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     }
 
     /**
-     * Checks for fragmentation in the current ship and updates the error map accordingly.
-     *
-     * @return true if fragmentation errors are detected, false otherwise
-     */
-    public boolean checkFragmentation() {
-        synchronized (lock) {
-            errorList.clear();
-            new FragmentationChecker(this, errorList).start();
-            ArrayList<ShipError> tmp = new ArrayList<>(errorList);
-            return !tmp.isEmpty();
-        }
-    }
-
-    /**
      * Calculates the firepower of the ship based on its grid configuration.
      *
      * @return the calculated firepower of the ship as a double value
@@ -803,7 +787,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      *                            is represented as a list of Coordinates.
      */
     public void setConnectedComponent(ArrayList<ArrayList<Coordinates>> connectedComponents) {
-
         this.connectedComponents = connectedComponents;
     }
 
@@ -1049,6 +1032,20 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     public ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
         synchronized (lock) {
             return shipGrid.removeGoods(goodsToBeRemoved);
+        }
+    }
+
+    /**
+     * Checks for fragmentation in the current ship and updates the error map accordingly.
+     *
+     * @return true if fragmentation errors are detected, false otherwise
+     */
+    public boolean checkFragmentation() {
+        synchronized (lock) {
+            errorList.clear();
+            new FragmentationChecker(this, errorList).start();
+            ArrayList<ShipError> tmp = new ArrayList<>(errorList);
+            return !tmp.isEmpty();
         }
     }
 

@@ -1,0 +1,59 @@
+[
+  [null, null, null, null, null, null, null],
+  [null, null, {
+    "name": "CABIN",
+    "id": "N",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SMOOTH" },
+    "south": { "type": "SINGLE_CONNECTOR" },
+    "east":  { "type": "SMOOTH" },
+    "west":  { "type": "SMOOTH" }
+  }, null, null, null, null],
+  [null, {
+    "name": "CABIN",
+    "id": "W",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SMOOTH" },
+    "south": { "type": "SMOOTH" },
+    "east":  { "type": "SINGLE_CONNECTOR" },
+    "west":  { "type": "SMOOTH" }
+  },
+    {
+      "name": "CABIN",
+      "id": "C3",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SINGLE_CONNECTOR" },
+      "south": { "type": "SINGLE_CONNECTOR" },
+      "east":  { "type": "SINGLE_CONNECTOR" },
+      "west":  { "type": "SINGLE_CONNECTOR" }
+    },
+    {
+      "name": "CABIN",
+      "id": "E",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": { "type": "SMOOTH" },
+      "south": { "type": "SMOOTH" },
+      "east":  { "type": "SMOOTH" },
+      "west":  { "type": "SINGLE_CONNECTOR" }
+    }, null, null],
+  [null, null, {
+    "name": "CABIN",
+    "id": "S",
+    "loadType": "HUMAN",
+    "isSoldered": false,
+    "canBePutBack": true,
+    "north": { "type": "SINGLE_CONNECTOR" },
+    "south": { "type": "SMOOTH" },
+    "east":  { "type": "SMOOTH" },
+    "west":  { "type": "SMOOTH" }
+  }, null, null, null, null],
+  [null, null, null, null, null, null, null]
+]

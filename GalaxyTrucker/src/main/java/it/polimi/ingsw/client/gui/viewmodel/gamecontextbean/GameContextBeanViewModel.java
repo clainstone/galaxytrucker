@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.gui.viewmodel.gamecontextbean;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Player.RocketColor;
@@ -17,7 +18,7 @@ public class GameContextBeanViewModel {
     private final StringProperty secondDeckHolder = new SimpleStringProperty();
     private final StringProperty thirdDeckHolder = new SimpleStringProperty();
     private final MapProperty<Integer, Planet> remainingPlanet = new SimpleMapProperty<>(FXCollections.observableHashMap());
-    private final ListProperty<RocketColor> remainingRocketColor = new SimpleListProperty<>(FXCollections.observableArrayList());
+    private final ListProperty<RocketViewModel> remainingRocketColor = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final BooleanProperty someoneSaidStart = new SimpleBooleanProperty();
     private final IntegerProperty currentTimerPosition = new SimpleIntegerProperty();
     private final ObjectProperty<CardViewModel> currentCard = new SimpleObjectProperty<>();
@@ -47,7 +48,7 @@ public class GameContextBeanViewModel {
         return remainingPlanet;
     }
 
-    public  ListProperty<RocketColor> remainingRocketColorProperty() {
+    public  ListProperty<RocketViewModel> remainingRocketColorProperty() {
         return remainingRocketColor;
     }
 
@@ -80,7 +81,8 @@ public class GameContextBeanViewModel {
 
         // Update ListProperty
         if (model.getRemainingRocketColor() != null) {
-            remainingRocketColor.setAll(model.getRemainingRocketColor());
+            remainingRocketColor.clear();
+            remainingRocketColor.setAll(model.getRemainingRocketColor().stream().map(RocketViewModel::createRocket).toList());
         } else {
             remainingRocketColor.clear();
         }

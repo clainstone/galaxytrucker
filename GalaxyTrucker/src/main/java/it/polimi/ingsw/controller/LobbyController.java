@@ -95,9 +95,9 @@ public class LobbyController implements Controller {
                         // as the lobby might be removed from active lobbies shortly after game creation.
                         if (lobby.isGameBeingCreated()) {
 
-                            //Wait 100ms.
+                            //Wait 500ms.
                             try {
-                                Thread.sleep(100);
+                                Thread.sleep(500);
                             }catch (InterruptedException e){
                                 throw new RuntimeException();
                             }

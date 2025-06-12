@@ -2,6 +2,7 @@ package it.polimi.ingsw.network;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
@@ -133,12 +134,13 @@ public class Server {
                 logger.debug("Player:" + inputCommand.getSender() + " can't connect because his nickname is not unique");
                 nicknameTaken = true;
             }
-            controller = playerToControllers.get(sender);
+
         }
         if (nicknameTaken) {
             //If the nickname is taken, the player should have the opportunity to choose another one
             MessageBean messageBean = new MessageBean(inputCommand.getSender());
-
+            messageBean.setMessageId(inputCommand.getMessageId());
+            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
             //The player needs to execute again the connection command
             messageBean.setPoison(true);
             messageBean.setPrompt("Invalid nickname");
@@ -148,15 +150,10 @@ public class Server {
             //Sends the update to the player
             sendLobbyUpdate(messageBean);
 
-        } else if (controller != null) {
-
-            //The command is forwarded to the controller
-            controller.acceptMessage(inputCommand);
         } else {
-
-            //This can happen when a player disconnects (so all other players were disconnected, cleaning up the context) but this player
-            //was still able to send a message to the server.
-            logger.debug("Controller not found in executeRMICommand");
+            controller = playerToControllers.get(sender);
+            if(controller!=null)controller.acceptMessage(inputCommand);
+            else logger.debug("Controller not found in executeRMICommand");
         }
     }
 
