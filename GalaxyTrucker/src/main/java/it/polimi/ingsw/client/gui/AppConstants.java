@@ -26,6 +26,8 @@ public class AppConstants {
 
     public static final int ROCKET_POSITION_PANE_SIZE = 20;
 
+    public static final double TRANSLATE_TRANSITION_DURATION = 500;
+
     public static final String BACKGROUND_PATH = "graphic/background/background.jpg";
 
 

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
+import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
@@ -23,10 +24,10 @@ public class RocketPositionPane extends Pane{
 
         positionNumber=ordinal;
 
-        rocketViews.put(RocketColor.RED, RocketView.createRocketView(RocketColor.RED));
-        rocketViews.put(RocketColor.BLUE, RocketView.createRocketView(RocketColor.BLUE));
-        rocketViews.put(RocketColor.YELLOW, RocketView.createRocketView(RocketColor.YELLOW));
-        rocketViews.put(RocketColor.GREEN, RocketView.createRocketView(RocketColor.GREEN));
+        rocketViews.put(RocketColor.RED, new RocketView(new RocketViewModel(RocketColor.RED)));
+        rocketViews.put(RocketColor.BLUE, new RocketView(new RocketViewModel(RocketColor.BLUE)));
+        rocketViews.put(RocketColor.YELLOW, new RocketView(new RocketViewModel(RocketColor.YELLOW)));
+        rocketViews.put(RocketColor.GREEN, new RocketView(new RocketViewModel(RocketColor.GREEN)));
         transparentPane.setStyle("-fx-background-color: transparent;");
 
         this.setPrefSize(size, size);

@@ -1,16 +1,132 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
+import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
+import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.model.Card.Direction;
+import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
+import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 
-public class FlightBoardPane {
+import java.util.function.Consumer;
 
-    public StackPane root = new StackPane();
+public class FlightBoardPane extends StackPane implements DynamicPane {
 
-    public FlightBoardPane(StackPane root) {
-        this.root = root;
+    private static final double LAYER_SCALING_PERCENTAGE = 0.7;
 
+    private final StackPane flightRoutePane = new StackPane();
+    private final GameInfoPane gameInfoPane = new GameInfoPane();
+    private final Pane flightRouteOverlay = new Pane();
+    private Image flightRouteImage;
+    private ImageView flightRouteImageView;
 
+    public FlightBoardPane() {
+        this.setMinSize(1270, 720);
+        this.setPrefSize(1270, 720);
+        this.setMaxSize(1920, 1080);
+        setupWallpaper();
+        setUpFlightRouteImage();
+        setUpFlightRouteOverlay();
+        setUpStartingRocketPanes();
+        setUpRocketPanes();
+        this.getChildren().add(flightRoutePane);
 
+        //TODO
+        //this.getChildren().add(gameInfoPane);
 
+        StackPane.setAlignment(gameInfoPane, Pos.CENTER_LEFT);
+    }
+
+    private void setupWallpaper() {
+        Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
+        ImageView wallpaper = new ImageView(wallpaperImage);
+        wallpaper.fitWidthProperty().bind(this.widthProperty());
+        wallpaper.fitHeightProperty().bind(this.heightProperty());
+        this.getChildren().add(wallpaper);
+    }
+
+    private void setUpFlightRouteImage() {
+        flightRouteImage = new Image(FlightRouteViewModel.getInstance().imagePathProperty().get());
+        flightRouteImageView = new ImageView(flightRouteImage);
+        flightRouteImageView.setPreserveRatio(false);
+        flightRouteImageView.setSmooth(true);
+        flightRouteImageView.setCache(true);
+        flightRouteImageView.setMouseTransparent(true);
+        flightRouteImageView.fitWidthProperty().bind(flightRouteOverlay.widthProperty());
+        flightRouteImageView.fitHeightProperty().bind(flightRouteOverlay.heightProperty());
+        flightRouteImageView.setStyle("-fx-border-color: red; -fx-border-width: 8;");
+        flightRoutePane.getChildren().add(flightRouteImageView);
+    }
+
+    private void setUpFlightRouteOverlay() {
+        flightRouteOverlay.maxWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
+        flightRouteOverlay.maxHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
+        flightRouteOverlay.minWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
+        flightRouteOverlay.minHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
+        flightRoutePane.getChildren().add(flightRouteOverlay);
+    }
+
+    private void setUpStartingRocketPanes() {
+
+        StackPane stackPane = new StackPane();
+
+        StartingRocketHBox startingRocketHBox = new StartingRocketHBox();
+
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            //TODO
+        } else {
+            stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3428));
+            stackPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(0.035));
+            stackPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3156));
+            stackPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.054));
+            stackPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.3156));
+            stackPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.054));
+            StackPane.setAlignment(startingRocketHBox, Pos.CENTER);
+            stackPane.getChildren().add(startingRocketHBox);
+            flightRouteOverlay.getChildren().add(stackPane);
+        }
+    }
+
+    private void setUpRocketPanes() {
+    }
+
+    @Override
+    public void showError(String text) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText(null);
+            alert.setContentText(text);
+            alert.showAndWait();
+        });
+    }
+
+    @Override
+    public void showInfo(String text) {
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Information");
+            alert.setHeaderText(null);
+            alert.setContentText(text);
+            alert.show();
+        });
+    }
+
+    @Override
+    public void showConfirmationDialog(Consumer<Boolean> callback, String title, String... choices) {
+
+    }
+
+    @Override
+    public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
+        return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
     }
 }

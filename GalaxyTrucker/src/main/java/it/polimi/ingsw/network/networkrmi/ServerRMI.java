@@ -2,12 +2,12 @@ package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.network.VirtualSpecificServer;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -160,22 +160,23 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     @Override
     public void disconnect(InputCommand inputCommand) {
         String nickname = inputCommand.getSender();
-        VirtualViewRMI client;
-        synchronized (mapsLock) {
-            client = viewMap.get(nickname);
-
-            //If client is null means that another thread removed it.
-            if (client != null) {
-                ExecutorService myExecutor = executorsMap.get(nickname);
-                if (myExecutor != null) {
-                    myExecutor.execute(() -> {
-                        //sends a disconnection command inside the controller
-                        try {
-                            server.executeRMICommand(inputCommand);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
+        if (nickname != null) {
+            VirtualViewRMI client;
+            synchronized (mapsLock) {
+                client = viewMap.get(nickname);
+                //If client is null means that another thread removed it.
+                if (client != null) {
+                    ExecutorService myExecutor = executorsMap.get(nickname);
+                    if (myExecutor != null) {
+                        myExecutor.execute(() -> {
+                            //sends a disconnection command inside the controller
+                            try {
+                                server.executeRMICommand(inputCommand);
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
+                    }
                 }
             }
         }

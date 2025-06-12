@@ -50,15 +50,6 @@ public class GUIClientController implements ClientController {
     }
 
 
-    public void handleExitRequest() {
-        System.out.println("Application exit requested. Initiating shutdown sequence...");
-        Consumer<Boolean> callback = (confirmed) -> {
-            if (confirmed) {
-                exit();
-            }
-        };
-        StageManager.getInstance().showConfirmationDialog("Exit", "Are you sure you want to exit?", callback);
-    }
 
     public void exit() {
         StageManager.getInstance().closeStages();

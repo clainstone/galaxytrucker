@@ -7,9 +7,15 @@ import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.request.Request;
+import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.utils.UIFactory;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.model.Card.Direction;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
@@ -54,6 +60,13 @@ public class LoginPane extends StackPane implements DynamicPane {
      */
     private final VBox fifthLayer;
 
+    private ChangeListener<StatusCode> gameChoiceStatusCodeListener;
+    private ChangeListener<PlayerStateName> gameChoicePlayerStateNameListener;
+    private ChangeListener<PlayerStateName> nickChoicePlayerStateNameListener;
+    private ChangeListener<StatusCode> nickChoiceStatusCodeListener;
+    private ChangeListener<StatusCode> backButtonStatusCodeListener;
+    private ChangeListener<PlayerStateName> gameCreatedPlayerStateNameListener;
+
 
     private ToggleGroup connectionTypeGroup;
     private TextField nicknameTextField;
@@ -67,7 +80,7 @@ public class LoginPane extends StackPane implements DynamicPane {
         thirdLayer = createThirdLayer();
         fourthLayer = createFourthLayer();
         fifthLayer = createFifthLayer();
-
+        createGameCreatedListener();
         this.getChildren().addAll(firstLayer, secondLayer, thirdLayer, fourthLayer, fifthLayer);
         showLayer(firstLayer);
     }
@@ -200,7 +213,7 @@ public class LoginPane extends StackPane implements DynamicPane {
 
     private void handleGameChoiceSubmit(ComboBox<String> gameChoicesList, ComboBox<Integer> playerNumberChoiceList) {
         Request request = new Request();
-        request.getStatusCodeProperty().addListener((obs, oldVal, newVal) -> {
+        gameChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
                 if (newVal.equals(StatusCode.OK)) {
                     System.out.println("Game choice successful.");
@@ -210,13 +223,20 @@ public class LoginPane extends StackPane implements DynamicPane {
                 } else {
                     showError("Game choice failed.");
                 }
+                request.getStatusCodeProperty().removeListener(gameChoiceStatusCodeListener);
             });
-        });
-        GUIClientController.getInstance().getCurrentState().addListener((obs, oldVal, newVal) -> {
+        };
+        gameChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
             if (newVal.equals(PlayerStateName.WAIT)) {
                 showLayer(fifthLayer);
             }
-        });
+            GUIClientController.getInstance().getCurrentState().removeListener(gameChoicePlayerStateNameListener);
+        };
+
+        request.getStatusCodeProperty().addListener(gameChoiceStatusCodeListener);
+        GUIClientController.getInstance().getCurrentState().addListener(gameChoicePlayerStateNameListener);
+
+
         String gameChoice = gameChoicesList.getSelectionModel().getSelectedItem();
         int playerNumber = playerNumberChoiceList.getSelectionModel().getSelectedItem();
         boolean isTrialGame = gameChoice.equals("TRIAL GAME");
@@ -235,15 +255,18 @@ public class LoginPane extends StackPane implements DynamicPane {
             return;
         }
         Request request = new Request();
-        request.getStatusCodeProperty().addListener((obs, oldVal, newVal) -> {
+
+
+        nickChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
                 if (newVal.equals(StatusCode.BAD_REQUEST)) {
                     showLayer(secondLayer);
                     showError("Connection failed.");
                 }
+                request.getStatusCodeProperty().removeListener(nickChoiceStatusCodeListener);
             });
-        });
-        GUIClientController.getInstance().getCurrentState().addListener((obs, oldVal, newVal) -> {
+        };
+        nickChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
                 if (newVal.equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
                     showLayer(fourthLayer);
@@ -252,8 +275,12 @@ public class LoginPane extends StackPane implements DynamicPane {
                 } else {
                     //TODO show the flightboard
                 }
+                GUIClientController.getInstance().getCurrentState().removeListener(nickChoicePlayerStateNameListener);
             });
-        });
+        };
+
+        request.getStatusCodeProperty().addListener(nickChoiceStatusCodeListener);
+        GUIClientController.getInstance().getCurrentState().addListener(nickChoicePlayerStateNameListener);
         CommandName command = (CommandName) selectedToggle.getUserData();
         if (command == CommandName.CONN) {
             CommandGenerator.getInstance().connectCommand(nickname, request);
@@ -263,18 +290,38 @@ public class LoginPane extends StackPane implements DynamicPane {
     }
 
     private void handleBackButton() {
-        Request request = new Request();
-        request.getStatusCodeProperty().addListener((obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
-                if (newVal.equals(StatusCode.OK)) {
-                    System.out.println("Disconnection successful.");
-                    showInfo("Disconnection successful");
-                    showLayer(secondLayer);
-                    nicknameTextField.clear();
-                } else showError("Disconnection failed.");
-            });
-        });
-        CommandGenerator.getInstance().disconnectCommand(request);
+        if (GUIClientController.getInstance().getNickname() != null) {
+            Request request = new Request();
+
+            backButtonStatusCodeListener = (obs, oldVal, newVal) -> {
+                Platform.runLater(() -> {
+                    if (newVal.equals(StatusCode.OK)) {
+                        System.out.println("Disconnection successful.");
+                        showInfo("Disconnection successful");
+                        showLayer(secondLayer);
+                        nicknameTextField.clear();
+                        GUIClientController.getInstance().setNickname(null);
+                    } else showError("Disconnection failed.");
+                    request.getStatusCodeProperty().removeListener(backButtonStatusCodeListener);
+                });
+            };
+            request.getStatusCodeProperty().addListener(backButtonStatusCodeListener);
+            CommandGenerator.getInstance().disconnectCommand(request);
+        } else {
+            showLayer(secondLayer);
+        }
+    }
+
+    private void createGameCreatedListener(){
+        gameCreatedPlayerStateNameListener = (obs, oldVal, newVal) -> {
+            Platform.runLater(() -> {if(newVal.equals(PlayerStateName.CHOOSING_ROCKET)){
+                GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
+                StageManager.getInstance().createOtherStages();
+                StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+            }});
+
+        };
+        GUIClientController.getInstance().getCurrentState().addListener(gameCreatedPlayerStateNameListener);
     }
 
     private void showLayer(VBox layerToShow) {
@@ -312,4 +359,12 @@ public class LoginPane extends StackPane implements DynamicPane {
     public void showConfirmationDialog(Consumer<Boolean> callback, String title, String... choices) {
         //TODO
     }
+
+    @Override
+    public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
+        return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
+    }
+
+
+
 }

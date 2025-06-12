@@ -1,6 +1,6 @@
 package it.polimi.ingsw.client.gui;
 
-import it.polimi.ingsw.client.gui.panes.flightboard.FlightRoutePane;
+import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
@@ -92,13 +92,13 @@ public class MainAppTest extends Application {
         smallDeckView.setLayoutY(300);
         root.getChildren().addAll(smallDeckView);
 
-         */
+
         StackPane root = new StackPane(); // Usa StackPane direttamente
         GameViewModel.getInstance().setIsTrial(false);
         FlightBoardViewModel.start();
 
         FlightRouteViewModel.getInstance().setImagePath();
-        FlightRoutePane flightRouteView = new FlightRoutePane(null);
+        FlightBoardPane flightRouteView = new FlightBoardPane(null);
 
         root.getChildren().add(flightRouteView);
 
@@ -116,6 +116,8 @@ public class MainAppTest extends Application {
 
         primaryStage.setScene(scene);
         primaryStage.show();
+
+         */
 
     }
 }

@@ -4,14 +4,20 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
+import java.awt.event.MouseEvent;
+import java.util.function.Consumer;
+
 public class RocketViewModel {
 
     private final String prefix = "graphic/rockets";
-
     private final String redRocket = prefix+"/red.png";
     private final String blueRocket = prefix+"/blue.png";
     private final String yellowRocket = prefix+"/yellow.png";
     private final String greenRocket = prefix+"/green.png";
+
+    private final RocketColor rocketColor;
+
+    private Consumer<MouseEvent> onClickDetectedCallback;
 
     private final StringProperty imagePath = new SimpleStringProperty();
 
@@ -30,8 +36,13 @@ public class RocketViewModel {
                 imagePath.set(yellowRocket);
             }
         }
+        this.rocketColor = rocketColor;
     }
 
+
+    public RocketColor getRocketColor() {
+        return rocketColor;
+    }
 
     public StringProperty imagePathProperty(){
         return imagePath;

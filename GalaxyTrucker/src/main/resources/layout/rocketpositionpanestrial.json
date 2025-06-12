@@ -1,0 +1,92 @@
+[
+  {
+    "ordinal": 0,
+    "base_x": 625,
+    "base_y": 95
+  },
+  {
+    "ordinal": 1,
+    "base_x": 715,
+    "base_y": 125
+  },
+  {
+    "ordinal": 2,
+    "base_x": 800,
+    "base_y": 181
+  },
+  {
+    "ordinal": 3,
+    "base_x": 841,
+    "base_y": 283
+  },
+  {
+    "ordinal": 4,
+    "base_x": 792,
+    "base_y": 373
+  },
+  {
+    "ordinal": 5,
+    "base_x": 709,
+    "base_y": 425
+  },
+  {
+    "ordinal": 6,
+    "base_x": 618,
+    "base_y": 454
+  },
+  {
+    "ordinal": 7,
+    "base_x": 524,
+    "base_y": 466
+  },
+  {
+    "ordinal": 8,
+    "base_x": 432,
+    "base_y": 465
+  },
+  {
+    "ordinal": 9,
+    "base_x": 339,
+    "base_y": 451
+  },
+  {
+    "ordinal": 10,
+    "base_x": 249,
+    "base_y": 423
+  },
+  {
+    "ordinal": 11,
+    "base_x": 166,
+    "base_y": 366
+  },
+  {
+    "ordinal": 12,
+    "base_x": 124,
+    "base_y": 266
+  },
+  {
+    "ordinal": 13,
+    "base_x": 175,
+    "base_y": 173
+  },
+  {
+    "ordinal": 14,
+    "base_x": 256,
+    "base_y": 122
+  },
+  {
+    "ordinal": 15,
+    "base_x": 348,
+    "base_y": 94
+  },
+  {
+    "ordinal": 16,
+    "base_x": 441,
+    "base_y": 81
+  },
+  {
+    "ordinal": 17,
+    "base_x": 533,
+    "base_y": 81
+  }
+]

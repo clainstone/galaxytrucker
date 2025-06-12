@@ -10,18 +10,23 @@ import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 
 public class SocketServer implements VIrtualServerSocket {
-    private ArrayList<String>nick_of_players;
+    private static final Logger logger = LogManager.getLogger(ServerRMI.class);
+    private ArrayList<String> nick_of_players;
     private Server server;
     private Object lock2 = new Object();
     private Object lock = new Object();
@@ -29,11 +34,11 @@ public class SocketServer implements VIrtualServerSocket {
     private List<SocketClientHandler> clients = new ArrayList<>();
     private ServerSocket listenSocket;
     private ConcurrentHashMap<String, ExecutorService> executorsMap;
-    private HashMap<String, SocketClientHandler>Map_of_clients_handler;
-    private static final Logger logger = LogManager.getLogger(ServerRMI.class);
+    private HashMap<String, SocketClientHandler> Map_of_clients_handler;
 
     /**
      * the SocketServer constructor creates the ServerSocket, the PlayersMap and the nick_of_Players in the game
+     *
      * @param server
      * @param port
      * @throws IOException
@@ -50,6 +55,7 @@ public class SocketServer implements VIrtualServerSocket {
      * the run method is a method called inside the SOCKET setup and it creates the Reader and the Writer Stream of the server and the SocketClientHandler each time
      * a client Socket tries to connect with the server
      * then it creates a new thread that executes the handler.runVirtualView() method that handles the client just accepted.
+     *
      * @throws IOException
      */
     public void run() throws IOException {
@@ -68,6 +74,7 @@ public class SocketServer implements VIrtualServerSocket {
             }).start();
         }
     }
+
     /**
      * Reconnects a client. Sends back an error message if the client nickname is not present
      * in the list of disconnected players, otherwise sends the reconnection command to the game controller.
@@ -118,11 +125,12 @@ public class SocketServer implements VIrtualServerSocket {
 
     /**
      * the connect method is executed when the Client command is CONN and creates a new thread that makes the command processed by the server only if the nickname has never been inserted before
+     *
      * @param command
      * @throws IOException
      */
     @Override
-    public void connect(InputCommand command, SocketClientHandler client) throws IOException{
+    public void connect(InputCommand command, SocketClientHandler client) throws IOException {
         boolean found = false;
         /*every player is associated with a single thread executor, that maintains an internal queue to handle
            submitted tasks
@@ -131,10 +139,9 @@ public class SocketServer implements VIrtualServerSocket {
         logger.debug("Nickname not taken");
 
         synchronized (lock) {
-            if(nick_of_players.contains(sender)) {
+            if (nick_of_players.contains(sender)) {
                 found = true;
-            }
-            else {
+            } else {
                 nick_of_players.add(sender);
                 //Assign an executor to this player
                 executorsMap.put(sender, Executors.newSingleThreadExecutor());
@@ -148,7 +155,7 @@ public class SocketServer implements VIrtualServerSocket {
                 });
             }
         }
-        if(found){
+        if (found) {
             String prompt = "Nickname already taken";
             handleInvalidName(command, client, prompt);
         }
@@ -156,26 +163,29 @@ public class SocketServer implements VIrtualServerSocket {
 
     /**
      * this method is called when the client sends the DIS command and it removes the nickplayer associated with the command just sent
+     *
      * @param command
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
         System.out.println("CACCA CULO");
         String Client = command.getSender();
-        synchronized (lock) {
-            SocketClientHandler handler22 = players_map.get(Client);
-            //If client is null means that another thread removed it.
-            if (handler22 != null) {
-                ExecutorService myExecutor = executorsMap.get(Client);
-                if (myExecutor != null) {
-                    myExecutor.execute(() -> {
-                        //sends a disconnection command inside the controller
-                        try {
-                            server.executeRMICommand(command);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
+        if (Client != null) {
+            synchronized (lock) {
+                SocketClientHandler handler22 = players_map.get(Client);
+                //If client is null means that another thread removed it.
+                if (handler22 != null) {
+                    ExecutorService myExecutor = executorsMap.get(Client);
+                    if (myExecutor != null) {
+                        myExecutor.execute(() -> {
+                            //sends a disconnection command inside the controller
+                            try {
+                                server.executeRMICommand(command);
+                            } catch (IOException e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
+                    }
                 }
             }
         }
@@ -187,6 +197,7 @@ public class SocketServer implements VIrtualServerSocket {
 
     /**
      * setter method for the PlayerMap, it is executed inside the handler when the player sends the CONN command and it updates the players_map with the Client's nickname and the handler associated
+     *
      * @param nickname
      * @param socketClientHandler
      */
@@ -216,11 +227,12 @@ public class SocketServer implements VIrtualServerSocket {
 
     /**
      * this method searchs for a nickname inside the PlayersMap, if found it returns true, false otherwise
+     *
      * @param nickname
      * @return
      */
-    public boolean lookforPlayer(String nickname){
-        synchronized (lock){
+    public boolean lookforPlayer(String nickname) {
+        synchronized (lock) {
             return players_map.containsKey(nickname);
         }
     }
@@ -288,6 +300,7 @@ public class SocketServer implements VIrtualServerSocket {
             }
         }
     }
+
     private SocketClientHandler findVirtualViewForReceiver(String receiver) {
         return players_map.getOrDefault(receiver, null);
     }
