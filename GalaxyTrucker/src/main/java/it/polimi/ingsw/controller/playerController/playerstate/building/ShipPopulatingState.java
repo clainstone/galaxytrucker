@@ -29,6 +29,7 @@ public class ShipPopulatingState extends PlayerState {
         super(game, playerFiniteStateMachine, playerStateName);
         isPurpleAlienPresent = false;
         isBrownAlienPresent = false;
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

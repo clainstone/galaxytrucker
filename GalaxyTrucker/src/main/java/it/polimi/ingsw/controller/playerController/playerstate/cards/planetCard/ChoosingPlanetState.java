@@ -23,6 +23,7 @@ public class ChoosingPlanetState extends PlayerState {
 
     public ChoosingPlanetState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 

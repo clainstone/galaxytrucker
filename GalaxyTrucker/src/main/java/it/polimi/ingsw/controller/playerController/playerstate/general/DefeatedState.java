@@ -9,6 +9,7 @@ public class DefeatedState extends PlayerState {
 
     public DefeatedState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

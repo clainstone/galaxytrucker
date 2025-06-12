@@ -22,6 +22,7 @@ public class TurnCardState extends PlayerState {
 
     public TurnCardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 

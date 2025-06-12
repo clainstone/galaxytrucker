@@ -16,6 +16,7 @@ public class RollDiceOneTimeState extends PlayerState {
 
     public RollDiceOneTimeState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

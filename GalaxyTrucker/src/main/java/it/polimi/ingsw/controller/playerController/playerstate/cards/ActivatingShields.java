@@ -31,6 +31,7 @@ public class ActivatingShields extends PlayerState {
         super(game, playerFiniteStateMachine, playerStateName);
         shotCoordinate = getPlayer().getShotsCoordinate();
         shotDirection = getPlayer().getShotsDirection();
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

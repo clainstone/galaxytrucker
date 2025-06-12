@@ -27,6 +27,7 @@ public class RemovingBatteriesState extends PlayerState {
     public RemovingBatteriesState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         this.batteriesToRemove = getPlayer().getBatteryToBeRemoved();
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

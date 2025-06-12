@@ -15,7 +15,6 @@ import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
-import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
@@ -268,22 +267,31 @@ public class LoginPane extends StackPane implements DynamicPane {
         };
         nickChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
-                if (newVal.equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS)) {
-                    showLayer(fourthLayer);
-                } else if (newVal.equals(PlayerStateName.WAIT)) {
-                    if((CommandName) selectedToggle.getUserData() == CommandName.CONN) showLayer(fifthLayer);
-                    else{
-                        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
-                        StageManager.getInstance().createOtherStages();
-                        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
-                    }
-                } else {
-                    if((CommandName) selectedToggle.getUserData() == CommandName.RECONN){
-                        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
-                        StageManager.getInstance().createOtherStages();
-                        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+                CommandName command = (CommandName) selectedToggle.getUserData();
+                if (newVal != null) {
+                    switch ((PlayerStateName) newVal) {
+                        case CHOOSE_NUM_OF_PLAYERS:
+                            showLayer(fourthLayer);
+                            break;
+
+                        case WAIT:
+                            if (command == CommandName.CONN) {
+                                showLayer(fifthLayer);
+                            } else {
+                                navigateToFlightBoard();
+                            }
+                            break;
+
+                        case CHOOSE_NETWORK_TECHNOLOGY, CHOOSE_NICKNAME:
+                            break;
+                        default:
+                            if (command == CommandName.RECONN) {
+                                navigateToFlightBoard();
+                            }
+                            break;
                     }
                 }
+
                 GUIClientController.getInstance().getCurrentState().removeListener(nickChoicePlayerStateNameListener);
             });
         };
@@ -321,13 +329,13 @@ public class LoginPane extends StackPane implements DynamicPane {
         }
     }
 
-    private void createGameCreatedListener(){
+    private void createGameCreatedListener() {
         gameCreatedPlayerStateNameListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {if(newVal.equals(PlayerStateName.CHOOSING_ROCKET)){
-                GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
-                StageManager.getInstance().createOtherStages();
-                StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
-            }});
+            Platform.runLater(() -> {
+                if (newVal.equals(PlayerStateName.CHOOSING_ROCKET)) {
+                    navigateToFlightBoard();
+                }
+            });
 
         };
         GUIClientController.getInstance().getCurrentState().addListener(gameCreatedPlayerStateNameListener);
@@ -374,6 +382,11 @@ public class LoginPane extends StackPane implements DynamicPane {
         return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
     }
 
+    private void navigateToFlightBoard() {
+        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
+        StageManager.getInstance().createOtherStages();
+        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+    }
 
 
 }

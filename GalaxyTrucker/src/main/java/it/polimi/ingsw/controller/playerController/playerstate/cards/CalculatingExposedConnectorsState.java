@@ -18,6 +18,7 @@ public class CalculatingExposedConnectorsState extends PlayerState {
 
     public CalculatingExposedConnectorsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

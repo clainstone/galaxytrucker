@@ -29,6 +29,17 @@ public class GameDeckPane extends HBox {
         coveredCards.minHeightProperty().bind(this.heightProperty());
         coveredCards.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
         coveredCards.maxHeightProperty().bind(this.heightProperty());
+
+        if(GameContextBeanViewModel.getInstance().currentCardProperty().get() != null) {
+            currentCard = new CardView(GameContextBeanViewModel.getInstance().currentCardProperty().get());
+            currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
+            currentCard.minHeightProperty().bind(this.heightProperty());
+            currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
+            currentCard.maxHeightProperty().bind(this.heightProperty());
+            currentCard.setShowFront(true);
+            Platform.runLater(() -> this.getChildren().addFirst(currentCard));
+        }
+
         setupBindings();
         this.setAlignment(Pos.CENTER);
         this.getChildren().addAll( coveredCards);

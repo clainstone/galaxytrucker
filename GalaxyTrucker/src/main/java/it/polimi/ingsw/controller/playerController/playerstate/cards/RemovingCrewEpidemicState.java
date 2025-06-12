@@ -32,6 +32,7 @@ public class RemovingCrewEpidemicState extends PlayerState {
 
          //It is checked by the turn handler
         if(nonEmptyConnectedCabins.isEmpty()) logger.error("Invalid behaviour");
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

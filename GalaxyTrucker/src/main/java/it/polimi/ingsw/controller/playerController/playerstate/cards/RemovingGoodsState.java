@@ -31,6 +31,7 @@ public class RemovingGoodsState extends PlayerState {
     public RemovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         goodsToBeRemoved = getPlayer().getMostValuableGoods();
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 

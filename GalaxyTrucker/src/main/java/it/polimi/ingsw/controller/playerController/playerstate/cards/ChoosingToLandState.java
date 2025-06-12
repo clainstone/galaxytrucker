@@ -28,6 +28,7 @@ public class ChoosingToLandState extends PlayerState {
     public ChoosingToLandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         crewToBeRemoved = getPlayer().getCrewMembersToBeRemoved();
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 

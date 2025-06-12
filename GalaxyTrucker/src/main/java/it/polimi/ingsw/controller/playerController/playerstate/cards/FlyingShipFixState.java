@@ -27,6 +27,7 @@ public class FlyingShipFixState extends PlayerState {
 
     public FlyingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
         //Computes connected components of this ship.
         getPlayer().getShip().calculateConnectedComponents();

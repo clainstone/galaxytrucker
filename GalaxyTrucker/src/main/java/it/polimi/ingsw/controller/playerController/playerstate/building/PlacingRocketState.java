@@ -19,6 +19,7 @@ import it.polimi.ingsw.client.CommandName;
 public class PlacingRocketState extends PlayerState {
     public PlacingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     @Override

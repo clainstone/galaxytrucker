@@ -74,7 +74,6 @@ public abstract class PlayerState {
         prepareContext();
 
         messageBean = new MessageBean(getPlayer().getNickname());
-        if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
     /**
