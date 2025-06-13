@@ -2,26 +2,47 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
-import javafx.geometry.Pos;
+import javafx.application.Platform;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
-
-import java.util.HashMap;
 
 public class RocketPositionPane extends Pane{
-    private int positionNumber;
+    private int ordinal;
     private RocketView rocketView;
 
 
 
     public RocketPositionPane(int ordinal) {
-        positionNumber=ordinal;
+        this.ordinal =ordinal;
     }
-    public int getPositionNumber(){
-        return positionNumber;
+
+
+    public int getOrdinal(){
+        return ordinal;
     }
+
+    public void addRocketView(RocketView rocketView){
+        //TODO aggiungere animazione
+        Platform.runLater(()->{
+            getChildren().add(rocketView);
+        });
+    }
+
+    public RocketView removeRocket(){
+        //TODO aggiungere animazione
+        Platform.runLater(()->{
+            getChildren().remove(rocketView);
+        });
+        return rocketView;
+    }
+
+    private void animateAddition(RocketView rocketView){
+
+    }
+
+    private void animateRemoval(RocketView rocketView){
+
+    }
+
+
 }
