@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.deck;
 
+import it.polimi.ingsw.client.gui.animation.AnimationSetter;
 import it.polimi.ingsw.client.gui.panes.card.CardView;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
@@ -27,6 +28,9 @@ public class SmallDeckView extends StackPane {
 
     private ScaleTransition scaleIn;
     private ScaleTransition scaleOut;
+
+    private final int SCALE_ANIMATION_DURATION = 100;
+    private final double SCALE_ANIMATION_SCALING = 1.2;
 
     public SmallDeckView(SmallDeckViewModel model) {
         this.model = model;
@@ -99,22 +103,16 @@ public class SmallDeckView extends StackPane {
     }
 
 
-    private void setUpAnimation(){
-        this.setOnMouseEntered((e) -> {
-            scaleIn = new ScaleTransition(new Duration(100), this);
-            scaleIn.setToX(1.2);
-            scaleIn.setToY(1.2);
-            if (scaleOut != null) scaleOut.stop();
-            scaleIn.play();
-        });
 
-        this.setOnMouseExited((e) -> {
-            scaleOut = new ScaleTransition(new Duration(100), this);
-            scaleOut.setToX(1);
-            scaleOut.setToY(1);
-            if (scaleIn != null) scaleIn.stop();
-            scaleOut.play();
-        });
+
+
+    private void setUpAnimation(){
+
+        scaleIn = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
+        scaleOut = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
+
+        AnimationSetter.onEnterAnimation(this, scaleIn, scaleOut, SCALE_ANIMATION_SCALING);
+        AnimationSetter.onExitAnimation(this, scaleOut, scaleIn);
     }
 
     public void setOnMouseClicked(Runnable callback) {

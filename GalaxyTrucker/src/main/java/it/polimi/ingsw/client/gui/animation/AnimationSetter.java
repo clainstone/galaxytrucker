@@ -1,0 +1,49 @@
+package it.polimi.ingsw.client.gui.animation;
+
+import javafx.animation.ScaleTransition;
+import javafx.scene.Node;
+
+public class AnimationSetter {
+
+    /**
+     * Configures a hover animation on a node that triggers a scaling effect when the mouse enters its bounds.
+
+     * @param node The Node to which the hover animation is applied.
+     * @param scaleTransition The primary ScaleTransition used to perform the scaling animation on mouse entered.
+     * @param dualeScaleTransition An optional secondary ScaleTransition that will be stopped if active.
+     * @param scaleFactor The scaling factor to which the node is scaled when the animation is triggered.
+     * @throws IllegalStateException if the provided scaleTransition is null.
+     */
+    public static void onEnterAnimation(Node node, ScaleTransition scaleTransition, ScaleTransition dualeScaleTransition, double scaleFactor){
+        node.setOnMouseEntered(e -> {
+            if(scaleTransition!=null){
+                scaleTransition.setToX(scaleFactor);
+                scaleTransition.setToY(scaleFactor);
+                if(dualeScaleTransition!=null) dualeScaleTransition.stop();
+                scaleTransition.play();
+            }
+            else throw new IllegalStateException("ScaleTransition not found");
+        });
+    }
+
+    /**
+     * Configures an exit animation on a node that triggers a scaling effect when the mouse exits its bounds.
+     *
+     * @param node The Node to which the exit animation is applied.
+     * @param scaleTransition The primary ScaleTransition used to perform the scaling animation when the mouse exits.
+     * @param dualeScaleTransition An optional secondary ScaleTransition that will be stopped if active.
+     * @throws IllegalStateException if the provided scaleTransition is null.
+     */
+    public static void onExitAnimation(Node node, ScaleTransition scaleTransition, ScaleTransition dualeScaleTransition){
+        node.setOnMouseExited(e -> {
+            if(scaleTransition!=null){
+                scaleTransition.setToX(1);
+                scaleTransition.setToY(1);
+                if(dualeScaleTransition!=null) dualeScaleTransition.stop();
+                scaleTransition.play();
+            }
+            else throw new IllegalStateException("ScaleTransition not found");
+        });
+    }
+
+}

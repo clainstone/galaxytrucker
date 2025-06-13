@@ -19,6 +19,7 @@ import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -68,6 +69,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         createFlightRoute();
         createGameDeck();
         createSmallDecks();
+        createPlayerInfo();
 
         this.getChildren().add(flightRoutePane);
 
@@ -287,6 +289,23 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
 
 
         });
+    }
+
+    private void createPlayerInfo(){
+        PlayerInfoBox playerInfoBox = new PlayerInfoBox();
+
+        playerInfoBox.setPickOnBounds(false);
+        playerInfoBox.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.23));
+        playerInfoBox.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.23));
+        playerInfoBox.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.10));
+        playerInfoBox.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(0.10));
+        playerInfoBox.setPadding(new Insets(20, 20, 20, 20));
+
+
+        playerInfoBox.setStyle("-fx-border-color: red; -fx-border-width: 2;");
+        StackPane.setAlignment(playerInfoBox, Pos.TOP_LEFT);
+
+        flightRoutePane.getChildren().add(playerInfoBox);
     }
 
 

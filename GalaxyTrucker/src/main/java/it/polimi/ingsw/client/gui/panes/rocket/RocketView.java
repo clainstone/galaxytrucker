@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.rocket;
 
 import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.animation.AnimationSetter;
 import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import javafx.animation.ScaleTransition;
 import javafx.scene.image.Image;
@@ -9,6 +10,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
 
+import javax.security.sasl.SaslClient;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -19,6 +21,9 @@ public class RocketView extends AnchorPane {
 
     private ScaleTransition scaleIn;
     private ScaleTransition scaleOut;
+
+    private final double ANIMATION_SCALING = 1.2;
+    private final double ANIMATION_DURATION = 100;
 
     public RocketView(RocketViewModel model) {
         this.model = model;
@@ -43,22 +48,11 @@ public class RocketView extends AnchorPane {
         imageView.setTranslateX(-10);
         getChildren().add(imageView);
 
-        this.setOnMouseEntered((e) -> {
-            scaleIn = new ScaleTransition(new Duration(100), this);
-            scaleIn.setToX(1.2);
-            scaleIn.setToY(1.2);
-            if (scaleOut != null) scaleOut.stop();
-            scaleIn.play();
-        });
+        scaleIn = new ScaleTransition(new Duration(ANIMATION_DURATION), this);
+        scaleOut = new ScaleTransition(new Duration(ANIMATION_DURATION), this);
 
-        this.setOnMouseExited((e) -> {
-            scaleOut = new ScaleTransition(new Duration(100), this);
-            scaleOut.setToX(1);
-            scaleOut.setToY(1);
-            if (scaleIn != null) scaleIn.stop();
-            scaleOut.play();
-        });
-
+        AnimationSetter.onEnterAnimation(this, scaleIn, scaleOut, ANIMATION_SCALING);
+        AnimationSetter.onExitAnimation(this, scaleOut, scaleIn);
     }
 
 

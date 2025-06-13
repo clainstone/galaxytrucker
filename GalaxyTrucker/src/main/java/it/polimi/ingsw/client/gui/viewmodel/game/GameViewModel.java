@@ -116,4 +116,8 @@ public class GameViewModel {
         vm.updateFromModel(model);
         return vm;
     }
+
+    public PlayerViewModel getPlayerViewModel(String nickname){
+        return playerViewModelRegistry.get(nickname);
+    }
 }
