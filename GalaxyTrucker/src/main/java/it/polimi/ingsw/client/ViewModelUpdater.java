@@ -17,8 +17,10 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 
 /**
- * The ViewModelUpdater class is responsible for synchronizing the internal game state
- * with the player's client. It's
+ * The ViewModelUpdater class is responsible for managing updates to the local model
+ * on the client side based on server-side changes reflected in the MessageBean. It
+ * executes synchronized updates to components such as the game state, player details,
+ * component pool, event registry
  */
 public class ViewModelUpdater {
 
@@ -68,10 +70,8 @@ public class ViewModelUpdater {
                 updateFlightBoard();
                 singlePlayerUpdate();
                 updateEventRegistry();
-                resetIfDisconnect();
-
                 displayUpdate();
-
+                reset();
                 //Used to inspect performances
                 //TUIClientController.getCommandProfiler().profile(messageBean.getMessageId());
             }
@@ -91,13 +91,16 @@ public class ViewModelUpdater {
      * Resets the local game model and event registry in the LocalModel if a disconnect action
      * is indicated by the MessageBean.
      */
-    private void resetIfDisconnect() {
-
-        //Initialize the local game model and event registry if the disconnect action is indicated by the MessageBean.
+    private void reset() {
         if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
             LocalModel.getInstance().setGame(null);
             LocalModel.getInstance().setEventRegistry(new EventRegistry());
         }
+        this.playerStateName = null;
+        this.arrivedPrompt = null;
+        this.arrivedCommandRegistry = null;
+        this.statusCode = null;
+        this.messageID = null;
     }
 
     /**

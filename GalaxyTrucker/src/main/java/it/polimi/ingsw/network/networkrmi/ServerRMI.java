@@ -24,7 +24,7 @@ import java.util.concurrent.Executors;
  */
 public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
-    private static final int PING_THREAD_WAIT_MILLS = 100;
+    private static final int PING_THREAD_WAIT_MILLS = 1000;
     private final Server server;
     private final Object mapsLock = new Object();
     private final PingThread pingThread;
@@ -356,34 +356,19 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 synchronized (mapsLock) {
                     ConcurrentHashMap<String, VirtualViewRMI> copy = new ConcurrentHashMap<>(viewMap);
                     for (String nick : copy.keySet()) {
-                        try {
-                            VirtualViewRMI client = copy.get(nick);
-                            if (client != null) client.ping();
-                        } catch (RemoteException e) {
+                        ExecutorService playerExecutor = executorsMap.get(nick);
+                        VirtualViewRMI client = copy.get(nick);
+                        if(playerExecutor!=null && client!=null){
 
-                            //The player crashed or decided to close the application of the client
-                            ExecutorService myExecutor = executorsMap.get(nick);
-                            if (myExecutor != null) {
-                                myExecutor.execute(() -> {
-                                    try {
-                                        VirtualViewRMI client = viewMap.get(nick);
-
-                                        //Double-checks the crash of the player, it's necessary to avoid race
-                                        //conditions. This time the check is done using the threadExecutor dedicated
-                                        //to the player
-                                        if (client != null) client.ping();
-                                    } catch (RemoteException ex) {
-
-                                        //The lock on mapsLock is not inherited by the Executor: it's necessary
-                                        //to acquire it again.
-                                        synchronized (mapsLock) {
-                                            viewMap.remove(nick);
-                                        }
-                                        logger.debug("Player " + nick + " crashed");
-                                        handleCrash(nick);
-                                    }
-                                });
+                            playerExecutor.execute(()->{
+                            try{
+                                client.ping();
+                            } catch (RemoteException e) {
+                                viewMap.remove(nick);
+                                logger.debug("Player " + nick + " crashed");
+                                handleCrash(nick);
                             }
+                            });
 
                         }
                     }

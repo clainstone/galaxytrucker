@@ -260,6 +260,7 @@ public class LoginPane extends StackPane implements DynamicPane {
             Platform.runLater(() -> {
                 if (newVal.equals(StatusCode.BAD_REQUEST)) {
                     showLayer(secondLayer);
+                    GUIClientController.getInstance().setNickname(null);
                     showError("Connection failed.");
                 }
                 request.getStatusCodeProperty().removeListener(nickChoiceStatusCodeListener);
