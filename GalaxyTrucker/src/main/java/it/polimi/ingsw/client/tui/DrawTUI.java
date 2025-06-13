@@ -354,6 +354,7 @@ public class DrawTUI {
      * @param player the nickname of the player whose rocket color is being retrieved
      * @return the name of color of the player's rocket
      * or purple if the player hasn't a rocket assigned
+     * @author Daniele Panza
      */
     private String getColorName (String player) {
         if (LocalModel.getInstance().getGame() != null) {
@@ -646,32 +647,24 @@ public class DrawTUI {
 
                         while (lightPlayerIterator.hasPrevious()) {
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
-                            int playerPosition = flightroute.getPlayerPosition(lightPlayer.getPlayerName());
-                            String color = getColor(lightPlayer.getPlayerName());
+                            int playerPositionInRoute = lightPlayer.getPlayerPos();
 
-                            switch (color) {
-                                case RED:
-                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.RED);
-                                    break;
-                                case GREEN:
-                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.GREEN);
-                                    break;
-                                case BLUE:
-                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.BLUE);
-                                    break;
-                                case YELLOW:
-                                    rocketsInOrder[playerPosition - 1] = printRocketNoTab(RocketColor.YELLOW);
-                                    break;
-                                default:
-                                    throw new RuntimeException("Player has no correct Rocketcolor");
+                            if(playerPositionInRoute == flightroute.getFirstStartingPos()) {
+                                playerPositionInRoute = 3;
+                            } else if(playerPositionInRoute == flightroute.getSecondStartingPos()) {
+                                playerPositionInRoute = 2;
+                            } else if(playerPositionInRoute == flightroute.getThirdStartingPos()) {
+                                playerPositionInRoute = 1;
+                            } else if(playerPositionInRoute == flightroute.getFourthStartingPos()) {
+                                playerPositionInRoute = 0;
+                            } else {
+                                throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
                             }
 
-                        /*
-                        RocketColor rocketColor = RocketColor.valueOf(color);
+                            String color = getColorName(lightPlayer.getPlayerName());
+                            RocketColor rocketColor = RocketColor.valueOf(color);
 
-                        rocketsInOrder[playerPosition-1] = printRocketNoTab(rocketColor);
-
-                         */
+                            rocketsInOrder[playerPositionInRoute] = printRocketNoTab(rocketColor);
                         }
                     }
 
@@ -691,7 +684,7 @@ public class DrawTUI {
 
                         while (lightPlayerIterator.hasPrevious()) {
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
-                            String playerColor = getColor(lightPlayer.getPlayerName());
+                            String playerColor = getColorName(lightPlayer.getPlayerName());
                             RocketColor rocketColor = RocketColor.valueOf(playerColor);
                             int playerPosition = lightPlayer.getPlayerPos();
 
