@@ -5,6 +5,7 @@ import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -24,6 +25,9 @@ public class SmallDeckView extends StackPane {
     private Runnable onClickDetectedCallback;
     private Consumer<CardView> onUpdatedCallback;
 
+    private ScaleTransition scaleIn;
+    private ScaleTransition scaleOut;
+
     public SmallDeckView(SmallDeckViewModel model) {
         this.model = model;
         this.setPickOnBounds(false);
@@ -34,6 +38,8 @@ public class SmallDeckView extends StackPane {
             viewModelViewMap.put(cards.getFirst(), top);
         }
         setupBindings();
+        setUpAnimation();
+
     }
 
 
@@ -92,6 +98,24 @@ public class SmallDeckView extends StackPane {
         });
     }
 
+
+    private void setUpAnimation(){
+        this.setOnMouseEntered((e) -> {
+            scaleIn = new ScaleTransition(new Duration(100), this);
+            scaleIn.setToX(1.2);
+            scaleIn.setToY(1.2);
+            if (scaleOut != null) scaleOut.stop();
+            scaleIn.play();
+        });
+
+        this.setOnMouseExited((e) -> {
+            scaleOut = new ScaleTransition(new Duration(100), this);
+            scaleOut.setToX(1);
+            scaleOut.setToY(1);
+            if (scaleIn != null) scaleIn.stop();
+            scaleOut.play();
+        });
+    }
 
     public void setOnMouseClicked(Runnable callback) {
         this.onClickDetectedCallback = callback;

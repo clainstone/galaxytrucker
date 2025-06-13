@@ -51,9 +51,16 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
     private final Map<Node, Animation> activeTransitions = new ConcurrentHashMap<>();
 
     public FlightBoardPane() {
-        this.setMinSize(1270, 720);
-        this.setPrefSize(1270, 720);
-        this.setMaxSize(1920, 1080);
+        //this.setMinSize(1270, 720);
+        //this.setPrefSize(1270, 720);
+        //this.setMaxSize(1920, 1080);
+
+        this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
+        this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
+        this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
+        this.maxHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
+
+
         setupWallpaper();
         setUpFlightRouteImage();
         setUpFlightRouteOverlay();

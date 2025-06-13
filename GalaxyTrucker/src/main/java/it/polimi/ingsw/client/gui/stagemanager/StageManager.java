@@ -40,8 +40,8 @@ public class StageManager {
         primaryStage = primary;
         primaryStage.setMinHeight(720);
         primaryStage.setMinWidth(1270);
-        primaryStage.setMaxHeight(1080);
-        primaryStage.setMaxWidth(1920);
+        //primaryStage.setMaxHeight(1080);
+        //primaryStage.setMaxWidth(1920);
         LoginPane loginPane = new LoginPane();
         stages.put(StageNames.LOGIN_STAGE, loginPane);
         currentPane = loginPane;
