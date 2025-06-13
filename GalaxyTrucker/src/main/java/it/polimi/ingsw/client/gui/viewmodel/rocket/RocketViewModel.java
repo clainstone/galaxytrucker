@@ -52,6 +52,18 @@ public class RocketViewModel {
         return new RocketViewModel(rocketColor);
     }
 
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || o.getClass() != this.getClass()) return false;
+        RocketViewModel other = (RocketViewModel) o;
+        return this.imagePath.get().equals(other.imagePath.get());
+    }
+
+    @Override
+    public int hashCode(){
+        return imagePath.get() != null ? imagePath.get().hashCode() : 0;
+    }
 
 
 }

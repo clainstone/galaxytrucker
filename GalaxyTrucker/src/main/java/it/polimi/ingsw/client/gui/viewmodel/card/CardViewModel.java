@@ -86,5 +86,19 @@ public class CardViewModel {
         }
     }
 
+    @Override
+    public boolean equals(Object other){
+        if(other == null) return false;
+        if(other == this) return true;
+        if(other.getClass() != CardViewModel.class) return false;
+        CardViewModel otherCard = (CardViewModel) other;
+        return this.uniqueID.get().equals(otherCard.uniqueID.get());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.uniqueID.hashCode();
+    }
+
 
 }

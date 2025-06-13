@@ -44,4 +44,14 @@ public class GoodsView extends Pane {
     public static GoodsView createGoodsView(GoodsColor color){
         return new GoodsView(color);
     }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == null) return false;
+        if(obj == this) return true;
+        if(obj.getClass() != GoodsView.class) return false;
+        GoodsView other = (GoodsView) obj;
+        return this.model.equals(other.model);
+    }
+
 }

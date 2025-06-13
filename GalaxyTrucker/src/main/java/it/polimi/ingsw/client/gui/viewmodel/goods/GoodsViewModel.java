@@ -35,4 +35,19 @@ public class GoodsViewModel {
     public StringProperty imagePathProperty(){
         return imagePath;
     }
+
+    @Override
+    public boolean equals(Object o){
+        if(this == o) return true;
+        if(o == null || o.getClass() != this.getClass()) return false;
+        GoodsViewModel other = (GoodsViewModel) o;
+        return this.imagePath.get().equals(other.imagePath.get());
+    }
+
+    @Override
+    public int hashCode(){
+        return imagePath.get() != null ? imagePath.get().hashCode() : 0;
+    }
+
+
 }

@@ -1,21 +1,39 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.panes.card.CardView;
+import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
+import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Card.Direction;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.transform.Rotate;
+import javafx.util.Duration;
+import org.apache.logging.log4j.util.TriConsumer;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class FlightBoardPane extends StackPane implements DynamicPane {
@@ -27,6 +45,10 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
     private final Pane flightRouteOverlay = new Pane();
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
+    ChangeListener<StatusCode> peekPileStatusCodeListener;
+    ChangeListener<Boolean> smallDeckDialogCloseListener;
+
+    private final Map<Node, Animation> activeTransitions = new ConcurrentHashMap<>();
 
     public FlightBoardPane() {
         this.setMinSize(1270, 720);
@@ -38,6 +60,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         setUpStartingRocketPanes();
         createFlightRoute();
         createGameDeck();
+        createSmallDecks();
 
         this.getChildren().add(flightRoutePane);
 
@@ -134,7 +157,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
             gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
             StackPane.setAlignment(gameDeckPane, Pos.CENTER);
         }
-        gameDeckPane.setVisible(false);
         gameDeckPane.setSpacing(40);
         gameDeckPane.setVisible(true);
 
@@ -142,6 +164,125 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         gameDeckPane.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         flightRouteOverlay.getChildren().add(gameDeckPane);
     }
+
+
+    private void createSmallDecks(){
+        if(!GameViewModel.getInstance().isTrialProperty().get()){
+
+            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback = (smallDeckViewModel, ordinal, smallDeckView ) -> {
+                Request request = new Request();
+                peekPileStatusCodeListener = (obs, oldVal, newVal) -> {
+                    if(newVal==StatusCode.OK){
+                        request.getStatusCodeProperty().removeListener(peekPileStatusCodeListener);
+                        hideSmallDeck(smallDeckView);
+                        SmallDeckDialogPane smallDeckDialogPane = new SmallDeckDialogPane(smallDeckViewModel, ordinal);
+                        smallDeckDialogCloseListener = (obs1, oldVal1, newVal1) -> {
+                            smallDeckDialogPane.getDialogCloseProperty().removeListener(smallDeckDialogCloseListener);
+                            showSmallDeck(smallDeckView);
+                        };
+                        smallDeckDialogPane.getDialogCloseProperty().addListener(smallDeckDialogCloseListener);
+                        smallDeckDialogPane.showDialog();
+                    }
+                    else showError("Busy deck");
+                };
+                request.getStatusCodeProperty().addListener(peekPileStatusCodeListener);
+                CommandGenerator.getInstance().peekPileCommand(request, Integer.toString(ordinal));
+            };
+
+            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> forbiddenClickCallback = (smallDeckViewModel, ordinal, smallDeckView ) -> {
+                showError("You can't peek this deck");
+            };
+
+
+
+            //First small deck
+            createSmallDeck(179.0, 517.0, 250.0*0.45, 200.0, 30, FlightBoardViewModel.getInstance().firstObservableDeckProperty().get(), onClickCallback, 1);
+
+            //Second small deck
+            createSmallDeck(760.0, 573, 250*0.45,200, -35, FlightBoardViewModel.getInstance().secondObservableDeckProperty().get(), onClickCallback, 2);
+
+            //Third small deck
+            createSmallDeck(473,612, 250*0.45,200, 0, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), onClickCallback, 3);
+
+            //Fourth small deck
+            createSmallDeck( 580,30,250*0.45,200,180, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), forbiddenClickCallback, 4);
+
+        }
+    }
+
+    private void createSmallDeck(double translateX, double translateY, double width, double height,int rotation, SmallDeckViewModel model, TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback, int ordinal){
+        SmallDeckView smallDeckView = new SmallDeckView(model);
+
+        smallDeckView.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(translateX / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+        smallDeckView.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(translateY / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+
+        smallDeckView.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(width / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+        smallDeckView.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(width / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+
+        smallDeckView.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(height / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+        smallDeckView.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(height / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+
+        Rotate rotate = new Rotate();
+        rotate.setAngle(rotation);
+        rotate.setPivotX(0);
+        rotate.setPivotY(0);
+        smallDeckView.getTransforms().add(rotate);
+
+        smallDeckView.setOnMouseClicked((e)->{
+            onClickCallback.accept(model, ordinal, smallDeckView);
+        });
+
+        flightRouteOverlay.getChildren().add(smallDeckView);
+    }
+
+    private void hideSmallDeck(SmallDeckView smallDeckView){
+        Platform.runLater(() -> {
+            if(activeTransitions.containsKey(smallDeckView)){
+                activeTransitions.get(smallDeckView).stop();
+            }
+            FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
+            fadeTransition.setFromValue(smallDeckView.getOpacity());
+            fadeTransition.setToValue(0);
+            smallDeckView.setMouseTransparent(true);
+
+            fadeTransition.setOnFinished(event -> {
+                smallDeckView.setVisible(false);
+                smallDeckView.setPickOnBounds(false);
+                activeTransitions.remove(smallDeckView);
+            });
+
+            activeTransitions.put(smallDeckView, fadeTransition);
+            fadeTransition.play();
+
+        });
+
+    }
+
+    private void showSmallDeck(SmallDeckView smallDeckView){
+        Platform.runLater(() -> {
+            if(activeTransitions.containsKey(smallDeckView)){
+                activeTransitions.get(smallDeckView).stop();
+            }
+            FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
+            smallDeckView.setOpacity(0);
+            fadeTransition.setFromValue(0);
+            smallDeckView.setVisible(true);
+            fadeTransition.setToValue(1);
+
+            fadeTransition.setOnFinished(event -> {
+                smallDeckView.setPickOnBounds(true);
+                smallDeckView.setMouseTransparent(false);
+                activeTransitions.remove(smallDeckView);
+            });
+
+            activeTransitions.put(smallDeckView, fadeTransition);
+            fadeTransition.play();
+
+
+        });
+    }
+
+
 
     @Override
     public void showError(String text) {

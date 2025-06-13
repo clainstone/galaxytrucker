@@ -65,15 +65,12 @@ public class ViewModelUpdater {
                 updatePlayer();
                 updateComponentPool();
                 updateGameContextBean();
-                //triggerTimer();
                 updateAttributeExtractorVisitor();
                 updateFlightBoard();
                 singlePlayerUpdate();
                 updateEventRegistry();
                 displayUpdate();
                 reset();
-                //Used to inspect performances
-                //TUIClientController.getCommandProfiler().profile(messageBean.getMessageId());
             }
         } catch (Exception e) {
             e.printStackTrace();

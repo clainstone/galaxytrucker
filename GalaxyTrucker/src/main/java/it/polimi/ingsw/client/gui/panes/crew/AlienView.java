@@ -44,4 +44,14 @@ public class AlienView extends Pane {
     public static AlienView createAlienView(AlienColor color) {
         return new AlienView(color);
     }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == null) return false;
+        if(obj == this) return true;
+        if(obj.getClass() != AlienView.class) return false;
+        AlienView other = (AlienView) obj;
+        return this.model.equals(other.model);
+    }
+
 }

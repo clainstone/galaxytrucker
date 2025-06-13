@@ -8,13 +8,13 @@ public class AlienViewModel {
 
     private final String prefix = "graphic/crewmembers";
 
-    private final String purple_alien_path = prefix+"/purple_alien.png";
-    private final String brown_alien_path = prefix+"/brown_alien.png";
+    private final String purple_alien_path = prefix + "/purple_alien.png";
+    private final String brown_alien_path = prefix + "/brown_alien.png";
 
     private final StringProperty imagePath = new SimpleStringProperty();
 
-    public AlienViewModel(AlienColor alienColor){
-        switch (alienColor){
+    public AlienViewModel(AlienColor alienColor) {
+        switch (alienColor) {
             case PURPLE -> {
                 imagePath.set(purple_alien_path);
             }
@@ -24,7 +24,21 @@ public class AlienViewModel {
         }
     }
 
-    public StringProperty imagePathProperty(){
+    public StringProperty imagePathProperty() {
         return imagePath;
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || o.getClass() != this.getClass()) return false;
+        AlienViewModel other = (AlienViewModel) o;
+        return this.imagePath.get().equals(other.imagePath.get());
+    }
+
+    @Override
+    public int hashCode() {
+        return imagePath.get() != null ? imagePath.get().hashCode() : 0;
     }
 }

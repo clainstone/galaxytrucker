@@ -30,36 +30,39 @@ public class GameDeckPane extends HBox {
         coveredCards.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
         coveredCards.maxHeightProperty().bind(this.heightProperty());
 
-        if(GameContextBeanViewModel.getInstance().currentCardProperty().get() != null) {
+        if (GameContextBeanViewModel.getInstance().currentCardProperty().get() != null) {
             currentCard = new CardView(GameContextBeanViewModel.getInstance().currentCardProperty().get());
             currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
             currentCard.minHeightProperty().bind(this.heightProperty());
             currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
             currentCard.maxHeightProperty().bind(this.heightProperty());
-            currentCard.setShowFront(true);
+            currentCard.showFront();
             Platform.runLater(() -> this.getChildren().addFirst(currentCard));
         }
 
         setupBindings();
         this.setAlignment(Pos.CENTER);
-        this.getChildren().addAll( coveredCards);
+        this.getChildren().addAll(coveredCards);
 
     }
 
     private void setupBindings() {
         GameContextBeanViewModel.getInstance().currentCardProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                if (currentCard != null) this.getChildren().remove(currentCard);
-                currentCard = new CardView(newVal);
-                currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
-                currentCard.minHeightProperty().bind(this.heightProperty());
-                currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
-                currentCard.maxHeightProperty().bind(this.heightProperty());
-                currentCard.setShowFront(true);
-                Platform.runLater(() -> this.getChildren().addFirst(currentCard));
-            }
+            Platform.runLater(()->{
+                if (newVal != null && !newVal.equals(oldVal)) {
+                    if (currentCard != null) this.getChildren().remove(currentCard);
+                    currentCard = new CardView(newVal);
+                    currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
+                    currentCard.minHeightProperty().bind(this.heightProperty());
+                    currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
+                    currentCard.maxHeightProperty().bind(this.heightProperty());
+                    currentCard.showFront();
+                    this.getChildren().addFirst(currentCard);
+                }
+            });
+
         });
-        coveredCards.setOnMouseClicked(()->{
+        coveredCards.setOnMouseClicked(() -> {
             Request request = new Request();
             drawCardStatusCodeListener = (obs, oldVal, newVal) -> {
                 if (newVal.equals(StatusCode.OK)) {
@@ -72,7 +75,7 @@ public class GameDeckPane extends HBox {
             request.getStatusCodeProperty().addListener(drawCardStatusCodeListener);
             CommandGenerator.getInstance().drawCardCommand(request);
         });
-        coveredCards.setOnUpdatedCallback((cardView)->{
+        coveredCards.setOnUpdatedCallback((cardView) -> {
             //cardView.setShowFront(false);
         });
     }

@@ -91,4 +91,18 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
         this.rotationAngle.set(shipComponent.getRotationAngle());
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null) return false;
+        if (o == this) return true;
+        if (o.getClass() != this.getClass()) return false;
+        ShipComponentViewModel other = (ShipComponentViewModel) o;
+        return this.id.get().equals(other.id.get());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.get().hashCode();
+    }
+
 }

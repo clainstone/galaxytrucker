@@ -1,12 +1,12 @@
 package it.polimi.ingsw.client.gui.viewmodel.player;
 
-import it.polimi.ingsw.model.Deck.SmallDeck;
-import it.polimi.ingsw.model.Player.PlayerHand;
-import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
+import it.polimi.ingsw.model.Deck.SmallDeck;
+import it.polimi.ingsw.model.Player.PlayerHand;
+import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
@@ -42,7 +42,7 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
             SmallDeck modelDeck = model.getWatchedSmallDeck().get();
             SmallDeckViewModel deckVm = watchedSmallDeck.get();
             // Update the SmallDeckViewModel from its model.
-            deckVm.updateFromModel(modelDeck);
+            if (deckVm != null) deckVm.updateFromModel(modelDeck);
             watchedSmallDeck.set(deckVm);
         } else {
             // Clear the watched deck if none is present

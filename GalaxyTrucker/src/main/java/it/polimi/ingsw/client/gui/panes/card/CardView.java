@@ -1,14 +1,15 @@
 package it.polimi.ingsw.client.gui.panes.card;
 
-import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import javafx.event.Event;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
+
+import java.util.function.Consumer;
 
 
 public class CardView extends Pane {
@@ -17,6 +18,8 @@ public class CardView extends Pane {
     private final BooleanProperty isFrontShown = new SimpleBooleanProperty(false);
     private final ImageView frontView;
     private final ImageView backView;
+
+    private Consumer<Event> onClickCallback;
 
     public CardView(CardViewModel model) {
         this.model = model;
@@ -48,11 +51,13 @@ public class CardView extends Pane {
         backClip.setArcHeight(15.0);
         backView.setClip(backClip);
 
+        this.setOnMouseClicked(e -> {
+            if(onClickCallback!=null){
+                onClickCallback.accept(e);
+            }
+        });
 
         this.getChildren().addAll(frontView, backView);
-
-
-        setShowFront(false);
 
         isFrontShown.addListener((observable, oldValue, newValue) -> {
             frontView.setVisible(newValue);
@@ -60,11 +65,26 @@ public class CardView extends Pane {
         });
     }
 
-    public void turnCard() {
+    public void setOnClickCallback(Consumer<Event> callback) {
+        onClickCallback = callback;
+    }
+
+
+    public void showOtherSide() {
         isFrontShown.set(!isFrontShown.get());
     }
 
-    public void setShowFront(boolean showFront) {
-        isFrontShown.set(showFront);
+    public void showFront(){
+        isFrontShown.set(true);
     }
+
+    @Override
+    public boolean equals(Object obj){
+        if(obj == null) return false;
+        if(obj == this) return true;
+        if(obj.getClass() != CardView.class) return false;
+        CardView other = (CardView) obj;
+        return this.model.equals(other.model);
+    }
+
 }
