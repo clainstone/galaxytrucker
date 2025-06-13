@@ -343,9 +343,44 @@ public class DrawTUI {
                     } else return PURPLE;
                 }
             }
-            return PURPLE;
         }
         return PURPLE;
+    }
+
+
+    /**
+     * Retrieves the rocket color associated with a specific player in the game.
+     *
+     * @param player the nickname of the player whose rocket color is being retrieved
+     * @return the name of color of the player's rocket
+     * or purple if the player hasn't a rocket assigned
+     */
+    private String getColorName (String player) {
+        if (LocalModel.getInstance().getGame() != null) {
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+            for (Player p : players) {
+                if (p.getNickname().equals(player)) {
+                    if (p.getRocketColor() != null) {
+                        switch (p.getRocketColor()) {
+                            case RED -> {
+                                return "RED";
+                            }
+                            case BLUE -> {
+                                return "BLUE";
+                            }
+                            case GREEN -> {
+                                return "GREEN";
+                            }
+                            case YELLOW -> {
+                                return "YELLOW";
+                            }
+                        }
+                    } else return "PURPLE";
+                }
+            }
+        }
+        return "PURPLE";
     }
 
     String printPlayers(String attributes) {
