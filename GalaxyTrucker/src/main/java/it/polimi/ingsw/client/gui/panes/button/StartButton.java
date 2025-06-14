@@ -97,7 +97,7 @@ public class StartButton extends StackPane{
     }
 
 
-    private BooleanProperty toBeRemovedProperty() {
+    public BooleanProperty toBeRemovedProperty() {
         return toBeRemoved;
     }
 
@@ -120,10 +120,15 @@ public class StartButton extends StackPane{
         someoneSaidStartListener = (obs, oldVal, newVal) -> {
             if(newVal){
                 GameContextBeanViewModel.getInstance().someoneSaidStartProperty().removeListener(someoneSaidStartListener);
+                this.setMouseTransparent(true);
                 toBeRemoved.set(true);
             }
         };
         GameContextBeanViewModel.getInstance().someoneSaidStartProperty().addListener(someoneSaidStartListener);
+    }
+
+    public ScaleTransition getScaleTransition(){
+        return scaleTransition;
     }
 
 }

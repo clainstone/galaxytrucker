@@ -19,6 +19,7 @@ import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -60,27 +61,36 @@ public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
             getChildren().add(rv);
         }
         rocketsListChangeListener = c -> {
+            ArrayList<RocketViewModel> added = new ArrayList<>();
+            ArrayList<RocketViewModel> removed = new ArrayList<>();
             while (c.next()) {
-                if (c.wasRemoved()) {
-                    List<RocketViewModel> removedRockets = new ArrayList<>(c.getRemoved());
-                    Platform.runLater(() -> removedRockets.forEach(
-                            rocket -> {
-                                getChildren().remove(viewModelViewMap.get(rocket));
-                                viewModelViewMap.remove(rocket);
-                            }
-                    ));
+                if(c.wasAdded()){
+                    added.addAll(c.getAddedSubList());
                 }
-                if (c.wasAdded()) {
-                    List<RocketViewModel> addedRockets = new ArrayList<>(c.getAddedSubList());
-                    Platform.runLater(() -> addedRockets.forEach(
-                            rocket -> {
-                                RocketView rv = createRocket(rocket);
-                                viewModelViewMap.put(rocket, rv);
-                                getChildren().add(rv);
-                            }
-                    ));
+                if(c.wasRemoved()){
+                    removed.addAll(c.getRemoved());
                 }
             }
+            Platform.runLater(() -> {
+                HashSet<RocketViewModel> addedHashSet = new HashSet<>(added);
+                HashSet<RocketViewModel> removedHashSet = new HashSet<>(removed);
+
+                HashSet<RocketViewModel> effectiveAdded = new HashSet<>(addedHashSet);
+                effectiveAdded.removeAll(removedHashSet);
+                HashSet<RocketViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
+                effectiveRemoved.removeAll(addedHashSet);
+
+                for(RocketViewModel rocket : effectiveAdded){
+                    RocketView rv = createRocket(rocket);
+                    viewModelViewMap.put(rocket, rv);
+                    getChildren().add(rv);
+                }
+                for(RocketViewModel rocket : effectiveRemoved){
+                    RocketView rv = viewModelViewMap.get(rocket);
+                    getChildren().remove(rv);
+                    viewModelViewMap.remove(rocket);
+                }
+            });
         };
         rockets.addListener(rocketsListChangeListener);
     }

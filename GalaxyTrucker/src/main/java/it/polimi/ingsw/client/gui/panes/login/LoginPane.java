@@ -316,21 +316,10 @@ public class LoginPane extends StackPane implements DynamicPane {
     private void handleBackButton() {
         if (GUIClientController.getInstance().getNickname() != null) {
             Request request = new Request();
-
-            backButtonStatusCodeListener = (obs, oldVal, newVal) -> {
-                Platform.runLater(() -> {
-                    if (newVal.equals(StatusCode.OK)) {
-                        System.out.println("Disconnection successful.");
-                        showInfo("Disconnection successful");
-                        showLayer(secondLayer);
-                        nicknameTextField.clear();
-                        GUIClientController.getInstance().setNickname(null);
-                    } else showError("Disconnection failed.");
-                    request.getStatusCodeProperty().removeListener(backButtonStatusCodeListener);
-                });
-            };
-            request.getStatusCodeProperty().addListener(backButtonStatusCodeListener);
             CommandGenerator.getInstance().disconnectCommand(request);
+            showLayer(secondLayer);
+            Platform.runLater(() -> {nicknameTextField.clear();});
+            GUIClientController.getInstance().setNickname(null);
         } else {
             showLayer(secondLayer);
         }
