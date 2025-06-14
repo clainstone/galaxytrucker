@@ -14,6 +14,8 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.Property;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -226,8 +228,10 @@ public class LoginPane extends StackPane implements DynamicPane {
             });
         };
         gameChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
-            if (newVal.equals(PlayerStateName.WAIT)) {
-                showLayer(fifthLayer);
+            if(newVal!=null) {
+                if (newVal.equals(PlayerStateName.WAIT)) {
+                    showLayer(fifthLayer);
+                }
             }
             GUIClientController.getInstance().getCurrentState().removeListener(gameChoicePlayerStateNameListener);
         };
@@ -288,6 +292,8 @@ public class LoginPane extends StackPane implements DynamicPane {
                         default:
                             if (command == CommandName.RECONN) {
                                 navigateToFlightBoard();
+                                System.out.println("hola");
+                                triggerPlayerStateRefresh();
                             }
                             break;
                     }
@@ -333,8 +339,10 @@ public class LoginPane extends StackPane implements DynamicPane {
     private void createGameCreatedListener() {
         gameCreatedPlayerStateNameListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
-                if (newVal.equals(PlayerStateName.CHOOSING_ROCKET)) {
-                    navigateToFlightBoard();
+                if(newVal!=null) {
+                    if (newVal.equals(PlayerStateName.CHOOSING_ROCKET)) {
+                        navigateToFlightBoard();
+                    }
                 }
             });
 
@@ -388,6 +396,21 @@ public class LoginPane extends StackPane implements DynamicPane {
         StageManager.getInstance().createOtherStages();
         StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
     }
+
+
+    /**
+     * Manually triggers player state listeners.
+     * Useful after reconnection to synchronize the UI with the current state.
+     */
+    private void triggerPlayerStateRefresh() {
+        ObjectProperty<PlayerStateName> stateProperty = GUIClientController.getInstance().getCurrentState();
+        PlayerStateName currentState = stateProperty.get();
+
+        // Reassign the same value to trigger listeners
+        stateProperty.set(null);
+        stateProperty.set(currentState);
+    }
+
 
 
 }

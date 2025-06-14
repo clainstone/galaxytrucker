@@ -6,6 +6,7 @@ import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.button.RedSquaredExitButton;
+import it.polimi.ingsw.client.gui.panes.button.StartButton;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
 import it.polimi.ingsw.client.gui.request.Request;
@@ -54,6 +55,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
     private SmallDeckView fourthDeckView;
     private PlayerInfoBox playerInfoBox;
     private RedSquaredExitButton redSquaredExitButton;
+    private StartButton startButton;
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
     private ChangeListener<StatusCode> peekPileStatusCodeListener;
@@ -79,6 +81,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         createSmallDecks();
         createPlayerInfo();
         createExitButton();
+        createStartButton();
 
 
         this.getChildren().add(masterPane);
@@ -357,6 +360,24 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
             dispose();
         });
         masterPane.getChildren().add(redSquaredExitButton);
+    }
+
+    private void createStartButton(){
+        startButton = new StartButton();
+        if(GameViewModel.getInstance().isTrialProperty().get()){
+            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(313.0/AppConstants.TRIAL_BOARD_WIDTH));
+            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(184.0/AppConstants.TRIAL_BOARD_HEIGHT));
+            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0/AppConstants.TRIAL_BOARD_WIDTH));
+            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0/AppConstants.TRIAL_BOARD_WIDTH));
+        }
+        else{
+            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(342.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(190.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+        }
+        StackPane.setAlignment(startButton, Pos.TOP_LEFT);
+        flightRouteOverlay.getChildren().add(startButton);
     }
 
 
