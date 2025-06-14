@@ -2,11 +2,13 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
+import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.card.CardView;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -14,12 +16,13 @@ import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
 
 
-public class GameDeckPane extends HBox {
+public class GameDeckPane extends HBox implements Disposable {
 
     private SmallDeckView coveredCards;
     private CardView currentCard;
 
     private ChangeListener<StatusCode> drawCardStatusCodeListener;
+    private ChangeListener<CardViewModel> currentCardViewModelListener;
 
 
     public GameDeckPane() {
@@ -47,8 +50,9 @@ public class GameDeckPane extends HBox {
     }
 
     private void setupBindings() {
-        GameContextBeanViewModel.getInstance().currentCardProperty().addListener((obs, oldVal, newVal) -> {
-            Platform.runLater(()->{
+
+        currentCardViewModelListener = (obs, oldVal, newVal) -> {
+            Platform.runLater(() -> {
                 if (newVal != null && !newVal.equals(oldVal)) {
                     if (currentCard != null) this.getChildren().remove(currentCard);
                     currentCard = new CardView(newVal);
@@ -60,8 +64,10 @@ public class GameDeckPane extends HBox {
                     this.getChildren().addFirst(currentCard);
                 }
             });
+        };
+        GameContextBeanViewModel.getInstance().currentCardProperty().addListener(currentCardViewModelListener);
 
-        });
+
         coveredCards.setOnMouseClicked(() -> {
             Request request = new Request();
             drawCardStatusCodeListener = (obs, oldVal, newVal) -> {
@@ -81,4 +87,8 @@ public class GameDeckPane extends HBox {
     }
 
 
+    @Override
+    public void dispose() {
+        GameContextBeanViewModel.getInstance().currentCardProperty().removeListener(currentCardViewModelListener);
+    }
 }

@@ -30,7 +30,8 @@ public class FlightRouteViewModel {
     private boolean firstTime = true;
 
 
-    private FlightRouteViewModel() {}
+    private FlightRouteViewModel() {
+    }
 
     public static FlightRouteViewModel getInstance() {
         if (instance == null) {
@@ -75,17 +76,15 @@ public class FlightRouteViewModel {
         thirdStartingPos.set(model.getThirdStartingPos());
         fourthStartingPos.set(model.getFourthStartingPos());
         maxPos.set(model.getMaxPos());
-
         // Update the list of LightPlayerViewModels
         updateObservableList(model.getPlayersOrderList());
-        if (firstTime) {
-            if (GameViewModel.getInstance().isTrialProperty().get()) {
-                imagePath.set(levelOneFlightBoard);
-            } else {
-                imagePath.set(levelTwoFlightBoard);
-            }
-            firstTime = false;
+
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            imagePath.set(levelOneFlightBoard);
+        } else {
+            imagePath.set(levelTwoFlightBoard);
         }
+        firstTime = false;
     }
 
     public void setImagePath() {

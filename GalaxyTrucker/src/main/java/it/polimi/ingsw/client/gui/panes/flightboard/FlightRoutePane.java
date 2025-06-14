@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.LocalModel;
+import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.LightPlayerViewModel;
@@ -18,12 +19,13 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class FlightRoutePane extends AnchorPane {
+public class FlightRoutePane extends AnchorPane implements Disposable {
 
     private final int TRIAL_MAX_POS = 18;
     private final int LEVEL_TWO_MAX_POS = 24;
     private final HashMap<Integer, RocketPositionPane> rocketPositionPaneHashMap;
     private final CopyOnWriteArrayList<LightPlayerViewModel> playersOrderList;
+    private ListChangeListener<LightPlayerViewModel> playersOrderListListener;
     private ChangeListener<Number> playerPositionListener;
 
     public FlightRoutePane() {
@@ -38,7 +40,7 @@ public class FlightRoutePane extends AnchorPane {
                 createPositionPane(position);
             }
         }
-        this.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
+        //this.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
 
         setupBindings();
     }
@@ -60,12 +62,12 @@ public class FlightRoutePane extends AnchorPane {
             rocketPositionPane.maxHeightProperty().bind(this.heightProperty().multiply(39.0 / 639));
         }
 
-        rocketPositionPane.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
+        //rocketPositionPane.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
         this.getChildren().add(rocketPositionPane);
     }
 
     private void setupBindings() {
-        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener((ListChangeListener<? super LightPlayerViewModel>) c -> {
+        playersOrderListListener = (c)->{
             ArrayList<LightPlayerViewModel> added = new ArrayList<>();
             ArrayList<LightPlayerViewModel> removed = new ArrayList<>();
             while (c.next()) {
@@ -90,7 +92,8 @@ public class FlightRoutePane extends AnchorPane {
 
             });
 
-        });
+        };
+        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
     }
 
 
@@ -149,5 +152,10 @@ public class FlightRoutePane extends AnchorPane {
             player.playerPositionProperty().removeListener(playerPositionListener);
             playersOrderList.remove(player);
         }
+    }
+
+    @Override
+    public void dispose() {
+        FlightRouteViewModel.getInstance().playersOrderListProperty().removeListener(playersOrderListListener);
     }
 }

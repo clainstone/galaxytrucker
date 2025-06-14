@@ -12,6 +12,7 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
+import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.stage.Stage;
@@ -119,23 +120,25 @@ public class GUIClientController implements ClientController {
 
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
-        if (LocalModel.getInstance().getGame() != null)
-            GameViewModel.getInstance().updateFromModel(LocalModel.getInstance().getGame());
-        EventRegistryViewModel.getInstance().updateFromModel(LocalModel.getInstance().getEventRegistry());
-        if (statusCode != null && messageID != null) {
-            Request request = RequestsRegistry.getInstance().getRequest(messageID);
-            if (request != null) request.setStatusCodeProperty(statusCode);
-        }
-        if (prompt != null) {
-            if (statusCode != null) {
-                if (statusCode.equals(StatusCode.OK)) {
-                    notifyInfo(prompt);
-                } else notifyError(prompt);
-            } else notifyInfo(prompt);
-        }
-        if (playerStateName != null) {
-            currentState.set(playerStateName);
-        }
+        Platform.runLater(()->{
+            if (LocalModel.getInstance().getGame() != null)
+                GameViewModel.getInstance().updateFromModel(LocalModel.getInstance().getGame());
+            EventRegistryViewModel.getInstance().updateFromModel(LocalModel.getInstance().getEventRegistry());
+            if (statusCode != null && messageID != null) {
+                Request request = RequestsRegistry.getInstance().getRequest(messageID);
+                if (request != null) request.setStatusCodeProperty(statusCode);
+            }
+            if (prompt != null) {
+                if (statusCode != null) {
+                    if (statusCode.equals(StatusCode.OK)) {
+                        notifyInfo(prompt);
+                    } else notifyError(prompt);
+                } else notifyInfo(prompt);
+            }
+            if (playerStateName != null) {
+                currentState.set(playerStateName);
+            }
+        });
     }
 
     private void executeStateRelatedAction(PlayerStateName stateName) {

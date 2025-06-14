@@ -4,11 +4,13 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
-import it.polimi.ingsw.client.gui.panes.card.CardView;
+import it.polimi.ingsw.client.gui.panes.Disposable;
+import it.polimi.ingsw.client.gui.panes.button.RedSquaredExitButton;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
@@ -31,25 +33,31 @@ import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
 import org.apache.logging.log4j.util.TriConsumer;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-public class FlightBoardPane extends StackPane implements DynamicPane {
+public class FlightBoardPane extends StackPane implements DynamicPane, Disposable {
 
     private static final double LAYER_SCALING_PERCENTAGE = 0.7;
 
-    private final StackPane flightRoutePane = new StackPane();
+    private final StackPane masterPane = new StackPane();
     private final GameInfoPane gameInfoPane = new GameInfoPane();
     private final Pane flightRouteOverlay = new Pane();
+    private final Map<Node, Animation> activeTransitions = new ConcurrentHashMap<>();
+    private StartingRocketBox startingRocketHBox;
+    private FlightRoutePane flightRoutePane;
+    private GameDeckPane gameDeckPane;
+    private SmallDeckView firstDeckView;
+    private SmallDeckView secondDeckView;
+    private SmallDeckView thirdDeckView;
+    private SmallDeckView fourthDeckView;
+    private PlayerInfoBox playerInfoBox;
+    private RedSquaredExitButton redSquaredExitButton;
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
-    ChangeListener<StatusCode> peekPileStatusCodeListener;
-    ChangeListener<Boolean> smallDeckDialogCloseListener;
-
-    private final Map<Node, Animation> activeTransitions = new ConcurrentHashMap<>();
+    private ChangeListener<StatusCode> peekPileStatusCodeListener;
+    private ChangeListener<Boolean> smallDeckDialogCloseListener;
 
     public FlightBoardPane() {
         //this.setMinSize(1270, 720);
@@ -70,8 +78,10 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         createGameDeck();
         createSmallDecks();
         createPlayerInfo();
+        createExitButton();
 
-        this.getChildren().add(flightRoutePane);
+
+        this.getChildren().add(masterPane);
 
         //TODO
         //this.getChildren().add(gameInfoPane);
@@ -95,8 +105,12 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRouteImageView.setMouseTransparent(true);
         flightRouteImageView.fitWidthProperty().bind(flightRouteOverlay.widthProperty());
         flightRouteImageView.fitHeightProperty().bind(flightRouteOverlay.heightProperty());
-        flightRouteImageView.setStyle("-fx-border-color: red; -fx-border-width: 8;");
-        flightRoutePane.getChildren().add(flightRouteImageView);
+
+        flightRouteImageView.translateXProperty().bind(flightRouteOverlay.translateXProperty());
+        flightRouteImageView.translateYProperty().bind(flightRouteOverlay.translateYProperty());
+
+        //flightRouteImageView.setStyle("-fx-border-color: red; -fx-border-width: 8;");
+        masterPane.getChildren().add(flightRouteImageView);
     }
 
     private void setUpFlightRouteOverlay() {
@@ -104,13 +118,16 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         flightRouteOverlay.maxHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
         flightRouteOverlay.minWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
         flightRouteOverlay.minHeightProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE));
-        flightRouteOverlay.setStyle("-fx-border-color: rgba(0, 0, 0, 0.5); -fx-border-width: 5");
-        flightRoutePane.getChildren().add(flightRouteOverlay);
+
+        flightRouteOverlay.translateXProperty().bind(this.widthProperty().multiply(0.15));
+
+        //flightRouteOverlay.setStyle("-fx-border-color: rgba(0, 0, 0, 0.5); -fx-border-width: 5");
+        masterPane.getChildren().add(flightRouteOverlay);
     }
 
     private void setUpStartingRocketPanes() {
         StackPane stackPane = new StackPane();
-        StartingRocketBox startingRocketHBox = new StartingRocketBox();
+        startingRocketHBox = new StartingRocketBox();
         if (GameViewModel.getInstance().isTrialProperty().get()) {
             System.out.println("Trial mode");
             stackPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(103.0 / 985));
@@ -135,7 +152,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
     }
 
     private void createFlightRoute() {
-        FlightRoutePane flightRoutePane = new FlightRoutePane();
+        flightRoutePane = new FlightRoutePane();
         flightRoutePane.setPickOnBounds(false);
         flightRoutePane.maxWidthProperty().bind(flightRouteOverlay.widthProperty());
         flightRoutePane.maxHeightProperty().bind(flightRouteOverlay.heightProperty());
@@ -146,42 +163,41 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
     }
 
     private void createGameDeck() {
-        GameDeckPane gameDeckPane = new GameDeckPane();
+        gameDeckPane = new GameDeckPane();
         gameDeckPane.setPickOnBounds(false);
         if (GameViewModel.getInstance().isTrialProperty().get()) {
-            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(487.0/AppConstants.TRIAL_BOARD_WIDTH));
-            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(195.0/AppConstants.TRIAL_BOARD_HEIGHT));
-            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.TRIAL_BOARD_WIDTH));
-            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.TRIAL_BOARD_HEIGHT));
-            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.TRIAL_BOARD_WIDTH));
-            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.TRIAL_BOARD_HEIGHT));
+            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(487.0 / AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(195.0 / AppConstants.TRIAL_BOARD_HEIGHT));
+            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0 / AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0 / AppConstants.TRIAL_BOARD_HEIGHT));
+            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0 / AppConstants.TRIAL_BOARD_WIDTH));
+            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0 / AppConstants.TRIAL_BOARD_HEIGHT));
             StackPane.setAlignment(gameDeckPane, Pos.CENTER);
-        }
-        else{
-            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(543.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
-            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(234.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
-            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
-            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
-            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
-            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+        } else {
+            gameDeckPane.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(543.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(234.0 / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            gameDeckPane.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.maxHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0 / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            gameDeckPane.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(250.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            gameDeckPane.minHeightProperty().bind(flightRouteOverlay.heightProperty().multiply(200.0 / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
             StackPane.setAlignment(gameDeckPane, Pos.CENTER);
         }
         gameDeckPane.setSpacing(40);
         gameDeckPane.setVisible(true);
 
         //TODO remove this
-        gameDeckPane.setStyle("-fx-border-color: red; -fx-border-width: 2;");
+        //gameDeckPane.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         flightRouteOverlay.getChildren().add(gameDeckPane);
     }
 
 
-    private void createSmallDecks(){
-        if(!GameViewModel.getInstance().isTrialProperty().get()){
+    private void createSmallDecks() {
+        if (!GameViewModel.getInstance().isTrialProperty().get()) {
 
-            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback = (smallDeckViewModel, ordinal, smallDeckView ) -> {
+            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback = (smallDeckViewModel, ordinal, smallDeckView) -> {
                 Request request = new Request();
                 peekPileStatusCodeListener = (obs, oldVal, newVal) -> {
-                    if(newVal==StatusCode.OK){
+                    if (newVal == StatusCode.OK) {
                         request.getStatusCodeProperty().removeListener(peekPileStatusCodeListener);
                         hideSmallDeck(smallDeckView);
                         SmallDeckDialogPane smallDeckDialogPane = new SmallDeckDialogPane(smallDeckViewModel, ordinal);
@@ -191,35 +207,33 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
                         };
                         smallDeckDialogPane.getDialogCloseProperty().addListener(smallDeckDialogCloseListener);
                         smallDeckDialogPane.showDialog();
-                    }
-                    else showError("Busy deck");
+                    } else showError("Busy deck");
                 };
                 request.getStatusCodeProperty().addListener(peekPileStatusCodeListener);
                 CommandGenerator.getInstance().peekPileCommand(request, Integer.toString(ordinal));
             };
 
-            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> forbiddenClickCallback = (smallDeckViewModel, ordinal, smallDeckView ) -> {
+            TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> forbiddenClickCallback = (smallDeckViewModel, ordinal, smallDeckView) -> {
                 showError("You can't peek this deck");
             };
 
 
-
             //First small deck
-            createSmallDeck(179.0, 517.0, 250.0*0.45, 200.0, 30, FlightBoardViewModel.getInstance().firstObservableDeckProperty().get(), onClickCallback, 1);
+            createSmallDeck(179.0, 517.0, 250.0 * 0.45, 200.0, 30, FlightBoardViewModel.getInstance().firstObservableDeckProperty().get(), onClickCallback, 1);
 
             //Second small deck
-            createSmallDeck(760.0, 573, 250*0.45,200, -35, FlightBoardViewModel.getInstance().secondObservableDeckProperty().get(), onClickCallback, 2);
+            createSmallDeck(760.0, 573, 250 * 0.45, 200, -35, FlightBoardViewModel.getInstance().secondObservableDeckProperty().get(), onClickCallback, 2);
 
             //Third small deck
-            createSmallDeck(473,612, 250*0.45,200, 0, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), onClickCallback, 3);
+            createSmallDeck(473, 612, 250 * 0.45, 200, 0, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), onClickCallback, 3);
 
             //Fourth small deck
-            createSmallDeck( 580,30,250*0.45,200,180, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), forbiddenClickCallback, 4);
+            createSmallDeck(580, 30, 250 * 0.45, 200, 180, FlightBoardViewModel.getInstance().thirdObservableDeckProperty().get(), forbiddenClickCallback, 4);
 
         }
     }
 
-    private void createSmallDeck(double translateX, double translateY, double width, double height,int rotation, SmallDeckViewModel model, TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback, int ordinal){
+    private void createSmallDeck(double translateX, double translateY, double width, double height, int rotation, SmallDeckViewModel model, TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> onClickCallback, int ordinal) {
         SmallDeckView smallDeckView = new SmallDeckView(model);
 
         smallDeckView.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(translateX / AppConstants.LEVEL_TWO_BOARD_WIDTH));
@@ -237,16 +251,30 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         rotate.setPivotY(0);
         smallDeckView.getTransforms().add(rotate);
 
-        smallDeckView.setOnMouseClicked((e)->{
+        smallDeckView.setOnMouseClicked((e) -> {
             onClickCallback.accept(model, ordinal, smallDeckView);
         });
+
+        switch (ordinal) {
+            case 1:
+                firstDeckView = smallDeckView;
+                break;
+            case 2:
+                secondDeckView = smallDeckView;
+                break;
+            case 3:
+                thirdDeckView = smallDeckView;
+                break;
+            case 4:
+                fourthDeckView = smallDeckView;
+        }
 
         flightRouteOverlay.getChildren().add(smallDeckView);
     }
 
-    private void hideSmallDeck(SmallDeckView smallDeckView){
+    private void hideSmallDeck(SmallDeckView smallDeckView) {
         Platform.runLater(() -> {
-            if(activeTransitions.containsKey(smallDeckView)){
+            if (activeTransitions.containsKey(smallDeckView)) {
                 activeTransitions.get(smallDeckView).stop();
             }
             FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
@@ -267,9 +295,9 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
 
     }
 
-    private void showSmallDeck(SmallDeckView smallDeckView){
+    private void showSmallDeck(SmallDeckView smallDeckView) {
         Platform.runLater(() -> {
-            if(activeTransitions.containsKey(smallDeckView)){
+            if (activeTransitions.containsKey(smallDeckView)) {
                 activeTransitions.get(smallDeckView).stop();
             }
             FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
@@ -291,8 +319,8 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         });
     }
 
-    private void createPlayerInfo(){
-        PlayerInfoBox playerInfoBox = new PlayerInfoBox();
+    private void createPlayerInfo() {
+        playerInfoBox = new PlayerInfoBox();
 
         playerInfoBox.setPickOnBounds(false);
         playerInfoBox.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(0.23));
@@ -302,12 +330,34 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
         playerInfoBox.setPadding(new Insets(20, 20, 20, 20));
 
 
-        playerInfoBox.setStyle("-fx-border-color: red; -fx-border-width: 2;");
+        //playerInfoBox.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         StackPane.setAlignment(playerInfoBox, Pos.TOP_LEFT);
 
-        flightRoutePane.getChildren().add(playerInfoBox);
+        masterPane.getChildren().add(playerInfoBox);
     }
 
+
+    private void createExitButton() {
+        redSquaredExitButton = new RedSquaredExitButton();
+
+        redSquaredExitButton.translateXProperty().bind(masterPane.widthProperty().multiply(0.95).subtract(redSquaredExitButton.widthProperty().divide(2)));
+        redSquaredExitButton.translateYProperty().bind(masterPane.heightProperty().multiply(0.02).add(redSquaredExitButton.heightProperty().divide(2)));
+
+
+        redSquaredExitButton.minWidthProperty().bind(masterPane.widthProperty().multiply(0.075));
+        redSquaredExitButton.maxWidthProperty().bind(masterPane.widthProperty().multiply(0.075));
+        redSquaredExitButton.minHeightProperty().bind(masterPane.heightProperty().multiply(0.075));
+        redSquaredExitButton.maxHeightProperty().bind(masterPane.heightProperty().multiply(0.075));
+        StackPane.setAlignment(redSquaredExitButton, Pos.TOP_LEFT);
+        redSquaredExitButton.setOnClickCallback((e) -> {
+            Request request = new Request();
+            CommandGenerator.getInstance().disconnectCommand(request);
+            StageManager.getInstance().resetLoginStage();
+            StageManager.getInstance().showStage(StageNames.LOGIN_STAGE, Direction.RIGHT);
+            dispose();
+        });
+        masterPane.getChildren().add(redSquaredExitButton);
+    }
 
 
     @Override
@@ -340,5 +390,13 @@ public class FlightBoardPane extends StackPane implements DynamicPane {
     @Override
     public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
         return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
+    }
+
+    @Override
+    public void dispose() {
+        flightRoutePane.dispose();
+        gameDeckPane.dispose();
+        playerInfoBox.dispose();
+        startingRocketHBox.dispose();
     }
 }

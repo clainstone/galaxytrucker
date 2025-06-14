@@ -88,12 +88,10 @@ public class FlightBoardViewModel {
 
         // Update direct properties
         isTrialRunFlightBoard.set(model.getIsTrialRunFlightBoard());
+        if (model.getIsTrialRunFlightBoard()) {
+            imagePath.set(levelOneBoardPath);
+        } else imagePath.set(levelTwoBoardPath);
 
-        if (imagePath.get() == null) {
-            if (model.getIsTrialRunFlightBoard()) {
-                imagePath.set(levelOneBoardPath);
-            } else imagePath.set(levelTwoBoardPath);
-        }
     }
 
     public CardViewModel getAndUpdateViewModel(Card model) {

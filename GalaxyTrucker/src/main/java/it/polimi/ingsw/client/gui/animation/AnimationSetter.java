@@ -46,4 +46,21 @@ public class AnimationSetter {
         });
     }
 
+
+    public static void onPressedAnimation(Node node, double opacityReduction){
+        node.setOnMousePressed((e)->{
+            double opacity = node.getOpacity();
+            node.setOpacity(opacity*opacityReduction);
+        });
+    }
+
+    public static void onReleasedAnimation(Node node){
+        node.setOnMouseReleased((e)->{
+            node.setOpacity(1);
+        });
+    }
+
+
+
+
 }

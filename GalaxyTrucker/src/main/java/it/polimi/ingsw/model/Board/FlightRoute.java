@@ -269,6 +269,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
+     * 1 means first, 2 second etc...
      *
      * @param nick the nickname of the player whose position is to be retrieved
      * @return the 1-based index of the player's position in the flight route,

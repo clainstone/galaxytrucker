@@ -3,6 +3,7 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
@@ -21,7 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class StartingRocketBox extends Pane implements DynamicPane {
+public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
 
     private final int ROCKET_SPACING = 30;
 
@@ -38,6 +39,7 @@ public class StartingRocketBox extends Pane implements DynamicPane {
     private final int greenY = 0;
 
     ChangeListener<StatusCode> rocketChoiceStatusCodeListener;
+    ListChangeListener<RocketViewModel> rocketsListChangeListener;
 
     private ObservableList<RocketViewModel> rockets;
     private HashMap<RocketViewModel, RocketView> viewModelViewMap;
@@ -57,7 +59,7 @@ public class StartingRocketBox extends Pane implements DynamicPane {
             viewModelViewMap.put(rocket, rv);
             getChildren().add(rv);
         }
-        rockets.addListener((ListChangeListener<RocketViewModel>) c -> {
+        rocketsListChangeListener = c -> {
             while (c.next()) {
                 if (c.wasRemoved()) {
                     List<RocketViewModel> removedRockets = new ArrayList<>(c.getRemoved());
@@ -79,7 +81,8 @@ public class StartingRocketBox extends Pane implements DynamicPane {
                     ));
                 }
             }
-        });
+        };
+        rockets.addListener(rocketsListChangeListener);
     }
 
 
@@ -149,5 +152,10 @@ public class StartingRocketBox extends Pane implements DynamicPane {
     @Override
     public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
         return null;
+    }
+
+    @Override
+    public void dispose() {
+        rockets.removeListener(rocketsListChangeListener);
     }
 }

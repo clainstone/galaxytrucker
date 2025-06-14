@@ -90,12 +90,8 @@ public class SmallDeckDialogPane extends HBox {
     private void sendDiscardDeckCommand() {
         Request request = new Request();
         leaveDeckStatusCodeListener = ((obs, oldVal, newVal) -> {
-            if (newVal == StatusCode.OK) {
                 request.getStatusCodeProperty().removeListener(leaveDeckStatusCodeListener);
                 deckCorrectlyDiscardedCallback();
-            } else {
-                StageManager.getInstance().showError("Error: " + newVal.toString());
-            }
         });
         request.getStatusCodeProperty().addListener(leaveDeckStatusCodeListener);
         CommandGenerator.getInstance().discardPileInHandCommand(request);

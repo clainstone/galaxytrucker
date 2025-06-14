@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
+import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
 import javafx.animation.Animation;
@@ -17,7 +18,7 @@ import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
 import org.w3c.dom.Text;
 
-public class PlayerInfoBox extends VBox {
+public class PlayerInfoBox extends VBox implements Disposable {
 
      private PlayerViewModel model;
 
@@ -97,5 +98,11 @@ public class PlayerInfoBox extends VBox {
             label.setFont(Font.font(label.getFont().getFamily(), FontWeight.BOLD, newValue.doubleValue()/scalingFactor));
             label.setTextFill(Color.YELLOW);
         });
+    }
+
+    @Override
+    public void dispose() {
+        nickname.textProperty().unbind();
+        credits.textProperty().unbind();
     }
 }

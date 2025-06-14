@@ -150,6 +150,15 @@ public class StageManager {
     }
 
 
+    public void resetLoginStage(){
+        LoginPane loginPane = new LoginPane();
+        stages.put(StageNames.LOGIN_STAGE, loginPane);
+
+
+        //TODO mouse position transitions listeners
+    }
+
+
     public synchronized DynamicPane getCurrentPane() {
         return currentPane;
     }
