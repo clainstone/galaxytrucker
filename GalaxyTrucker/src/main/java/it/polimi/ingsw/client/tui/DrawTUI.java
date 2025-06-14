@@ -356,7 +356,7 @@ public class DrawTUI {
      * or purple if the player hasn't a rocket assigned
      * @author Daniele Panza
      */
-    private String getColorName (String player) {
+    private String getColorName(String player) {
         if (LocalModel.getInstance().getGame() != null) {
             ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
             players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
@@ -649,13 +649,13 @@ public class DrawTUI {
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
                             int playerPositionInRoute = lightPlayer.getPlayerPos();
 
-                            if(playerPositionInRoute == flightroute.getFirstStartingPos()) {
+                            if (playerPositionInRoute == flightroute.getFirstStartingPos()) {
                                 playerPositionInRoute = 3;
-                            } else if(playerPositionInRoute == flightroute.getSecondStartingPos()) {
+                            } else if (playerPositionInRoute == flightroute.getSecondStartingPos()) {
                                 playerPositionInRoute = 2;
-                            } else if(playerPositionInRoute == flightroute.getThirdStartingPos()) {
+                            } else if (playerPositionInRoute == flightroute.getThirdStartingPos()) {
                                 playerPositionInRoute = 1;
-                            } else if(playerPositionInRoute == flightroute.getFourthStartingPos()) {
+                            } else if (playerPositionInRoute == flightroute.getFourthStartingPos()) {
                                 playerPositionInRoute = 0;
                             } else {
                                 throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
