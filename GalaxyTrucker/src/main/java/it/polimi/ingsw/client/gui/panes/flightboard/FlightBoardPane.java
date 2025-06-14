@@ -364,27 +364,27 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         masterPane.getChildren().add(redSquaredExitButton);
     }
 
-    private void createStartButton(){
+    private void createStartButton() {
         startButton = new StartButton();
-        if(GameViewModel.getInstance().isTrialProperty().get()){
-            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(313.0/AppConstants.TRIAL_BOARD_WIDTH));
-            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(160.0/AppConstants.TRIAL_BOARD_HEIGHT));
-            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0/AppConstants.TRIAL_BOARD_WIDTH));
-            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0/AppConstants.TRIAL_BOARD_WIDTH));
-        }
-        else{
-            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(342.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
-            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(190.0/AppConstants.LEVEL_TWO_BOARD_HEIGHT));
-            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
-            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0/AppConstants.LEVEL_TWO_BOARD_WIDTH));
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(313.0 / AppConstants.TRIAL_BOARD_WIDTH));
+            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(160.0 / AppConstants.TRIAL_BOARD_HEIGHT));
+            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0 / AppConstants.TRIAL_BOARD_WIDTH));
+            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(338.0 / AppConstants.TRIAL_BOARD_WIDTH));
+        } else {
+            startButton.translateXProperty().bind(flightRouteOverlay.widthProperty().multiply(342.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            startButton.translateYProperty().bind(flightRouteOverlay.heightProperty().multiply(190.0 / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
+            startButton.minWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
+            startButton.maxWidthProperty().bind(flightRouteOverlay.widthProperty().multiply(352.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
         }
         StackPane.setAlignment(startButton, Pos.TOP_LEFT);
         toBeRemovedStartButtonCallback = (obs, oldVal, newVal) -> {
-            Platform.runLater(()->{
-                if(newVal){
+            Platform.runLater(() -> {
+                if (newVal) {
                     TranslateTransition translateTransition = getTranslateTransition();
                     ScaleTransition scaleTransition = startButton.getScaleTransition();
-                    if(scaleTransition!=null && scaleTransition.getStatus()==Animation.Status.RUNNING) scaleTransition.stop();
+                    if (scaleTransition != null && scaleTransition.getStatus() == Animation.Status.RUNNING)
+                        scaleTransition.stop();
                     startButton.translateXProperty().unbind();
                     translateTransition.play();
                 }

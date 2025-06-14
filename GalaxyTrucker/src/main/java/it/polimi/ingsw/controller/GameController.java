@@ -28,7 +28,7 @@ import java.util.concurrent.CyclicBarrier;
 public class GameController implements Controller {
     private static final Logger logger = LogManager.getLogger(GameController.class);
     private final CyclicBarrier barrier = new CyclicBarrier(2);
-    private final int BUILDING_TIMER_DURATION = 30000;
+    private final int BUILDING_TIMER_DURATION = 3;
     private final int GAME_END_TIMER_DURATION = 30000;
     private final Server server;
     private final boolean DELAY_ENABLED = false;
