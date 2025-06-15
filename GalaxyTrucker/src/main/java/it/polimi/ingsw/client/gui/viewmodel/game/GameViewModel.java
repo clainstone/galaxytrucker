@@ -12,6 +12,8 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +22,8 @@ import java.util.Map;
 
 public class GameViewModel {
 
+
+    private static final Logger logger  = LogManager.getLogger();
     private static GameViewModel instance;
 
     private final ListProperty<PlayerViewModel> activePlayerList = new SimpleListProperty<>(FXCollections.observableArrayList());
@@ -111,6 +115,7 @@ public class GameViewModel {
         if (vm == null) {
             vm = new PlayerViewModel();
             playerViewModelRegistry.put(nickname, vm);
+            logger.debug("Added player: " +nickname );
         }
         // Always update the LocalModel's properties
         vm.updateFromModel(model);

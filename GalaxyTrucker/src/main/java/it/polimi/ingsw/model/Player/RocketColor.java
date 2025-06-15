@@ -10,5 +10,5 @@ public enum RocketColor implements Serializable {
     GREEN,
     YELLOW,
     BLUE,
-    RED,
+    RED
 }

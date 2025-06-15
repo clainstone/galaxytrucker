@@ -381,9 +381,11 @@ public class LoginPane extends StackPane implements DynamicPane {
     }
 
     private void navigateToFlightBoard() {
-        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
-        StageManager.getInstance().createOtherStages();
-        StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+        Platform.runLater(()->{
+            GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
+            StageManager.getInstance().createOtherStages();
+            StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
+        });
     }
 
 

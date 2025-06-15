@@ -49,7 +49,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
     private static final double LAYER_SCALING_PERCENTAGE = 0.7;
 
     private final StackPane masterPane = new StackPane();
-    private final GameInfoPane gameInfoPane = new GameInfoPane();
+
     private final Pane flightRouteOverlay = new Pane();
     private final Map<Node, Animation> activeTransitions = new ConcurrentHashMap<>();
     private StartingRocketBox startingRocketHBox;
@@ -63,6 +63,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
     private RedSquaredExitButton redSquaredExitButton;
     private StartButton startButton;
     private TimerPositionPanes timerPositionPanes;
+    private GameLogPane gameLogPane;
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
     private ChangeListener<StatusCode> peekPileStatusCodeListener;
@@ -91,6 +92,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         createExitButton();
         createStartButton();
         createTimerPositionPanes();
+        createGameLogPane();
 
         this.getChildren().add(masterPane);
 
@@ -426,6 +428,18 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         }
     }
 
+    private void createGameLogPane(){
+        gameLogPane = new GameLogPane();
+
+        gameLogPane.translateYProperty().bind(masterPane.widthProperty().multiply(0.1));
+        gameLogPane.minWidthProperty().bind(masterPane.widthProperty().multiply(0.3));
+        gameLogPane.maxWidthProperty().bind(masterPane.widthProperty().multiply(0.3));
+        gameLogPane.minHeightProperty().bind(masterPane.heightProperty().multiply(0.80));
+        gameLogPane.maxHeightProperty().bind(masterPane.heightProperty().multiply(0.80));
+        StackPane.setAlignment(gameLogPane, Pos.TOP_LEFT);
+        masterPane.getChildren().add(gameLogPane);
+    }
+
 
     @Override
     public void showError(String text) {
@@ -466,5 +480,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         playerInfoBox.dispose();
         startingRocketHBox.dispose();
         timerPositionPanes.dispose();
+        gameLogPane.dispose();
     }
 }

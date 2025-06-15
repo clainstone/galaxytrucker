@@ -51,7 +51,7 @@ public class TimerPositionPanes extends Pane implements Disposable {
         timerPositionPanes.put(1, pane1);
         setupDragAndDrop(pane1);
         pane1.setStyle("-fx-border-width: 2 ; -fx-border-color: red");
-        pane1.addTimer();
+        if(model.get()==1) pane1.addTimer();
         this.getChildren().add(pane1);
 
         TimerPositionPane pane2 = new TimerPositionPane(2);
@@ -59,6 +59,7 @@ public class TimerPositionPanes extends Pane implements Disposable {
         timerPositionPanes.put(2, pane2);
         setupDragAndDrop(pane2);
         pane2.setStyle("-fx-border-width: 2 ; -fx-border-color: blue");
+        if(model.get()==2) pane2.addTimer();
         this.getChildren().add(pane2);
 
         TimerPositionPane pane3 = new TimerPositionPane(3);
@@ -67,6 +68,7 @@ public class TimerPositionPanes extends Pane implements Disposable {
         setupDragAndDrop(pane3);
         setupListener();
         pane3.setStyle("-fx-border-width: 2 ; -fx-border-color: green");
+        if(model.get()==3) pane3.addTimer();
         this.getChildren().add(pane3);
         logger.debug("TimerPositionPanes loadPositions");
     }

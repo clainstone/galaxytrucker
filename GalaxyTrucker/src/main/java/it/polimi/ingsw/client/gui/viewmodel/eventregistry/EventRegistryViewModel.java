@@ -38,7 +38,7 @@ public class EventRegistryViewModel {
         eventsAsc.get().add(event);
     }
 
-    private <T> void updateObservableList(ObservableList<T> observableList, ArrayList<T> modelList) {
+    private <Event> void updateObservableList(ObservableList<Event> observableList, ArrayList<Event> modelList) {
         if (modelList != null) {
             observableList.setAll(modelList);
         } else {
