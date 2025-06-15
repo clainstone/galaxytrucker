@@ -32,6 +32,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.transform.Rotate;
+import javafx.stage.Modality;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -286,7 +287,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
     }
 
     private void hideSmallDeck(SmallDeckView smallDeckView) {
-        Platform.runLater(() -> {
             if (activeTransitions.containsKey(smallDeckView)) {
                 activeTransitions.get(smallDeckView).stop();
             }
@@ -304,12 +304,9 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
             activeTransitions.put(smallDeckView, fadeTransition);
             fadeTransition.play();
 
-        });
-
     }
 
     private void showSmallDeck(SmallDeckView smallDeckView) {
-        Platform.runLater(() -> {
             if (activeTransitions.containsKey(smallDeckView)) {
                 activeTransitions.get(smallDeckView).stop();
             }
@@ -327,9 +324,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
 
             activeTransitions.put(smallDeckView, fadeTransition);
             fadeTransition.play();
-
-
-        });
     }
 
     private void createPlayerInfo() {
@@ -389,7 +383,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         }
         StackPane.setAlignment(startButton, Pos.TOP_LEFT);
         toBeRemovedStartButtonCallback = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
                 if (newVal) {
                     TranslateTransition translateTransition = getTranslateTransition();
                     ScaleTransition scaleTransition = startButton.getScaleTransition();
@@ -398,7 +391,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
                     startButton.translateXProperty().unbind();
                     translateTransition.play();
                 }
-            });
         };
         startButton.toBeRemovedProperty().addListener(toBeRemovedStartButtonCallback);
         flightRouteOverlay.getChildren().add(startButton);
@@ -445,24 +437,21 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
 
     @Override
     public void showError(String text) {
-        Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText(null);
             alert.setContentText(text);
             alert.showAndWait();
-        });
     }
 
     @Override
     public void showInfo(String text) {
-        Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.initModality(Modality.NONE);
             alert.setTitle("Information");
             alert.setHeaderText(null);
             alert.setContentText(text);
             alert.show();
-        });
     }
 
     @Override

@@ -23,16 +23,12 @@ public class RocketPositionPane extends Pane{
 
     public void addRocketView(RocketView rocketView){
         //TODO aggiungere animazione
-        Platform.runLater(()->{
             getChildren().add(rocketView);
-        });
     }
 
     public RocketView removeRocket(){
         //TODO aggiungere animazione
-        Platform.runLater(()->{
             getChildren().remove(rocketView);
-        });
         return rocketView;
     }
 

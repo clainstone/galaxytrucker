@@ -67,7 +67,6 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
                     removed.addAll(c.getRemoved());
                 }
             }
-            Platform.runLater(() -> {
                 HashSet<LightPlayerViewModel> addedHashSet = new HashSet<>(added);
                 HashSet<LightPlayerViewModel> removedHashSet = new HashSet<>(removed);
 
@@ -78,9 +77,6 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
 
                 addToObservableList(effectiveAdded);
                 removeFromObservableList(effectiveRemoved);
-
-            });
-
         };
         FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
     }

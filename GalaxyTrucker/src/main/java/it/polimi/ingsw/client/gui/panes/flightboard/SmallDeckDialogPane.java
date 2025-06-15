@@ -57,7 +57,6 @@ public class SmallDeckDialogPane extends HBox {
 
     public void showDialog() {
         Stage primaryStage = StageManager.getInstance().getPrimaryStage();
-        Platform.runLater(() -> {
             dialog = new Dialog<>();
             dialog.setTitle("Small deck cards");
             dialog.setHeaderText("Carte small deck");
@@ -77,7 +76,6 @@ public class SmallDeckDialogPane extends HBox {
             Button okButton = (Button) dialog.getDialogPane().lookupButton(closeButtonType);
             dialog.setOnCloseRequest(this::closeCallback);
             dialog.showAndWait();
-        });
     }
 
 
@@ -98,11 +96,9 @@ public class SmallDeckDialogPane extends HBox {
     }
 
     private void deckCorrectlyDiscardedCallback() {
-        Platform.runLater(() -> {
             dialog.setOnCloseRequest(((dialogEvent) -> {}));
             dialog.close();
             dialogCloseProperty.setValue(true);
-        });
 
     }
 

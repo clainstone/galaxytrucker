@@ -7,6 +7,7 @@ import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -36,21 +37,23 @@ public class StageManager {
     }
 
     public void start(Stage primary) {
-        StackPane rootContainer = new StackPane();
-        primaryStage = primary;
-        primaryStage.setMinHeight(720);
-        primaryStage.setMinWidth(1270);
-        //primaryStage.setMaxHeight(1080);
-        //primaryStage.setMaxWidth(1920);
-        LoginPane loginPane = new LoginPane();
-        stages.put(StageNames.LOGIN_STAGE, loginPane);
-        currentPane = loginPane;
+        Platform.runLater(()->{
+            StackPane rootContainer = new StackPane();
+            primaryStage = primary;
+            primaryStage.setMinHeight(720);
+            primaryStage.setMinWidth(1270);
+            //primaryStage.setMaxHeight(1080);
+            //primaryStage.setMaxWidth(1920);
+            LoginPane loginPane = new LoginPane();
+            stages.put(StageNames.LOGIN_STAGE, loginPane);
+            currentPane = loginPane;
 
-        rootContainer.getChildren().add(loginPane);
+            rootContainer.getChildren().add(loginPane);
 
-        Scene scene = new Scene(rootContainer, 1270, 720);
-        scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
-        primaryStage.setScene(scene);
+            Scene scene = new Scene(rootContainer, 1270, 720);
+            scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+            primaryStage.setScene(scene);
+        });
     }
 
     //TODO logica di transizione tra diversi stage

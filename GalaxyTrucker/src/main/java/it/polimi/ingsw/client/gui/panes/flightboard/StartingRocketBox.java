@@ -68,7 +68,6 @@ public class StartingRocketBox extends Pane implements ViewLifeCycle {
                     removed.addAll(c.getRemoved());
                 }
             }
-            Platform.runLater(() -> {
                 HashSet<RocketViewModel> addedHashSet = new HashSet<>(added);
                 HashSet<RocketViewModel> removedHashSet = new HashSet<>(removed);
 
@@ -87,7 +86,6 @@ public class StartingRocketBox extends Pane implements ViewLifeCycle {
                     getChildren().remove(rv);
                     viewModelViewMap.remove(rocket);
                 }
-            });
         };
         rockets.addListener(rocketsListChangeListener);
     }

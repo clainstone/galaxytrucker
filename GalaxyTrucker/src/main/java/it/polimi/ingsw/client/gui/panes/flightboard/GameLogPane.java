@@ -49,7 +49,6 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
                 if(c.wasAdded()) added.addAll(c.getAddedSubList());
                 if(c.wasRemoved()) removed.addAll(c.getRemoved());
             }
-            Platform.runLater(()->{
                 HashSet<Event> addedHashSet = new HashSet<>(added);
                 HashSet<Event> removedHashSet = new HashSet<>(removed);
                 HashSet<Event> effectiveAdded = new HashSet<>(addedHashSet);
@@ -64,8 +63,6 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
                     eventListView.getItems().remove(formatEvent(event));
                     eventListView.scrollTo(eventListView.getItems().size()-1);
                 }
-
-            });
         };
         model.addListener(listener);
         this.getChildren().add(eventListView);

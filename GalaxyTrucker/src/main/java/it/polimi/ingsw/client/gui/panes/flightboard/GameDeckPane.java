@@ -50,7 +50,7 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
             currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
             currentCard.maxHeightProperty().bind(this.heightProperty());
             currentCard.showFront();
-            Platform.runLater(() -> this.getChildren().addFirst(currentCard));
+             this.getChildren().addFirst(currentCard);
         }
     }
 
@@ -58,7 +58,6 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
     @Override
     public void setupBindings() {
         currentCardViewModelListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
                 if (newVal != null && !newVal.equals(oldVal)) {
                     if (currentCard != null) this.getChildren().remove(currentCard);
                     currentCard = new CardView(newVal);
@@ -69,7 +68,6 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
                     currentCard.showFront();
                     this.getChildren().addFirst(currentCard);
                 }
-            });
         };
         GameContextBeanViewModel.getInstance().currentCardProperty().addListener(currentCardViewModelListener);
 

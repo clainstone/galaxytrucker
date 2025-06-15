@@ -58,7 +58,6 @@ public class SmallDeckView extends StackPane {
 
         model.cardsProperty().addListener((ListChangeListener<CardViewModel>) c -> {
             while (c.next()) {}
-            Platform.runLater(() -> {
                 if (top != null) {
                     if (model.cardsProperty().get().isEmpty()) {
                         FadeTransition ft = new FadeTransition(Duration.millis(1000), top);
@@ -97,8 +96,6 @@ public class SmallDeckView extends StackPane {
 
                     }
                 }
-            });
-
         });
     }
 
