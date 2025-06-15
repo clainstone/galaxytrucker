@@ -48,6 +48,16 @@ public class GameViewModel {
         return instance;
     }
 
+    public void reset(){
+        playerViewModelRegistry.clear();
+        activePlayerList.clear();
+        defeatedPlayersList.clear();
+        isTrial.set(false);
+        playerViewModelRegistry.clear();
+        FlightBoardViewModel.getInstance().reset();
+        GameContextBeanViewModel.getInstance().reset();
+        instance=null;
+    }
 
     public ListProperty<PlayerViewModel> activePlayerListProperty() {
         return activePlayerList;
@@ -67,16 +77,19 @@ public class GameViewModel {
 
 
     public void updateFromModel(Game model) {
-        //Update direct properties
-        isTrial.set(model.getIsTrial());
 
-        // Update nested ViewModels
-        FlightBoardViewModel.getInstance().updateFromModel(model.getFlightBoard());
-        GameContextBeanViewModel.getInstance().updateFromModel(model.getGameContextBean());
+        if(model!=null) {
+            //Update direct properties
+            isTrial.set(model.getIsTrial());
 
-        // Update lists of PlayerViewModels
-        updatePlayerList(activePlayerList, model.getActivePlayerList());
-        updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+            // Update nested ViewModels
+            FlightBoardViewModel.getInstance().updateFromModel(model.getFlightBoard());
+            GameContextBeanViewModel.getInstance().updateFromModel(model.getGameContextBean());
+
+            // Update lists of PlayerViewModels
+            updatePlayerList(activePlayerList, model.getActivePlayerList());
+            updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+        }
     }
 
     /**

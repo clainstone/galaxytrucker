@@ -31,7 +31,4 @@ public class CannonViewModel extends ShipComponentViewModel {
         this.isActive.set(cannonModel.getIsActive());
     }
 
-    public void ciao(){
-        ComponentPoolViewModel.start();
-    }
 }

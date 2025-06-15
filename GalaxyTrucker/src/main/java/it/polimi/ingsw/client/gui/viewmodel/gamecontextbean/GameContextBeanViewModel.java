@@ -65,6 +65,19 @@ public class GameContextBeanViewModel {
     }
 
 
+    public void reset(){
+        firstDeckHolder.set(null);
+        secondDeckHolder.set(null);
+        thirdDeckHolder.set(null);
+        remainingPlanet.clear();
+        remainingRocketColor.clear();
+        someoneSaidStart.set(false);
+        currentTimerPosition.set(0);
+        currentCard.set(null);
+        instance=null;
+    }
+
+
     public  void updateFromModel(GameContextBean model) {
         firstDeckHolder.set(model.getFirstDeckHolder());
         secondDeckHolder.set(model.getSecondDeckHolder());

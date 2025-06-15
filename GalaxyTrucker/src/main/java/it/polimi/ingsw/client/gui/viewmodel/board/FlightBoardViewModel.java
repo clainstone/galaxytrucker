@@ -29,7 +29,6 @@ public class FlightBoardViewModel {
 
     private FlightBoardViewModel() {
         initializeMappings();
-        ComponentPoolViewModel.start();
     }
 
     public static FlightBoardViewModel getInstance() {
@@ -39,6 +38,20 @@ public class FlightBoardViewModel {
 
     public static void start() {
         instance = new FlightBoardViewModel();
+    }
+
+    public void reset(){
+        imagePath.set(null);
+        isTrialRunFlightBoard.set(false);
+        firstObservableDeck.get().reset();
+        secondObservableDeck.get().reset();
+        thirdObservableDeck.get().reset();
+        fourthObservableDeck.get().reset();
+        gameObservableDeck.get().reset();
+        ComponentPoolViewModel.getInstance().reset();
+        cardsViewModelRegistry.clear();
+        FlightRouteViewModel.getInstance().reset();
+        instance=null;
     }
 
 
@@ -78,7 +91,7 @@ public class FlightBoardViewModel {
         FlightRouteViewModel.getInstance().updateFromModel(model.getFlightRoute());
 
         // Update static ComponentPoolViewModel
-        ComponentPoolViewModel.updateFromModel(model.getComponentPool());
+        ComponentPoolViewModel.getInstance().updateFromModel(model.getComponentPool());
         if (!model.getIsTrialRunFlightBoard()) {
             firstObservableDeck.get().updateFromModel(model.getFirstDeck());
             secondObservableDeck.get().updateFromModel(model.getSecondDeck());

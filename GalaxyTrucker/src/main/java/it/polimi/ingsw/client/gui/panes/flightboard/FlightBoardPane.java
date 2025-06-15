@@ -4,11 +4,11 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.button.RedSquaredExitButton;
 import it.polimi.ingsw.client.gui.panes.button.StartButton;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
-import it.polimi.ingsw.client.gui.panes.info.GameInfoPane;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
@@ -368,6 +368,8 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
             StageManager.getInstance().resetLoginStage();
             StageManager.getInstance().showStage(StageNames.LOGIN_STAGE, Direction.RIGHT);
             dispose();
+            GUIClientController.getInstance().reset();
+
         });
         masterPane.getChildren().add(redSquaredExitButton);
     }
@@ -413,8 +415,8 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         return translateTransition;
     }
 
-    private void createTimerPositionPanes(){
-        if(!GameViewModel.getInstance().isTrialProperty().get()) {
+    private void createTimerPositionPanes() {
+        if (!GameViewModel.getInstance().isTrialProperty().get()) {
             timerPositionPanes = new TimerPositionPanes();
             timerPositionPanes.setPickOnBounds(false);
             timerPositionPanes.minWidthProperty().bind(flightRouteOverlay.widthProperty());
@@ -428,7 +430,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         }
     }
 
-    private void createGameLogPane(){
+    private void createGameLogPane() {
         gameLogPane = new GameLogPane();
 
         gameLogPane.translateYProperty().bind(masterPane.widthProperty().multiply(0.1));
@@ -479,7 +481,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         gameDeckPane.dispose();
         playerInfoBox.dispose();
         startingRocketHBox.dispose();
-        timerPositionPanes.dispose();
+        if (timerPositionPanes != null) timerPositionPanes.dispose();
         gameLogPane.dispose();
     }
 }

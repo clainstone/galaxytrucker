@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.gui.panes.Disposable;
+import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.viewmodel.eventregistry.EventRegistryViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 
 
-public class GameLogPane extends Pane implements Disposable {
+public class GameLogPane extends Pane implements ViewLifeCycle {
 
     ListView<TextFlow> eventListView;
     ObservableList<Event> model;
@@ -32,17 +33,14 @@ public class GameLogPane extends Pane implements Disposable {
     private final String PURPLE = "\u001B[35m";
     private final String RED = "\u001B[31m";
     private final String RESET = "\u001B[0m";
-
-
-
     public GameLogPane(){
-        model = EventRegistryViewModel.getInstance().eventsAscProperty();
-        eventListView = new ListView<>();
+        initialize();
+        setupBindings();
+    }
 
-        eventListView.minWidthProperty().bind(widthProperty());
-        eventListView.minHeightProperty().bind(heightProperty());
-        eventListView.maxWidthProperty().bind(widthProperty());
-        eventListView.maxHeightProperty().bind(heightProperty());
+
+    @Override
+    public void setupBindings() {
         listener = (c)->{
             ArrayList<Event> added = new ArrayList<>();
             ArrayList<Event> removed = new ArrayList<>();
@@ -71,6 +69,25 @@ public class GameLogPane extends Pane implements Disposable {
         };
         model.addListener(listener);
         this.getChildren().add(eventListView);
+    }
+
+    @Override
+    public void initialize() {
+        model = EventRegistryViewModel.getInstance().eventsAscProperty();
+        eventListView = new ListView<>();
+        eventListView.minWidthProperty().bind(widthProperty());
+        eventListView.minHeightProperty().bind(heightProperty());
+        eventListView.maxWidthProperty().bind(widthProperty());
+        eventListView.maxHeightProperty().bind(heightProperty());
+        for(Event event : model){
+            eventListView.getItems().add(formatEvent(event));
+        }
+        eventListView.scrollTo(eventListView.getItems().size()-1);
+    }
+
+    @Override
+    public void dispose() {
+        model.removeListener(listener);
     }
 
     private TextFlow formatEvent(Event event){
@@ -111,16 +128,6 @@ public class GameLogPane extends Pane implements Disposable {
         }
         else return Color.PURPLE;
     }
-
-
-
-    @Override
-    public void dispose() {
-        model.removeListener(listener);
-    }
-
-
-
 
 
 

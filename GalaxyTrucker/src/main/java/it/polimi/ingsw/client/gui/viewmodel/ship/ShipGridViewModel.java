@@ -50,7 +50,7 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
         ArrayList<ShipComponentViewModel> vm = new ArrayList<>();
         for(ShipComponent model : modelList){
             if(model.getId() != null){
-                ShipComponentViewModel vmComponent = ComponentPoolViewModel.getAndUpdateViewModel(model);
+                ShipComponentViewModel vmComponent = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model);
                 vm.add(vmComponent);
             }
         }

@@ -4,8 +4,10 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.panes.Disposable;
+import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
 import it.polimi.ingsw.client.gui.request.Request;
+import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Card.Direction;
@@ -23,7 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
+public class StartingRocketBox extends Pane implements ViewLifeCycle {
 
     private final int ROCKET_SPACING = 30;
 
@@ -49,17 +51,12 @@ public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
     public StartingRocketBox() {
         rockets = GameContextBeanViewModel.getInstance().remainingRocketColorProperty();
         viewModelViewMap = new HashMap<>();
-
+        initialize();
         setupBindings();
     }
 
-    private void setupBindings() {
-        for (RocketViewModel rocket : rockets) {
-            RocketView rv = createRocket(rocket);
-
-            viewModelViewMap.put(rocket, rv);
-            getChildren().add(rv);
-        }
+    @Override
+    public void setupBindings() {
         rocketsListChangeListener = c -> {
             ArrayList<RocketViewModel> added = new ArrayList<>();
             ArrayList<RocketViewModel> removed = new ArrayList<>();
@@ -95,6 +92,16 @@ public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
         rockets.addListener(rocketsListChangeListener);
     }
 
+    @Override
+    public void initialize() {
+        for (RocketViewModel rocket : rockets) {
+            RocketView rv = createRocket(rocket);
+
+            viewModelViewMap.put(rocket, rv);
+            getChildren().add(rv);
+        }
+    }
+
 
     private RocketView createRocket(RocketViewModel rocket) {
         RocketView rv = new RocketView(rocket);
@@ -117,52 +124,12 @@ public class StartingRocketBox extends Pane implements DynamicPane, Disposable {
         }
         rv.setOnClickDetectedCallback((e) -> {
             Request request = new Request();
-            rocketChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
-                if (newVal.equals(StatusCode.OK)) {
-                    showInfo("Rocket selected");
-                } else {
-                    showError("Error: " + newVal.toString());
-                }
-                request.getStatusCodeProperty().removeListener(rocketChoiceStatusCodeListener);
-            };
-            request.getStatusCodeProperty().addListener(rocketChoiceStatusCodeListener);
             CommandGenerator.getInstance().chooseRocketCommand(request, rv.getRocketColorString());
         });
         rv.setVisible(true);
         return rv;
     }
 
-    @Override
-    public void showError(String text) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.showAndWait();
-        });
-    }
-
-    @Override
-    public void showInfo(String text) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Information");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.show();
-        });
-    }
-
-    @Override
-    public void showConfirmationDialog(Consumer<Boolean> callback, String title, String... choices) {
-
-    }
-
-    @Override
-    public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
-        return null;
-    }
 
     @Override
     public void dispose() {
