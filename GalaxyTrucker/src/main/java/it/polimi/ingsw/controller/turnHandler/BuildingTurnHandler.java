@@ -53,12 +53,13 @@ public class BuildingTurnHandler extends TurnHandler {
             synchronized (gameContextBean) {
 
                 //Timer position starts from zero and increase every time it is started.
-                gameContextBean.setCurrentTimerPosition(0);
+                gameContextBean.setCurrentTimerPosition(1);
 
                 //Sets the default deck holder for every small deck in the game
                 gameContextBean.setFirstDeckHolder(null);
                 gameContextBean.setSecondDeckHolder(null);
                 gameContextBean.setThirdDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
             }
         }
         try {

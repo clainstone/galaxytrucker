@@ -286,7 +286,8 @@ public abstract class PlayerState {
 
                     //Sets in order to show the prompt to all players in the game.
                     messageBean.setPromptForAll(true);
-                    int nextPos = oldValue++;
+                    int nextPos = oldValue;
+                    nextPos++;
 
                     registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
                     sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
