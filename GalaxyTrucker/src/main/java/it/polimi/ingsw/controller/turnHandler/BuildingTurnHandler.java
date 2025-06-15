@@ -59,6 +59,7 @@ public class BuildingTurnHandler extends TurnHandler {
                 gameContextBean.setFirstDeckHolder(null);
                 gameContextBean.setSecondDeckHolder(null);
                 gameContextBean.setThirdDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
             }
         }
         try {

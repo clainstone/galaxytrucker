@@ -33,6 +33,8 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.transform.Rotate;
 import javafx.util.Duration;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import java.util.Map;
@@ -40,6 +42,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class FlightBoardPane extends StackPane implements DynamicPane, Disposable {
+
+    private static final Logger logger = LogManager.getLogger(FlightBoardPane.class);
+
 
     private static final double LAYER_SCALING_PERCENTAGE = 0.7;
 
@@ -57,6 +62,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
     private PlayerInfoBox playerInfoBox;
     private RedSquaredExitButton redSquaredExitButton;
     private StartButton startButton;
+    private TimerPositionPanes timerPositionPanes;
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
     private ChangeListener<StatusCode> peekPileStatusCodeListener;
@@ -84,7 +90,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         createPlayerInfo();
         createExitButton();
         createStartButton();
-
+        createTimerPositionPanes();
 
         this.getChildren().add(masterPane);
 
@@ -405,6 +411,21 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         return translateTransition;
     }
 
+    private void createTimerPositionPanes(){
+        if(!GameViewModel.getInstance().isTrialProperty().get()) {
+            timerPositionPanes = new TimerPositionPanes();
+            timerPositionPanes.setPickOnBounds(false);
+            timerPositionPanes.minWidthProperty().bind(flightRouteOverlay.widthProperty());
+            timerPositionPanes.maxWidthProperty().bind(flightRouteOverlay.widthProperty());
+            timerPositionPanes.minHeightProperty().bind(flightRouteOverlay.heightProperty());
+            timerPositionPanes.maxHeightProperty().bind(flightRouteOverlay.heightProperty());
+            StackPane.setAlignment(timerPositionPanes, Pos.TOP_LEFT);
+            timerPositionPanes.setStyle("-fx-border-width: 2; -fx-border-color: red;");
+            logger.debug("Timer position panes created");
+            flightRouteOverlay.getChildren().add(timerPositionPanes);
+        }
+    }
+
 
     @Override
     public void showError(String text) {
@@ -444,5 +465,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         gameDeckPane.dispose();
         playerInfoBox.dispose();
         startingRocketHBox.dispose();
+        timerPositionPanes.dispose();
     }
 }

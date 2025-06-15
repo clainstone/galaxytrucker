@@ -94,7 +94,7 @@ public class CommandGenerator {
 
     public void startTimerCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ST, "");
+        InputCommand inputCommand = createInputCommand(CommandName.T, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
