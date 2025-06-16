@@ -8,7 +8,10 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.client.tui.PrintVisitor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -16,6 +19,9 @@ import java.util.ArrayList;
  * @author Giosia Pacilli
  */
 public class CargoBay extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+    private final static Logger logger = LogManager.getLogger(CargoBay.class);
     /**
      * This attribute is used to specify if this is the red cargo bay or the normal one
      */

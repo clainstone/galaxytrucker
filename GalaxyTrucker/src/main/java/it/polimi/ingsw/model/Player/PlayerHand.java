@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.MyLock;
 
+import java.io.Serial;
 import java.util.Optional;
 
 /**
@@ -13,6 +14,8 @@ import java.util.Optional;
  * @author alessandro
  */
 public class PlayerHand {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private MyLock lock;
 
     private Optional<ShipComponent> currentTile;

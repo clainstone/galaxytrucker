@@ -1,11 +1,14 @@
 package it.polimi.ingsw.model.Card;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
  * @author Alessandro Palliccia
  */
 public class CannonFire implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     Direction direction;
     Size size;
 

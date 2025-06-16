@@ -20,12 +20,15 @@ import it.polimi.ingsw.utils.MyParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 
 public class Game implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Game.class);
     private FlightBoard flightBoard;
     private ArrayList<Player> activePlayerList; //current players

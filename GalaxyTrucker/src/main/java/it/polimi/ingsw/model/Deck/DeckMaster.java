@@ -10,10 +10,7 @@ import it.polimi.ingsw.model.Card.CardLevel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Serializable;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -23,7 +20,8 @@ import java.util.Random;
  * @author Alessandro Palliccia
  */
 public class DeckMaster extends Deck implements Serializable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /**
      * DeckMaster constructor, it creates all cardsLevelTwo instances
@@ -158,7 +156,7 @@ public class DeckMaster extends Deck implements Serializable {
      * from a JSON file. This should be used only for DEBUG PURPOSES.
      */
     private void createCustomCards(){
-        String CUSTOM_CARDS_PATH = "abandonedShipCards.json";
+        String CUSTOM_CARDS_PATH = "abandonedStationCards.json";
 
         logger.warn("CUSTOM MODE ENABLED, THIS IS NOT A PRODUCTION CODE!");
         logger.warn("If you are not debugging, please remove the 'CUSTOM_MODE_ENABLED' flag!");

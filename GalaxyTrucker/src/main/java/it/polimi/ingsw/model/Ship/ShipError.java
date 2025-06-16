@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.components.Coordinates;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -12,7 +13,8 @@ import java.io.Serializable;
  * and with an error type.
  */
 public class ShipError implements Serializable , DtoTransformingCloneable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static Logger logger = LogManager.getLogger(ShipError.class);
     private final Coordinates coordinates;
     private final AssemblyErrorType assemblyErrorType;

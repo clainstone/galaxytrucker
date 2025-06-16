@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -10,7 +11,6 @@ import java.util.Optional;
  * @author Alessandro Palliccia
  */
 public class Penalty  {
-
     private PenaltyType type;
     private Optional<Integer> lostItems;
     private Optional<Integer> numOfShots;

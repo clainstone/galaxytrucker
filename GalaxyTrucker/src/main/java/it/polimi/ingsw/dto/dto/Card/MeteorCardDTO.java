@@ -4,10 +4,13 @@ import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Meteor;
 import it.polimi.ingsw.model.Card.MeteorCard;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
 public class MeteorCardDTO extends CardDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ArrayList<Meteor> meteorsList;
 
     public MeteorCardDTO() {}

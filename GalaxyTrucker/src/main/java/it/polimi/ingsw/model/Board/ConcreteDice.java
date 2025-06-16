@@ -1,10 +1,12 @@
 package it.polimi.ingsw.model.Board;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Random;
 
 public class ConcreteDice implements Serializable, Cloneable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private int value;
 
     public ConcreteDice() {

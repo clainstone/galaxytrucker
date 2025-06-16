@@ -6,6 +6,7 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -17,6 +18,8 @@ import java.io.Serializable;
  */
 @JsonIgnoreProperties("exposed")
 public class Side implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Side.class);
     private SideType type;
     private transient boolean exposed;

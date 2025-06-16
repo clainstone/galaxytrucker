@@ -4,10 +4,13 @@ import it.polimi.ingsw.model.Card.CannonFire;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.PiratesCard;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
 public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ArrayList<CannonFire> shotsList;
 
     public PiratesCardDTO() {}

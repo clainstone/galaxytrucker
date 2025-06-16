@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.Goods;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -8,6 +9,8 @@ import java.io.Serializable;
  * @author Daniele Panza
  */
 public class Goods implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private GoodsColor color;
 
     /**

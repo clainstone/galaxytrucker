@@ -18,6 +18,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -26,6 +27,8 @@ import java.util.ArrayList;
  */
 @JsonIgnoreProperties(value = {"game", "deckMaster", "firstDeck", "secondDeck", "thirdDeck", "fourthdeck", "gameDeck"})
 public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(FlightBoard.class);
     private final int timerMaxSlots = 3;
     private final int LEVELTWODECKSIZE = 12;

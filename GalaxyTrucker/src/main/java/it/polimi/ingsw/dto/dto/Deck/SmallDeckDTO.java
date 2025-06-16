@@ -3,6 +3,7 @@ package it.polimi.ingsw.dto.dto.Deck;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -11,7 +12,8 @@ import static it.polimi.ingsw.lobby.Lobby.logger;
 
 
 public class SmallDeckDTO implements Cloneable, Serializable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     ArrayList<CardDTO> cards;
 
     public SmallDeckDTO() {

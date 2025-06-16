@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.Card.AbandonedStationCard;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Goods.Goods;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -12,6 +13,8 @@ import java.util.ArrayList;
  * Data Transfer Object for AbandonedStationCard.
  */
 public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ArrayList<Goods> goodsList;
 
     public AbandonedStationCardDTO() {

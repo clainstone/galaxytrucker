@@ -5,6 +5,7 @@ import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -13,6 +14,8 @@ import java.io.Serializable;
  * bonuses, and penalties.
  */
 public class ScoreBoard implements Serializable,DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(ScoreBoard.class);
 
     private MyLock lock;

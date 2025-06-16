@@ -2,6 +2,7 @@ package it.polimi.ingsw.messages;
 
 import it.polimi.ingsw.client.CommandName;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,6 +14,8 @@ import java.util.Arrays;
  * associated set of attributes expressed as a key-value mapping.
  */
 public class InputCommand implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String sender;
     private Integer messageId;
     private CommandName command;

@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -20,6 +21,8 @@ import java.util.stream.Collectors;
  */
 @JsonIgnoreProperties(value = {" penaltyList"})
 public class AttributeExtractorVisitor implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String name;
     private CardLevel level;
     private boolean trialRunCard;

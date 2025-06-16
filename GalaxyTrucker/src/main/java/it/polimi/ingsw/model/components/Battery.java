@@ -4,6 +4,8 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.io.Serial;
 import java.io.Serializable;
 
 
@@ -12,6 +14,8 @@ import java.io.Serializable;
  */
 
 public class Battery extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
     private final static Logger logger = LogManager.getLogger(Battery.class);

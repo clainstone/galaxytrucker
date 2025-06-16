@@ -10,10 +10,7 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Serializable;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.NoSuchElementException;
@@ -28,7 +25,8 @@ import java.util.stream.Collectors;
  * @author Giosia Pacilli
  */
 public class ComponentPool implements Serializable, DtoTransformingCloneable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     //Used to build ships faster
     private final boolean CUSTOM_MODE = true;
 

@@ -6,9 +6,12 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class PlayerHandDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ShipComponent currentTile;
     private SmallDeckDTO watchedSmallDeck;
 

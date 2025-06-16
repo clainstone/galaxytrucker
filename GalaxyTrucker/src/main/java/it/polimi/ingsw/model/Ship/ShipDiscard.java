@@ -7,6 +7,7 @@ import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -17,7 +18,8 @@ import java.util.stream.Collectors;
  * booked components during the building phase.
  */
 public class ShipDiscard implements Serializable, DtoTransformingCloneable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static Logger logger = LogManager.getLogger(ShipDiscard.class);
     private ArrayList<ShipComponent> components;
     private int numOfComponents;

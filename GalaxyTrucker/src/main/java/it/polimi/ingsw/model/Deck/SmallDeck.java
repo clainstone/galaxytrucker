@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Deck;
 
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
@@ -16,6 +17,8 @@ import it.polimi.ingsw.model.Card.*;
  * @author Alessandro Palliccia
  */
 public class SmallDeck extends Deck  {
+    @Serial
+    private static final long serialVersionUID = 1L;
     /**
      * SmallDeck constructor
      *

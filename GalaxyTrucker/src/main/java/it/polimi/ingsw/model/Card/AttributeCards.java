@@ -5,7 +5,6 @@ import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.AttributeCardsDTO;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 
-import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -15,6 +14,7 @@ import java.util.*;
  */
 
 public abstract class AttributeCards extends Card {
+
     private Optional<Integer> lostDays;
     private Optional<Integer> gainedCredits;
     private Optional<Integer> lostCrewMembers;

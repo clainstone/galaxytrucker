@@ -4,10 +4,13 @@ import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Card.PlanetCard;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
 public class PlanetCardDTO extends AttributeCardsDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ArrayList<Planet> planets;
 
     public PlanetCardDTO() {}

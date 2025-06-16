@@ -6,6 +6,7 @@ import it.polimi.ingsw.model.Card.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 
@@ -30,6 +31,8 @@ import java.io.Serializable;
         @JsonSubTypes.Type(value = StardustCardDTO.class, name = "STARDUST_CARD")
 })
 public abstract class CardDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;

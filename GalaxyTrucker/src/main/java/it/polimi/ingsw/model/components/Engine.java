@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.components;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -11,6 +12,8 @@ import java.io.Serializable;
  */
 
 public class Engine extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private boolean isDouble;
     private boolean isActive;
 

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -24,6 +25,8 @@ import java.util.Objects;
         @JsonSubTypes.Type(value = StructuralModule.class, name = "STRUCTURAL_MODULE"),
 })
 public abstract class ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String id;
     private Side north;
     private Side south;

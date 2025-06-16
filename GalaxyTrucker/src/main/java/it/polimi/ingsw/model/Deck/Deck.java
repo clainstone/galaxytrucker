@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Deck;
 import it.polimi.ingsw.exceptions.EmptyDeckException;
 import it.polimi.ingsw.model.Card.*;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.*;
@@ -11,6 +12,8 @@ import java.util.*;
  * @author alessandro
  */
 public class Deck implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     ArrayList<Card> cards;
     private final int MIXTIMES = 2;
 

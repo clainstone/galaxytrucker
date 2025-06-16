@@ -13,6 +13,7 @@ import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -23,6 +24,8 @@ import java.util.ArrayList;
  */
 @JsonIgnoreProperties({"playerHand", "playerIsOnline"})
 public class Player implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Player.class);
 
     private final MyLock lock = new MyLock();

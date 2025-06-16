@@ -29,7 +29,7 @@ public class MovingGoodsState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.SET, "<index_on_the_card>, <x> <y>"
+        initializeCommand(new CommandDefinition(CommandName.SET, "<index_on_the_card> <x> <y>"
                 , "move the good from the given position to given coordinates"), this::placeCommodityCommand);
         initializeCommand(new CommandDefinition(CommandName.RM, "<index_on_cargo_bay> <x> <y>",
                 "remove a good from you ship"), this::removeCommodityCommand);
@@ -75,8 +75,9 @@ public class MovingGoodsState extends PlayerState {
             ArrayList<Goods> goodsList = getPlayer().getGoodsToLoad();
 
             //Removes the good from the temporary list
-            Goods good = goodsList.remove(index);
+            Goods good = goodsList.get(index);
             getPlayer().getShip().addGoodAt(new Coordinates(x, y), good);
+            goodsList.remove(index);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
             sendMessage(null);
@@ -114,6 +115,7 @@ public class MovingGoodsState extends PlayerState {
             registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
             sendMessage(null);
         } catch (IndexOutOfBoundsException | NumberFormatException e) {
+            logger.debug(e.getMessage() + " " + e.getStackTrace());
             sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | InvalidIndexException e) {
             sendErrorMessage(e.getMessage());

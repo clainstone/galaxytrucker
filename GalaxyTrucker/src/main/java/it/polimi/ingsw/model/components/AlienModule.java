@@ -9,6 +9,7 @@ import it.polimi.ingsw.model.Ship.ShipGrid;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
@@ -21,6 +22,8 @@ import java.util.Optional;
  */
 @JsonIgnoreProperties({"connectedCabins"})
 public class AlienModule extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private AlienColor color;
     private transient LinkedList<Cabin> connectedCabins;
 

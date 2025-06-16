@@ -6,10 +6,13 @@ import it.polimi.ingsw.dto.dto.Card.AbandonedShipCardDTO;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
+
 /**
  * @author Alessandro Palliccia
  */
 public class AbandonedShipCard extends AttributeCards {
+
     /**
      * Default constructor
      */

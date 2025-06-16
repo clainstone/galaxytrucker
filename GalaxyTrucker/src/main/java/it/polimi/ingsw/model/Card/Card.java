@@ -7,6 +7,7 @@ import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
 import java.util.Objects;
 
 /**
@@ -31,6 +32,7 @@ import java.util.Objects;
 })
 
 public abstract class Card  {
+
     /**
      * Represents the name of the Card as is indicated on the physic one.
      * This attribute is used for graphical purposes and to indicate the player what Card is this.

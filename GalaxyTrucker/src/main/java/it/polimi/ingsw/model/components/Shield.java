@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -12,6 +13,8 @@ import java.util.ArrayList;
  */
 
 public class Shield extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private boolean active;
     private ArrayList<Direction> protectedDirections; //Protected directions by this shield when active
 

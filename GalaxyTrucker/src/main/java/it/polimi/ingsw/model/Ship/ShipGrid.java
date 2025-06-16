@@ -16,9 +16,12 @@ import it.polimi.ingsw.utils.CoordinatesShifter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Represents the abstraction of the grid where ship components are placed. This class exposes methods
@@ -28,6 +31,9 @@ import java.util.stream.Collectors;
  */
 @JsonIgnoreProperties("configuration")
 public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+
+    private static final long serialVersionUID = 1L;
+
     private static final Logger logger = LogManager.getLogger(ShipGrid.class);
     private final int HEIGHT = 5;
     private final int WIDTH = 7;
@@ -39,12 +45,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private transient ArrayList<ArrayList<Optional<ShipComponent>>> configuration;
     private ArrayList<ArrayList<ShipComponent>> configurationNoOptional;
     private ArrayList<ArrayList<Boolean>> forbiddenCoordinates;
-    private ArrayList<Cannon> cannons;
-    private ArrayList<Cabin> cabins;
-    private ArrayList<Shield> shields;
-    private ArrayList<CargoBay> cargoBayes;
-    private ArrayList<Engine> engines;
-    private ArrayList<Battery> batteries;
     private boolean isPurpleAlienPresent;
     private boolean isBrownAlienPresent;
     private double firePower;
@@ -52,13 +52,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private ArrayList<Direction> protectedDirections;
 
     public ShipGrid(boolean isTrialGame) {
-
-        this.cannons = new ArrayList<>();
-        this.cabins = new ArrayList<>();
-        this.shields = new ArrayList<>();
-        this.cargoBayes = new ArrayList<>();
-        this.engines = new ArrayList<>();
-        this.batteries = new ArrayList<>();
         this.protectedDirections = new ArrayList<>();
         this.configurationNoOptional = new ArrayList<>();
         this.firePower = 0;
@@ -80,24 +73,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     @Override
     public ShipGrid clone() {
         try {
-
             //Converts the class into a serializable version
             toDTO();
-
             ShipGrid clone = (ShipGrid) super.clone();
-            if (this.shields != null)
-                clone.shields = this.shields.stream().map(Shield::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (this.cannons != null)
-                clone.cannons = this.cannons.stream().map(Cannon::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (this.batteries != null)
-                clone.batteries = this.batteries.stream().map(Battery::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (this.engines != null)
-                clone.engines = this.engines.stream().map(Engine::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (this.cargoBayes != null)
-                clone.cargoBayes = this.cargoBayes.stream().map(CargoBay::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (this.cabins != null)
-                clone.cabins = this.cabins.stream().map(Cabin::clone).collect(Collectors.toCollection(ArrayList::new));
-
             clone.isPurpleAlienPresent = this.isPurpleAlienPresent;
             clone.isBrownAlienPresent = this.isBrownAlienPresent;
             clone.firePower = this.firePower;
@@ -167,6 +145,31 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         configuration = res;
     }
 
+    public ArrayList<Cabin> getCabins() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.HUMAN).map(c -> (Cabin) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Battery> getBatteries(){
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Cannon> getCannons(){
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Engine> getEngines(){
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<Shield> getShields(){
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<CargoBay> getCargoBayes(){
+        return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.GOODS).map(c->(CargoBay)c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+
     public ArrayList<ArrayList<ShipComponent>> getConfigurationNoOptional() {
         return configurationNoOptional;
     }
@@ -191,46 +194,13 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         return protectedDirections;
     }
 
-    ArrayList<Cabin> getCabins() {
-        return cabins;
-    }
-
-    ArrayList<CargoBay> getCargoBayes() {
-        return cargoBayes;
-    }
-
-    ArrayList<Engine> getEngines() {
-        return engines;
-    }
-
-    ArrayList<Battery> getBatteries() {
-        return batteries;
-    }
-
-    ArrayList<Cannon> getCannons() {
-        return cannons;
-    }
-
-    ArrayList<Shield> getShields() {
-        return shields;
-    }
-
     /**
      * Gets the number of non-empty optionals on the ship grid.
      *
      * @return the amount of non empty-optionals
      */
-    @JsonIgnore
     int getNumOfComponents() {
-        int counter = 0;
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            for (Optional<ShipComponent> component : row) {
-                if (component.isPresent()) {
-                    counter++;
-                }
-            }
-        }
-        return counter;
+        return nonEmptyShipComponentStream(configuration).toList().size();
     }
 
     /**
@@ -249,7 +219,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param coordinates the coordinates to check for legality
      * @return true if the position is legal for component placement, false otherwise
      */
-    @JsonIgnore
     public boolean isCoordinateLegal(Coordinates coordinates) throws InvalidIndexException {
         if (coordinates.getX() < 0 || coordinates.getX() >= WIDTH || coordinates.getY() < 0 || coordinates.getY() >= HEIGHT) {
             throw new InvalidIndexException("Coordinates out of board limits");
@@ -264,7 +233,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
      * @throws InvalidIndexException if the provided coordinates are out of bounds
      */
-    @JsonIgnore
     Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
         int x = coordinates.getX();
         int y = coordinates.getY();
@@ -279,14 +247,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the total count of human crew members if present, 0 otherwise.
      */
-    @JsonIgnore
     int getNumOfHumans() {
-        int tmp = 0;
-        for (Cabin cabin : cabins) {
-            tmp += cabin.getNumOfHumans();
-        }
-        logger.debug("Num of humans: {}", tmp);
-        return tmp;
+       return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.HUMAN).map(c-> (Cabin)c).
+            mapToInt(Cabin::getNumOfHumans).sum();
     }
 
     /**
@@ -294,12 +257,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the total count of crew members, including humans and aliens if present
      */
-    @JsonIgnore
     int getNumOfCrewMembers() {
         int tmp = getNumOfHumans();
         if (isPurpleAlienPresent) tmp++;
         if (isBrownAlienPresent) tmp++;
-        logger.debug("Num of crew members: {}", tmp);
         return tmp;
     }
 
@@ -313,6 +274,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     double calculateFirePower() {
         double tmp = 0;
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
         for (Cannon cannon : cannons) {
             if (!cannon.isDouble()) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
@@ -341,6 +303,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     int calculateEnginePower() {
         int tmp = 0;
+        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
         for (Engine engine : engines) {
             if (!engine.isDouble()) {
                 tmp += 1;
@@ -384,6 +347,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     ArrayList<Direction> calcShieldProtectedDirections() {
         ArrayList<Direction> directions = new ArrayList<>();
+        ArrayList<Shield> shields = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
         for (Shield shield : shields) {
             if (shield.isActive()) {
                 ArrayList<Direction> shieldProtectedDirections = shield.getProtectedDirections();
@@ -407,6 +371,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
         ArrayList<Integer> tmp = new ArrayList<>();
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
         if (direction.equals(Direction.TOP)) {
             for (Cannon cannon : cannons) {
                 if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
@@ -464,6 +429,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * Fills all the batteries of the ship to their maximum charge.
      */
     void fillBatteries() {
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
         for (Battery battery : batteries) {
             battery.fillToMaxCharge();
         }
@@ -475,79 +441,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @deprecated because unused
      */
     public void deactivateCannons() {
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
         for (Cannon cannon : cannons) {
             if (cannon.isDouble() && cannon.getIsActive()) cannon.deactivate();
-        }
-    }
-
-    /**
-     * Removes a component from its respective type-specific list based on LoadType.
-     * For Cabin components, also handles alien status updates if applicable.
-     */
-    private void handleListsRemoval(ShipComponent component) {
-        switch (component.getLoadType()) {
-            case HUMAN:
-                cabins.remove((Cabin) component);
-                handleAlienRemoval((Cabin) component);
-                break;
-            case CANNON:
-                cannons.remove((Cannon) component);
-                break;
-            case SHIELD:
-                shields.remove((Shield) component);
-                break;
-            case ENGINE:
-                engines.remove((Engine) component);
-                break;
-            case BATTERY:
-                batteries.remove((Battery) component);
-                break;
-            case GOODS:
-                cargoBayes.remove((CargoBay) component);
-                break;
-        }
-    }
-
-    /**
-     * Adds a component to its respective type-specific list based on LoadType.
-     */
-    private void handleListAddition(ShipComponent component) {
-        switch (component.getLoadType()) {
-            case HUMAN:
-                cabins.add((Cabin) component);
-                break;
-            case CANNON:
-                cannons.add((Cannon) component);
-                break;
-            case SHIELD:
-                shields.add((Shield) component);
-                break;
-            case ENGINE:
-                engines.add((Engine) component);
-                break;
-            case BATTERY:
-                batteries.add((Battery) component);
-                break;
-            case GOODS:
-                cargoBayes.add((CargoBay) component);
-                break;
-        }
-    }
-
-    /**
-     * Updates alien presence flags if the cabin contains an alien crew member.
-     */
-    private void handleAlienRemoval(Cabin cabin) {
-        if (cabin.isEmpty()) return;
-
-        CrewMember crewMember = cabin.getCrewMembers().getFirst();
-        if (!crewMember.isAlien()) return;
-
-        Alien alien = (Alien) crewMember;
-        if (Objects.requireNonNull(alien.getColor()) == AlienColor.PURPLE) {
-            isPurpleAlienPresent = false;
-        } else {
-            isBrownAlienPresent = false;
         }
     }
 
@@ -574,9 +470,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new SolderedComponentException("Soldered components cannot be removed");
         }
         configuration.get(y).set(x, Optional.empty());
-
-        //handles the removal from type specific lists
-        handleListsRemoval(optionalShipComponent.get());
         return optionalShipComponent.get();
     }
 
@@ -603,21 +496,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new BusyException("Busy coordinates");
         }
         configuration.get(y).set(x, Optional.of(component));
-
-        //handles the addiction to type specific lists
-        handleListAddition(component);
         component.setCoordinates(coordinates);
-
-
-        /*
-        This has been deprecated due to excessive memory space occupied
-        if (component.getLoadType() == LoadType.HUMAN) {
-            ((Cabin) component).connectToNearbyModules(this);
-        }
-        if (component.getLoadType() == LoadType.ALIEN) {
-            ((AlienModule) component).connectToNearbyCabins(this);
-        }
-        */
     }
 
     /**
@@ -683,7 +562,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the northernmost row
      * @author Alessandro Palliccia
      */
-    @JsonIgnore
     public Optional<ShipComponent> getNorthComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToNorthBorder(component)) {
             throw new OutOfBoundException("North component is out of bounds");
@@ -699,7 +577,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the easternmost row
      * @author Alessandro Palliccia
      */
-    @JsonIgnore
     public Optional<ShipComponent> getEastComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToEastBorder(component)) {
             throw new OutOfBoundException("East component is out of bounds");
@@ -715,7 +592,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the southernmost row
      * @author Alessandro Palliccia
      */
-    @JsonIgnore
     public Optional<ShipComponent> getSouthComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToSouthBorder(component)) {
             throw new OutOfBoundException("South component is out of bounds");
@@ -731,7 +607,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @throws OutOfBoundException if the given param is in the westernmost row
      * @author Alessandro Palliccia
      */
-    @JsonIgnore
     public Optional<ShipComponent> getWestComponent(ShipComponent component) throws OutOfBoundException {
         if (!notAdjacentToWestBorder(component)) {
             throw new OutOfBoundException("West component is out of bounds");
@@ -1042,7 +917,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param coordinate the starting coordinate
      * @return coordinates of hit component or null if missed
      */
-    @JsonIgnore
     Coordinates isHitShot(Direction direction, int coordinate) {
         if (alwaysMissed(direction, coordinate)) {
             return null;
@@ -1124,7 +998,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @param alienColor the specified color of the alien module to check for connectivity
      * @return true if the component is connected to an alien module of the specified color; false otherwise
      */
-    @JsonIgnore
     boolean isConnectedToModule(ShipComponent component, AlienColor alienColor) throws OutOfBoundException {
 
         if (notAdjacentToNorthBorder(component)) {
@@ -1190,8 +1063,8 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the sum of current charges of all batteries
      */
-    @JsonIgnore
     int getNumOfBatteries() {
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.BATTERY)).map(component -> (Battery) component).collect(Collectors.toCollection(ArrayList::new));
         int tmp = 0;
         for (Battery battery : batteries) {
             tmp += battery.getCurrentCharge();
@@ -1214,7 +1087,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         ArrayList<Goods> blueList = new ArrayList<>();
 
         ArrayList<Goods> result = new ArrayList<>();
-
+        ArrayList<CargoBay> cargoBayes = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.GOODS)).map(component -> (CargoBay) component).collect(Collectors.toCollection(ArrayList::new));
         for (CargoBay cargoBay : cargoBayes) {
             ArrayList<Goods> goods = cargoBay.getGoods();
             for (Goods good : goods) {
@@ -1247,6 +1120,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * Removes all goods from the cargo bays by resetting each cargo bay.
      */
     void removeAllGoods() {
+        ArrayList<CargoBay> cargoBayes = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.GOODS)).map(component -> (CargoBay) component).collect(Collectors.toCollection(ArrayList::new));
         for (CargoBay cargoBay : cargoBayes) {
             cargoBay.reset();
         }
@@ -1257,6 +1131,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * and calling the reset method on each battery.
      */
     void removeAllBatteries() {
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.BATTERY)).map(component -> (Battery) component).collect(Collectors.toCollection(ArrayList::new));
         for (Battery battery : batteries) {
             battery.reset();
         }
@@ -1268,6 +1143,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * indicating the presence of purple or brown aliens.
      */
     void removeAllCrewMembers() {
+        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
         for (Cabin cabin : cabins) {
             LinkedList<CrewMember> members = cabin.getCrewMembers();
             if (!members.isEmpty() && members.getFirst().isAlien()) {
@@ -1291,6 +1167,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     @JsonIgnore
     ArrayList<Cabin> getCommunicatingCabins() {
+        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
         ArrayList<Cabin> communicatingCabins = new ArrayList<>();
         for (Cabin cabin : cabins) {
             try {
@@ -1393,6 +1270,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * Fulfill every cabin that does not contain an alien with humans.
      */
     void populateShipWithHumans() {
+        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
         for (Cabin cabin : cabins) {
             cabin.fullFill();
         }
@@ -1409,6 +1287,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     ArrayList<Coordinates> removeBatteries(int number) {
         ArrayList<Coordinates> coordinates = new ArrayList<>();
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.BATTERY)).map(component -> (Battery) component).collect(Collectors.toCollection(ArrayList::new));
         for (Battery battery : batteries) {
             int batteryCharge = battery.getCurrentCharge();
             while (battery.getCurrentCharge() > 0) {
@@ -1434,6 +1313,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     ArrayList<Coordinates> removeCrewMembers(int number) {
         ArrayList<Coordinates> coordinates = new ArrayList<>();
+        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
         for (Cabin cabin : cabins) {
             while (!cabin.isEmpty()) {
                 try {
@@ -1461,6 +1341,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
         ArrayList<Coordinates> coordinates = new ArrayList<>();
+        ArrayList<CargoBay> cargoBayes = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.GOODS)).map(component -> (CargoBay) component).collect(Collectors.toCollection(ArrayList::new));
         for (CargoBay cargoBay : cargoBayes) {
             ArrayList<Goods> copy = new ArrayList<>(goodsToBeRemoved);
             for (Goods good : copy) {
@@ -1474,5 +1355,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             }
         }
         throw new RuntimeException("Unable to find goods");
+    }
+
+    private Stream<ShipComponent> nonEmptyShipComponentStream(ArrayList<ArrayList<Optional<ShipComponent>>> configuration){
+        return configuration.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get);
     }
 }

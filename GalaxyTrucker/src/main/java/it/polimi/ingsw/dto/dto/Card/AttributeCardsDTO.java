@@ -3,6 +3,7 @@ package it.polimi.ingsw.dto.dto.Card;
 import it.polimi.ingsw.model.Card.AttributeCards;
 import it.polimi.ingsw.model.Card.Card;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -10,6 +11,8 @@ import java.io.Serializable;
  * Contains the basic attributes as plain values for serialization and transfer.
  */
 public abstract class AttributeCardsDTO extends CardDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private Integer lostDays;
     private Integer gainedCredits;
     private Integer lostCrewMembers;

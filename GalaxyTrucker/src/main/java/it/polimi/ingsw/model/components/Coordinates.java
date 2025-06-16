@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -14,7 +15,8 @@ import java.io.Serializable;
  * @author Giosia Pacilli
  */
 public class Coordinates implements Serializable, DtoTransformingCloneable {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Coordinates.class);
 
     private int x;

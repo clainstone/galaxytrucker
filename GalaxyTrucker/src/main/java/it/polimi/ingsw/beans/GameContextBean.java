@@ -10,6 +10,7 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +22,8 @@ import java.util.HashMap;
  */
 @JsonIgnoreProperties("currentCard")
 public class GameContextBean implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
-
+    @Serial
+    private static final long serialVersionUID = 1L;
     private static Logger logger = LogManager.getLogger(GameContextBean.class);
     private String firstDeckHolder;
     private String secondDeckHolder;

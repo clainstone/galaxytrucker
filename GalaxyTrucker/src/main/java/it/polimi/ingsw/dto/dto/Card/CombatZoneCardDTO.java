@@ -4,12 +4,15 @@ import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CombatZoneCard;
 import it.polimi.ingsw.model.Card.Criterion;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
  * Data Transfer Object for CombatZoneCard.
  */
 public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private Criterion firstCriterion;
     private Criterion secondCriterion;
     private Criterion thirdCriterion;

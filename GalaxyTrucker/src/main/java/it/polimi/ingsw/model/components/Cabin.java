@@ -1,5 +1,6 @@
 package it.polimi.ingsw.model.components;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
@@ -24,6 +25,8 @@ import it.polimi.ingsw.client.tui.PrintVisitor;
  */
 @JsonIgnoreProperties({"connectedAlienModules"})
 public class Cabin extends ShipComponent implements Serializable, DtoTransformingCloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private boolean isStarter;
     private RocketColor starterColor;
     private LinkedList<CrewMember> crewMembers;

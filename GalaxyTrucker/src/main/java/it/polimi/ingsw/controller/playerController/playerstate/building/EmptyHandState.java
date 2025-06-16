@@ -404,7 +404,6 @@ public class EmptyHandState extends PlayerState {
             getPlayer().setShip(loadedShip);
             messageBean.setPlayer(getPlayer());
             sendMessage(null);
-            playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
         }
         catch (NoSuchElementException e){
             sendErrorMessage("Enter a file name");

@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -11,6 +12,9 @@ import java.util.Objects;
  * Represents a lightweight player in a game, storing the player's name and position in the flightRoute
  */
 public class LightPlayer implements Serializable, DtoTransformingCloneable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
     private String playerName;
     private int playerPosition;
 

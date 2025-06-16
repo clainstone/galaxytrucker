@@ -12,6 +12,7 @@ import it.polimi.ingsw.client.ViewModelUpdater;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -22,6 +23,8 @@ import java.util.ArrayList;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private Game game;
 
     //This is used only by the network module to send a message to a specific player.

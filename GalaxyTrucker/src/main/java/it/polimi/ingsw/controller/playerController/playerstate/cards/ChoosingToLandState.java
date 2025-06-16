@@ -89,6 +89,7 @@ public class ChoosingToLandState extends PlayerState {
                         registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned station"), messageBean);
                         //Sets goods that can be loaded
                         getPlayer().setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
+                        logger.debug("GOODS TO LOAD : " + game.getAttributeExtractorVisitor().getGoodsList().size());
                         sendMessage(null);
                         playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
                     }

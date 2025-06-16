@@ -30,6 +30,8 @@ enum NodeColor {
 }
 
 public class Ship implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
+
+    private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Ship.class);
     private ShipGrid shipGrid;
     private ShipDiscard shipDiscard;

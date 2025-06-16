@@ -7,6 +7,7 @@ import java.io.Serializable;
  * @author Alessandro
  */
 public enum CardLevel implements Serializable {
+
     ONE,
     TWO,
     THREE,

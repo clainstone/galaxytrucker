@@ -2,6 +2,7 @@ package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.model.Goods.*;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -9,6 +10,8 @@ import java.util.ArrayList;
  * @author Alessandro Palliccia
  */
 public class Planet implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     private ArrayList<Goods> goodsList;
 
     public Planet() {}

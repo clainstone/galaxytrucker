@@ -3,9 +3,12 @@ package it.polimi.ingsw.dto.dto.Card;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.SabotageCard;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class SabotageCardDTO extends CardDTO implements Serializable, Cloneable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     public SabotageCardDTO() {}
 
     public Card getEntity(){
