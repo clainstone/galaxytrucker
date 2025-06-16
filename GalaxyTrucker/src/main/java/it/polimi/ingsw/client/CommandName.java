@@ -112,6 +112,10 @@ public enum CommandName implements Serializable {
     //Show flight board
     BOARD,
 
+    SAVE,
+
+    LOAD,
+
     //Show ship
     SHIP
 }

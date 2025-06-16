@@ -14,6 +14,7 @@ import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
 import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.utils.ShipDAO;
 
 import java.util.ArrayList;
 
@@ -48,6 +49,10 @@ public class ShipPopulatingState extends PlayerState {
         if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
                 "<x> <y> <color>(p|b)",
                 "place an alien"), this::addAlienCommand);
+        //Debug section, this will be used during the demo----------------
+        if(game.getComponentPool().isCustomModeEnabled()){
+            initializeCommand(new CommandDefinition(CommandName.SAVE, "<filename>", "save this ship" ), this::saveShipCommand);
+        }
 
     }
 
@@ -160,6 +165,16 @@ public class ShipPopulatingState extends PlayerState {
         } else {
             sendMessage("Not enough humans");
         }
+    }
+
+    private void saveShipCommand(InputCommand inputCommand){
+
+        //0
+        String filename = inputCommand.getAttributesList().getFirst();
+        ShipDAO.getInstance().saveShip(filename, game.getShipByPlayer(getPlayer()));
+        messageBean.setPlayer(getPlayer());
+        sendMessage(null);
+        handleTurn();
     }
 
     /**

@@ -158,7 +158,7 @@ public class DeckMaster extends Deck implements Serializable {
      * from a JSON file. This should be used only for DEBUG PURPOSES.
      */
     private void createCustomCards(){
-        String CUSTOM_CARDS_PATH = "epidemicCards.json";
+        String CUSTOM_CARDS_PATH = "piratesCards.json";
 
         logger.warn("CUSTOM MODE ENABLED, THIS IS NOT A PRODUCTION CODE!");
         logger.warn("If you are not debugging, please remove the 'CUSTOM_MODE_ENABLED' flag!");

@@ -28,12 +28,16 @@ import java.util.stream.Collectors;
  * @author Giosia Pacilli
  */
 public class ComponentPool implements Serializable, DtoTransformingCloneable {
+
+    //Used to build ships faster
+    private final boolean CUSTOM_MODE = false;
+
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
+    private static HashMap<String, ShipComponent> allTilesMap = new HashMap<>();
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
     private ArrayList<ShipComponent> allTiles;
-    private HashMap<String, ShipComponent> allTilesMap = new HashMap<>();
     private transient ArrayList<ShipComponent> starterCabins;
 
     /**
@@ -42,10 +46,23 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
         //TODO remove this comment
         //this.uncoveredTiles = uncoveredTiles;
+
+        if (CUSTOM_MODE) {
+            logger.warn("-----------CUSTOM MODE ENABLED---------------");
+            logger.warn("The following components will be added to the pool of uncovered tiles:");
+            logger.warn("If you are not debugging disable this in the ComponentPool class");
+        }
+
         createComponents();
     }
 
     public ComponentPool() {
+    }
+
+    public static ShipComponent getTileFromAllTiles(String id) {
+        ShipComponent component = allTilesMap.get(id);
+        if (component != null) return component;
+        else throw new RuntimeException("There are not enough covered tiles to uncover");
     }
 
     @Override
@@ -106,12 +123,15 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             logger.error(e);
             throw new RuntimeException(e);
         }
-        coveredTiles = tmp;
-        //TODO remove this comment
-        /*
-        allTiles = new ArrayList<>(tmp);
-        */
-        coveredTiles.forEach(c -> allTilesMap.put(c.getId(), c));
+        if (!CUSTOM_MODE) {
+            coveredTiles = tmp;
+            coveredTiles.forEach(c -> allTilesMap.put(c.getId(), c));
+        }
+        else{
+            coveredTiles = new ArrayList<>();
+            tmp.forEach(c -> uncoveredTilesMap.put(c.getId(), c));
+            tmp.forEach(c-> allTilesMap.put(c.getId(), c));
+        }
 
         //Creates starting cabins loading them form resources
         try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json");
@@ -125,7 +145,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
 
 
     }
-
 
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
@@ -254,4 +273,14 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         }
         throw new RuntimeException("Cabin not found");
     }
+
+    /**
+     * Checks whether the custom mode is enabled for the ComponentPool.
+     *
+     * @return true if the custom mode is enabled, false otherwise.
+     */
+    public boolean isCustomModeEnabled(){
+        return CUSTOM_MODE;
+    }
+
 }

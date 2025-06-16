@@ -20,8 +20,10 @@ import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
 import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.utils.ShipDAO;
 
 import java.util.ArrayList;
+import java.util.NoSuchElementException;
 
 /**
  * Represents the state of a player when his hand is empty
@@ -58,6 +60,11 @@ public class EmptyHandState extends PlayerState {
             initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
 
             initializeCommand(new CommandDefinition(CommandName.PBC, "<index> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
+        }
+
+        //Debug section, this will be used during the demo----------------
+        if(game.getComponentPool().isCustomModeEnabled()){
+            initializeCommand(new CommandDefinition(CommandName.LOAD, "<file_name>", "load a ship from the disk"), this::loadShipCommand);
         }
 
     }
@@ -380,5 +387,29 @@ public class EmptyHandState extends PlayerState {
         if (direction.equals("cw")) return RotateDirection.CLOCKWISE;
         else if (direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
         else throw new IllegalArgumentException("Invalid direction: " + direction);
+    }
+
+    /**
+     * Load a serialized ship from the disk
+     * @param inputCommand the input command containing details about the name of the file to be loaded
+     */
+    private void loadShipCommand(InputCommand inputCommand) {
+        try {
+
+            //0
+            String fileName = inputCommand.getAttributesList().getFirst();
+
+
+            Ship loadedShip = ShipDAO.getInstance().loadShip(fileName);
+            getPlayer().setShip(loadedShip);
+            messageBean.setPlayer(getPlayer());
+            sendMessage(null);
+            playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
+        }
+        catch (NoSuchElementException e){
+            sendErrorMessage("Enter a file name");
+        } catch (NotFoundException e) {
+            sendErrorMessage("File not found");
+        }
     }
 }
