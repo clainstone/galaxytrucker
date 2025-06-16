@@ -100,6 +100,9 @@ public class EmptyHandState extends PlayerState {
      * @param inputCommand the input command containing the parameters for executing the draw action
      */
     private void DrawCoveredCardCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        FlightBoard mementoBoard = game.getFlightBoard().clone();
+
         Player player = getPlayer();
         try {
             ShipComponent shipComponent = game.getFlightBoard().uncoverCoveredComponent();
@@ -112,6 +115,8 @@ public class EmptyHandState extends PlayerState {
             sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (EmptyComponentPoolException e) {
+            game.setFlightBoard(mementoBoard);
+            game.setPlayer(mementoPlayer);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -127,6 +132,9 @@ public class EmptyHandState extends PlayerState {
      *                     including the "index" key specifying the position of the component.
      */
     private void DrawUncoveredCardCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        FlightBoard mementoBoard = game.getFlightBoard().clone();
+
         Player player = getPlayer();
         int id;
         try {
@@ -145,6 +153,8 @@ public class EmptyHandState extends PlayerState {
             sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (IndexOutOfBoundsException | NumberFormatException | InvalidIndexException e) {
+            game.setFlightBoard(mementoBoard);
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attributes");
         }
     }
@@ -159,6 +169,9 @@ public class EmptyHandState extends PlayerState {
      * @param inputCommand the input command containing attributes for executing the peek action.
      */
     private void PeekPileOfCardsCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        GameContextBean mementoBean = game.getGameContextBean().clone();
+
         Ship ship = game.getShipByPlayer(getPlayer());
         if (ship.getNumOfComponents() > 0) {
             FlightBoard flightBoard = game.getFlightBoard();
@@ -184,6 +197,9 @@ public class EmptyHandState extends PlayerState {
                             sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
+                            game.setPlayer(mementoPlayer);
+                            game.setGameContextBean(mementoBean);
+
                             sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 2) {
@@ -198,6 +214,9 @@ public class EmptyHandState extends PlayerState {
                             sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
+
+                            game.setPlayer(mementoPlayer);
+                            game.setGameContextBean(mementoBean);
                             sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 3) {
@@ -212,19 +231,30 @@ public class EmptyHandState extends PlayerState {
                             sendMessage(null);
                             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                         } else {
+
+                            game.setPlayer(mementoPlayer);
+                            game.setGameContextBean(mementoBean);
                             sendErrorMessage("You can't watch now this deck");
                         }
                     } else if (whichDeck == 4) {
+                        game.setPlayer(mementoPlayer);
+                        game.setGameContextBean(mementoBean);
                         sendErrorMessage("You can't watch the fourth deck, is not permitted");
                     } else {
+                        game.setPlayer(mementoPlayer);
+                        game.setGameContextBean(mementoBean);
                         sendErrorMessage("Invalid deck number");
                     }
                 }
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
+                game.setPlayer(mementoPlayer);
+                game.setGameContextBean(mementoBean);
                 sendErrorMessage("Invalid attributes");
             }
 
         } else {
+            game.setPlayer(mementoPlayer);
+            game.setGameContextBean(mementoBean);
             sendErrorMessage("You cant hold a deck, you didn't place any component on your ship");
         }
     }
@@ -239,6 +269,8 @@ public class EmptyHandState extends PlayerState {
      * @param inputCommand the input command containing attributes
      */
     private void PlaceBookedComponentCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+
         int whichComponent;
         int x;
         int y;
@@ -267,8 +299,10 @@ public class EmptyHandState extends PlayerState {
             registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
             sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attributes");
         } catch (BusyException | InvalidIndexException e) {
+            game.setPlayer(mementoPlayer);
             sendErrorMessage(e.getMessage());
         }
 
@@ -282,6 +316,7 @@ public class EmptyHandState extends PlayerState {
      *                     including the "x" and "y" coordinates specifying the component's position
      */
     private void RemoveComponentCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         int x;
         int y;
         Ship ship = getPlayer().getShip();
@@ -305,8 +340,10 @@ public class EmptyHandState extends PlayerState {
             sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -326,6 +363,7 @@ public class EmptyHandState extends PlayerState {
      *                     - "angle": the angle of rotation (must be a multiple of 90 and within the range 0-360).
      */
     private void RotateComponentCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         Ship ship = getPlayer().getShip();
         int x;
         int y;
@@ -348,6 +386,7 @@ public class EmptyHandState extends PlayerState {
             direction = RotateDirection.CLOCKWISE;
 
             if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
+                game.setPlayer(memento);
                 sendErrorMessage("Invalid angle");
             } else {
                 Coordinates coordinates = new Coordinates(x, y);
@@ -357,8 +396,10 @@ public class EmptyHandState extends PlayerState {
                 sendMessage(null);
             }
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }

@@ -7,8 +7,10 @@ import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -68,6 +70,7 @@ public class BusyHandState extends PlayerState {
      *                     represent the X and Y coordinates respectively.
      */
     private void PlaceComponentAtCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -91,11 +94,14 @@ public class BusyHandState extends PlayerState {
                 sendMessage(null);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
+                game.setPlayer(memento);
                 sendErrorMessage("You don't have a tile in your hand");
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("invalid attribute");
         } catch (BusyException | InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
 
@@ -110,6 +116,7 @@ public class BusyHandState extends PlayerState {
      * @param inputCommand the input command provided by the player for booking a component.
      */
     private void BookComponentCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         ShipDiscard shipDiscard = getPlayer().getShip().getShipDiscart();
         Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
         if (!shipDiscard.isFull()) {
@@ -124,9 +131,11 @@ public class BusyHandState extends PlayerState {
                 sendMessage(null);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
+                game.setPlayer(memento);
                 sendErrorMessage("You don't have a tile in your hand");
             }
         } else {
+            game.setPlayer(memento);
             sendErrorMessage("You can't book a tile now");
         }
     }
@@ -141,6 +150,8 @@ public class BusyHandState extends PlayerState {
      * @param inputCommand the input command object that triggers the action of leaving a component.
      */
     private void LeaveComponentCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        FlightBoard mementoBoard = game.getFlightBoard().clone();
         Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
         if (heldTile.isPresent() && heldTile.get().canBePutBack()) {
             ShipComponent leftTile = heldTile.get();
@@ -152,8 +163,12 @@ public class BusyHandState extends PlayerState {
             sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
         } else if (heldTile.isEmpty()) {
+            game.setPlayer(mementoPlayer);
+            game.setFlightBoard(mementoBoard);
             sendErrorMessage("You don't have a tile in your hand");
         } else {
+            game.setPlayer(mementoPlayer);
+            game.setFlightBoard(mementoBoard);
             sendErrorMessage("You can't put back this tile because has been booked before");
         }
     }
@@ -168,6 +183,10 @@ public class BusyHandState extends PlayerState {
      * @param inputCommand the input command
      */
     private void DiscardDeckCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        GameContextBean mementoGameContextBean = game.getGameContextBean().clone();
+
+
         Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
@@ -209,6 +228,8 @@ public class BusyHandState extends PlayerState {
                     logger.error("Illegal behavior");
                 }
             } else {
+                game.setPlayer(mementoPlayer);
+                game.setGameContextBean(mementoGameContextBean);
                 sendErrorMessage("You don't have a deck in your hand");
             }
         }

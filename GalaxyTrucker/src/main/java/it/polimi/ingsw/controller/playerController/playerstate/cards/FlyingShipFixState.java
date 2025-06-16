@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
@@ -75,6 +76,7 @@ public class FlyingShipFixState extends PlayerState {
      * @param inputCommand the command input containing the player's specified coordinates
      */
     private void selectSegmentCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -97,10 +99,12 @@ public class FlyingShipFixState extends PlayerState {
                 handleTurn();
             }
             else{
+                game.setPlayer(memento);
                 sendErrorMessage("Invalid coordinates, there is no component at that coordinates");
             }
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid input");
         }
     }

@@ -20,7 +20,6 @@ import it.polimi.ingsw.model.Player.Player;
  */
 @JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
-    private final Player player;
     private PlayerState currentState;
     private final String playerName;
     private final Game game;
@@ -33,7 +32,6 @@ public class PlayerFiniteStateMachine {
      * @param game   the game instance associated with this finite state machine
      */
     public PlayerFiniteStateMachine(Player player, Game game, GameController gameController) {
-        this.player = player;
         this.game = game;
         this.gameController = gameController;
         this.playerName = player.getNickname();
@@ -55,7 +53,7 @@ public class PlayerFiniteStateMachine {
      * @return the Player instance linked to this finite state machine
      */
     public synchronized Player getPlayer() {
-        return player;
+        return game.getPlayerByNickname(playerName);
     }
 
 

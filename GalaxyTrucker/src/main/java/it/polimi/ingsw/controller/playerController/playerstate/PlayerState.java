@@ -3,12 +3,16 @@ package it.polimi.ingsw.controller.playerController.playerstate;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.client.CommandRegistry;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.Command;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
+import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -16,13 +20,10 @@ import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
+import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandRegistry;
-import it.polimi.ingsw.utils.Event;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -72,7 +73,6 @@ public abstract class PlayerState {
         commandRegistry = new CommandRegistry();
 
         prepareContext();
-
         messageBean = new MessageBean(getPlayer().getNickname());
     }
 
@@ -148,10 +148,10 @@ public abstract class PlayerState {
      * and configure all necessary commands associated with this state.
      * The implementation is let to the concrete state.
      */
-    protected void initializeCommands(){
+    protected void initializeCommands() {
         commandByName.put(CommandName.DIS, this::disconnectionCommand);
         commandByName.put(CommandName.RECONN, this::reconnectionCommand);
-        initializeCommand(new CommandDefinition(CommandName.Q, "", "early lands" ), this::earlyLandingCommand);
+        initializeCommand(new CommandDefinition(CommandName.Q, "", "early lands"), this::earlyLandingCommand);
     }
 
     /**
@@ -215,19 +215,17 @@ public abstract class PlayerState {
     protected abstract void automaticAction();
 
 
-
-
     /**
      * Removes destroyed components from the ship and processes the impact of a shot.
      * This method updates the ship's state by removing the specific component at hit coordinates
      * and any other disconnected components.
      *
-     * @param direction the direction of the incoming shot
+     * @param direction      the direction of the incoming shot
      * @param shotCoordinate the coordinate value of the shot
-     * @param hitCoordinate the coordinates on the ship where the shot landed
-     * @param type the type of shot or action that caused the destruction
-     * @throws InvalidIndexException if the coordinates referred to an invalid position
-     * @throws EmptyCoordinatesException if the hit coordinates are empty or undefined
+     * @param hitCoordinate  the coordinates on the ship where the shot landed
+     * @param type           the type of shot or action that caused the destruction
+     * @throws InvalidIndexException      if the coordinates referred to an invalid position
+     * @throws EmptyCoordinatesException  if the hit coordinates are empty or undefined
      * @throws SolderedComponentException if the operation involves a soldered component
      */
     protected void removeDestroyedComponents(Direction direction, int shotCoordinate, Coordinates hitCoordinate, String type) throws InvalidIndexException, EmptyCoordinatesException, SolderedComponentException {
@@ -238,14 +236,14 @@ public abstract class PlayerState {
         getPlayer().getShip().removeComponentAt(hitCoordinate);
         getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
         registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()),
-                type , shotCoordinate, direction), messageBean);
+                type, shotCoordinate, direction), messageBean);
 
         //Removes every tile not connected to any other
         ArrayList<ShipComponent> tilesRemoved = getPlayer().getShip().removeSingleComponents();
-        for(ShipComponent tile : tilesRemoved){
+        for (ShipComponent tile : tilesRemoved) {
             Coordinates newCoordinates = tile.getCoordinates();
             registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()),
-                    type , shotCoordinate, direction), messageBean);
+                    type, shotCoordinate, direction), messageBean);
             getPlayer().getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(getPlayer());
@@ -253,7 +251,6 @@ public abstract class PlayerState {
 
 
     }
-
 
 
     /**
@@ -266,6 +263,7 @@ public abstract class PlayerState {
      */
     protected void StartNewTimerCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
+        GameContextBean mementoBean = gameContextBean.clone();
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
                 sendErrorMessage("The timer is on its maximum position, you can't start it again");
@@ -292,6 +290,7 @@ public abstract class PlayerState {
                     registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
                     sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
                 } catch (StillRunningTimerException e) {
+                    game.setGameContextBean(mementoBean);
                     sendErrorMessage(e.getMessage());
                 }
             }
@@ -303,7 +302,7 @@ public abstract class PlayerState {
      *
      * @param inputCommand the input command triggering the early landing logic
      */
-    protected void earlyLandingCommand(InputCommand inputCommand){
+    protected void earlyLandingCommand(InputCommand inputCommand) {
         getPlayer().setHasLost(true);
 
         messageBean.setPlayer(getPlayer());
@@ -393,8 +392,7 @@ public abstract class PlayerState {
             sendAllGameModel();
             prepareContext();
 
-        }
-        else {
+        } else {
             logger.debug("Player " + getPlayer().getNickname() + " can't reconnect two times in a row");
         }
     }
@@ -406,6 +404,7 @@ public abstract class PlayerState {
      * @param inputCommand an InputCommand object containing the attributes of the command.
      */
     protected void DeleteComponentCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         int x;
         int y;
         Ship ship = getPlayer().getShip();
@@ -433,8 +432,10 @@ public abstract class PlayerState {
             registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
             sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid input");
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -448,6 +449,7 @@ public abstract class PlayerState {
      * @param inputCommand the InputCommand object containing attributes
      */
     protected void activateCannonCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int xCannonExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -471,10 +473,13 @@ public abstract class PlayerState {
             registerEvent(LogUtils.get(EventType.ACTIVATE_CANNON, xCannonExt, yCannonExt, xBatteryExt, yBatteryExt), messageBean);
             sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
+            sendErrorMessage("Invalid attributes");
         }
-        sendErrorMessage("Invalid attributes");
+
     }
 
     /**
@@ -483,6 +488,8 @@ public abstract class PlayerState {
      * @param inputCommand the input command containing attributes for executing the placement action.
      */
     protected void PlaceRocketCommand(InputCommand inputCommand) {
+        FlightBoard memento = game.getFlightBoard().clone();
+
         try {
 
             //0
@@ -494,8 +501,10 @@ public abstract class PlayerState {
             sendMessage(null);
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setFlightBoard(memento);
             sendErrorMessage("Invalid input");
         } catch (InvalidIndexException | AlreadyTakenPositionException e) {
+            game.setFlightBoard(memento);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -534,7 +543,7 @@ public abstract class PlayerState {
     /**
      * Sends the event registry of the current game session.
      */
-    private void sendEventRegistry(){
+    private void sendEventRegistry() {
         EventRegistry eventRegistry = gameController.getEventRegistry();
         MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
         newMessageBean.setEventRegistryAndClone(eventRegistry);
@@ -655,10 +664,10 @@ public abstract class PlayerState {
      * Registers a player event with the given text and updates the message bean.
      * The event is created and associated with the player of this state and added to the event registry.
      *
-     * @param text The text description of the event
+     * @param text        The text description of the event
      * @param messageBean The message bean to be updated with the new event
      */
-    protected void registerEvent(String text, MessageBean messageBean){
+    protected void registerEvent(String text, MessageBean messageBean) {
         Event event = new Event(getPlayer().getNickname(), text);
         messageBean.addEvent(event);
         gameController.addEvent(event);
@@ -667,28 +676,28 @@ public abstract class PlayerState {
     /**
      * Suspend this thread for a short period of time as indicated by {@link GameController#getShortDelayTime()}}
      */
-    protected void shortWait(){
-        if(gameController.isDelayEnabled()){
-            try{
+    protected void shortWait() {
+        if (gameController.isDelayEnabled()) {
+            try {
                 Thread.sleep(gameController.getShortDelayTime());
-            }
-            catch(InterruptedException e){
+            } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
         }
     }
+
     /**
      * Suspend this thread for a long period of time as indicated by {@link GameController#getLongDelayTime()}}
      */
-    protected void longWait(){
-        if(gameController.isDelayEnabled()){
-            try{
+    protected void longWait() {
+        if (gameController.isDelayEnabled()) {
+            try {
                 Thread.sleep(gameController.getLongDelayTime());
-            }
-            catch(InterruptedException e){
+            } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
         }
     }
+
 
 }

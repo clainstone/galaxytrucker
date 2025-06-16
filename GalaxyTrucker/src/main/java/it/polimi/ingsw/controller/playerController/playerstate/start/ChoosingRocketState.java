@@ -39,6 +39,7 @@ public class ChoosingRocketState extends PlayerState {
     //Selects the first rocket color that is free and assigns it to the player
     @Override
     protected void automaticAction() {
+
         synchronized (game.getGameContextBean()){
             ArrayList<RocketColor> remainingRocketColor = game.getGameContextBean().getRemainingRocketColor();
             if(!remainingRocketColor.isEmpty()){
@@ -59,10 +60,7 @@ public class ChoosingRocketState extends PlayerState {
                 //Adds that cabin to the center of the ship.
                 getPlayer().getShip().addComponentToCenter(starterCabin);
 
-
                 messageBean.setPlayer(player);
-
-
                 //Registers the event of choosing the rocket color
                 registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
                 sendMessage(null);
@@ -84,6 +82,8 @@ public class ChoosingRocketState extends PlayerState {
      */
     private void chooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
+        Player mementoPlayer = getPlayer().clone();
+        GameContextBean mementoBean = game.getGameContextBean().clone();
         try {
 
             //0
@@ -117,13 +117,19 @@ public class ChoosingRocketState extends PlayerState {
                     sendMessage(null);
                     handleTurn();
                 } else {
+                    game.setGameContextBean(mementoBean);
+                    game.setPlayer(mementoPlayer);
                     sendErrorMessage("This rocket has already been taken, try again");
                 }
 
             }
         } catch (IllegalArgumentException e) {
+            game.setGameContextBean(mementoBean);
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("This rocket color does not exist, try again");
         }catch(IndexOutOfBoundsException e) {
+            game.setGameContextBean(mementoBean);
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid rocket color");
         }
 

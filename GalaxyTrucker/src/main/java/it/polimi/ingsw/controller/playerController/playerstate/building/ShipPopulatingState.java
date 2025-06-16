@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
@@ -86,6 +87,8 @@ public class ShipPopulatingState extends PlayerState {
      * @param inputCommand the input command containing attributes that specify the coordinates
      */
     private void addHumanCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
+
         try {
 
             //0
@@ -102,8 +105,10 @@ public class ShipPopulatingState extends PlayerState {
             sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("invalid input");
         }
     }
@@ -116,6 +121,7 @@ public class ShipPopulatingState extends PlayerState {
      *                     (x, y) and the color of the alien to be added
      */
     private void addAlienCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -138,12 +144,15 @@ public class ShipPopulatingState extends PlayerState {
                 registerEvent(LogUtils.get(EventType.ADD_ALIEN, alienColor.toString(), xExt, yExt), messageBean);
                 sendMessage(null);
             } else {
+                game.setPlayer(memento);
                 sendErrorMessage("You already have that alien");
             }
         } catch (InvalidInputException | EmptyCoordinatesException | CollectionSizeLimitExceeded |
                  InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("invalid input");
         }
     }

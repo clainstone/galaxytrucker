@@ -30,12 +30,12 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     @Serial
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(Game.class);
-    private FlightBoard flightBoard;
+    private volatile FlightBoard flightBoard;
     private ArrayList<Player> activePlayerList; //current players
     private ArrayList<Player> defeatedPlayersList; //defeated players, they cannot send set commands anymore
     private ArrayList<String> playerNickList;
     private boolean isTrial;
-    private GameContextBean gameContextBean;
+    private volatile GameContextBean gameContextBean;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
     public Game(InputCommand startMessage) {

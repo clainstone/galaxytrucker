@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -47,6 +48,7 @@ public class RemovingCrewState extends PlayerState {
      *                     that specify the location of the crew member to be removed
      */
     private void removeCrewMemberCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
 
             //0
@@ -72,8 +74,10 @@ public class RemovingCrewState extends PlayerState {
                 sendMessage(null);
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         }
 

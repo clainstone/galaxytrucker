@@ -1,5 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -9,11 +11,10 @@ import it.polimi.ingsw.exceptions.SolderedComponentException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,9 +24,9 @@ import java.util.ArrayList;
  * Represents the state of a player when activating shields in the game.
  */
 public class ActivatingShields extends PlayerState {
+    private static final Logger logger = LogManager.getLogger(ActivatingShields.class);
     private final int shotCoordinate;
     private final Direction shotDirection;
-    private static final Logger logger = LogManager.getLogger(ActivatingShields.class);
 
     public ActivatingShields(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -57,36 +58,42 @@ public class ActivatingShields extends PlayerState {
      * Activates the shields of the player's ship using specified battery coordinates.
      * This method processes the input command to extract and convert coordinate information
      * and then performs the shield activation.
+     *
      * @param inputCommand the input command containing the attributes
      */
     private void activatingShieldsCommand(InputCommand inputCommand) {
-    try{
+        Player memento = getPlayer().clone();
+        try {
 
-        //0
-        int xShieldExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-        int xShield = xConverter(xShieldExt);
+            //0
+            int xShieldExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
+            int xShield = xConverter(xShieldExt);
 
-        //1
-        int yShieldExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
-        int yShield = yConverter(yShieldExt);
+            //1
+            int yShieldExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
+            int yShield = yConverter(yShieldExt);
 
-        //2
-        int xBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
-        int xBattery = xConverter(xBatteryExt);
+            //2
+            int xBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(2));
+            int xBattery = xConverter(xBatteryExt);
 
-        //3
-        int yBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(3));
-        int yBattery = yConverter(yBatteryExt);
+            //3
+            int yBatteryExt = Integer.parseInt(inputCommand.getAttributesList().get(3));
+            int yBattery = yConverter(yBatteryExt);
 
-        getPlayer().getShip().activateShield(new Coordinates(xShield, yShield), new Coordinates(xBattery, yBattery));
+            getPlayer().getShip().activateShield(new Coordinates(xShield, yShield), new Coordinates(xBattery, yBattery));
 
-        messageBean.setPlayer(getPlayer());
-        registerEvent(LogUtils.get(EventType.ACTIVATE_SHIELD, xShieldExt, yShieldExt, xBatteryExt, yBatteryExt), messageBean);
-        sendMessage(null);
-    } catch (InvalidIndexException | EmptyCoordinatesException e) {
-        sendErrorMessage(e.getMessage());
-    } catch(NumberFormatException | IndexOutOfBoundsException e){}
-        sendErrorMessage("Invalid attributes");
+            messageBean.setPlayer(getPlayer());
+            registerEvent(LogUtils.get(EventType.ACTIVATE_SHIELD, xShieldExt, yShieldExt, xBatteryExt, yBatteryExt), messageBean);
+            sendMessage(null);
+        } catch (InvalidIndexException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
+            sendErrorMessage(e.getMessage());
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
+            sendErrorMessage("Invalid attributes");
+        }
+
     }
 
     /**
@@ -98,32 +105,30 @@ public class ActivatingShields extends PlayerState {
     private void stopActivatingShieldsCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.STOP, "activating shields"), messageBean);
         ArrayList<Direction> protectedDirections = getPlayer().getShip().calcShieldProtectedDirection();
-        if(protectedDirections.contains(shotDirection)){
+        if (protectedDirections.contains(shotDirection)) {
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.MISSED_SHOT, "shot", shotCoordinate, shotDirection), messageBean);
             sendMessage("Your shield worked correctly, the shot didn't hit you");
             handleTurn();
-        }
-        else{
+        } else {
             //The component got destroyed
             //Gets the coordinate of the component to be removed, this is also called in the turn handler
             Coordinates coordinates = getPlayer().getShip().isHitShot(shotDirection, shotCoordinate);
-            if(coordinates!=null){
+            if (coordinates != null) {
                 try {
 
                     removeDestroyedComponents(shotDirection, shotCoordinate, coordinates, "shot");
 
-                    if(getPlayer().getShip().checkFragmentation()){
+                    if (getPlayer().getShip().checkFragmentation()) {
                         //The ship has been fragmented
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
-                    }
-                    else{
+                    } else {
                         handleTurn();
                     }
                 } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
                     logger.error("Invalid behaviour");
                 }
-            }else{
+            } else {
                 logger.error("Coordinates cannot be null");
             }
 

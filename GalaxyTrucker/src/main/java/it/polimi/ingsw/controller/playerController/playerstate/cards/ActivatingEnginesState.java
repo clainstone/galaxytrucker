@@ -7,6 +7,7 @@ import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -50,6 +51,7 @@ public class ActivatingEnginesState extends PlayerState {
      *                     coordinates
      */
     private void activateEngineCommand(InputCommand inputCommand){
+        Player memento = getPlayer().clone();
         try{
 
             //0
@@ -74,8 +76,10 @@ public class ActivatingEnginesState extends PlayerState {
             registerEvent(LogUtils.get(EventType.ACTIVATE_ENGINE, xEngineExt, yEngineExt, xBatteryExt, yBatteryExt), messageBean);
             sendMessage(null);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch(NumberFormatException | IndexOutOfBoundsException e){
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         }
 

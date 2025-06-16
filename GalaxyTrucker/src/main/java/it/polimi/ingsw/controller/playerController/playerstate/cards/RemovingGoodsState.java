@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.LoadType;
@@ -63,6 +64,7 @@ public class RemovingGoodsState extends PlayerState {
      * @param inputCommand the input command containing the details for the removal operation
      */
     private void removeGoodCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try{
 
             //0
@@ -94,18 +96,22 @@ public class RemovingGoodsState extends PlayerState {
                     }
                 }
                 else{
+                    game.setPlayer(memento);
                     sendErrorMessage("This not a most valuable good");
                 }
 
             }
             else{
+                game.setPlayer(memento);
                 sendErrorMessage("Chosen ship component is not a Cargo bay");
             }
 
         }
         catch  (InvalidIndexException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         } catch(NumberFormatException | IndexOutOfBoundsException e){
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         }
     }

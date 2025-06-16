@@ -7,6 +7,7 @@ import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -60,6 +61,7 @@ public class RemovingBatteriesState extends PlayerState {
      *                     should be removed.
      */
     private void removeBatteryCommand(InputCommand inputCommand){
+        Player memento = getPlayer().clone();
         try {
 
             //0
@@ -83,11 +85,14 @@ public class RemovingBatteriesState extends PlayerState {
                 logger.error("Crew members cannot be negative");
             }
             else{
+                game.setPlayer(memento);
                 sendMessage("You " + LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt));
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }catch(NumberFormatException | IndexOutOfBoundsException e){
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         }
     }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
@@ -37,6 +38,7 @@ public class AcceptingRewardState extends PlayerState {
      * @param inputCommand an InputCommand object containing the player's input
      */
     private void acceptRewardCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
         try {
 
             //0
@@ -55,9 +57,11 @@ public class AcceptingRewardState extends PlayerState {
                 sendMessage(null);
                 gameController.getBarrier().await();
             } else {
+                game.setPlayer(mementoPlayer);
                 sendErrorMessage("Invalid attributes");
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attribute");
         } catch (BrokenBarrierException | InterruptedException e) {
             logger.error(e.getMessage());

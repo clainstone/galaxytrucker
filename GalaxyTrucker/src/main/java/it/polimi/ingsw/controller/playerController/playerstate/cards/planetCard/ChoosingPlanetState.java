@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
@@ -50,6 +51,9 @@ public class ChoosingPlanetState extends PlayerState {
      * @param inputCommand the input command object
      */
     private void choosePlanetCommand(InputCommand inputCommand) {
+        Player mementoPlayer = getPlayer().clone();
+        GameContextBean mementoBean = game.getGameContextBean().clone();
+
         try {
 
             //0
@@ -71,10 +75,14 @@ public class ChoosingPlanetState extends PlayerState {
                     sendMessage(null);
                     handleTurn();
                 } else {
+                    game.setGameContextBean(mementoBean);
+                    game.setPlayer(mementoPlayer);
                     sendErrorMessage("You can't land on that planet");
                 }
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setGameContextBean(mementoBean);
+            game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attributes");
         }
 

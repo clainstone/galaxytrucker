@@ -8,6 +8,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
@@ -70,6 +71,7 @@ public class RemovingCrewEpidemicState extends PlayerState {
      * @param inputCommand the command containing the attributes (x, y coordinates) specifying the cabin location
      */
     private void removeCrewMemberCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try{
 
             //0
@@ -89,7 +91,7 @@ public class RemovingCrewEpidemicState extends PlayerState {
                 registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(x), yConverterReverse(y)), messageBean);
                 if(nonEmptyConnectedCabins.isEmpty()){
                     registerEvent(LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"), messageBean);
-                    sendMessage("You" + LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"));
+                    sendMessage(null);
                     handleTurn();
                 }
                 else{
@@ -97,11 +99,13 @@ public class RemovingCrewEpidemicState extends PlayerState {
                 }
             }
             else{
+                game.setPlayer(memento);
                 sendErrorMessage("This is not a cabin where you can remove a crew member");
             }
 
         }
         catch(NumberFormatException | IndexOutOfBoundsException e){
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             logger.error("Invalid behaviour because of the check done by the caller", e);

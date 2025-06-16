@@ -28,7 +28,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     //Used to build ships faster
-    private final boolean CUSTOM_MODE = true;
+    private final boolean CUSTOM_MODE = false;
 
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
     private static HashMap<String, ShipComponent> allTilesMap = new HashMap<>();

@@ -9,6 +9,7 @@ import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -57,6 +58,9 @@ public class MovingGoodsState extends PlayerState {
      *                     coordinates
      */
     private void placeCommodityCommand(InputCommand inputCommand) {
+        Player memento  = getPlayer().clone();
+
+
         try {
             //0
             int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -82,8 +86,10 @@ public class MovingGoodsState extends PlayerState {
             registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
             sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -97,6 +103,7 @@ public class MovingGoodsState extends PlayerState {
      *                     and the x and y coordinates where the commodity is located.
      */
     private void removeCommodityCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -115,9 +122,11 @@ public class MovingGoodsState extends PlayerState {
             registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
             sendMessage(null);
         } catch (IndexOutOfBoundsException | NumberFormatException e) {
+            game.setPlayer(memento);
             logger.debug(e.getMessage() + " " + e.getStackTrace());
             sendErrorMessage("Invalid attributes");
         } catch (EmptyCoordinatesException | InvalidIndexException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }
@@ -136,6 +145,7 @@ public class MovingGoodsState extends PlayerState {
      *                     at xEnd, yEnd has enough space
      */
     private void moveCommodityCommand(InputCommand inputCommand) {
+        Player memento = getPlayer().clone();
         try {
             //0
             int indexExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
@@ -163,8 +173,10 @@ public class MovingGoodsState extends PlayerState {
             registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xEndExt, yEndExt), messageBean);
             sendMessage(null);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
+            game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
         }
     }
