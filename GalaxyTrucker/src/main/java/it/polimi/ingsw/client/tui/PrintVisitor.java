@@ -857,12 +857,16 @@ public class PrintVisitor {
             switch (shipComponent.getGood(i).getColor()) {
                 case RED:
                     attributesBuilder.append(RED_CRATE);
+                    break;
                 case YELLOW:
                     attributesBuilder.append(YELLOW_CRATE);
+                    break;
                 case BLUE:
                     attributesBuilder.append(BLUE_CRATE);
+                    break;
                 case GREEN:
                     attributesBuilder.append(GREEN_CRATE);
+                    break;
             }
         }
 
