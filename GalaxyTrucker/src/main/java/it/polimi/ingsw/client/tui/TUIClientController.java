@@ -87,6 +87,7 @@ public class TUIClientController implements ClientController {
         initializeLocalCommand(new CommandDefinition(CommandName.P, "", "show players in game"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"), this::executeDrawCommand);
+        initializeLocalCommand(new CommandDefinition(CommandName.SHIP, "<player nickname> (leave empty for yours)", "show player ship"), this::executeDrawCommand);
         // TODO va completata con tutti gli altri comandi di visualizzazione
 
 

@@ -526,6 +526,13 @@ public class DrawTUI {
         return builder.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of the ship of the caller {@link Player} and the content of theirs {@link it.polimi.ingsw.model.Player.PlayerHand}.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, representing the ship and the <code>PlayerHand</code> desired
+     * @author Daniele Panza
+     */
     String printShipAndHand(String attributes) {
         int subjectHeight;
         ArrayList<String> subjectAsStrings;
@@ -543,6 +550,33 @@ public class DrawTUI {
         }
 
         return builder.toString();
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the ship of the caller {@link Player} and the {@link Card} currently being played.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, representing the ship and the <code>Card</code> desired
+     * @author Daniele Panza
+     */
+    String printShipAndCurrentCard(String attributes) {
+        int subjectHeight;
+        ArrayList<String> subjectAsStrings;
+
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+
+        subjectAsStrings = transformStringToArray(printCurrentCard(null));
+        subjectHeight = subjectAsStrings.size();
+
+        for (int j = 0; j < subjectHeight; j++) {
+            builder.append(SPACE + SPACE);
+            builder.append(subjectAsStrings.get(j));
+            builder.append(NEWLINE);
+        }
+
+        return builder.toString();
+
     }
 
     String printBatteriesToRemove() {
@@ -679,8 +713,6 @@ public class DrawTUI {
                         ArrayList<Integer> positions = new ArrayList<>();
                         ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
                         String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
-                        int callerPosition = flightroute.getPlayerActualPosition(callerName);
-                        int callerRelativePosition = flightroute.getPlayerPosition(callerName);
 
                         while (lightPlayerIterator.hasPrevious()) {
                             LightPlayer lightPlayer = lightPlayerIterator.previous();
@@ -1290,26 +1322,28 @@ public class DrawTUI {
      * @author Daniele Panza
      */
     public String printShip(String attributes) {
-        String playerName;
+        if (LocalModel.getInstance().getGame() != null) {
+            String playerName;
 
-        try {
-            if (attributes == null || attributes.isEmpty()) {
-                playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
-            }
-
-            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
-            for (Player player : playerList) {
-                if (player.getNickname().equals(playerName)) {
-                    return printShipGrid(player.getShip().getShipGrid());
+            try {
+                if (attributes == null || attributes.isEmpty()) {
+                    playerName = TUIClientController.getInstance().getNickname();
+                } else {
+                    playerName = attributes;
                 }
+
+                ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
+                for (Player player : playerList) {
+                    if (player.getNickname().equals(playerName)) {
+                        return printShipGrid(player.getShip().getShipGrid());
+                    }
+                }
+                return drawErrorMessage("Player not found when looking for player ship");
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing ship");
             }
-            throw new RuntimeException("Player not found when looking for player ship");
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing ship");
-        }
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
     /**
@@ -1532,7 +1566,7 @@ public class DrawTUI {
      * Creates a visual representation (in text form) of what is currently in the caller's {@link it.polimi.ingsw.model.Player.PlayerHand}.
      *
      * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
-     * @return a singular String, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>;
+     * @return a singular <code>String</code>, representing the {@link Deck} or the {@link ShipComponent} that is currently in the caller's <code>PlayerHand</code>;
      * or an error message, in case the caller's <code>PlayerHand</code> is empty
      * @author Daniele Panza
      */
@@ -1774,18 +1808,20 @@ public class DrawTUI {
     /**
      * Creates a visual representation (in text form) of the {@link Card} currently being played.
      *
-     * @param attributes non used? (VA DECISO CON ALE COSA SCRIVERE QUA)
+     * @param attributes part of the interface
      * @return a singular String, representing the <code>Card</code> currently being played
      * @author Daniele Panza
      */
     public String printCurrentCard(String attributes) {
-        try {
-            Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
-            return printSpecificCard(cardToBePrinted);
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing current card");
-        }
+        if(LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
+            try {
+                Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
+                return printSpecificCard(cardToBePrinted);
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing current card");
+            }
+        } else return drawErrorMessage("There are no cards currently being played");
     }
 
     /**
