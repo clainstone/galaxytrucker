@@ -28,7 +28,7 @@ public class DeckMaster extends Deck implements Serializable {
      */
     private static final Logger logger = LogManager.getLogger(LobbyController.class);
     //Used for debug purposes, in this mode only one type of card is available
-    private transient final boolean CUSTOM_MODE_ENABLED = false;
+    private transient final boolean CUSTOM_MODE_ENABLED = true;
 
 
     public DeckMaster() {
