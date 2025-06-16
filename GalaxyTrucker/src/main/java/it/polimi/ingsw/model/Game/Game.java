@@ -111,6 +111,20 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         gameContextBean.toEntity();
     }
 
+    public synchronized void setPlayer(Player player){
+        for(Player p : activePlayerList){
+            if(p.getNickname().equals(player.getNickname())){
+                activePlayerList.set(activePlayerList.indexOf(p), player);
+                return;
+            }
+        }
+        for(Player p : defeatedPlayersList){
+            if(p.getNickname().equals(player.getNickname())){
+                defeatedPlayersList.set(defeatedPlayersList.indexOf(p), player);
+                return;
+            }
+        }
+    }
 
     /**
      * Retrieves the current instance of the FlightBoard associated with the game.
