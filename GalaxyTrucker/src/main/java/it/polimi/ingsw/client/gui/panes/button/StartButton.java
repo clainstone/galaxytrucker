@@ -3,14 +3,12 @@ package it.polimi.ingsw.client.gui.panes.button;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
-import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
-import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
@@ -23,7 +21,7 @@ import javafx.util.Duration;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class StartButton extends StackPane{
+public class StartButton extends StackPane {
 
     private final String IMAGE_PATH = "/graphic/buttons/start-button.png";
     private final Image image;
@@ -39,7 +37,6 @@ public class StartButton extends StackPane{
     private ChangeListener<PlayerStateName> stateListener;
     private Consumer<Event> onClickCallback;
     private ChangeListener<Boolean> someoneSaidStartListener;
-
 
 
     private BooleanProperty someoneSaidStartProperty;
@@ -77,7 +74,7 @@ public class StartButton extends StackPane{
 
     private void addListener() {
         stateListener = (observable, oldValue, newValue) -> {
-            if(newValue!=null) {
+            if (newValue != null) {
                 if (newValue == PlayerStateName.START) {
                     show();
                     GUIClientController.getInstance().getCurrentState().removeListener(stateListener);
@@ -102,23 +99,21 @@ public class StartButton extends StackPane{
     }
 
     private void show() {
-        Platform.runLater(() -> {
-            fadeTransition = new FadeTransition(Duration.millis(ANIMATION_DURATION), this);
-            this.setVisible(true);
-            fadeTransition.setFromValue(0);
-            fadeTransition.setToValue(1);
-            fadeTransition.setOnFinished((e) -> {
-                this.setMouseTransparent(false);
-                scaleTransition.play();
-                addOnClickCallback();
-            });
-            fadeTransition.play();
+        fadeTransition = new FadeTransition(Duration.millis(ANIMATION_DURATION), this);
+        this.setVisible(true);
+        fadeTransition.setFromValue(0);
+        fadeTransition.setToValue(1);
+        fadeTransition.setOnFinished((e) -> {
+            this.setMouseTransparent(false);
+            scaleTransition.play();
+            addOnClickCallback();
         });
+        fadeTransition.play();
     }
 
-    private void createBindings(){
+    private void createBindings() {
         someoneSaidStartListener = (obs, oldVal, newVal) -> {
-            if(newVal){
+            if (newVal) {
                 GameContextBeanViewModel.getInstance().someoneSaidStartProperty().removeListener(someoneSaidStartListener);
                 this.setMouseTransparent(true);
                 toBeRemoved.set(true);
@@ -127,7 +122,7 @@ public class StartButton extends StackPane{
         GameContextBeanViewModel.getInstance().someoneSaidStartProperty().addListener(someoneSaidStartListener);
     }
 
-    public ScaleTransition getScaleTransition(){
+    public ScaleTransition getScaleTransition() {
         return scaleTransition;
     }
 

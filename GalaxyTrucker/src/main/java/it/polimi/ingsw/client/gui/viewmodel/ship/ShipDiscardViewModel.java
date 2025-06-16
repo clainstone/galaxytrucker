@@ -63,7 +63,7 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
             for (ShipComponent model : modelList) {
                 if (model.getId() != null) {
                     // Use the static ComponentPoolViewModel's method to get or update the ShipComponentViewModel
-                    ShipComponentViewModel vm = ComponentPoolViewModel.getAndUpdateViewModel(model);
+                    ShipComponentViewModel vm = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model);
                     newViewModels.add(vm);
                 }
             }

@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.gui.panes.Disposable;
+import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.LightPlayerViewModel;
@@ -19,7 +20,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-public class FlightRoutePane extends AnchorPane implements Disposable {
+public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
 
     private final int TRIAL_MAX_POS = 18;
     private final int LEVEL_TWO_MAX_POS = 24;
@@ -31,6 +32,14 @@ public class FlightRoutePane extends AnchorPane implements Disposable {
     public FlightRoutePane() {
         rocketPositionPaneHashMap = new HashMap<>();
         playersOrderList = new CopyOnWriteArrayList<>();
+        initialize();
+        //this.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
+
+        setupBindings();
+    }
+
+    @Override
+    public void initialize() {
         if (GameViewModel.getInstance().isTrialProperty().get()) {
             for (RocketPositionPanePosition position : PositionsLoader.getInstance().getPositionsTrial().values()) {
                 createPositionPane(position);
@@ -40,9 +49,41 @@ public class FlightRoutePane extends AnchorPane implements Disposable {
                 createPositionPane(position);
             }
         }
-        //this.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
 
-        setupBindings();
+        HashSet<LightPlayerViewModel> players = new HashSet<>(FlightRouteViewModel.getInstance().playersOrderListProperty().get());
+        addToObservableList(players);
+    }
+
+    @Override
+    public void setupBindings() {
+        playersOrderListListener = (c)->{
+            ArrayList<LightPlayerViewModel> added = new ArrayList<>();
+            ArrayList<LightPlayerViewModel> removed = new ArrayList<>();
+            while (c.next()) {
+                if (c.wasAdded()) {
+                    added.addAll(c.getAddedSubList());
+                }
+                if (c.wasRemoved()) {
+                    removed.addAll(c.getRemoved());
+                }
+            }
+                HashSet<LightPlayerViewModel> addedHashSet = new HashSet<>(added);
+                HashSet<LightPlayerViewModel> removedHashSet = new HashSet<>(removed);
+
+                HashSet<LightPlayerViewModel> effectiveAdded = new HashSet<>(addedHashSet);
+                effectiveAdded.removeAll(removedHashSet);
+                HashSet<LightPlayerViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
+                effectiveRemoved.removeAll(addedHashSet);
+
+                addToObservableList(effectiveAdded);
+                removeFromObservableList(effectiveRemoved);
+        };
+        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
+    }
+
+    @Override
+    public void dispose() {
+        FlightRouteViewModel.getInstance().playersOrderListProperty().removeListener(playersOrderListListener);
     }
 
     private void createPositionPane(RocketPositionPanePosition positionPanePosition) {
@@ -65,37 +106,6 @@ public class FlightRoutePane extends AnchorPane implements Disposable {
         //rocketPositionPane.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
         this.getChildren().add(rocketPositionPane);
     }
-
-    private void setupBindings() {
-        playersOrderListListener = (c)->{
-            ArrayList<LightPlayerViewModel> added = new ArrayList<>();
-            ArrayList<LightPlayerViewModel> removed = new ArrayList<>();
-            while (c.next()) {
-                if (c.wasAdded()) {
-                    added.addAll(c.getAddedSubList());
-                }
-                if (c.wasRemoved()) {
-                    removed.addAll(c.getRemoved());
-                }
-            }
-            Platform.runLater(() -> {
-                HashSet<LightPlayerViewModel> addedHashSet = new HashSet<>(added);
-                HashSet<LightPlayerViewModel> removedHashSet = new HashSet<>(removed);
-
-                HashSet<LightPlayerViewModel> effectiveAdded = new HashSet<>(addedHashSet);
-                effectiveAdded.removeAll(removedHashSet);
-                HashSet<LightPlayerViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
-                effectiveRemoved.removeAll(addedHashSet);
-
-                addToObservableList(effectiveAdded);
-                removeFromObservableList(effectiveRemoved);
-
-            });
-
-        };
-        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
-    }
-
 
     private void addToObservableList(Set<LightPlayerViewModel> players) {
         for (LightPlayerViewModel player : players) {
@@ -154,8 +164,5 @@ public class FlightRoutePane extends AnchorPane implements Disposable {
         }
     }
 
-    @Override
-    public void dispose() {
-        FlightRouteViewModel.getInstance().playersOrderListProperty().removeListener(playersOrderListListener);
-    }
+
 }

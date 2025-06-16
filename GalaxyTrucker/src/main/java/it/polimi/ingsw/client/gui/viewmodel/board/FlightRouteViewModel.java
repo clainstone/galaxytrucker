@@ -40,6 +40,14 @@ public class FlightRouteViewModel {
         return instance;
     }
 
+    public void reset(){
+        playerViewModelRegistry.clear();
+        playersOrderList.clear();
+        firstTime = true;
+        playerViewModelRegistry.clear();
+        instance=null;
+    }
+
 
     public IntegerProperty firstStartingPosProperty() {
         return firstStartingPos;

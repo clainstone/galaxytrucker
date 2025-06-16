@@ -26,19 +26,24 @@ public class EventRegistryViewModel {
         return instance;
     }
 
+    public void reset(){
+        eventsAsc.clear();
+        instance=null;
+    }
+
     public ListProperty<Event> eventsAscProperty() {
         return eventsAsc;
     }
 
     public void updateFromModel(EventRegistry model) {
-        updateObservableList(eventsAsc, model.getEvents());
+        if (model != null) updateObservableList(eventsAsc, model.getEvents());
     }
 
     public void addEvent(Event event) {
         eventsAsc.get().add(event);
     }
 
-    private <T> void updateObservableList(ObservableList<T> observableList, ArrayList<T> modelList) {
+    private <Event> void updateObservableList(ObservableList<Event> observableList, ArrayList<Event> modelList) {
         if (modelList != null) {
             observableList.setAll(modelList);
         } else {

@@ -12,6 +12,8 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +22,8 @@ import java.util.Map;
 
 public class GameViewModel {
 
+
+    private static final Logger logger  = LogManager.getLogger();
     private static GameViewModel instance;
 
     private final ListProperty<PlayerViewModel> activePlayerList = new SimpleListProperty<>(FXCollections.observableArrayList());
@@ -44,6 +48,16 @@ public class GameViewModel {
         return instance;
     }
 
+    public void reset(){
+        playerViewModelRegistry.clear();
+        activePlayerList.clear();
+        defeatedPlayersList.clear();
+        isTrial.set(false);
+        playerViewModelRegistry.clear();
+        FlightBoardViewModel.getInstance().reset();
+        GameContextBeanViewModel.getInstance().reset();
+        instance=null;
+    }
 
     public ListProperty<PlayerViewModel> activePlayerListProperty() {
         return activePlayerList;
@@ -63,16 +77,19 @@ public class GameViewModel {
 
 
     public void updateFromModel(Game model) {
-        //Update direct properties
-        isTrial.set(model.getIsTrial());
 
-        // Update nested ViewModels
-        FlightBoardViewModel.getInstance().updateFromModel(model.getFlightBoard());
-        GameContextBeanViewModel.getInstance().updateFromModel(model.getGameContextBean());
+        if(model!=null) {
+            //Update direct properties
+            isTrial.set(model.getIsTrial());
 
-        // Update lists of PlayerViewModels
-        updatePlayerList(activePlayerList, model.getActivePlayerList());
-        updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+            // Update nested ViewModels
+            FlightBoardViewModel.getInstance().updateFromModel(model.getFlightBoard());
+            GameContextBeanViewModel.getInstance().updateFromModel(model.getGameContextBean());
+
+            // Update lists of PlayerViewModels
+            updatePlayerList(activePlayerList, model.getActivePlayerList());
+            updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+        }
     }
 
     /**
@@ -111,6 +128,7 @@ public class GameViewModel {
         if (vm == null) {
             vm = new PlayerViewModel();
             playerViewModelRegistry.put(nickname, vm);
+            logger.debug("Added player: " +nickname );
         }
         // Always update the LocalModel's properties
         vm.updateFromModel(model);

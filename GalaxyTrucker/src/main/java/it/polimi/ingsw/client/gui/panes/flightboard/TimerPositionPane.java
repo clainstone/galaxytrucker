@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
+import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.timer.TimerView;
 import javafx.animation.FadeTransition;
 import javafx.scene.input.DragEvent;
@@ -11,7 +12,7 @@ import org.apache.logging.log4j.util.TriConsumer;
 import java.util.Timer;
 import java.util.function.BiConsumer;
 
-public class TimerPositionPane extends StackPane {
+public class TimerPositionPane extends StackPane implements ViewLifeCycle {
 
     private TimerView timerView;
     private int ordinal;
@@ -28,33 +29,10 @@ public class TimerPositionPane extends StackPane {
 
     public TimerPositionPane(int ordinal){
         this.ordinal = ordinal;
-        this.setStyle("-fx-border-width: 2px; -fx-border-color: red;");
+        initialize();
+        setupBindings();
 
-        timerView = new TimerView();
-        timerView.minWidthProperty().bind(this.widthProperty());
-        timerView.minHeightProperty().bind(this.heightProperty());
-        timerView.maxWidthProperty().bind(this.widthProperty());
-        timerView.maxHeightProperty().bind(this.heightProperty());
-        timerView.setOpacity(0);
-        timerView.setPickOnBounds(false);
-        this.getChildren().add(timerView);
 
-        this.setOnDragDetected((e)->{
-            if(onDragDetected != null) onDragDetected.accept(e, this);
-        });
-
-        this.setOnDragOver((e)->{
-            if(onDragOver != null) onDragOver.accept(e, this);
-        });
-
-        this.setOnDragDropped((e)->{
-            if(onDragDropped != null) onDragDropped.accept(e, this);
-        });
-
-        this.setOnDragDone((e)->{
-            if(onDragDone != null) onDragDone.accept(e, this);
-        });
-        this.setPickOnBounds(false);
     }
 
 
@@ -131,5 +109,41 @@ public class TimerPositionPane extends StackPane {
     }
 
 
+    @Override
+    public void dispose() {
 
+    }
+
+    @Override
+    public void setupBindings() {
+        this.setOnDragDetected((e)->{
+            if(onDragDetected != null) onDragDetected.accept(e, this);
+        });
+
+        this.setOnDragOver((e)->{
+            if(onDragOver != null) onDragOver.accept(e, this);
+        });
+
+        this.setOnDragDropped((e)->{
+            if(onDragDropped != null) onDragDropped.accept(e, this);
+        });
+
+        this.setOnDragDone((e)->{
+            if(onDragDone != null) onDragDone.accept(e, this);
+        });
+        this.setPickOnBounds(false);
+    }
+
+    @Override
+    public void initialize() {
+        this.setStyle("-fx-border-width: 2px; -fx-border-color: red;");
+        timerView = new TimerView();
+        timerView.minWidthProperty().bind(this.widthProperty());
+        timerView.minHeightProperty().bind(this.heightProperty());
+        timerView.maxWidthProperty().bind(this.widthProperty());
+        timerView.maxHeightProperty().bind(this.heightProperty());
+        timerView.setOpacity(0);
+        timerView.setPickOnBounds(false);
+        this.getChildren().add(timerView);
+    }
 }

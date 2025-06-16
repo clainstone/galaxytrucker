@@ -19,6 +19,10 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
 
     }
 
+    public void reset(){
+        cardsProperty.clear();
+    }
+
     private static void updateObservableList(ObservableList<CardViewModel> observableList, Iterable<Card> modelList) {
 
         // Create a temporary list to hold the ViewModels that should be in the observableList

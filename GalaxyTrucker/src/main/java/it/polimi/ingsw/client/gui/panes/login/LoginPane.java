@@ -15,7 +15,6 @@ import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.Property;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,6 +25,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 
 import java.util.function.Consumer;
 
@@ -215,20 +215,18 @@ public class LoginPane extends StackPane implements DynamicPane {
     private void handleGameChoiceSubmit(ComboBox<String> gameChoicesList, ComboBox<Integer> playerNumberChoiceList) {
         Request request = new Request();
         gameChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
-                if (newVal.equals(StatusCode.OK)) {
-                    System.out.println("Game choice successful.");
-                    showInfo("Game choice successful");
+            if (newVal.equals(StatusCode.OK)) {
+                System.out.println("Game choice successful.");
+                showInfo("Game choice successful");
 
-                    //TODO transizione alla vista della flightboard
-                } else {
-                    showError("Game choice failed.");
-                }
-                request.getStatusCodeProperty().removeListener(gameChoiceStatusCodeListener);
-            });
+                //TODO transizione alla vista della flightboard
+            } else {
+                showError("Game choice failed.");
+            }
+            request.getStatusCodeProperty().removeListener(gameChoiceStatusCodeListener);
         };
         gameChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
-            if(newVal!=null) {
+            if (newVal != null) {
                 if (newVal.equals(PlayerStateName.WAIT)) {
                     showLayer(fifthLayer);
                 }
@@ -261,14 +259,12 @@ public class LoginPane extends StackPane implements DynamicPane {
 
 
         nickChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
-                if (newVal.equals(StatusCode.BAD_REQUEST)) {
-                    showLayer(secondLayer);
-                    GUIClientController.getInstance().setNickname(null);
-                    showError("Connection failed.");
-                }
-                request.getStatusCodeProperty().removeListener(nickChoiceStatusCodeListener);
-            });
+            if (newVal.equals(StatusCode.BAD_REQUEST)) {
+                showLayer(secondLayer);
+                GUIClientController.getInstance().setNickname(null);
+                showError("Connection failed.");
+            }
+            request.getStatusCodeProperty().removeListener(nickChoiceStatusCodeListener);
         };
         nickChoicePlayerStateNameListener = (obs, oldVal, newVal) -> {
             Platform.runLater(() -> {
@@ -318,7 +314,7 @@ public class LoginPane extends StackPane implements DynamicPane {
             Request request = new Request();
             CommandGenerator.getInstance().disconnectCommand(request);
             showLayer(secondLayer);
-            Platform.runLater(() -> {nicknameTextField.clear();});
+            nicknameTextField.clear();
             GUIClientController.getInstance().setNickname(null);
         } else {
             showLayer(secondLayer);
@@ -327,13 +323,12 @@ public class LoginPane extends StackPane implements DynamicPane {
 
     private void createGameCreatedListener() {
         gameCreatedPlayerStateNameListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
-                if(newVal!=null) {
-                    if (newVal.equals(PlayerStateName.CHOOSING_ROCKET)) {
-                        navigateToFlightBoard();
-                    }
+            if (newVal != null) {
+                if (newVal.equals(PlayerStateName.CHOOSING_ROCKET)) {
+                    navigateToFlightBoard();
                 }
-            });
+            }
+
 
         };
         GUIClientController.getInstance().getCurrentState().addListener(gameCreatedPlayerStateNameListener);
@@ -350,24 +345,21 @@ public class LoginPane extends StackPane implements DynamicPane {
 
     @Override
     public void showError(String text) {
-        Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText(null);
             alert.setContentText(text);
             alert.showAndWait();
-        });
     }
 
     @Override
     public void showInfo(String text) {
-        Platform.runLater(() -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.initModality(Modality.NONE);
             alert.setTitle("Information");
             alert.setHeaderText(null);
             alert.setContentText(text);
             alert.show();
-        });
     }
 
     @Override
@@ -399,7 +391,6 @@ public class LoginPane extends StackPane implements DynamicPane {
         stateProperty.set(null);
         stateProperty.set(currentState);
     }
-
 
 
 }

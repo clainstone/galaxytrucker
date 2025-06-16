@@ -3,6 +3,7 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.panes.Disposable;
+import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.card.CardView;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.request.Request;
@@ -16,7 +17,7 @@ import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
 
 
-public class GameDeckPane extends HBox implements Disposable {
+public class GameDeckPane extends HBox implements ViewLifeCycle {
 
     private SmallDeckView coveredCards;
     private CardView currentCard;
@@ -27,6 +28,15 @@ public class GameDeckPane extends HBox implements Disposable {
 
     public GameDeckPane() {
 
+        initialize();
+        setupBindings();
+        this.setAlignment(Pos.CENTER);
+        this.getChildren().addAll(coveredCards);
+
+    }
+
+    @Override
+    public void initialize() {
         coveredCards = new SmallDeckView(FlightBoardViewModel.getInstance().gameObservableDeckProperty().get());
         coveredCards.minWidthProperty().bind(this.widthProperty().multiply(0.45));
         coveredCards.minHeightProperty().bind(this.heightProperty());
@@ -40,19 +50,14 @@ public class GameDeckPane extends HBox implements Disposable {
             currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
             currentCard.maxHeightProperty().bind(this.heightProperty());
             currentCard.showFront();
-            Platform.runLater(() -> this.getChildren().addFirst(currentCard));
+             this.getChildren().addFirst(currentCard);
         }
-
-        setupBindings();
-        this.setAlignment(Pos.CENTER);
-        this.getChildren().addAll(coveredCards);
-
     }
 
-    private void setupBindings() {
 
+    @Override
+    public void setupBindings() {
         currentCardViewModelListener = (obs, oldVal, newVal) -> {
-            Platform.runLater(() -> {
                 if (newVal != null && !newVal.equals(oldVal)) {
                     if (currentCard != null) this.getChildren().remove(currentCard);
                     currentCard = new CardView(newVal);
@@ -63,7 +68,6 @@ public class GameDeckPane extends HBox implements Disposable {
                     currentCard.showFront();
                     this.getChildren().addFirst(currentCard);
                 }
-            });
         };
         GameContextBeanViewModel.getInstance().currentCardProperty().addListener(currentCardViewModelListener);
 
