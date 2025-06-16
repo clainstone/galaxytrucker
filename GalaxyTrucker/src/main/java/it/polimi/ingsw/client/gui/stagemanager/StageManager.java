@@ -40,8 +40,8 @@ public class StageManager {
         Platform.runLater(()->{
             StackPane rootContainer = new StackPane();
             primaryStage = primary;
-            primaryStage.setMinHeight(720);
-            primaryStage.setMinWidth(1270);
+            //primaryStage.setMinHeight(720);
+            //primaryStage.setMinWidth(1270);
             //primaryStage.setMaxHeight(1080);
             //primaryStage.setMaxWidth(1920);
             LoginPane loginPane = new LoginPane();
@@ -50,7 +50,7 @@ public class StageManager {
 
             rootContainer.getChildren().add(loginPane);
 
-            Scene scene = new Scene(rootContainer, 1270, 720);
+            Scene scene = new Scene(rootContainer, 800, 400);
             scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
             primaryStage.setScene(scene);
         });
