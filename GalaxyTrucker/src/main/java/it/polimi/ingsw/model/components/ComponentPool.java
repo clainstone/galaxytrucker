@@ -10,9 +10,14 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.NoSuchElementException;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
@@ -23,20 +28,25 @@ import java.util.stream.Collectors;
  * @author Giosia Pacilli
  */
 public class ComponentPool implements Serializable, DtoTransformingCloneable {
+    private static final Logger logger = LogManager.getLogger(ComponentPool.class);
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
+    private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
     private ArrayList<ShipComponent> allTiles;
+    private HashMap<String, ShipComponent> allTilesMap = new HashMap<>();
     private transient ArrayList<ShipComponent> starterCabins;
-    private static final Logger logger = LogManager.getLogger(ComponentPool.class);
 
     /**
      * Class constructor.
      */
     public ComponentPool(ArrayList<ShipComponent> coveredTiles, ArrayList<ShipComponent> uncoveredTiles) {
-        this.uncoveredTiles = uncoveredTiles;
+        //TODO remove this comment
+        //this.uncoveredTiles = uncoveredTiles;
         createComponents();
     }
-    public ComponentPool() {}
+
+    public ComponentPool() {
+    }
 
     @Override
     public ComponentPool clone() {
@@ -44,12 +54,18 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             ComponentPool clone = (ComponentPool) super.clone();
             if (this.coveredTiles != null)
                 clone.coveredTiles = coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            //TODO remove this comment
+            /*
             if (this.uncoveredTiles != null)
                 clone.uncoveredTiles = uncoveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
-            if(this.allTiles!=null) clone.allTiles = allTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+
+             */
+            if (this.uncoveredTilesMap != null)
+                clone.uncoveredTilesMap = new HashMap<>(uncoveredTilesMap.values().stream().map(ShipComponent::clone).collect(Collectors.toMap(ShipComponent::getId, c -> c)));
+            if (this.allTiles != null)
+                clone.allTiles = allTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
             return clone;
-        }
-        catch (CloneNotSupportedException e) {
+        } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported", e);
             throw new RuntimeException();
         }
@@ -75,7 +91,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             String fileName = indexBufferedReader.readLine();
             while (fileName != null) {
 
-                try(
+                try (
                         InputStream fileReader = getClass().getClassLoader().getResourceAsStream("components/" + fileName);
                         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader))
                 ) {
@@ -90,21 +106,25 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             logger.error(e);
             throw new RuntimeException(e);
         }
-        coveredTiles = new ArrayList<>(tmp);
+        coveredTiles = tmp;
+        //TODO remove this comment
+        /*
         allTiles = new ArrayList<>(tmp);
+        */
+        coveredTiles.forEach(c -> allTilesMap.put(c.getId(), c));
 
         //Creates starting cabins loading them form resources
         try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json");
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(reader))
-        ){
-            starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {});
+        ) {
+            starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
+            });
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
 
     }
-
 
 
     /**
@@ -116,13 +136,10 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         return coveredTiles;
     }
 
-    public ArrayList<ShipComponent> getAllTiles() {
-        return allTiles;
-    }
-
     public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
         this.coveredTiles = coveredTiles;
     }
+
     /**
      * Uncovers a randomly selected component from the pool of covered tiles.
      *
@@ -137,16 +154,17 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         coveredTiles.remove(component);
         return component;
     }
+
     /**
      * Removes a specific component from the pool of covered tiles if it exists in the pool.
      * This should be only used by the client to update his local model.
+     *
      * @param component the shipComponent to be removed from the covered tiles pool
      */
-    public void removeCoveredComponent(ShipComponent component)  throws NoSuchElementException {
-        if(coveredTiles.contains(component)) {
+    public void removeCoveredComponent(ShipComponent component) throws NoSuchElementException {
+        if (coveredTiles.contains(component)) {
             coveredTiles.remove(component);
-        }
-        else{
+        } else {
             throw new NoSuchElementException();
         }
     }
@@ -158,40 +176,63 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
      * @author Alessandro Palliccia
      */
     public ArrayList<ShipComponent> getUncoveredTiles() {
-        return uncoveredTiles;
+        //TODO remove this comment
+        //return uncoveredTiles;
+        return new ArrayList<>(uncoveredTilesMap.values());
     }
+
     /**
      * Adds a specific ShipComponent to the pool of uncovered tiles.
      *
      * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
      */
     public void addUncoveredTile(ShipComponent tile) {
-        uncoveredTiles.add(tile);
+        //TODO remove this comment
+        //uncoveredTiles.add(tile);
+        uncoveredTilesMap.put(tile.getId(), tile);
     }
+
     /**
      * Removes a specific ShipComponent from the pool of uncovered tiles.
+     *
      * @param id the id in the pool of uncovered tiles of the ShipComponent to be removed
      * @throws InvalidIndexException if the id is invalid
      */
     public ShipComponent removeUncoveredComponent(int id) throws InvalidIndexException {
+        //TODO remove this comment
+        /*
         for (ShipComponent component : uncoveredTiles) {
             if (Integer.parseInt(component.getId()) == id) {
                 uncoveredTiles.remove(component);
                 return component;
             }
         }
-        throw new InvalidIndexException("There are not enough covered tiles to uncover");
+        */
+        ShipComponent component = uncoveredTilesMap.remove(String.valueOf(id));
+        if (component != null) return component;
+        else throw new InvalidIndexException("There are not enough covered tiles to uncover");
     }
+
     /**
      * Removes a specific component from the pool of uncovered tiles if it exists in the pool.
      * This should be only used by the client to update his local model.
+     *
      * @param component the shipComponent to be removed from the uncovered tiles pool
      */
-    public void removeUncoveredComponent(ShipComponent component)throws NoSuchElementException {
-        if(uncoveredTiles.contains(component)) {
+    public void removeUncoveredComponent(ShipComponent component) throws NoSuchElementException {
+        //TODO remove this comment
+        /*
+        if (uncoveredTiles.contains(component)) {
             uncoveredTiles.remove(component);
+        } else {
+            throw new NoSuchElementException();
         }
-        else{
+
+         */
+
+        if (uncoveredTilesMap.containsKey(component.getId())) {
+            uncoveredTilesMap.remove(component.getId());
+        } else {
             throw new NoSuchElementException();
         }
     }
@@ -203,10 +244,10 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
      * @return The {@link ShipComponent} representing the starter cabin of the specified color.
      * @throws RuntimeException if a cabin of the specified color is not found.
      */
-    public ShipComponent removeAndGetStarterCabin(RocketColor color){
-        for(ShipComponent component : starterCabins){
+    public ShipComponent removeAndGetStarterCabin(RocketColor color) {
+        for (ShipComponent component : starterCabins) {
             Cabin cabin = (Cabin) component;
-            if(cabin.getStarterColor().equals(color)){
+            if (cabin.getStarterColor().equals(color)) {
                 starterCabins.remove(component);
                 return cabin;
             }
