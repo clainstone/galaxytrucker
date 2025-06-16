@@ -30,7 +30,7 @@ public class DeckMaster extends Deck implements Serializable {
      */
     private static final Logger logger = LogManager.getLogger(LobbyController.class);
     //Used for debug purposes, in this mode only one type of card is available
-    private transient final boolean CUSTOM_MODE_ENABLED = false;
+    private transient final boolean CUSTOM_MODE_ENABLED = true;
 
 
     public DeckMaster() {
@@ -158,7 +158,7 @@ public class DeckMaster extends Deck implements Serializable {
      * from a JSON file. This should be used only for DEBUG PURPOSES.
      */
     private void createCustomCards(){
-        String CUSTOM_CARDS_PATH = "piratesCards.json";
+        String CUSTOM_CARDS_PATH = "abandonedShipCards.json";
 
         logger.warn("CUSTOM MODE ENABLED, THIS IS NOT A PRODUCTION CODE!");
         logger.warn("If you are not debugging, please remove the 'CUSTOM_MODE_ENABLED' flag!");

@@ -60,7 +60,7 @@ public class ChoosingToLandState extends PlayerState {
                 if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)) {
 
                     if (getPlayer().getShip().getNumOfCrewMembers() >= crewToBeRemoved) {
-
+                        logger.debug(crewToBeRemoved + " crew members to be removed" );
                         //Enough crew members to be removed as a penalty
                         getPlayer().setDecidedToLand(true);
                         registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned ship"), messageBean);

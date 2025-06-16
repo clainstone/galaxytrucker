@@ -618,7 +618,7 @@ public class DrawTUI {
         builder.append(YELLOW);
         builder.append("You need to remove ");
         builder.append(LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname()).getCrewMembersToBeRemoved());
-        builder.append("crew members");
+        builder.append(" crew members");
         builder.append(NEWLINE);
         builder.append(RESET);
 

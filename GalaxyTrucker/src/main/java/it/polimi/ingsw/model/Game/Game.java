@@ -334,14 +334,13 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public boolean lossCheck(Player player) {
         Ship ship = getShipByPlayer(player);
-        boolean found = false;
         ArrayList<Cabin> cabins = ship.getCabins();
-        if (cabins.isEmpty()) return true;
-        for (Cabin cabin : cabins) {
-            if (!cabin.isEmpty() && cabin.getNumOfHumans() > 0) found = true;
+        if (cabins.isEmpty() ||
+                cabins.stream().noneMatch(cabin -> cabin.getNumOfHumans() > 0)) {
+            return true;
         }
-        if (!found) return true;
         return getFlightBoard().checkDoubled(player);
+
     }
 
 

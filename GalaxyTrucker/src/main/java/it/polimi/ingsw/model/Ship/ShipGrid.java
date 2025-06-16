@@ -285,6 +285,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         for (Cabin cabin : cabins) {
             tmp += cabin.getNumOfHumans();
         }
+        logger.debug("Num of humans: {}", tmp);
         return tmp;
     }
 
@@ -298,6 +299,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         int tmp = getNumOfHumans();
         if (isPurpleAlienPresent) tmp++;
         if (isBrownAlienPresent) tmp++;
+        logger.debug("Num of crew members: {}", tmp);
         return tmp;
     }
 

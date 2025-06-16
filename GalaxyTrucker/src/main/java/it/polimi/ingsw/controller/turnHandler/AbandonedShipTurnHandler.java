@@ -87,7 +87,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
     @Override
     public void start() {
         MessageBean messageBean = new MessageBean();
-
+        crewMembersToBeRemoved = game.getAttributeExtractorVisitor().getLostCrewMembers();
 
         //Gets the nickname of the first player in flight order
         String firstPlayer = game.getFlightBoard().getFirstPlayer();
@@ -95,7 +95,7 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
         //Reset the attribute that indicates if decide to land
         playerInTurn.setDecidedToLand(false);
-
+        playerInTurn.setCrewMembersToBeRemoved(crewMembersToBeRemoved);
         //A player is receiving the turn
         registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose to land on the Abandoned Ship"), messageBean, playerInTurn.getNickname());
         send(messageBean);
