@@ -75,5 +75,6 @@ public enum EventType  {
     DISCONNECTED_LOBBY,
     EARLY_LANDING,
     SERVER_ERROR,
-    SERVER_OFFLINE
+    SERVER_OFFLINE,
+    DEFEATED
 }

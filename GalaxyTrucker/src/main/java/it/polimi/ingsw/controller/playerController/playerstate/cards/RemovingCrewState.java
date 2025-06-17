@@ -25,11 +25,8 @@ import java.util.ArrayList;
  */
 public class RemovingCrewState extends PlayerState {
 
-    private int crewToRemove;
-
     public RemovingCrewState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-        crewToRemove = getPlayer().getCrewMembersToBeRemoved();
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
@@ -61,13 +58,12 @@ public class RemovingCrewState extends PlayerState {
 
             getPlayer().getShip().removeCrewMember(new Coordinates(x, y));
             getPlayer().decreaseCrewMemberToRemove();
-            crewToRemove--;
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xExt, yExt), messageBean);
-            if (crewToRemove == 0) {
+            if (getPlayer().getCrewMembersToBeRemoved() == 0) {
                 sendMessage("You " + LogUtils.get(EventType.STOP, "removing crew members"));
                 handleTurn();
-            } else if (crewToRemove < 0) {
+            } else if (getPlayer().getCrewMembersToBeRemoved() < 0) {
                 logger.error("Crew members cannot be negative");
                 throw new RuntimeException("Crew members cannot be negative");
             } else {
@@ -87,7 +83,7 @@ public class RemovingCrewState extends PlayerState {
     @Override
     protected void automaticAction() {
         //Removes the specified number of crew members from the ship.
-        ArrayList<Coordinates> crewRemoved = getPlayer().getShip().removeCrewMembers(crewToRemove);
+        ArrayList<Coordinates> crewRemoved = getPlayer().getShip().removeCrewMembers(getPlayer().getCrewMembersToBeRemoved());
         for (Coordinates coordinates : crewRemoved) {
             registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
         }

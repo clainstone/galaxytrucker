@@ -439,10 +439,11 @@ public class CombatZoneTurnHandler extends TurnHandler {
                     // Tiebreaker: use player positions in flight route
                     int winnerPos = game.getFlightBoard().getPlayerPosition(winner.getNickname());
                     int playerPos = game.getFlightBoard().getPlayerPosition(player.getNickname());
-                    if (winnerPos < playerPos) {
+                    if (winnerPos > playerPos) {
 
                         // Player with higher position wins tie
                         winner = player;
+                        logger.debug("Player with higher position wins tie" + winner.getNickname() + " " + player.getNickname() + " " + winnerPos + " " + playerPos);
                     }
                 }
             }

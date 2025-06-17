@@ -70,6 +70,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
+        FORMATTED_TEMPLATES.put(EventType.DEFEATED, "early lands now is a spectator");
 
 
 

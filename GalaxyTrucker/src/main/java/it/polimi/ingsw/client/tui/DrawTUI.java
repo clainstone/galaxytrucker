@@ -589,7 +589,7 @@ public class DrawTUI {
 
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        builder.append("You need to remove " + batteriesToRemove + "batteries");
+        builder.append("You need to remove " + batteriesToRemove + " batteries");
         builder.append(RESET).append(NEWLINE);
 
         return builder.toString();
