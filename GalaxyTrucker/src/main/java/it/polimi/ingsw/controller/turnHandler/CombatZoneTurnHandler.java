@@ -361,7 +361,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
                         removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
 
                         registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
-                                "big shot", coordinate, direction), messageBean, playerInTurn.getNickname());
+                                "big shot", direction), messageBean, playerInTurn.getNickname());
 
                         send(messageBean);
 

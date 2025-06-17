@@ -328,13 +328,13 @@ public abstract class TurnHandler {
         //Removes the component at the impact coordinates
         player.getShip().removeComponentAt(hitCoordinate);
         player.getShip().getShipDiscart().addComponent(shipComponent);
-        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()), type, shotCoordinate, direction), messageBean, player.getNickname());
+        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()), type, direction), messageBean, player.getNickname());
 
         //Removes every tile not connected to any other
         ArrayList<ShipComponent> tilesRemoved = player.getShip().removeSingleComponents();
         for (ShipComponent tile : tilesRemoved) {
             Coordinates newCoordinates = tile.getCoordinates();
-            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()), type, shotCoordinate, direction), messageBean, player.getNickname());
+            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()), type, direction), messageBean, player.getNickname());
             player.getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(player);

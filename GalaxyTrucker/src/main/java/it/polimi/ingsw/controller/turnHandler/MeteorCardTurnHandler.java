@@ -98,7 +98,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
                 //The ship has been hit
                 if (coordinates != null) {
                     MessageBean messageBean2 = new MessageBean();
-                    registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinate), yConverterReverse(coordinate)), messageBean2, player.getNickname());
+                    registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean2, player.getNickname());
                     send(messageBean2);
 
                     try {
@@ -136,7 +136,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
                             playersActivating++;
                             player.setShotsCoordinate(coordinate);
                             player.setShotsDirection(direction);
-                            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACTIVATING_CANNONS);
+                            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.METEOR_ACTIVATING_CANNONS);
                         }
                     } catch (EmptyCoordinatesException | InvalidIndexException e) {
                         logger.error("Invalid behaviour");
@@ -154,8 +154,8 @@ public class MeteorCardTurnHandler extends TurnHandler {
 
             //If no one has been hit
             if (playersActivating == 0) {
-                registeredPlayers = -1;
-                handle();
+                meteorIndex++;
+                meteorCardLogic();
             }
         }
     }

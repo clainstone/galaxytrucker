@@ -48,7 +48,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.RECONNECTION, "reconnected to the game");
         FORMATTED_TEMPLATES.put(EventType.ACTIVATE_CANNON, "activated a double cannon at position %d %d using a battery from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.MISSED_SHOT, "has been missed by a %s coming from %d coordinate and %s direction");
-        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming from %d coordinate and %s direction");
+        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming %s direction");
         FORMATTED_TEMPLATES.put(EventType.LANDED_ON_PLANET, "landed on the %dº planet");
         FORMATTED_TEMPLATES.put(EventType.MOVED_GOOD, "moved a %s good to %d %d position");
         FORMATTED_TEMPLATES.put(EventType.REMOVED_GOOD, "removed a %s good from %d %d position");

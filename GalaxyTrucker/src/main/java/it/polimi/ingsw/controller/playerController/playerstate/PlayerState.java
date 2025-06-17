@@ -236,14 +236,14 @@ public abstract class PlayerState {
         getPlayer().getShip().removeComponentAt(hitCoordinate);
         getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
         registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()),
-                type, shotCoordinate, direction), messageBean);
+                type, direction), messageBean);
 
         //Removes every tile not connected to any other
         ArrayList<ShipComponent> tilesRemoved = getPlayer().getShip().removeSingleComponents();
         for (ShipComponent tile : tilesRemoved) {
             Coordinates newCoordinates = tile.getCoordinates();
             registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()),
-                    type, shotCoordinate, direction), messageBean);
+                    type, direction), messageBean);
             getPlayer().getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(getPlayer());
