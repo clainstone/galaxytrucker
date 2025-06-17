@@ -84,6 +84,8 @@ public class DrawTUI {
      */
     private HashMap<PlayerStateName, DrawCommand> stateDefaultDrawCommands;
 
+    //indicates whether all the players have placed their rockets or not. It is updated by printFlightBoard, and used by printComplexFlightBoard
+    private boolean rocketsPlaced = false;
 
     public DrawTUI() {
         this.drawCommands = new HashMap<>();
@@ -663,7 +665,43 @@ public class DrawTUI {
 
             output.append(printFlightBoard(null));
 
-            return "per evitare errori";
+            if(rocketsPlaced) {
+                output.append(NEWLINE);
+
+                ArrayList<ArrayList<String>> content = new ArrayList<>();
+                ArrayList<String> deckTop = transformStringToArray(printDeckTop(null));
+                ArrayList<String> currentCard = transformStringToArray(printCurrentCard(null));
+
+                content.add(deckTop);
+                content.add(currentCard);
+
+                if(currentCard.size() == 1) {
+                    //NON E' ANCORA STATA GIOCATA ALCUNA CARTA
+                    for(int i = 0; i < deckTop.size(); i++) {
+                        output.append(deckTop.get(i)).append(NEWLINE);
+                    }
+                } else {
+                    int maxHeight = findLongestArrayLength(content);
+
+                    for(int i = 0; i < maxHeight; i++) {
+                        for(int j = 0; j < content.size(); j++) {
+                            if(i < content.get(j).size()) {
+                                output.append(content.get(j).get(i)).append(SPACE + SPACE);
+                            } else {
+                                int lineLength = findLongestLine(content.get(j));
+
+                                for(int k = 0; k < lineLength; k++) {
+                                    output.append(SPACE);
+                                }
+                                output.append(SPACE + SPACE);
+                            }
+                        }
+                        output.append(NEWLINE);
+                    }
+                }
+            }
+
+            return output.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
@@ -686,6 +724,7 @@ public class DrawTUI {
 
                 //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
                 if (lightPlayers.size() < activePlayers.size()) {
+                    rocketsPlaced = false;
                     String[] rocketsInOrder = new String[4];
 
                     //inizialmente le posizioni le considero tutte vuote
@@ -727,6 +766,8 @@ public class DrawTUI {
                     output.append(NEWLINE).append(printPlayers(null));
                 } else if (lightPlayers.size() == activePlayers.size()) {
                     //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+                    rocketsPlaced = true;
+
                     if (!lightPlayers.isEmpty()) {
                         ArrayList<ArrayList<String>> triangles = new ArrayList<>();
                         ArrayList<ArrayList<String>> descriptions = new ArrayList<>();
@@ -1187,7 +1228,7 @@ public class DrawTUI {
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return " _______________" + NEWLINE +
+                    return " _______________ " + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|     _____     |" + NEWLINE +
                             "|      | |      |" + NEWLINE +
@@ -1196,7 +1237,7 @@ public class DrawTUI {
                             "|               |" + NEWLINE +
                             "\\_______________/" + NEWLINE;
                 case TWO:
-                    return " _______________" + NEWLINE +
+                    return " _______________ " + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|  _____ _____  |" + NEWLINE +
                             "|   | |   | |   |" + NEWLINE +
@@ -1619,7 +1660,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Card</code>
      * @author Daniele Panza
      */
-    String printSpecificCard(Card cardToBePrinted) {
+    private String printSpecificCard(Card cardToBePrinted) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
@@ -1851,7 +1892,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Deck</code> as a group of {@link Card}
      * @author Daniele Panza
      */
-    String printDeck(Deck deckToBePrinted) {
+    private String printDeck(Deck deckToBePrinted) {
         ArrayList<ArrayList<String>> cards = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardHeights = new ArrayList<>();
@@ -1905,7 +1946,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>ShipComponent</code>
      * @author Daniele Panza
      */
-    String printComponent(ShipComponent component) {
+    private String printComponent(ShipComponent component) {
         StringBuilder finalOutput = new StringBuilder();
 
         finalOutput.append(printLine1());
@@ -3105,6 +3146,23 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         for (String line : lines) {
             if (getStringLengthWithoutANSI(line) > longestLine) {
                 longestLine = getStringLengthWithoutANSI(line);
+            }
+        }
+        return longestLine;
+    }
+
+    /**
+     * Determines the length of the longest <code>ArrayList</code>> in the provided <code>ArrayList</code> of <code>ArrayList</code>s of <code>String</code>s.
+     *
+     * @param lines the <code>ArrayList</code>  of <code>ArrayList</code>s of <code>String</code>s to be evaluated
+     * @return the length of the longest <code>ArrayList</code> in the <code>lines</code> argument
+     * @author Alessandro
+     */
+    private static int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
+        int longestLine = 0;
+        for (ArrayList<String> line : lines) {
+            if (line.size() > longestLine) {
+                longestLine = line.size();
             }
         }
         return longestLine;
