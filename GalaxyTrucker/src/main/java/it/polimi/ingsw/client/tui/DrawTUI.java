@@ -647,7 +647,25 @@ public class DrawTUI {
         return builder.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of the {@link it.polimi.ingsw.model.Board.FlightBoard}.
+     * It also includes the dices (with the last value rolled), the {@link Card} currently being played, and the back of the next <code>Card</code>.
+     * In case not all the {@link Player}s have already positioned their rocket in one of the starting spots,
+     * it represents only the correct starting {@link it.polimi.ingsw.model.Board.FlightBoard}, with the already placed rockets.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, representing the {@link it.polimi.ingsw.model.Board.FlightBoard} as desired
+     * @author Daniele Panza
+     */
+    String printComplexFlightBoard(String attributes) {
+        if (LocalModel.getInstance().getGame() != null) {
+            StringBuilder output = new StringBuilder();
 
+            output.append(printFlightBoard(null));
+
+            return "per evitare errori";
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
 
     /**
      * Creates a visual representation (in text form) of the {@link it.polimi.ingsw.model.Board.FlightBoard}.
@@ -1581,7 +1599,7 @@ public class DrawTUI {
                     if (player.getPlayerHand().getCurrentTile().isPresent()) {
                         return printComponent(player.getPlayerHand().getCurrentTile().get());
                     } else if (player.getPlayerHand().getWatchedSmallDeck().isPresent()) {
-                        return printHandCards(player.getPlayerHand().getWatchedSmallDeck().get());
+                        return printDeck(player.getPlayerHand().getWatchedSmallDeck().get());
                     } else {
                         return drawErrorMessage("Your hand is empty");
                     }
@@ -1833,7 +1851,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Deck</code> as a group of {@link Card}
      * @author Daniele Panza
      */
-    String printHandCards(Deck deckToBePrinted) {
+    String printDeck(Deck deckToBePrinted) {
         ArrayList<ArrayList<String>> cards = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardHeights = new ArrayList<>();
