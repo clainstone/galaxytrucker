@@ -76,5 +76,6 @@ public enum EventType  {
     EARLY_LANDING,
     SERVER_ERROR,
     SERVER_OFFLINE,
-    DEFEATED
+    DEFEATED,
+    GAINED_FLIGHT_DAYS
 }

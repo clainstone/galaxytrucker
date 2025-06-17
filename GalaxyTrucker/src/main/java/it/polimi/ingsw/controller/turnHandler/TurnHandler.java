@@ -18,6 +18,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,6 +39,7 @@ public abstract class TurnHandler {
     protected int startingPlayers;
     protected int registeredPlayers;
     protected String currentPlayerName;
+    protected List<String> playerOrderList;
     /**
      * A Runnable instance designed to define the execution of turn-specific logic
      * within the {@link TurnHandler}.
@@ -69,6 +71,7 @@ public abstract class TurnHandler {
         this.startingPlayers = game.getActivePlayerList().size();
         this.turnHandlerContainer = turnHandlerContainer;
         registeredPlayers = 0;
+        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
     }
 
     /**
@@ -115,6 +118,7 @@ public abstract class TurnHandler {
      * - Retrieves the first player's nickname and transitions his state to that where it needs to draw a card
      */
     protected void coreFunction() {
+        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
         ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
         for (Player player : playersList) {
             if (checkLoss(player)) defeat(player);
@@ -124,7 +128,7 @@ public abstract class TurnHandler {
             endGame();
         } else {
             sendGameUpdate();
-            String firstPlayerNick = game.getFlightBoard().getFirstPlayer();
+            String firstPlayerNick = getFirstPlayer();
             Player player = game.getPlayerByNickname(firstPlayerNick);
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
         }
@@ -138,7 +142,7 @@ public abstract class TurnHandler {
      * @return the next player in the flight order, null if the player is the first one
      */
     protected Player getNextPlayerInFlightOrder(Player player) {
-        String nick = game.getFlightBoard().getNextPlayer(player.getNickname());
+        String nick = getNextPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 
@@ -150,7 +154,7 @@ public abstract class TurnHandler {
      */
     protected Player getPreviousPlayerInFlightOrder(Player player) {
 
-        String nick = game.getFlightBoard().getPreviousPlayer(player.getNickname());
+        String nick = getPreviousPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 
@@ -369,4 +373,47 @@ public abstract class TurnHandler {
         gameController.addEvent(event);
     }
 
+    /**
+     * Retrieves the next player's nickname in the game sequence, based on the provided player's nickname.
+     * If the provided nickname corresponds to the last player in the sequence, this method returns null.
+     *
+     * @param nick the nickname of the current player
+     * @return the nickname of the next player in the sequence, or null if the current player is the last
+     */
+    protected String getNextPlayer(String nick){
+        int index = playerOrderList.indexOf(nick);
+        if(index == playerOrderList.size()-1) return null;
+        else return playerOrderList.get(index+1);
+    }
+
+    /**
+     * Retrieves the previous player's nickname in the game sequence, based on the provided player's nickname.
+     * If the provided nickname corresponds to the first player in the sequence, this method returns null.
+     *
+     * @param nick the nickname of the current player
+     * @return the nickname of the previous player in the sequence, or null if the current player is the first
+     */
+    protected String getPreviousPlayer(String nick){
+        int index = playerOrderList.indexOf(nick);
+        if(index == 0) return null;
+        else return playerOrderList.get(index-1);
+    }
+
+    /**
+     * Retrieves the nickname of the first player in the player's turn order list.
+     *
+     * @return the nickname of the first player in the turn order
+     */
+    protected String getFirstPlayer(){
+        return playerOrderList.getFirst();
+    }
+
+    /**
+     * Retrieves the nickname of the last player in the player's turn order list.
+     *
+     * @return the nickname of the last player in the turn order
+     */
+    protected String getLastPlayer(){
+        return playerOrderList.getLast();
+    }
 }

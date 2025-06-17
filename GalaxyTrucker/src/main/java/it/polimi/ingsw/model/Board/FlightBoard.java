@@ -21,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author Alessandro Palliccia
@@ -291,60 +292,6 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     }
 
     /**
-     * Retrieves the name of the player who is next in order after the specified player.
-     *
-     * @param nick the nickname of the current player
-     * @return the nickname of the next player in the order, null if the player is the last one
-     */
-    @JsonIgnore
-    public synchronized String getNextPlayer(String nick) {
-        return flightRoute.getNextPlayer(nick);
-    }
-
-    /**
-     * Retrieves the name of the player who is immediately prior to the specified player
-     * in the order of play.
-     *
-     * @param nick the nickname of the current player for whom the previous player is to be retrieved
-     * @return the nickname of the player who precedes the specified player in the order, null if the
-     * player is the first one
-     */
-    @JsonIgnore
-    public synchronized String getPreviousPlayer(String nick) {
-        return flightRoute.getPreviousPlayer(nick);
-    }
-
-    /**
-     * Removes a player from the flight route by their nickname.
-     * Decrements the size of the flight route to reflect the removal.
-     *
-     * @param nick the nickname of the player to be removed
-     */
-    public synchronized void removePlayer(String nick) {
-        flightRoute.removePlayer(nick);
-    }
-
-    /**
-     * Retrieves the name of the first player in the players order list.
-     *
-     * @return the name of the first player in the players order list
-     */
-    @JsonIgnore
-    public synchronized String getFirstPlayer() {
-        return flightRoute.getFirstPlayer();
-    }
-
-    /**
-     * Retrieves the name of the last player in the players order list.
-     *
-     * @return the name of the last player in the players order list
-     */
-    @JsonIgnore
-    public synchronized String getLastPlayer() {
-        return flightRoute.getLastPlayer();
-    }
-
-    /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
      *1 means first, 2 second etc...
@@ -355,6 +302,11 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     @JsonIgnore
     public synchronized int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
+    }
+
+
+    public synchronized List<String> getPlayersOrderNicknameList(){
+        return flightRoute.getPlayersOrderNicknameList();
     }
 
 
@@ -412,6 +364,16 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      */
     public synchronized ShipComponent removeAndGetStarterCabin(RocketColor color){
         return componentPool.removeAndGetStarterCabin(color);
+    }
+
+    /**
+     * Removes a player from the flight route by their nickname.
+     * Decrements the size of the flight route to reflect the removal.
+     *
+     * @param nick the nickname of the player to be removed
+     */
+    public synchronized void removePlayer(String nick) {
+        flightRoute.removePlayer(nick);
     }
 
 }

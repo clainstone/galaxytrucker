@@ -131,10 +131,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
+            playerInTurnNick = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
@@ -170,10 +170,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
+            playerInTurnNick = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {

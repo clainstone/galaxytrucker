@@ -165,10 +165,10 @@ public class SlaversTurnHandler extends TurnHandler {
 
         //Finds the next player to attack
         if (playerInTurn == null) {
-            nextPlayer = game.getFlightBoard().getFirstPlayer();
+            nextPlayer = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
-            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            nextPlayer = getNextPlayer(playerInTurn.getNickname());
             if (nextPlayer != null) playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
 

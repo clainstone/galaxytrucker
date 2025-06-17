@@ -42,7 +42,7 @@ public class SmugglersTurnHandler extends TurnHandler{
         requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostGoods = game.getAttributeExtractorVisitor().getLostGoods();
-        String firstPlayer = game.getFlightBoard().getFirstPlayer();
+        String firstPlayer = getFirstPlayer();
 
         //Sets the state of the phase of the card
         phase = SmugglersPhase.ATTACKING;
@@ -178,7 +178,7 @@ public class SmugglersTurnHandler extends TurnHandler{
     private void nextPlayer(){
         phase = SmugglersPhase.ATTACKING;
 
-        String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+        String nextPlayer = getNextPlayer(playerInTurn.getNickname());
         if(nextPlayer == null){
             MessageBean messageBean = new MessageBean();
             registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Smugglers"), messageBean);

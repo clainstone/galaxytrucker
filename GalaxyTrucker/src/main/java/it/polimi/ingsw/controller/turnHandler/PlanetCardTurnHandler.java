@@ -46,7 +46,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
         cleanupPlanetInfos();
 
         //Gets the first player in flight order and sets it as the current player.
-        String firstPlayerNick = game.getFlightBoard().getFirstPlayer();
+        String firstPlayerNick = getFirstPlayer();
         currentPlayerName = firstPlayerNick;
         Player player = game.getPlayerByNickname(firstPlayerNick);
 
@@ -91,7 +91,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
     private void moveBackPlayers() {
 
         //This time players are iterated in reverse order.
-        String currentPlayerNick = game.getFlightBoard().getLastPlayer();
+        String currentPlayerNick = getLastPlayer();
         while (currentPlayerNick != null) {
             Player player = game.getPlayerByNickname(currentPlayerNick);
             if (player.getChosenPlanet() != null) {
@@ -103,7 +103,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
                 send(messageBean);
 
             }
-            currentPlayerNick = game.getFlightBoard().getPreviousPlayer(currentPlayerNick);
+            currentPlayerNick = getPreviousPlayer(currentPlayerNick);
         }
     }
 
@@ -114,7 +114,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
     private void handleChoosingPlanetPhase() {
 
         //Gets the name of the next player in flight order.
-        String nextPlayerName = game.getFlightBoard().getNextPlayer(currentPlayerName);
+        String nextPlayerName = getNextPlayer(currentPlayerName);
         if (nextPlayerName != null) {
             currentPlayerName = nextPlayerName;
             Player nextPlayer = game.getPlayerByNickname(nextPlayerName);

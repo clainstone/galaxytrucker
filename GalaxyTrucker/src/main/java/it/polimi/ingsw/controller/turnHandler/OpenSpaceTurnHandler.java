@@ -22,15 +22,15 @@ public class OpenSpaceTurnHandler extends TurnHandler {
     protected void handle() {
         stepForward();
 
-        String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+        String nextPlayer = getNextPlayer(playerInTurn.getNickname());
 
         //If exists a nex player in flight order, the turn is passed to him.
         if(nextPlayer != null) {
+            playerInTurn = game.getPlayerByNickname(nextPlayer);
             MessageBean messageBean = new MessageBean();
             registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines" ), messageBean, playerInTurn.getNickname() );
             send(messageBean);
 
-            playerInTurn = game.getPlayerByNickname(nextPlayer);
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
         }
         //If no more player in flight order.
@@ -46,7 +46,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
     @Override
     public void start() {
 
-        String firstPlayer = game.getFlightBoard().getFirstPlayer();
+        String firstPlayer = getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         MessageBean messageBean = new MessageBean();
@@ -79,7 +79,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
         //Moves the player back in the flight route
         game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), enginePower);
 
-        registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, enginePower), messageBean, playerInTurn.getNickname());
+        registerEvent(LogUtils.get(EventType.GAINED_FLIGHT_DAYS, enginePower), messageBean, playerInTurn.getNickname());
         registerEvent(LogUtils.get(EventType.DECLARED_ENGINE_POWER, enginePower), messageBean, playerInTurn.getNickname());
 
         messageBean.setPlayer(playerInTurn);

@@ -76,6 +76,16 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     public FlightRoute() {
     }
 
+    /**
+     * Retrieves a list of player nicknames from the current players' order in the flight route.
+     * The nicknames are extracted by mapping the player objects to their corresponding names.
+     *
+     * @return a list of strings representing the nicknames of the players in the current order
+     */
+    public List<String> getPlayersOrderNicknameList() {
+        return playersOrderList.stream().map(LightPlayer::getPlayerName).collect(Collectors.toList());
+    }
+
 
     /**
      * Sets the starting position for a player in the flight route. This method ensures that
@@ -199,38 +209,6 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     }
 
     /**
-     * Retrieves the name of the player who is next in order after the specified player.
-     *
-     * @param nick the nickname of the current player
-     * @return the nickname of the next player in the order, null if the player is the last one
-     */
-    @JsonIgnore
-    String getNextPlayer(String nick) {
-        if (playersOrderList.indexOf(getLightPlayer(nick)) == playersOrderList.size() - 1) {
-            return null;
-        }
-        int index = playersOrderList.indexOf(getLightPlayer(nick));
-        return playersOrderList.get(index + 1).getPlayerName();
-    }
-
-    /**
-     * Retrieves the name of the player who is immediately prior to the specified player
-     * in the order of play.
-     *
-     * @param nick the nickname of the current player for whom the previous player is to be retrieved
-     * @return the nickname of the player who precedes the specified player in the order, null if the
-     * player is the first one
-     */
-    @JsonIgnore
-    String getPreviousPlayer(String nick) {
-        if (playersOrderList.indexOf(getLightPlayer(nick)) == 0) {
-            return null;
-        }
-        int index = playersOrderList.indexOf(getLightPlayer(nick));
-        return playersOrderList.get(index - 1).getPlayerName();
-    }
-
-    /**
      * Removes a player from the flight route by their nickname.
      * Decrements the size of the flight route to reflect the removal.
      *
@@ -240,33 +218,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
         playersOrderList.remove(getLightPlayer(nick));
     }
 
-    /**
-     * Retrieves the name of the first player in the players order list.
-     *
-     * @return the name of the first player in the players order list
-     */
-    @JsonIgnore
-    String getFirstPlayer() {
-        if (playersOrderList.isEmpty()) {
-            logger.error("Flight board can't be empty");
-            return null;
-        }
-        return playersOrderList.getFirst().getPlayerName();
-    }
 
-    /**
-     * Retrieves the name of the last player in the players order list.
-     *
-     * @return the name of the last player in the players order list
-     */
-    @JsonIgnore
-    String getLastPlayer() {
-        if (playersOrderList.isEmpty()) {
-            logger.error("Flight board can't be empty");
-            return null;
-        }
-        return playersOrderList.getLast().getPlayerName();
-    }
 
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.

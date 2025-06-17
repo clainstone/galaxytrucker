@@ -92,6 +92,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f.1 fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
+        FORMATTED_TEMPLATES.put(EventType.GAINED_FLIGHT_DAYS, "gained %d flight days");
 
 
         //-----Lobby specific templates-----

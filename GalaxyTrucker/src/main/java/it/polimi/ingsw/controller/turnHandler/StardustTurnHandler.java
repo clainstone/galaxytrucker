@@ -19,7 +19,7 @@ public class StardustTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        String nextPlayer = game.getFlightBoard().getPreviousPlayer(playerInTurn.getNickname());
+        String nextPlayer =getPreviousPlayer(playerInTurn.getNickname());
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
 
@@ -40,7 +40,7 @@ public class StardustTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        String lastPlayer = game.getFlightBoard().getLastPlayer();
+        String lastPlayer = getLastPlayer();
         playerInTurn = game.getPlayerByNickname(lastPlayer);
 
         MessageBean messageBean = new MessageBean();

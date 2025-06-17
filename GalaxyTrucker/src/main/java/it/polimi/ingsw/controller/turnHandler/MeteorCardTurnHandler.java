@@ -70,7 +70,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
 
             coreFunction();
         } else {
-            String playerInTurnNick = game.getFlightBoard().getFirstPlayer();
+            String playerInTurnNick = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
 
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ROLL_DICE);
@@ -80,7 +80,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
             Meteor meteor = meteorList.get(meteorIndex);
 
             MessageBean messageBean1 = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex), messageBean1, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex), messageBean1);
             send(messageBean1);
 
             int coordinate = 0;
