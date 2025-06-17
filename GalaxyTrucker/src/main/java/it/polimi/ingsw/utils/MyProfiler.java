@@ -26,7 +26,7 @@ public class MyProfiler {
     public void setCommandId(int commandId, CommandName commandName) {
         this.commandId = commandId;
         this.commandName = commandName;
-        startTime = System.currentTimeMillis();
+        startTime = System.nanoTime();
     }
 
     /**
@@ -37,7 +37,7 @@ public class MyProfiler {
     public void profile(Integer commandId) {
         if (commandId != null && commandId == this.commandId) {
             long endTime = System.currentTimeMillis();
-            logger.info("Command {} executed in {} ms", commandName, endTime - startTime);
+            logger.info("Command {} executed in {} ms", commandName, (endTime - startTime)*1000000);
         }
     }
 

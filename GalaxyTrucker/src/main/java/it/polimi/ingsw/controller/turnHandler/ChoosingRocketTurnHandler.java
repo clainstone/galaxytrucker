@@ -74,21 +74,21 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
      */
     private void addRocketColors() {
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
-            ArrayList<RocketColor> rocketColors = new ArrayList<>();
-            rocketColors.add(RocketColor.BLUE);
-            rocketColors.add(RocketColor.RED);
-            rocketColors.add(RocketColor.YELLOW);
-            rocketColors.add(RocketColor.GREEN);
-            gameContextBean.setRemainingRocketColor(rocketColors);
-        }
+
+        ArrayList<RocketColor> rocketColors = new ArrayList<>();
+        rocketColors.add(RocketColor.BLUE);
+        rocketColors.add(RocketColor.RED);
+        rocketColors.add(RocketColor.YELLOW);
+        rocketColors.add(RocketColor.GREEN);
+        gameContextBean.setRemainingRocketColor(rocketColors);
+
     }
 
     private void setSomeoneSaidStart() {
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
-            gameContextBean.setSomeoneSaidStart(false);
-        }
+
+        gameContextBean.setSomeoneSaidStart(false);
+
     }
 
 

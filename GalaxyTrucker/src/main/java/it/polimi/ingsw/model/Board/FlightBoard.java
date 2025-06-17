@@ -99,7 +99,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     }
 
     @Override
-    public synchronized FlightBoard clone() {
+    public FlightBoard clone() {
 
         //Converts this class to the DTO serializable version
         toDTO();
@@ -124,7 +124,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     }
 
     @Override
-    public synchronized void toDTO() {
+    public void toDTO() {
         if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
         if (secondDeck != null) secondDeckDTO = secondDeck.getDTO();
         if (thirdDeck != null) thirdDeckDTO = thirdDeck.getDTO();
@@ -181,7 +181,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return the current value of the dice as an integer
      */
     @JsonIgnore
-    public synchronized int getDiceValue() {
+    public int getDiceValue() {
         return dice.getCurrValue();
     }
 
@@ -189,7 +189,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * Rolls the dice associated with the FlightBoard.
      * This initiates a roll action on the dice object, updating its current state.
      */
-    public synchronized void rollDice() {
+    public void rollDice() {
         dice.rollDice();
     }
 
@@ -272,7 +272,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *                       and so on...
      * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
      */
-    public synchronized void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
+    public void setStartingPos(Player player, int positionChosen) throws AlreadyTakenPositionException, InvalidIndexException {
         if (!(positionChosen > 0 && positionChosen <= game.getActivePlayerList().size())) {
             throw new InvalidIndexException("Invalid attribute");
         }
@@ -287,7 +287,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @param playerNick the nickname of the player whose position needs to be updated
      * @param pos        the number of steps to move the player forward or backward in the flight route
      */
-    public synchronized void addPlayerPos(String playerNick, int pos) {
+    public void addPlayerPos(String playerNick, int pos) {
         flightRoute.addPlayerPos(playerNick, pos);
     }
 
@@ -300,12 +300,12 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * or 0 if the player does not exist in the list
      */
     @JsonIgnore
-    public synchronized int getPlayerPosition(String nick) {
+    public int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
     }
 
 
-    public synchronized List<String> getPlayersOrderNicknameList(){
+    public List<String> getPlayersOrderNicknameList(){
         return flightRoute.getPlayersOrderNicknameList();
     }
 
@@ -321,7 +321,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         else return LEVELTWODECKSIZE;
     }
 
-    public synchronized boolean checkDoubled(Player player) {
+    public boolean checkDoubled(Player player) {
         return flightRoute.checkDoubled(player.getNickname());
     }
 
@@ -332,7 +332,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @param index the position in the pool of uncovered tiles of the ShipComponent to be removed
      * @throws IndexOutOfBoundsException if the index position given is bigger than the number of tiles present in the pool of uncovered tiles
      */
-    public synchronized ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
+    public ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
         return componentPool.removeUncoveredComponent(index);
     }
 
@@ -342,7 +342,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return the {@link ShipComponent} that was removed from the pool of covered tiles
      * @throws EmptyComponentPoolException if there are no components available in the covered tiles pool
      */
-    public synchronized ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException {
+    public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException {
         return componentPool.uncoverCoveredComponent();
     }
 
@@ -351,7 +351,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *
      * @param tile the {@link ShipComponent} to be added to the uncovered tiles pool
      */
-    public synchronized void addUncoveredTile(ShipComponent tile) {
+    public void addUncoveredTile(ShipComponent tile) {
         componentPool.addUncoveredTile(tile);
     }
 
@@ -362,7 +362,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return The {@link ShipComponent} representing the starter cabin of the specified color.
      * @throws RuntimeException if a cabin of the specified color is not found.
      */
-    public synchronized ShipComponent removeAndGetStarterCabin(RocketColor color){
+    public ShipComponent removeAndGetStarterCabin(RocketColor color){
         return componentPool.removeAndGetStarterCabin(color);
     }
 
@@ -372,7 +372,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      *
      * @param nick the nickname of the player to be removed
      */
-    public synchronized void removePlayer(String nick) {
+    public void removePlayer(String nick) {
         flightRoute.removePlayer(nick);
     }
 

@@ -90,7 +90,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
         FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy so it will continue to attack other players");
         FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
-        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f.1 fire power");
+        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f1.f fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
         FORMATTED_TEMPLATES.put(EventType.GAINED_FLIGHT_DAYS, "gained %d flight days");
 

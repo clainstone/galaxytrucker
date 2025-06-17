@@ -47,7 +47,9 @@ public abstract class TurnHandler {
     Runnable runnable1 = new Runnable() {
         @Override
         public void run() {
-            handle();
+            synchronized (gameController.getGame()) {
+                handle();
+            }
         }
     };
     /**
@@ -58,8 +60,9 @@ public abstract class TurnHandler {
     Runnable runnable2 = new Runnable() {
         @Override
         public void run() {
-            start();
-            logger.debug("Running start method of a Turnhandler");
+            synchronized (gameController.getBarrier()) {
+                start();
+            }
         }
 
     };

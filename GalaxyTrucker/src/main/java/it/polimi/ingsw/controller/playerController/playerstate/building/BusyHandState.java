@@ -1,6 +1,8 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -16,8 +18,6 @@ import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 import java.util.ArrayList;
 import java.util.Optional;
@@ -189,50 +189,50 @@ public class BusyHandState extends PlayerState {
 
         Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
 
-            //If the player is effectively holding a deck
-            if (heldDeck.isPresent()) {
 
-                //If the player is holding the first deck
-                if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
-                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
-                    gameContextBean.setFirstDeckHolder(null);
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPlayer(getPlayer());
-                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "first"), messageBean);
-                    sendMessage(null);
-                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+        //If the player is effectively holding a deck
+        if (heldDeck.isPresent()) {
 
-                }
-                //If the player is holding the second deck
-                else if (gameContextBean.getSecondDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
-                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
-                    gameContextBean.setSecondDeckHolder(null);
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPlayer(getPlayer());
-                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "second"), messageBean);
-                    sendMessage(null);
-                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                }
-                //If the player is holding the third deck
-                else if (gameContextBean.getThirdDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
-                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
-                    gameContextBean.setThirdDeckHolder(null);
-                    messageBean.setGameContextBean(gameContextBean);
-                    messageBean.setPlayer(getPlayer());
-                    registerEvent(LogUtils.get(EventType.DISCARD_DECK, "third"), messageBean);
-                    sendMessage(null);
-                    playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
-                } else {
-                    logger.error("Illegal behavior");
-                }
-            } else {
-                game.setPlayer(mementoPlayer);
-                game.setGameContextBean(mementoGameContextBean);
-                sendErrorMessage("You don't have a deck in your hand");
+            //If the player is holding the first deck
+            if (gameContextBean.getFirstDeckHolder() != null && gameContextBean.getFirstDeckHolder().equals(getPlayer().getNickname())) {
+                getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                gameContextBean.setFirstDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
+                messageBean.setPlayer(getPlayer());
+                registerEvent(LogUtils.get(EventType.DISCARD_DECK, "first"), messageBean);
+                sendMessage(null);
+                playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+
             }
+            //If the player is holding the second deck
+            else if (gameContextBean.getSecondDeckHolder() != null && gameContextBean.getSecondDeckHolder().equals(getPlayer().getNickname())) {
+                getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                gameContextBean.setSecondDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
+                messageBean.setPlayer(getPlayer());
+                registerEvent(LogUtils.get(EventType.DISCARD_DECK, "second"), messageBean);
+                sendMessage(null);
+                playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+            }
+            //If the player is holding the third deck
+            else if (gameContextBean.getThirdDeckHolder() != null && gameContextBean.getThirdDeckHolder().equals(getPlayer().getNickname())) {
+                getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+                gameContextBean.setThirdDeckHolder(null);
+                messageBean.setGameContextBean(gameContextBean);
+                messageBean.setPlayer(getPlayer());
+                registerEvent(LogUtils.get(EventType.DISCARD_DECK, "third"), messageBean);
+                sendMessage(null);
+                playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
+            } else {
+                logger.error("Illegal behavior");
+            }
+        } else {
+            game.setPlayer(mementoPlayer);
+            game.setGameContextBean(mementoGameContextBean);
+            sendErrorMessage("You don't have a deck in your hand");
         }
+
     }
 
     /**
@@ -244,32 +244,32 @@ public class BusyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         Optional<ShipComponent> heldTile = getPlayer().getPlayerHand().getCurrentTile();
         Optional<SmallDeck> heldDeck = getPlayer().getPlayerHand().getWatchedSmallDeck();
-        synchronized (gameContextBean) {
 
-            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                //If the player is holding a tile, he puts it back in his ship discard area.
-                if (heldTile.isPresent()) {
-                    getPlayer().getShip().getShipDiscart().addComponent(heldTile.get());
-                    getPlayer().getPlayerHand().setCurrentTile(null);
-                }
 
-                //If the player is holding a deck, he puts it back on the flight board.
-                if (heldDeck.isPresent()) {
-                    getPlayer().getPlayerHand().setWatchedSmallDeck(null);
-                }
-                gameContextBean.setFirstDeckHolder(null);
-                gameContextBean.setSecondDeckHolder(null);
-                gameContextBean.setThirdDeckHolder(null);
-                messageBean.setGameContextBean(gameContextBean);
-                messageBean.setPlayer(getPlayer());
-
-                //Registers the event and sends an ack message
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
-                playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
-            } else {
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
+        if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+            //If the player is holding a tile, he puts it back in his ship discard area.
+            if (heldTile.isPresent()) {
+                getPlayer().getShip().getShipDiscart().addComponent(heldTile.get());
+                getPlayer().getPlayerHand().setCurrentTile(null);
             }
+
+            //If the player is holding a deck, he puts it back on the flight board.
+            if (heldDeck.isPresent()) {
+                getPlayer().getPlayerHand().setWatchedSmallDeck(null);
+            }
+            gameContextBean.setFirstDeckHolder(null);
+            gameContextBean.setSecondDeckHolder(null);
+            gameContextBean.setThirdDeckHolder(null);
+            messageBean.setGameContextBean(gameContextBean);
+            messageBean.setPlayer(getPlayer());
+
+            //Registers the event and sends an ack message
+            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
+            playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
+        } else {
+            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
         }
+
     }
 
     @Override

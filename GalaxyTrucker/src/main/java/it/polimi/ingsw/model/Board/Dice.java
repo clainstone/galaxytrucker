@@ -45,7 +45,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
      * to update their values to a random number between 1 and 6 (inclusive).
      */
     @JsonProperty("currValue")
-    public synchronized void rollDice() {
+    public void rollDice() {
         firstDice.roll();
         secondDice.roll();
     }
@@ -55,7 +55,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
      *
      * @return the current value of the dice as an integer
      */
-    public synchronized int getCurrValue() {
+    public int getCurrValue() {
         return firstDice.getValue() + secondDice.getValue();
     }
 

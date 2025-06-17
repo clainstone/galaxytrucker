@@ -1,6 +1,8 @@
 package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -8,8 +10,6 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 /**
  * The StartState class represents a specific player state within the game's
@@ -35,25 +35,25 @@ public class StartState extends PlayerState {
     /**
      * Handles the "Start Game" command by initiating the start of the game if no one
      * has already started it.
+     *
      * @param inputCommand the input command received
      */
     private void startGameCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
-        synchronized (gameContextBean) {
 
-            //Check if someone has already said start, if not, set the flag to true and send a message to the player
-            boolean someoneSaidStart = game.getGameContextBean().getSomeoneSaidStart();
-            if (!someoneSaidStart) {
-                gameContextBean.setSomeoneSaidStart(true);
-                messageBean.setGameContextBean(gameContextBean);
+        //Check if someone has already said start, if not, set the flag to true and send a message to the player
+        boolean someoneSaidStart = game.getGameContextBean().getSomeoneSaidStart();
+        if (!someoneSaidStart) {
+            gameContextBean.setSomeoneSaidStart(true);
+            messageBean.setGameContextBean(gameContextBean);
 
-                registerEvent(LogUtils.get(EventType.SAYED_START), messageBean);
-                sendMessage(null);
-                handleTurn();
-            } else {
-                sendErrorMessage("Someone already said start");
-            }
+            registerEvent(LogUtils.get(EventType.SAYED_START), messageBean);
+            sendMessage(null);
+            handleTurn();
+        } else {
+            sendErrorMessage("Someone already said start");
         }
+
     }
 
     @Override

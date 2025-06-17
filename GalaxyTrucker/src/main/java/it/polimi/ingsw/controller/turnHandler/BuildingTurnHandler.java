@@ -50,7 +50,7 @@ public class BuildingTurnHandler extends TurnHandler {
         if (!game.getIsTrial()) {
 
 
-            synchronized (gameContextBean) {
+
 
                 //Timer position starts from zero and increase every time it is started.
                 gameContextBean.setCurrentTimerPosition(1);
@@ -60,7 +60,7 @@ public class BuildingTurnHandler extends TurnHandler {
                 gameContextBean.setSecondDeckHolder(null);
                 gameContextBean.setThirdDeckHolder(null);
                 messageBean.setGameContextBean(gameContextBean);
-            }
+
         }
         try {
 

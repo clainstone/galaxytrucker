@@ -1,17 +1,17 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Planet;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 import java.util.HashMap;
 
@@ -63,23 +63,22 @@ public class ChoosingPlanetState extends PlayerState {
             int index = indexExt - 1;
 
             GameContextBean gameContextBean = game.getGameContextBean();
-            synchronized (gameContextBean) {
-                HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
-                if ( planetMap.containsKey(index) && planetMap.get(index) != null) {
-                    getPlayer().setChosenPlanet(planetMap.get(index));
-                    getPlayer().setGoodsToLoad(planetMap.get(index).getGoodsList());
-                    planetMap.put(index, null);
-                    messageBean.setPlayer(getPlayer());
-                    messageBean.setGameContextBean(gameContextBean);
-                    registerEvent(LogUtils.get(EventType.LANDED_ON_PLANET, indexExt), messageBean);
-                    sendMessage(null);
-                    handleTurn();
-                } else {
-                    game.setGameContextBean(mementoBean);
-                    game.setPlayer(mementoPlayer);
-                    sendErrorMessage("You can't land on that planet");
-                }
+            HashMap<Integer, Planet> planetMap = gameContextBean.getRemainingPlanet();
+            if (planetMap.containsKey(index) && planetMap.get(index) != null) {
+                getPlayer().setChosenPlanet(planetMap.get(index));
+                getPlayer().setGoodsToLoad(planetMap.get(index).getGoodsList());
+                planetMap.put(index, null);
+                messageBean.setPlayer(getPlayer());
+                messageBean.setGameContextBean(gameContextBean);
+                registerEvent(LogUtils.get(EventType.LANDED_ON_PLANET, indexExt), messageBean);
+                sendMessage(null);
+                handleTurn();
+            } else {
+                game.setGameContextBean(mementoBean);
+                game.setPlayer(mementoPlayer);
+                sendErrorMessage("You can't land on that planet");
             }
+
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);

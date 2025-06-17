@@ -89,6 +89,7 @@ public class SlaversTurnHandler extends TurnHandler {
 
             //Removes all crew members from the ship
             playerInTurn.getShip().removeAllCrewMembers();
+            playerInTurn.setCrewMembersToBeRemoved(0);
 
             MessageBean messageBean = new MessageBean();
             messageBean.setPlayer(playerInTurn);

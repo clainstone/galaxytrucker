@@ -1,6 +1,8 @@
 package it.polimi.ingsw.controller.playerController.playerstate.start;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -11,8 +13,6 @@ import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 import java.util.ArrayList;
 
@@ -40,43 +40,43 @@ public class ChoosingRocketState extends PlayerState {
     @Override
     protected void automaticAction() {
 
-        synchronized (game.getGameContextBean()){
-            ArrayList<RocketColor> remainingRocketColor = game.getGameContextBean().getRemainingRocketColor();
-            if(!remainingRocketColor.isEmpty()){
 
-                //Chooses the first rocket color that is free
-                RocketColor rocketColor = remainingRocketColor.get(0);
+        ArrayList<RocketColor> remainingRocketColor = game.getGameContextBean().getRemainingRocketColor();
+        if (!remainingRocketColor.isEmpty()) {
 
-                remainingRocketColor.remove(rocketColor);
-                messageBean.setGameContextBean(game.getGameContextBean());
+            //Chooses the first rocket color that is free
+            RocketColor rocketColor = remainingRocketColor.get(0);
 
-                //Sets the rocket color in Player class
-                Player player = getPlayer();
-                player.setRocketColor(rocketColor);
+            remainingRocketColor.remove(rocketColor);
+            messageBean.setGameContextBean(game.getGameContextBean());
 
-                //Assign the corresponding cabin, given the rocket color chosen
-                ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
+            //Sets the rocket color in Player class
+            Player player = getPlayer();
+            player.setRocketColor(rocketColor);
 
-                //Adds that cabin to the center of the ship.
-                getPlayer().getShip().addComponentToCenter(starterCabin);
+            //Assign the corresponding cabin, given the rocket color chosen
+            ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
 
-                messageBean.setPlayer(player);
-                //Registers the event of choosing the rocket color
-                registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
-                sendMessage(null);
-                handleTurn();
-            }
-            else {
-                logger.error("No remaining rocket color");
-                throw new RuntimeException("No remaining rocket color");
-            }
+            //Adds that cabin to the center of the ship.
+            getPlayer().getShip().addComponentToCenter(starterCabin);
+
+            messageBean.setPlayer(player);
+            //Registers the event of choosing the rocket color
+            registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
+            sendMessage(null);
+            handleTurn();
+        } else {
+            logger.error("No remaining rocket color");
+            throw new RuntimeException("No remaining rocket color");
         }
+
 
     }
 
     /**
      * Handles the player's rocket selection process by validating the input color
      * and assigning it to the player if available.
+     *
      * @param inputCommand the command object containing details about the player's
      *                     input, including the rocket color
      */
@@ -91,43 +91,42 @@ public class ChoosingRocketState extends PlayerState {
 
 
             GameContextBean gameContextBean = game.getGameContextBean();
-            synchronized (gameContextBean) {
 
-                //Queries the gameContextBean to see if the rocket color is available
-                if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
+            //Queries the gameContextBean to see if the rocket color is available
+            if (gameContextBean.getRemainingRocketColor().contains(rocketColor)) {
 
-                    //If the color is available, remove it from the list of remaining colors and assign it to the player
-                    gameContextBean.getRemainingRocketColor().remove(rocketColor);
-                    messageBean.setGameContextBean(gameContextBean);
+                //If the color is available, remove it from the list of remaining colors and assign it to the player
+                gameContextBean.getRemainingRocketColor().remove(rocketColor);
+                messageBean.setGameContextBean(gameContextBean);
 
-                    //Sets the rocket color in Player class
-                    Player player = getPlayer();
-                    player.setRocketColor(rocketColor);
+                //Sets the rocket color in Player class
+                Player player = getPlayer();
+                player.setRocketColor(rocketColor);
 
-                    //Assign the corresponding cabin, given the rocket color chosen
-                    ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
+                //Assign the corresponding cabin, given the rocket color chosen
+                ShipComponent starterCabin = game.getFlightBoard().removeAndGetStarterCabin(rocketColor);
 
-                    //Adds that cabin to the center of the ship.
-                    getPlayer().getShip().addComponentToCenter(starterCabin);
+                //Adds that cabin to the center of the ship.
+                getPlayer().getShip().addComponentToCenter(starterCabin);
 
-                    messageBean.setPlayer(player);
+                messageBean.setPlayer(player);
 
-                    //Registers the event of choosing the rocket color
-                    registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
-                    sendMessage(null);
-                    handleTurn();
-                } else {
-                    game.setGameContextBean(mementoBean);
-                    game.setPlayer(mementoPlayer);
-                    sendErrorMessage("This rocket has already been taken, try again");
-                }
-
+                //Registers the event of choosing the rocket color
+                registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
+                sendMessage(null);
+                handleTurn();
+            } else {
+                game.setGameContextBean(mementoBean);
+                game.setPlayer(mementoPlayer);
+                sendErrorMessage("This rocket has already been taken, try again");
             }
+
+
         } catch (IllegalArgumentException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);
             sendErrorMessage("This rocket color does not exist, try again");
-        }catch(IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid rocket color");

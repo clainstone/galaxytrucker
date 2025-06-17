@@ -72,16 +72,16 @@ public class PlanetCardTurnHandler extends TurnHandler {
             p.setChosenPlanet(null);
             p.setGoodsToLoad(null);
         }
-        synchronized (gameContextBean) {
-            //Adds card planets to the GameContextBean
-            HashMap<Integer, Planet> remainingPlanet = new HashMap<>();
-            int i = 0;
-            for (Planet planet : planetList) {
-                remainingPlanet.put(i, planet);
-                i++;
-            }
-            gameContextBean.setRemainingPlanet(remainingPlanet);
+
+        //Adds card planets to the GameContextBean
+        HashMap<Integer, Planet> remainingPlanet = new HashMap<>();
+        int i = 0;
+        for (Planet planet : planetList) {
+            remainingPlanet.put(i, planet);
+            i++;
         }
+        gameContextBean.setRemainingPlanet(remainingPlanet);
+
     }
 
     /**
