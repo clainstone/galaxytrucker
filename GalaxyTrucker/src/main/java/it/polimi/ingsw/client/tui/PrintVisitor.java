@@ -260,7 +260,7 @@ public class PrintVisitor {
                 attributesBuilder.append(secondPenalty.getShotsList().size() + " shots incoming");
                 break;
             case GOODS:
-                attributesBuilder.append(firstPenalty.getLostItems().get() + " goods lost");
+                attributesBuilder.append(secondPenalty.getLostItems().get() + " goods lost");
                 break;
         }
         attributes.add(attributesBuilder.toString());
@@ -361,7 +361,7 @@ public class PrintVisitor {
                 attributesBuilder.append(thirdPenalty.getShotsList().size() + " shots incoming");
                 break;
             case GOODS:
-                attributesBuilder.append(firstPenalty.getLostItems().get() + " goods lost");
+                attributesBuilder.append(thirdPenalty.getLostItems().get() + " goods lost");
                 break;
         }
         attributes.add(attributesBuilder.toString());
