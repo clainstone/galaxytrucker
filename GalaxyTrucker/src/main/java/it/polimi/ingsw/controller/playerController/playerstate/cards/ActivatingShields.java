@@ -107,7 +107,7 @@ public class ActivatingShields extends PlayerState {
         ArrayList<Direction> protectedDirections = getPlayer().getShip().calcShieldProtectedDirection();
         if (protectedDirections.contains(shotDirection)) {
             messageBean.setPlayer(getPlayer());
-            registerEvent(LogUtils.get(EventType.MISSED_SHOT, "shot", shotCoordinate, shotDirection), messageBean);
+            registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was protected by a shield"), messageBean);
             sendMessage("Your shield worked correctly, the shot didn't hit you");
             handleTurn();
         } else {

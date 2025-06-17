@@ -105,6 +105,9 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
                 send(messageBean);
             }
+            else{
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.WAIT);
+            }
             //Go to the phase where all losers will be hit by shots
             handleFiringPhase();
         } else if (firePower == requiredCannonStrength) {
@@ -285,7 +288,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
                 player.setShotsCoordinate(coordinate);
 
                 MessageBean messageBean4 = new MessageBean();
-                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
+                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, player.getNickname());
                 send(messageBean4);
 
                 activatingPlayers++;
@@ -295,7 +298,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
         } else {
             //The player is safe because the shot missed his ship
             MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, player.getNickname());
             send(messageBean);
         }
     }

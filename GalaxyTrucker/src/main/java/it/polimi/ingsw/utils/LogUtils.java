@@ -81,10 +81,10 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with %d index");
         FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
-        FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by the %s");
+        FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by a %s");
         FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any connected cabin in his ship");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with %d index");
-        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to shot %s");
+        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to a shot %s");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_ENGINE_POWER, "declared %d engine power");
         FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because declared 0 engine power");
         FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
