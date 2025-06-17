@@ -997,12 +997,21 @@ public class DrawTUI {
      */
     private String printFlightBoardPlayerDescription(LightPlayer lightPlayer, FlightRoute flightroute, String callerName) {
         String playerName = lightPlayer.getPlayerName();
-        int callerPosition = flightroute.getPlayerActualPosition(callerName);
-        int callerRelativePosition = flightroute.getPlayerPosition(callerName);
+        String referencePlayerName;
+
+        if(isPlayerActive(callerName)) {
+            referencePlayerName = callerName;
+        } else {
+            //SE IL CHIAMANTE E' FUORI DALLA PARTITA, USO COME RIFERIMENTO IL PRIMO GIOCATORE SULLA ROTTA
+            referencePlayerName = flightroute.getPlayersOrderList().get(0).getPlayerName();
+        }
+
+        int referencePosition = flightroute.getPlayerActualPosition(referencePlayerName);
+        int referenceRelativePosition = flightroute.getPlayerPosition(referencePlayerName);
         int playerPosition = lightPlayer.getPlayerPos();
         int playerRelativePosition = flightroute.getPlayerPosition(playerName);
-        int distanceFromCaller = playerPosition - callerPosition;
-        int playerRelativePositionFromCaller = playerRelativePosition - callerRelativePosition; //se positivo, il player è dietro al caller, se negativo è avanti
+        int distanceFromReference = playerPosition - referencePosition;
+        int playerRelativePositionFromReference = playerRelativePosition - referenceRelativePosition; //se positivo, il player è dietro al caller, se negativo è avanti
         int maxSpaceForDescriptionLine = 19;
         StringBuilder descriptionBuilder = new StringBuilder();
         int currentLineLength;
@@ -1033,7 +1042,7 @@ public class DrawTUI {
         }
         descriptionBuilder.append(NEWLINE);
 
-        if (playerRelativePositionFromCaller == 0) {
+        if (playerRelativePositionFromReference == 0 && playerName.equals(callerName)) {
             //Sono sicuro che il player attuale è il caller, quindi ho da stampare una sola riga
             spaceAvailable = maxSpaceForDescriptionLine - 3;
 
@@ -1052,7 +1061,27 @@ public class DrawTUI {
                 descriptionBuilder.append(SPACE);
             }
             descriptionBuilder.append(NEWLINE);
-        } else if (playerRelativePositionFromCaller > 0) {
+        } else if(playerRelativePositionFromReference == 0 && !playerName.equals(callerName)) {
+            //Sono sicuro che il chiamante non stia giocando, e che il giocatore attuale sia il punto di riferimento
+            spaceAvailable = maxSpaceForDescriptionLine - 14;
+
+            //passo alla terza riga
+            for (int i = 0; i < spaceAvailable / 2; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append("Your reference");
+            for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+
+            //faccio la quarta riga vuota
+            for (int i = 0; i < maxSpaceForDescriptionLine; i++) {
+                descriptionBuilder.append(SPACE);
+            }
+            descriptionBuilder.append(NEWLINE);
+
+        } else if (playerRelativePositionFromReference > 0) {
             //il player attuale si trova indietro rispetto al caller
 
             //passo alla terza riga
@@ -1061,7 +1090,7 @@ public class DrawTUI {
             for (int i = 0; i < spaceAvailable / 2; i++) {
                 descriptionBuilder.append(SPACE);
             }
-            descriptionBuilder.append(playerRelativePositionFromCaller).append(" position behind");
+            descriptionBuilder.append(playerRelativePositionFromReference).append(" position behind");
             for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
                 descriptionBuilder.append(SPACE);
             }
@@ -1073,7 +1102,7 @@ public class DrawTUI {
             for (int i = 0; i < spaceAvailable / 2; i++) {
                 descriptionBuilder.append(SPACE);
             }
-            descriptionBuilder.append("Distance: ").append(distanceFromCaller);
+            descriptionBuilder.append("Distance: ").append(distanceFromReference);
             for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
                 descriptionBuilder.append(SPACE);
             }
@@ -1087,7 +1116,7 @@ public class DrawTUI {
             for (int i = 0; i < spaceAvailable / 2; i++) {
                 descriptionBuilder.append(SPACE);
             }
-            descriptionBuilder.append(playerRelativePositionFromCaller * (-1)).append(" position ahead");
+            descriptionBuilder.append(playerRelativePositionFromReference * (-1)).append(" position ahead");
             for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
                 descriptionBuilder.append(SPACE);
             }
@@ -1099,7 +1128,7 @@ public class DrawTUI {
             for (int i = 0; i < spaceAvailable / 2; i++) {
                 descriptionBuilder.append(SPACE);
             }
-            descriptionBuilder.append("Distance: ").append(distanceFromCaller);
+            descriptionBuilder.append("Distance: ").append(distanceFromReference);
             for (int i = 0; i < spaceAvailable - (spaceAvailable / 2); i++) {
                 descriptionBuilder.append(SPACE);
             }
@@ -3158,7 +3187,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * @return the length of the longest <code>ArrayList</code> in the <code>lines</code> argument
      * @author Alessandro
      */
-    private static int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
+    private int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
         int longestLine = 0;
         for (ArrayList<String> line : lines) {
             if (line.size() > longestLine) {
@@ -3166,5 +3195,27 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
             }
         }
         return longestLine;
+    }
+
+    /**
+     * Determines whether the specific {@link Player} is currently active in the {@link it.polimi.ingsw.model.Game.Game}.
+     *
+     * @param playerName the nickname of the <code>Player</code> that needs to be checked
+     * @return a <code>boolean</code> that answers the question "is this player active?"
+     */
+    private boolean isPlayerActive(String playerName) {
+        try {
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in checking playerStatus");
+        }
     }
 }
