@@ -23,11 +23,10 @@ import java.util.NoSuchElementException;
  */
 public class RemovingBatteriesState extends PlayerState {
 
-    private int batteriesToRemove;
+
 
     public RemovingBatteriesState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-        this.batteriesToRemove = getPlayer().getBatteryToBeRemoved();
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
@@ -41,7 +40,7 @@ public class RemovingBatteriesState extends PlayerState {
     @Override
     protected void automaticAction() {
         //Removes random batteries from the ship.
-       ArrayList<Coordinates> batteryRemoved = getPlayer().getShip().removeBatteries(batteriesToRemove);
+       ArrayList<Coordinates> batteryRemoved = getPlayer().getShip().removeBatteries(getPlayer().getBatteryToBeRemoved());
 
        for(Coordinates coordinates : batteryRemoved){
            registerEvent(LogUtils.get(EventType.REMOVE_BATTERY, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
@@ -76,16 +75,15 @@ public class RemovingBatteriesState extends PlayerState {
             getPlayer().decreaseBatteryToBeRemoved();
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt), messageBean);
-            if(batteriesToRemove == 0){
+            if(getPlayer().getBatteryToBeRemoved() == 0){
                 registerEvent(LogUtils.get(EventType.STOP, "removing batteries"), messageBean);
                 sendMessage("You " + LogUtils.get(EventType.STOP, "removing batteries"));
                 handleTurn();
             }
-            else if(batteriesToRemove < 0){
+            else if(getPlayer().getBatteryToBeRemoved() < 0){
                 logger.error("Crew members cannot be negative");
             }
             else{
-                game.setPlayer(memento);
                 sendMessage("You " + LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt));
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {

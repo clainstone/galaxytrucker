@@ -156,7 +156,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             playerInTurn = lessMetricPlayer(Criterion.FIREPOWER);
 
             registerEvent(LogUtils.get(EventType.PLAYER_CRITERION_WINNER, currentCriterion), messageBean, playerInTurn.getNickname());
-
+            send(messageBean);
             //Steps forward to penalty apply
             nextPenaltyLogic();
         }

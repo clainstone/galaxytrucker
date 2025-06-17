@@ -71,4 +71,9 @@ public class Penalty  {
                 shotsList.equals(penalty.shotsList);
     }
 
+    @Override
+    public String toString() {
+        return type.toString();
+    }
+
 }

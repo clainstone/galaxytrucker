@@ -1291,7 +1291,7 @@ class FragmentationChecker implements Serializable {
                     ShipComponent component = opt.get();
 
                     if (!foundComponents.contains(component.getCoordinates())) {
-                        radix = new Node(component, NodeColor.WHITE);
+                        radix = getNodeOrCreate(component);
                         search();
                         ArrayList<Coordinates> foundCoordinates = new ArrayList<>();
                         for (Node node : blackNodes) {
