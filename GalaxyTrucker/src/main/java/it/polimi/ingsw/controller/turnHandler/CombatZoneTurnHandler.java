@@ -322,10 +322,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
             shotsList = currentPenalty.getShotsList();
             shotIndex = 0;
         }
-        rollDice(playerInTurn);
-        int result = game.getFlightBoard().getDiceValue();
-        while (shotIndex < shotsList.size()) {
 
+        while (shotIndex < shotsList.size()) {
+            rollDice(playerInTurn);
+            int result = game.getFlightBoard().getDiceValue();
             int coordinate = 0;
 
             //Gets the shots
