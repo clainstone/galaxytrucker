@@ -42,7 +42,7 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.DEFEATED, drawTUI::printDefeated);
         grantStateDefaultCommand(PlayerStateName.POPULATING_SHIP, drawTUI::printShip);
         grantStateDefaultCommand(PlayerStateName.BUILDING_SHIP_FIX, drawTUI::printShip);
-        //grantStateDefaultCommand(PlayerStateName.PLACING_ROCKET, drawTUI::printFlightBoard);
+        grantStateDefaultCommand(PlayerStateName.PLACING_ROCKET, drawTUI::printFlightBoard);
         grantStateDefaultCommand(PlayerStateName.END, drawTUI::printEnd);
         grantStateDefaultCommand(PlayerStateName.TURN_CARD, drawTUI::printDeckTop);
         grantStateDefaultCommand(PlayerStateName.CHOOSING_PLANET, drawTUI::printCurrentCard);

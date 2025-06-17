@@ -647,6 +647,8 @@ public class DrawTUI {
         return builder.toString();
     }
 
+
+
     /**
      * Creates a visual representation (in text form) of the {@link it.polimi.ingsw.model.Board.FlightBoard}.
      * In case not all the {@link Player}s have already positioned their rocket in one of the starting spots,
@@ -656,7 +658,7 @@ public class DrawTUI {
      * @return a singular <code>String</code>, representing the useful parts of the {@link it.polimi.ingsw.model.Board.FlightBoard}
      * @author Daniele Panza
      */
-    public String printFlightBoard(String attributes) {
+    String printFlightBoard(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             try {
                 FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
@@ -1055,7 +1057,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>ShipComponents</code>
      * @author Daniele Panza
      */
-    public String printUncoveredTiles(String attributes) {
+    String printUncoveredTiles(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             StringBuilder[] output = new StringBuilder[5];
             StringBuilder finalOutput = new StringBuilder();
@@ -1154,7 +1156,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Card</code>'s back
      * @author Daniele Panza
      */
-    public String printDeckTop(String attributes) {
+    String printDeckTop(String attributes) {
         try {
             Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
             Card topCard;
@@ -1220,7 +1222,7 @@ public class DrawTUI {
      * @return a singular String, representing the face of the Dice
      * @author Daniele Panza
      */
-    public String printDice(int value) {
+    String printDice(int value) {
         switch (value) {
             case 1:
                 return " _____________" + NEWLINE +
@@ -1321,7 +1323,7 @@ public class DrawTUI {
      * @return a singular String, representing the entire ship desired
      * @author Daniele Panza
      */
-    public String printShip(String attributes) {
+    String printShip(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             String playerName;
 
@@ -1570,7 +1572,7 @@ public class DrawTUI {
      * or an error message, in case the caller's <code>PlayerHand</code> is empty
      * @author Daniele Panza
      */
-    public String printHand(String attributes) {
+    String printHand(String attributes) {
         try {
             String callerName = TUIClientController.getInstance().getNickname();
             ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
@@ -1599,7 +1601,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Card</code>
      * @author Daniele Panza
      */
-    private String printSpecificCard(Card cardToBePrinted) {
+    String printSpecificCard(Card cardToBePrinted) {
         PrintVisitor printVisitor = new PrintVisitor();
         int maxLineLength = 0;
         StringBuilder finalOutput = new StringBuilder();
@@ -1812,7 +1814,7 @@ public class DrawTUI {
      * @return a singular String, representing the <code>Card</code> currently being played
      * @author Daniele Panza
      */
-    public String printCurrentCard(String attributes) {
+    String printCurrentCard(String attributes) {
         if(LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
             try {
                 Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
@@ -1831,7 +1833,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>Deck</code> as a group of {@link Card}
      * @author Daniele Panza
      */
-    private String printHandCards(Deck deckToBePrinted) {
+    String printHandCards(Deck deckToBePrinted) {
         ArrayList<ArrayList<String>> cards = new ArrayList<>();
         ArrayList<Integer> maxLineLengths = new ArrayList<>();
         ArrayList<Integer> maxCardHeights = new ArrayList<>();
@@ -1885,7 +1887,7 @@ public class DrawTUI {
      * @return a singular String, representing the desired <code>ShipComponent</code>
      * @author Daniele Panza
      */
-    private String printComponent(ShipComponent component) {
+    String printComponent(ShipComponent component) {
         StringBuilder finalOutput = new StringBuilder();
 
         finalOutput.append(printLine1());
