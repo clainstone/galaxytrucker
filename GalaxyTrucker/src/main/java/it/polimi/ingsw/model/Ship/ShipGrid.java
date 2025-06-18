@@ -922,7 +922,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             return null;
         }
 
-        // Set initial coordinates and shifting function based on direction
         Coordinates searchCoordinates;
         java.util.function.Function<Coordinates, Coordinates> shifter;
 
@@ -946,27 +945,22 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             default:
                 return null;
         }
-        try {
-            // Find first legal position
-            while (!isCoordinateLegal(searchCoordinates)) {
-                searchCoordinates = shifter.apply(searchCoordinates);
-                // Avoid infinite loop if we reach a border
-                if (searchCoordinates.getX() < 0 || searchCoordinates.getX() >= WIDTH || searchCoordinates.getY() < 0 || searchCoordinates.getY() >= HEIGHT) {
-                    return null;
-                }
-            }
 
-            // Find first component along trajectory
-            Optional<ShipComponent> component = getComponentAt(searchCoordinates);
-            while (component.isEmpty()) {
-                searchCoordinates = shifter.apply(searchCoordinates);
-                if (!isCoordinateLegal(searchCoordinates)) {
-                    //Hypothesis: no holes in the ship
-                    return null;
+        try {
+            //If reeached ship grid bounds
+            while (searchCoordinates.getX() >= 0 && searchCoordinates.getX() < WIDTH &&
+                    searchCoordinates.getY() >= 0 && searchCoordinates.getY() < HEIGHT) {
+
+                Optional<ShipComponent> component = getComponentAt(searchCoordinates);
+                if (component.isPresent()) {
+                    //if the component is present, is the hit component
+                    return component.get().getCoordinates();
                 }
-                component = getComponentAt(searchCoordinates);
+
+                searchCoordinates = shifter.apply(searchCoordinates);
             }
-            return component.get().getCoordinates();
+            //That direction was empty
+            return null;
         } catch (InvalidIndexException e) {
             return null;
         }
