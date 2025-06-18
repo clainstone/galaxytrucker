@@ -601,15 +601,20 @@ public class DrawTUI {
         cardAndDice.add(transformStringToArray(printDices(null)));
         int maxHeight = findLongestArrayLength(cardAndDice);
 
-
         for(int i = 0; i < maxHeight; i++) {
-
-        }
-
-
-        for (int j = 0; j < subjectHeight; j++) {
             builder.append(SPACE + SPACE);
-            builder.append(subjectAsStrings.get(j));
+            for(int j = 0; j < cardAndDice.size(); j++) {
+                if(i < cardAndDice.get(j).size()) {
+                    builder.append(cardAndDice.get(j).get(i));
+                } else {
+                    int lineLength = findLongestLine(cardAndDice.get(j));
+
+                    for(int k = 0; k < lineLength; k++) {
+                        builder.append(SPACE);
+                    }
+                }
+                builder.append(SPACE + SPACE);
+            }
             builder.append(NEWLINE);
         }
 
@@ -723,15 +728,15 @@ public class DrawTUI {
                     for(int i = 0; i < maxHeight; i++) {
                         for(int j = 0; j < content.size(); j++) {
                             if(i < content.get(j).size()) {
-                                output.append(content.get(j).get(i)).append(SPACE + SPACE);
+                                output.append(content.get(j).get(i));
                             } else {
                                 int lineLength = findLongestLine(content.get(j));
 
                                 for(int k = 0; k < lineLength; k++) {
                                     output.append(SPACE);
                                 }
-                                output.append(SPACE + SPACE);
                             }
+                            output.append(SPACE + SPACE);
                         }
                         output.append(NEWLINE);
                     }
