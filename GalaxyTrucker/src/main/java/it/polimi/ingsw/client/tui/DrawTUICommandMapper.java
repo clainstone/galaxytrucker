@@ -53,7 +53,7 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.REMOVING_CREW, drawTUI::printShipAndCrewToRemove);
         grantStateDefaultCommand(PlayerStateName.FLYING_SHIP_FIX, drawTUI::printShip);
         grantStateDefaultCommand(PlayerStateName.ACTIVATING_SHIELDS, drawTUI::printShipAndCurrentCard);
-        //grantStateDefaultCommand(PlayerStateName.ROLL_DICE, drawTUI:printDice);
+        grantStateDefaultCommand(PlayerStateName.ROLL_DICE, drawTUI::printDices);
         grantStateDefaultCommand(PlayerStateName.CHOOSING_TO_LAND, drawTUI::printCurrentCard);
         grantStateDefaultCommand(PlayerStateName.REMOVING_GOODS, drawTUI::printShipAndGoodsToRemove);
         grantStateDefaultCommand(PlayerStateName.REMOVING_BATTERIES, drawTUI::printShipAndBatteriesToRemove);

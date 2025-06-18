@@ -3,6 +3,8 @@ package it.polimi.ingsw.client.tui;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.Board.ConcreteDice;
+import it.polimi.ingsw.model.Board.Dice;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Board.LightPlayer;
 import it.polimi.ingsw.model.Card.Card;
@@ -1304,51 +1306,83 @@ public class DrawTUI {
     }
 
     /**
+     * Creates a visual representation (in text form) of the faces of the {@link it.polimi.ingsw.model.Game.Game}'s {@link Dice}s.
+     *
+     * @param attributes not used
+     * @return a singular String, representing the face of the two <code>Dice</code>s
+     * @author Daniele Panza
+     */
+    String printDices(String attributes) {
+        try {
+            Dice dice = LocalModel.getInstance().getGame().getFlightBoard().getDice();
+            ConcreteDice firstDice = dice.getFirstDice();
+            ConcreteDice secondDice = dice.getSecondDice();
+            StringBuilder output = new StringBuilder();
+            ArrayList<ArrayList<String>> dices = new ArrayList<>();
+
+            dices.add(transformStringToArray(printSingleDice(firstDice.getValue())));
+            dices.add(transformStringToArray(printSingleDice(secondDice.getValue())));
+
+            for (int i = 0; i < dices.getFirst().size(); i++) {
+                for (int j = 0; j < dices.size(); j++) {
+                    output.append(dices.get(j).get(i)).append(SPACE + SPACE);
+                }
+                output.append(NEWLINE);
+            }
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing dices");
+        }
+    }
+
+    /**
      * Creates a visual representation (in text form) of a face of a Dice.
      *
      * @param value the number that came up on the Dice
      * @return a singular String, representing the face of the Dice
      * @author Daniele Panza
      */
-    String printDice(int value) {
+    private String printSingleDice(int value) {
         switch (value) {
             case 1:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|             |" + NEWLINE +
                         "|      ●      |" + NEWLINE +
                         "|             |" + NEWLINE +
                         "|_____________|" + NEWLINE;
             case 2:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●        |" + NEWLINE +
                         "|             |" + NEWLINE +
                         "|        ●    |" + NEWLINE +
                         "|_____________|" + NEWLINE;
             case 3:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●        |" + NEWLINE +
                         "|      ●      |" + NEWLINE +
                         "|        ●    |" + NEWLINE +
                         "|_____________|" + NEWLINE;
             case 4:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
                         "|_____________|" + NEWLINE;
             case 5:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
                         "|      ●      |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
                         "|_____________|" + NEWLINE;
             case 6:
-                return " _____________" + NEWLINE +
+                return " _____________ " + NEWLINE +
                         "|             |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
                         "|    ●   ●    |" + NEWLINE +
@@ -3202,6 +3236,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      *
      * @param playerName the nickname of the <code>Player</code> that needs to be checked
      * @return a <code>boolean</code> that answers the question "is this player active?"
+     * @author Daniele Panza
      */
     private boolean isPlayerActive(String playerName) {
         try {
