@@ -144,6 +144,8 @@ public class GameController implements Controller {
                     if (numOfConnectedPlayers <= 1) {
                         MessageBean messageBean = new MessageBean(message.getSender());
                         messageBean.setPrompt("The game has been stopped due to insufficient players, wait for a reconnection");
+                        messageBean.setStatusCode(it.polimi.ingsw.beans.StatusCode.BAD_REQUEST);
+                        messageBean.setMessageId(message.getMessageId());
                         sendMessage(messageBean);
                         return;
                     }
