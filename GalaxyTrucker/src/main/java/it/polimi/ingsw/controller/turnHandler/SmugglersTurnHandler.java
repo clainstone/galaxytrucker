@@ -21,6 +21,7 @@ public class SmugglersTurnHandler extends TurnHandler{
     private int lostDays;
     private SmugglersPhase phase;
     private int lostGoods;
+    private boolean rewardNeedsToBeDecided;
 
     public SmugglersTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -30,11 +31,20 @@ public class SmugglersTurnHandler extends TurnHandler{
     protected void handle() {
         //Updates local references
         if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        switch (phase) {
-            case ATTACKING -> handleAttackingPhase();
-            case  LOSE -> nextPlayer();
-            case WIN -> end();
+
+        if(rewardNeedsToBeDecided){
+            rewardNeedsToBeDecided = false;
+            handleWin();
         }
+        else{
+            switch (phase) {
+                case ATTACKING -> handleAttackingPhase();
+                case  LOSE -> nextPlayer();
+                case WIN -> end();
+            }
+        }
+
+
     }
 
     @Override
@@ -152,9 +162,17 @@ public class SmugglersTurnHandler extends TurnHandler{
             registerEvent(LogUtils.get(EventType.WON_AGAINST_ENEMY, "smugglers"), messageBean4, playerInTurn.getNickname() );
             send(messageBean4);
 
+            rewardNeedsToBeDecided = true;
+            handleWin();
+        }
+    }
 
+    private void handleWin(){
+        if(rewardNeedsToBeDecided){
             decideRewardAcceptance(playerInTurn);
-
+            return;
+        }
+        else{
             if(playerInTurn.getAcceptedReward()) {
 
                 game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
@@ -166,7 +184,6 @@ public class SmugglersTurnHandler extends TurnHandler{
 
                 registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
                 registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "load goods"), messageBean, playerInTurn.getNickname());
-
                 send(messageBean);
 
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.MOVING_GOODS);

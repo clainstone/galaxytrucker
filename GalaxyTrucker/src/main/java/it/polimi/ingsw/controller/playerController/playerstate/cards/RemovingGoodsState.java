@@ -27,11 +27,9 @@ import java.util.ArrayList;
  */
 public class RemovingGoodsState extends PlayerState {
 
-    private final ArrayList<Goods> goodsToBeRemoved;
 
     public RemovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
-        goodsToBeRemoved = getPlayer().getMostValuableGoods();
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
@@ -46,7 +44,7 @@ public class RemovingGoodsState extends PlayerState {
     @Override
     protected void automaticAction() {
         //Removes all goods
-        ArrayList<Coordinates> goodsRemoved = getPlayer().getShip().removeGoods(goodsToBeRemoved);
+        ArrayList<Coordinates> goodsRemoved = getPlayer().getShip().removeGoods(getPlayer().getMostValuableGoods());
         for(Coordinates coordinates : goodsRemoved){
             registerEvent(LogUtils.get(EventType.REMOVED_GOOD, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);
         }
@@ -84,13 +82,13 @@ public class RemovingGoodsState extends PlayerState {
                 CargoBay cargoBay = (CargoBay) shipComponent;
                 Goods good = cargoBay.getGood(index);
 
-                if(goodsToBeRemoved.contains(good)){
+                if(getPlayer().getMostValuableGoods().contains(good)){
                     getPlayer().removeGoodToBeRemoved(good);
                     getPlayer().getShip().removeGoodAt(new Coordinates(x,y), index);
                     messageBean.setPlayer(getPlayer());
-                    registerEvent(LogUtils.get(EventType.REMOVED_GOOD, xExt, yExt), messageBean);
+                    registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
                     sendMessage(null);
-                    if(goodsToBeRemoved.isEmpty()){
+                    if(getPlayer().getMostValuableGoods().isEmpty()){
                         registerEvent(LogUtils.get(EventType.STOP, "removing goods"), messageBean);
                         handleTurn();
                     }
