@@ -20,6 +20,7 @@ public class AcceptingRewardState extends PlayerState {
 
     public AcceptingRewardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        getPlayer().setAcceptedReward(false);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
@@ -28,6 +29,18 @@ public class AcceptingRewardState extends PlayerState {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+
+        longWait();
+        //The player decided to not accept the reward
+        getPlayer().setAcceptedReward(false);
+        messageBean.setPlayer(getPlayer());
+        registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
+        sendMessage(null);
+        handleTurn();
     }
 
     /**
@@ -40,7 +53,6 @@ public class AcceptingRewardState extends PlayerState {
     private void acceptRewardCommand(InputCommand inputCommand) {
         Player mementoPlayer = getPlayer().clone();
         try {
-
             //0
             String attribute = inputCommand.getAttributesList().getFirst();
 
@@ -49,13 +61,13 @@ public class AcceptingRewardState extends PlayerState {
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "has accepted the reward"), messageBean);
                 sendMessage(null);
-                gameController.getBarrier().await();
+                handleTurn();
             } else if (attribute.equals("no")) {
                 getPlayer().setAcceptedReward(false);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
                 sendMessage(null);
-                gameController.getBarrier().await();
+                handleTurn();
             } else {
                 game.setPlayer(mementoPlayer);
                 sendErrorMessage("Invalid attributes");
@@ -63,25 +75,8 @@ public class AcceptingRewardState extends PlayerState {
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attribute");
-        } catch (BrokenBarrierException | InterruptedException e) {
-            logger.error(e.getMessage());
-            throw new RuntimeException(e);
         }
     }
 
-    @Override
-    protected void automaticAction() {
 
-        longWait();
-        //The player decided to not accept the reward
-        getPlayer().setAcceptedReward(false);
-        messageBean.setPlayer(getPlayer());
-        registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
-        sendMessage(null);
-        try {
-            gameController.getBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
-    }
 }

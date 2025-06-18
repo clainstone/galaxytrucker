@@ -18,7 +18,6 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(ScoreBoard.class);
 
-    private MyLock lock;
     private int creditsFromCards;
     private int creditsFromSelling;
     private int arrivalOrderBonus;
@@ -34,12 +33,8 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
     public ScoreBoard() {
     }
 
-    public ScoreBoard(MyLock lock){
-        this.lock = lock;
-    }
-
     public ScoreBoard clone(){
-        synchronized (lock) {
+
             try {
                 ScoreBoard clone = (ScoreBoard) super.clone();
                 clone.creditsFromCards = this.creditsFromCards;
@@ -53,7 +48,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
                 logger.error("Clone not supported", e);
                 throw new RuntimeException("Clone not supported");
             }
-        }
+
     }
 
     /**
@@ -61,9 +56,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the number of credits obtained through cards.
      */
     public int getCreditsFromCards() {
-        synchronized (lock) {
+
             return creditsFromCards;
-        }
+
     }
 
     /**
@@ -71,9 +66,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param creditsFromCards the number of credits obtained through cards.
      */
     public void setCreditsFromCards(int creditsFromCards) {
-        synchronized (lock) {
+
             this.creditsFromCards = creditsFromCards;
-        }
+
     }
 
     /**
@@ -81,9 +76,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the number of credits obtained from selling.
      */
     public int getCreditsFromSelling() {
-        synchronized (lock) {
+
             return creditsFromSelling;
-        }
+
     }
 
     /**
@@ -91,9 +86,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param creditsFromSelling the number of credits obtained from selling.
      */
     public void setCreditsFromSelling(int creditsFromSelling) {
-        synchronized (lock) {
+
             this.creditsFromSelling = creditsFromSelling;
-        }
+
     }
 
     /**
@@ -101,9 +96,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the bonus credits for arrival order.
      */
     public int getArrivalOrderBonus() {
-        synchronized (lock) {
+
             return arrivalOrderBonus;
-        }
+
     }
 
     /**
@@ -111,9 +106,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param arrivalOrderBonus the bonus credits for arrival order.
      */
     public void setArrivalOrderBonus(int arrivalOrderBonus) {
-        synchronized (lock) {
+
             this.arrivalOrderBonus = arrivalOrderBonus;
-        }
+
     }
 
     /**
@@ -121,9 +116,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the count of lost components.
      */
     public int getLostComponents() {
-        synchronized (lock) {
+
             return lostComponents;
-        }
+
     }
 
     /**
@@ -131,9 +126,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param lostComponents the count of lost components.
      */
     public void setLostComponents(int lostComponents) {
-        synchronized (lock) {
+
             this.lostComponents = lostComponents;
-        }
+
     }
 
     /**
@@ -141,9 +136,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return {@code true} if the player won the "cutest ship" bonus, {@code false} otherwise.
      */
     public boolean isWonCutestShip() {
-        synchronized (lock) {
+
             return wonCutestShip;
-        }
+
     }
 
     /**
@@ -151,9 +146,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param wonCutestShip {@code true} if the player won the bonus, {@code false} otherwise.
      */
     public void setWonCutestShip(boolean wonCutestShip) {
-        synchronized (lock) {
+
             this.wonCutestShip = wonCutestShip;
-        }
+
     }
 
     /**
@@ -161,9 +156,9 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return {@code true} if the player landed early, {@code false} otherwise.
      */
     public boolean isEarlyLanded() {
-        synchronized (lock) {
+
             return earlyLanded;
-        }
+
     }
 
     /**
@@ -171,8 +166,8 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param earlyLanded {@code true} if the player landed early, {@code false} otherwise.
      */
     public void setEarlyLanded(boolean earlyLanded) {
-        synchronized (lock) {
+
             this.earlyLanded = earlyLanded;
-        }
+
     }
 }

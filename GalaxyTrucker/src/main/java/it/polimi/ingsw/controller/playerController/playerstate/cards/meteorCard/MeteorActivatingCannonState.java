@@ -65,8 +65,8 @@ public class MeteorActivatingCannonState extends PlayerState {
                 if(protectedCoordinates.contains(shotCoordinate)){
                    //Cannon worked correctly and destroyed the meteor.
                     messageBean.setPlayer(getPlayer());
-                    registerEvent(LogUtils.get(EventType.MISSED_SHOT, "big meteor", shotCoordinate, shotDirection), messageBean);
-                    sendMessage("Your ship has not been hit by meteor coming from " + shotCoordinate + " and " + shotDirection + " direction");
+                    registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was protected by a cannon"), messageBean);
+                    sendMessage(null);
                     handleTurn();
                 }
 

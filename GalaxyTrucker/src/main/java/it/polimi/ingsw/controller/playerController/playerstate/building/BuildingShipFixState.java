@@ -3,6 +3,7 @@ package it.polimi.ingsw.controller.playerController.playerstate.building;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
@@ -29,6 +30,12 @@ public class BuildingShipFixState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.CS, "", "check ship"), this::CheckShipCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove tile"), this::DeleteComponentCommand);
+
+
+        //-------DEBUG SECTION--------
+        if(game.getFlightBoard().getComponentPool().isCustomModeEnabled()){
+            initializeCommand(new CommandDefinition(CommandName.GTE, "", "go to empty hand state"), this::goToEmptyHandState);
+        }
     }
 
     /**
@@ -54,5 +61,10 @@ public class BuildingShipFixState extends PlayerState {
         sendMessage(null);
 
         handleTurn();
+    }
+
+    //--------DEBUG SECTION---------
+    private void goToEmptyHandState(InputCommand inputCommand){
+        playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
     }
 }

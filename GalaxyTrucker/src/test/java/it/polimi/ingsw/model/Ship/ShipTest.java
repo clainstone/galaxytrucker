@@ -718,7 +718,7 @@ public class ShipTest {
         InputStream resource = getClass().getClassLoader().getResourceAsStream(path);
         List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {});
 
-        Ship ship = new Ship(new MyLock(), false);
+        Ship ship = new Ship( false);
         for (int y = 0; y < jsonGrid.size(); y++) {
             for (int x = 0; x < jsonGrid.get(y).size(); x++) {
                 ShipComponent component = jsonGrid.get(y).get(x);

@@ -212,7 +212,7 @@ public class DrawTUI {
         builder.append(WHITE).append("[").append(event.getTimeStamp().toString()).append("]").append(RESET);
         builder.append(SPACE);
         if (playerNickname == null) {
-            builder.append(event.getText());
+            builder.append(CYAN).append(event.getText()).append(RESET).append(SPACE);
         } else {
             builder.append(getColor(playerNickname) != null ? getColor(playerNickname) : PURPLE).append(playerNickname).append(RESET).append(SPACE);
             builder.append(event.getText());
@@ -627,7 +627,7 @@ public class DrawTUI {
 
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        builder.append("You need to remove " + batteriesToRemove + "batteries");
+        builder.append("You need to remove " + batteriesToRemove + " batteries");
         builder.append(RESET).append(NEWLINE);
 
         return builder.toString();

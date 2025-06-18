@@ -66,32 +66,41 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         try {
 
             Game clone = (Game) super.clone();
-            synchronized (this) {
 
-                //Shallow copy of these lists
-                if (activePlayerList != null) clone.activePlayerList = new ArrayList<>(this.activePlayerList);
-                if (defeatedPlayersList != null) clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
-                if (playerNickList != null) clone.playerNickList = new ArrayList<>(this.playerNickList);
+            if (this.activePlayerList != null) {
+                clone.activePlayerList = this.activePlayerList.stream()
+                        .map(Player::clone)
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.activePlayerList = null;
             }
 
-            //Makes the deep copy of Player objects in these lists
-            if (activePlayerList != null) clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
-                    collect(Collectors.toCollection(ArrayList::new));
-            if (defeatedPlayersList != null)
-                clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
-                        collect(Collectors.toCollection(ArrayList::new));
+            if (this.defeatedPlayersList != null) {
+                clone.defeatedPlayersList = this.defeatedPlayersList.stream()
+                        .map(Player::clone)
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.defeatedPlayersList = null;
+            }
+
+            if (this.playerNickList != null) {
+                clone.playerNickList = new ArrayList<>(this.playerNickList);
+            } else {
+                clone.playerNickList = null;
+            }
 
             clone.flightBoard = this.flightBoard.clone();
             clone.isTrial = this.isTrial;
-            clone.gameContextBean = this.getGameContextBean().clone();
+            clone.gameContextBean = this.gameContextBean.clone();
             clone.attributeExtractorVisitor = this.attributeExtractorVisitor.clone();
 
             return clone;
         } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported");
-            throw new RuntimeException();
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Cloning of Game failed", e);
         }
     }
+
 
     @Override
     public void toDTO() {
@@ -111,15 +120,15 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         gameContextBean.toEntity();
     }
 
-    public synchronized void setPlayer(Player player){
-        for(Player p : activePlayerList){
-            if(p.getNickname().equals(player.getNickname())){
+    public void setPlayer(Player player) {
+        for (Player p : activePlayerList) {
+            if (p.getNickname().equals(player.getNickname())) {
                 activePlayerList.set(activePlayerList.indexOf(p), player);
                 return;
             }
         }
-        for(Player p : defeatedPlayersList){
-            if(p.getNickname().equals(player.getNickname())){
+        for (Player p : defeatedPlayersList) {
+            if (p.getNickname().equals(player.getNickname())) {
                 defeatedPlayersList.set(defeatedPlayersList.indexOf(p), player);
                 return;
             }
@@ -150,24 +159,24 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * This list includes all players who are not yet defeated. Any crashed player
      * that has not been defeated is still present in this list.
      *
-     * @return a synchronized ArrayList containing the Player objects that represent
+     * @return a ArrayList containing the Player objects that represent
      * the active players in the game
      */
-    public synchronized ArrayList<Player> getActivePlayerList() {
+    public ArrayList<Player> getActivePlayerList() {
         return new ArrayList<>(activePlayerList);
+    }
+
+    public void setActivePlayerList(ArrayList<Player> activePlayerList) {
+        this.activePlayerList = activePlayerList;
     }
 
     /**
      * Gets the size of the active player list
+     *
      * @return the size of the list of active players.
      */
-    public synchronized int getActivePlayerListSize() {
+    public int getActivePlayerListSize() {
         return activePlayerList.size();
-    }
-
-
-    public synchronized void setActivePlayerList(ArrayList<Player> activePlayerList) {
-        this.activePlayerList = activePlayerList;
     }
 
     /**
@@ -177,7 +186,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @param inputCommand the {@code InputCommand} object containing the attributes list
      */
     @JsonIgnore
-    private synchronized void getPlayerNames(InputCommand inputCommand) {
+    private void getPlayerNames(InputCommand inputCommand) {
         playerNickList = new ArrayList<>();
         ArrayList<String> attributesList;
         attributesList = inputCommand.getAttributesList();
@@ -199,7 +208,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * Creates player objects used in this game.
      */
-    private synchronized void createPlayers() {
+    private void createPlayers() {
         activePlayerList = new ArrayList<>();
         for (String playerNick : playerNickList) {
             Player createdPlayer = new Player(playerNick, isTrial);
@@ -234,7 +243,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @param gameContextBean the GameContextBean instance to be associated with the game
      */
-    public synchronized void setGameContextBean(GameContextBean gameContextBean) {
+    public void setGameContextBean(GameContextBean gameContextBean) {
         this.gameContextBean = gameContextBean;
     }
 
@@ -242,11 +251,11 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * Gets the reference to the list of defeated players
      */
-    public synchronized ArrayList<Player> getDefeatedPlayersList() {
+    public ArrayList<Player> getDefeatedPlayersList() {
         return new ArrayList<>(defeatedPlayersList);
     }
 
-    public synchronized void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
+    public void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
         this.defeatedPlayersList = defeatedPlayersList;
     }
 
@@ -259,7 +268,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return the Player instance corresponding to the specified nickname, or null
      * if no such player is found
      */
-    public synchronized Player getPlayerByNickname(String nickname) {
+    public Player getPlayerByNickname(String nickname) {
         for (Player player : activePlayerList) {
             if (player.getNickname().equals(nickname)) {
                 return player;
@@ -283,7 +292,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return the Ship object associated with the specified Player
      */
     @JsonIgnore
-    public synchronized Ship getShipByPlayer(Player player) {
+    public Ship getShipByPlayer(Player player) {
         if (activePlayerList.contains(player)) {
             return player.getShip();
         } else if (defeatedPlayersList.contains(player)) {
@@ -310,7 +319,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      *
      * @param player the {@code Player} instance to be removed.
      */
-    public synchronized void defeatPlayer(Player player) {
+    public void defeatPlayer(Player player) {
         activePlayerList.remove(player);
         playerNickList.remove(player.getNickname());
         defeatedPlayersList.add(player);
@@ -384,8 +393,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
                 //Only players that are arrived receive a prize for arriving order
                 computeArrivalOrder(player);
-            }
-            else{
+            } else {
 
                 //Means that the player was in defeatedPlayerList
                 player.getScoreBoard().setEarlyLanded(true);
@@ -416,7 +424,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
             //Updates player's scoreboard class.
             player.getScoreBoard().setEarlyLanded(false);
-            player.getScoreBoard().setArrivalOrderBonus(5-position);
+            player.getScoreBoard().setArrivalOrderBonus(5 - position);
         }
 
     }
@@ -461,6 +469,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     /**
      * Computes the number of discarded components for the specified player and decreases their credits accordingly.
      * Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard} class associated with the player
+     *
      * @param player the Player whose discarded components are being computed. The player will have their credits
      *               reduced based on the number of discarded components.
      */
@@ -479,6 +488,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Credits are assigned differently based on whether the player is currently active.
      * Also updates {@link it.polimi.ingsw.model.Player.ScoreBoard} class associated with
      * the player
+     *
      * @param player the Player object whose remaining goods are being computed
      */
     private void computeRemainingGoods(Player player) {

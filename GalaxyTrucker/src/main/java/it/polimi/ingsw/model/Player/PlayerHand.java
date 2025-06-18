@@ -13,49 +13,54 @@ import java.util.Optional;
  *
  * @author alessandro
  */
-public class PlayerHand {
+public class PlayerHand implements Cloneable{
     @Serial
     private static final long serialVersionUID = 1L;
-    private MyLock lock;
+
 
     private Optional<ShipComponent> currentTile;
     private Optional<SmallDeck> watchedSmallDeck;
 
 
-    /**
-     * Used by the jackson framework
-     */
-    public PlayerHand() {
-        lock = new MyLock();
-    }
 
     /**
      * Class constructor
-     *
-     * @param lock lock used for synchronization
      */
-    public PlayerHand(MyLock lock) {
-        this.lock = lock;
+    public PlayerHand() {
+
         currentTile = Optional.empty();
         watchedSmallDeck = Optional.empty();
     }
+
+    @Override
+    public PlayerHand clone() {
+        try {
+            PlayerHand clone = (PlayerHand) super.clone();
+            clone.currentTile = this.currentTile.map(ShipComponent::clone);
+            clone.watchedSmallDeck = this.watchedSmallDeck.map(SmallDeck::clone);
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            throw new InternalError(e);
+        }
+    }
+
 
     /**
      * Method used to remove the current tile from the player's hand
      */
     public void removeCurrentTile() {
-        synchronized (lock) {
+
             currentTile = Optional.empty();
-        }
+
     }
 
     /**
      * @return the option of the tile that the player is holding
      */
     public Optional<ShipComponent> getCurrentTile() {
-        synchronized (lock) {
+
             return currentTile;
-        }
+
     }
 
     /**
@@ -65,9 +70,9 @@ public class PlayerHand {
      * @param tile the {@link ShipComponent} to set as the current tile; can be null
      */
     public void setCurrentTile(ShipComponent tile) {
-        synchronized (lock) {
+
             currentTile = Optional.ofNullable(tile);
-        }
+
     }
 
     /**
@@ -76,9 +81,9 @@ public class PlayerHand {
      * @return the optional of the watched small deck, or an empty optional if there is no watched small deck
      */
     public Optional<SmallDeck> getWatchedSmallDeck() {
-        synchronized (lock) {
+
             return watchedSmallDeck;
-        }
+
     }
 
     /**
@@ -88,9 +93,9 @@ public class PlayerHand {
      * @param smalldeck the {@link SmallDeck} to set as the watched small deck; can be null
      */
     public void setWatchedSmallDeck(SmallDeck smalldeck) {
-        synchronized (lock) {
+
             watchedSmallDeck = Optional.ofNullable(smalldeck);
-        }
+
     }
 
     public PlayerHandDTO getDTO() {
@@ -100,9 +105,6 @@ public class PlayerHand {
         return dto;
     }
 
-    public MyLock getLock() {
-        return lock;
-    }
 
 
 }

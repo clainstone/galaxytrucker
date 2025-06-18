@@ -21,6 +21,8 @@ public class AbandonedStationTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         if (playerInTurn.getDecidedToLand()) {
 
             //The player decides to land so needs to receive bonuses/penalties
@@ -42,7 +44,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
         } else {
 
             //The player decided not to land, so the turn needs to be passed to the next player
-            String nextPlayerNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            String nextPlayerNick = getNextPlayer(playerInTurn.getNickname());
             if (nextPlayerNick == null) {
 
                 //If the current player was the last player in flight order.
@@ -75,7 +77,7 @@ public class AbandonedStationTurnHandler extends TurnHandler {
 
 
         //Gets the nickname of the first player in flight order
-        String firstPlayer = game.getFlightBoard().getFirstPlayer();
+        String firstPlayer = getFirstPlayer();
         playerInTurn = game.getPlayerByNickname(firstPlayer);
 
         //Reset the attribute that indicates if decide to land

@@ -41,7 +41,7 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
 
 
     @Override
-    public synchronized GameContextBean clone() {
+    public  GameContextBean clone() {
         try {
 
             toDTO();
@@ -80,7 +80,7 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
     }
 
     @Override
-    public synchronized void toDTO() {
+    public  void toDTO() {
         if (currentCard != null) {
             currentCardDTO = currentCard.getDTO();
         }

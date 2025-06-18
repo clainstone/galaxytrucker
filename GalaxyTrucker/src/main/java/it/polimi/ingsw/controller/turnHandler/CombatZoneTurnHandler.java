@@ -28,6 +28,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private PlayerStateName playerState;
     private ArrayList<CannonFire> shotsList;
     private int shotIndex;
+    private boolean diceRolled;
 
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -37,8 +38,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         switch (playerState) {
-            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS -> applyShotsPenalty();
+            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS, ROLL_DICE -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
             case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
@@ -131,10 +134,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
+            playerInTurnNick = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
@@ -156,7 +159,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             playerInTurn = lessMetricPlayer(Criterion.FIREPOWER);
 
             registerEvent(LogUtils.get(EventType.PLAYER_CRITERION_WINNER, currentCriterion), messageBean, playerInTurn.getNickname());
-
+            send(messageBean);
             //Steps forward to penalty apply
             nextPenaltyLogic();
         }
@@ -170,10 +173,10 @@ public class CombatZoneTurnHandler extends TurnHandler {
         if (playerInTurn == null) {
 
             //If the player in turn is null means that this is the start of the logic of this function
-            playerInTurnNick = game.getFlightBoard().getFirstPlayer();
+            playerInTurnNick = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         } else {
-            playerInTurnNick = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            playerInTurnNick = getNextPlayer(playerInTurn.getNickname());
             if (playerInTurnNick != null) playerInTurn = game.getPlayerByNickname(playerInTurnNick);
         }
         if (playerInTurnNick != null) {
@@ -239,7 +242,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
             //If the player doesn't have enough crew members, he loses by default: all his crew members are removed.
             if (playerInTurn.getShip().getNumOfCrewMembers() < lostMembers) {
-                if (!game.getIsTrial()) playerInTurn.setHasLost(true);
+                 playerInTurn.setHasLost(true);
                 playerInTurn.getShip().removeAllCrewMembers();
                 //Sends an update to the client
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -322,87 +325,96 @@ public class CombatZoneTurnHandler extends TurnHandler {
             shotsList = currentPenalty.getShotsList();
             shotIndex = 0;
         }
-        rollDice(playerInTurn);
-        int result = game.getFlightBoard().getDiceValue();
+
         while (shotIndex < shotsList.size()) {
+            if (!diceRolled) {
+                playerState = PlayerStateName.ROLL_DICE;
+                diceRolled = true;
+                rollDice(playerInTurn);
+                return;
+            } else {
+                diceRolled = false;
+                int result = game.getFlightBoard().getDiceValue();
+                int coordinate = 0;
 
-            int coordinate = 0;
+                //Gets the shots
+                CannonFire currentCannonFire = shotsList.get(shotIndex);
 
-            //Gets the shots
-            CannonFire currentCannonFire = shotsList.get(shotIndex);
+                MessageBean newMessageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
+                send(newMessageBean);
 
-            MessageBean newMessageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
-            send(newMessageBean);
+                //Gets the direction of the shot
+                Direction direction = currentCannonFire.getDirection();
 
-            //Gets the direction of the shot
-            Direction direction = currentCannonFire.getDirection();
+                //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
+                if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM))
+                    coordinate = xConverter(result);
+                else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
+                    coordinate = yConverter(result);
 
-            //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
-            if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM)) coordinate = xConverter(result);
-            else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
-                coordinate = yConverter(result);
-
-            //Retrieves if the ship is hit
-            Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
-            if (coordinates != null) {
-                MessageBean messageBean3 = new MessageBean(playerInTurn.getNickname());
-                registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())),
-                        messageBean3, playerInTurn.getNickname());
-                send(messageBean3);
+                //Retrieves if the ship is hit
+                Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
+                if (coordinates != null) {
+                    MessageBean messageBean3 = new MessageBean(playerInTurn.getNickname());
+                    registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())),
+                            messageBean3, playerInTurn.getNickname());
+                    send(messageBean3);
 
 
-                //If the shot is big, the component is always destroyed
-                if (currentCannonFire.getSize().equals(Size.BIG)) {
-                    try {
+                    //If the shot is big, the component is always destroyed
+                    if (currentCannonFire.getSize().equals(Size.BIG)) {
+                        try {
 
-                        //Updates the player
-                        MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                        removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
+                            //Updates the player
+                            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                            removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
 
-                        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
-                                "big shot", coordinate, direction), messageBean, playerInTurn.getNickname());
+                            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
+                                    "big shot", direction), messageBean, playerInTurn.getNickname());
 
-                        send(messageBean);
+                            send(messageBean);
 
-                        if (playerInTurn.getShip().checkFragmentation()) {
-                            MessageBean messageBean2 = new MessageBean();
-                            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "fix his ship"), messageBean2, playerInTurn.getNickname());
-                            send(messageBean2);
+                            if (playerInTurn.getShip().checkFragmentation()) {
+                                MessageBean messageBean2 = new MessageBean();
+                                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "fix his ship"), messageBean2, playerInTurn.getNickname());
+                                send(messageBean2);
 
-                            //The ship has been fragmented, so the player needs to remove tiles.
-                            playerState = PlayerStateName.FLYING_SHIP_FIX;
-                            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
-                            shotIndex++;
-                            return;
+                                //The ship has been fragmented, so the player needs to remove tiles.
+                                playerState = PlayerStateName.FLYING_SHIP_FIX;
+                                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
+                                shotIndex++;
+                                return;
+                            }
+                        } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
+                            //Catch clause should be impossible due to checks that has been done before
+                            logger.error("Invalid behaviour");
+                            throw new RuntimeException("Invalid behaviour");
                         }
-                    } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
-                        //Catch clause should be impossible due to checks that has been done before
-                        logger.error("Invalid behaviour");
-                        throw new RuntimeException("Invalid behaviour");
+                    } else {
+                        MessageBean messageBean4 = new MessageBean();
+                        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
+                        send(messageBean4);
+
+                        //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
+                        playerInTurn.setShotsDirection(direction);
+                        playerInTurn.setShotsCoordinate(coordinate);
+
+                        //Transitions to the state where he can activate shields
+                        playerState = PlayerStateName.ACTIVATING_SHIELDS;
+                        gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
+                        shotIndex++;
+                        return;
                     }
                 } else {
-                    MessageBean messageBean4 = new MessageBean();
-                    registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
-                    send(messageBean4);
-
-                    //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
-                    playerInTurn.setShotsDirection(direction);
-                    playerInTurn.setShotsCoordinate(coordinate);
-
-                    //Transitions to the state where he can activate shields
-                    playerState = PlayerStateName.ACTIVATING_SHIELDS;
-                    gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
-                    shotIndex++;
-                    return;
+                    //The player is safe because the shot missed his ship
+                    MessageBean messageBean = new MessageBean();
+                    registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
+                    send(messageBean);
                 }
-            } else {
-                //The player is safe because the shot missed his ship
-                MessageBean messageBean = new MessageBean();
-                registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
-                send(messageBean);
+                shotIndex++;
             }
-            shotIndex++;
+
         }
         nextCriterionLogic();
     }
@@ -419,29 +431,22 @@ public class CombatZoneTurnHandler extends TurnHandler {
         Player winner = null;
         double min = Float.POSITIVE_INFINITY;
 
-        //Choose the function that calculates the metric
         Function<Player, Double> function = chooseMetric(criterion);
 
         for (Player player : game.getActivePlayerList()) {
+            double currentPlayerMetric = function.apply(player);
+
             if (winner == null) {
-
-                // Initialize winner with first player
                 winner = player;
-                min = function.apply(player);
+                min = currentPlayerMetric;
             } else {
-                if (function.apply(player) < min) {
-
-                    // Update winner if lower value found
+                if (currentPlayerMetric < min) {
                     winner = player;
-                    min = function.apply(player);
-                } else if (function.apply(player) == min) {
-
-                    // Tiebreaker: use player positions in flight route
+                    min = currentPlayerMetric;
+                } else if (currentPlayerMetric == min) {
                     int winnerPos = game.getFlightBoard().getPlayerPosition(winner.getNickname());
                     int playerPos = game.getFlightBoard().getPlayerPosition(player.getNickname());
-                    if (winnerPos < playerPos) {
-
-                        // Player with higher position wins tie
+                    if (winnerPos > playerPos) {
                         winner = player;
                     }
                 }

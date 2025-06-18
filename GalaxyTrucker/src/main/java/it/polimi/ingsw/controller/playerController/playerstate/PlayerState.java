@@ -122,7 +122,9 @@ public abstract class PlayerState {
             Command command = commandByName.get(message.getCommand());
 
             //executes the command
-            command.execute(message);
+            synchronized (gameController.getGame()) {
+                command.execute(message);
+            }
         } else {
 
             //Notify the player that the command is not valid for that player state
@@ -236,14 +238,14 @@ public abstract class PlayerState {
         getPlayer().getShip().removeComponentAt(hitCoordinate);
         getPlayer().getShip().getShipDiscart().addComponent(shipComponent);
         registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()),
-                type, shotCoordinate, direction), messageBean);
+                type, direction), messageBean);
 
         //Removes every tile not connected to any other
         ArrayList<ShipComponent> tilesRemoved = getPlayer().getShip().removeSingleComponents();
         for (ShipComponent tile : tilesRemoved) {
             Coordinates newCoordinates = tile.getCoordinates();
             registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()),
-                    type, shotCoordinate, direction), messageBean);
+                    type, direction), messageBean);
             getPlayer().getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(getPlayer());
@@ -264,37 +266,37 @@ public abstract class PlayerState {
     protected void StartNewTimerCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
         GameContextBean mementoBean = gameContextBean.clone();
-        synchronized (gameContextBean) {
-            if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                sendErrorMessage("The timer is on its maximum position, you can't start it again");
-            } else {
-                try {
 
-                    //Starts a new timer
-                    gameController.getBuildingTimer().start();
+        if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
+            sendErrorMessage("The timer is on its maximum position, you can't start it again");
+        } else {
+            try {
 
-                    //Notify the client to start his local timer
-                    messageBean.setTriggerTimer(true);
+                //Starts a new timer
+                gameController.getBuildingTimer().start();
 
-                    //Increases the slot of the timer
-                    int oldValue = gameContextBean.getCurrentTimerPosition();
-                    gameContextBean.setCurrentTimerPosition(oldValue + 1);
+                //Notify the client to start his local timer
+                messageBean.setTriggerTimer(true);
 
-                    messageBean.setGameContextBean(gameContextBean);
+                //Increases the slot of the timer
+                int oldValue = gameContextBean.getCurrentTimerPosition();
+                gameContextBean.setCurrentTimerPosition(oldValue + 1);
 
-                    //Sets in order to show the prompt to all players in the game.
-                    messageBean.setPromptForAll(true);
-                    int nextPos = oldValue;
-                    nextPos++;
+                messageBean.setGameContextBean(gameContextBean);
 
-                    registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
-                    sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
-                } catch (StillRunningTimerException e) {
-                    game.setGameContextBean(mementoBean);
-                    sendErrorMessage(e.getMessage());
-                }
+                //Sets in order to show the prompt to all players in the game.
+                messageBean.setPromptForAll(true);
+                int nextPos = oldValue;
+                nextPos++;
+
+                registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
+                sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
+            } catch (StillRunningTimerException e) {
+                game.setGameContextBean(mementoBean);
+                sendErrorMessage(e.getMessage());
             }
         }
+
     }
 
     /**

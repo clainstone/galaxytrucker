@@ -6,17 +6,23 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 
 /**
  * Handle turns of the Slavers card.
  */
 public class SlaversTurnHandler extends TurnHandler {
+    Logger logger = LogManager.getLogger(SlaversTurnHandler.class);
+
     private Player playerInTurn;
     private int lostDays;
     private int requiredCannonStrength;
     private int lostCrewMembers;
     private SlaversPhase slaversPhase;
     private int gainedCredits;
+    private boolean rewardNeedsToBeDecided;
 
     public SlaversTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -24,10 +30,20 @@ public class SlaversTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
-        switch (slaversPhase) {
-            case ATTACKING -> calculateCannonStrength();
-            case LOSE -> attackNextPlayer();
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
+        if(rewardNeedsToBeDecided){
+            rewardNeedsToBeDecided = false;
+            handleWin();
         }
+        else{
+            switch (slaversPhase) {
+                case ATTACKING -> calculateCannonStrength();
+                case LOSE -> attackNextPlayer();
+            }
+        }
+
+
     }
 
     @Override
@@ -36,7 +52,7 @@ public class SlaversTurnHandler extends TurnHandler {
         //The first phase of this card is always attacking.
         //Every player should compare his cannon strength with the required strength of the enemy
         slaversPhase = SlaversPhase.ATTACKING;
-
+        rewardNeedsToBeDecided = false;
         //Store card's attributes
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
@@ -72,7 +88,7 @@ public class SlaversTurnHandler extends TurnHandler {
         } else {
             registerEvent(LogUtils.get(EventType.WON_AGAINST_ENEMY, "Slavers"), messageBean, playerInTurn.getNickname());
             send(messageBean);
-
+            rewardNeedsToBeDecided = true;
             handleWin();
         }
     }
@@ -89,6 +105,7 @@ public class SlaversTurnHandler extends TurnHandler {
 
             //Removes all crew members from the ship
             playerInTurn.getShip().removeAllCrewMembers();
+            playerInTurn.setCrewMembersToBeRemoved(0);
 
             MessageBean messageBean = new MessageBean();
             messageBean.setPlayer(playerInTurn);
@@ -102,6 +119,7 @@ public class SlaversTurnHandler extends TurnHandler {
             slaversPhase = SlaversPhase.LOSE;
 
             //This will be retrieved by the state that handles the removal of crew members
+            logger.info(lostCrewMembers);
             playerInTurn.setCrewMembersToBeRemoved(lostCrewMembers);
 
             MessageBean messageBean = new MessageBean();
@@ -126,32 +144,38 @@ public class SlaversTurnHandler extends TurnHandler {
     private void handleWin() {
         //WIN
         //Wait for the player to accept the reward
-        decideRewardAcceptance(playerInTurn);
-        if (playerInTurn.getAcceptedReward()) {
-            //The player accepted the reward, so he gains credits and lost days
 
-            playerInTurn.addCredits(gainedCredits);
-            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+        if (rewardNeedsToBeDecided) {
+            decideRewardAcceptance(playerInTurn);
+            return;
+        }
+        else{
+            if (playerInTurn.getAcceptedReward()) {
+                //The player accepted the reward, so he gains credits and lost days
 
-            MessageBean messageBean = new MessageBean();
-            messageBean.setPlayer(playerInTurn);
-            messageBean.setFlightBoard(game.getFlightBoard());
+                playerInTurn.addCredits(gainedCredits);
+                game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
 
-            registerEvent(LogUtils.get(EventType.RECEIVING_CREDITS, gainedCredits), messageBean, playerInTurn.getNickname());
-            registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
+                MessageBean messageBean = new MessageBean();
+                messageBean.setPlayer(playerInTurn);
+                messageBean.setFlightBoard(game.getFlightBoard());
+
+                registerEvent(LogUtils.get(EventType.RECEIVING_CREDITS, gainedCredits), messageBean, playerInTurn.getNickname());
+                registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
 
 
-            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
+                registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
 
-            send(messageBean);
-            coreFunction();
-        } else {
-            //The player didn't accept the reward.
-            MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
-            send(messageBean);
+                send(messageBean);
+                coreFunction();
+            } else {
+                //The player didn't accept the reward.
+                MessageBean messageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Slavers"), messageBean);
+                send(messageBean);
 
-            coreFunction();
+                coreFunction();
+            }
         }
     }
 
@@ -165,10 +189,10 @@ public class SlaversTurnHandler extends TurnHandler {
 
         //Finds the next player to attack
         if (playerInTurn == null) {
-            nextPlayer = game.getFlightBoard().getFirstPlayer();
+            nextPlayer = getFirstPlayer();
             playerInTurn = game.getPlayerByNickname(nextPlayer);
         } else {
-            nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+            nextPlayer = getNextPlayer(playerInTurn.getNickname());
             if (nextPlayer != null) playerInTurn = game.getPlayerByNickname(nextPlayer);
         }
 

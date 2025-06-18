@@ -27,14 +27,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
-
-/*Fino a quando la partita non finisce bisogna memorizzare i nomi dei giocatori in qualche modo,
-anche di quelli disconnessi. Quando un player si disconnette(se é entrato in gioco) il suo nome viene aggiunto alla lista dei player
-disconnessi, non bisogna levarlo da nessuna mappa(viene levato solo se era in lobby), altrimenti come farebbe a sapere qual'é il game(gameController) in cui
-stava giocando. Se quel player si riconnette(sia da socket che RMI) si elimina il suo nick dalla lista dei player disconnessi. Per ora é trascurato il
-problema delle password
-*/
-
 /**
  * Is the main server that manages messages coming from and to the Clients.
  * It actually does not implement any kind of network code (as in RMI or Socket), but instead creates two specific servers, from which it receives the inputs, and to which it sends the outputs.
@@ -328,6 +320,7 @@ public class Server {
         if (messageBean.getPoison() != null && messageBean.getPoison()) {
             synchronized (DATALOCK) {
                 ArrayList<String> players = controllerToPlayers.get(gameController);
+                sendUpdate(messageBean, gameController);
                 if (players != null) {
                     for (String player : players) {
                         removePlayerOccurences(player);

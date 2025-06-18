@@ -18,6 +18,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,6 +39,7 @@ public abstract class TurnHandler {
     protected int startingPlayers;
     protected int registeredPlayers;
     protected String currentPlayerName;
+    protected List<String> playerOrderList;
     /**
      * A Runnable instance designed to define the execution of turn-specific logic
      * within the {@link TurnHandler}.
@@ -45,7 +47,9 @@ public abstract class TurnHandler {
     Runnable runnable1 = new Runnable() {
         @Override
         public void run() {
-            handle();
+            synchronized (gameController.getGame()) {
+                handle();
+            }
         }
     };
     /**
@@ -56,8 +60,9 @@ public abstract class TurnHandler {
     Runnable runnable2 = new Runnable() {
         @Override
         public void run() {
-            start();
-            logger.debug("Running start method of a Turnhandler");
+            synchronized (gameController.getGame()) {
+                start();
+            }
         }
 
     };
@@ -69,6 +74,7 @@ public abstract class TurnHandler {
         this.startingPlayers = game.getActivePlayerList().size();
         this.turnHandlerContainer = turnHandlerContainer;
         registeredPlayers = 0;
+        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
     }
 
     /**
@@ -115,16 +121,18 @@ public abstract class TurnHandler {
      * - Retrieves the first player's nickname and transitions his state to that where it needs to draw a card
      */
     protected void coreFunction() {
+
         ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
         for (Player player : playersList) {
             if (checkLoss(player)) defeat(player);
         }
+        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
         if (game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()) {
             computeFinalScore();
             endGame();
         } else {
             sendGameUpdate();
-            String firstPlayerNick = game.getFlightBoard().getFirstPlayer();
+            String firstPlayerNick = getFirstPlayer();
             Player player = game.getPlayerByNickname(firstPlayerNick);
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
         }
@@ -138,7 +146,7 @@ public abstract class TurnHandler {
      * @return the next player in the flight order, null if the player is the first one
      */
     protected Player getNextPlayerInFlightOrder(Player player) {
-        String nick = game.getFlightBoard().getNextPlayer(player.getNickname());
+        String nick = getNextPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 
@@ -150,7 +158,7 @@ public abstract class TurnHandler {
      */
     protected Player getPreviousPlayerInFlightOrder(Player player) {
 
-        String nick = game.getFlightBoard().getPreviousPlayer(player.getNickname());
+        String nick = getPreviousPlayer(player.getNickname());
         return game.getPlayerByNickname(nick);
     }
 
@@ -279,14 +287,10 @@ public abstract class TurnHandler {
      * @param player the current player initiating the dice roll
      */
     protected void rollDice(Player player) {
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "roll the dice"), messageBean, player.getNickname());
+        send(messageBean);
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ROLL_DICE);
-        try {
-            gameController.getBarrier().await();
-        } catch (InterruptedException e) {
-            logger.error("Thread interrupted while waiting for roll dice", e);
-        } catch (BrokenBarrierException e) {
-            logger.error(e.getMessage());
-        }
     }
 
     /**
@@ -295,14 +299,10 @@ public abstract class TurnHandler {
      * @param player the player who is transitioning to the "ACCEPTING_REWARD" state
      */
     protected void decideRewardAcceptance(Player player) {
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "decide whether to accept the reward"), messageBean, player.getNickname());
+        send(messageBean);
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
-        try {
-            gameController.getBarrier().await();
-        } catch (BrokenBarrierException e) {
-            logger.error(e.getMessage());
-        } catch (InterruptedException e) {
-            logger.error("Thread interrupted while waiting for roll dice", e);
-        }
     }
 
 
@@ -328,13 +328,13 @@ public abstract class TurnHandler {
         //Removes the component at the impact coordinates
         player.getShip().removeComponentAt(hitCoordinate);
         player.getShip().getShipDiscart().addComponent(shipComponent);
-        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()), type, shotCoordinate, direction), messageBean, player.getNickname());
+        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(hitCoordinate.getX()), yConverterReverse(hitCoordinate.getY()), type, direction), messageBean, player.getNickname());
 
         //Removes every tile not connected to any other
         ArrayList<ShipComponent> tilesRemoved = player.getShip().removeSingleComponents();
         for (ShipComponent tile : tilesRemoved) {
             Coordinates newCoordinates = tile.getCoordinates();
-            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()), type, shotCoordinate, direction), messageBean, player.getNickname());
+            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(newCoordinates.getX()), yConverterReverse(newCoordinates.getY()), type, direction), messageBean, player.getNickname());
             player.getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(player);
@@ -369,4 +369,51 @@ public abstract class TurnHandler {
         gameController.addEvent(event);
     }
 
+    /**
+     * Retrieves the next player's nickname in the game sequence, based on the provided player's nickname.
+     * If the provided nickname corresponds to the last player in the sequence, this method returns null.
+     *
+     * @param nick the nickname of the current player
+     * @return the nickname of the next player in the sequence, or null if the current player is the last
+     */
+    protected String getNextPlayer(String nick){
+        int index = playerOrderList.indexOf(nick);
+        if(index == playerOrderList.size()-1) return null;
+        else return playerOrderList.get(index+1);
+    }
+
+    /**
+     * Retrieves the previous player's nickname in the game sequence, based on the provided player's nickname.
+     * If the provided nickname corresponds to the first player in the sequence, this method returns null.
+     *
+     * @param nick the nickname of the current player
+     * @return the nickname of the previous player in the sequence, or null if the current player is the first
+     */
+    protected String getPreviousPlayer(String nick){
+        int index = playerOrderList.indexOf(nick);
+        if(index == 0) return null;
+        else return playerOrderList.get(index-1);
+    }
+
+    /**
+     * Retrieves the nickname of the first player in the player's turn order list.
+     *
+     * @return the nickname of the first player in the turn order
+     */
+    protected String getFirstPlayer(){
+        return playerOrderList.getFirst();
+    }
+
+    /**
+     * Retrieves the nickname of the last player in the player's turn order list.
+     *
+     * @return the nickname of the last player in the turn order
+     */
+    protected String getLastPlayer(){
+        return playerOrderList.getLast();
+    }
+
+    protected Player updatePlayer(Player player){
+        return game.getPlayerByNickname(player.getNickname());
+    }
 }

@@ -21,6 +21,7 @@ public class SmugglersTurnHandler extends TurnHandler{
     private int lostDays;
     private SmugglersPhase phase;
     private int lostGoods;
+    private boolean rewardNeedsToBeDecided;
 
     public SmugglersTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -28,11 +29,22 @@ public class SmugglersTurnHandler extends TurnHandler{
 
     @Override
     protected void handle() {
-        switch (phase) {
-            case ATTACKING -> handleAttackingPhase();
-            case  LOSE -> nextPlayer();
-            case WIN -> end();
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
+
+        if(rewardNeedsToBeDecided){
+            rewardNeedsToBeDecided = false;
+            handleWin();
         }
+        else{
+            switch (phase) {
+                case ATTACKING -> handleAttackingPhase();
+                case  LOSE -> nextPlayer();
+                case WIN -> end();
+            }
+        }
+
+
     }
 
     @Override
@@ -42,7 +54,7 @@ public class SmugglersTurnHandler extends TurnHandler{
         requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         lostGoods = game.getAttributeExtractorVisitor().getLostGoods();
-        String firstPlayer = game.getFlightBoard().getFirstPlayer();
+        String firstPlayer = getFirstPlayer();
 
         //Sets the state of the phase of the card
         phase = SmugglersPhase.ATTACKING;
@@ -150,9 +162,17 @@ public class SmugglersTurnHandler extends TurnHandler{
             registerEvent(LogUtils.get(EventType.WON_AGAINST_ENEMY, "smugglers"), messageBean4, playerInTurn.getNickname() );
             send(messageBean4);
 
+            rewardNeedsToBeDecided = true;
+            handleWin();
+        }
+    }
 
+    private void handleWin(){
+        if(rewardNeedsToBeDecided){
             decideRewardAcceptance(playerInTurn);
-
+            return;
+        }
+        else{
             if(playerInTurn.getAcceptedReward()) {
 
                 game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
@@ -164,7 +184,6 @@ public class SmugglersTurnHandler extends TurnHandler{
 
                 registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
                 registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "load goods"), messageBean, playerInTurn.getNickname());
-
                 send(messageBean);
 
                 gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.MOVING_GOODS);
@@ -178,7 +197,7 @@ public class SmugglersTurnHandler extends TurnHandler{
     private void nextPlayer(){
         phase = SmugglersPhase.ATTACKING;
 
-        String nextPlayer = game.getFlightBoard().getNextPlayer(playerInTurn.getNickname());
+        String nextPlayer = getNextPlayer(playerInTurn.getNickname());
         if(nextPlayer == null){
             MessageBean messageBean = new MessageBean();
             registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Smugglers"), messageBean);

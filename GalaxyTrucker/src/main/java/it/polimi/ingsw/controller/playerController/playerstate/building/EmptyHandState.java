@@ -1,6 +1,8 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -18,8 +20,6 @@ import it.polimi.ingsw.model.components.RotateDirection;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.utils.ShipDAO;
 
 import java.util.ArrayList;
@@ -62,9 +62,10 @@ public class EmptyHandState extends PlayerState {
             initializeCommand(new CommandDefinition(CommandName.PBC, "<index> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
         }
 
-        //Debug section, this will be used during the demo----------------
-        if(game.getComponentPool().isCustomModeEnabled()){
+        //-------------Debug section, this will be used during the demo----------------
+        if (game.getComponentPool().isCustomModeEnabled()) {
             initializeCommand(new CommandDefinition(CommandName.LOAD, "<file_name>", "load a ship from the disk"), this::loadShipCommand);
+            initializeCommand(new CommandDefinition(CommandName.GTF,  "", "go to fix ship state"),this::transitionToFixShip);
         }
 
     }
@@ -183,69 +184,69 @@ public class EmptyHandState extends PlayerState {
 
                 GameContextBean gameContextBean = game.getGameContextBean();
                 String playerNick = playerFiniteStateMachine.getPlayerName();
-                synchronized (gameContextBean) {
-                    if (whichDeck == 1) {
-                        if (gameContextBean.getFirstDeckHolder() == null) {
-                            gameContextBean.setFirstDeckHolder(playerNick);
-                            getPlayer().solderLastPlacedComponent();
-                            SmallDeck smallDeck = flightBoard.getFirstDeck();
-                            PlayerHand playerHand = getPlayer().getPlayerHand();
-                            playerHand.setWatchedSmallDeck(smallDeck);
-                            messageBean.setPlayer(getPlayer());
-                            messageBean.setGameContextBean(gameContextBean);
-                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "first"), messageBean);
-                            sendMessage(null);
-                            playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-                        } else {
-                            game.setPlayer(mementoPlayer);
-                            game.setGameContextBean(mementoBean);
 
-                            sendErrorMessage("You can't watch now this deck");
-                        }
-                    } else if (whichDeck == 2) {
-                        if (gameContextBean.getSecondDeckHolder() == null) {
-                            gameContextBean.setSecondDeckHolder(playerNick);
-                            getPlayer().solderLastPlacedComponent();
-                            SmallDeck smallDeck = flightBoard.getSecondDeck();
-                            getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
-                            messageBean.setPlayer(getPlayer());
-                            messageBean.setGameContextBean(gameContextBean);
-                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "second"), messageBean);
-                            sendMessage(null);
-                            playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-                        } else {
-
-                            game.setPlayer(mementoPlayer);
-                            game.setGameContextBean(mementoBean);
-                            sendErrorMessage("You can't watch now this deck");
-                        }
-                    } else if (whichDeck == 3) {
-                        if (gameContextBean.getThirdDeckHolder() == null) {
-                            gameContextBean.setThirdDeckHolder(playerNick);
-                            getPlayer().solderLastPlacedComponent();
-                            SmallDeck smallDeck = flightBoard.getThirdDeck();
-                            getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
-                            messageBean.setPlayer(getPlayer());
-                            messageBean.setGameContextBean(gameContextBean);
-                            registerEvent(LogUtils.get(EventType.PEEK_PILE, "third"), messageBean);
-                            sendMessage(null);
-                            playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
-                        } else {
-
-                            game.setPlayer(mementoPlayer);
-                            game.setGameContextBean(mementoBean);
-                            sendErrorMessage("You can't watch now this deck");
-                        }
-                    } else if (whichDeck == 4) {
-                        game.setPlayer(mementoPlayer);
-                        game.setGameContextBean(mementoBean);
-                        sendErrorMessage("You can't watch the fourth deck, is not permitted");
+                if (whichDeck == 1) {
+                    if (gameContextBean.getFirstDeckHolder() == null) {
+                        gameContextBean.setFirstDeckHolder(playerNick);
+                        getPlayer().solderLastPlacedComponent();
+                        SmallDeck smallDeck = flightBoard.getFirstDeck();
+                        PlayerHand playerHand = getPlayer().getPlayerHand();
+                        playerHand.setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayer(getPlayer());
+                        messageBean.setGameContextBean(gameContextBean);
+                        registerEvent(LogUtils.get(EventType.PEEK_PILE, "first"), messageBean);
+                        sendMessage(null);
+                        playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                     } else {
                         game.setPlayer(mementoPlayer);
                         game.setGameContextBean(mementoBean);
-                        sendErrorMessage("Invalid deck number");
+
+                        sendErrorMessage("You can't watch now this deck");
                     }
+                } else if (whichDeck == 2) {
+                    if (gameContextBean.getSecondDeckHolder() == null) {
+                        gameContextBean.setSecondDeckHolder(playerNick);
+                        getPlayer().solderLastPlacedComponent();
+                        SmallDeck smallDeck = flightBoard.getSecondDeck();
+                        getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayer(getPlayer());
+                        messageBean.setGameContextBean(gameContextBean);
+                        registerEvent(LogUtils.get(EventType.PEEK_PILE, "second"), messageBean);
+                        sendMessage(null);
+                        playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
+                    } else {
+
+                        game.setPlayer(mementoPlayer);
+                        game.setGameContextBean(mementoBean);
+                        sendErrorMessage("You can't watch now this deck");
+                    }
+                } else if (whichDeck == 3) {
+                    if (gameContextBean.getThirdDeckHolder() == null) {
+                        gameContextBean.setThirdDeckHolder(playerNick);
+                        getPlayer().solderLastPlacedComponent();
+                        SmallDeck smallDeck = flightBoard.getThirdDeck();
+                        getPlayer().getPlayerHand().setWatchedSmallDeck(smallDeck);
+                        messageBean.setPlayer(getPlayer());
+                        messageBean.setGameContextBean(gameContextBean);
+                        registerEvent(LogUtils.get(EventType.PEEK_PILE, "third"), messageBean);
+                        sendMessage(null);
+                        playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
+                    } else {
+
+                        game.setPlayer(mementoPlayer);
+                        game.setGameContextBean(mementoBean);
+                        sendErrorMessage("You can't watch now this deck");
+                    }
+                } else if (whichDeck == 4) {
+                    game.setPlayer(mementoPlayer);
+                    game.setGameContextBean(mementoBean);
+                    sendErrorMessage("You can't watch the fourth deck, is not permitted");
+                } else {
+                    game.setPlayer(mementoPlayer);
+                    game.setGameContextBean(mementoBean);
+                    sendErrorMessage("Invalid deck number");
                 }
+
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 game.setPlayer(mementoPlayer);
                 game.setGameContextBean(mementoBean);
@@ -430,8 +431,11 @@ public class EmptyHandState extends PlayerState {
         else throw new IllegalArgumentException("Invalid direction: " + direction);
     }
 
+    //------DEBUG--------
+
     /**
      * Load a serialized ship from the disk
+     *
      * @param inputCommand the input command containing details about the name of the file to be loaded
      */
     private void loadShipCommand(InputCommand inputCommand) {
@@ -445,11 +449,14 @@ public class EmptyHandState extends PlayerState {
             getPlayer().setShip(loadedShip);
             messageBean.setPlayer(getPlayer());
             sendMessage(null);
-        }
-        catch (NoSuchElementException e){
+        } catch (NoSuchElementException e) {
             sendErrorMessage("Enter a file name");
         } catch (NotFoundException e) {
             sendErrorMessage("File not found");
         }
+    }
+
+    private void transitionToFixShip(InputCommand inputCommand){
+        playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
     }
 }

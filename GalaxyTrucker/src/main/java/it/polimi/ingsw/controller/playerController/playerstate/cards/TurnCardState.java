@@ -1,18 +1,18 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CardLevel;
 import it.polimi.ingsw.model.Deck.SmallDeck;
-import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
-import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 
 /**
@@ -39,10 +39,12 @@ public class TurnCardState extends PlayerState {
     protected void automaticAction() {
 
     }
+
     /**
      * Executes the command to draw a card from the game's deck. If the deck is not empty,
      * the method retrieves the first card. In case of an invalid draw, the deck is shuffled, and an error message is sent.
      * If the deck is empty, an error is logged.
+     *
      * @param inputCommand the input command
      */
     private void drawCardCommand(InputCommand inputCommand) {
@@ -52,11 +54,11 @@ public class TurnCardState extends PlayerState {
             Card card = gameDeck.getFirstCard();
 
             //Means that this is the first card extracted and his level need to be TWO in not trial games
-            if(!(card.getLevel().equals(CardLevel.ONE) && isFirstCardExtracted(gameDeck))) {
+            if (!(card.getLevel().equals(CardLevel.ONE) && isFirstCardExtracted(gameDeck)) || game.getIsTrial()) {
                 gameDeck.removeFirstCard();
-                synchronized (gameContextBean) {
-                    gameContextBean.setCurrentCard(card);
-                }
+
+                gameContextBean.setCurrentCard(card);
+
 
                 //Replaces underscore with space in the card name
                 String cardName = card.getName();
@@ -75,18 +77,16 @@ public class TurnCardState extends PlayerState {
 
                 //This executes the transition to the turn handler associated with this card
                 card.accept(gameController.getCardVisitor());
-            }
-            else{
+            } else {
 
                 //Mix the deck because the first card was not of the level of this game
                 gameDeck.mix();
                 messageBean.setFlightBoard(game.getFlightBoard());
                 sendErrorMessage("The first card was not of the level of this game, try again");
             }
-        }
-        else {
-         logger.error("drawCardCommand called with empty deck, bug");
-         throw new RuntimeException("drawCardCommand called with empty deck, bug");
+        } else {
+            logger.error("drawCardCommand called with empty deck, bug");
+            throw new RuntimeException("drawCardCommand called with empty deck, bug");
         }
     }
 
@@ -94,9 +94,10 @@ public class TurnCardState extends PlayerState {
      * Checks if the first card has been extracted from the given game deck.
      * The method verifies whether the number of cardsLevelTwo in the provided deck matches
      * the initial deck size of the flight board.
+     *
      * @param gameDeck the deck from which cardsLevelTwo are being drawn
      * @return true if the number of cardsLevelTwo in the deck is equal to the initial
-     *         start size of the deck from the flight board, false otherwise
+     * start size of the deck from the flight board, false otherwise
      */
     private boolean isFirstCardExtracted(SmallDeck gameDeck) {
         return gameDeck.size() == game.getFlightBoard().getStartDeckSize();

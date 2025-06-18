@@ -48,7 +48,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.RECONNECTION, "reconnected to the game");
         FORMATTED_TEMPLATES.put(EventType.ACTIVATE_CANNON, "activated a double cannon at position %d %d using a battery from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.MISSED_SHOT, "has been missed by a %s coming from %d coordinate and %s direction");
-        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming from %d coordinate and %s direction");
+        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming %s direction");
         FORMATTED_TEMPLATES.put(EventType.LANDED_ON_PLANET, "landed on the %dº planet");
         FORMATTED_TEMPLATES.put(EventType.MOVED_GOOD, "moved a %s good to %d %d position");
         FORMATTED_TEMPLATES.put(EventType.REMOVED_GOOD, "removed a %s good from %d %d position");
@@ -70,6 +70,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
+        FORMATTED_TEMPLATES.put(EventType.DEFEATED, "early lands now is a spectator");
 
 
 
@@ -80,17 +81,18 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with %d index");
         FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
-        FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by the %s");
+        FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by a %s");
         FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any connected cabin in his ship");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with %d index");
-        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to shot %s");
+        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to a shot %s");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_ENGINE_POWER, "declared %d engine power");
         FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because declared 0 engine power");
         FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
         FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy so it will continue to attack other players");
         FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
-        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f.1 fire power");
+        FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f1.f fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
+        FORMATTED_TEMPLATES.put(EventType.GAINED_FLIGHT_DAYS, "gained %d flight days");
 
 
         //-----Lobby specific templates-----

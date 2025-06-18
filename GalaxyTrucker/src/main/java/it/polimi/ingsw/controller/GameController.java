@@ -6,6 +6,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.turnHandler.ChoosingRocketTurnHandler;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.exceptions.ExpiredTimerException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -16,8 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.*;
 
 /**
  * The {@code GameController} class is the central component in the server-side architecture
@@ -34,6 +34,8 @@ public class GameController implements Controller {
     private final boolean DELAY_ENABLED = false;
     private final int LONG_DELAY_TIME = 2000;
     private final int SHORT_DELAY_TIME = 500;
+
+    private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
 
     /*
      * Represents the current game instance within the GameController.
@@ -52,6 +54,10 @@ public class GameController implements Controller {
             finiteStateMachine.timerCallBack();
         }
     };
+    private TurnHandlerContainer turnHandlerContainer;
+    private CardVisitor cardVisitor;
+    private CustomTimer buildingTimer;
+    private CustomTimer gameEndTimer;
     /**
      * Represents the callback to execute when the timer expires (waiting for a reconnection of a player when only one
      * player remains).
@@ -60,10 +66,6 @@ public class GameController implements Controller {
         game.computeFinalScore();
         endGame();
     };
-    private TurnHandlerContainer turnHandlerContainer;
-    private CardVisitor cardVisitor;
-    private CustomTimer buildingTimer;
-    private CustomTimer gameEndTimer;
     private int numOfConnectedPlayers;
     private EventRegistry eventRegistry;
 
@@ -139,6 +141,8 @@ public class GameController implements Controller {
                     if (numOfConnectedPlayers <= 1) {
                         MessageBean messageBean = new MessageBean(message.getSender());
                         messageBean.setPrompt("The game has been stopped due to insufficient players, wait for a reconnection");
+                        messageBean.setStatusCode(it.polimi.ingsw.beans.StatusCode.BAD_REQUEST);
+                        messageBean.setMessageId(message.getMessageId());
                         sendMessage(messageBean);
                         return;
                     }
@@ -168,11 +172,17 @@ public class GameController implements Controller {
      * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
-        server.processGameMessages(message, this);
-        logger.debug("Sending message: {}", message.getPrompt());
-        logger.debug("Message sent to: {}", message.getPrivateInfoReceiver());
-        logger.debug("The PlayerState sent is" + message.getPlayerStateName());
-        logger.debug("Active players size " + game.getActivePlayerList().size() +  "Defeated players size " + game.getDefeatedPlayersList().size());
+        try {
+            updateExecutor.execute(() -> {
+                logger.debug("Sending message: {}", message.getPrompt());
+                logger.debug("Message sent to: {}", message.getPrivateInfoReceiver());
+                logger.debug("The PlayerState sent is" + message.getPlayerStateName());
+                logger.debug("Active players size " + game.getActivePlayerList().size() + "Defeated players size " + game.getDefeatedPlayersList().size());
+                server.processGameMessages(message, this);
+            });
+        }catch (RejectedExecutionException e){
+            logger.debug(e.getMessage());
+        }
     }
 
     /**
@@ -261,24 +271,30 @@ public class GameController implements Controller {
         ArrayList<Player> players = new ArrayList<>(game.getDefeatedPlayersList());
         players.addAll(game.getActivePlayerList());
 
-
         //Update Player to be able to print final score infos
-        for(Player player : players){
+        for (Player player : players) {
             MessageBean messageBean = new MessageBean();
             messageBean.setPlayer(player);
             sendMessage(messageBean);
         }
-
 
         //Executes final transition for all players
         for (Player player : players) {
             getPlayerFiniteStateMachine(player).transition(PlayerStateName.END);
         }
 
-        MessageBean messageBean = new MessageBean();;
+        MessageBean messageBean = new MessageBean();
         //Kills this game
         messageBean.setPoison(true);
+
+        try {
+            buildingTimer.stop();
+            gameEndTimer.stop();
+        } catch (ExpiredTimerException e) {
+            logger.debug("Timer already stopped");
+        };
         sendMessage(messageBean);
+        updateExecutor.shutdown();
     }
 
     /**
@@ -301,6 +317,7 @@ public class GameController implements Controller {
 
     /**
      * Gets if the delayed mode of the game is enabled.
+     *
      * @return true if the delayed mode is enabled, false otherwise.
      */
     public boolean isDelayEnabled() {
@@ -309,6 +326,7 @@ public class GameController implements Controller {
 
     /**
      * Gets the long delay time expressed in milliseconds.
+     *
      * @return the long delay time.
      */
     public int getLongDelayTime() {
@@ -317,6 +335,7 @@ public class GameController implements Controller {
 
     /**
      * Gets the short delay time expressed in milliseconds.
+     *
      * @return the short delay time.
      */
     public int getShortDelayTime() {

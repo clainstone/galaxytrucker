@@ -84,7 +84,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
 
             if (this.forbiddenCoordinates != null) cloneForbiddenCoordinates(clone);
             if (this.configurationNoOptional != null) cloneConfigurationNoOptional(clone);
-
+            if(this.configuration!=null) cloneConfiguration(clone);
             return clone;
         } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported");
@@ -98,6 +98,23 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             clone.forbiddenCoordinates.add(new ArrayList<>(row));
         }
     }
+
+    public void cloneConfiguration(ShipGrid clone) {
+        ArrayList<ArrayList<Optional<ShipComponent>>> clonedConfiguration = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : this.configuration) {
+            ArrayList<Optional<ShipComponent>> clonedRow = new ArrayList<>();
+            for (Optional<ShipComponent> componentOptional : row) {
+                if (componentOptional.isPresent()) {
+                    clonedRow.add(Optional.of(componentOptional.get().clone()));
+                } else {
+                    clonedRow.add(Optional.empty());
+                }
+            }
+            clonedConfiguration.add(clonedRow);
+        }
+        clone.configuration = clonedConfiguration;
+    }
+
 
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();
@@ -922,18 +939,17 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             return null;
         }
 
-        // Set initial coordinates and shifting function based on direction
         Coordinates searchCoordinates;
         java.util.function.Function<Coordinates, Coordinates> shifter;
 
         switch (direction) {
             case TOP:
                 searchCoordinates = new Coordinates(coordinate, 0);
-                shifter = CoordinatesShifter::shiftUp;
+                shifter = CoordinatesShifter::shiftDown;
                 break;
             case BOTTOM:
                 searchCoordinates = new Coordinates(coordinate, HEIGHT - 1);
-                shifter = CoordinatesShifter::shiftDown;
+                shifter = CoordinatesShifter::shiftUp;
                 break;
             case LEFT:
                 searchCoordinates = new Coordinates(0, coordinate);
@@ -946,27 +962,22 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             default:
                 return null;
         }
-        try {
-            // Find first legal position
-            while (!isCoordinateLegal(searchCoordinates)) {
-                searchCoordinates = shifter.apply(searchCoordinates);
-                // Avoid infinite loop if we reach a border
-                if (searchCoordinates.getX() < 0 || searchCoordinates.getX() >= WIDTH || searchCoordinates.getY() < 0 || searchCoordinates.getY() >= HEIGHT) {
-                    return null;
-                }
-            }
 
-            // Find first component along trajectory
-            Optional<ShipComponent> component = getComponentAt(searchCoordinates);
-            while (component.isEmpty()) {
-                searchCoordinates = shifter.apply(searchCoordinates);
-                if (!isCoordinateLegal(searchCoordinates)) {
-                    //Hypothesis: no holes in the ship
-                    return null;
+        try {
+            //If reeached ship grid bounds
+            while (searchCoordinates.getX() >= 0 && searchCoordinates.getX() < WIDTH &&
+                    searchCoordinates.getY() >= 0 && searchCoordinates.getY() < HEIGHT) {
+
+                Optional<ShipComponent> component = getComponentAt(searchCoordinates);
+                if (component.isPresent()) {
+                    //if the component is present, is the hit component
+                    return component.get().getCoordinates();
                 }
-                component = getComponentAt(searchCoordinates);
+
+                searchCoordinates = shifter.apply(searchCoordinates);
             }
-            return component.get().getCoordinates();
+            //That direction was empty
+            return null;
         } catch (InvalidIndexException e) {
             return null;
         }
@@ -980,10 +991,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return true if the coordinate is always out of bounds for the direction, false otherwise
      */
     private boolean alwaysMissed(Direction direction, int coordinate) {
-        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && coordinate < 0 || coordinate >= WIDTH) {
+        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && (coordinate < 0 || coordinate >= WIDTH)) {
             return true;
         }
-        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && coordinate < 0 || coordinate >= HEIGHT) {
+        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && (coordinate < 0 || coordinate >= HEIGHT)) {
             return true;
         }
         return false;

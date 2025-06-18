@@ -27,6 +27,8 @@ public class MeteorCardTurnHandler extends TurnHandler {
     private int meteorIndex;
     private Player playerInTurn;
     private int playersActivating;
+    private boolean diceNeedToBeRolled;
+    private boolean diceJustRolled;
 
     public MeteorCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -34,19 +36,28 @@ public class MeteorCardTurnHandler extends TurnHandler {
         meteorIndex = 0;
         playersActivating = 0;
         registeredPlayers = 0;
+        diceNeedToBeRolled = true;
+        diceJustRolled = false;
     }
 
     @Override
     protected void handle() {
-        registeredPlayers++;
-        if (registeredPlayers == playersActivating) {
-            meteorIndex++;
-            meteorCardLogic();
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
+        if(diceJustRolled) meteorCardLogic();
+        else{
+            registeredPlayers++;
+            if (registeredPlayers == playersActivating) {
+                diceNeedToBeRolled = true;
+                meteorIndex++;
+                meteorCardLogic();
+            }
         }
     }
 
     @Override
     public void start() {
+
         meteorList = game.getAttributeExtractorVisitor().getMeteorList();
         meteorCardLogic();
     }
@@ -70,92 +81,99 @@ public class MeteorCardTurnHandler extends TurnHandler {
 
             coreFunction();
         } else {
-            String playerInTurnNick = game.getFlightBoard().getFirstPlayer();
-            playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+            if (diceNeedToBeRolled) {
+                String playerInTurnNick = getFirstPlayer();
+                playerInTurn = game.getPlayerByNickname(playerInTurnNick);
+                diceNeedToBeRolled = false;
+                diceJustRolled = true;
+                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ROLL_DICE);
+                rollDice(playerInTurn);
+                return;
+            } else {
+                diceJustRolled = false;
+                int result = game.getFlightBoard().getDiceValue();
+                Meteor meteor = meteorList.get(meteorIndex);
 
-            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ROLL_DICE);
-            rollDice(playerInTurn);
+                MessageBean messageBean1 = new MessageBean();
+                registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex), messageBean1);
+                send(messageBean1);
 
-            int result = game.getFlightBoard().getDiceValue();
-            Meteor meteor = meteorList.get(meteorIndex);
+                int coordinate = 0;
+                Direction direction = meteor.getMeteorDirection();
 
-            MessageBean messageBean1 = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex), messageBean1, playerInTurn.getNickname());
-            send(messageBean1);
+                //Need to convert the result of the dice in a coordinate x or y, depending on the meteor's direction.
+                if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM))
+                    coordinate = xConverter(result);
+                else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
+                    coordinate = yConverter(result);
 
-            int coordinate = 0;
-            Direction direction = meteor.getMeteorDirection();
+                //For every player checks whether the ship has been hit by the meteor.
+                for (Player player : game.getActivePlayerList()) {
+                    Coordinates coordinates = player.getShip().isHitShot(direction, coordinate);
 
-            //Need to convert the result of the dice in a coordinate x or y, depending on the meteor's direction.
-            if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM)) coordinate = xConverter(result);
-            else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
-                coordinate = yConverter(result);
+                    //The ship has been hit
+                    if (coordinates != null) {
+                        MessageBean messageBean2 = new MessageBean();
+                        registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean2, player.getNickname());
+                        send(messageBean2);
 
-            //For every player checks whether the ship has been hit by the meteor.
-            for (Player player : game.getActivePlayerList()) {
-                Coordinates coordinates = player.getShip().isHitShot(direction, coordinate);
+                        try {
+                            ShipComponent shipComponent = player.getShip().getComponentAt(coordinates);
 
-                //The ship has been hit
-                if (coordinates != null) {
-                    MessageBean messageBean2 = new MessageBean();
-                    registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinate), yConverterReverse(coordinate)), messageBean2, player.getNickname());
-                    send(messageBean2);
+                            //Small meteor logic
+                            if (meteor.getMeteorSize().equals(Size.SMALL)) {
 
-                    try {
-                        ShipComponent shipComponent = player.getShip().getComponentAt(coordinates);
+                                //If the small meteor is hitting an exposed connector
+                                if (direction.equals(Direction.LEFT) && shipComponent.getWest().isConnector() || direction.equals(Direction.BOTTOM) && shipComponent.getSouth().isConnector() || direction.equals(Direction.RIGHT) && shipComponent.getEast().isConnector() || direction.equals(Direction.TOP) && shipComponent.getNorth().isConnector()) {
 
-                        //Small meteor logic
-                        if (meteor.getMeteorSize().equals(Size.SMALL)) {
+                                    MessageBean messageBean3 = new MessageBean();
+                                    registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate shields"), messageBean3, player.getNickname());
+                                    send(messageBean3);
 
-                            //If the small meteor is hitting an exposed connector
-                            if (direction.equals(Direction.LEFT) && shipComponent.getWest().isConnector() || direction.equals(Direction.BOTTOM) && shipComponent.getSouth().isConnector() || direction.equals(Direction.RIGHT) && shipComponent.getEast().isConnector() || direction.equals(Direction.TOP) && shipComponent.getNorth().isConnector()) {
+                                    //Increases the number of player that are activating something(cannon or shield)
+                                    playersActivating++;
+                                    player.setShotsCoordinate(coordinate);
+                                    player.setShotsDirection(direction);
+                                    gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACTIVATING_SHIELDS);
+                                } else {
+                                    MessageBean messageBean5 = new MessageBean(player);
+                                    registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was not an exposed connector"), messageBean5, player.getNickname());
+                                    send(messageBean5);
+                                }
+                            }
+                            //Big meteor logic
+                            else {
 
-                                MessageBean messageBean3 = new MessageBean();
-                                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate shields"), messageBean3, player.getNickname());
-                                send(messageBean3);
+                                MessageBean messageBean4 = new MessageBean();
+                                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate cannons"), messageBean4, player.getNickname());
+                                send(messageBean4);
 
                                 //Increases the number of player that are activating something(cannon or shield)
                                 playersActivating++;
                                 player.setShotsCoordinate(coordinate);
                                 player.setShotsDirection(direction);
-                                gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACTIVATING_SHIELDS);
-                            } else {
-                                MessageBean messageBean5 = new MessageBean(player);
-                                registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was not an exposed connector"), messageBean5, player.getNickname());
-                                send(messageBean5);
+                                gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.METEOR_ACTIVATING_CANNONS);
                             }
+                        } catch (EmptyCoordinatesException | InvalidIndexException e) {
+                            logger.error("Invalid behaviour");
+                            throw new RuntimeException(e);
                         }
-                        //Big meteor logic
-                        else {
 
-                            MessageBean messageBean4 = new MessageBean();
-                            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate cannons"), messageBean4, player.getNickname());
-                            send(messageBean4);
+                    } else {
 
-                            //Increases the number of player that are activating something(cannon or shield)
-                            playersActivating++;
-                            player.setShotsCoordinate(coordinate);
-                            player.setShotsDirection(direction);
-                            gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACTIVATING_CANNONS);
-                        }
-                    } catch (EmptyCoordinatesException | InvalidIndexException e) {
-                        logger.error("Invalid behaviour");
-                        throw new RuntimeException(e);
+                        //The ship of the player has been missed by the meteor
+                        MessageBean messageBean5 = new MessageBean();
+                        registerEvent(LogUtils.get(EventType.BEEN_MISSED, "meteor"), messageBean5, player.getNickname());
+                        send(messageBean5);
                     }
-
-                } else {
-
-                    //The ship of the player has been missed by the meteor
-                    MessageBean messageBean5 = new MessageBean();
-                    registerEvent(LogUtils.get(EventType.BEEN_MISSED, "meteor"), messageBean5, player.getNickname());
-                    send(messageBean5);
                 }
             }
 
             //If no one has been hit
             if (playersActivating == 0) {
-                registeredPlayers = -1;
-                handle();
+                meteorIndex++;
+                diceNeedToBeRolled = true;
+                meteorCardLogic();
             }
         }
     }

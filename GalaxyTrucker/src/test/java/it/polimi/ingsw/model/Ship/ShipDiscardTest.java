@@ -13,7 +13,7 @@ public class ShipDiscardTest {
 
     @BeforeEach
     public void setUp() {
-        shipDiscard = new ShipDiscard(new MyLock());
+        shipDiscard = new ShipDiscard();
     }
 
     @Test

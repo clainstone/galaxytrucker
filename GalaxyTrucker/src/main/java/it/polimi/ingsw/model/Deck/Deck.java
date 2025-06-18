@@ -11,7 +11,7 @@ import java.util.*;
 /** Describes a generic deck of cardsLevelTwo
  * @author alessandro
  */
-public class Deck implements Serializable {
+public class Deck implements Serializable,Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     ArrayList<Card> cards;
@@ -21,6 +21,23 @@ public class Deck implements Serializable {
      * Default constructor
      */
     public Deck() {}
+
+
+    @Override
+    public Deck clone() {
+        try {
+            Deck clone = (Deck) super.clone();
+            if (this.cards != null) {
+                clone.cards = new ArrayList<>(this.cards);
+            } else {
+                clone.cards = null;
+            }
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException("Cloning of Deck failed", e);
+        }
+    }
+
 
 
     /**
