@@ -31,6 +31,18 @@ public class AcceptingRewardState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
     }
 
+    @Override
+    protected void automaticAction() {
+
+        longWait();
+        //The player decided to not accept the reward
+        getPlayer().setAcceptedReward(false);
+        messageBean.setPlayer(getPlayer());
+        registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
+        sendMessage(null);
+        handleTurn();
+    }
+
     /**
      * Processes the player's command to accept or decline a reward in the game.
      * The method validates the command's attributes and updates the player's status
@@ -66,15 +78,5 @@ public class AcceptingRewardState extends PlayerState {
         }
     }
 
-    @Override
-    protected void automaticAction() {
 
-        longWait();
-        //The player decided to not accept the reward
-        getPlayer().setAcceptedReward(false);
-        messageBean.setPlayer(getPlayer());
-        registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
-        sendMessage(null);
-        handleTurn();
-    }
 }

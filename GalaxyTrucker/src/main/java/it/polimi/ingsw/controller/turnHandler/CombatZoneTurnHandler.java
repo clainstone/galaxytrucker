@@ -242,7 +242,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
             //If the player doesn't have enough crew members, he loses by default: all his crew members are removed.
             if (playerInTurn.getShip().getNumOfCrewMembers() < lostMembers) {
-                if (!game.getIsTrial()) playerInTurn.setHasLost(true);
+                 playerInTurn.setHasLost(true);
                 playerInTurn.getShip().removeAllCrewMembers();
                 //Sends an update to the client
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
