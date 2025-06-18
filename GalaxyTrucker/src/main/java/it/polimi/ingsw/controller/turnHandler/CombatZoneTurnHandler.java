@@ -38,6 +38,8 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         switch (playerState) {
             case FLYING_SHIP_FIX, ACTIVATING_SHIELDS, ROLL_DICE -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();

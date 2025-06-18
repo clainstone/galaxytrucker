@@ -27,6 +27,7 @@ public class RemovingCrewState extends PlayerState {
 
     public RemovingCrewState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        logger.info(getPlayer().getCrewMembersToBeRemoved() + "INFOOOOOOO");
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 

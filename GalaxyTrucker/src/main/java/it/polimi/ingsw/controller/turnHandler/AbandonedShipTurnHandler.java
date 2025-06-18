@@ -22,6 +22,8 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         if (playerInTurn.getDecidedToLand()) {
 
             //The player decides to land so needs to receive bonuses/penalties

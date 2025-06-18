@@ -17,6 +17,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class PiratesCardTurnHandler extends TurnHandler {
     private static final Logger logger = LogManager.getLogger(PiratesCardTurnHandler.class);
@@ -43,6 +45,12 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
+        if(losers!=null) losers = losers.stream().filter(Objects::nonNull).map(l->game.getPlayerByNickname(l.getNickname())).collect(Collectors.toCollection(ArrayList::new));
+
+
         switch (piratesCardPhase) {
             //If the phase of the card is attacking, compute the firepower of the player to verify if he has won or lost
             case ATTACKING -> {

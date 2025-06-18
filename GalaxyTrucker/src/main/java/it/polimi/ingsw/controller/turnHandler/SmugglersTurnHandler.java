@@ -28,6 +28,8 @@ public class SmugglersTurnHandler extends TurnHandler{
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         switch (phase) {
             case ATTACKING -> handleAttackingPhase();
             case  LOSE -> nextPlayer();

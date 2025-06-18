@@ -20,6 +20,7 @@ public class AcceptingRewardState extends PlayerState {
 
     public AcceptingRewardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
+        getPlayer().setAcceptedReward(false);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
@@ -40,7 +41,6 @@ public class AcceptingRewardState extends PlayerState {
     private void acceptRewardCommand(InputCommand inputCommand) {
         Player mementoPlayer = getPlayer().clone();
         try {
-
             //0
             String attribute = inputCommand.getAttributesList().getFirst();
 

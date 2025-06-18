@@ -42,6 +42,8 @@ public class MeteorCardTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         if(diceJustRolled) meteorCardLogic();
         else{
             registeredPlayers++;

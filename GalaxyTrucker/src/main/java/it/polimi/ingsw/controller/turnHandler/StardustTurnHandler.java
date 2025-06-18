@@ -19,6 +19,8 @@ public class StardustTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         String nextPlayer =getPreviousPlayer(playerInTurn.getNickname());
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);

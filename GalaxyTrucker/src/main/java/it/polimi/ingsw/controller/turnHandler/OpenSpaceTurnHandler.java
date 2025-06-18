@@ -20,6 +20,8 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
     @Override
     protected void handle() {
+        //Updates local references
+        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
         stepForward();
 
         String nextPlayer = getNextPlayer(playerInTurn.getNickname());

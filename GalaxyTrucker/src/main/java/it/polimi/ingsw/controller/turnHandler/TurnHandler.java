@@ -40,7 +40,6 @@ public abstract class TurnHandler {
     protected int registeredPlayers;
     protected String currentPlayerName;
     protected List<String> playerOrderList;
-    protected boolean decidedRewardAcceptance;
     /**
      * A Runnable instance designed to define the execution of turn-specific logic
      * within the {@link TurnHandler}.
@@ -61,7 +60,7 @@ public abstract class TurnHandler {
     Runnable runnable2 = new Runnable() {
         @Override
         public void run() {
-            synchronized (gameController.getBarrier()) {
+            synchronized (gameController.getGame()) {
                 start();
             }
         }
@@ -411,5 +410,9 @@ public abstract class TurnHandler {
      */
     protected String getLastPlayer(){
         return playerOrderList.getLast();
+    }
+
+    protected Player updatePlayer(Player player){
+        return game.getPlayerByNickname(player.getNickname());
     }
 }
