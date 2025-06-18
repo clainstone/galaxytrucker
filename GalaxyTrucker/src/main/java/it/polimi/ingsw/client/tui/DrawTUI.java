@@ -673,9 +673,11 @@ public class DrawTUI {
                 ArrayList<ArrayList<String>> content = new ArrayList<>();
                 ArrayList<String> deckTop = transformStringToArray(printDeckTop(null));
                 ArrayList<String> currentCard = transformStringToArray(printCurrentCard(null));
+                ArrayList<String> dices = transformStringToArray(printDices(null));
 
                 content.add(deckTop);
                 content.add(currentCard);
+                content.add(dices);
 
                 if(currentCard.size() == 1) {
                     //NON E' ANCORA STATA GIOCATA ALCUNA CARTA
