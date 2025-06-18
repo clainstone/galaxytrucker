@@ -327,6 +327,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
             if (!diceRolled) {
                 playerState = PlayerStateName.ROLL_DICE;
                 rollDice(playerInTurn);
+                return;
             } else {
                 diceRolled = false;
                 int result = game.getFlightBoard().getDiceValue();
@@ -407,8 +408,9 @@ public class CombatZoneTurnHandler extends TurnHandler {
                     registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
                     send(messageBean);
                 }
+                shotIndex++;
             }
-            shotIndex++;
+
         }
         nextCriterionLogic();
     }

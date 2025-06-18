@@ -40,13 +40,7 @@ public class RollDiceOneTimeState extends PlayerState {
         game.getFlightBoard().rollDice();
         messageBean.setFlightBoard(game.getFlightBoard());
         registerEvent(LogUtils.get(EventType.ROLL_DICE, game.getFlightBoard().getDiceValue()), messageBean);
-        messageBean.setPromptForAll(true);
-        sendMessage(getPlayer().getNickname() + " " + LogUtils.get(EventType.ROLL_DICE, game.getFlightBoard().getDiceValue()));
-        try {
-            playerFiniteStateMachine.transition(PlayerStateName.WAIT);
-            gameController.getBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            logger.error(e.getMessage());
-        }
+        sendMessage(null);
+        handleTurn();
     }
 }
