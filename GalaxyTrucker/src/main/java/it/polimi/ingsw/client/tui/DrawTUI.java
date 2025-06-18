@@ -583,6 +583,39 @@ public class DrawTUI {
 
     }
 
+    /**
+     * Creates a visual representation (in text form) of the ship of the caller {@link Player}, the {@link Card} currently being played and the {@link Dice}s thrown.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, representing the ship, the <code>Card</code> and the <code>Dice</code> desired
+     * @author Daniele Panza
+     */
+    String printShipAndCurrentCardAndDice(String attributes) {
+        int subjectHeight;
+        ArrayList<ArrayList<String>> cardAndDice = new ArrayList<>();
+
+        StringBuilder builder = new StringBuilder(printShip(null));
+        builder.append(NEWLINE);
+
+        cardAndDice.add(transformStringToArray(printCurrentCard(null)));
+        cardAndDice.add(transformStringToArray(printDices(null)));
+        int maxHeight = findLongestArrayLength(cardAndDice);
+
+
+        for(int i = 0; i < maxHeight; i++) {
+
+        }
+
+
+        for (int j = 0; j < subjectHeight; j++) {
+            builder.append(SPACE + SPACE);
+            builder.append(subjectAsStrings.get(j));
+            builder.append(NEWLINE);
+        }
+
+        return builder.toString();
+    }
+
     String printBatteriesToRemove() {
         Player player = LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname());
         int batteriesToRemove = player.getBatteryToBeRemoved();
@@ -719,129 +752,127 @@ public class DrawTUI {
      * @author Daniele Panza
      */
     String printFlightBoard(String attributes) {
-        if (LocalModel.getInstance().getGame() != null) {
-            try {
-                FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
-                ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-                StringBuilder output = new StringBuilder();
-                ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
+        try {
+            FlightRoute flightroute = LocalModel.getInstance().getGame().getFlightRoute();
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            StringBuilder output = new StringBuilder();
+            ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
-                //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
-                if (lightPlayers.size() < activePlayers.size()) {
-                    rocketsPlaced = false;
-                    String[] rocketsInOrder = new String[4];
+            //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
+            if (lightPlayers.size() < activePlayers.size()) {
+                rocketsPlaced = false;
+                String[] rocketsInOrder = new String[4];
 
-                    //inizialmente le posizioni le considero tutte vuote
-                    for (int i = 0; i < rocketsInOrder.length; i++) {
-                        rocketsInOrder[i] = SPACE + SPACE;
+                //inizialmente le posizioni le considero tutte vuote
+                for (int i = 0; i < rocketsInOrder.length; i++) {
+                    rocketsInOrder[i] = SPACE + SPACE;
+                }
+
+                output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
+
+                //Se ci sono dei giocatori che hanno già piazzato il razzo, allora inserisco il loro razzo dentro rocketsInOrder
+                if (!lightPlayers.isEmpty()) {
+                    ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
+
+                    while (lightPlayerIterator.hasPrevious()) {
+                        LightPlayer lightPlayer = lightPlayerIterator.previous();
+                        int playerPositionInRoute = lightPlayer.getPlayerPos();
+
+                        if (playerPositionInRoute == flightroute.getFirstStartingPos()) {
+                            playerPositionInRoute = 3;
+                        } else if (playerPositionInRoute == flightroute.getSecondStartingPos()) {
+                            playerPositionInRoute = 2;
+                        } else if (playerPositionInRoute == flightroute.getThirdStartingPos()) {
+                            playerPositionInRoute = 1;
+                        } else if (playerPositionInRoute == flightroute.getFourthStartingPos()) {
+                            playerPositionInRoute = 0;
+                        } else {
+                            throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
+                        }
+
+                        String color = getColorName(lightPlayer.getPlayerName());
+                        RocketColor rocketColor = RocketColor.valueOf(color);
+
+                        rocketsInOrder[playerPositionInRoute] = printRocketNoTab(rocketColor);
+                    }
+                }
+
+                output.append(printStartingFlightBoardRockets(LocalModel.getInstance().getGame().getIsTrial(), rocketsInOrder));
+
+                output.append(NEWLINE).append(printPlayers(null));
+            } else if (lightPlayers.size() == activePlayers.size()) {
+                //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+                rocketsPlaced = true;
+
+                if (!lightPlayers.isEmpty()) {
+                    ArrayList<ArrayList<String>> triangles = new ArrayList<>();
+                    ArrayList<ArrayList<String>> descriptions = new ArrayList<>();
+                    ArrayList<Integer> positions = new ArrayList<>();
+                    ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
+                    String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
+
+                    while (lightPlayerIterator.hasPrevious()) {
+                        LightPlayer lightPlayer = lightPlayerIterator.previous();
+                        String playerColor = getColorName(lightPlayer.getPlayerName());
+                        RocketColor rocketColor = RocketColor.valueOf(playerColor);
+                        int playerPosition = lightPlayer.getPlayerPos();
+
+                        //mi segno la posizione del giocatore (serve dopo, per gestire le distanze tra i triangoli)
+                        positions.add(playerPosition);
+
+                        //Costruisco il triangolo
+                        triangles.add(transformStringToArray(printFlightBoardTriangle(rocketColor)));
+
+                        //Costruisco la descrizione
+                        descriptions.add(transformStringToArray(printFlightBoardPlayerDescription(lightPlayer, flightroute, callerName)));
                     }
 
-                    output.append(printStartingFlightBoard(LocalModel.getInstance().getGame().getIsTrial()));
-
-                    //Se ci sono dei giocatori che hanno già piazzato il razzo, allora inserisco il loro razzo dentro rocketsInOrder
-                    if (!lightPlayers.isEmpty()) {
-                        ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
-
-                        while (lightPlayerIterator.hasPrevious()) {
-                            LightPlayer lightPlayer = lightPlayerIterator.previous();
-                            int playerPositionInRoute = lightPlayer.getPlayerPos();
-
-                            if (playerPositionInRoute == flightroute.getFirstStartingPos()) {
-                                playerPositionInRoute = 3;
-                            } else if (playerPositionInRoute == flightroute.getSecondStartingPos()) {
-                                playerPositionInRoute = 2;
-                            } else if (playerPositionInRoute == flightroute.getThirdStartingPos()) {
-                                playerPositionInRoute = 1;
-                            } else if (playerPositionInRoute == flightroute.getFourthStartingPos()) {
-                                playerPositionInRoute = 0;
-                            } else {
-                                throw new RuntimeException("Some rocket(s) has already left while others have not yet been placed.");
-                            }
-
-                            String color = getColorName(lightPlayer.getPlayerName());
-                            RocketColor rocketColor = RocketColor.valueOf(color);
-
-                            rocketsInOrder[playerPositionInRoute] = printRocketNoTab(rocketColor);
-                        }
-                    }
-
-                    output.append(printStartingFlightBoardRockets(LocalModel.getInstance().getGame().getIsTrial(), rocketsInOrder));
-
-                    output.append(NEWLINE).append(printPlayers(null));
-                } else if (lightPlayers.size() == activePlayers.size()) {
-                    //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
-                    rocketsPlaced = true;
-
-                    if (!lightPlayers.isEmpty()) {
-                        ArrayList<ArrayList<String>> triangles = new ArrayList<>();
-                        ArrayList<ArrayList<String>> descriptions = new ArrayList<>();
-                        ArrayList<Integer> positions = new ArrayList<>();
-                        ListIterator<LightPlayer> lightPlayerIterator = lightPlayers.listIterator(lightPlayers.size());
-                        String callerName = TUIClientController.getInstance().getNickname(); //rilevante per scrivere le distanze relative
-
-                        while (lightPlayerIterator.hasPrevious()) {
-                            LightPlayer lightPlayer = lightPlayerIterator.previous();
-                            String playerColor = getColorName(lightPlayer.getPlayerName());
-                            RocketColor rocketColor = RocketColor.valueOf(playerColor);
-                            int playerPosition = lightPlayer.getPlayerPos();
-
-                            //mi segno la posizione del giocatore (serve dopo, per gestire le distanze tra i triangoli)
-                            positions.add(playerPosition);
-
-                            //Costruisco il triangolo
-                            triangles.add(transformStringToArray(printFlightBoardTriangle(rocketColor)));
-
-                            //Costruisco la descrizione
-                            descriptions.add(transformStringToArray(printFlightBoardPlayerDescription(lightPlayer, flightroute, callerName)));
-                        }
-
-                        for (int i = 0; i < triangles.getFirst().size(); i++) {
-                            for (int j = 0; j < triangles.size(); j++) {
-                                if (j == 0) {
-                                    for (int k = 0; k < 9; k++) {
-                                        output.append(SPACE);
-                                    }
-                                }
-                                output.append(triangles.get(j).get(i));
-
-                                if (i != 3) {
-                                    for (int k = 0; k < 17; k++) {
-                                        output.append(SPACE);
-                                    }
-                                } else if (j != triangles.size() - 1) {
-                                    if (positions.get(j + 1) > positions.get(j) + 1) {
-                                        output.append(" ----  ...  ---- ");
-                                    } else {
-                                        output.append(" --------------- ");
-                                    }
-                                }
-                            }
-                            output.append(NEWLINE);
-                        }
-
-                        for (int i = 0; i < descriptions.getFirst().size(); i++) {
-                            for (int j = 0; j < descriptions.size(); j++) {
-                                output.append(descriptions.get(j).get(i));
-
-                                for (int k = 0; k < 3; k++) {
+                    for (int i = 0; i < triangles.getFirst().size(); i++) {
+                        for (int j = 0; j < triangles.size(); j++) {
+                            if (j == 0) {
+                                for (int k = 0; k < 9; k++) {
                                     output.append(SPACE);
                                 }
                             }
-                            output.append(NEWLINE);
+                            output.append(triangles.get(j).get(i));
+
+                            if (i != 3) {
+                                for (int k = 0; k < 17; k++) {
+                                    output.append(SPACE);
+                                }
+                            } else if (j != triangles.size() - 1) {
+                                if (positions.get(j + 1) > positions.get(j) + 1) {
+                                    output.append(" ----  ...  ---- ");
+                                } else {
+                                    output.append(" --------------- ");
+                                }
+                            }
                         }
-                    } else {
-                        return drawErrorMessage("The flightBoard is empty");
+                        output.append(NEWLINE);
+                    }
+
+                    for (int i = 0; i < descriptions.getFirst().size(); i++) {
+                        for (int j = 0; j < descriptions.size(); j++) {
+                            output.append(descriptions.get(j).get(i));
+
+                            for (int k = 0; k < 3; k++) {
+                                output.append(SPACE);
+                            }
+                        }
+                        output.append(NEWLINE);
                     }
                 } else {
-                    throw new RuntimeException("Error in printing flightBoard. There seems to be more players with rockets placed on the board, than there are active players in this game");
+                    return drawErrorMessage("The flightBoard is empty");
                 }
-
-                return output.toString();
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new RuntimeException("Error in printing flightboard");
+            } else {
+                throw new RuntimeException("Error in printing flightBoard. There seems to be more players with rockets placed on the board, than there are active players in this game");
             }
-        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing flightboard");
+        }
 
         /*
         Versione iniziale (la stampo quando non tutti hanno deciso dove mettere il razzo):
