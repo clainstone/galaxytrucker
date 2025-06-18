@@ -19,7 +19,7 @@ import java.util.Random;
  *
  * @author Alessandro Palliccia
  */
-public class DeckMaster extends Deck implements Serializable {
+public class DeckMaster extends Deck implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -41,6 +41,11 @@ public class DeckMaster extends Deck implements Serializable {
         if (trial) createCardsTrial();
         else if (!CUSTOM_MODE_ENABLED) createCardsLevelTwo();
         else createCustomCards();
+    }
+
+    @Override
+    public DeckMaster clone() {
+        return (DeckMaster) super.clone();
     }
 
 

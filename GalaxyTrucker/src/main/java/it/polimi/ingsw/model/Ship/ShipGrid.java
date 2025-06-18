@@ -84,7 +84,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
 
             if (this.forbiddenCoordinates != null) cloneForbiddenCoordinates(clone);
             if (this.configurationNoOptional != null) cloneConfigurationNoOptional(clone);
-
+            if(this.configuration!=null) cloneConfiguration(clone);
             return clone;
         } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported");
@@ -98,6 +98,23 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             clone.forbiddenCoordinates.add(new ArrayList<>(row));
         }
     }
+
+    public void cloneConfiguration(ShipGrid clone) {
+        ArrayList<ArrayList<Optional<ShipComponent>>> clonedConfiguration = new ArrayList<>();
+        for (ArrayList<Optional<ShipComponent>> row : this.configuration) {
+            ArrayList<Optional<ShipComponent>> clonedRow = new ArrayList<>();
+            for (Optional<ShipComponent> componentOptional : row) {
+                if (componentOptional.isPresent()) {
+                    clonedRow.add(Optional.of(componentOptional.get().clone()));
+                } else {
+                    clonedRow.add(Optional.empty());
+                }
+            }
+            clonedConfiguration.add(clonedRow);
+        }
+        clone.configuration = clonedConfiguration;
+    }
+
 
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();

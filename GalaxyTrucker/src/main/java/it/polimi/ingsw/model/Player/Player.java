@@ -118,6 +118,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
             clone.mostValuableGoods = this.mostValuableGoods != null ? new ArrayList<>(this.mostValuableGoods) : null;
 
             clone.scoreBoard = this.scoreBoard != null ? this.scoreBoard.clone() : null;
+            clone.playerHand = playerHand.clone();
 
             return clone;
 

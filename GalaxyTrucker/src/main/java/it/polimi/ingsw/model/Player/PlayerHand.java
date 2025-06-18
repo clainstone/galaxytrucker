@@ -13,7 +13,7 @@ import java.util.Optional;
  *
  * @author alessandro
  */
-public class PlayerHand {
+public class PlayerHand implements Cloneable{
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -31,6 +31,19 @@ public class PlayerHand {
         currentTile = Optional.empty();
         watchedSmallDeck = Optional.empty();
     }
+
+    @Override
+    public PlayerHand clone() {
+        try {
+            PlayerHand clone = (PlayerHand) super.clone();
+            clone.currentTile = this.currentTile.map(ShipComponent::clone);
+            clone.watchedSmallDeck = this.watchedSmallDeck.map(SmallDeck::clone);
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            throw new InternalError(e);
+        }
+    }
+
 
     /**
      * Method used to remove the current tile from the player's hand

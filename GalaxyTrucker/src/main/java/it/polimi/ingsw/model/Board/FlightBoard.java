@@ -100,8 +100,6 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
 
     @Override
     public FlightBoard clone() {
-
-        //Converts this class to the DTO serializable version
         toDTO();
 
         try {
@@ -110,11 +108,19 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
             if (secondDeckDTO != null) clone.secondDeckDTO = secondDeckDTO.clone();
             if (thirdDeckDTO != null) clone.thirdDeckDTO = thirdDeckDTO.clone();
             if (fourthDeckDTO != null) clone.fourthDeckDTO = fourthDeckDTO.clone();
-            clone.gameDeckDTO = gameDeckDTO.clone();
-            clone.flightRoute = flightRoute.clone();
-            clone.dice = dice.clone();
-            clone.componentPool = componentPool.clone();
+            if (gameDeckDTO != null) clone.gameDeckDTO = gameDeckDTO.clone();
+            if (dice != null) clone.dice = dice.clone();
+            if (flightRoute != null) clone.flightRoute = flightRoute.clone();
+            if (componentPool != null) clone.componentPool = componentPool.clone();
             clone.isTrialRunFlightBoard = isTrialRunFlightBoard;
+
+            if (firstDeck != null) clone.firstDeck = firstDeck.clone();
+            if (secondDeck != null) clone.secondDeck = secondDeck.clone();
+            if (thirdDeck != null) clone.thirdDeck = thirdDeck.clone();
+            if (fourthDeck != null) clone.fourthDeck = fourthDeck.clone();
+            if (gameDeck != null) clone.gameDeck = gameDeck.clone();
+            if (deckMaster != null) clone.deckMaster = deckMaster.clone();
+
             return clone;
 
         } catch (CloneNotSupportedException e) {
@@ -122,6 +128,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
             throw new RuntimeException("Failed to clone FlightBoard", e);
         }
     }
+
 
     @Override
     public void toDTO() {

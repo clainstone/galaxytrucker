@@ -16,7 +16,7 @@ import it.polimi.ingsw.model.Card.*;
  *
  * @author Alessandro Palliccia
  */
-public class SmallDeck extends Deck  {
+public class SmallDeck extends Deck implements  Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     /**
@@ -34,6 +34,12 @@ public class SmallDeck extends Deck  {
      */
     public SmallDeck() {
     }
+
+    @Override
+    public SmallDeck clone() {
+        return (SmallDeck) super.clone();
+    }
+
 
     /**
      * Factory method to create an empty deck

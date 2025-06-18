@@ -67,30 +67,40 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
             Game clone = (Game) super.clone();
 
-            //Shallow copy of these lists
-            if (activePlayerList != null) clone.activePlayerList = new ArrayList<>(this.activePlayerList);
-            if (defeatedPlayersList != null) clone.defeatedPlayersList = new ArrayList<>(this.defeatedPlayersList);
-            if (playerNickList != null) clone.playerNickList = new ArrayList<>(this.playerNickList);
+            if (this.activePlayerList != null) {
+                clone.activePlayerList = this.activePlayerList.stream()
+                        .map(Player::clone)
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.activePlayerList = null;
+            }
 
+            if (this.defeatedPlayersList != null) {
+                clone.defeatedPlayersList = this.defeatedPlayersList.stream()
+                        .map(Player::clone)
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.defeatedPlayersList = null;
+            }
 
-            //Makes the deep copy of Player objects in these lists
-            if (activePlayerList != null) clone.activePlayerList = clone.activePlayerList.stream().map(Player::clone).
-                    collect(Collectors.toCollection(ArrayList::new));
-            if (defeatedPlayersList != null)
-                clone.defeatedPlayersList = clone.defeatedPlayersList.stream().map(Player::clone).
-                        collect(Collectors.toCollection(ArrayList::new));
+            if (this.playerNickList != null) {
+                clone.playerNickList = new ArrayList<>(this.playerNickList);
+            } else {
+                clone.playerNickList = null;
+            }
 
             clone.flightBoard = this.flightBoard.clone();
             clone.isTrial = this.isTrial;
-            clone.gameContextBean = this.getGameContextBean().clone();
+            clone.gameContextBean = this.gameContextBean.clone();
             clone.attributeExtractorVisitor = this.attributeExtractorVisitor.clone();
 
             return clone;
         } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported");
-            throw new RuntimeException();
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Cloning of Game failed", e);
         }
     }
+
 
     @Override
     public void toDTO() {
