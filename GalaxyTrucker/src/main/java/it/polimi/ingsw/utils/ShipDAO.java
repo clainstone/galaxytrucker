@@ -3,6 +3,8 @@ package it.polimi.ingsw.utils;
 
 import it.polimi.ingsw.exceptions.NotFoundException;
 import it.polimi.ingsw.model.Ship.Ship;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 
 import java.io.*;
@@ -10,17 +12,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+
 /**
  * Utility class used to load ship configuration saved in resources
  */
 public class ShipDAO {
 
+    Logger logger = LogManager.getLogger(ShipDAO.class);
+
     private static ShipDAO instance = new ShipDAO();
-    private final String projectPath = "/saveddemoship/";
+    private final String projectPathRes = "/saveddemoship/";
+    private final String projectPathLocal = "saveddemoship/";
 
 
     private ShipDAO() {
-        //createDirectoryIfNotExists();
+        createDirectoryIfNotExists();
     }
 
     public static ShipDAO getInstance() {
@@ -32,12 +38,12 @@ public class ShipDAO {
 
     private void createDirectoryIfNotExists() {
         try {
-            Path path = Paths.get(projectPath);
+            Path path = Paths.get(projectPathRes);
             if (!Files.exists(path)) {
                 Files.createDirectories(path);
             }
         } catch (IOException e) {
-            throw new RuntimeException("Cannot create directory", e);
+            logger.debug(e);
         }
     }
 
@@ -51,7 +57,7 @@ public class ShipDAO {
      */
     public Ship loadShip(String fileName) throws NotFoundException {
         try(
-                InputStream fileInputStream = getClass().getResourceAsStream(projectPath + sanitizeFileName(fileName));
+                InputStream fileInputStream = getClass().getResourceAsStream(projectPathRes + sanitizeFileName(fileName));
                 ObjectInputStream in = new ObjectInputStream(fileInputStream);
                 ){
             Ship redObject = (Ship) in.readObject();
@@ -59,7 +65,16 @@ public class ShipDAO {
             return redObject;
         }
         catch (Exception e) {
-            throw new NotFoundException("FIle not found");
+            try(FileInputStream fileOutputStream = new FileInputStream(projectPathLocal + fileName);
+                ObjectInputStream in = new ObjectInputStream(fileOutputStream);
+            ){
+                Ship redObject = (Ship) in.readObject();
+                redObject.toEntity();
+                return redObject;
+            }
+            catch (Exception e2){
+                throw new NotFoundException("Ship not found");
+            }
         }
     }
 
@@ -72,13 +87,21 @@ public class ShipDAO {
     public void saveShip(String fileName, Ship ship) {
         String sanitizedFileName = sanitizeFileName(fileName);
         try (
-                FileOutputStream fileOutputStream = new FileOutputStream(projectPath + sanitizedFileName);
+                FileOutputStream fileOutputStream = new FileOutputStream(projectPathRes + sanitizedFileName);
                 ObjectOutputStream out = new ObjectOutputStream(fileOutputStream);
         ) {
             out.writeObject(ship.clone());
 
         } catch (Exception e) {
-            throw new RuntimeException(fileName,e);
+            try(
+                    FileOutputStream fileOutputStream = new FileOutputStream(projectPathLocal+fileName);
+                    ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+                    ){
+                objectOutputStream.writeObject(ship.clone());
+            }
+            catch (Exception e2){
+                throw new RuntimeException("Cannot save ship", e2);
+            }
         }
     }
 

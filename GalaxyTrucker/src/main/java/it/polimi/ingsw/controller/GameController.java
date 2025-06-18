@@ -17,10 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
 
 /**
  * The {@code GameController} class is the central component in the server-side architecture
@@ -175,13 +172,17 @@ public class GameController implements Controller {
      * @param message the {@link MessageBean} object to be sent.
      */
     public void sendMessage(MessageBean message) {
-        updateExecutor.execute(() -> {
-            logger.debug("Sending message: {}", message.getPrompt());
-            logger.debug("Message sent to: {}", message.getPrivateInfoReceiver());
-            logger.debug("The PlayerState sent is" + message.getPlayerStateName());
-            logger.debug("Active players size " + game.getActivePlayerList().size() + "Defeated players size " + game.getDefeatedPlayersList().size());
-            server.processGameMessages(message, this);
-        });
+        try {
+            updateExecutor.execute(() -> {
+                logger.debug("Sending message: {}", message.getPrompt());
+                logger.debug("Message sent to: {}", message.getPrivateInfoReceiver());
+                logger.debug("The PlayerState sent is" + message.getPlayerStateName());
+                logger.debug("Active players size " + game.getActivePlayerList().size() + "Defeated players size " + game.getDefeatedPlayersList().size());
+                server.processGameMessages(message, this);
+            });
+        }catch (RejectedExecutionException e){
+            logger.debug(e.getMessage());
+        }
     }
 
     /**

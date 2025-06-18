@@ -431,31 +431,23 @@ public class CombatZoneTurnHandler extends TurnHandler {
         Player winner = null;
         double min = Float.POSITIVE_INFINITY;
 
-        //Choose the function that calculates the metric
         Function<Player, Double> function = chooseMetric(criterion);
 
         for (Player player : game.getActivePlayerList()) {
+            double currentPlayerMetric = function.apply(player);
+
             if (winner == null) {
-
-                // Initialize winner with first player
                 winner = player;
-                min = function.apply(player);
+                min = currentPlayerMetric;
             } else {
-                if (function.apply(player) < min) {
-
-                    // Update winner if lower value found
+                if (currentPlayerMetric < min) {
                     winner = player;
-                    min = function.apply(player);
-                } else if (function.apply(player) == min) {
-
-                    // Tiebreaker: use player positions in flight route
+                    min = currentPlayerMetric;
+                } else if (currentPlayerMetric == min) {
                     int winnerPos = game.getFlightBoard().getPlayerPosition(winner.getNickname());
                     int playerPos = game.getFlightBoard().getPlayerPosition(player.getNickname());
                     if (winnerPos > playerPos) {
-
-                        // Player with higher position wins tie
                         winner = player;
-                        logger.debug("Player with higher position wins tie" + winner.getNickname() + " " + player.getNickname() + " " + winnerPos + " " + playerPos);
                     }
                 }
             }

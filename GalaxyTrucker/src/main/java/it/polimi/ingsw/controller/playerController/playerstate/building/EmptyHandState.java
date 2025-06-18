@@ -62,9 +62,10 @@ public class EmptyHandState extends PlayerState {
             initializeCommand(new CommandDefinition(CommandName.PBC, "<index> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
         }
 
-        //Debug section, this will be used during the demo----------------
+        //-------------Debug section, this will be used during the demo----------------
         if (game.getComponentPool().isCustomModeEnabled()) {
             initializeCommand(new CommandDefinition(CommandName.LOAD, "<file_name>", "load a ship from the disk"), this::loadShipCommand);
+            initializeCommand(new CommandDefinition(CommandName.GTF,  "", "go to fix ship state"),this::transitionToFixShip);
         }
 
     }
@@ -430,6 +431,8 @@ public class EmptyHandState extends PlayerState {
         else throw new IllegalArgumentException("Invalid direction: " + direction);
     }
 
+    //------DEBUG--------
+
     /**
      * Load a serialized ship from the disk
      *
@@ -451,5 +454,9 @@ public class EmptyHandState extends PlayerState {
         } catch (NotFoundException e) {
             sendErrorMessage("File not found");
         }
+    }
+
+    private void transitionToFixShip(InputCommand inputCommand){
+        playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
     }
 }

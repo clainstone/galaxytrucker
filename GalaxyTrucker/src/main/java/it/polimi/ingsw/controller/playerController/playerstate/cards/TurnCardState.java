@@ -54,7 +54,7 @@ public class TurnCardState extends PlayerState {
             Card card = gameDeck.getFirstCard();
 
             //Means that this is the first card extracted and his level need to be TWO in not trial games
-            if (!(card.getLevel().equals(CardLevel.ONE) && isFirstCardExtracted(gameDeck))) {
+            if (!(card.getLevel().equals(CardLevel.ONE) && isFirstCardExtracted(gameDeck)) || game.getIsTrial()) {
                 gameDeck.removeFirstCard();
 
                 gameContextBean.setCurrentCard(card);
