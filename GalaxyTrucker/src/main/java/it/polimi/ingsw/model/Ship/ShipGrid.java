@@ -928,11 +928,11 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         switch (direction) {
             case TOP:
                 searchCoordinates = new Coordinates(coordinate, 0);
-                shifter = CoordinatesShifter::shiftUp;
+                shifter = CoordinatesShifter::shiftDown;
                 break;
             case BOTTOM:
                 searchCoordinates = new Coordinates(coordinate, HEIGHT - 1);
-                shifter = CoordinatesShifter::shiftDown;
+                shifter = CoordinatesShifter::shiftUp;
                 break;
             case LEFT:
                 searchCoordinates = new Coordinates(0, coordinate);
@@ -974,10 +974,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return true if the coordinate is always out of bounds for the direction, false otherwise
      */
     private boolean alwaysMissed(Direction direction, int coordinate) {
-        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && coordinate < 0 || coordinate >= WIDTH) {
+        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && (coordinate < 0 || coordinate >= WIDTH)) {
             return true;
         }
-        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && coordinate < 0 || coordinate >= HEIGHT) {
+        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && (coordinate < 0 || coordinate >= HEIGHT)) {
             return true;
         }
         return false;

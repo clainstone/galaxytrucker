@@ -11,21 +11,21 @@ public class CoordinatesShifter {
 
 
     /**
-     * Shifts the given coordinates one step down by decrementing the y-coordinate by 1.
+     * Shifts the given coordinates one step down by incrementing the y-coordinate by 1.
      * @param coordinates the coordinates to be shifted downward
-     * @return a new Coordinates object with the y-coordinate decremented by 1
+     * @return a new Coordinates object with the y-coordinate incremented by 1
      */
     public static Coordinates shiftDown(Coordinates coordinates) {
-        return new Coordinates(coordinates.getX(), coordinates.getY()-1);
+        return new Coordinates(coordinates.getX(), coordinates.getY()+1);
     }
 
     /**
-     * Shifts the given coordinates one step upward by incrementing the y-coordinate by 1.
+     * Shifts the given coordinates one step upward by decrementing the y-coordinate by 1.
      * @param coordinates the coordinates to be shifted upward
-     * @return a new Coordinates object with the y-coordinate incremented by 1
+     * @return a new Coordinates object with the y-coordinate decremented by 1
      */
     public static Coordinates shiftUp(Coordinates coordinates) {
-        return new Coordinates(coordinates.getX(), coordinates.getY()+1);
+        return new Coordinates(coordinates.getX(), coordinates.getY()-1);
     }
 
     /**

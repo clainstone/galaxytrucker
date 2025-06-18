@@ -31,6 +31,12 @@ public class PiratesCardTurnHandler extends TurnHandler {
     private int activatingPlayers;
     private int registeredPlayers;
 
+
+    private boolean someoneAcceptingReward;
+    private boolean diceNeedToBeRolled;
+    private boolean diceJustRolled;
+
+
     public PiratesCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
@@ -39,16 +45,28 @@ public class PiratesCardTurnHandler extends TurnHandler {
     protected void handle() {
         switch (piratesCardPhase) {
             //If the phase of the card is attacking, compute the firepower of the player to verify if he has won or lost
-            case ATTACKING -> computeFirePower();
+            case ATTACKING -> {
+
+                if (someoneAcceptingReward) {
+                    someoneAcceptingReward = false;
+                    rewardAcceptance();
+                } else computeFirePower();
+            }
 
             //If the phase of the card is firing, all players waits until every player activated shields or fixed his ship.
             case FIRING -> {
-                registeredPlayers++;
-
-                //If every player activated shield or fixed the ship, continue with the next shot
-                if (registeredPlayers == activatingPlayers) {
-                    handleFiringPhase();
+                if(diceJustRolled){
+                    firstLoserAction();
                 }
+                else{
+                    registeredPlayers++;
+                    //If every player activated shield or fixed the ship, continue with the next shot
+                    if (registeredPlayers == activatingPlayers) {
+                        handleFiringPhase();
+                    }
+                }
+
+
             }
         }
     }
@@ -62,7 +80,9 @@ public class PiratesCardTurnHandler extends TurnHandler {
         losers = new ArrayList<>();
         activatingPlayers = 0;
         registeredPlayers = 0;
-
+        someoneAcceptingReward = false;
+        diceNeedToBeRolled = false;
+        diceJustRolled = false;
         //Get attribute value for this card
         shotList = game.getAttributeExtractorVisitor().getShotsList();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
@@ -72,6 +92,25 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
         handleCannonActivationPhase();
 
+    }
+
+    private void rewardAcceptance() {
+        if (playerInTurn.getAcceptedReward()) {
+
+            playerInTurn.addCredits(gainedCredits);
+            game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
+
+            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+            messageBean.setFlightBoard(game.getFlightBoard());
+            messageBean.setPlayer(playerInTurn);
+
+            registerEvent(LogUtils.get(EventType.RECEIVING_CREDITS, gainedCredits), messageBean, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
+
+            send(messageBean);
+        }
+        //Go to the phase where all losers will be hit by shots
+        handleFiringPhase();
     }
 
     /**
@@ -87,29 +126,12 @@ public class PiratesCardTurnHandler extends TurnHandler {
             registerEvent(LogUtils.get(EventType.WON_AGAINST_ENEMY, "pirates"), messageBean1, playerInTurn.getNickname());
             send(messageBean1);
 
+            someoneAcceptingReward = true;
 
             //The player decides to accept the reward
             decideRewardAcceptance(playerInTurn);
+            return;
 
-            if (playerInTurn.getAcceptedReward()) {
-
-                playerInTurn.addCredits(gainedCredits);
-                game.getFlightBoard().addPlayerPos(playerInTurn.getNickname(), -lostDays);
-
-                MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                messageBean.setFlightBoard(game.getFlightBoard());
-                messageBean.setPlayer(playerInTurn);
-
-                registerEvent(LogUtils.get(EventType.RECEIVING_CREDITS, gainedCredits), messageBean, playerInTurn.getNickname());
-                registerEvent(LogUtils.get(EventType.LOSING_FLIGHT_DAYS, lostDays), messageBean, playerInTurn.getNickname());
-
-                send(messageBean);
-            }
-            else{
-                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.WAIT);
-            }
-            //Go to the phase where all losers will be hit by shots
-            handleFiringPhase();
         } else if (firePower == requiredCannonStrength) {
             //DRAW
             MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -201,21 +223,33 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
                 coreFunction();
             } else {
-                CannonFire currentCannonFire = shotList.get(shotIndex);
-
-                MessageBean messageBean = new MessageBean();
-                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), messageBean);
-                send(messageBean);
-
-                //The dice is rolled by the first loser (the first player that loses against the enemy)
-                rollDice(losers.getFirst());
-
-                //Applies the shot penalty to every loser
-                for (Player player : losers) {
-                    applyShotPenalty(player);
-                }
-                if (activatingPlayers == 0) handleFiringPhase();
+                diceJustRolled = false;
+                diceNeedToBeRolled = true;
+                firstLoserAction();
             }
+        }
+    }
+
+    private void firstLoserAction(){
+
+        if (diceNeedToBeRolled) {
+            CannonFire currentCannonFire = shotList.get(shotIndex);
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), messageBean);
+            send(messageBean);
+
+            //The dice is rolled by the first loser (the first player that loses against the enemy)
+            diceJustRolled = true;
+            diceNeedToBeRolled = false;
+            rollDice(losers.getFirst());
+        }
+        else {
+            diceJustRolled = false;
+            //Applies the shot penalty to every loser
+            for (Player player : losers) {
+                applyShotPenalty(player);
+            }
+            if (activatingPlayers == 0) handleFiringPhase();
         }
 
     }
@@ -245,10 +279,11 @@ public class PiratesCardTurnHandler extends TurnHandler {
         //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
         if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM)) coordinate = xConverter(result);
         else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) coordinate = yConverter(result);
-
+        logger.info(coordinate);
+        logger.info(direction);
         //Retrieves if the ship is hit
         Coordinates coordinates = player.getShip().isHitShot(direction, coordinate);
-
+        logger.info(coordinates);
         //HIT
         if (coordinates != null) {
 

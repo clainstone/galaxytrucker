@@ -49,13 +49,13 @@ public class AcceptingRewardState extends PlayerState {
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "has accepted the reward"), messageBean);
                 sendMessage(null);
-                gameController.getBarrier().await();
+                handleTurn();
             } else if (attribute.equals("no")) {
                 getPlayer().setAcceptedReward(false);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
                 sendMessage(null);
-                gameController.getBarrier().await();
+                handleTurn();
             } else {
                 game.setPlayer(mementoPlayer);
                 sendErrorMessage("Invalid attributes");
@@ -63,9 +63,6 @@ public class AcceptingRewardState extends PlayerState {
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attribute");
-        } catch (BrokenBarrierException | InterruptedException e) {
-            logger.error(e.getMessage());
-            throw new RuntimeException(e);
         }
     }
 
@@ -78,10 +75,6 @@ public class AcceptingRewardState extends PlayerState {
         messageBean.setPlayer(getPlayer());
         registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
         sendMessage(null);
-        try {
-            gameController.getBarrier().await();
-        } catch (InterruptedException | BrokenBarrierException e) {
-            throw new RuntimeException(e);
-        }
+        handleTurn();
     }
 }
