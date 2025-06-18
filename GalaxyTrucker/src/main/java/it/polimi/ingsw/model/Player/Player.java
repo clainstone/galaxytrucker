@@ -58,7 +58,8 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     private transient boolean playerIsOnline;
     private boolean decidedToLand;
     private boolean hasLost;
-    private boolean acceptedReward;
+    private transient Boolean acceptedReward;
+    private transient Boolean rolledDice;
 
     private ScoreBoard scoreBoard;
 
@@ -485,7 +486,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      *
      * @return true if the player has accepted the reward, false otherwise.
      */
-    public boolean getAcceptedReward() {
+    public Boolean getAcceptedReward() {
 
             return acceptedReward;
 
@@ -538,5 +539,20 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
 
     }
 
+    public Boolean getRolledDice() {
+        return rolledDice;
+    }
+
+    public void setRolledDice(Boolean rolledDice) {
+        this.rolledDice = rolledDice;
+    }
+
+    public void resetRolledDice() {
+        this.rolledDice = null;
+    }
+
+    public void resetAcceptedReward() {
+        this.acceptedReward = null;
+    }
 
 }

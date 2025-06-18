@@ -16,11 +16,11 @@ import java.nio.file.Paths;
 public class ShipDAO {
 
     private static ShipDAO instance = new ShipDAO();
-    private final String projectPath = "saveddemoship/";
+    private final String projectPath = "/saveddemoship/";
 
 
     private ShipDAO() {
-        createDirectoryIfNotExists();
+        //createDirectoryIfNotExists();
     }
 
     public static ShipDAO getInstance() {
@@ -51,7 +51,7 @@ public class ShipDAO {
      */
     public Ship loadShip(String fileName) throws NotFoundException {
         try(
-                FileInputStream fileInputStream = new FileInputStream(projectPath + fileName);
+                InputStream fileInputStream = getClass().getResourceAsStream(projectPath + sanitizeFileName(fileName));
                 ObjectInputStream in = new ObjectInputStream(fileInputStream);
                 ){
             Ship redObject = (Ship) in.readObject();

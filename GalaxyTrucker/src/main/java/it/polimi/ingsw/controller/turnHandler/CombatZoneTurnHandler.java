@@ -38,7 +38,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     @Override
     protected void handle() {
         switch (playerState) {
-            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS -> applyShotsPenalty();
+            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS, ROLL_DICE -> applyShotsPenalty();
             case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
             case ACTIVATING_CANNONS -> firePowerCriterionLogic();
             case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
@@ -324,83 +324,89 @@ public class CombatZoneTurnHandler extends TurnHandler {
         }
 
         while (shotIndex < shotsList.size()) {
-            rollDice(playerInTurn);
-            int result = game.getFlightBoard().getDiceValue();
-            int coordinate = 0;
+            if (!diceRolled) {
+                playerState = PlayerStateName.ROLL_DICE;
+                rollDice(playerInTurn);
+            } else {
+                diceRolled = false;
+                int result = game.getFlightBoard().getDiceValue();
+                int coordinate = 0;
 
-            //Gets the shots
-            CannonFire currentCannonFire = shotsList.get(shotIndex);
+                //Gets the shots
+                CannonFire currentCannonFire = shotsList.get(shotIndex);
 
-            MessageBean newMessageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
-            send(newMessageBean);
+                MessageBean newMessageBean = new MessageBean();
+                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
+                send(newMessageBean);
 
-            //Gets the direction of the shot
-            Direction direction = currentCannonFire.getDirection();
+                //Gets the direction of the shot
+                Direction direction = currentCannonFire.getDirection();
 
-            //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
-            if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM)) coordinate = xConverter(result);
-            else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
-                coordinate = yConverter(result);
+                //Need to convert the result of the dice(a coordinate x or y, depending on shot's direction)
+                if (direction.equals(Direction.TOP) || direction.equals(Direction.BOTTOM))
+                    coordinate = xConverter(result);
+                else if (direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT))
+                    coordinate = yConverter(result);
 
-            //Retrieves if the ship is hit
-            Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
-            if (coordinates != null) {
-                MessageBean messageBean3 = new MessageBean(playerInTurn.getNickname());
-                registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())),
-                        messageBean3, playerInTurn.getNickname());
-                send(messageBean3);
+                //Retrieves if the ship is hit
+                Coordinates coordinates = playerInTurn.getShip().isHitShot(direction, coordinate);
+                if (coordinates != null) {
+                    MessageBean messageBean3 = new MessageBean(playerInTurn.getNickname());
+                    registerEvent(LogUtils.get(EventType.BEEN_HIT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())),
+                            messageBean3, playerInTurn.getNickname());
+                    send(messageBean3);
 
 
-                //If the shot is big, the component is always destroyed
-                if (currentCannonFire.getSize().equals(Size.BIG)) {
-                    try {
+                    //If the shot is big, the component is always destroyed
+                    if (currentCannonFire.getSize().equals(Size.BIG)) {
+                        try {
 
-                        //Updates the player
-                        MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
-                        removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
+                            //Updates the player
+                            MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
+                            removeDestroyedComponents(direction, coordinate, coordinates, "big shot", playerInTurn, messageBean);
 
-                        registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
-                                "big shot", direction), messageBean, playerInTurn.getNickname());
+                            registerEvent(LogUtils.get(EventType.DESTROYED_COMPONENT, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY()),
+                                    "big shot", direction), messageBean, playerInTurn.getNickname());
 
-                        send(messageBean);
+                            send(messageBean);
 
-                        if (playerInTurn.getShip().checkFragmentation()) {
-                            MessageBean messageBean2 = new MessageBean();
-                            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "fix his ship"), messageBean2, playerInTurn.getNickname());
-                            send(messageBean2);
+                            if (playerInTurn.getShip().checkFragmentation()) {
+                                MessageBean messageBean2 = new MessageBean();
+                                registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "fix his ship"), messageBean2, playerInTurn.getNickname());
+                                send(messageBean2);
 
-                            //The ship has been fragmented, so the player needs to remove tiles.
-                            playerState = PlayerStateName.FLYING_SHIP_FIX;
-                            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
-                            shotIndex++;
-                            return;
+                                //The ship has been fragmented, so the player needs to remove tiles.
+                                playerState = PlayerStateName.FLYING_SHIP_FIX;
+                                gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.FLYING_SHIP_FIX);
+                                shotIndex++;
+                                return;
+                            }
+                        } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
+                            //Catch clause should be impossible due to checks that has been done before
+                            logger.error("Invalid behaviour");
+                            throw new RuntimeException("Invalid behaviour");
                         }
-                    } catch (EmptyCoordinatesException | InvalidIndexException | SolderedComponentException e) {
-                        //Catch clause should be impossible due to checks that has been done before
-                        logger.error("Invalid behaviour");
-                        throw new RuntimeException("Invalid behaviour");
+                    } else {
+                        MessageBean messageBean4 = new MessageBean();
+                        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
+                        send(messageBean4);
+
+                        //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
+                        playerInTurn.setShotsDirection(direction);
+                        playerInTurn.setShotsCoordinate(coordinate);
+
+                        //Transitions to the state where he can activate shields
+                        playerState = PlayerStateName.ACTIVATING_SHIELDS;
+                        gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
+                        shotIndex++;
+                        return;
                     }
                 } else {
-                    MessageBean messageBean4 = new MessageBean();
-                    registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate his shield"), messageBean4, playerInTurn.getNickname());
-                    send(messageBean4);
-
-                    //Saves in Player class info about the shots, so they can be retrieved by the corresponding player state
-                    playerInTurn.setShotsDirection(direction);
-                    playerInTurn.setShotsCoordinate(coordinate);
-
-                    //Transitions to the state where he can activate shields
-                    playerState = PlayerStateName.ACTIVATING_SHIELDS;
-                    gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_SHIELDS);
-                    shotIndex++;
-                    return;
+                    //The player is safe because the shot missed his ship
+                    MessageBean messageBean = new MessageBean();
+                    registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
+                    send(messageBean);
                 }
-            } else {
-                //The player is safe because the shot missed his ship
-                MessageBean messageBean = new MessageBean();
-                registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, playerInTurn.getNickname());
-                send(messageBean);
             }
             shotIndex++;
         }
