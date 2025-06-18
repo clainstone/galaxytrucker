@@ -121,11 +121,12 @@ public abstract class TurnHandler {
      * - Retrieves the first player's nickname and transitions his state to that where it needs to draw a card
      */
     protected void coreFunction() {
-        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
+
         ArrayList<Player> playersList = new ArrayList<>(game.getActivePlayerList());
         for (Player player : playersList) {
             if (checkLoss(player)) defeat(player);
         }
+        playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
         if (game.getActivePlayerList().isEmpty() || game.getFlightBoard().getGameDeck().isEmpty()) {
             computeFinalScore();
             endGame();
