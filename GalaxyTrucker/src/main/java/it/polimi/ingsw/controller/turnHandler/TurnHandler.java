@@ -40,7 +40,7 @@ public abstract class TurnHandler {
     protected int registeredPlayers;
     protected String currentPlayerName;
     protected List<String> playerOrderList;
-    protected boolean diceRolled;
+    protected boolean decidedRewardAcceptance;
     /**
      * A Runnable instance designed to define the execution of turn-specific logic
      * within the {@link TurnHandler}.
@@ -287,7 +287,6 @@ public abstract class TurnHandler {
      * @param player the current player initiating the dice roll
      */
     protected void rollDice(Player player) {
-        diceRolled=true;
         MessageBean messageBean = new MessageBean();
         registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "roll the dice"), messageBean, player.getNickname());
         send(messageBean);
@@ -300,14 +299,10 @@ public abstract class TurnHandler {
      * @param player the player who is transitioning to the "ACCEPTING_REWARD" state
      */
     protected void decideRewardAcceptance(Player player) {
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "decide whether to accept the reward"), messageBean, player.getNickname());
+        send(messageBean);
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
-        try {
-            gameController.getBarrier().await();
-        } catch (BrokenBarrierException e) {
-            logger.error(e.getMessage());
-        } catch (InterruptedException e) {
-            logger.error("Thread interrupted while waiting for roll dice", e);
-        }
     }
 
 

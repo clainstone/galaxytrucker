@@ -28,6 +28,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private PlayerStateName playerState;
     private ArrayList<CannonFire> shotsList;
     private int shotIndex;
+    private boolean diceRolled;
 
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -326,6 +327,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
         while (shotIndex < shotsList.size()) {
             if (!diceRolled) {
                 playerState = PlayerStateName.ROLL_DICE;
+                diceRolled = true;
                 rollDice(playerInTurn);
                 return;
             } else {
