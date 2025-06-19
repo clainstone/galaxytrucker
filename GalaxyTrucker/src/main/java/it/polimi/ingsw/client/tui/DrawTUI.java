@@ -430,9 +430,8 @@ public class DrawTUI {
 
                 for (int i = 0; i < content.size(); i++) {
                     output.append(content.get(i));
-                    output.append(TAB);
+                    output.append(SPACE + SPACE);
                     output.append("Cosmic Credits: ").append(getPlayerCredits(players.get(i).getNickname()));
-
                     output.append(NEWLINE);
                 }
 
