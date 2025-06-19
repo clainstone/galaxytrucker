@@ -68,17 +68,13 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             Game clone = (Game) super.clone();
 
             if (this.activePlayerList != null) {
-                clone.activePlayerList = this.activePlayerList.stream()
-                        .map(Player::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
+                clone.activePlayerList = this.activePlayerList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
             } else {
                 clone.activePlayerList = null;
             }
 
             if (this.defeatedPlayersList != null) {
-                clone.defeatedPlayersList = this.defeatedPlayersList.stream()
-                        .map(Player::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
+                clone.defeatedPlayersList = this.defeatedPlayersList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
             } else {
                 clone.defeatedPlayersList = null;
             }
@@ -361,8 +357,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     public boolean lossCheck(Player player) {
         Ship ship = getShipByPlayer(player);
         ArrayList<Cabin> cabins = ship.getCabins();
-        if (cabins.isEmpty() ||
-                cabins.stream().noneMatch(cabin -> cabin.getNumOfHumans() > 0)) {
+        if (cabins.isEmpty() || cabins.stream().noneMatch(cabin -> cabin.getNumOfHumans() > 0)) {
             return true;
         }
         return getFlightBoard().checkDoubled(player);

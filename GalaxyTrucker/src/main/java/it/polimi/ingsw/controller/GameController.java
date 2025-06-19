@@ -180,7 +180,7 @@ public class GameController implements Controller {
                 logger.debug("Active players size " + game.getActivePlayerList().size() + "Defeated players size " + game.getDefeatedPlayersList().size());
                 server.processGameMessages(message, this);
             });
-        }catch (RejectedExecutionException e){
+        } catch (RejectedExecutionException e) {
             logger.debug(e.getMessage());
         }
     }
@@ -292,7 +292,7 @@ public class GameController implements Controller {
             gameEndTimer.stop();
         } catch (ExpiredTimerException e) {
             logger.debug("Timer already stopped");
-        };
+        }
         sendMessage(messageBean);
         updateExecutor.shutdown();
     }
