@@ -91,7 +91,7 @@ public class BusyHandState extends PlayerState {
                 getPlayer().setLastPlacedComponent(heldTile.get());
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
-                sendMessage(null);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 game.setPlayer(memento);
@@ -128,7 +128,7 @@ public class BusyHandState extends PlayerState {
                 getPlayer().getPlayerHand().setCurrentTile(null);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.BOOK_COMPONENT), messageBean);
-                sendMessage(null);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 game.setPlayer(memento);
@@ -160,7 +160,7 @@ public class BusyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
             messageBean.setLeftComponent(leftTile);
             registerEvent(LogUtils.get(EventType.LEAVE_COMPONENT), messageBean);
-            sendMessage(null);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
         } else if (heldTile.isEmpty()) {
             game.setPlayer(mementoPlayer);
@@ -201,7 +201,7 @@ public class BusyHandState extends PlayerState {
                 messageBean.setGameContextBean(gameContextBean);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.DISCARD_DECK, "first"), messageBean);
-                sendMessage(null);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
 
             }
@@ -212,7 +212,7 @@ public class BusyHandState extends PlayerState {
                 messageBean.setGameContextBean(gameContextBean);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.DISCARD_DECK, "second"), messageBean);
-                sendMessage(null);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             }
             //If the player is holding the third deck
@@ -222,7 +222,7 @@ public class BusyHandState extends PlayerState {
                 messageBean.setGameContextBean(gameContextBean);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.DISCARD_DECK, "third"), messageBean);
-                sendMessage(null);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 logger.error("Illegal behavior");
@@ -264,10 +264,10 @@ public class BusyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
 
             //Registers the event and sends an ack message
-            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
+            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT), true);
             playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
         } else {
-            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
+            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED), false);
         }
 
     }
@@ -288,7 +288,7 @@ public class BusyHandState extends PlayerState {
         messageBean.setPlayer(getPlayer());
 
         registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
-        sendMessage(null);
+        sendMessage(null, true);
 
         handleTurn();
     }

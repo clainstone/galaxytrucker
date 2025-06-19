@@ -63,15 +63,16 @@ public class ShipPopulatingState extends PlayerState {
 
         //Populates the ship only with humans, then pass the turn
         getPlayer().getShip().populateShipWithHumans();
-        messageBean.setPlayer(getPlayer());
+
         registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
-        sendMessage(null);
+
         if (checkMembers()) {
 
-            //Initialize a new message bean
-            messageBean = new MessageBean();
+
             fillBatteries();
             registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
+            messageBean.setPlayer(getPlayer());
+            sendMessage(null,true);
             handleTurn();
         } else {
             throw new RuntimeException("The ship should be fulfilled now");
@@ -102,7 +103,7 @@ public class ShipPopulatingState extends PlayerState {
             game.getShipByPlayer(getPlayer()).addHumanAt(new Coordinates(x, y));
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ADD_HUMAN, xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
             game.setPlayer(memento);
@@ -142,7 +143,7 @@ public class ShipPopulatingState extends PlayerState {
                 }
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.ADD_ALIEN, alienColor.toString(), xExt, yExt), messageBean);
-                sendMessage(null);
+                sendMessage(null,false);
             } else {
                 game.setPlayer(memento);
                 sendErrorMessage("You already have that alien");
@@ -169,10 +170,10 @@ public class ShipPopulatingState extends PlayerState {
         if (checkMembers()) {
             fillBatteries();
             registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
-            sendMessage(null);
+            sendMessage(null,true);
             handleTurn();
         } else {
-            sendMessage("Not enough humans");
+            sendErrorMessage("Not enough humans");
         }
     }
 
@@ -182,7 +183,7 @@ public class ShipPopulatingState extends PlayerState {
         String filename = inputCommand.getAttributesList().getFirst();
         ShipDAO.getInstance().saveShip(filename, game.getShipByPlayer(getPlayer()));
         messageBean.setPlayer(getPlayer());
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 

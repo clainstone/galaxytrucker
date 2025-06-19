@@ -40,7 +40,7 @@ public class RollDiceOneTimeState extends PlayerState {
         game.getFlightBoard().rollDice();
         messageBean.setFlightBoard(game.getFlightBoard());
         registerEvent(LogUtils.get(EventType.ROLL_DICE, game.getFlightBoard().getDiceValue()), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 }

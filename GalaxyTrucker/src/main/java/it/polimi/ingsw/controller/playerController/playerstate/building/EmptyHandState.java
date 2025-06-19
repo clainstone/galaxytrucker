@@ -87,7 +87,7 @@ public class EmptyHandState extends PlayerState {
         messageBean.setPlayer(getPlayer());
 
         registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
-        sendMessage(null);
+        sendMessage(null, true);
 
         handleTurn();
     }
@@ -113,7 +113,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(player);
             messageBean.setDrawnCoveredTile(shipComponent);
             registerEvent(LogUtils.get(EventType.DRAW_COVERED_CARD, shipComponent.getName().replace("_", " ")), messageBean);
-            sendMessage(null);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (EmptyComponentPoolException e) {
             game.setFlightBoard(mementoBoard);
@@ -151,7 +151,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setDrawnUncoveredTile(shipComponent);
             player.solderLastPlacedComponent();
             registerEvent(LogUtils.get(EventType.DRAW_UNCOVERED_CARD, shipComponent.getName().replace("_", " ")), messageBean);
-            sendMessage(null);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (IndexOutOfBoundsException | NumberFormatException | InvalidIndexException e) {
             game.setFlightBoard(mementoBoard);
@@ -195,7 +195,7 @@ public class EmptyHandState extends PlayerState {
                         messageBean.setPlayer(getPlayer());
                         messageBean.setGameContextBean(gameContextBean);
                         registerEvent(LogUtils.get(EventType.PEEK_PILE, "first"), messageBean);
-                        sendMessage(null);
+                        sendMessage(null, true);
                         playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                     } else {
                         game.setPlayer(mementoPlayer);
@@ -212,7 +212,7 @@ public class EmptyHandState extends PlayerState {
                         messageBean.setPlayer(getPlayer());
                         messageBean.setGameContextBean(gameContextBean);
                         registerEvent(LogUtils.get(EventType.PEEK_PILE, "second"), messageBean);
-                        sendMessage(null);
+                        sendMessage(null, true);
                         playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                     } else {
 
@@ -229,7 +229,7 @@ public class EmptyHandState extends PlayerState {
                         messageBean.setPlayer(getPlayer());
                         messageBean.setGameContextBean(gameContextBean);
                         registerEvent(LogUtils.get(EventType.PEEK_PILE, "third"), messageBean);
-                        sendMessage(null);
+                        sendMessage(null, true);
                         playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
                     } else {
 
@@ -298,7 +298,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
 
             registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attributes");
@@ -338,7 +338,7 @@ public class EmptyHandState extends PlayerState {
             playerHand.setCurrentTile(shipComponent);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
@@ -394,7 +394,7 @@ public class EmptyHandState extends PlayerState {
                 ship.rotateComponentAt(coordinates, direction, angle);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.ROTATE_COMPONENT, xExt, yExt, angle), messageBean);
-                sendMessage(null);
+                sendMessage(null, false);
             }
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
@@ -417,10 +417,10 @@ public class EmptyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT));
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT), true);
                 playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
             } else {
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED));
+                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED),false);
             }
         }
     }
@@ -448,7 +448,7 @@ public class EmptyHandState extends PlayerState {
             Ship loadedShip = ShipDAO.getInstance().loadShip(fileName);
             getPlayer().setShip(loadedShip);
             messageBean.setPlayer(getPlayer());
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (NoSuchElementException e) {
             sendErrorMessage("Enter a file name");
         } catch (NotFoundException e) {

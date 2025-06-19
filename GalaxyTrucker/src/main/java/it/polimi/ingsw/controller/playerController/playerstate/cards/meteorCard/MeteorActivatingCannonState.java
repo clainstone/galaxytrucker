@@ -66,7 +66,7 @@ public class MeteorActivatingCannonState extends PlayerState {
                    //Cannon worked correctly and destroyed the meteor.
                     messageBean.setPlayer(getPlayer());
                     registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was protected by a cannon"), messageBean);
-                    sendMessage(null);
+                    sendMessage(null,true);
                     handleTurn();
                 }
 
@@ -76,10 +76,12 @@ public class MeteorActivatingCannonState extends PlayerState {
 
                     if(getPlayer().getShip().checkFragmentation()){
                         //Ship has been fragmented
+                        sendMessage(null, true);
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);
                     }
                     else{
                         messageBean.setPlayer(getPlayer());
+                        sendMessage(null, true);
                         handleTurn();
                     }
                 }

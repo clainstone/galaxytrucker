@@ -57,6 +57,7 @@ public class PlacingRocketState extends PlayerState {
 
         messageBean.setFlightBoard(game.getFlightBoard());
         registerEvent(LogUtils.get(EventType.PLACE_ROCKET, i), messageBean);
+        sendMessage(null,true);
         playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
     }
 }

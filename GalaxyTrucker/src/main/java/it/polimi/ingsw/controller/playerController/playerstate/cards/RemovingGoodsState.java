@@ -50,7 +50,7 @@ public class RemovingGoodsState extends PlayerState {
         }
         registerEvent(LogUtils.get(EventType.STOP, "removing goods"), messageBean);
         messageBean.setPlayer(getPlayer());
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 
@@ -87,10 +87,13 @@ public class RemovingGoodsState extends PlayerState {
                     getPlayer().getShip().removeGoodAt(new Coordinates(x,y), index);
                     messageBean.setPlayer(getPlayer());
                     registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
-                    sendMessage(null);
                     if(getPlayer().getMostValuableGoods().isEmpty()){
                         registerEvent(LogUtils.get(EventType.STOP, "removing goods"), messageBean);
+                        sendMessage(null,true);
                         handleTurn();
+                    }
+                    else{
+                        sendMessage(null,false);
                     }
                 }
                 else{

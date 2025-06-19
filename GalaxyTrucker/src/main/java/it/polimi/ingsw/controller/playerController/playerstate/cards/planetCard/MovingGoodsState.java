@@ -84,7 +84,7 @@ public class MovingGoodsState extends PlayerState {
             goodsList.remove(index);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
@@ -120,7 +120,7 @@ public class MovingGoodsState extends PlayerState {
             Goods good = getPlayer().getShip().removeGoodAt(new Coordinates(x, y), index);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVED_GOOD, good.getColor(), xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (IndexOutOfBoundsException | NumberFormatException e) {
             game.setPlayer(memento);
             logger.debug(e.getMessage() + " " + e.getStackTrace());
@@ -171,7 +171,7 @@ public class MovingGoodsState extends PlayerState {
             getPlayer().getShip().addGoodAt(new Coordinates(xEnd, yEnd), good);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.MOVED_GOOD, good.getColor(), xEndExt, yEndExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
             sendErrorMessage("Invalid attributes");
@@ -187,7 +187,7 @@ public class MovingGoodsState extends PlayerState {
      */
     private void stopMovingGoodsCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.STOP, "moving goods"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 

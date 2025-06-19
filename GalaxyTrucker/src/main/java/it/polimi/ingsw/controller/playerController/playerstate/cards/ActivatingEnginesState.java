@@ -74,7 +74,7 @@ public class ActivatingEnginesState extends PlayerState {
 
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ACTIVATE_ENGINE, xEngineExt, yEngineExt, xBatteryExt, yBatteryExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
@@ -92,7 +92,7 @@ public class ActivatingEnginesState extends PlayerState {
      */
     private void stopActivatingEngineCommand(InputCommand inputCommand){
         registerEvent(LogUtils.get(EventType.STOP, "activating engines"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 }

@@ -65,7 +65,7 @@ public class ChoosingToLandState extends PlayerState {
                         getPlayer().setDecidedToLand(true);
                         registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned ship"), messageBean);
 
-                        sendMessage(null);
+                        sendMessage(null,true);
 
                         //Sets the numbers of crew members to be removed as indicated on the top of the card.
                         getPlayer().setCrewMembersToBeRemoved(game.getAttributeExtractorVisitor().getLostCrewMembers());
@@ -90,7 +90,7 @@ public class ChoosingToLandState extends PlayerState {
                         //Sets goods that can be loaded
                         getPlayer().setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
                         logger.debug("GOODS TO LOAD : " + game.getAttributeExtractorVisitor().getGoodsList().size());
-                        sendMessage(null);
+                        sendMessage(null,true);
                         playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
                     }
                     else{
@@ -115,7 +115,7 @@ public class ChoosingToLandState extends PlayerState {
                 } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
                     registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned station"), messageBean);
                 }
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             } else {
                 sendErrorMessage("Invalid attribute");
@@ -141,7 +141,7 @@ public class ChoosingToLandState extends PlayerState {
 
         getPlayer().setDecidedToLand(false);
 
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 

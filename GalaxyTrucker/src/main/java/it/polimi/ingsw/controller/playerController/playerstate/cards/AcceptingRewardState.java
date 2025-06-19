@@ -39,7 +39,7 @@ public class AcceptingRewardState extends PlayerState {
         getPlayer().setAcceptedReward(false);
         messageBean.setPlayer(getPlayer());
         registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 
@@ -60,13 +60,13 @@ public class AcceptingRewardState extends PlayerState {
                 getPlayer().setAcceptedReward(true);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "has accepted the reward"), messageBean);
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             } else if (attribute.equals("no")) {
                 getPlayer().setAcceptedReward(false);
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.GENERIC, "hasn't accepted the reward"), messageBean);
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             } else {
                 game.setPlayer(mementoPlayer);
