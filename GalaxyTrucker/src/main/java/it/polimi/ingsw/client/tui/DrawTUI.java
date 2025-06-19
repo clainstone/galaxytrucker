@@ -636,6 +636,9 @@ public class DrawTUI {
             StringBuilder output = new StringBuilder();
 
             output.append(printShip(attributes));
+            if(transformStringToArray(output.toString()).size() == 1) {
+                return output.toString();
+            }
 
             int playerCredits = getPlayerCredits(attributes);
 
