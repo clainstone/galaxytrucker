@@ -621,6 +621,29 @@ public class DrawTUI {
         return builder.toString();
     }
 
+    /**
+     * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their credits.
+     * If the <code>attributes</code> argument is empty or null, it displays the ship and credits of the <code>Player</code> who called this method.
+     *
+     * @param attributes the nickname of the <code>Player</code> whose ship and credits needs to be represented.
+     * @return a singular <code>String</code>, representing the entire ship desired and the player's credits
+     * @author Daniele Panza
+     */
+    String printShipAndCredits(String attributes) {
+        if (LocalModel.getInstance().getGame() != null) {
+            StringBuilder output = new StringBuilder(printShip(attributes));
+            int playerCredits = getPlayerCredits(attributes);
+
+            output.append(NEWLINE);
+            output.append(SPACE + SPACE);
+            output.append("Your have: ").append(playerCredits);
+            output.append(SPACE);
+            output.append(printCreditIcon(null));
+
+            return output.toString();
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
     String printBatteriesToRemove() {
         Player player = LocalModel.getInstance().getGame().getPlayerByNickname(TUIClientController.getInstance().getNickname());
         int batteriesToRemove = player.getBatteryToBeRemoved();
@@ -3289,6 +3312,14 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in checking playerStatus");
+        }
+    }
+
+    private int getPlayerCredits(String playerName) {
+        try {
+
+        } catch (Exception e) {
+
         }
     }
 }
