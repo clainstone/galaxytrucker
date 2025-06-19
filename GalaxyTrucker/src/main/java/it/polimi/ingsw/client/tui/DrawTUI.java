@@ -351,17 +351,16 @@ public class DrawTUI {
         return PURPLE;
     }
 
-
     /**
      * Retrieves the rocket color associated with a specific player in the game.
      *
      * @param player the nickname of the player whose rocket color is being retrieved
      * @return the name of color of the player's rocket
-     * or purple if the player hasn't a rocket assigned
+     * or null if the player doesn't have a rocket assigned
      * @author Daniele Panza
      */
     private String getColorName(String player) {
-        if (LocalModel.getInstance().getGame() != null) {
+        try {
             ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
             players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
             for (Player p : players) {
@@ -381,11 +380,14 @@ public class DrawTUI {
                                 return "YELLOW";
                             }
                         }
-                    } else return "PURPLE";
+                    } else return null;
                 }
             }
+            throw new RuntimeException("Player not found when looking for rocket color name");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in retrieving rocket color name");
         }
-        return "PURPLE";
     }
 
     String printPlayers(String attributes) {
@@ -601,15 +603,15 @@ public class DrawTUI {
         cardAndDice.add(transformStringToArray(printDices(null)));
         int maxHeight = findLongestArrayLength(cardAndDice);
 
-        for(int i = 0; i < maxHeight; i++) {
+        for (int i = 0; i < maxHeight; i++) {
             builder.append(SPACE + SPACE);
-            for(int j = 0; j < cardAndDice.size(); j++) {
-                if(i < cardAndDice.get(j).size()) {
+            for (int j = 0; j < cardAndDice.size(); j++) {
+                if (i < cardAndDice.get(j).size()) {
                     builder.append(cardAndDice.get(j).get(i));
                 } else {
                     int lineLength = findLongestLine(cardAndDice.get(j));
 
-                    for(int k = 0; k < lineLength; k++) {
+                    for (int k = 0; k < lineLength; k++) {
                         builder.append(SPACE);
                     }
                 }
@@ -631,14 +633,16 @@ public class DrawTUI {
      */
     String printShipAndCredits(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
-            StringBuilder output = new StringBuilder(printShip(attributes));
+            StringBuilder output = new StringBuilder();
+
+            output.append(printShip(attributes));
+
             int playerCredits = getPlayerCredits(attributes);
 
             output.append(NEWLINE);
             output.append(SPACE + SPACE);
-            output.append("Your have: ").append(playerCredits);
-            output.append(SPACE);
-            output.append(printCreditIcon(null));
+            output.append("Player's Cosmic Credits: ").append(playerCredits);
+            output.append(NEWLINE);
 
             return output.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
@@ -728,7 +732,7 @@ public class DrawTUI {
 
             output.append(printFlightBoard(null));
 
-            if(rocketsPlaced) {
+            if (rocketsPlaced) {
                 output.append(NEWLINE);
 
                 ArrayList<ArrayList<String>> content = new ArrayList<>();
@@ -740,22 +744,22 @@ public class DrawTUI {
                 content.add(currentCard);
                 content.add(dices);
 
-                if(currentCard.size() == 1) {
+                if (currentCard.size() == 1) {
                     //NON E' ANCORA STATA GIOCATA ALCUNA CARTA
-                    for(int i = 0; i < deckTop.size(); i++) {
+                    for (int i = 0; i < deckTop.size(); i++) {
                         output.append(deckTop.get(i)).append(NEWLINE);
                     }
                 } else {
                     int maxHeight = findLongestArrayLength(content);
 
-                    for(int i = 0; i < maxHeight; i++) {
-                        for(int j = 0; j < content.size(); j++) {
-                            if(i < content.get(j).size()) {
+                    for (int i = 0; i < maxHeight; i++) {
+                        for (int j = 0; j < content.size(); j++) {
+                            if (i < content.get(j).size()) {
                                 output.append(content.get(j).get(i));
                             } else {
                                 int lineLength = findLongestLine(content.get(j));
 
-                                for(int k = 0; k < lineLength; k++) {
+                                for (int k = 0; k < lineLength; k++) {
                                     output.append(SPACE);
                                 }
                             }
@@ -819,9 +823,13 @@ public class DrawTUI {
                         }
 
                         String color = getColorName(lightPlayer.getPlayerName());
-                        RocketColor rocketColor = RocketColor.valueOf(color);
+                        if (color != null) {
+                            RocketColor rocketColor = RocketColor.valueOf(color);
+                            rocketsInOrder[playerPositionInRoute] = printRocketNoTab(rocketColor);
+                        } else {
+                            throw new RuntimeException("Some player(s) doesn't have a rocket assigned");
+                        }
 
-                        rocketsInOrder[playerPositionInRoute] = printRocketNoTab(rocketColor);
                     }
                 }
 
@@ -1062,7 +1070,7 @@ public class DrawTUI {
         String playerName = lightPlayer.getPlayerName();
         String referencePlayerName;
 
-        if(isPlayerActive(callerName)) {
+        if (isPlayerActive(callerName)) {
             referencePlayerName = callerName;
         } else {
             //SE IL CHIAMANTE E' FUORI DALLA PARTITA, USO COME RIFERIMENTO IL PRIMO GIOCATORE SULLA ROTTA
@@ -1124,7 +1132,7 @@ public class DrawTUI {
                 descriptionBuilder.append(SPACE);
             }
             descriptionBuilder.append(NEWLINE);
-        } else if(playerRelativePositionFromReference == 0 && !playerName.equals(callerName)) {
+        } else if (playerRelativePositionFromReference == 0 && !playerName.equals(callerName)) {
             //Sono sicuro che il chiamante non stia giocando, e che il giocatore attuale sia il punto di riferimento
             spaceAvailable = maxSpaceForDescriptionLine - 14;
 
@@ -1503,32 +1511,30 @@ public class DrawTUI {
      * If the <code>attributes</code> argument is empty or null, it displays the ship of the <code>Player</code> who called this method.
      *
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
-     * @return a singular String, representing the entire ship desired
+     * @return a singular <code>String</code>, representing the entire ship desired
      * @author Daniele Panza
      */
     String printShip(String attributes) {
-        if (LocalModel.getInstance().getGame() != null) {
-            String playerName;
+        String playerName;
 
-            try {
-                if (attributes == null || attributes.isEmpty()) {
-                    playerName = TUIClientController.getInstance().getNickname();
-                } else {
-                    playerName = attributes;
-                }
-
-                ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
-                for (Player player : playerList) {
-                    if (player.getNickname().equals(playerName)) {
-                        return printShipGrid(player.getShip().getShipGrid());
-                    }
-                }
-                return drawErrorMessage("Player not found when looking for player ship");
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new RuntimeException("Error in printing ship");
+        try {
+            if (attributes == null || attributes.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            } else {
+                playerName = attributes;
             }
-        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+
+            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
+            for (Player player : playerList) {
+                if (player.getNickname().equals(playerName)) {
+                    return printShipGrid(player.getShip().getShipGrid());
+                }
+            }
+            return drawErrorMessage("Player not found when looking for player ship");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing ship");
+        }
     }
 
     /**
@@ -1998,7 +2004,7 @@ public class DrawTUI {
      * @author Daniele Panza
      */
     String printCurrentCard(String attributes) {
-        if(LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
+        if (LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
             try {
                 Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
                 return printSpecificCard(cardToBePrinted);
@@ -3315,11 +3321,34 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         }
     }
 
-    private int getPlayerCredits(String playerName) {
+    /**
+     * Looks for the specified {@link Player}'s credits, and returns them.
+     * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
+     *
+     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @return the <code>Player</code> credits, as an <code>int</code>
+     * @author Daniele Panza
+     */
+    private int getPlayerCredits(String attributes) {
         try {
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            String playerName;
 
+            if (attributes == null || attributes.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            } else {
+                playerName = attributes;
+            }
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    return player.getCredits();
+                }
+            }
+            throw new RuntimeException("Player not found when looking for player credits");
         } catch (Exception e) {
-
+            e.printStackTrace();
+            throw new RuntimeException("Error in checking playerCredits");
         }
     }
 }
