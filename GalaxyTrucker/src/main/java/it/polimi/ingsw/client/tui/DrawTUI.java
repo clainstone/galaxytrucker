@@ -413,6 +413,37 @@ public class DrawTUI {
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
+    /**
+     * Creates a visual representation (in text form) of a list of the current {@link it.polimi.ingsw.model.Game.Game}'s players, their rockets and their credits.
+     *
+     * @param attributes not used
+     * @return a singular <code>String</code>, with the player list as desired
+     * @author Daniele Panza
+     */
+    String printPlayersAndCredits(String attributes) {
+        if (LocalModel.getInstance().getGame() != null) {
+            try {
+                StringBuilder output = new StringBuilder();
+                ArrayList<String> content = transformStringToArray(printPlayers(null));
+                ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+                players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+
+                for (int i = 0; i < content.size(); i++) {
+                    output.append(content.get(i));
+                    output.append(TAB);
+                    output.append("Cosmic Credits: ").append(getPlayerCredits(players.get(i).getNickname()));
+
+                    output.append(NEWLINE);
+                }
+
+                return output.toString();
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing players and credits");
+            }
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
     private String printStartLogo() {
         return "\n" + YELLOW +
                 "\n" +
@@ -593,7 +624,6 @@ public class DrawTUI {
      * @author Daniele Panza
      */
     String printShipAndCurrentCardAndDice(String attributes) {
-        int subjectHeight;
         ArrayList<ArrayList<String>> cardAndDice = new ArrayList<>();
 
         StringBuilder builder = new StringBuilder(printShip(null));
