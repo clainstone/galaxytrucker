@@ -58,7 +58,7 @@ public class RemovingCrewEpidemicState extends PlayerState {
         }
         registerEvent(LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"), messageBean);
         messageBean.setPlayer(getPlayer());
-        sendMessage(null);
+        sendMessage(null,true);
 
         handleTurn();
     }
@@ -91,11 +91,11 @@ public class RemovingCrewEpidemicState extends PlayerState {
                 registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(x), yConverterReverse(y)), messageBean);
                 if(nonEmptyConnectedCabins.isEmpty()){
                     registerEvent(LogUtils.get(EventType.STOP, "removing crew members from interconnected cabins"), messageBean);
-                    sendMessage(null);
+                    sendMessage(null,true);
                     handleTurn();
                 }
                 else{
-                    sendMessage(null);
+                    sendMessage(null,false);
                 }
             }
             else{

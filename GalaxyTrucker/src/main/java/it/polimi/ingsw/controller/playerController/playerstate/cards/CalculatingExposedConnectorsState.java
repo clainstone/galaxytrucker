@@ -38,7 +38,7 @@ public class CalculatingExposedConnectorsState extends PlayerState {
         int exposedConnectors = getPlayer().getShip().getNumOfExposedConnectors();
         if(exposedConnectors == 0) {
             registerEvent(LogUtils.get(EventType.EXPOSED_CONNECTORS_CALCULATION, exposedConnectors), messageBean);
-            sendMessage("You have no exposed connectors");
+            sendMessage(null,true);
             handleTurn();
         }
         else{
@@ -50,7 +50,7 @@ public class CalculatingExposedConnectorsState extends PlayerState {
             messageBean.setPlayer(getPlayer());
             messageBean.setFlightBoard(game.getFlightBoard());
 
-            sendMessage("You have" + exposedConnectors+ "exposed connectors so you lost" + exposedConnectors +"days");
+            sendMessage(null,true);
             handleTurn();
         }
     }

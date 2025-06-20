@@ -40,7 +40,7 @@ public class ActivatingCannonsState extends PlayerState {
      */
     private void stopActivatingCannons(InputCommand command) {
         registerEvent(LogUtils.get(EventType.STOP, "activating cannons"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 

@@ -71,7 +71,7 @@ public class ChoosingPlanetState extends PlayerState {
                 messageBean.setPlayer(getPlayer());
                 messageBean.setGameContextBean(gameContextBean);
                 registerEvent(LogUtils.get(EventType.LANDED_ON_PLANET, indexExt), messageBean);
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             } else {
                 game.setGameContextBean(mementoBean);
@@ -95,7 +95,7 @@ public class ChoosingPlanetState extends PlayerState {
      */
     private void stopChoosingPlanetCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "a planet"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 

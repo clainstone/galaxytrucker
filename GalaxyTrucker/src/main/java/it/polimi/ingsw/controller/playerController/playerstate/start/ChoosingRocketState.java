@@ -63,7 +63,7 @@ public class ChoosingRocketState extends PlayerState {
             messageBean.setPlayer(player);
             //Registers the event of choosing the rocket color
             registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
-            sendMessage(null);
+            sendMessage(null,true);
             handleTurn();
         } else {
             logger.error("No remaining rocket color");
@@ -113,7 +113,7 @@ public class ChoosingRocketState extends PlayerState {
 
                 //Registers the event of choosing the rocket color
                 registerEvent(LogUtils.get(EventType.SELECT_ROCKET_COLOR, rocketColor.toString()), messageBean);
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             } else {
                 game.setGameContextBean(mementoBean);

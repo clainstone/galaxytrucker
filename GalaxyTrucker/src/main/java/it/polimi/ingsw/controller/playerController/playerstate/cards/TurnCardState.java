@@ -71,7 +71,7 @@ public class TurnCardState extends PlayerState {
                 messageBean.setFlightBoard(game.getFlightBoard());
                 messageBean.setAttributeExtractorVisitor(game.getAttributeExtractorVisitor());
                 messageBean.setGameContextBean(gameContextBean);
-                sendMessage(null);
+                sendMessage(null,true);
 
                 playerFiniteStateMachine.transition(PlayerStateName.WAIT);
 

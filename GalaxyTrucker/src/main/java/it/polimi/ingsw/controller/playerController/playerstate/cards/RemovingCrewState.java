@@ -62,13 +62,13 @@ public class RemovingCrewState extends PlayerState {
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xExt, yExt), messageBean);
             if (getPlayer().getCrewMembersToBeRemoved() == 0) {
-                sendMessage("You " + LogUtils.get(EventType.STOP, "removing crew members"));
+                sendMessage(null,true);
                 handleTurn();
             } else if (getPlayer().getCrewMembersToBeRemoved() < 0) {
                 logger.error("Crew members cannot be negative");
                 throw new RuntimeException("Crew members cannot be negative");
             } else {
-                sendMessage(null);
+                sendMessage(null,false);
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             game.setPlayer(memento);
@@ -90,7 +90,7 @@ public class RemovingCrewState extends PlayerState {
         }
         messageBean.setPlayer(getPlayer());
         registerEvent(LogUtils.get(EventType.STOP, "removing crew members"), messageBean);
-        sendMessage(null);
+        sendMessage(null,true);
         handleTurn();
     }
 }

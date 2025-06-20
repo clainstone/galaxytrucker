@@ -59,7 +59,7 @@ public class FlyingShipFixState extends PlayerState {
             //Removes all ship component not contained in the fragment of the ship that the player desires to keep
             removeAllComponents(toBeRemoved);
             messageBean.setPlayer(getPlayer());
-            sendMessage(null);
+            sendMessage(null,true);
             handleTurn();
         }
         else{
@@ -95,7 +95,7 @@ public class FlyingShipFixState extends PlayerState {
                 //Removes all ship component not contained in the fragment of the ship that the player desires to keep
                 removeAllComponents(toBeRemoved);
                 messageBean.setPlayer(getPlayer());
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             }
             else{

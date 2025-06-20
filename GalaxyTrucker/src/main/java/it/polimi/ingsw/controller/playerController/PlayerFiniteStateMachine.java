@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.playerController;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
@@ -24,6 +25,7 @@ public class PlayerFiniteStateMachine {
     private final String playerName;
     private final Game game;
     private final GameController gameController;
+    private MessageBean cachedMessageBean;
 
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
@@ -111,6 +113,14 @@ public class PlayerFiniteStateMachine {
      */
     public synchronized void timerCallBack() {
         currentState.timerCallBack();
+    }
+
+    public MessageBean getCachedMessageBean() {
+        return cachedMessageBean;
+    }
+
+    public void setCachedMessageBean(MessageBean cachedMessageBean) {
+        this.cachedMessageBean = cachedMessageBean;
     }
 
 }
