@@ -281,11 +281,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         return tmp;
     }
 
-
     /**
      * Calculates the total firepower based on the active cannons and their configurations.
      * If the cannon is double and active, it gets deactivated after calculation.
-     * The computed value can be retrieved using {@see getFirePower()} method
      *
      * @return the total computed firepower as a double value
      */
@@ -312,11 +310,35 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     }
 
     /**
+     * Calculates the total firepower based on the active cannons and their configurations.
+     *
+     * @return the total computed firepower as a double value
+     * @author Daniele Panza
+     */
+    double calculateCurrentFirePower() {
+        double tmp = 0;
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Cannon cannon : cannons) {
+            if (!cannon.isDouble()) {
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
+                else tmp += 0.5;
+            } else {
+                if (cannon.getIsActive()) {
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
+                    else tmp += 1;
+                }
+            }
+        }
+        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
+        this.firePower = tmp;
+        return tmp;
+    }
+
+    /**
      * Calculates the total engine power based on the active engines
      * If the engine is double and active, it gets deactivated after calculation.
-     * The computed value can be retrieved using {@see getEnginePower()} method
      *
-     * @return the total computed enginepower as a double value
+     * @return the total computed engine power as a double value
      */
     int calculateEnginePower() {
         int tmp = 0;
@@ -339,12 +361,34 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     }
 
     /**
-     * Retrieves the firepower value of the entity.
+     * Calculates the total engine power based on the active engines
+     *
+     * @return the total computed engine power as a double value
+     */
+    int calculateCurrentEnginePower() {
+        int tmp = 0;
+        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Engine engine : engines) {
+            if (!engine.isDouble()) {
+                tmp += 1;
+            } else {
+                if (engine.getIsActive()) {
+                    tmp += 2;
+                }
+            }
+        }
+        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
+        this.enginePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Calculates and retrieves the firepower value of the entity.
      *
      * @return the firepower as a double value
      */
     public double getFirePower() {
-        calculateFirePower();
+        calculateCurrentFirePower();
 
         return firePower;
     }
@@ -355,7 +399,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * @return the engine power as a double value
      */
     public double getEnginePower() {
-        calculateEnginePower();
+        calculateCurrentEnginePower();
 
         return enginePower;
     }
@@ -538,7 +582,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new EmptyCoordinatesException("Empty coordinates, not available");
         }
         if (component.get().getIsSoldered()) {
-            throw new SolderedComponentException("Soldered components cannot be removed");
+            throw new SolderedComponentException("Soldered components cannot be rotated");
         }
         int counter = angle / 90;
         for (int i = 0; i < counter; i++) {
