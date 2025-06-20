@@ -30,7 +30,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
     private static final HashMap<String, ShipComponent> allTilesMap = new HashMap<>();
     //Used to build ships faster
-    private final boolean CUSTOM_MODE = false;
+    private final boolean CUSTOM_MODE = true;
     private ArrayList<ShipComponent> coveredTiles;
     private ArrayList<ShipComponent> uncoveredTiles;
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();

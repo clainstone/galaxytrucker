@@ -23,20 +23,20 @@ public class LogUtils {
 
         FORMATTED_TEMPLATES.put(EventType.GENERIC, "%s");
         FORMATTED_TEMPLATES.put(EventType.RECEIVING_TURN_TO, "received the turn to %s");
-        FORMATTED_TEMPLATES.put(EventType.DECIDED_TO_LAND, "decide to land on %s");
-        FORMATTED_TEMPLATES.put(EventType.DECIDED_NOT_TO_LAND, "decide not to land on %s");
+        FORMATTED_TEMPLATES.put(EventType.DECIDED_TO_LAND, "decided to land on %s");
+        FORMATTED_TEMPLATES.put(EventType.DECIDED_NOT_TO_LAND, "decided not to land on %s");
         FORMATTED_TEMPLATES.put(EventType.RECEIVING_CREDITS, "received %d credits");
         FORMATTED_TEMPLATES.put(EventType.LOSING_FLIGHT_DAYS, "lost %d flight days");
         FORMATTED_TEMPLATES.put(EventType.SELECT_ROCKET_COLOR, "selected %s rocket color");
-        FORMATTED_TEMPLATES.put(EventType.SAYED_START, "sayed start, the game has started");
-        FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_BUILDING, "lose all his components because disconnected while building the ship");
-        FORMATTED_TEMPLATES.put(EventType.SET_TILE, "sets a tile in %d %d position");
-        FORMATTED_TEMPLATES.put(EventType.BOOK_COMPONENT, "books a component");
+        FORMATTED_TEMPLATES.put(EventType.SAID_START, "said start, the game has started");
+        FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_BUILDING, "lost all his components because disconnected while building the ship");
+        FORMATTED_TEMPLATES.put(EventType.SET_TILE, "set a tile in %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.BOOK_COMPONENT, "booked a component");
         FORMATTED_TEMPLATES.put(EventType.LEAVE_COMPONENT, "put back a component in the heap of uncovered tiles");
         FORMATTED_TEMPLATES.put(EventType.DISCARD_DECK, "left the %s deck");
         FORMATTED_TEMPLATES.put(EventType.DRAW_COVERED_CARD, "drew a covered tile: %s");
         FORMATTED_TEMPLATES.put(EventType.DRAW_UNCOVERED_CARD, "drew an uncovered tile: %s");
-        FORMATTED_TEMPLATES.put(EventType.PEEK_PILE, "peeks the %s pile of cards");
+        FORMATTED_TEMPLATES.put(EventType.PEEK_PILE, "peeked the %s pile of cards");
         FORMATTED_TEMPLATES.put(EventType.REMOVE_COMPONENT, "removed a component from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.ROTATE_COMPONENT, "rotated a component at %d %d position by %d degrees");
         FORMATTED_TEMPLATES.put(EventType.PLACE_ROCKET, "placed the rocket in the %sº position");
@@ -47,13 +47,13 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.DISCONNECTION, "disconnected from the game");
         FORMATTED_TEMPLATES.put(EventType.RECONNECTION, "reconnected to the game");
         FORMATTED_TEMPLATES.put(EventType.ACTIVATE_CANNON, "activated a double cannon at position %d %d using a battery from %d %d position");
-        FORMATTED_TEMPLATES.put(EventType.MISSED_SHOT, "has been missed by a %s coming from %d coordinate and %s direction");
-        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming %s direction");
+        FORMATTED_TEMPLATES.put(EventType.MISSED_SHOT, "has been missed by a %s coming from coordinate %d and %s direction");
+        FORMATTED_TEMPLATES.put(EventType.DESTROYED_COMPONENT, "got his component at %d %d position destroyed by a %s coming from %s direction");
         FORMATTED_TEMPLATES.put(EventType.LANDED_ON_PLANET, "landed on the %dº planet");
         FORMATTED_TEMPLATES.put(EventType.MOVED_GOOD, "moved a %s good to %d %d position");
         FORMATTED_TEMPLATES.put(EventType.REMOVED_GOOD, "removed a %s good from %d %d position");
-        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_ENGINE, "activated a double engine at position %d %d using a battery from %d %d position");
-        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_SHIELD, "activated a shield at position %d %d using a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_ENGINE, "activated a double engine at %d %d position using a battery from %d %d position");
+        FORMATTED_TEMPLATES.put(EventType.ACTIVATE_SHIELD, "activated a shield at %d %d position using a battery from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.EXPOSED_CONNECTORS_CALCULATION, "calculated %d exposed connectors");
         FORMATTED_TEMPLATES.put(EventType.REMOVE_BATTERY, "removed a battery from %d %d position");
         FORMATTED_TEMPLATES.put(EventType.REMOVE_CREW_MEMBER, "removed a crew member from %d %d position");
@@ -64,13 +64,13 @@ public class LogUtils {
 
 
         //-----Game generic templates-----
-        FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card ended to be processed");
+        FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card finished being processed");
         FORMATTED_TEMPLATES.put(EventType.PHASE_START, "%s has started");
         FORMATTED_TEMPLATES.put(EventType.PHASE_END, "%s has ended");
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
-        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, it's on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, and it's on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
-        FORMATTED_TEMPLATES.put(EventType.DEFEATED, "early lands now is a spectator");
+        FORMATTED_TEMPLATES.put(EventType.DEFEATED, "lands early; now is a spectator");
 
 
 
@@ -78,12 +78,12 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.CURRENT_CRITERION_COMBAT_ZONE, "The current criterion of Combat Zone card is %s");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_PENALTY_COMBAT_ZONE, "The current penalty of Combat Zone card is %s");
         FORMATTED_TEMPLATES.put(EventType.PLAYER_CRITERION_WINNER, "was the player with less %s");
-        FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "hasn't enough %s");
-        FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with %d index");
+        FORMATTED_TEMPLATES.put(EventType.NOT_ENOUGH_ITEM, "doesn't have enough %s");
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with index %d");
         FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
         FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by a %s");
         FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any connected cabin in his ship");
-        FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with %d index");
+        FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with index %d");
         FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to a shot %s");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_ENGINE_POWER, "declared %d engine power");
         FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because declared 0 engine power");

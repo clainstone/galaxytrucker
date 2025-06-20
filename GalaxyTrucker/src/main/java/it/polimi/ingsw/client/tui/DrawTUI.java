@@ -665,7 +665,7 @@ public class DrawTUI {
             StringBuilder output = new StringBuilder();
 
             output.append(printShip(attributes));
-            if(transformStringToArray(output.toString()).size() == 1) {
+            if (transformStringToArray(output.toString()).size() == 1) {
                 return output.toString();
             }
 
@@ -861,7 +861,6 @@ public class DrawTUI {
                         } else {
                             throw new RuntimeException("Some player(s) doesn't have a rocket assigned");
                         }
-
                     }
                 }
 

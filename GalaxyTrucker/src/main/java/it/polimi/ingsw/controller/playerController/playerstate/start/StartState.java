@@ -47,7 +47,7 @@ public class StartState extends PlayerState {
             gameContextBean.setSomeoneSaidStart(true);
             messageBean.setGameContextBean(gameContextBean);
 
-            registerEvent(LogUtils.get(EventType.SAYED_START), messageBean);
+            registerEvent(LogUtils.get(EventType.SAID_START), messageBean);
             sendMessage(null);
             handleTurn();
         } else {
