@@ -51,7 +51,7 @@ public class EmptyHandState extends PlayerState {
 
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove a tile"), this::RemoveComponentCommand);
 
-        initializeCommand(new CommandDefinition(CommandName.RT, "<x> <y> <angle>", "rotate tile clockwise"), this::RotateComponentCommand);
+        initializeCommand(new CommandDefinition(CommandName.RT, "<x> <y> <angle>(must be multiple of 90, between -360 and 360)", "rotate tile"), this::RotateComponentCommand);
 
         //Level two actions----------------------------------------------
 
