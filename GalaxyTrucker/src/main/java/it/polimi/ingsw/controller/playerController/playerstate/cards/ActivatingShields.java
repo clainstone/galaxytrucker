@@ -85,7 +85,7 @@ public class ActivatingShields extends PlayerState {
 
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ACTIVATE_SHIELD, xShieldExt, yShieldExt, xBatteryExt, yBatteryExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
@@ -108,7 +108,7 @@ public class ActivatingShields extends PlayerState {
         if (protectedDirections.contains(shotDirection)) {
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was protected by a shield"), messageBean);
-            sendMessage("Your shield worked correctly, the shot didn't hit you");
+            sendMessage(null,true);
             handleTurn();
         } else {
             //The component got destroyed
@@ -118,7 +118,8 @@ public class ActivatingShields extends PlayerState {
                 try {
 
                     removeDestroyedComponents(shotDirection, shotCoordinate, coordinates, "shot");
-
+                    messageBean.setPlayer(getPlayer());
+                    sendMessage(null,true);
                     if (getPlayer().getShip().checkFragmentation()) {
                         //The ship has been fragmented
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);

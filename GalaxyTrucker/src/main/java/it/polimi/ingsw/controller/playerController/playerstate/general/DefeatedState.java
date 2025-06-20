@@ -13,9 +13,8 @@ public class DefeatedState extends PlayerState {
     public DefeatedState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
 
-        MessageBean messageBean = new MessageBean();
         registerEvent(LogUtils.get(EventType.DEFEATED), messageBean);
-        sendMessage(null);
+        sendMessage(null,false);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 

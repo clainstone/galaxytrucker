@@ -49,7 +49,7 @@ public class RemovingBatteriesState extends PlayerState {
        registerEvent(LogUtils.get(EventType.STOP, "removing batteries"), messageBean);
 
        messageBean.setPlayer(getPlayer());
-       sendMessage(null);
+       sendMessage(null,true);
        handleTurn();
     }
 
@@ -77,14 +77,14 @@ public class RemovingBatteriesState extends PlayerState {
             registerEvent(LogUtils.get(EventType.REMOVE_BATTERY, xExt, yExt), messageBean);
             if(getPlayer().getBatteryToBeRemoved() == 0){
                 registerEvent(LogUtils.get(EventType.STOP, "removing batteries"), messageBean);
-                sendMessage(null);
+                sendMessage(null,true);
                 handleTurn();
             }
             else if(getPlayer().getBatteryToBeRemoved() < 0){
                 logger.error("Crew members cannot be negative");
             }
             else{
-                sendMessage(null);
+                sendMessage(null,false);
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
             game.setPlayer(memento);

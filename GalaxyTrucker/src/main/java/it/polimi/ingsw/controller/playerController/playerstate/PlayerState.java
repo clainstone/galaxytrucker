@@ -84,11 +84,20 @@ public abstract class PlayerState {
      * current state after a player reconnection
      */
     private void prepareContext() {
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
+
+        if(playerFiniteStateMachine.getCachedMessageBean() != null){
+            messageBean = playerFiniteStateMachine.getCachedMessageBean();
+        }
+        else{
+            messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
+        }
         initializeCommands();
         setStateName(messageBean);
         setCommandRegistry(messageBean);
         updatePlayerField(messageBean);
+        if(playerFiniteStateMachine.getCachedMessageBean() != null){
+            playerFiniteStateMachine.setCachedMessageBean(null);
+        }
         send(messageBean);
     }
 
@@ -249,9 +258,6 @@ public abstract class PlayerState {
             getPlayer().getShip().getShipDiscart().addComponent(tile);
         }
         messageBean.setPlayer(getPlayer());
-        sendMessage(null);
-
-
     }
 
 
@@ -290,7 +296,7 @@ public abstract class PlayerState {
                 nextPos++;
 
                 registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
-                sendMessage(LogUtils.get(EventType.TIMER_START, nextPos));
+                sendMessage(null,false);
             } catch (StillRunningTimerException e) {
                 game.setGameContextBean(mementoBean);
                 sendErrorMessage(e.getMessage());
@@ -309,7 +315,7 @@ public abstract class PlayerState {
 
         messageBean.setPlayer(getPlayer());
         registerEvent(LogUtils.get(EventType.EARLY_LANDING), messageBean);
-        sendMessage(null);
+        sendMessage(null, false);
     }
 
 
@@ -334,7 +340,7 @@ public abstract class PlayerState {
             messageBean.setReceiver(getPlayer().getNickname());
 
             //Explicitly set the receiver of the message.
-            sendMessage("You have been disconnected");
+            sendMessage("You have been disconnected",false);
 
             //This message will be seen by all players in the game
             generateAsynchronousMessage();
@@ -432,7 +438,7 @@ public abstract class PlayerState {
             shipDiscard.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
             sendErrorMessage("Invalid input");
@@ -473,7 +479,7 @@ public abstract class PlayerState {
 
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ACTIVATE_CANNON, xCannonExt, yCannonExt, xBatteryExt, yBatteryExt), messageBean);
-            sendMessage(null);
+            sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
@@ -500,7 +506,7 @@ public abstract class PlayerState {
             game.getFlightBoard().setStartingPos(getPlayer(), position);
             messageBean.setFlightBoard(game.getFlightBoard());
             registerEvent(LogUtils.get(EventType.PLACE_ROCKET, position), messageBean);
-            sendMessage(null);
+            sendMessage(null,true);
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setFlightBoard(memento);
@@ -524,10 +530,10 @@ public abstract class PlayerState {
 
         //If the ship is ok, go to the next state to populate the ship
         if (game.getShipByPlayer(getPlayer()).isErrorListEmpty()) {
-            sendMessage("Ship check successful");
+            sendMessage("Ship check successful",true);
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         } else {
-            sendMessage("Ship check failed, there are some errors");
+            sendErrorMessage("Ship check failed, there are some errors");
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }
@@ -567,17 +573,20 @@ public abstract class PlayerState {
     }
 
     /**
-     * Sends a success message with the specified prompt and assigns it an OK status code.
-     * The message is prepared using the provided prompt, and then dispatched to the game controller.
-     * This message is sent synchronously in direct response to a player's message, providing
-     * immediate feedback about the successful processing of their request.
+     * Sends a message based on the provided prompt and cached flag.
      *
-     * @param prompt the success message or prompt to be sent to the player
+     * @param prompt The message prompt to be sent.
+     * @param cached A boolean indicating whether the message should be cached or sent immediately.
      */
-    protected void sendMessage(String prompt) {
+    protected void sendMessage(String prompt, boolean cached) {
         messageBean.setPrompt(prompt);
         messageBean.setStatusCode(StatusCode.OK);
-        send(messageBean);
+        if(cached) {
+            playerFiniteStateMachine.setCachedMessageBean(messageBean);
+        }
+        else{
+            send(messageBean);
+        }
     }
 
     /**

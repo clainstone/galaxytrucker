@@ -58,7 +58,7 @@ public class BuildingShipFixState extends PlayerState {
         messageBean.setPlayer(getPlayer());
 
         registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
-        sendMessage(null);
+        sendMessage(null, true);
 
         handleTurn();
     }
