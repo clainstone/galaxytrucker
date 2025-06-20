@@ -82,14 +82,14 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.CURRENT_SHOT, "The current shot is %s with index %d");
         FORMATTED_TEMPLATES.put(EventType.BEEN_HIT, "has been hit at %d %d coordinates");
         FORMATTED_TEMPLATES.put(EventType.BEEN_MISSED, "has been missed by a %s");
-        FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any connected cabin in his ship");
+        FORMATTED_TEMPLATES.put(EventType.NO_CONNECTED_CABINS, "doesn't have any cabin connected to another one in his ship");
         FORMATTED_TEMPLATES.put(EventType.CURRENT_METEOR, "The current meteor is %s with index %d");
-        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived to a shot %s");
+        FORMATTED_TEMPLATES.put(EventType.SURVIVED_TO_SHOT, "survived a shot, %s");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_ENGINE_POWER, "declared %d engine power");
-        FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because declared 0 engine power");
-        FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy so it will be defeated");
-        FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy so it will continue to attack other players");
-        FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy");
+        FORMATTED_TEMPLATES.put(EventType.ZERO_ENGINE_POWER_LOSE, "is going to lose because they have declared 0 engine power");
+        FORMATTED_TEMPLATES.put(EventType.WON_AGAINST_ENEMY, "won against %s enemy, who will no longer be able to attack eventual further players");
+        FORMATTED_TEMPLATES.put(EventType.DREW_AGAINST_ENEMY, "drew against %s enemy, who will be able to attack eventual further players");
+        FORMATTED_TEMPLATES.put(EventType.LOST_AGAINST_ENEMY, "lost against %s enemy, who will be able to attack eventual further players");
         FORMATTED_TEMPLATES.put(EventType.DECLARED_FIRE_POWER, "declared %f1.f fire power");
         FORMATTED_TEMPLATES.put(EventType.BEING_ATTACKED, "is being attacked by the enemy");
         FORMATTED_TEMPLATES.put(EventType.GAINED_FLIGHT_DAYS, "gained %d flight days");
@@ -101,7 +101,7 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.DISCONNECTED_LOBBY, "disconnected from this lobby");
 
         //-----Server specific templates-----
-        FORMATTED_TEMPLATES.put(EventType.SERVER_ERROR, "Error connecting to the server, try again");
+        FORMATTED_TEMPLATES.put(EventType.SERVER_ERROR, "Error when connecting to the server, try again");
         FORMATTED_TEMPLATES.put(EventType.SERVER_OFFLINE, "Server is offline, try again");
 
 
