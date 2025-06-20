@@ -316,7 +316,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      * If the engine is double and active, it gets deactivated after calculation.
      * The computed value can be retrieved using {@see getEnginePower()} method
      *
-     * @return the total computed firepower as a double value
+     * @return the total computed enginepower as a double value
      */
     int calculateEnginePower() {
         int tmp = 0;
@@ -343,7 +343,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the firepower as a double value
      */
-    double getFirePower() {
+    public double getFirePower() {
+        calculateFirePower();
+
         return firePower;
     }
 
@@ -352,7 +354,9 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      *
      * @return the engine power as a double value
      */
-    double getEnginePower() {
+    public double getEnginePower() {
+        calculateEnginePower();
+
         return enginePower;
     }
 

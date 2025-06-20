@@ -653,14 +653,14 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their credits.
-     * If the <code>attributes</code> argument is empty or null, it displays the ship and credits of the <code>Player</code> who called this method.
+     * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their info about credits, firepower and enginepower.
+     * If the <code>attributes</code> argument is empty or null, it displays the ship and info of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship and credits needs to be represented.
-     * @return a singular <code>String</code>, representing the entire ship desired and the player's credits
+     * @param attributes the nickname of the <code>Player</code> whose ship and info needs to be represented.
+     * @return a singular <code>String</code>, representing the entire ship desired and the player's info
      * @author Daniele Panza
      */
-    String printShipAndCredits(String attributes) {
+    String printShipAndInfo(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             StringBuilder output = new StringBuilder();
 
@@ -670,10 +670,20 @@ public class DrawTUI {
             }
 
             int playerCredits = getPlayerCredits(attributes);
+            double playerFirePower = getPlayerFirePower(attributes);
+            double playerEnginePower = getPlayerEnginePower(attributes);
 
             output.append(NEWLINE);
             output.append(SPACE + SPACE);
             output.append("Player's Cosmic Credits: ").append(playerCredits);
+            output.append(NEWLINE);
+
+            output.append(SPACE + SPACE);
+            output.append("Ship's FirePower: ").append(playerFirePower);
+            output.append(NEWLINE);
+
+            output.append(SPACE + SPACE);
+            output.append("Player's EnginePower: ").append(playerEnginePower);
             output.append(NEWLINE);
 
             return output.toString();
@@ -1546,16 +1556,16 @@ public class DrawTUI {
      * @author Daniele Panza
      */
     String printShip(String attributes) {
-        String playerName;
-
         try {
+            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
+            String playerName;
+
             if (attributes == null || attributes.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
             } else {
                 playerName = attributes;
             }
 
-            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
             for (Player player : playerList) {
                 if (player.getNickname().equals(playerName)) {
                     return printShipGrid(player.getShip().getShipGrid());
@@ -3357,7 +3367,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
      * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
-     * @return the <code>Player</code> credits, as an <code>int</code>
+     * @return the <code>Player</code>'s credits, as an <code>int</code>
      * @author Daniele Panza
      */
     private int getPlayerCredits(String attributes) {
@@ -3376,10 +3386,74 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     return player.getCredits();
                 }
             }
-            throw new RuntimeException("Player not found when looking for player credits");
+            throw new RuntimeException("Player not found when looking for player's credits");
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("Error in checking playerCredits");
+            throw new RuntimeException("Error in checking player's credits");
+        }
+    }
+
+
+    /**
+     * Looks for the specified {@link Player}'s ship's engine power, and returns it.
+     * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
+     *
+     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @return the <code>Player</code>'s ship's engine power, as a <code>double</code>
+     * @author Daniele Panza
+     */
+    private double getPlayerEnginePower(String attributes) {
+        try {
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            String playerName;
+
+            if (attributes == null || attributes.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            } else {
+                playerName = attributes;
+            }
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    return player.getShip().getShipGrid().getEnginePower();
+                }
+            }
+            throw new RuntimeException("Player not found when looking for player's ship's engine power");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in checking player's ship's engine power");
+        }
+    }
+
+
+    /**
+     * Looks for the specified {@link Player}'s ship's firepower, and returns it.
+     * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
+     *
+     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @return the <code>Player</code>'s ship's firepower, as a <code>double</code>
+     * @author Daniele Panza
+     */
+    private double getPlayerFirePower(String attributes) {
+        try {
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            String playerName;
+
+            if (attributes == null || attributes.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            } else {
+                playerName = attributes;
+            }
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    return player.getShip().getShipGrid().getFirePower();
+                }
+            }
+            throw new RuntimeException("Player not found when looking for player's ship's firepower");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in checking player's ship's fire power");
         }
     }
 }
