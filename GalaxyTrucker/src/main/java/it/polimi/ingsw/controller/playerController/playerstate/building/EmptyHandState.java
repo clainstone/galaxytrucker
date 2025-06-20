@@ -360,8 +360,7 @@ public class EmptyHandState extends PlayerState {
      *                     including:
      *                     - "x": the x-coordinate of the component to rotate.
      *                     - "y": the y-coordinate of the component to rotate.
-     *                     - "direction": the direction of rotation .
-     *                     - "angle": the angle of rotation (must be a multiple of 90 and within the range 0-360).
+     *                     - "angle": the angle of rotation (must be a multiple of 90 and within the range -360 to 360).
      */
     private void RotateComponentCommand(InputCommand inputCommand) {
         Player memento = getPlayer().clone();
@@ -383,10 +382,14 @@ public class EmptyHandState extends PlayerState {
             //2
             angle = Integer.parseInt(inputCommand.getAttributesList().get(2));
 
+            if(angle < 0) {
+                angle = angle*(-1);
+                direction = RotateDirection.COUNTERCLOCKWISE;
+            } else {
+                direction = RotateDirection.CLOCKWISE;
+            }
 
-            direction = RotateDirection.CLOCKWISE;
-
-            if (angle < 0 || angle > 360 || Math.floorMod(angle, 90) != 0) {
+            if (angle < -360 || angle > 360 || Math.floorMod(angle, 90) != 0) {
                 game.setPlayer(memento);
                 sendErrorMessage("Invalid angle");
             } else {

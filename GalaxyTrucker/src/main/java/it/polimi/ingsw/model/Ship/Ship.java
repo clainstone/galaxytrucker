@@ -572,9 +572,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @throws InvalidIndexException      If the coordinates are invalid .
      */
     public void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-
-            shipGrid.rotateComponentAt(coordinates, direction, angle);
-
+        shipGrid.rotateComponentAt(coordinates, direction, angle);
     }
 
     /**
