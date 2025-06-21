@@ -48,6 +48,16 @@ public class ClientSocket implements VirtualViewSocket {
         this.writer = new ObjectOutputStream(socket.getOutputStream());
         this.receiver = new ObjectInputStream(socket.getInputStream());
         executor = Executors.newSingleThreadExecutor();
+        Thread T = new Thread(() -> {
+            try {
+                listen();
+            } catch (ClassNotFoundException e){
+                System.out.println("Class not found");
+            }catch (IOException e){
+                System.out.println("IO exception");
+            }
+        });
+        T.start();
     }
 
     /**
@@ -59,16 +69,6 @@ public class ClientSocket implements VirtualViewSocket {
      */
     public void connect(InputCommand command) throws IOException {
 
-        Thread T = new Thread(() -> {
-            try {
-                listen();
-            } catch (ClassNotFoundException e){
-                System.out.println("Class not found");
-            }catch (IOException e){
-                System.out.println("IO exception");
-            }
-        });
-        T.start();
         //listen();
         execute(command);
     }
