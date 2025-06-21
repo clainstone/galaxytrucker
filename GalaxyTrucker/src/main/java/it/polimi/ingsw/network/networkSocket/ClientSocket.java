@@ -62,8 +62,10 @@ public class ClientSocket implements VirtualViewSocket {
         Thread T = new Thread(() -> {
             try {
                 listen();
-            } catch (ClassNotFoundException | IOException e) {
-                System.out.println("Disconnesso dal gioco");
+            } catch (ClassNotFoundException e){
+                System.out.println("Class not found");
+            }catch (IOException e){
+                System.out.println("IO exception");
             }
         });
         T.start();
@@ -115,12 +117,14 @@ public class ClientSocket implements VirtualViewSocket {
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
-
+            /*
             if (serverResponse.getPoison() != null && serverResponse.getPoison() || serverResponse.getDisconnect() != null && serverResponse.getDisconnect()) {
                 socket.close();
                 writer.close();
                 receiver.close();
             }
+
+             */
             updateViewModel(serverResponse);
         }
     }

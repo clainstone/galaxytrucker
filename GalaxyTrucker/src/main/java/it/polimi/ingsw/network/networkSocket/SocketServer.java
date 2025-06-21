@@ -26,7 +26,6 @@ import java.util.concurrent.Executors;
 
 public class SocketServer implements VIrtualServerSocket {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
-    private ArrayList<String> nick_of_players;
     private Server server;
     private Object lock2 = new Object();
     private Object lock = new Object();
@@ -48,7 +47,6 @@ public class SocketServer implements VIrtualServerSocket {
         this.players_map = new HashMap<>();
         this.server = server;
         this.listenSocket = new ServerSocket(port);
-        nick_of_players = new ArrayList<>();
     }
 
     /**
@@ -131,18 +129,20 @@ public class SocketServer implements VIrtualServerSocket {
      */
     @Override
     public void connect(InputCommand command, SocketClientHandler client) throws IOException {
-        boolean found = false;
-        /*every player is associated with a single thread executor, that maintains an internal queue to handle
-           submitted tasks
-           */
         String sender = command.getSender();
-        logger.debug("Nickname not taken");
+        boolean nicknameExists = server.lookUpForName(sender);
 
+        if (nicknameExists) {
+            String prompt = "Nickname already taken";
+            handleInvalidName(command, client, prompt);
+            return;
+        }
         synchronized (lock) {
-            if (nick_of_players.contains(sender)) {
-                found = true;
+            if (players_map.containsKey(sender)) {
+                nicknameExists = true;
             } else {
-                nick_of_players.add(sender);
+                System.out.println(command.getSender() + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
+                players_map.put(sender, client);
                 //Assign an executor to this player
                 executorsMap.put(sender, Executors.newSingleThreadExecutor());
                 ExecutorService myExecutor = executorsMap.get(sender);
@@ -155,7 +155,7 @@ public class SocketServer implements VIrtualServerSocket {
                 });
             }
         }
-        if (found) {
+        if (nicknameExists) {
             String prompt = "Nickname already taken";
             handleInvalidName(command, client, prompt);
         }
@@ -266,7 +266,6 @@ public class SocketServer implements VIrtualServerSocket {
                 if (messageBean.getPoison() != null && messageBean.getPoison()) {
                     ExecutorService myExecutor = executorsMap.get(nickname);
                     executorsMap.remove(nickname);
-                    nick_of_players.remove(nickname);
                     if (myExecutor != null) myExecutor.shutdownNow();
                 }
             }

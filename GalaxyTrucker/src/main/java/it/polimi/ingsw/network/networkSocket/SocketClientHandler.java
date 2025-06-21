@@ -47,12 +47,12 @@ public class SocketClientHandler {
 
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
-                serverSocket.setPlayersMap(nickname, this);
+                //serverSocket.setPlayersMap(nickname, this);
                 serverSocket.connect(command, this);
             }
         } else if (command.getCommand().equals(CommandName.RECONN)) {
             synchronized (serverSocket) {
-                serverSocket.setPlayersMap(nickname, this);
+                //serverSocket.setPlayersMap(nickname, this);
                 server.getSocketServer().reconnect(command, this);
             }
         }
@@ -66,6 +66,11 @@ public class SocketClientHandler {
                 throw new RuntimeException(e);
             }
             switch (command1.getCommand()){
+                case CommandName.CONN:
+                    synchronized (serverSocket) {
+                        serverSocket.connect(command1, this);
+                    }
+                    break;
                 case CommandName.DIS:
                     System.out.println("DIS");
                     server.getSocketServer().disconnect(command1);
