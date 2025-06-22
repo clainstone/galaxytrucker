@@ -10,6 +10,8 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
+import java.util.ArrayList;
+
 
 public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHand> {
 
@@ -47,6 +49,13 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
         } else {
             // Clear the watched deck if none is present
             watchedSmallDeck.set(null);
+        }
+    }
+
+    public void updateTilesRegistry(PlayerHand playerHand){
+        if(playerHand.getCurrentTile().isPresent()){
+            ShipComponent currentTile = playerHand.getCurrentTile().get();
+            ComponentPoolViewModel.getInstance().updateComponent(currentTile);
         }
     }
 

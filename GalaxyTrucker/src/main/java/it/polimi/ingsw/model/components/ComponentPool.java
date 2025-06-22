@@ -31,7 +31,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private final boolean CUSTOM_MODE = true;
     private ArrayList<ShipComponent> coveredTiles;
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
-    private ArrayList<ShipComponent> allTiles = new ArrayList<>();
     private transient ArrayList<ShipComponent> starterCabins;
 
     /**
@@ -46,8 +45,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         createComponents();
     }
 
-    public ComponentPool() {
-    }
+    public ComponentPool() {}
 
 
     @Override
@@ -69,14 +67,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
                         .collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
             } else {
                 clone.uncoveredTilesMap = null;
-            }
-
-            if (this.allTiles != null) {
-                clone.allTiles = this.allTiles.stream()
-                        .map(ShipComponent::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.allTiles = null;
             }
 
             if (this.starterCabins != null) {
@@ -127,32 +117,19 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         }
         if (!CUSTOM_MODE) {
             coveredTiles = tmp;
-            allTiles.addAll(coveredTiles);
         } else {
             coveredTiles = new ArrayList<>();
             tmp.forEach(c -> uncoveredTilesMap.put(c.getId(), c));
-            allTiles.addAll(tmp);
         }
 
         //Creates starting cabins loading them form resources
         try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json"); BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(reader))) {
             starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
             });
-            allTiles.addAll(starterCabins);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
-
-    /**
-     * Retrieves the list of all ShipComponents in the pool.
-     *
-     * @return an ArrayList of ShipComponents containing all the tiles in the ComponentPool
-     */
-    public ArrayList<ShipComponent> getAllTiles() {
-        return allTiles;
-    }
-
 
     /**
      * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.

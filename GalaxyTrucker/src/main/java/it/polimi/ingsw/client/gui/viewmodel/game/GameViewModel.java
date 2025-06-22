@@ -15,11 +15,9 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-
 
 public class GameViewModel {
 
@@ -78,6 +76,9 @@ public class GameViewModel {
     public void updateFromModel(Game model) {
 
         if(model!=null) {
+
+            updateTilesRegistry(model);
+
             //Update direct properties
             isTrial.set(model.getIsTrial());
 
@@ -88,6 +89,19 @@ public class GameViewModel {
             // Update lists of PlayerViewModels
             updatePlayerList(activePlayerList, model.getActivePlayerList());
             updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+        }
+    }
+
+    private void updateTilesRegistry(Game model){
+        for(PlayerViewModel playerViewModel : activePlayerList.get()){
+            if(playerViewModel!=null){
+                playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
+            }
+        }
+        for(PlayerViewModel playerViewModel : defeatedPlayersList.get()){
+            if(playerViewModel!=null){
+                playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
+            }
         }
     }
 

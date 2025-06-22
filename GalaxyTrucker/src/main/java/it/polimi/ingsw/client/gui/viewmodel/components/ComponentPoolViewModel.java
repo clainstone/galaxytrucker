@@ -68,19 +68,6 @@ public class ComponentPoolViewModel  {
 
     }
 
-    private void updateComponentRegistry(ComponentPool model) {
-        for(ShipComponent modelComponent : model.getAllTiles()){
-            String id = modelComponent.getId();
-            if(id!=null){
-                ShipComponentViewModel vm = componentViewModelRegistry.get(id);
-                if(vm!=null){
-                    vm.updateFromModel(modelComponent);
-                }
-                else logger.error("That model component cannot be null");
-            }
-        }
-    }
-
     public void reset(){
         componentViewModelRegistry.clear();
         coveredTiles.clear();
@@ -128,6 +115,10 @@ public class ComponentPoolViewModel  {
         // Always update the LocalModel's properties from the current model state
         vm.updateFromModel(model);
         return vm;
+    }
+
+    public void updateComponent(ShipComponent component){
+       if(component!=null) componentViewModelRegistry.get(component.getId()).updateFromModel(component);
     }
 
     /**

@@ -50,6 +50,10 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
         updateObservableList(this.components, model.getComponents());
     }
 
+    public void updateTilesRegistry(ShipDiscard shipDiscard){
+        shipDiscard.getComponents().forEach(component -> {ComponentPoolViewModel.getInstance().updateComponent(component);});
+    }
+
     /**
      * Helper method to update an observable list of ShipComponentViewModels based on a list of ShipComponent models.
      *

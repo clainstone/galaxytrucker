@@ -153,6 +153,12 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
             updateObservableList(this.mostValuableGoods, model.getMostValuableGoods());
     }
 
+    public void updateTilesRegistry(Player player){
+        ComponentPoolViewModel.getInstance().updateComponent(player.getLastPlacedComponent());
+        playerHand.get().updateTilesRegistry(player.getPlayerHand());
+        ship.get().updateTilesRegistry(player.getShip());
+    }
+
     /**
      * Helper method to update an observable list from a model list.
      */
