@@ -141,7 +141,6 @@ public class SocketServer implements VIrtualServerSocket {
             if (players_map.containsKey(sender)) {
                 nicknameExists = true;
             } else {
-                System.out.println(command.getSender() + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
                 players_map.put(sender, client);
                 //Assign an executor to this player
                 executorsMap.put(sender, Executors.newSingleThreadExecutor());
@@ -168,7 +167,6 @@ public class SocketServer implements VIrtualServerSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
-        System.out.println("CACCA CULO");
         String Client = command.getSender();
         if (Client != null) {
             synchronized (lock) {
@@ -251,7 +249,6 @@ public class SocketServer implements VIrtualServerSocket {
 
             // Player is being disconnected either by a poison pill or an explicit disconnect.
             String nickname = messageBean.getReceiver();
-            System.out.println(nickname);
             SocketClientHandler handler2 = null;
             messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY);
             messageBean.setPrompt("You have been disconnected from Socket server");

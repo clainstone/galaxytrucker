@@ -78,7 +78,6 @@ public class SocketClientHandler {
                     }
                     break;
                 case CommandName.DIS:
-                    System.out.println("DIS");
                     server.getSocketServer().disconnect(command1);
                     break;
                 default:
