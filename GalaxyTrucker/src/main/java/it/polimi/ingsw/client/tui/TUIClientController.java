@@ -420,6 +420,9 @@ public class TUIClientController implements ClientController {
 
     }
 
+    /**
+     * cleares the screen with {@link ProcessBuilder}, based on the OS used
+     */
     public static void clearScreen() {
         try {
             //Windows compatibility
