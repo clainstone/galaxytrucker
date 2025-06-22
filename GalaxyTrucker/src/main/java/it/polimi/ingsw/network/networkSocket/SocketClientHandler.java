@@ -65,7 +65,13 @@ public class SocketClientHandler {
             } catch (ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
+            nickname = command1.getSender();
             switch (command1.getCommand()){
+                case CommandName.RECONN:
+                    synchronized (serverSocket) {
+                        server.getSocketServer().reconnect(command1, this);
+                    }
+                    break;
                 case CommandName.CONN:
                     synchronized (serverSocket) {
                         serverSocket.connect(command1, this);
@@ -87,7 +93,6 @@ public class SocketClientHandler {
          * For example, if a player crashes when he is participating in an active game, the controller activates
          * the "automatic mode" for that player.
          */
-
         InputCommand inputCommand = new InputCommand();
         inputCommand.setSender(nickname);
         inputCommand.setCommand(CommandName.DIS);

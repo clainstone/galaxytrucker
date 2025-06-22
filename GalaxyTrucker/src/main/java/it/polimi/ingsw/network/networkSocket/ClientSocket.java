@@ -68,7 +68,7 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
     public void connect(InputCommand command) throws IOException {
-
+        nickname = command.getSender();
         //listen();
         execute(command);
     }
@@ -80,6 +80,7 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
+        command.setSender(nickname);
         execute(command);
 //        socket.close();
 //        writer.close();
@@ -104,6 +105,7 @@ public class ClientSocket implements VirtualViewSocket {
      */
     @Override
     public void execute(InputCommand command) throws IOException {
+        command.setSender(nickname);
         writer.writeObject(command);
     }
 
