@@ -145,4 +145,8 @@ public class GameViewModel {
         }
         return null;
     }
+
+    public ArrayList<String> getAllPlayersNick(){
+       return new ArrayList<>(playerViewModelRegistry.keySet());
+    }
 }

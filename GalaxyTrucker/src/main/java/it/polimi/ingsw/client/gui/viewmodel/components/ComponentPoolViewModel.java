@@ -7,11 +7,14 @@ import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class ComponentPoolViewModel  {
+    private static final Logger logger = LogManager.getLogger(ComponentPoolViewModel.class);
     private static ComponentPoolViewModel instance;
 
     private final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
@@ -47,7 +50,14 @@ public class ComponentPoolViewModel  {
         return null;
     }
 
+    public ShipComponentViewModel getViewModelById(String id){
+        return componentViewModelRegistry.get(id);
+    }
+
     public void updateFromModel(ComponentPool model) {
+
+        //Update componets registry
+        //updateComponentRegistry(model);
 
         // Update the covered tiles
         updateObservableList(coveredTiles, model.getCoveredTiles());
@@ -56,6 +66,19 @@ public class ComponentPoolViewModel  {
         updateObservableList(uncoveredTiles, model.getUncoveredTiles());
 
 
+    }
+
+    private void updateComponentRegistry(ComponentPool model) {
+        for(ShipComponent modelComponent : model.getAllTiles()){
+            String id = modelComponent.getId();
+            if(id!=null){
+                ShipComponentViewModel vm = componentViewModelRegistry.get(id);
+                if(vm!=null){
+                    vm.updateFromModel(modelComponent);
+                }
+                else logger.error("That model component cannot be null");
+            }
+        }
     }
 
     public void reset(){

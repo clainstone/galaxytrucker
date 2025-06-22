@@ -12,13 +12,17 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
+    private static final Logger logger = LogManager.getLogger(ShipComponentViewModel.class);
     private final String levelOneShipGridPath = "graphic/cardboard/cardboard-1.jpg";
     private final String levelTwoShipGridPath = "graphic/cardboard/cardboard-1b.jpg";
 
@@ -31,10 +35,8 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
 
     @Override
     public void updateFromModel(ShipGrid pojo) {
-        ArrayList<ArrayList<ShipComponent>> components = pojo.getConfigurationNoOptional();
-        ArrayList<ShipComponent> nonNull = components.stream().flatMap(Collection::stream).
-                filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
-
+        ArrayList<ArrayList<Optional<ShipComponent>>> components = pojo.getConfiguration();
+        ArrayList<ShipComponent> nonNull = components.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
         updateObservableList(tilesProperty, nonNull);
         if(imagePath.get()==null){
             boolean trialGame = GameViewModel.getInstance().isTrialProperty().get();
@@ -50,11 +52,11 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
         ArrayList<ShipComponentViewModel> vm = new ArrayList<>();
         for(ShipComponent model : modelList){
             if(model.getId() != null){
+                logger.warn("Updating : "+model.getId() + "with coordinates " + model.getCoordinates());
                 ShipComponentViewModel vmComponent = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model);
                 vm.add(vmComponent);
             }
         }
-
         observableList.setAll(vm);
     }
 

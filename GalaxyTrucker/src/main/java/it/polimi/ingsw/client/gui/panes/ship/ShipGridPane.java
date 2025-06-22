@@ -1,27 +1,27 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
+import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.gui.AppConstants;
-import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
+import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.ship.ShipGridViewModel;
 import it.polimi.ingsw.model.components.Coordinates;
-import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
-import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
-import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.layout.GridPane;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
 public class ShipGridPane extends GridPane implements ViewLifeCycle {
-
+    private static final Logger logger = LogManager.getLogger(ShipGridPane.class);
     private final int SHIP_MAX_WIDTH = 7;
     private final int SHIP_MAX_HEIGHT = 5;
     private final double CELL_WIDTH = 120.0;
@@ -32,9 +32,10 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     private ListProperty<ShipComponentViewModel> shipComponents;
     private ListChangeListener<ShipComponentViewModel> shipComponentsListener;
     private HashMap<Coordinates, ComponentPane> componentsMap = new HashMap<>();
+    private String nickname;
 
-
-    public ShipGridPane() {
+    public ShipGridPane(String nickname) {
+        this.nickname = nickname;
         this.hgapProperty().bind(this.widthProperty().multiply(4.0 / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
         this.vgapProperty().bind(this.heightProperty().multiply(3.0 / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
         this.setPadding(new Insets(0));
@@ -52,14 +53,16 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     @Override
     public void setupBindings() {
         shipComponentsListener = (c) -> {
-            ArrayList<ShipComponentViewModel> added = new ArrayList<>(shipComponents);
-            ArrayList<ShipComponentViewModel> removed = new ArrayList<>(shipComponents);
-            while(c.next()){
-                if(c.wasAdded()){
+            ArrayList<ShipComponentViewModel> added = new ArrayList<>();
+            ArrayList<ShipComponentViewModel> removed = new ArrayList<>();
+            while (c.next()) {
+                if (c.wasAdded()) {
                     added.addAll(c.getAddedSubList());
+                    added.forEach(comp->logger.warn("Adding component " + comp.idProperty().get() + " at " + comp.coordinatesProperty().get()));
                 }
-                if(c.wasRemoved()){
+                if (c.wasRemoved()) {
                     removed.addAll(c.getRemoved());
+                    removed.forEach(comp->logger.warn("Removing component " + comp.idProperty().get() + " at " + comp.coordinatesProperty().get()));
                 }
             }
             HashSet<ShipComponentViewModel> addedHashSet = new HashSet<>(added);
@@ -71,15 +74,18 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             HashSet<ShipComponentViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
             effectiveRemoved.removeAll(addedHashSet);
 
-            for(ShipComponentViewModel shipComponent : added){
+            for (ShipComponentViewModel shipComponent : effectiveAdded) {
                 Coordinates coordinates = shipComponent.coordinatesProperty().get();
-                if(coordinates != null){
+                if (coordinates != null) {
                     componentsMap.get(coordinates).addPane(shipComponent.idProperty().get());
                 }
             }
-            for(ShipComponentViewModel shipComponent : effectiveRemoved){
+            for (ShipComponentViewModel shipComponent : effectiveRemoved) {
+                ComponentPoolViewModel componentPoolViewModel = ComponentPoolViewModel.getInstance();
+                LocalModel localModel = LocalModel.getInstance();
                 Coordinates coordinates = shipComponent.coordinatesProperty().get();
-                if(coordinates != null){
+                logger.warn("Removing component " + shipComponent.idProperty().get());
+                if (coordinates != null) {
                     componentsMap.get(coordinates).removePane();
                 }
             }
@@ -89,7 +95,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
 
     @Override
     public void initialize() {
-        model = GameViewModel.getInstance().getShipViewModel(GUIClientController.getInstance().getNickname()).observableGridProperty().get();
+        model = GameViewModel.getInstance().getShipViewModel(nickname).observableGridProperty().get();
         shipComponents = model.tilesProperty();
         createComponentPane();
         for (ShipComponentViewModel shipComponent : shipComponents) {

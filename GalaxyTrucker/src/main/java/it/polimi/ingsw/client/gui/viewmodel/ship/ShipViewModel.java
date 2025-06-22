@@ -19,9 +19,7 @@ public class ShipViewModel implements ViewModelUpdatableFromPOJO<Ship> {
     private final ListProperty<ShipError> observableErrors = new SimpleListProperty<>(FXCollections.observableArrayList());
 
 
-    public ShipViewModel() {
-
-    }
+    public ShipViewModel() {}
 
     public ObservableObjectValue<ShipGridViewModel> observableGridProperty() {
         return observableGrid;
@@ -37,8 +35,9 @@ public class ShipViewModel implements ViewModelUpdatableFromPOJO<Ship> {
 
     @Override
     public void updateFromModel(Ship pojo) {
-        observableGrid.get().updateFromModel(pojo.getShipGrid());
         observableDiscard.get().updateFromModel(pojo.getShipDiscart());
+        observableGrid.get().updateFromModel(pojo.getShipGrid());
+
         updateObservableList(observableErrors, pojo.getErrorList());
     }
 

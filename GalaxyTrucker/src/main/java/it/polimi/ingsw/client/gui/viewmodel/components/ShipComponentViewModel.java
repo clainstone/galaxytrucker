@@ -8,8 +8,12 @@ import it.polimi.ingsw.model.components.Side;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.viewmodel.interaction.ComponentInteractionHandler;
 import javafx.beans.property.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
+    private final static Logger logger = LogManager.getLogger(ShipComponentViewModel.class);
+
     private final StringProperty id = new SimpleStringProperty();
     private final ObjectProperty<Side> north = new SimpleObjectProperty<>();
     private final ObjectProperty<Side> south = new SimpleObjectProperty<>();

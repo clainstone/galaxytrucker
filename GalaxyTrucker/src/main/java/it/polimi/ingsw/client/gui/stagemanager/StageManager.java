@@ -1,10 +1,11 @@
 package it.polimi.ingsw.client.gui.stagemanager;
 
 import it.polimi.ingsw.client.gui.AppConstants;
-import it.polimi.ingsw.client.gui.DynamicPane;
+import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.client.gui.panes.ship.ShipPane;
+import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
@@ -21,6 +22,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
 public class StageManager {
@@ -29,15 +31,11 @@ public class StageManager {
 
     private static StageManager instance;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
+    private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
     private Stage primaryStage;
     private Node currentPane;
     private StageNames currentStageName;
-    private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
-
-
     private HashMap<StageNames, HashMap<Direction, StageNames>> stagePositions;
-
-
 
     private StageManager() {
     }
@@ -57,7 +55,7 @@ public class StageManager {
             stages.put(StageNames.LOGIN_STAGE, loginPane);
             currentPane = stages.get(StageNames.LOGIN_STAGE);
             currentStageName = StageNames.LOGIN_STAGE;
-            rootContainer.getChildren().add((Node)stages.get(StageNames.LOGIN_STAGE));
+            rootContainer.getChildren().add((Node) stages.get(StageNames.LOGIN_STAGE));
             Scene scene = new Scene(rootContainer, 800, 400);
             scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
             primaryStage.setScene(scene);
@@ -65,7 +63,7 @@ public class StageManager {
     }
 
 
-    private void setUpWallpaper(Pane pane){
+    private void setUpWallpaper(Pane pane) {
         Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
         ImageView wallpaper = new ImageView(wallpaperImage);
         wallpaper.fitWidthProperty().bind(pane.widthProperty());
@@ -76,16 +74,18 @@ public class StageManager {
 
     private void setStagePositions() {
         stagePositions = new HashMap<>();
-        HashMap<Direction, StageNames> tmp = new HashMap<>();
 
-        //Flight board stage positions
-        tmp.put(Direction.TOP, null);
-        tmp.put(Direction.RIGHT, null);
+
+        HashMap<Direction, StageNames> tmp = new HashMap<>();
         tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_STAGE);
-        tmp.put(Direction.LEFT, null);
+        tmp.put(Direction.LEFT, StageNames.FIRST_OPPONENT_SHIP);
+        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 3) tmp.put(Direction.TOP, StageNames.SECOND_OPPONENT_SHIP);
+        else tmp.put(Direction.TOP, null);
+        if(GameViewModel.getInstance().getAllPlayersNick().size() >= 4) tmp.put(Direction.RIGHT, StageNames.THIRD_OPPONENT_SHIP);
+        else tmp.put(Direction.RIGHT, null);
         stagePositions.put(StageNames.FLIGHT_BOARD_STAGE, tmp);
 
-        //My ship stages
+        //-----My ship-----
         tmp = new HashMap<>();
         tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
         tmp.put(Direction.RIGHT, null);
@@ -93,17 +93,56 @@ public class StageManager {
         tmp.put(Direction.LEFT, null);
         stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
 
-        //TODO end this
+        //-----First opponent ship-----
+        tmp = new HashMap<>();
+        tmp.put(Direction.RIGHT, StageNames.FLIGHT_BOARD_STAGE);
+        tmp.put(Direction.BOTTOM, null);
+        tmp.put(Direction.LEFT, null);
+        tmp.put(Direction.TOP, null);
+        stagePositions.put(StageNames.FIRST_OPPONENT_SHIP, tmp);
+
+        //-----Second opponent ship-----
+        if(stages.containsKey(StageNames.SECOND_OPPONENT_SHIP)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.BOTTOM, StageNames.FLIGHT_BOARD_STAGE);
+            tmp.put(Direction.LEFT, null);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.SECOND_OPPONENT_SHIP, tmp);
+        }
+
+        //-----Third opponent ship-----
+        if(stages.containsKey(StageNames.THIRD_OPPONENT_SHIP)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, StageNames.FLIGHT_BOARD_STAGE);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.THIRD_OPPONENT_SHIP, tmp);
+        }
     }
 
     public void createOtherStages() {
+        ArrayList<String> nickList = GameViewModel.getInstance().getAllPlayersNick();
+
+        //-----Ship stages creation-----
         stages.put(StageNames.FLIGHT_BOARD_STAGE, new FlightBoardPane());
-        stages.put(StageNames.MY_SHIP_STAGE, new ShipPane());
+        stages.put(StageNames.MY_SHIP_STAGE, new ShipPane(GUIClientController.getInstance().getNickname()));
+        nickList.remove(GUIClientController.getInstance().getNickname());
+        for (String nick : nickList) {
+            if (nickList.indexOf(nick) == 0) stages.put(StageNames.FIRST_OPPONENT_SHIP, new ShipPane(nick));
+            else if (nickList.indexOf(nick) == 1) stages.put(StageNames.SECOND_OPPONENT_SHIP, new ShipPane(nick));
+            else if (nickList.indexOf(nick) == 2) stages.put(StageNames.THIRD_OPPONENT_SHIP, new ShipPane(nick));
+        }
+
+        //TODO end this
+
+
         createMousePositionListeners();
     }
 
 
-    private void createMousePositionListeners(){
+    private void createMousePositionListeners() {
         Scene scene = primaryStage.getScene();
         scene.setOnMouseMoved(event -> {
             double mouseX = event.getX();
@@ -120,31 +159,28 @@ public class StageManager {
             nearBottom = mouseY > scene.getHeight() * (1 - EDGE_TRESHOLD_PERCENTAGE);
 
             Direction direction = null;
-            if(nearBottom){
+            if (nearBottom) {
                 direction = Direction.BOTTOM;
-            }
-            else if(nearTop){
+            } else if (nearTop) {
                 direction = Direction.TOP;
-            }
-            else if(nearLeft){
+            } else if (nearLeft) {
                 direction = Direction.LEFT;
-            }
-            else if(nearRight){
+            } else if (nearRight) {
                 direction = Direction.RIGHT;
             }
 
-            if(direction != null){
+            if (direction != null) {
                 HashMap<Direction, StageNames> currentStageDirections = stagePositions.get(currentStageName);
                 StageNames nextStage = currentStageDirections != null ? currentStageDirections.get(direction) : null;
-                if(nextStage != null){
-                    showStage(nextStage, direction.opposite() );
+                if (nextStage != null) {
+                    showStage(nextStage, direction.opposite());
                 }
             }
         });
     }
 
 
-    private void resetMousePositionListeners(){
+    private void resetMousePositionListeners() {
         Scene scene = primaryStage.getScene();
         scene.setOnMouseMoved(null);
     }
@@ -162,7 +198,7 @@ public class StageManager {
             }
             rootContainer.getChildren().add((Pane) nextPane);
             TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
-            TranslateTransition arrivingTransition =  translateTransition(nextPane, direction, false);
+            TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
             ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
             parallelTransition.setCycleCount(1);
             parallelTransition.setAutoReverse(false);
@@ -238,8 +274,6 @@ public class StageManager {
         stages.put(StageNames.LOGIN_STAGE, loginPane);
         resetMousePositionListeners();
     }
-
-
 
 
     public synchronized Node getCurrentPane() {

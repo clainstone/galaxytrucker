@@ -22,7 +22,10 @@ public class ShipPane extends StackPane {
     private final double MARGIN_V = 32.0;
     private final double MARGIN_H = 37.0;
 
-    public ShipPane() {
+    private String nickname;
+
+    public ShipPane(String nickname) {
+        this.nickname = nickname;
         this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
@@ -71,7 +74,7 @@ public class ShipPane extends StackPane {
     }
 
     public void setUpShipGrid(){
-        ShipGridPane shipGridPane = new ShipGridPane();
+        ShipGridPane shipGridPane = new ShipGridPane(nickname);
 
         shipGridPane.minWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH-(MARGIN_H *2))/AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
         shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH-(MARGIN_H *2))/AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
