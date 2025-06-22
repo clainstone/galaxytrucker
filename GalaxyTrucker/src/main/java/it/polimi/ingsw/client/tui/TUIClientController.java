@@ -371,7 +371,7 @@ public class TUIClientController implements ClientController {
         }
         //Renders the current client only if the server sends back an id correlated to a previous request, or
         //if the server assigned a new state to the player
-        if (messageID != null || playerStateName != null) {
+        if (messageID != null || playerStateName != null || this.playerStateName.equals(PlayerStateName.WAIT)) {
             clearScreen();
             draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
         }

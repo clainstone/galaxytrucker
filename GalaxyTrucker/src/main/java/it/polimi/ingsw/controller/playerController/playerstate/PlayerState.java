@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
+import com.sun.source.tree.NewArrayTree;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -18,6 +19,7 @@ import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
+import it.polimi.ingsw.model.Ship.ShipError;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Event;
@@ -533,7 +535,27 @@ public abstract class PlayerState {
             sendMessage("Ship check successful",true);
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         } else {
+            StringBuilder errorsExplained = new StringBuilder();
+            ArrayList<ShipError> errorsList = game.getShipByPlayer(getPlayer()).getErrorList();
+
+            errorsExplained.append("Ship check failed, there are some errors:").append("\n");
+
+            for(ShipError error : errorsList) {
+                Coordinates errorCoordinates = error.getCoordinates();
+
+                errorsExplained.append("Component at ");
+                errorsExplained.append(errorCoordinates.getX());
+                errorsExplained.append(" ");
+                errorsExplained.append(errorCoordinates.getY());
+                errorsExplained.append(" position");
+
+                errorsExplained.append("\n");
+            }
+
+            //DA COMPILARE QUESTO STRING BUILDER, E POI FARLO RESTITUIRE
+
             sendErrorMessage("Ship check failed, there are some errors");
+            //sendErrorMessage(errorsExplained.toString());
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }

@@ -686,29 +686,25 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the ship of the caller {@link Player} and the {@link Card} currently being played, if a card is being played.
+     * Creates a visual representation (in text form) of the {@link Card} currently being played, if a card is being played.
      * In case no card is being played, or the game has not yet started, it returns and empty <code>String</code>.
      *
      * @param attributes not used
-     * @return a singular <code>String</code>, representing the ship and the <code>Card</code> desired, if a card is being played, or an empty <code>String</code> otherwise
+     * @return a singular <code>String</code>, representing the <code>Card</code> currently being played, if a card is being played, or an empty <code>String</code> otherwise
      * @author Daniele Panza
      */
-    String printShipAndCurrentCardControlled (String attributes) {
+    String printCurrentCardControlled (String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
-            StringBuilder builder = new StringBuilder(printShip(null));
-            builder.append(NEWLINE);
-
+            StringBuilder builder = new StringBuilder();
             ArrayList<String> currentCard = transformStringToArray(printCurrentCard(null));
 
             if(currentCard.size() != 1) {
                 for (int j = 0; j < currentCard.size(); j++) {
-                    builder.append(SPACE + SPACE);
                     builder.append(currentCard.get(j));
                     builder.append(NEWLINE);
                 }
                 return builder.toString();
             } else return "";
-
         } else return "";
     }
 
