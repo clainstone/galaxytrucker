@@ -35,7 +35,8 @@ public class MainTUI {
 
     /**
      * waits for an user input, clears the screen {@link TUIClientController#clearScreen()} if asked and then 
-     * if the input is valid runs the {@link TUIClientController#acceptCommand(String)}
+     * if the input is valid runs the {@link TUIClientController#acceptCommand(String)}, if the input is <b>"POISON"</b>
+     * the program ends
      * @throws IOException
      */
     private void runCli() throws IOException {

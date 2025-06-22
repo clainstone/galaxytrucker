@@ -55,6 +55,13 @@ public class TUIClientController implements ClientController {
     private final AtomicInteger incrId;
     private final MyProfiler commandProfiler;
 
+    /**
+     * Class constructor, it starts the {@link NetworkManager}, initializes the local commands: {@link #initializeLocalCommands()} and {@link DrawTUI}
+     * then starts drawing with {@link DrawTUI#drawStart()} and {@link #drawContext()}
+     *
+     * @param ip host's address
+     * @param port broadcast's port
+     */
     private TUIClientController(String ip, int port) {
         networkManager = new NetworkManager(ip, port, this);
         localCommandMap = new HashMap<>();
@@ -69,10 +76,19 @@ public class TUIClientController implements ClientController {
         drawContext();
     }
 
+    /**
+     * getter method
+     * @return the instance of the class
+     */
     public static TUIClientController getInstance() {
         return instance;
     }
 
+    /**
+     * creates a new instance of the class
+     * @param ip    host's address
+     * @param port  broadcast's port
+     */
     public static void start(String ip, int port) {
         instance = new TUIClientController(ip, port);
     }
@@ -95,7 +111,7 @@ public class TUIClientController implements ClientController {
 
     /**
      * Processes a given command string by analyzing the input, determining its validity, and delegating
-     * the appropriate action based on the command type. Commands could include local operations or be sent to the server.
+     * the appropriate action based on the {@link InputCommand} type. Commands could include local operations or be sent to the server.
      * If the command is invalid or empty, an error message is displayed.
      *
      * @param string the command string to be processed; this should include the command name followed
@@ -230,7 +246,7 @@ public class TUIClientController implements ClientController {
 
     /**
      * Disconnects the player from the server by invoking the {@code disconnect} method
-     * of the associated {@code PlayerView} instance.
+     * of the associated {@code PlayerView} instance: {@link NetworkManager#disconnect(InputCommand)}
      */
     private void disconnect(){
         if (playerStateName.equals(PlayerStateName.END)) {
@@ -285,8 +301,8 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Displays an error message to the user interface through the associated Draw instance.
-     * Then it displays a help message to the user.
+     * Displays an error message to the user interface through the associated Draw instance. {@link DrawTUI#showError(String)}
+     * Then it displays a help message to the user. {@link #drawContext()}
      *
      * @param error the error message to be displayed
      */
@@ -303,7 +319,7 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Executes a drawing command using the associated {@code Draw} instance.
+     * Executes a drawing command using the associated {@code Draw} instance. {@link DrawTUI#executeDrawCommand(String)}
      * This method takes the given command string and the current player's state name.
      *
      * @param command the drawing command to be executed, represented as a string
@@ -314,7 +330,7 @@ public class TUIClientController implements ClientController {
 
     /**
      * Resets the remote command registry by assigning a new {@code CommandRegistry} instance.
-     * This is typically called when the player enters the WAIT state.
+     * This is typically called when the player enters the WAIT state. {@link it.polimi.ingsw.controller.playerController.playerstate.general.WaitState}
      */
     private void resetRemoteCommandRegistry() {
         remoteCommandRegistry = new CommandRegistry();
@@ -322,7 +338,7 @@ public class TUIClientController implements ClientController {
 
     /**
      * Allows the player to choose a network technology for the game.
-     * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed.
+     * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed. {@link PlayerStateName#CHOOSE_NETWORK_TECHNOLOGY}
      *
      * @param command a string containing user input.
      */
@@ -357,6 +373,14 @@ public class TUIClientController implements ClientController {
         }
     }
 
+    /**
+     * it displays the prompt base on the playerState, its remote and local commands available
+     * @param prompt    prompt chosen to be displayed
+     * @param playerStateName
+     * @param remoteCommandRegistry commands available
+     * @param statusCode    either OK or BAD_REQEUST
+     * @param messageID
+     */
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
         if (remoteCommandRegistry != null) {
