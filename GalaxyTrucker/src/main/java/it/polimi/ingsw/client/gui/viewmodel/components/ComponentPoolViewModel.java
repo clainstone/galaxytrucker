@@ -91,7 +91,7 @@ public class ComponentPoolViewModel  {
         if (modelList != null) {
             for (ShipComponent model : modelList) {
                 if (model.getId() != null) { // Ensure the model has an ID for proper lookup
-                    ShipComponentViewModel vm = getAndUpdateViewModel(model);
+                    ShipComponentViewModel vm = getViewModel(model);
                     newViewModels.add(vm);
                 }
             }
@@ -103,17 +103,13 @@ public class ComponentPoolViewModel  {
 
     /**
      * Retrieves an existing ShipComponentViewModel from the registry.
-     * It then updates the LocalModel's properties from the model.
-     *
+
      * @param model The ShipComponent model for which to get or create a LocalModel.
      * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
      */
-    public ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
+    public ShipComponentViewModel getViewModel(ShipComponent model) {
         String id = model.getId();
         ShipComponentViewModel vm = componentViewModelRegistry.get(id);
-
-        // Always update the LocalModel's properties from the current model state
-        vm.updateFromModel(model);
         return vm;
     }
 

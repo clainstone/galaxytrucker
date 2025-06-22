@@ -47,7 +47,6 @@ public class StageManager {
 
     public void start(Stage primary) {
         Platform.runLater(() -> {
-            setStagePositions();
             StackPane rootContainer = new StackPane();
             setUpWallpaper(rootContainer);
             primaryStage = primary;
@@ -124,7 +123,6 @@ public class StageManager {
 
     public void createOtherStages() {
         ArrayList<String> nickList = GameViewModel.getInstance().getAllPlayersNick();
-
         //-----Ship stages creation-----
         stages.put(StageNames.FLIGHT_BOARD_STAGE, new FlightBoardPane());
         stages.put(StageNames.MY_SHIP_STAGE, new ShipPane(GUIClientController.getInstance().getNickname()));
@@ -134,6 +132,7 @@ public class StageManager {
             else if (nickList.indexOf(nick) == 1) stages.put(StageNames.SECOND_OPPONENT_SHIP, new ShipPane(nick));
             else if (nickList.indexOf(nick) == 2) stages.put(StageNames.THIRD_OPPONENT_SHIP, new ShipPane(nick));
         }
+        setStagePositions();
 
         //TODO end this
 

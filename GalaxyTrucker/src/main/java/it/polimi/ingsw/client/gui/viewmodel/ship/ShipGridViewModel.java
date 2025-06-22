@@ -17,7 +17,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -57,8 +56,7 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
         ArrayList<ShipComponentViewModel> vm = new ArrayList<>();
         for(ShipComponent model : modelList){
             if(model.getId() != null){
-                logger.warn("Updating : "+model.getId() + "with coordinates " + model.getCoordinates());
-                ShipComponentViewModel vmComponent = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model);
+                ShipComponentViewModel vmComponent = ComponentPoolViewModel.getInstance().getViewModel(model);
                 vm.add(vmComponent);
             }
         }

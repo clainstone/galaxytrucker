@@ -46,7 +46,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
     @Override
     public void dispose() {
         model.removeListener(modelListener);
-        logger.debug("TimerPositionPanes dispose");
     }
 
     @Override
@@ -79,7 +78,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
         pane3.setStyle("-fx-border-width: 2 ; -fx-border-color: green");
         if (model.get() == 3) pane3.addTimer();
         this.getChildren().add(pane3);
-        logger.debug("TimerPositionPanes loadPositions");
     }
 
 
@@ -96,7 +94,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
 
     private void setupListener() {
         modelListener = (obs, oldVal, newVal) -> {
-            logger.debug("TimerPositionPanes modelListener newVal: " + newVal);
             if (newVal != null) {
                 if (oldVal.intValue() != 0) {
                     TimerPositionPane previous = timerPositionPanes.get(oldVal.intValue());
@@ -148,7 +145,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
         timerPositionPane.setOnDragOver((e, pane) -> {
 
             if (e.getDragboard().hasContent(MyDataFormats.TIMER_FORMAT) && !e.getGestureSource().equals(pane) && e.getDragboard().getTransferModes().contains(TransferMode.MOVE)) {
-                logger.debug("TimerPositionPanes setupDragAndDrop onDragOver pane: " + pane.getOrdinal());
                 e.acceptTransferModes(TransferMode.MOVE);
             }
             e.consume();

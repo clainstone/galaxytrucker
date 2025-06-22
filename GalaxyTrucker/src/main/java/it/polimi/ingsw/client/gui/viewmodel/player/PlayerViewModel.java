@@ -141,7 +141,7 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         // Update lastPlacedComponent (ShipComponentViewModel)
         if (model.getLastPlacedComponent() != null) {
             // Use the static ComponentPoolViewModel's method to get/update the ShipComponentViewModel
-            ShipComponentViewModel lastPlacedVm = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model.getLastPlacedComponent());
+            ShipComponentViewModel lastPlacedVm = ComponentPoolViewModel.getInstance().getViewModel(model.getLastPlacedComponent());
             this.lastPlacedComponent.set(lastPlacedVm);
         } else {
             this.lastPlacedComponent.set(null);

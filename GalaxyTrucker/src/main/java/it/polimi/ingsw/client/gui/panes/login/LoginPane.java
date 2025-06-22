@@ -334,8 +334,6 @@ public class LoginPane extends StackPane {
                     navigateToFlightBoard();
                 }
             }
-
-
         };
         GUIClientController.getInstance().getCurrentState().addListener(gameCreatedPlayerStateNameListener);
     }

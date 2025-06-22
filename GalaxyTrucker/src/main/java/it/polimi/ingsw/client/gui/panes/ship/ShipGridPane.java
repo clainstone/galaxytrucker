@@ -58,11 +58,9 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             while (c.next()) {
                 if (c.wasAdded()) {
                     added.addAll(c.getAddedSubList());
-                    added.forEach(comp->logger.warn("Adding component " + comp.idProperty().get() + " at " + comp.coordinatesProperty().get()));
                 }
                 if (c.wasRemoved()) {
                     removed.addAll(c.getRemoved());
-                    removed.forEach(comp->logger.warn("Removing component " + comp.idProperty().get() + " at " + comp.coordinatesProperty().get()));
                 }
             }
             HashSet<ShipComponentViewModel> addedHashSet = new HashSet<>(added);
