@@ -69,7 +69,11 @@ public class ClientSocket implements VirtualViewSocket {
      */
     public void connect(InputCommand command) throws IOException {
         nickname = command.getSender();
-        //listen();
+        execute(command);
+    }
+
+    public void reconnect(InputCommand command) throws IOException {
+        nickname = command.getSender();
         execute(command);
     }
 
