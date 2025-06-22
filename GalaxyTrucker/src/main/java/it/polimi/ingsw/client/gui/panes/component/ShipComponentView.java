@@ -1,0 +1,140 @@
+package it.polimi.ingsw.client.gui.panes.component;
+
+import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
+import javafx.beans.value.ChangeListener;
+import javafx.geometry.HPos;
+import javafx.geometry.VPos;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.concurrent.ConcurrentHashMap;
+
+public abstract class ShipComponentView extends StackPane {
+
+    protected ConcurrentHashMap<Integer, ItemPane> components = new ConcurrentHashMap<>();
+    Logger logger = LogManager.getLogger(ShipComponentView.class);
+    private Image image;
+    private ImageView imageView;
+    private GridPane gridPane = new GridPane();
+    private ChangeListener<Number> rotateListener;
+    private ShipComponentViewModel viewModel;
+
+    public ShipComponentView(ShipComponentViewModel viewModel) {
+        this.viewModel = viewModel;
+        image = new Image(viewModel.imagePathProperty().get());
+        initializeComponent();
+        setupComponentBindings();
+    }
+
+    private void setupGridConstraints() {
+        ColumnConstraints col1 = new ColumnConstraints();
+        col1.setPercentWidth(50);
+        col1.setHalignment(HPos.CENTER);
+        ColumnConstraints col2 = new ColumnConstraints();
+        col2.setPercentWidth(50);
+        col2.setHalignment(HPos.CENTER);
+        gridPane.getColumnConstraints().addAll(col1, col2);
+        RowConstraints row1 = new RowConstraints();
+        row1.setPercentHeight(50);
+        row1.setValignment(VPos.CENTER);
+        RowConstraints row2 = new RowConstraints();
+        row2.setPercentHeight(50);
+        row2.setValignment(VPos.CENTER);
+        gridPane.getRowConstraints().addAll(row1, row2);
+
+    }
+
+    public void setItemContainersTransparent(boolean transparent) {
+        for (Pane pane : components.values()) {
+            pane.setMouseTransparent(transparent);
+        }
+    }
+
+    public ItemPane getComponent(int index) {
+        return components.get(index);
+    }
+
+
+    public Image getImage() {
+        return image;
+    }
+
+    private void createItemsPane() {
+        components.put(0, new ItemPane(0, 0, 0));
+        components.put(1, new ItemPane(0, 1, 1));
+        components.put(2, new ItemPane(1, 0, 2));
+        components.put(3, new ItemPane(1, 1, 3));
+    }
+
+    public void initializeComponent() {
+
+        imageView = new ImageView(image);
+        imageView.setSmooth(true);
+        imageView.setCache(true);
+
+        imageView.setRotate(viewModel.rotationAngleProperty().get());
+        if (viewModel.rotationAngleProperty().get() == 0 || viewModel.rotationAngleProperty().get() == 180 ||
+                viewModel.rotationAngleProperty().get() == 360) {
+            imageView.fitWidthProperty().bind(this.widthProperty());
+            imageView.fitHeightProperty().bind(this.heightProperty());
+        }
+        else{
+            imageView.fitWidthProperty().bind(this.heightProperty());
+            imageView.fitHeightProperty().bind(this.widthProperty());
+        }
+        createItemsPane();
+        this.getChildren().add(imageView);
+
+        gridPane.minWidthProperty().bind(this.widthProperty());
+        gridPane.minHeightProperty().bind(this.heightProperty());
+        gridPane.maxWidthProperty().bind(this.widthProperty());
+        gridPane.maxHeightProperty().bind(this.heightProperty());
+
+        gridPane.add(components.get(0), 0, 0);
+        gridPane.add(components.get(1), 1, 0);
+        gridPane.add(components.get(2), 0, 1);
+        gridPane.add(components.get(3), 1, 1);
+        for (Pane pane : components.values()) {
+            pane.minWidthProperty().bind(gridPane.widthProperty().divide(2));
+            pane.minHeightProperty().bind(gridPane.heightProperty().divide(2));
+            pane.maxWidthProperty().bind(gridPane.widthProperty().divide(2));
+            pane.maxHeightProperty().bind(gridPane.heightProperty().divide(2));
+            pane.setStyle("-fx-border-color: green; -fx-border-width: 2px");
+        }
+        setupGridConstraints();
+        gridPane.setHgap(0);
+        gridPane.setVgap(0);
+
+        this.getChildren().add(gridPane);
+    }
+
+    public void setupComponentBindings() {
+        rotateListener = (obs, oldVal, newVal) -> {
+            int diff = newVal.intValue() - oldVal.intValue();
+            if (diff != 0) {
+                imageView.setRotate(imageView.getRotate() + diff);
+                if (newVal.intValue() == 0 || newVal.intValue() == 180 ||
+                        newVal.intValue() == 360) {
+                    imageView.fitWidthProperty().unbind();
+                    imageView.fitHeightProperty().unbind();
+                    imageView.fitWidthProperty().bind(this.widthProperty());
+                    imageView.fitHeightProperty().bind(this.heightProperty());
+                }
+                else{
+                    imageView.fitWidthProperty().unbind();
+                    imageView.fitHeightProperty().unbind();
+                    imageView.fitWidthProperty().bind(this.heightProperty());
+                    imageView.fitHeightProperty().bind(this.widthProperty());
+                }
+            }
+        };
+        viewModel.rotationAngleProperty().addListener(rotateListener);
+    }
+
+    public void dispose() {
+        viewModel.rotationAngleProperty().removeListener(rotateListener);
+    }
+}

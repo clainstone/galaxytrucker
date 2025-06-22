@@ -131,13 +131,10 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
 
         timerPositionPane.setOnDragDetected((e, pane) -> {
             if (pane.getOrdinal() != 3 && pane.getOrdinal() == model.get()) {
-                //suspendBindings();
                 Dragboard db = pane.startDragAndDrop(TransferMode.MOVE);
                 ClipboardContent clipboardContent = new ClipboardContent();
-                TimerView timerView = pane.getTimerView();
                 clipboardContent.put(MyDataFormats.TIMER_FORMAT, pane.getOrdinal());
                 db.setContent(clipboardContent);
-                //db.setDragView(timerView.getImageView().getImage());
                 SnapshotParameters parameters = new SnapshotParameters();
                 parameters.setFill(Color.TRANSPARENT);
                 db.setDragView(timerPositionPane.snapshot(parameters, null));
@@ -160,9 +157,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
         timerPositionPane.setOnDragDropped((e, pane) -> {
             if (e.getDragboard().getContent(MyDataFormats.TIMER_FORMAT).equals(pane.getOrdinal() - 1)) {
                 e.setDropCompleted(true);
-                logger.debug("haloa");
-                //pane.addTimer();
-                //pane.makeVisible();
                 Request request = new Request();
 
                 timerChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
@@ -170,47 +164,28 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
                         //Ok nothing toi perform, optimistic logic
                         logger.debug("Status code OK");
                     } else {
-                        //Rollback logic
-                        //pane.makeInvisible();
-                        //pane.removeTimer();
-                        int sourceOrdinal = (Integer) e.getDragboard().getContent(MyDataFormats.TIMER_FORMAT);
-                        TimerPositionPane source = timerPositionPanes.get(sourceOrdinal);
-                        //source.addTimer();
-                        //source.makeVisible();
-                        //resumeBindings();
                         logger.debug("Status code not OK");
                     }
                     request.getStatusCodeProperty().removeListener(timerChoiceStatusCodeListener);
                 };
                 request.getStatusCodeProperty().addListener(timerChoiceStatusCodeListener);
                 CommandGenerator.getInstance().startTimerCommand(request);
-                //resumeBindings();
                 e.consume();
             } else {
                 AnimationSetter.labelAnimation(pane, new Label("You can't start the timer on the previous position"));
                 logger.debug("Failed");
                 e.setDropCompleted(false);
-                //resumeBindings();
                 e.consume();
             }
         });
 
         timerPositionPane.setOnDragDone((e, pane) -> {
             if (!e.isDropCompleted()) {
-                logger.debug("TimerPositionPanes setupDragAndDrop onDragDone");
                 pane.makeVisible();
-            } else {
-                //pane.makeInvisible();
-                //pane.removeTimer();
-                logger.debug("TimerPositionPanes setupDragAndDrop onDragDone removeTimer");
             }
-            logger.debug("TimerPositionPanes setupDragAndDrop onDragDone e.isDropCompleted: " + e.isDropCompleted());
-            logger.debug("ORDINAL " + pane.getOrdinal());
             e.consume();
         });
-
         logger.debug("TimerPositionPanes setupDragAndDrop");
-
     }
 
 

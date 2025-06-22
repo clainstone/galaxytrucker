@@ -15,6 +15,8 @@ import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Array;
 import java.util.ArrayList;
@@ -23,6 +25,8 @@ import java.util.HashSet;
 
 public class GameLogPane extends Pane implements ViewLifeCycle {
 
+
+    private static final Logger logger = LogManager.getLogger(GameLogPane.class);
     ListView<TextFlow> eventListView;
     ObservableList<Event> model;
     private ListChangeListener<Event> listener;
@@ -113,8 +117,9 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
     }
 
     private Color getPlayerColor(String nick){
+        logger.info("Getting color for player "+nick);
         PlayerViewModel viewModel = GameViewModel.getInstance().getPlayerViewModel(nick);
-        if(viewModel.rocketColorProperty().get()!=null){
+        if( viewModel!=null && viewModel.rocketColorProperty().get()!=null){
             return switch (viewModel.rocketColorProperty().get().getRocketColor()) {
                 case YELLOW -> Color.YELLOW;
                 case RED -> Color.RED;

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.ShipComponentView;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.LoadType;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -74,6 +75,10 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
         return imagePath;
     }
 
+    public IntegerProperty rotationAngleProperty() {
+        return rotationAngle;
+    }
+
 
     @Override
     public void updateFromModel(ShipComponent shipComponent) {
@@ -104,5 +109,7 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
     public int hashCode() {
         return this.id.get().hashCode();
     }
+
+    public abstract ShipComponentView getView();
 
 }

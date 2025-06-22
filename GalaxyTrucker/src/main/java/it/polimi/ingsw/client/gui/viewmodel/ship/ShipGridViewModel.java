@@ -57,4 +57,11 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
 
         observableList.setAll(vm);
     }
+
+    public ListProperty<ShipComponentViewModel> tilesProperty() {
+        return tilesProperty;
+    }
+
+
+
 }

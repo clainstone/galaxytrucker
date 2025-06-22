@@ -18,16 +18,16 @@ public class AlienView extends Pane {
         model = new AlienViewModel(color);
         Image image = new Image(model.imagePathProperty().get());
         ImageView imageView = new ImageView(image);
-        imageView.setPreserveRatio(true);
         imageView.setSmooth(true);
         imageView.setCache(true);
+
+        imageView.fitWidthProperty().bind(this.widthProperty());
+        imageView.fitHeightProperty().bind(this.heightProperty());
 
         imageView.setOnMouseClicked(e -> {
             imageView.setRotate(imageView.getRotate() + 90);
         });
 
-        imageView.setFitWidth(AppConstants.ALIEN_WIDTH);
-        imageView.setFitHeight(AppConstants.ALIEN_HEIGHT);
 
         getChildren().add(imageView);
 

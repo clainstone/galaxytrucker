@@ -4,5 +4,7 @@ import javafx.scene.input.DataFormat;
 
 public class MyDataFormats {
 
-    public static final DataFormat TIMER_FORMAT = new DataFormat("TimerView");
+    public static final DataFormat TIMER_FORMAT = new DataFormat("application/timer");
+
+
 }

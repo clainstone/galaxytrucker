@@ -41,4 +41,18 @@ public class AlienViewModel {
     public int hashCode() {
         return imagePath.get() != null ? imagePath.get().hashCode() : 0;
     }
+
+
+    public static AlienViewModel createAlien(AlienColor alienColor){
+        switch (alienColor){
+            case PURPLE -> {
+                return new AlienViewModel(AlienColor.PURPLE);
+            }
+            case BROWN -> {
+                return new AlienViewModel(AlienColor.BROWN);
+            }
+        }
+        return null;
+    }
+
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.CabinView;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import it.polimi.ingsw.model.components.Cabin;
@@ -42,5 +43,10 @@ public class CabinViewModel extends ShipComponentViewModel {
         if (cabinModel.getCrewMembers() != null) {
             this.crewMembers.addAll(cabinModel.getCrewMembers());
         }
+    }
+
+    @Override
+    public CabinView getView(){
+        return new CabinView(this);
     }
 }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.CannonView;
 import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.BooleanProperty;
@@ -29,6 +30,11 @@ public class CannonViewModel extends ShipComponentViewModel {
         Cannon cannonModel = (Cannon) model;
         this.isDouble.set(cannonModel.isDouble());
         this.isActive.set(cannonModel.getIsActive());
+    }
+
+    @Override
+    public CannonView getView(){
+        return new CannonView(this);
     }
 
 }

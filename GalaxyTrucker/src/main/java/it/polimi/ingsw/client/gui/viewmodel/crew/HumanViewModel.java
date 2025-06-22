@@ -5,12 +5,12 @@ import javafx.beans.property.StringProperty;
 
 public class HumanViewModel {
 
-    private final String prefix = "graphic/crewmembers  ";
-
-    private final StringProperty imagePath = new SimpleStringProperty(prefix+"/human.png");
+    private final String prefix;
+    private final StringProperty imagePath;
 
     public HumanViewModel(){
-
+        prefix = "/graphic/crewmembers";
+        imagePath = new SimpleStringProperty(prefix+"/human.png");
     }
 
     public StringProperty imagePathProperty(){

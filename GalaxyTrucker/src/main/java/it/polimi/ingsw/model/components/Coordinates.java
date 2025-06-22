@@ -87,5 +87,9 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
         return x == that.x && y == that.y;
     }
 
+    public int hashCode() {
+        return ((x + y) * (x + y + 1)) / 2 + y;
+    }
+
 
 }

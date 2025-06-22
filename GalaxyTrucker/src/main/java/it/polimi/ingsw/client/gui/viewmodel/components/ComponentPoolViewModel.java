@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.ShipComponentView;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.ListProperty;
@@ -36,6 +37,14 @@ public class ComponentPoolViewModel  {
             instance = new ComponentPoolViewModel();
         }
         return instance;
+    }
+
+    public ShipComponentView getViewById(String id){
+        ShipComponentViewModel vm = componentViewModelRegistry.get(id);
+        if(vm!=null){
+            return vm.getView();
+        }
+        return null;
     }
 
     public void updateFromModel(ComponentPool model) {
@@ -103,7 +112,7 @@ public class ComponentPoolViewModel  {
      */
     public void initializeMappings() {
         final String basePath = "/graphic/tiles";
-        final String prefix = "GT-new_tiles_16_for web";
+        final String prefix = "/GT-new_tiles_16_for web";
         final String suffix = ".jpg";
         final int maxTiles = 156;
 

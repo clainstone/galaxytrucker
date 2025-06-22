@@ -4,6 +4,7 @@ package it.polimi.ingsw.client.gui.viewmodel.game;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.ship.ShipViewModel;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import javafx.beans.property.BooleanProperty;
@@ -25,7 +26,6 @@ public class GameViewModel {
 
     private static final Logger logger  = LogManager.getLogger();
     private static GameViewModel instance;
-
     private final ListProperty<PlayerViewModel> activePlayerList = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<PlayerViewModel> defeatedPlayersList = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final BooleanProperty isTrial = new SimpleBooleanProperty();
@@ -53,7 +53,6 @@ public class GameViewModel {
         activePlayerList.clear();
         defeatedPlayersList.clear();
         isTrial.set(false);
-        playerViewModelRegistry.clear();
         FlightBoardViewModel.getInstance().reset();
         GameContextBeanViewModel.getInstance().reset();
         instance=null;
@@ -137,5 +136,13 @@ public class GameViewModel {
 
     public PlayerViewModel getPlayerViewModel(String nickname){
         return playerViewModelRegistry.get(nickname);
+    }
+
+    public ShipViewModel getShipViewModel(String nickname){
+        PlayerViewModel playerViewModel = playerViewModelRegistry.get(nickname);
+        if(playerViewModel!=null){
+            return playerViewModel.shipProperty().get();
+        }
+        return null;
     }
 }
