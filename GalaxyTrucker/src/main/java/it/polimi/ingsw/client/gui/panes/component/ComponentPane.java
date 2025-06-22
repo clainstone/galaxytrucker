@@ -12,6 +12,7 @@ import javafx.scene.layout.StackPane;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.NoSuchElementException;
 import java.util.function.Consumer;
 
 public class ComponentPane extends StackPane  {
@@ -61,8 +62,10 @@ public class ComponentPane extends StackPane  {
             pane.maxWidthProperty().bind(this.widthProperty());
             pane.maxHeightProperty().bind(this.heightProperty());
             pane.setOpacity(0);
+            Pane lastPane;
+            if(!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
+            else lastPane = null;
             this.getChildren().add(pane);
-            Pane lastPane = (Pane) this.getChildren().getFirst();
             FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
             if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
             else fadeOut = null;

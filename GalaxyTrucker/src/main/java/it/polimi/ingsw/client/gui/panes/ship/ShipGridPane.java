@@ -44,7 +44,6 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         setupBindings();
     }
 
-
     @Override
     public void dispose() {
         shipComponents.removeListener(shipComponentsListener);
@@ -79,10 +78,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                 }
             }
             for (ShipComponentViewModel shipComponent : effectiveRemoved) {
-                ComponentPoolViewModel componentPoolViewModel = ComponentPoolViewModel.getInstance();
-                LocalModel localModel = LocalModel.getInstance();
                 Coordinates coordinates = shipComponent.coordinatesProperty().get();
-                logger.warn("Removing component " + shipComponent.idProperty().get());
                 if (coordinates != null) {
                     componentsMap.get(coordinates).removePane();
                 }
