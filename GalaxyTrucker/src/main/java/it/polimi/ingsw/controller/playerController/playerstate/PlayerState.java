@@ -17,6 +17,7 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.Ship.ShipError;
@@ -542,20 +543,21 @@ public abstract class PlayerState {
 
             for(ShipError error : errorsList) {
                 Coordinates errorCoordinates = error.getCoordinates();
+                AssemblyErrorType errorType = error.getAssemblyErrorType();
 
                 errorsExplained.append("Component at ");
                 errorsExplained.append(errorCoordinates.getX());
                 errorsExplained.append(" ");
                 errorsExplained.append(errorCoordinates.getY());
-                errorsExplained.append(" position");
+                errorsExplained.append(" position has error ");
+                errorsExplained.append(errorType.toString());
 
                 errorsExplained.append("\n");
             }
 
-            //DA COMPILARE QUESTO STRING BUILDER, E POI FARLO RESTITUIRE
+            //DA COMPLETARE QUESTO STRING BUILDER
 
-            sendErrorMessage("Ship check failed, there are some errors");
-            //sendErrorMessage(errorsExplained.toString());
+            sendErrorMessage(errorsExplained.toString());
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }
