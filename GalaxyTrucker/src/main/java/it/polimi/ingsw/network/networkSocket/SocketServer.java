@@ -67,6 +67,7 @@ public class SocketServer implements VIrtualServerSocket {
                 try {
                     handler.runVirtualView();
                 } catch (IOException e) {
+                    System.out.println("Player " + handler.getNickname() + " crashed");
                     handler.handleCrash();
                 }
             }).start();

@@ -7,6 +7,8 @@ import it.polimi.ingsw.client.CommandName;
 
 import java.io.*;
 
+import static it.polimi.ingsw.lobby.Lobby.logger;
+
 
 public class SocketClientHandler {
     private String nickname;
@@ -113,5 +115,9 @@ public class SocketClientHandler {
      */
     public void updateViewModel(MessageBean messageBean) throws IOException {
         writer.writeObject(messageBean);
+    }
+
+    public String getNickname() {
+        return nickname;
     }
 }
