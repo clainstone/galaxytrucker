@@ -58,6 +58,5 @@ public class StartState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-        //Nothing to perform
     }
 }
