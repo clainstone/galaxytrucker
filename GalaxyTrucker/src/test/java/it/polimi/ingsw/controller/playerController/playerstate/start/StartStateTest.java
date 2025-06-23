@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 public class StartStateTest {
 
@@ -51,5 +52,18 @@ public class StartStateTest {
         InputCommand command = TestUtils.createInputCommand(CommandName.S, "");
         state.acceptMessage(command);
         assertTrue(game.getGameContextBean().getSomeoneSaidStart());
+    }
+
+    /**
+     * Testing the transition state to WAIT
+     */
+    @Test
+    void startGameCommand_valid_transitionsToWaitState() {
+        PlayerFiniteStateMachine spyFSM = spy(new PlayerFiniteStateMachine(player, game, controller));
+        StartState spyState = new StartState(game, spyFSM, PlayerStateName.START);
+
+        InputCommand command = TestUtils.createInputCommand(CommandName.S, "");
+        spyState.acceptMessage(command);
+        verify(spyFSM, atLeastOnce()).transition(PlayerStateName.WAIT);
     }
 }

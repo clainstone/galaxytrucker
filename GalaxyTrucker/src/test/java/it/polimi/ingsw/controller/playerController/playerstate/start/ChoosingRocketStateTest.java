@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 
 public class ChoosingRocketStateTest {
@@ -113,6 +114,20 @@ public class ChoosingRocketStateTest {
         game.getGameContextBean().getRemainingRocketColor().clear();
         player.setPlayerIsOnline(false);
         assertThrows(RuntimeException.class, () -> new ChoosingRocketState(game, fsm, PlayerStateName.CHOOSING_ROCKET));
+    }
+
+    /**
+     * Testing the transition state to WAIT
+     */
+    @Test
+    void chooseRocketCommand_validColor_transitionsToPlacingRocket() throws Exception {
+        PlayerFiniteStateMachine spyFSM = spy(new PlayerFiniteStateMachine(player, game, gameController));
+        ChoosingRocketState state = new ChoosingRocketState(game, spyFSM, PlayerStateName.CHOOSING_ROCKET);
+
+        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "RED");
+        state.chooseRocketCommand(command);
+
+        verify(spyFSM).transition(PlayerStateName.WAIT);
     }
 
 }
