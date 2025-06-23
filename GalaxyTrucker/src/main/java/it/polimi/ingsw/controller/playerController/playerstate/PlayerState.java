@@ -552,7 +552,7 @@ public abstract class PlayerState {
                 errorsExplained.append(" position");
 
                 switch(errorType) {
-                    case CONNECTOR_MISMATCH: //C'è bisogno di modificare ShipError.java e aggiungere un optional Side, per indicare il lato su cui avviene l'errore
+                    case CONNECTOR_MISMATCH:
                         errorsExplained.append(" has a connector with a mismatch to another adjacent one.");
                         break;
                     case SMOOTH_ADJACENT_CONNECTOR:
@@ -577,8 +577,6 @@ public abstract class PlayerState {
 
                 errorsExplained.append("\n");
             }
-
-            //DA COMPLETARE QUESTO STRING BUILDER
 
             sendErrorMessage(errorsExplained.toString());
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
