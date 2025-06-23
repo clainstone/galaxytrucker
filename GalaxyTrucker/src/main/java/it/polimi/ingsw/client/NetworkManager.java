@@ -12,12 +12,11 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 /**
- * Manages the type of connection chosen by the user
+ * Manages the type of connection (RMI or Socket) chosen by the user.
  *
  * @Author Alessandro Palliccia
  */
 public class NetworkManager {
-
     private final String serverIp;
     private final int serverPort;
     private final ClientController clientController;
@@ -28,10 +27,11 @@ public class NetworkManager {
     private NetworkTechnology networkTechnology;
 
     /**
-     * class constructor initialize its parameters
-     * @param ip    host's adress
-     * @param port  port used for broadcast
-     * @param clientController  client
+     * Class constructor.
+     *
+     * @param ip               host's address
+     * @param port             host's port used for broadcast
+     * @param clientController the 
      */
     public NetworkManager(String ip, int port, ClientController clientController) {
         this.serverIp = ip;
@@ -42,6 +42,7 @@ public class NetworkManager {
     /**
      * updates the networkTehcnology if asked, it updates the localRegistry for RMI and creates {@link ClientRMI}
      * otherwise it would create {@link ClientSocket}
+     *
      * @param networkTechnology
      * @throws IOException
      * @throws NotBoundException
@@ -79,6 +80,7 @@ public class NetworkManager {
     /**
      * reconnects the user only if it was disconnected before and its based on the NetworkTechnoly chosen right before the reconnection
      * with {@link ClientRMI#reconnect(InputCommand)} or {@link ClientSocket#reconnect(InputCommand)}
+     *
      * @param command
      * @throws IOException
      * @throws NotBoundException
@@ -92,7 +94,8 @@ public class NetworkManager {
 
     /**
      * executes a general inputcommand sent by the user with {@link ClientRMI#execute(InputCommand)} or {@link ClientSocket#execute(InputCommand)}
-     * @param inputCommand 
+     *
+     * @param inputCommand
      * @throws IOException
      * @throws NotBoundException
      */
@@ -105,6 +108,7 @@ public class NetworkManager {
 
     /**
      * disconnect the user from the server using {@link ClientRMI#disconnect(InputCommand)} or {@link ClientSocket#disconnect(InputCommand)}
+     *
      * @param command
      * @throws IOException
      * @throws NotBoundException

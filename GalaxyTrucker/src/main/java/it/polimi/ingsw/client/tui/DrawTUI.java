@@ -693,12 +693,12 @@ public class DrawTUI {
      * @return a singular <code>String</code>, representing the <code>Card</code> currently being played, if a card is being played, or an empty <code>String</code> otherwise
      * @author Daniele Panza
      */
-    String printCurrentCardControlled (String attributes) {
+    String printCurrentCardControlled(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             StringBuilder builder = new StringBuilder();
             ArrayList<String> currentCard = transformStringToArray(printCurrentCard(null));
 
-            if(currentCard.size() != 1) {
+            if (currentCard.size() != 1) {
                 for (int j = 0; j < currentCard.size(); j++) {
                     builder.append(currentCard.get(j));
                     builder.append(NEWLINE);
@@ -1378,6 +1378,7 @@ public class DrawTUI {
         try {
             Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
             Card topCard;
+            StringBuilder output = new StringBuilder();
 
             if (deckToBeShown.getCards() != null && !deckToBeShown.getCards().isEmpty()) {
                 topCard = deckToBeShown.getCards().getFirst();
@@ -1387,26 +1388,35 @@ public class DrawTUI {
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return " _______________ " + NEWLINE +
+                    output.append(
+                            " _______________ " + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|     _____     |" + NEWLINE +
                             "|      | |      |" + NEWLINE +
                             "|      | |      |" + NEWLINE +
                             "|     _|_|_     |" + NEWLINE +
                             "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE;
+                            "\\_______________/" + NEWLINE);
+                    break;
                 case TWO:
-                    return " _______________ " + NEWLINE +
+                    output.append(
+                            " _______________ " + NEWLINE +
                             "/               \\" + NEWLINE +
                             "|  _____ _____  |" + NEWLINE +
                             "|   | |   | |   |" + NEWLINE +
                             "|   | |   | |   |" + NEWLINE +
                             "|  _|_|_ _|_|_  |" + NEWLINE +
                             "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE;
+                            "\\_______________/" + NEWLINE);
+                    break;
                 default:
                     throw new RuntimeException("Unexpected card level");
             }
+
+            output.append("Cards in the deck: ");
+            output.append(printDeckInfo(null));
+
+            return output.toString();
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing deckTop");
@@ -1431,6 +1441,36 @@ public class DrawTUI {
         |               |
         \_______________/
          */
+    }
+
+    /**
+     * Calculates the number of remaining {@link Card}s in the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game} and returns this info,
+     * alongside the number of total cards available in the <code>Deck</code>.
+     *
+     * @param attributes not used
+     * @return a <code>String</code> with the info of remaining <code>Card</code>s and total <code>Card</code>s displayed as a ratio
+     */
+    private String printDeckInfo(String attributes) {
+        try {
+            Deck deck = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
+            int currentNumOfCards = deck.getCards().size();
+            int maxNumOfCards;
+            StringBuilder output = new StringBuilder();
+
+            if(LocalModel.getInstance().getGame().getFlightBoard().getIsTrialRunFlightBoard()) {
+                maxNumOfCards = 8;
+            } else {
+                maxNumOfCards = 12;
+            }
+
+            output.append(maxNumOfCards).append("/").append(currentNumOfCards);
+            output.append(NEWLINE);
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing deckInfo");
+        }
     }
 
     /**
