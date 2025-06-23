@@ -149,7 +149,7 @@ public class LobbyController implements Controller {
                 }
             }
         }
-        logger.debug(command.getSender() + "is creating a new lobby");
+        logger.debug(command.getSender() + " is creating a new lobby");
         createNewLobby(command);
     }
 
