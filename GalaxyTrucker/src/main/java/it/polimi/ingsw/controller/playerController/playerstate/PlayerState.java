@@ -1,5 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
+import com.sun.source.tree.NewArrayTree;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -16,8 +17,10 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Ship.AssemblyErrorType;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
+import it.polimi.ingsw.model.Ship.ShipError;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Event;
@@ -533,7 +536,49 @@ public abstract class PlayerState {
             sendMessage("Ship check successful",true);
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         } else {
-            sendErrorMessage("Ship check failed, there are some errors");
+            StringBuilder errorsExplained = new StringBuilder();
+            ArrayList<ShipError> errorsList = game.getShipByPlayer(getPlayer()).getErrorList();
+
+            errorsExplained.append("Ship check failed, there are some errors:").append("\n");
+
+            for(ShipError error : errorsList) {
+                Coordinates errorCoordinates = error.getCoordinates();
+                AssemblyErrorType errorType = error.getAssemblyErrorType();
+
+                errorsExplained.append("Component at ");
+                errorsExplained.append(errorCoordinates.getX());
+                errorsExplained.append(" ");
+                errorsExplained.append(errorCoordinates.getY());
+                errorsExplained.append(" position");
+
+                switch(errorType) {
+                    case CONNECTOR_MISMATCH:
+                        errorsExplained.append(" has a connector with a mismatch to another adjacent one.");
+                        break;
+                    case SMOOTH_ADJACENT_CONNECTOR:
+                        errorsExplained.append(" has a connector which is next to a smooth side.");
+                        break;
+                    case ENGINE_BLOCKED:
+                        errorsExplained.append(" has its engine head blocked by another component.");
+                        break;
+                    case ENGINE_WRONG_DIRECTION:
+                        errorsExplained.append(" has its engine head not pointing to the back of the ship.");
+                        break;
+                    case CANNON_BLOCKED:
+                        errorsExplained.append(" has its cannon head blocked by another component.");
+                        break;
+                    case OUT_OF_BOUNDS:
+                        errorsExplained.append(" is placed outside of the allowed building area.");
+                        break;
+                    case SHIP_FRAGMENTED:
+                        errorsExplained.append(" is part of a fragment of the ship disconnected from the rest.");
+                        break;
+                }
+
+                errorsExplained.append("\n");
+            }
+
+            sendErrorMessage(errorsExplained.toString());
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }

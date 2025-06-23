@@ -60,7 +60,7 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS, drawTUI::printShip);
         grantStateDefaultCommand(PlayerStateName.ACCEPTING_REWARD, drawTUI::printCurrentCard);
         grantStateDefaultCommand(PlayerStateName.REMOVING_CREW_EPIDEMIC, drawTUI::printShipAndCurrentCard);
-
+        grantStateDefaultCommand(PlayerStateName.WAIT, drawTUI::printCurrentCardControlled);
 
 
 

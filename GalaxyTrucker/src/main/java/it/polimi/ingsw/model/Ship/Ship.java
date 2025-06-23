@@ -154,7 +154,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
-
             errorList = new ArrayList<>();
             ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
             Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
@@ -173,7 +172,6 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
                 }
             }
             new FragmentationChecker(this, errorList).start();
-
     }
 
     /**
@@ -399,19 +397,17 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     }
 
     /**
-     * This method is used to check if a component is causing an OUT_OF_BONDS AssemblyErrorType.
+     * This method is used to check if a component is causing an OUT_OF_BOUNDS AssemblyErrorType.
      *
      * @param component is the component on which I want to check the corresponding error
      * @author Alessandro Palliccia
      */
     private void checkOutOfBounds(ShipComponent component) {
-
             int x = component.getCoordinates().getX();
             int y = component.getCoordinates().getY();
             if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
                 errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS));
             }
-
     }
 
     /**
