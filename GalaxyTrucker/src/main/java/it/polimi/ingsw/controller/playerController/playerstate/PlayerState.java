@@ -549,8 +549,31 @@ public abstract class PlayerState {
                 errorsExplained.append(errorCoordinates.getX());
                 errorsExplained.append(" ");
                 errorsExplained.append(errorCoordinates.getY());
-                errorsExplained.append(" position has error ");
-                errorsExplained.append(errorType.toString());
+                errorsExplained.append(" position");
+
+                switch(errorType) {
+                    case CONNECTOR_MISMATCH: //C'è bisogno di modificare ShipError.java e aggiungere un optional Side, per indicare il lato su cui avviene l'errore
+                        errorsExplained.append(" has a connector with a mismatch to another adjacent one.");
+                        break;
+                    case SMOOTH_ADJACENT_CONNECTOR:
+                        errorsExplained.append(" has a connector which is next to a smooth side.");
+                        break;
+                    case ENGINE_BLOCKED:
+                        errorsExplained.append(" has its engine head blocked by another component.");
+                        break;
+                    case ENGINE_WRONG_DIRECTION:
+                        errorsExplained.append(" has its engine head not pointing to the back of the ship.");
+                        break;
+                    case CANNON_BLOCKED:
+                        errorsExplained.append(" has its cannon head blocked by another component.");
+                        break;
+                    case OUT_OF_BOUNDS:
+                        errorsExplained.append(" is placed outside of the allowed building area.");
+                        break;
+                    case SHIP_FRAGMENTED:
+                        errorsExplained.append(" is part of a fragment of the ship disconnected from the rest.");
+                        break;
+                }
 
                 errorsExplained.append("\n");
             }
