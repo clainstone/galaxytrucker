@@ -755,5 +755,11 @@ public abstract class PlayerState {
         }
     }
 
+    /**
+     * Needed for testing
+     */
+    public PlayerStateName getStateName() {
+        return playerStateName;
+    }
 
 }
