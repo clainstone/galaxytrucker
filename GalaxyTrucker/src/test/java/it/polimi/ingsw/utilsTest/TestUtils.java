@@ -76,6 +76,25 @@ public class TestUtils {
     }
 
     /**
+     * Create a Game with Players
+     */
+    public static Game createGame(List<Player> players, List<RocketColor> availableColors) {
+        Game game = new Game();
+        game.setActivePlayerList(new ArrayList<>(players));
+        game.setDefeatedPlayersList(new ArrayList<>());
+        game.setPlayer(players.getFirst());
+
+        GameContextBean context = new GameContextBean();
+        context.setRemainingRocketColor(new ArrayList<>(availableColors));
+        game.setGameContextBean(context);
+
+        FlightBoard board = new FlightBoard(false, game);
+        game.setFlightBoard(board);
+
+        return game;
+    }
+
+    /**
      * Create an InputCommand
      */
     public static InputCommand createInputCommand(CommandName commandName, String... attributes) {

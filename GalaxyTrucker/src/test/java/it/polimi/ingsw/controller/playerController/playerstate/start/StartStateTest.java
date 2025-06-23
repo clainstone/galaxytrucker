@@ -54,9 +54,6 @@ public class StartStateTest {
         assertTrue(game.getGameContextBean().getSomeoneSaidStart());
     }
 
-    /**
-     * Testing the transition state to WAIT
-     */
     @Test
     void startGameCommand_valid_transitionsToWaitState() {
         PlayerFiniteStateMachine spyFSM = spy(new PlayerFiniteStateMachine(player, game, controller));
