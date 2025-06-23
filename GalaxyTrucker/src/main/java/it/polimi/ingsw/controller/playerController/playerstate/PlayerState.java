@@ -88,17 +88,16 @@ public abstract class PlayerState {
      */
     private void prepareContext() {
 
-        if(playerFiniteStateMachine.getCachedMessageBean() != null){
+        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
             messageBean = playerFiniteStateMachine.getCachedMessageBean();
-        }
-        else{
+        } else {
             messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
         }
         initializeCommands();
         setStateName(messageBean);
         setCommandRegistry(messageBean);
         updatePlayerField(messageBean);
-        if(playerFiniteStateMachine.getCachedMessageBean() != null){
+        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
             playerFiniteStateMachine.setCachedMessageBean(null);
         }
         send(messageBean);
@@ -299,7 +298,7 @@ public abstract class PlayerState {
                 nextPos++;
 
                 registerEvent(LogUtils.get(EventType.TIMER_START, nextPos), messageBean);
-                sendMessage(null,false);
+                sendMessage(null, false);
             } catch (StillRunningTimerException e) {
                 game.setGameContextBean(mementoBean);
                 sendErrorMessage(e.getMessage());
@@ -343,7 +342,7 @@ public abstract class PlayerState {
             messageBean.setReceiver(getPlayer().getNickname());
 
             //Explicitly set the receiver of the message.
-            sendMessage("You have been disconnected",false);
+            sendMessage("You have been disconnected", false);
 
             //This message will be seen by all players in the game
             generateAsynchronousMessage();
@@ -441,7 +440,7 @@ public abstract class PlayerState {
             shipDiscard.addComponent(shipComponent);
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_COMPONENT, xExt, yExt), messageBean);
-            sendMessage(null,false);
+            sendMessage(null, false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
             sendErrorMessage("Invalid input");
@@ -482,7 +481,7 @@ public abstract class PlayerState {
 
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ACTIVATE_CANNON, xCannonExt, yCannonExt, xBatteryExt, yBatteryExt), messageBean);
-            sendMessage(null,false);
+            sendMessage(null, false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
@@ -509,7 +508,7 @@ public abstract class PlayerState {
             game.getFlightBoard().setStartingPos(getPlayer(), position);
             messageBean.setFlightBoard(game.getFlightBoard());
             registerEvent(LogUtils.get(EventType.PLACE_ROCKET, position), messageBean);
-            sendMessage(null,true);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setFlightBoard(memento);
@@ -533,7 +532,7 @@ public abstract class PlayerState {
 
         //If the ship is ok, go to the next state to populate the ship
         if (game.getShipByPlayer(getPlayer()).isErrorListEmpty()) {
-            sendMessage("Ship check successful",true);
+            sendMessage("Ship check successful", true);
             playerFiniteStateMachine.transition(PlayerStateName.POPULATING_SHIP);
         } else {
             StringBuilder errorsExplained = new StringBuilder();
@@ -541,7 +540,7 @@ public abstract class PlayerState {
 
             errorsExplained.append("Ship check failed, there are some errors:").append("\n");
 
-            for(ShipError error : errorsList) {
+            for (ShipError error : errorsList) {
                 Coordinates errorCoordinates = error.getCoordinates();
                 AssemblyErrorType errorType = error.getAssemblyErrorType();
 
@@ -551,7 +550,7 @@ public abstract class PlayerState {
                 errorsExplained.append(errorCoordinates.getY());
                 errorsExplained.append(" position");
 
-                switch(errorType) {
+                switch (errorType) {
                     case CONNECTOR_MISMATCH:
                         errorsExplained.append(" has a connector with a mismatch to another adjacent one.");
                         break;
@@ -626,10 +625,9 @@ public abstract class PlayerState {
     protected void sendMessage(String prompt, boolean cached) {
         messageBean.setPrompt(prompt);
         messageBean.setStatusCode(StatusCode.OK);
-        if(cached) {
+        if (cached) {
             playerFiniteStateMachine.setCachedMessageBean(messageBean);
-        }
-        else{
+        } else {
             send(messageBean);
         }
     }
