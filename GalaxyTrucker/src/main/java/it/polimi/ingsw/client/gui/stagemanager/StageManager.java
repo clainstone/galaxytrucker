@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.stagemanager;
 
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.GUIClientController;
+import it.polimi.ingsw.client.gui.panes.componentpool.CoveredComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.client.gui.panes.ship.ShipPane;
@@ -11,11 +12,14 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyDoubleProperty;
+import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Modality;
@@ -30,12 +34,15 @@ public class StageManager {
     private static final double ANIMATION_DURATION = 200;
 
     private static StageManager instance;
+    private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
     private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
     private Stage primaryStage;
     private Node currentPane;
     private StageNames currentStageName;
     private HashMap<StageNames, HashMap<Direction, StageNames>> stagePositions;
+    private boolean changing = false;
+    private EventHandler<MouseEvent> mouseHandler;
 
     private StageManager() {
     }
@@ -57,10 +64,30 @@ public class StageManager {
             rootContainer.getChildren().add((Node) stages.get(StageNames.LOGIN_STAGE));
             Scene scene = new Scene(rootContainer, 800, 400);
             scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+            //setUpAspectRatio(primaryStage);
             primaryStage.setScene(scene);
         });
     }
 
+
+    private void setUpAspectRatio(Stage stage) {
+        stage.widthProperty().addListener((observable, oldValue, newValue) -> {
+            if (!changing) {
+                changing = true;
+                double newHeight = newValue.doubleValue() / ASPECT_RATIO;
+                stage.setHeight(newHeight);
+                changing = false;
+            }
+        });
+        stage.heightProperty().addListener((observable, oldValue, newValue) -> {
+            if (!changing) {
+                changing = true;
+                double newWidth = newValue.doubleValue() * ASPECT_RATIO;
+                stage.setWidth(newWidth);
+                changing = false;
+            }
+        });
+    }
 
     private void setUpWallpaper(Pane pane) {
         Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
@@ -78,9 +105,11 @@ public class StageManager {
         HashMap<Direction, StageNames> tmp = new HashMap<>();
         tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_STAGE);
         tmp.put(Direction.LEFT, StageNames.FIRST_OPPONENT_SHIP);
-        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 3) tmp.put(Direction.TOP, StageNames.SECOND_OPPONENT_SHIP);
+        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 3)
+            tmp.put(Direction.TOP, StageNames.SECOND_OPPONENT_SHIP);
         else tmp.put(Direction.TOP, null);
-        if(GameViewModel.getInstance().getAllPlayersNick().size() >= 4) tmp.put(Direction.RIGHT, StageNames.THIRD_OPPONENT_SHIP);
+        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 4)
+            tmp.put(Direction.RIGHT, StageNames.THIRD_OPPONENT_SHIP);
         else tmp.put(Direction.RIGHT, null);
         stagePositions.put(StageNames.FLIGHT_BOARD_STAGE, tmp);
 
@@ -89,7 +118,7 @@ public class StageManager {
         tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
         tmp.put(Direction.RIGHT, null);
         tmp.put(Direction.BOTTOM, null);
-        tmp.put(Direction.LEFT, null);
+        tmp.put(Direction.LEFT, StageNames.COVERED_TILES_STAGE);
         stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
 
         //-----First opponent ship-----
@@ -101,7 +130,7 @@ public class StageManager {
         stagePositions.put(StageNames.FIRST_OPPONENT_SHIP, tmp);
 
         //-----Second opponent ship-----
-        if(stages.containsKey(StageNames.SECOND_OPPONENT_SHIP)) {
+        if (stages.containsKey(StageNames.SECOND_OPPONENT_SHIP)) {
             tmp = new HashMap<>();
             tmp.put(Direction.RIGHT, null);
             tmp.put(Direction.BOTTOM, StageNames.FLIGHT_BOARD_STAGE);
@@ -111,13 +140,23 @@ public class StageManager {
         }
 
         //-----Third opponent ship-----
-        if(stages.containsKey(StageNames.THIRD_OPPONENT_SHIP)) {
+        if (stages.containsKey(StageNames.THIRD_OPPONENT_SHIP)) {
             tmp = new HashMap<>();
             tmp.put(Direction.RIGHT, null);
             tmp.put(Direction.BOTTOM, null);
             tmp.put(Direction.LEFT, StageNames.FLIGHT_BOARD_STAGE);
             tmp.put(Direction.TOP, null);
             stagePositions.put(StageNames.THIRD_OPPONENT_SHIP, tmp);
+        }
+
+        //-----Covered component pool
+        if (stages.containsKey(StageNames.COVERED_TILES_STAGE)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, StageNames.MY_SHIP_STAGE);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, null);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.COVERED_TILES_STAGE, tmp);
         }
     }
 
@@ -132,6 +171,10 @@ public class StageManager {
             else if (nickList.indexOf(nick) == 1) stages.put(StageNames.SECOND_OPPONENT_SHIP, new ShipPane(nick));
             else if (nickList.indexOf(nick) == 2) stages.put(StageNames.THIRD_OPPONENT_SHIP, new ShipPane(nick));
         }
+
+        stages.put(StageNames.COVERED_TILES_STAGE, new CoveredComponentPoolPane());
+
+
         setStagePositions();
 
         //TODO end this
@@ -143,7 +186,8 @@ public class StageManager {
 
     private void createMousePositionListeners() {
         Scene scene = primaryStage.getScene();
-        scene.setOnMouseMoved(event -> {
+
+        mouseHandler = event -> {
             double mouseX = event.getX();
             double mouseY = event.getY();
 
@@ -175,13 +219,17 @@ public class StageManager {
                     showStage(nextStage, direction.opposite());
                 }
             }
-        });
+        };
+
+        scene.addEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
+        scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
     }
 
 
     private void resetMousePositionListeners() {
         Scene scene = primaryStage.getScene();
-        scene.setOnMouseMoved(null);
+        scene.removeEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
+        scene.removeEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
     }
 
 

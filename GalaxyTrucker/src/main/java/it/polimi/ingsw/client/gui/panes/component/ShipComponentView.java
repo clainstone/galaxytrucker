@@ -16,15 +16,28 @@ public abstract class ShipComponentView extends StackPane {
 
     protected ConcurrentHashMap<Integer, ItemPane> components = new ConcurrentHashMap<>();
     Logger logger = LogManager.getLogger(ShipComponentView.class);
-    private Image image;
-    private ImageView imageView;
+    private Image frontImage;
+    private ImageView frontImageView;
+    private Image backImage;
+    private ImageView backImageView;
     private GridPane gridPane = new GridPane();
     private ChangeListener<Number> rotateListener;
     private ShipComponentViewModel viewModel;
+    private boolean isFrontShown;
+
+
 
     public ShipComponentView(ShipComponentViewModel viewModel) {
+        isFrontShown = true;
+        backImage = new Image(viewModel.getBackImagePath());
+        backImageView = new ImageView(backImage);
+        backImageView.setSmooth(true);
+        backImageView.setCache(true);
+        backImageView.fitWidthProperty().bind(this.widthProperty());
+        backImageView.fitHeightProperty().bind(this.heightProperty());
+
         this.viewModel = viewModel;
-        image = new Image(viewModel.imagePathProperty().get());
+        frontImage = new Image(viewModel.imagePathProperty().get());
         initializeComponent();
         setupComponentBindings();
     }
@@ -58,8 +71,8 @@ public abstract class ShipComponentView extends StackPane {
     }
 
 
-    public Image getImage() {
-        return image;
+    public Image getFrontImage() {
+        return frontImage;
     }
 
     private void createItemsPane() {
@@ -71,22 +84,22 @@ public abstract class ShipComponentView extends StackPane {
 
     public void initializeComponent() {
 
-        imageView = new ImageView(image);
-        imageView.setSmooth(true);
-        imageView.setCache(true);
+        frontImageView = new ImageView(frontImage);
+        frontImageView.setSmooth(true);
+        frontImageView.setCache(true);
 
-        imageView.setRotate(viewModel.rotationAngleProperty().get());
+        frontImageView.setRotate(viewModel.rotationAngleProperty().get());
         if (viewModel.rotationAngleProperty().get() == 0 || viewModel.rotationAngleProperty().get() == 180 ||
                 viewModel.rotationAngleProperty().get() == 360) {
-            imageView.fitWidthProperty().bind(this.widthProperty());
-            imageView.fitHeightProperty().bind(this.heightProperty());
+            frontImageView.fitWidthProperty().bind(this.widthProperty());
+            frontImageView.fitHeightProperty().bind(this.heightProperty());
         }
         else{
-            imageView.fitWidthProperty().bind(this.heightProperty());
-            imageView.fitHeightProperty().bind(this.widthProperty());
+            frontImageView.fitWidthProperty().bind(this.heightProperty());
+            frontImageView.fitHeightProperty().bind(this.widthProperty());
         }
         createItemsPane();
-        this.getChildren().add(imageView);
+        this.getChildren().add(frontImageView);
 
         gridPane.minWidthProperty().bind(this.widthProperty());
         gridPane.minHeightProperty().bind(this.heightProperty());
@@ -115,19 +128,19 @@ public abstract class ShipComponentView extends StackPane {
         rotateListener = (obs, oldVal, newVal) -> {
             int diff = newVal.intValue() - oldVal.intValue();
             if (diff != 0) {
-                imageView.setRotate(imageView.getRotate() + diff);
+                frontImageView.setRotate(frontImageView.getRotate() + diff);
                 if (newVal.intValue() == 0 || newVal.intValue() == 180 ||
                         newVal.intValue() == 360) {
-                    imageView.fitWidthProperty().unbind();
-                    imageView.fitHeightProperty().unbind();
-                    imageView.fitWidthProperty().bind(this.widthProperty());
-                    imageView.fitHeightProperty().bind(this.heightProperty());
+                    frontImageView.fitWidthProperty().unbind();
+                    frontImageView.fitHeightProperty().unbind();
+                    frontImageView.fitWidthProperty().bind(this.widthProperty());
+                    frontImageView.fitHeightProperty().bind(this.heightProperty());
                 }
                 else{
-                    imageView.fitWidthProperty().unbind();
-                    imageView.fitHeightProperty().unbind();
-                    imageView.fitWidthProperty().bind(this.heightProperty());
-                    imageView.fitHeightProperty().bind(this.widthProperty());
+                    frontImageView.fitWidthProperty().unbind();
+                    frontImageView.fitHeightProperty().unbind();
+                    frontImageView.fitWidthProperty().bind(this.heightProperty());
+                    frontImageView.fitHeightProperty().bind(this.widthProperty());
                 }
             }
         };
@@ -137,4 +150,20 @@ public abstract class ShipComponentView extends StackPane {
     public void dispose() {
         viewModel.rotationAngleProperty().removeListener(rotateListener);
     }
+
+    public void showBack() {
+        if(this.getChildren().contains(frontImageView)){
+            this.getChildren().remove(frontImageView);
+            this.getChildren().add(backImageView);
+        }
+    }
+
+    public void showFront() {
+        if(this.getChildren().contains(backImageView)){
+            this.getChildren().remove(backImageView);
+            this.getChildren().add(frontImageView);
+        }
+    }
+
+
 }

@@ -11,6 +11,8 @@ import javafx.beans.property.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.net.URL;
+
 public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPOJO<ShipComponent>, ComponentInteractionHandler {
     private final static Logger logger = LogManager.getLogger(ShipComponentViewModel.class);
 
@@ -27,7 +29,7 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
     private final IntegerProperty rotationAngle = new SimpleIntegerProperty();
     // Specific property to hold the image path, determined by LocalModel logic
     private final StringProperty imagePath = new SimpleStringProperty();
-    private final StringProperty backImagePath = new SimpleStringProperty();
+    private final URL backImagePath = getClass().getClassLoader().getResource("graphic/tiles/GT-new_tiles_16_for web157.jpg");
     private ShipComponent componentModel;
 
     public ShipComponentViewModel( String imagePath, String id) {
@@ -77,6 +79,10 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
 
     public StringProperty imagePathProperty() {
         return imagePath;
+    }
+
+    public String getBackImagePath() {
+        return backImagePath.toString();
     }
 
     public IntegerProperty rotationAngleProperty() {

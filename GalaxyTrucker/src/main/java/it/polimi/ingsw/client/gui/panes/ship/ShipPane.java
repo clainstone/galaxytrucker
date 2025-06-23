@@ -1,9 +1,11 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
@@ -14,14 +16,12 @@ public class ShipPane extends StackPane {
 
     private final URL TRIAL_SHIP_IMAGE_PATH = getClass().getResource("/graphic/cardboard/cardboard-1.jpg");
     private final URL LEVEL_TWO_SHIP_IMAGE_PATH = getClass().getResource("/graphic/cardboard/cardboard-1b.jpg");
+    private final double LAYER_SCALING_PERCENTAGE = 0.7;
+    private final double MARGIN_V = 32.0;
+    private final double MARGIN_H = 37.0;
     private Image shipImage;
     private ImageView shipImageView;
     private StackPane shipGridOverlay = new StackPane();
-    private final double LAYER_SCALING_PERCENTAGE = 0.7;
-
-    private final double MARGIN_V = 32.0;
-    private final double MARGIN_H = 37.0;
-
     private String nickname;
 
     public ShipPane(String nickname) {
@@ -31,10 +31,12 @@ public class ShipPane extends StackPane {
         this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
         this.maxHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
 
-       // setupWallpaper();
+        // setupWallpaper();
         setUpShipImage();
         setUpShipGridOverlay();
         setUpShipGrid();
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
+
     }
 
     private void setupWallpaper() {
@@ -45,11 +47,10 @@ public class ShipPane extends StackPane {
         this.getChildren().add(wallpaper);
     }
 
-    private void setUpShipImage(){
-        if(GameViewModel.getInstance().isTrialProperty().get()){
+    private void setUpShipImage() {
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
             shipImage = new Image(TRIAL_SHIP_IMAGE_PATH.toString());
-        }
-        else if(!GameViewModel.getInstance().isTrialProperty().get()){
+        } else if (!GameViewModel.getInstance().isTrialProperty().get()) {
             shipImage = new Image(LEVEL_TWO_SHIP_IMAGE_PATH.toString());
         }
         shipImageView = new ImageView(shipImage);
@@ -64,7 +65,7 @@ public class ShipPane extends StackPane {
         this.getChildren().add(shipImageView);
     }
 
-    private void setUpShipGridOverlay(){
+    private void setUpShipGridOverlay() {
 
         shipGridOverlay.minWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
         shipGridOverlay.maxWidthProperty().bind(this.widthProperty().multiply(LAYER_SCALING_PERCENTAGE));
@@ -73,20 +74,34 @@ public class ShipPane extends StackPane {
         this.getChildren().add(shipGridOverlay);
     }
 
-    public void setUpShipGrid(){
+    public void setUpShipGrid() {
         ShipGridPane shipGridPane = new ShipGridPane(nickname);
 
-        shipGridPane.minWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH-(MARGIN_H *2))/AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-        shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH-(MARGIN_H *2))/AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-        shipGridPane.minHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT-(MARGIN_V *2))/AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-        shipGridPane.maxHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT-(MARGIN_V *2))/AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-
-
-
+        shipGridPane.minWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
+        shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
+        shipGridPane.minHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
+        shipGridPane.maxHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
         //shipGridPane.setStyle("-fx-border-width: 4; -fx-border-color: red");
         shipGridOverlay.getChildren().add(shipGridPane);
     }
 
+    public void setUpPlayerHand() {
+        HandPane handPane = new HandPane(nickname);
+        StackPane.setAlignment(handPane, Pos.TOP_LEFT);
+
+        handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+        handPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+
+        handPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+        handPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+
+        handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
+        handPane.setTranslateX(0);
+
+        handPane.setStyle("-fx-border-width: 2; -fx-border-color: green;");
+
+        this.getChildren().add(handPane);
+    }
 
     public StageNames getStageName() {
         return StageNames.MY_SHIP_STAGE;
