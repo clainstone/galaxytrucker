@@ -1,8 +1,9 @@
-package it.polimi.ingsw.utils;
+package it.polimi.ingsw.utilsTest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
@@ -13,10 +14,12 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.network.Server;
+import it.polimi.ingsw.utils.EventRegistry;
 
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import static org.mockito.Mockito.*;
 
 
 public class TestUtils {
@@ -66,7 +69,7 @@ public class TestUtils {
         context.setRemainingRocketColor(new ArrayList<>(List.of(availableColor)));
         game.setGameContextBean(context);
 
-        FlightBoard board = new FlightBoard();
+        FlightBoard board = new FlightBoard(false, game);
         game.setFlightBoard(board);
 
         return game;
@@ -86,8 +89,16 @@ public class TestUtils {
      * Create a GameController
      */
     public static GameController createFakeGameController(Game game) {
-        GameController controller = new GameController((Server) null);
+        Server fakeServer = mock(Server.class);
+        GameController controller = new GameController(fakeServer);
         controller.setGame(game);
+
+        EventRegistry fakeRegistry = mock(EventRegistry.class);
+        TurnHandlerContainer fakeTurnHandler = mock(TurnHandlerContainer.class);
+
+        controller.setEventRegistry(fakeRegistry);
+        controller.setTurnHandlerContainer(fakeTurnHandler);
+
         return controller;
     }
 }
