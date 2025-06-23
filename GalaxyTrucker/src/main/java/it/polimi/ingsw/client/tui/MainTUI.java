@@ -14,7 +14,14 @@ import java.util.Scanner;
  * @author Alessandro Palliccia
  */
 public class MainTUI {
-
+    /**
+     *
+     * <strong>Class constructor</strong>,
+     * it starts {@link TUIClientController},{@link ViewModelUpdater} and runs
+     * {@link #runCli()}
+     * @param args host's address and port used for broadcast
+     * @throws IOException
+     */
     public MainTUI(String[] args) throws IOException {
         //Ip, port
         TUIClientController.start(args[0], Integer.parseInt(args[1]));
@@ -26,6 +33,12 @@ public class MainTUI {
         new MainTUI(args);
     }
 
+    /**
+     * waits for an user input, clears the screen {@link TUIClientController#clearScreen()} if asked and then 
+     * if the input is valid runs the {@link TUIClientController#acceptCommand(String)}, if the input is <b>"POISON"</b>
+     * the program ends
+     * @throws IOException
+     */
     private void runCli() throws IOException {
         Scanner scan = new Scanner(System.in);
         while (true) {

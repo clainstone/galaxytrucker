@@ -71,10 +71,9 @@ public class Server {
 
     private void setupSOCKETServer() throws IOException {
         int net = 2;
-        System.out.println("eccocii...");
         socketServer = new SocketServer(this, REGISTRY_PORT + 1);
         socketServer.run();
-        System.out.println("socket server started");
+
     }
 
     public SocketServer getSocketServer() {
@@ -158,7 +157,6 @@ public class Server {
     public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
 
         String receiver = messageBean.getReceiver();
-        System.out.println("verifichiamo che il socketserver sia acceso");
         if (serverRMI != null && serverRMI.lookForPlayer(receiver)) {
             if (serverRMI.lookForPlayer(receiver)) {
                 ServerRMI serverRMI1 = (ServerRMI) serverRMI;

@@ -8,6 +8,7 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.ComponentPool;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 import org.apache.logging.log4j.LogManager;
@@ -17,10 +18,11 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 
 /**
- * The ViewModelUpdater class is responsible for managing updates to the local model
+ * The ViewModelUpdater class is responsible for managing updates to the {@link LocalModel}
  * on the client side based on server-side changes reflected in the MessageBean. It
  * executes synchronized updates to components such as the game state, player details,
  * component pool, event registry
+ * @Author Alessandro Palliccia
  */
 public class ViewModelUpdater {
 
@@ -54,8 +56,9 @@ public class ViewModelUpdater {
      * This method ensures that all critical aspects of the game state are refreshed
      * by invoking a series of private update operations. The updates include game state,
      * player details, component pool, context information, ships, attribute extractors,
-     * and flight boards. The method is synchronized on the LocalModel to maintain thread safety
+     * and {@link FlightBoard}. The method is synchronized on the {@link LocalModel} to maintain thread safety
      * during the update process.
+     * @param messageBean
      */
     public void update(MessageBean messageBean) {
         this.messageBean = messageBean;
@@ -85,8 +88,8 @@ public class ViewModelUpdater {
     }
 
     /**
-     * Resets the local game model and event registry in the LocalModel if a disconnect action
-     * is indicated by the MessageBean.
+     * Resets the local game model {@link LocalModel#setGame(Game)} and event registry in the LocalModel if a disconnect action
+     * is indicated by the MessageBean. {@link LocalModel#setEventRegistry(EventRegistry)}
      */
     private void reset() {
         if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
@@ -101,7 +104,7 @@ public class ViewModelUpdater {
     }
 
     /**
-     * Updates the local event registry with the event list coming from the server
+     * Updates the local event registry with the event list coming from the server {@link LocalModel#setEventRegistry(EventRegistry)}
      */
     private void updateEventRegistry() {
         EventRegistry eventRegistry = messageBean.getEventRegistry();
@@ -127,7 +130,7 @@ public class ViewModelUpdater {
 
 
     /**
-     * Updates the instance of the local flight board.
+     * Updates the instance of the local flight board. {@link Game#setFlightBoard(FlightBoard)} of the game associated with the game of the {@link LocalModel}
      */
     private void updateFlightBoard() {
         if (LocalModel.getInstance().getGame() != null) {
@@ -141,7 +144,7 @@ public class ViewModelUpdater {
     }
 
     /**
-     * Updates the reference of the local attributeExtractorVisitor.
+     * Updates the reference of the local attributeExtractorVisitor. {@link Game#setActivePlayerList(ArrayList)}
      */
     private void updateAttributeExtractorVisitor() {
         if (LocalModel.getInstance().getGame() != null) {
@@ -154,7 +157,7 @@ public class ViewModelUpdater {
 
 
     /**
-     * Updates the GameContextBean reference coming from the server-side model.
+     * Updates the GameContextBean reference coming from the server-side model. {@link Game#setGameContextBean(GameContextBean)}
      */
     private void updateGameContextBean() {
         if (LocalModel.getInstance().getGame() != null) {
@@ -171,6 +174,9 @@ public class ViewModelUpdater {
     /**
      * Updates the component pool by invoking a series of actions related to the modification of
      * uncovered tiles, covered tiles, and left components.
+     * {@link #updateDrawnCoveredTileAction()} 
+     * {@link #updateDrawnUncoveredTileAction()}
+     * {@link #updateLeftTileAction()}
      */
     private void updateComponentPool() {
         if (LocalModel.getInstance().getGame() != null) {
@@ -182,7 +188,7 @@ public class ViewModelUpdater {
 
 
     /**
-     * Updates the local component pool by removing the uncovered tile that was drawn.
+     * Updates the local component pool {@link Game#getComponentPool()} by removing the uncovered tile that was drawn. {@link ComponentPool#removeUncoveredComponent(ShipComponent)}
      */
     private void updateDrawnUncoveredTileAction() {
         if (messageBean.getDrawnUncoveredTile() != null) {
@@ -197,7 +203,7 @@ public class ViewModelUpdater {
     }
 
     /**
-     * Updates the local component pool by removing the covered tile that was drawn.
+     * Updates the local component pool {@link Game#getComponentPool()} by removing the covered tile that was drawn. {@link ComponentPool#removeCoveredComponent(ShipComponent)}
      */
     private void updateDrawnCoveredTileAction() {
         if (messageBean.getDrawnCoveredTile() != null) {
@@ -214,8 +220,8 @@ public class ViewModelUpdater {
     /**
      * Updates the component pool with the left component that is not intended to be inserted in the ship.
      * This method checks if the left component retrieved from the message bean
-     * is not null. If it is not null, the component is added to the list of
-     * uncovered tiles in the game's component pool.
+     * is not null {@link MessageBean#getLeftComponent()}. If it is not null, the component is added to the list of
+     * uncovered tiles in the game's component pool. {@link FlightBoard#addUncoveredTile(ShipComponent)}
      */
     private void updateLeftTileAction() {
         if (messageBean.getLeftComponent() != null) {
@@ -256,7 +262,7 @@ public class ViewModelUpdater {
 
 
     /**
-     * Updates all the local game state within the LocalModel.getInstance() using the latest game data from the MessageBean.
+     * Updates all the local game state within the instance of Local Model {@link LocalModel#setGame(Game)} using the latest game data from the MessageBean.
      * This is commonly used to send data at the beginning of the game or when a player reconnects after a crash.
      */
     private void updateAllGame() {
@@ -270,8 +276,13 @@ public class ViewModelUpdater {
 
     /**
      * Updates the player-specific data if the message receiver matches the player's nickname.
-     * This method verifies that the receiver of the {@code MessageBean} is not null. If the receiver matches
-     * the nickname of the player associated with the {@code PlayerView}, the method updates the player's
+     * {@link #setPlayerState()}
+     * {@link #updateLastArrivedPrompt()}
+     * {@link #updateCommandRegistry()}
+     * {@link #updateStatusCode()}
+     * {@link #updateMessageID()}
+     * This method verifies that the receiver of the {@link  MessageBean} is not null. If the receiver matches
+     * the nickname of the player associated with the {@link it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel}, the method updates the player's
      * with his private infos
      */
     private void singlePlayerUpdate() {
@@ -301,7 +312,7 @@ public class ViewModelUpdater {
 
     /**
      * Updates the player's client with the latest prompt received from the server.
-     * This method retrieves the prompt from the {@code MessageBean} object and, if not null,
+     * This method retrieves the prompt from the {@link MessageBean} object and, if not null,
      * saves it in the state variable of this class.
      */
     private void updateLastArrivedPrompt() {
@@ -328,7 +339,7 @@ public class ViewModelUpdater {
      * from the message bean.
      * This method retrieves the command registry from the message bean and, if not null,
      * saves it in the state variable of this class. When the update process is ended, this information
-     * is passed to the {@code TUIClientController} object associated with the player's client.
+     * is passed to the {@link it.polimi.ingsw.client.tui.TUIClientController} object associated with the player's client.
      */
     private void updateCommandRegistry() {
         arrivedCommandRegistry = messageBean.getCommandRegistry();

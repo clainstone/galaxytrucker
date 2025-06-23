@@ -11,6 +11,11 @@ import java.rmi.NotBoundException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+/**
+ * Manages the type of connection chosen by the user
+ *
+ * @Author Alessandro Palliccia
+ */
 public class NetworkManager {
 
     private final String serverIp;
@@ -22,12 +27,25 @@ public class NetworkManager {
 
     private NetworkTechnology networkTechnology;
 
+    /**
+     * class constructor initialize its parameters
+     * @param ip    host's adress
+     * @param port  port used for broadcast
+     * @param clientController  client
+     */
     public NetworkManager(String ip, int port, ClientController clientController) {
         this.serverIp = ip;
         this.serverPort = port;
         this.clientController = clientController;
     }
 
+    /**
+     * updates the networkTehcnology if asked, it updates the localRegistry for RMI and creates {@link ClientRMI}
+     * otherwise it would create {@link ClientSocket}
+     * @param networkTechnology
+     * @throws IOException
+     * @throws NotBoundException
+     */
     public void updateNetworkTechnology(NetworkTechnology networkTechnology) throws IOException, NotBoundException {
         this.networkTechnology = networkTechnology;
         if (networkTechnology == NetworkTechnology.RMI) {
@@ -43,6 +61,14 @@ public class NetworkManager {
 
     }
 
+    /**
+     * connects the user to the server based on his networkTechnology
+     *
+     * @param command connection command
+     * @throws IOException
+     * @throws NotBoundException
+     * @throws InterruptedException
+     */
     public void connect(InputCommand command) throws IOException, NotBoundException, InterruptedException {
         switch (networkTechnology) {
             case RMI -> clientRMI.connect(command);
@@ -50,13 +76,26 @@ public class NetworkManager {
         }
     }
 
+    /**
+     * reconnects the user only if it was disconnected before and its based on the NetworkTechnoly chosen right before the reconnection
+     * with {@link ClientRMI#reconnect(InputCommand)} or {@link ClientSocket#reconnect(InputCommand)}
+     * @param command
+     * @throws IOException
+     * @throws NotBoundException
+     */
     public void reconnect(InputCommand command) throws IOException, NotBoundException {
         switch (networkTechnology) {
             case RMI -> clientRMI.reconnect(command);
-            case SOCKET -> clientSocket.connect(command);
+            case SOCKET -> clientSocket.reconnect(command);
         }
     }
 
+    /**
+     * executes a general inputcommand sent by the user with {@link ClientRMI#execute(InputCommand)} or {@link ClientSocket#execute(InputCommand)}
+     * @param inputCommand 
+     * @throws IOException
+     * @throws NotBoundException
+     */
     public void execute(InputCommand inputCommand) throws IOException, NotBoundException {
         switch (networkTechnology) {
             case RMI -> clientRMI.execute(inputCommand);
@@ -64,6 +103,12 @@ public class NetworkManager {
         }
     }
 
+    /**
+     * disconnect the user from the server using {@link ClientRMI#disconnect(InputCommand)} or {@link ClientSocket#disconnect(InputCommand)}
+     * @param command
+     * @throws IOException
+     * @throws NotBoundException
+     */
     public void disconnect(InputCommand command) throws IOException, NotBoundException {
         switch (networkTechnology) {
             case RMI -> clientRMI.disconnect(command);

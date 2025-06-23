@@ -8,6 +8,8 @@ import it.polimi.ingsw.model.components.*;
 import java.util.ArrayList;
 
 /**
+ * it defines visit methods used for the Visitor Design Pattern
+ *
  * @author Daniele Panza
  */
 public class PrintVisitor {
@@ -51,6 +53,9 @@ public class PrintVisitor {
     private final String ALIEN = " A";
     private final String ASTRONAUT = " H";
 
+    /**
+     *
+     */
     public PrintVisitor() {
         attributes = new ArrayList<>();
         attributesBuilder = new StringBuilder();

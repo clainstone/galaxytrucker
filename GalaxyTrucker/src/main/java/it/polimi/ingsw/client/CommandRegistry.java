@@ -45,10 +45,19 @@ public class CommandRegistry implements Serializable {
         }
     }
 
+    /**
+     * associates a command with his name
+     * @param command
+     */
     public void addCommand(CommandDefinition command) {
         commandMap.put(command.getName(), command);
     }
 
+    /**
+     * getter CommandDefinition based on its name
+     * @param name
+     * @return
+     */
     public CommandDefinition getCommand(CommandName name) {
         return commandMap.get(name);
     }
@@ -57,6 +66,10 @@ public class CommandRegistry implements Serializable {
         return commandMap.containsKey(name);
     }
 
+    /**
+     * getter for commandMap, it returns an Array of CommandDefinition saved
+     * @return commandMap.values()
+     */
     public ArrayList<CommandDefinition> getCommands(){
         return new ArrayList<>(commandMap.values());
     }

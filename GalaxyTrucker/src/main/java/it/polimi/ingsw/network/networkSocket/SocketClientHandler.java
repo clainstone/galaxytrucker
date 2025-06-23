@@ -7,6 +7,8 @@ import it.polimi.ingsw.client.CommandName;
 
 import java.io.*;
 
+import static it.polimi.ingsw.lobby.Lobby.logger;
+
 
 public class SocketClientHandler {
     private String nickname;
@@ -47,12 +49,12 @@ public class SocketClientHandler {
 
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
-                serverSocket.setPlayersMap(nickname, this);
+                //serverSocket.setPlayersMap(nickname, this);
                 serverSocket.connect(command, this);
             }
         } else if (command.getCommand().equals(CommandName.RECONN)) {
             synchronized (serverSocket) {
-                serverSocket.setPlayersMap(nickname, this);
+                //serverSocket.setPlayersMap(nickname, this);
                 server.getSocketServer().reconnect(command, this);
             }
         }
@@ -65,9 +67,19 @@ public class SocketClientHandler {
             } catch (ClassNotFoundException e) {
                 throw new RuntimeException(e);
             }
+            nickname = command1.getSender();
             switch (command1.getCommand()){
+                case CommandName.RECONN:
+                    synchronized (serverSocket) {
+                        server.getSocketServer().reconnect(command1, this);
+                    }
+                    break;
+                case CommandName.CONN:
+                    synchronized (serverSocket) {
+                        serverSocket.connect(command1, this);
+                    }
+                    break;
                 case CommandName.DIS:
-                    System.out.println("DIS");
                     server.getSocketServer().disconnect(command1);
                     break;
                 default:
@@ -82,7 +94,6 @@ public class SocketClientHandler {
          * For example, if a player crashes when he is participating in an active game, the controller activates
          * the "automatic mode" for that player.
          */
-
         InputCommand inputCommand = new InputCommand();
         inputCommand.setSender(nickname);
         inputCommand.setCommand(CommandName.DIS);
@@ -104,5 +115,9 @@ public class SocketClientHandler {
      */
     public void updateViewModel(MessageBean messageBean) throws IOException {
         writer.writeObject(messageBean);
+    }
+
+    public String getNickname() {
+        return nickname;
     }
 }

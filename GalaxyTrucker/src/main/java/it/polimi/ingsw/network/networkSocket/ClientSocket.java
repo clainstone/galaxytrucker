@@ -48,6 +48,16 @@ public class ClientSocket implements VirtualViewSocket {
         this.writer = new ObjectOutputStream(socket.getOutputStream());
         this.receiver = new ObjectInputStream(socket.getInputStream());
         executor = Executors.newSingleThreadExecutor();
+        Thread T = new Thread(() -> {
+            try {
+                listen();
+            } catch (ClassNotFoundException e){
+                System.out.println("Class not found");
+            }catch (IOException e){
+                System.out.println("IO exception");
+            }
+        });
+        T.start();
     }
 
     /**
@@ -58,16 +68,12 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
     public void connect(InputCommand command) throws IOException {
+        nickname = command.getSender();
+        execute(command);
+    }
 
-        Thread T = new Thread(() -> {
-            try {
-                listen();
-            } catch (ClassNotFoundException | IOException e) {
-                System.out.println("Disconnesso dal gioco");
-            }
-        });
-        T.start();
-        //listen();
+    public void reconnect(InputCommand command) throws IOException {
+        nickname = command.getSender();
         execute(command);
     }
 
@@ -78,6 +84,7 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
+        command.setSender(nickname);
         execute(command);
 //        socket.close();
 //        writer.close();
@@ -102,6 +109,7 @@ public class ClientSocket implements VirtualViewSocket {
      */
     @Override
     public void execute(InputCommand command) throws IOException {
+        command.setSender(nickname);
         writer.writeObject(command);
     }
 
@@ -115,12 +123,14 @@ public class ClientSocket implements VirtualViewSocket {
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
-
+            /*
             if (serverResponse.getPoison() != null && serverResponse.getPoison() || serverResponse.getDisconnect() != null && serverResponse.getDisconnect()) {
                 socket.close();
                 writer.close();
                 receiver.close();
             }
+
+             */
             updateViewModel(serverResponse);
         }
     }
