@@ -195,6 +195,14 @@ public class GameController implements Controller {
     }
 
     /**
+     * Utils for testing Controller
+     * @param game
+     */
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    /**
      * Retrieves the {@link PlayerFiniteStateMachine} instance associated with the specified player.
      *
      * @param player the {@link Player} instance for which the finite state machine is to be retrieved
