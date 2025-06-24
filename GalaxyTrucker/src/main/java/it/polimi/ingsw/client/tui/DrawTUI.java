@@ -649,7 +649,7 @@ public class DrawTUI {
 
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their info about credits, firepower and enginepower.
-     * It also includes a box containing the booked {@link ShipComponent}s, if there are any, while building the ship, and the destroyed <code>ShipComponent</code>s, if there are any, during the rest of the game.
+     * It also includes a box containing the booked {@link ShipComponent}s, if there are any, while building the ship, and the discarded <code>ShipComponent</code>s, if there are any, during the rest of the game.
      * If the <code>attributes</code> argument is empty or null, it displays the ship and info of the <code>Player</code> who called this method.
      *
      * @param attributes the nickname of the <code>Player</code> whose ship and info needs to be represented.
@@ -1402,11 +1402,11 @@ public class DrawTUI {
             }
 
             if(tilesToBeDrawn == null) {
-                throw new RuntimeException("Player not found when looking for player's ship's booked/discarded tiles");
+                throw new RuntimeException("Player not found when looking for player's ship's booked/destroyed tiles");
             }
 
             if (tilesToBeDrawn.isEmpty()) {
-                return "the pile is currently empty";
+                return "  the pile is currently empty";
             } else {
                 int numOfTiles = tilesToBeDrawn.size();
                 int currentTile = 0;
@@ -1424,13 +1424,13 @@ public class DrawTUI {
                             }
                             tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(currentTile);
+                            int numberLength = getIntLength(currentTile+1);
                             int totalSpace = tileSize - numberLength;
 
                             for (int j = 0; j < totalSpace / 2; j++) {
                                 tmpOutput.append(SPACE);
                             }
-                            tmpOutput.append(currentTile);
+                            tmpOutput.append(currentTile+1);
                             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                                 tmpOutput.append(SPACE);
                             }
@@ -1458,13 +1458,13 @@ public class DrawTUI {
                             }
                             tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(currentTile);
+                            int numberLength = getIntLength(currentTile+1);
                             int totalSpace = tileSize - numberLength;
 
                             for (int j = 0; j < totalSpace / 2; j++) {
                                 tmpOutput.append(SPACE);
                             }
-                            tmpOutput.append(currentTile);
+                            tmpOutput.append(currentTile+1);
                             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                                 tmpOutput.append(SPACE);
                             }
@@ -1483,7 +1483,7 @@ public class DrawTUI {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("Error in printing booked/discarded tiles");
+            throw new RuntimeException("Error in printing booked/destroyed tiles");
         }
     }
 
