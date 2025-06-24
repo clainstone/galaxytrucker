@@ -1275,9 +1275,10 @@ public class DrawTUI {
 
     /**
      * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}s, if there are any present.
+     * The tiles are draw in rows of maximum 5 at a time.
      *
      * @param attributes not used
-     * @return a singular String, representing the desired <code>ShipComponents</code>
+     * @return a singular String, representing the desired <code>ShipComponent</code>s
      * @author Daniele Panza
      */
     String printUncoveredTiles(String attributes) {
@@ -1373,9 +1374,12 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the {@link ShipComponent}s booked by the specified player, if there are any.
-     * @param playerName
-     * @return
+     * Creates a visual representation (in text form) of the {@link ShipComponent}s booked by the specified {@link Player}, if there are any,
+     * or the <code>Player</code>'s <code>ShipComponent</code>s that have been destroyed.
+     * The tiles are draw in rows of maximum 5 at a time.
+     *
+     * @param playerName the nickname of the <code>Player</code> whose booked or destroyed <code>ShipComponent</code> need to be drawn
+     * @return a singular <code>String</code>, representing the desired <code>ShipComponent</code>s
      */
     private String printDestroyedOrBookedTiles(String playerName) {
         //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
@@ -3440,7 +3444,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s credits, and returns them.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose credits need to be returned
      * @return the <code>Player</code>'s credits, as an <code>int</code>
      * @author Daniele Panza
      */
@@ -3469,7 +3473,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's engine power, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose engine power needs to be returned
      * @return the <code>Player</code>'s ship's engine power, as a <code>double</code>
      * @author Daniele Panza
      */
@@ -3498,7 +3502,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's firepower, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose firepower needs to be returned
      * @return the <code>Player</code>'s ship's firepower, as a <code>double</code>
      * @author Daniele Panza
      */
