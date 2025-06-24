@@ -763,10 +763,10 @@ public class PrintVisitor {
                 Alien alien = (Alien) shipComponent.getCrewMembers().getFirst();
                 switch (alien.getColor()) {
                     case PURPLE:
-                        attributesBuilder.append(PURPLE_BACKGROUND + ALIEN + RESET);
+                        attributesBuilder.append(PURPLE + ALIEN + RESET);
                         break;
                     case BROWN:
-                        attributesBuilder.append(YELLOW_BACKGROUND + ALIEN + RESET);
+                        attributesBuilder.append(YELLOW + ALIEN + RESET);
                         break;
                 }
                 attributes.add(attributesBuilder.toString());
