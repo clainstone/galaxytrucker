@@ -4,6 +4,7 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
@@ -36,7 +37,7 @@ public class BuildingShipFixStateTest {
 
     @BeforeEach
     void setup() throws Exception {
-        player  = TestUtils.createPlayer("Player1");
+        player = TestUtils.createPlayer("Player1");
         player.setPlayerIsOnline(true);
         player2 = TestUtils.createPlayer("Player2");
         player2.setPlayerIsOnline(false);
@@ -49,35 +50,50 @@ public class BuildingShipFixStateTest {
         player2.setShip(TestUtils.loadShipFromJson("shipGrid/valid_ship/valid_ship.json"));
 
         controller = TestUtils.createFakeGameController(game);
-        fsm  = spy(new PlayerFiniteStateMachine(player,  game, controller));
+        fsm = spy(new PlayerFiniteStateMachine(player, game, controller));
         fsm2 = spy(new PlayerFiniteStateMachine(player2, game, controller));
-        state  = new BuildingShipFixState(game, fsm,  PlayerStateName.BUILDING_SHIP_FIX);
+        state = new BuildingShipFixState(game, fsm, PlayerStateName.BUILDING_SHIP_FIX);
         state2 = new BuildingShipFixState(game, fsm2, PlayerStateName.BUILDING_SHIP_FIX);
-        fsm .setCurrentState(state);
+        fsm.setCurrentState(state);
         fsm2.setCurrentState(state2);
     }
 
     @Test
-    void automaticAction_offline_clearsShipAddsToDiscardMarksLostAndEndsTurn() {
+    void checkShip_validShip_transitionsToEmptyHand() throws Exception {
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.CS, "");
+        state.acceptMessage(cmd);
+        verify(fsm).transition(PlayerStateName.POPULATING_SHIP);
     }
 
     @Test
-    void checkShip_validShip_transitionsToEmptyHand() {
+    void checkShip_invalidShip_sendsErrorAndStaysInFix() throws Exception {
+        Ship invalid = TestUtils.loadShipFromJson("shipGrid/cannon/cannon_blocked_north.json");
+        player.setShip(invalid);
+
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.CS, "");
+        state.acceptMessage(cmd);
+        verify(fsm).transition(PlayerStateName.BUILDING_SHIP_FIX);
     }
 
     @Test
-    void checkShip_invalidShip_sendsErrorAndStaysInFix() {
+    void deleteComponent_validCoordinates_removesComponentAndTransitionsToEmptyHand() throws Exception {
+        Coordinates coord = new Coordinates(2, 3);
+        ShipComponent toRemove = player.getShip().getComponentAt(coord);
+        assertNotNull(toRemove);
+
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.RM, "6", "8");
+        state.acceptMessage(cmd);
+
+        assertThrows(EmptyCoordinatesException.class, () -> player.getShip().getComponentAt(coord));
+        assertTrue(player.getShip().getShipDiscart().getComponents().contains(toRemove));
+        verify(fsm, never()).transition(any());
     }
 
     @Test
-    void deleteComponent_validCoordinates_removesComponentAndTransitionsToEmptyHand() {
+    void deleteComponent_invalidCoordinates_sendsErrorNoTransition() throws Exception {
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.RM, "0", "0");
+        state.acceptMessage(cmd);
+        verify(fsm, never()).transition(any());
     }
 
-    @Test
-    void deleteComponent_invalidCoordinates_sendsErrorNoTransition() {
-    }
-
-    @Test
-    void debugGoToEmptyHand_customMode_transitionsToEmptyHand() {
-    }
 }
