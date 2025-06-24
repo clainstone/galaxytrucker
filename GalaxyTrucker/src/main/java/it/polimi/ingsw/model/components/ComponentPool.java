@@ -28,13 +28,9 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
-    private static final HashMap<String, ShipComponent> allTilesMap = new HashMap<>();
-    //Used to build ships faster
-    private final boolean CUSTOM_MODE = true;
+    private final boolean CUSTOM_MODE = false;
     private ArrayList<ShipComponent> coveredTiles;
-    private ArrayList<ShipComponent> uncoveredTiles;
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
-    private ArrayList<ShipComponent> allTiles;
     private transient ArrayList<ShipComponent> starterCabins;
 
     /**
@@ -46,18 +42,11 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             logger.warn("The following components will be added to the pool of uncovered tiles:");
             logger.warn("If you are not debugging disable this in the ComponentPool class");
         }
-
         createComponents();
     }
 
-    public ComponentPool() {
-    }
+    public ComponentPool() {}
 
-    public static ShipComponent getTileFromAllTiles(String id) {
-        ShipComponent component = allTilesMap.get(id);
-        if (component != null) return component;
-        else throw new RuntimeException("There are not enough covered tiles to uncover");
-    }
 
     @Override
     public ComponentPool clone() {
@@ -78,14 +67,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
                         .collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
             } else {
                 clone.uncoveredTilesMap = null;
-            }
-
-            if (this.allTiles != null) {
-                clone.allTiles = this.allTiles.stream()
-                        .map(ShipComponent::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.allTiles = null;
             }
 
             if (this.starterCabins != null) {
@@ -136,11 +117,9 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         }
         if (!CUSTOM_MODE) {
             coveredTiles = tmp;
-            coveredTiles.forEach(c -> allTilesMap.put(c.getId(), c));
         } else {
             coveredTiles = new ArrayList<>();
             tmp.forEach(c -> uncoveredTilesMap.put(c.getId(), c));
-            tmp.forEach(c -> allTilesMap.put(c.getId(), c));
         }
 
         //Creates starting cabins loading them form resources
@@ -150,8 +129,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-
-
     }
 
     /**

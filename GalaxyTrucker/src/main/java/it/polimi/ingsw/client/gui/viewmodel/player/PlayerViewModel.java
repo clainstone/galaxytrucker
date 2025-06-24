@@ -133,15 +133,15 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         this.acceptedReward.set(model.getAcceptedReward());
 
         // Update nested ViewModels
-        this.ship.get().updateFromModel(model.getShip());
         this.playerHand.get().updateFromModel(model.getPlayerHand());
+        this.ship.get().updateFromModel(model.getShip());
         this.scoreBoard.get().updateFromModel(model.getScoreBoard());
 
 
         // Update lastPlacedComponent (ShipComponentViewModel)
         if (model.getLastPlacedComponent() != null) {
             // Use the static ComponentPoolViewModel's method to get/update the ShipComponentViewModel
-            ShipComponentViewModel lastPlacedVm = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(model.getLastPlacedComponent());
+            ShipComponentViewModel lastPlacedVm = ComponentPoolViewModel.getInstance().getViewModel(model.getLastPlacedComponent());
             this.lastPlacedComponent.set(lastPlacedVm);
         } else {
             this.lastPlacedComponent.set(null);
@@ -151,6 +151,12 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         if (model.getGoodsToLoad() != null) updateObservableList(this.goodsToLoad, model.getGoodsToLoad());
         if (model.getMostValuableGoods() != null)
             updateObservableList(this.mostValuableGoods, model.getMostValuableGoods());
+    }
+
+    public void updateTilesRegistry(Player player){
+        ComponentPoolViewModel.getInstance().updateComponent(player.getLastPlacedComponent());
+        playerHand.get().updateTilesRegistry(player.getPlayerHand());
+        ship.get().updateTilesRegistry(player.getShip());
     }
 
     /**

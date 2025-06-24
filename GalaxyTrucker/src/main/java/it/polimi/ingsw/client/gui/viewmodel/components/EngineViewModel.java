@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.EngineView;
 import it.polimi.ingsw.model.components.Engine;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.BooleanProperty;
@@ -29,4 +30,11 @@ public class EngineViewModel extends ShipComponentViewModel {
         this.isDouble.set(engineModel.isDouble());
         this.isActive.set(engineModel.getIsActive());
     }
+
+    @Override
+    public EngineView getView(){
+        return new EngineView(this);
+    }
+
+
 }

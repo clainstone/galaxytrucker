@@ -32,7 +32,7 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
     public void updateFromModel(PlayerHand model) {
         if (model.getCurrentTile().isPresent()) {
             ShipComponent modelTile = model.getCurrentTile().get();
-            ShipComponentViewModel tileVm = ComponentPoolViewModel.getInstance().getAndUpdateViewModel(modelTile);
+            ShipComponentViewModel tileVm = ComponentPoolViewModel.getInstance().getViewModel(modelTile);
             currentTile.set(tileVm);
         } else {
             currentTile.set(null);
@@ -47,6 +47,13 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
         } else {
             // Clear the watched deck if none is present
             watchedSmallDeck.set(null);
+        }
+    }
+
+    public void updateTilesRegistry(PlayerHand playerHand){
+        if(playerHand.getCurrentTile().isPresent()){
+            ShipComponent currentTile = playerHand.getCurrentTile().get();
+            ComponentPoolViewModel.getInstance().updateComponent(currentTile);
         }
     }
 

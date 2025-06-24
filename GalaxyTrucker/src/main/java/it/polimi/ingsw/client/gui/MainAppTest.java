@@ -19,12 +19,12 @@ public class MainAppTest extends Application {
     public void start(Stage primaryStage) {
 
         /*
-        AlienView firstAlien = new AlienView(AlienColor.PURPLE);
+        AlienModuleView firstAlien = new AlienModuleView(AlienColor.PURPLE);
         firstAlien.setLayoutX(150);
         firstAlien.setLayoutY(150);
         root.getChildren().addAll(firstAlien);
 
-        AlienView secondAlien = new AlienView(AlienColor.BROWN);
+        AlienModuleView secondAlien = new AlienModuleView(AlienColor.BROWN);
         secondAlien.setLayoutX(300);
         secondAlien.setLayoutY(150);
         root.getChildren().addAll(secondAlien);

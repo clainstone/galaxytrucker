@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.gui.viewmodel.ship;
 
 import it.polimi.ingsw.model.Ship.Ship;
+import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.Ship.ShipError;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import javafx.beans.property.ListProperty;
@@ -19,9 +20,7 @@ public class ShipViewModel implements ViewModelUpdatableFromPOJO<Ship> {
     private final ListProperty<ShipError> observableErrors = new SimpleListProperty<>(FXCollections.observableArrayList());
 
 
-    public ShipViewModel() {
-
-    }
+    public ShipViewModel() {}
 
     public ObservableObjectValue<ShipGridViewModel> observableGridProperty() {
         return observableGrid;
@@ -37,9 +36,16 @@ public class ShipViewModel implements ViewModelUpdatableFromPOJO<Ship> {
 
     @Override
     public void updateFromModel(Ship pojo) {
-        observableGrid.get().updateFromModel(pojo.getShipGrid());
         observableDiscard.get().updateFromModel(pojo.getShipDiscart());
+        observableGrid.get().updateFromModel(pojo.getShipGrid());
+
         updateObservableList(observableErrors, pojo.getErrorList());
+    }
+
+
+    public void updateTilesRegistry(Ship ship){
+        observableDiscard.get().updateTilesRegistry(ship.getShipDiscart());
+        observableGrid.get().updateTilesRegistry(ship.getShipGrid());
     }
 
     private void updateObservableList(ObservableList<ShipError> observableList, ArrayList<ShipError> modelList) {

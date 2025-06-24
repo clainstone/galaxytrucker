@@ -21,6 +21,11 @@ public class LocalModel {
         return instance;
     }
 
+    public void reset() {
+        game = null;
+        eventRegistry = new EventRegistry();
+    }
+
     public Game getGame() {
         return game;
     }

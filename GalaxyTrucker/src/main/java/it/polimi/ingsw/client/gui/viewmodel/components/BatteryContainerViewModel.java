@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.BatteryContainerView;
 import it.polimi.ingsw.model.components.Battery;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.IntegerProperty;
@@ -32,4 +33,12 @@ public class BatteryContainerViewModel extends ShipComponentViewModel {
         this.maxCharge.set(batteryModel.getMaxCharge());
         this.currentCharge.set(batteryModel.getCurrentCharge());
     }
+
+    @Override
+    public BatteryContainerView getView(){
+        return new BatteryContainerView(this);
+    }
+
+
+
 }

@@ -1,16 +1,20 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.ShipComponentView;
 import it.polimi.ingsw.model.components.ComponentPool;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class ComponentPoolViewModel  {
+    private static final Logger logger = LogManager.getLogger(ComponentPoolViewModel.class);
     private static ComponentPoolViewModel instance;
 
     private final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
@@ -38,7 +42,22 @@ public class ComponentPoolViewModel  {
         return instance;
     }
 
+    public ShipComponentView getViewById(String id){
+        ShipComponentViewModel vm = componentViewModelRegistry.get(id);
+        if(vm!=null){
+            return vm.getView();
+        }
+        return null;
+    }
+
+    public ShipComponentViewModel getViewModelById(String id){
+        return componentViewModelRegistry.get(id);
+    }
+
     public void updateFromModel(ComponentPool model) {
+
+        //Update componets registry
+        //updateComponentRegistry(model);
 
         // Update the covered tiles
         updateObservableList(coveredTiles, model.getCoveredTiles());
@@ -72,7 +91,7 @@ public class ComponentPoolViewModel  {
         if (modelList != null) {
             for (ShipComponent model : modelList) {
                 if (model.getId() != null) { // Ensure the model has an ID for proper lookup
-                    ShipComponentViewModel vm = getAndUpdateViewModel(model);
+                    ShipComponentViewModel vm = getViewModel(model);
                     newViewModels.add(vm);
                 }
             }
@@ -84,18 +103,18 @@ public class ComponentPoolViewModel  {
 
     /**
      * Retrieves an existing ShipComponentViewModel from the registry.
-     * It then updates the LocalModel's properties from the model.
-     *
+
      * @param model The ShipComponent model for which to get or create a LocalModel.
      * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
      */
-    public ShipComponentViewModel getAndUpdateViewModel(ShipComponent model) {
+    public ShipComponentViewModel getViewModel(ShipComponent model) {
         String id = model.getId();
         ShipComponentViewModel vm = componentViewModelRegistry.get(id);
-
-        // Always update the LocalModel's properties from the current model state
-        vm.updateFromModel(model);
         return vm;
+    }
+
+    public void updateComponent(ShipComponent component){
+       if(component!=null) componentViewModelRegistry.get(component.getId()).updateFromModel(component);
     }
 
     /**
@@ -103,7 +122,7 @@ public class ComponentPoolViewModel  {
      */
     public void initializeMappings() {
         final String basePath = "/graphic/tiles";
-        final String prefix = "GT-new_tiles_16_for web";
+        final String prefix = "/GT-new_tiles_16_for web";
         final String suffix = ".jpg";
         final int maxTiles = 156;
 

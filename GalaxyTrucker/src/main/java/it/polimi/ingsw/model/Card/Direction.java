@@ -59,6 +59,15 @@ public enum Direction implements Serializable {
         };
     }
 
+    public Direction opposite() {
+        return switch (this) {
+            case TOP -> BOTTOM;
+            case BOTTOM -> TOP;
+            case LEFT -> RIGHT;
+            case RIGHT -> LEFT;
+        };
+    }
+
     abstract Direction rotateClockwise();
 
     abstract Direction rotateCounterClockwise();

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.CargoBayView;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.CargoBay;
 import it.polimi.ingsw.model.components.CargoHoldType;
@@ -40,4 +41,10 @@ public class CargoBayViewModel extends ShipComponentViewModel {
             this.goods.addAll(cargoBayModel.getGoods());
         }
     }
+
+    @Override
+    public CargoBayView getView(){
+        return new CargoBayView(this);
+    }
+
 }

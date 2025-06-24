@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.ShieldView;
 import it.polimi.ingsw.model.Card.Direction;
 import it.polimi.ingsw.model.components.Shield;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -36,4 +37,10 @@ public class ShieldViewModel extends ShipComponentViewModel {
             this.protectedDirections.addAll(shieldModel.getProtectedDirections());
         }
     }
+
+    @Override
+    public ShieldView getView(){
+        return new ShieldView(this);
+    }
+
 }

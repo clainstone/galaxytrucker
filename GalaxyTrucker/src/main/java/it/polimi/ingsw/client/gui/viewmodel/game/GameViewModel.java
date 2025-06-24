@@ -4,6 +4,7 @@ package it.polimi.ingsw.client.gui.viewmodel.game;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.ship.ShipViewModel;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import javafx.beans.property.BooleanProperty;
@@ -14,18 +15,13 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-
 public class GameViewModel {
-
-
     private static final Logger logger  = LogManager.getLogger();
     private static GameViewModel instance;
-
     private final ListProperty<PlayerViewModel> activePlayerList = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<PlayerViewModel> defeatedPlayersList = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final BooleanProperty isTrial = new SimpleBooleanProperty();
@@ -53,7 +49,6 @@ public class GameViewModel {
         activePlayerList.clear();
         defeatedPlayersList.clear();
         isTrial.set(false);
-        playerViewModelRegistry.clear();
         FlightBoardViewModel.getInstance().reset();
         GameContextBeanViewModel.getInstance().reset();
         instance=null;
@@ -79,6 +74,9 @@ public class GameViewModel {
     public void updateFromModel(Game model) {
 
         if(model!=null) {
+
+            updateTilesRegistry(model);
+
             //Update direct properties
             isTrial.set(model.getIsTrial());
 
@@ -89,6 +87,19 @@ public class GameViewModel {
             // Update lists of PlayerViewModels
             updatePlayerList(activePlayerList, model.getActivePlayerList());
             updatePlayerList(defeatedPlayersList, model.getDefeatedPlayersList());
+        }
+    }
+
+    private void updateTilesRegistry(Game model){
+        for(PlayerViewModel playerViewModel : activePlayerList.get()){
+            if(playerViewModel!=null){
+                playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
+            }
+        }
+        for(PlayerViewModel playerViewModel : defeatedPlayersList.get()){
+            if(playerViewModel!=null){
+                playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
+            }
         }
     }
 
@@ -128,7 +139,6 @@ public class GameViewModel {
         if (vm == null) {
             vm = new PlayerViewModel();
             playerViewModelRegistry.put(nickname, vm);
-            logger.debug("Added player: " +nickname );
         }
         // Always update the LocalModel's properties
         vm.updateFromModel(model);
@@ -137,5 +147,17 @@ public class GameViewModel {
 
     public PlayerViewModel getPlayerViewModel(String nickname){
         return playerViewModelRegistry.get(nickname);
+    }
+
+    public ShipViewModel getShipViewModel(String nickname){
+        PlayerViewModel playerViewModel = playerViewModelRegistry.get(nickname);
+        if(playerViewModel!=null){
+            return playerViewModel.shipProperty().get();
+        }
+        return null;
+    }
+
+    public ArrayList<String> getAllPlayersNick(){
+       return new ArrayList<>(playerViewModelRegistry.keySet());
     }
 }

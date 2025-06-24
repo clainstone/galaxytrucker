@@ -1,5 +1,7 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.panes.component.AlienModuleView;
+import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.AlienModule;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -25,5 +27,11 @@ public class AlienModuleViewModel extends ShipComponentViewModel {
 
         AlienModule alienModule = (AlienModule) model;
         this.color.set(alienModule.getColor());
+    }
+
+
+    @Override
+    public AlienModuleView getView(){
+        return new AlienModuleView(this);
     }
 }

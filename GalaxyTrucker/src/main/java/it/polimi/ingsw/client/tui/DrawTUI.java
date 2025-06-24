@@ -649,6 +649,7 @@ public class DrawTUI {
 
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their info about credits, firepower and enginepower.
+     * It also includes a box containing the booked {@link ShipComponent}s, if there are any, while building the ship, and the discarded <code>ShipComponent</code>s, if there are any, during the rest of the game.
      * If the <code>attributes</code> argument is empty or null, it displays the ship and info of the <code>Player</code> who called this method.
      *
      * @param attributes the nickname of the <code>Player</code> whose ship and info needs to be represented.
@@ -681,6 +682,11 @@ public class DrawTUI {
             output.append("Player's EnginePower: ").append(playerEnginePower);
             output.append(NEWLINE);
 
+            output.append(SPACE + SPACE);
+            output.append("Player's discard/booking pile:").append(NEWLINE);
+            output.append(printDestroyedOrBookedTiles(attributes));
+            output.append(NEWLINE);
+
             return output.toString();
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
@@ -693,12 +699,12 @@ public class DrawTUI {
      * @return a singular <code>String</code>, representing the <code>Card</code> currently being played, if a card is being played, or an empty <code>String</code> otherwise
      * @author Daniele Panza
      */
-    String printCurrentCardControlled (String attributes) {
+    String printCurrentCardControlled(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             StringBuilder builder = new StringBuilder();
             ArrayList<String> currentCard = transformStringToArray(printCurrentCard(null));
 
-            if(currentCard.size() != 1) {
+            if (currentCard.size() != 1) {
                 for (int j = 0; j < currentCard.size(); j++) {
                     builder.append(currentCard.get(j));
                     builder.append(NEWLINE);
@@ -1269,10 +1275,11 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}, if there are any present.
+     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}s, if there are any present.
+     * The tiles are draw in rows of maximum 5 at a time.
      *
      * @param attributes not used
-     * @return a singular String, representing the desired <code>ShipComponents</code>
+     * @return a singular String, representing the desired <code>ShipComponent</code>s
      * @author Daniele Panza
      */
     String printUncoveredTiles(String attributes) {
@@ -1368,7 +1375,121 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game}.
+     * Creates a visual representation (in text form) of the {@link ShipComponent}s booked by the specified {@link Player}, if there are any,
+     * or the <code>Player</code>'s <code>ShipComponent</code>s that have been destroyed.
+     * The tiles are draw in rows of maximum 5 at a time.
+     *
+     * @param playerName the nickname of the <code>Player</code> whose booked or destroyed <code>ShipComponent</code> need to be drawn
+     * @return a singular <code>String</code>, representing the desired <code>ShipComponent</code>s
+     */
+    private String printDestroyedOrBookedTiles(String playerName) {
+        //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
+        //bisogna controllare se il booked component viene salvato in maniera diversa
+        try {
+            StringBuilder[] output = new StringBuilder[5];
+            StringBuilder finalOutput = new StringBuilder();
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            ArrayList<ShipComponent> tilesToBeDrawn = null;
+
+            if (playerName == null || playerName.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            }
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    tilesToBeDrawn = player.getShip().getShipDiscart().getComponents();
+                }
+            }
+
+            if(tilesToBeDrawn == null) {
+                throw new RuntimeException("Player not found when looking for player's ship's booked/destroyed tiles");
+            }
+
+            if (tilesToBeDrawn.isEmpty()) {
+                return "  the pile is currently empty";
+            } else {
+                int numOfTiles = tilesToBeDrawn.size();
+                int currentTile = 0;
+                int tileSize = 23; //larghezza di una singola tile, come pensata e disegnata dal metodo printComponent()
+
+                while (currentTile < numOfTiles) {
+                    if ((numOfTiles - currentTile) > 5) {
+                        //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                        for (int i = 0; i < 5; i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+
+                            for (int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile+1);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile+1);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    } else {
+                        //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                        for (int i = 0; i < 5; i++) {
+                            output[i] = null;
+                        }
+
+                        int numOfRemainingTiles = numOfTiles - currentTile;
+                        for (int i = 0; i < numOfRemainingTiles; i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+
+                            for (int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile+1);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile+1);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    }
+                }
+
+                return finalOutput.toString();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing booked/destroyed tiles");
+        }
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game},
+     * and a line of info about the number of <code>Card</code>s present in the <code>Deck</code>.
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>Card</code>'s back
@@ -1378,6 +1499,7 @@ public class DrawTUI {
         try {
             Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
             Card topCard;
+            StringBuilder output = new StringBuilder();
 
             if (deckToBeShown.getCards() != null && !deckToBeShown.getCards().isEmpty()) {
                 topCard = deckToBeShown.getCards().getFirst();
@@ -1387,26 +1509,35 @@ public class DrawTUI {
 
             switch (topCard.getLevel()) {
                 case ONE:
-                    return " _______________ " + NEWLINE +
-                            "/               \\" + NEWLINE +
-                            "|     _____     |" + NEWLINE +
-                            "|      | |      |" + NEWLINE +
-                            "|      | |      |" + NEWLINE +
-                            "|     _|_|_     |" + NEWLINE +
-                            "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE;
+                    output.append(
+                            " _______________ " + NEWLINE +
+                                    "/               \\" + NEWLINE +
+                                    "|     _____     |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|     _|_|_     |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
+                    break;
                 case TWO:
-                    return " _______________ " + NEWLINE +
-                            "/               \\" + NEWLINE +
-                            "|  _____ _____  |" + NEWLINE +
-                            "|   | |   | |   |" + NEWLINE +
-                            "|   | |   | |   |" + NEWLINE +
-                            "|  _|_|_ _|_|_  |" + NEWLINE +
-                            "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE;
+                    output.append(
+                            " _______________ " + NEWLINE +
+                                    "/               \\" + NEWLINE +
+                                    "|  _____ _____  |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|  _|_|_ _|_|_  |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
+                    break;
                 default:
                     throw new RuntimeException("Unexpected card level");
             }
+
+            output.append("Cards in the deck: ");
+            output.append(printDeckInfo(null));
+
+            return output.toString();
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing deckTop");
@@ -1431,6 +1562,36 @@ public class DrawTUI {
         |               |
         \_______________/
          */
+    }
+
+    /**
+     * Calculates the number of remaining {@link Card}s in the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game} and returns this info,
+     * alongside the number of total cards available in the <code>Deck</code>.
+     *
+     * @param attributes not used
+     * @return a <code>String</code> with the info of remaining <code>Card</code>s and total <code>Card</code>s displayed as a ratio
+     */
+    private String printDeckInfo(String attributes) {
+        try {
+            Deck deck = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
+            int currentNumOfCards = deck.getCards().size();
+            int maxNumOfCards;
+            StringBuilder output = new StringBuilder();
+
+            if (LocalModel.getInstance().getGame().getFlightBoard().getIsTrialRunFlightBoard()) {
+                maxNumOfCards = 8;
+            } else {
+                maxNumOfCards = 12;
+            }
+
+            output.append(maxNumOfCards).append("/").append(currentNumOfCards);
+            output.append(NEWLINE);
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing deckInfo");
+        }
     }
 
     /**
@@ -3384,19 +3545,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s credits, and returns them.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose credits need to be returned
      * @return the <code>Player</code>'s credits, as an <code>int</code>
      * @author Daniele Panza
      */
-    private int getPlayerCredits(String attributes) {
+    private int getPlayerCredits(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {
@@ -3416,19 +3574,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's engine power, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose engine power needs to be returned
      * @return the <code>Player</code>'s ship's engine power, as a <code>double</code>
      * @author Daniele Panza
      */
-    private double getPlayerEnginePower(String attributes) {
+    private double getPlayerEnginePower(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {
@@ -3448,19 +3603,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's firepower, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose firepower needs to be returned
      * @return the <code>Player</code>'s ship's firepower, as a <code>double</code>
      * @author Daniele Panza
      */
-    private double getPlayerFirePower(String attributes) {
+    private double getPlayerFirePower(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {

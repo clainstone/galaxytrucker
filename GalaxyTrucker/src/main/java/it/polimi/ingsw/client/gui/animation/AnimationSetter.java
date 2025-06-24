@@ -86,6 +86,19 @@ public class AnimationSetter {
         fadeIn.play();
     }
 
+    public static FadeTransition getFadeInTransition(Node node, double duration) {
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(duration), node);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        return fadeIn;
+    }
+
+    public static FadeTransition getFadeOutTransition(Node node, double duration) {
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(duration), node);
+        fadeOut.setFromValue(1);
+        fadeOut.setToValue(0);
+        return fadeOut;
+    }
 
 }
 

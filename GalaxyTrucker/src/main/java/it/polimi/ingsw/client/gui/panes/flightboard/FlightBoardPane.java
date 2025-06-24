@@ -42,11 +42,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-public class FlightBoardPane extends StackPane implements DynamicPane, Disposable {
+public class FlightBoardPane extends StackPane implements Disposable {
 
     private static final Logger logger = LogManager.getLogger(FlightBoardPane.class);
-
-
     private static final double LAYER_SCALING_PERCENTAGE = 0.7;
 
     private final StackPane masterPane = new StackPane();
@@ -75,14 +73,11 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         //this.setMinSize(1270, 720);
         //this.setPrefSize(1270, 720);
         //this.setMaxSize(1920, 1080);
-
         this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
         this.maxHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
-
-
-        setupWallpaper();
+        //setupWallpaper();
         setUpFlightRouteImage();
         setUpFlightRouteOverlay();
         setUpStartingRocketPanes();
@@ -94,12 +89,7 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         createStartButton();
         createTimerPositionPanes();
         createGameLogPane();
-
         this.getChildren().add(masterPane);
-
-        //TODO
-        //this.getChildren().add(gameInfoPane);
-
     }
 
     private void setupWallpaper() {
@@ -123,7 +113,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         flightRouteImageView.translateXProperty().bind(flightRouteOverlay.translateXProperty());
         flightRouteImageView.translateYProperty().bind(flightRouteOverlay.translateYProperty());
 
-        //flightRouteImageView.setStyle("-fx-border-color: red; -fx-border-width: 8;");
         masterPane.getChildren().add(flightRouteImageView);
     }
 
@@ -221,14 +210,14 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
                         };
                         smallDeckDialogPane.getDialogCloseProperty().addListener(smallDeckDialogCloseListener);
                         smallDeckDialogPane.showDialog();
-                    } else showError("Busy deck");
+                    }
                 };
                 request.getStatusCodeProperty().addListener(peekPileStatusCodeListener);
                 CommandGenerator.getInstance().peekPileCommand(request, Integer.toString(ordinal));
             };
 
             TriConsumer<SmallDeckViewModel, Integer, SmallDeckView> forbiddenClickCallback = (smallDeckViewModel, ordinal, smallDeckView) -> {
-                showError("You can't peek this deck");
+                StageManager.getInstance().showError("You can't peek this deck");
             };
 
 
@@ -434,36 +423,6 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         masterPane.getChildren().add(gameLogPane);
     }
 
-
-    @Override
-    public void showError(String text) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.showAndWait();
-    }
-
-    @Override
-    public void showInfo(String text) {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.initModality(Modality.NONE);
-            alert.setTitle("Information");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.show();
-    }
-
-    @Override
-    public void showConfirmationDialog(Consumer<Boolean> callback, String title, String... choices) {
-
-    }
-
-    @Override
-    public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
-        return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
-    }
-
     @Override
     public void dispose() {
         flightRoutePane.dispose();
@@ -472,5 +431,9 @@ public class FlightBoardPane extends StackPane implements DynamicPane, Disposabl
         startingRocketHBox.dispose();
         if (timerPositionPanes != null) timerPositionPanes.dispose();
         gameLogPane.dispose();
+    }
+
+    public StageNames getStageName() {
+        return StageNames.FLIGHT_BOARD_STAGE;
     }
 }

@@ -26,7 +26,6 @@ public class DrawGUICommandMapper {
         }
     }
 
-
     public void addCommand(PlayerStateName playerStateName, Runnable command) {
         commandMap.put(playerStateName, command);
     }
@@ -34,6 +33,4 @@ public class DrawGUICommandMapper {
     public void map() {
         //TODO list of addCommand calls
     }
-
-
 }

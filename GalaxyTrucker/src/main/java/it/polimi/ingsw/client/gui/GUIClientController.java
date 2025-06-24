@@ -55,7 +55,6 @@ public class GUIClientController implements ClientController {
 
 
     public void exit() {
-        StageManager.getInstance().closeStages();
         primaryStage.close();
         System.exit(0);
     }
@@ -113,11 +112,11 @@ public class GUIClientController implements ClientController {
 
     @Override
     public void notifyError(String text) {
-        StageManager.getInstance().getCurrentPane().showError(text);
+        StageManager.getInstance().showError(text);
     }
 
     public void notifyInfo(String text) {
-        StageManager.getInstance().getCurrentPane().showInfo(text);
+        StageManager.getInstance().showInfo(text);
     }
 
     @Override
@@ -167,6 +166,8 @@ public class GUIClientController implements ClientController {
     }
 
     public void reset(){
+        nickname=null;
+        LocalModel.getInstance().reset();
         GameViewModel.getInstance().reset();
         EventRegistryViewModel.getInstance().reset();
     }

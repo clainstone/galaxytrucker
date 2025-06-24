@@ -35,6 +35,12 @@ public class AppConstants {
     public static final int LEVEL_TWO_BOARD_WIDTH = 1055;
     public static final int LEVEL_TWO_BOARD_HEIGHT = 639;
 
+    public static final int TRIAL_SHIPGRID_WIDTH = 937;
+    public static final int TRIAL_SHIPGRID_HEIGHT = 679;
+
+    public static final int LEVEL_TWO_SHIPGRID_WIDTH = 937;
+    public static final int LEVEL_TWO_SHIPGRID_HEIGHT = 679;
+
 
 
     public static final String BACKGROUND_PATH = "graphic/background/background.jpg";

@@ -26,10 +26,13 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.util.function.Consumer;
 
-public class LoginPane extends StackPane implements DynamicPane {
+public class LoginPane extends StackPane {
+
+    private StageNames name;
 
     private static final double LAYER_SCALING_PERCENTAGE = 0.6;
     private static final int VBOX_SPACING = 30;
@@ -67,15 +70,13 @@ public class LoginPane extends StackPane implements DynamicPane {
     private ChangeListener<StatusCode> nickChoiceStatusCodeListener;
     private ChangeListener<StatusCode> backButtonStatusCodeListener;
     private ChangeListener<PlayerStateName> gameCreatedPlayerStateNameListener;
-
-
     private ToggleGroup connectionTypeGroup;
     private TextField nicknameTextField;
     private Button submitButton;
 
     public LoginPane() {
-        setupWallpaper();
 
+        setupWallpaper();
         firstLayer = createFirstLayer();
         secondLayer = createSecondLayer();
         thirdLayer = createThirdLayer();
@@ -260,8 +261,9 @@ public class LoginPane extends StackPane implements DynamicPane {
 
         nickChoiceStatusCodeListener = (obs, oldVal, newVal) -> {
             if (newVal.equals(StatusCode.BAD_REQUEST)) {
-                showLayer(secondLayer);
                 GUIClientController.getInstance().setNickname(null);
+                GUIClientController.getInstance().reset();
+                showLayer(secondLayer);
                 showError("Connection failed.");
             }
             request.getStatusCodeProperty().removeListener(nickChoiceStatusCodeListener);
@@ -302,6 +304,7 @@ public class LoginPane extends StackPane implements DynamicPane {
         request.getStatusCodeProperty().addListener(nickChoiceStatusCodeListener);
         GUIClientController.getInstance().getCurrentState().addListener(nickChoicePlayerStateNameListener);
         CommandName command = (CommandName) selectedToggle.getUserData();
+        GUIClientController.getInstance().reset();
         if (command == CommandName.CONN) {
             CommandGenerator.getInstance().connectCommand(nickname, request);
         } else if (command == CommandName.RECONN) {
@@ -313,10 +316,13 @@ public class LoginPane extends StackPane implements DynamicPane {
         if (GUIClientController.getInstance().getNickname() != null) {
             Request request = new Request();
             CommandGenerator.getInstance().disconnectCommand(request);
-            showLayer(secondLayer);
             nicknameTextField.clear();
             GUIClientController.getInstance().setNickname(null);
+            GUIClientController.getInstance().reset();
+            showLayer(secondLayer);
+
         } else {
+            GUIClientController.getInstance().reset();
             showLayer(secondLayer);
         }
     }
@@ -328,8 +334,6 @@ public class LoginPane extends StackPane implements DynamicPane {
                     navigateToFlightBoard();
                 }
             }
-
-
         };
         GUIClientController.getInstance().getCurrentState().addListener(gameCreatedPlayerStateNameListener);
     }
@@ -342,35 +346,6 @@ public class LoginPane extends StackPane implements DynamicPane {
         fifthLayer.setVisible(fifthLayer == layerToShow);
     }
 
-
-    @Override
-    public void showError(String text) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.showAndWait();
-    }
-
-    @Override
-    public void showInfo(String text) {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.initModality(Modality.NONE);
-            alert.setTitle("Information");
-            alert.setHeaderText(null);
-            alert.setContentText(text);
-            alert.show();
-    }
-
-    @Override
-    public void showConfirmationDialog(Consumer<Boolean> callback, String title, String... choices) {
-        //TODO
-    }
-
-    @Override
-    public TranslateTransition translate(Direction direction, boolean wasCurrentPane) {
-        return StageManager.getInstance().translateTransition(this, direction, wasCurrentPane);
-    }
 
     private void navigateToFlightBoard() {
         GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
@@ -392,5 +367,16 @@ public class LoginPane extends StackPane implements DynamicPane {
         stateProperty.set(currentState);
     }
 
+    private void showInfo(String message) {
+        StageManager.getInstance().showInfo(message);
+    }
+
+    private void showError(String message) {
+        StageManager.getInstance().showError(message);
+    }
+
+    public StageNames getName() {
+        return StageNames.LOGIN_STAGE;
+    }
 
 }

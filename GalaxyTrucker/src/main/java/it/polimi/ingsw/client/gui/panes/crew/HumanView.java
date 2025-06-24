@@ -18,17 +18,16 @@ public class HumanView extends Pane {
         model = new HumanViewModel();
         Image image = new Image(model.imagePathProperty().get());
         ImageView imageView = new ImageView(image);
-        imageView.setPreserveRatio(true);
+        imageView.setPreserveRatio(false);
         imageView.setSmooth(true);
         imageView.setCache(true);
+
+        imageView.fitWidthProperty().bind(this.widthProperty());
+        imageView.fitHeightProperty().bind(this.heightProperty());
 
         imageView.setOnMouseClicked(e -> {
             imageView.setRotate(imageView.getRotate() + 90);
         });
-
-        imageView.setFitWidth(AppConstants.HUMAN_WIDTH);
-        imageView.setFitHeight(AppConstants.HUMAN_HEIGHT);
-
         getChildren().add(imageView);
 
         this.setOnDragDetected((e) -> {
