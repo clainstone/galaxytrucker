@@ -34,6 +34,4 @@ public class ShipCheckState extends PlayerState {
         CheckShipCommand(null);
     }
 
-
-
 }
