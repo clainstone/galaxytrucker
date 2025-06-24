@@ -19,6 +19,7 @@ import it.polimi.ingsw.utilsTest.TestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,6 +57,7 @@ public class EmptyHandStateTest {
         fsm.setCurrentState(new EmptyHandState(game, fsm, PlayerStateName.EMPTY_HAND));
         fsm2 = spy(new PlayerFiniteStateMachine(player2, game, controller));
         fsm2.setCurrentState(new EmptyHandState(game, fsm2, PlayerStateName.EMPTY_HAND));
+
         state = new EmptyHandState(game, fsm, PlayerStateName.EMPTY_HAND);
         state2 = new EmptyHandState(game, fsm2, PlayerStateName.EMPTY_HAND);
     }
@@ -78,11 +80,14 @@ public class EmptyHandStateTest {
      */
     @Test
     void drawUncoveredCard_validId_setsCardAndGoesToBusyHand(){
+        List<ShipComponent> covered = game.getFlightBoard().getComponentPool().getCoveredTiles();
+        ShipComponent comp = covered.removeFirst();
+        game.getFlightBoard().getComponentPool().addUncoveredTile(comp);
         List<ShipComponent> uncovered = game.getFlightBoard().getComponentPool().getUncoveredTiles();
         assertFalse(uncovered.isEmpty());
 
         ShipComponent chosen = uncovered.getFirst();
-        InputCommand command = TestUtils.createInputCommand(CommandName.DU, chosen.getId());
+        InputCommand command = TestUtils.createInputCommand(CommandName.DU, comp.getId());
         state.acceptMessage(command);
 
         assertEquals(chosen.getName(), player.getPlayerHand().getCurrentTile().get().getName());
@@ -224,7 +229,7 @@ public class EmptyHandStateTest {
         assertTrue(discard.getComponents().contains(toBook));
 
         fsm.setCurrentState(new EmptyHandState(game, fsm, PlayerStateName.EMPTY_HAND));
-        String PBC = "1 " + (coord.getX() + 4) + " " + (coord.getY() + 5);
+        String PBC = toBook.getId() + " " + (coord.getX() + 4) + " " + (coord.getY() + 5);
         InputCommand place = TestUtils.createInputCommand(CommandName.PBC, PBC);
         state.acceptMessage(place);
 
