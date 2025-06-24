@@ -1,13 +1,9 @@
-package it.polimi.ingsw.controller.playerController.playerstate.bulding;
+package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.building.ShipPopulatingState;
-import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
-import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
-import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Crew.Alien;
@@ -25,7 +21,6 @@ import it.polimi.ingsw.utilsTest.TestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.LinkedList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -178,28 +173,29 @@ public class ShipPopulatingStateTest {
     }
 
     @Test
-    void addAlien_invalidColor_errorNoTransition() {
-        // AL x y "x" → sendErrorMessage("Invalid alien color")
+    void addAlien_invalidColor_errorNoTransition() throws Exception {
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.AL, "5", "7", "x");
+        state.acceptMessage(cmd);
+
+        verify(fsm, never()).transition(any());
+
+        Coordinates coord = new Coordinates(1, 2);
+        Cabin cab = (Cabin) game.getShipByPlayer(player).getComponentAt(coord);
+        assertTrue(cab.isEmpty(), "La cabina non deve contenere nessun alieno");
     }
 
     @Test
     void stop_notEnoughHumans_errorNoTransition() {
-        // ST con cabine non piene → sendErrorMessage("Not enough humans")
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        state.acceptMessage(cmd);
+        verify(fsm, never()).transition(any());
     }
 
     @Test
     void stop_allCabinsFilled_transitionsToNextState() {
-        // prima popola tutte le cabine con umani, poi ST → transition(PlayerStateName.<NEXT>)
-    }
-
-    @Test
-    void saveShip_customMode_savesAndTransitions() {
-        // abilita custom mode, SAVE filename → verify(ShipDAO.saveShip) + transition
-    }
-
-    @Test
-    void automaticAction_offline_fillsHumansFillsBatteriesAndTransitions() {
-        // player offline → nel costruttore automaticAction():
-        //   populateShipWithHumans, fillBatteries, transition(PlayerStateName.<NEXT>)
+        game.getShipByPlayer(player).populateShipWithHumans();
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        state.acceptMessage(cmd);
+        verify(fsm).transition(PlayerStateName.WAIT);
     }
 }
