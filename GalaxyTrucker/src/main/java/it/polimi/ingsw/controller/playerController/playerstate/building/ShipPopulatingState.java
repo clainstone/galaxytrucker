@@ -67,8 +67,6 @@ public class ShipPopulatingState extends PlayerState {
         registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
 
         if (checkMembers()) {
-
-
             fillBatteries();
             registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
             messageBean.setPlayer(getPlayer());
@@ -113,7 +111,6 @@ public class ShipPopulatingState extends PlayerState {
             sendErrorMessage("invalid input");
         }
     }
-
 
     /**
      * Adds an alien to a specified position on the ship based on the provided input command.

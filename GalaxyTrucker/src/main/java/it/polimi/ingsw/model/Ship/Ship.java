@@ -925,9 +925,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Fulfill every cabin that does not contain an alien with humans.
      */
     public void populateShipWithHumans() {
-
             shipGrid.populateShipWithHumans();
-
     }
 
     /**
