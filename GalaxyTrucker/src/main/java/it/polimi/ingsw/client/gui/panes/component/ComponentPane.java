@@ -25,6 +25,7 @@ public class ComponentPane extends StackPane {
     private int y;
     private boolean isEmpty;
     private boolean dragAndDropActive;
+    private String id;
     private Consumer<MouseEvent> onDragDetected;
     private Consumer<DragEvent> onDragOver;
     private Consumer<DragEvent> onDragDropped;
@@ -55,6 +56,7 @@ public class ComponentPane extends StackPane {
     }
 
     public void addPane(String componentId) {
+        this.id=componentId;
         Pane pane = ComponentPoolViewModel.getInstance().getViewById(componentId);
         if (pane != null) {
             FadeTransition fadeOut;
@@ -90,6 +92,7 @@ public class ComponentPane extends StackPane {
     }
 
     public void addPaneNoTransition(String componentId) {
+        this.id=componentId;
         Pane pane = ComponentPoolViewModel.getInstance().getViewById(componentId);
         if (pane != null) {
             pane.minWidthProperty().bind(this.widthProperty());
@@ -138,11 +141,19 @@ public class ComponentPane extends StackPane {
         }
     }
 
+    public String getComponentId(){
+        return id;
+    }
+
     public BooleanProperty needToBeRemovedProperty() {
         return needToBeRemoved;
     }
 
     public void setNeedToBeRemoved(boolean bool) {
         needToBeRemovedProperty().set(bool);
+    }
+
+    public boolean isEmpty(){
+        return this.getChildren().isEmpty();
     }
 }

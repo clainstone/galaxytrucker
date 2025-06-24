@@ -5,29 +5,26 @@ import it.polimi.ingsw.client.gui.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
-import it.polimi.ingsw.client.gui.utils.DragAndDropUtils;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerHandViewModel;
+import it.polimi.ingsw.model.components.Coordinates;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.DataFormat;
-import javafx.scene.input.DragEvent;
-import javafx.scene.input.TransferMode;
-import javafx.scene.layout.Pane;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.StackPane;
-import org.apache.logging.log4j.util.TriConsumer;
 
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 
 public class HandPane extends StackPane implements ViewLifeCycle {
 
+
+    private final int X_OFFSET = 4;
+    private final int Y_OFFSET = 5;
     private final URL url = getClass().getResource("/graphic/hand/hand.png");
     private final double IMAGE_HEIGHT;
     private final double IMAGE_WIDTH;
@@ -67,6 +64,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
 
         initialize();
         setupBindings();
+        setCopyAndPut(componentPane);
         this.getChildren().add(componentPane);
     }
 
@@ -94,4 +92,41 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         };
         currentTileProperty.addListener(changeListener);
     }
+
+    private void setCopyAndPut(ComponentPane pane) {
+        pane.setOnMouseClicked(event -> {
+            if (!pane.isEmpty()) {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                ClipboardContent clipboardContent = new ClipboardContent();
+                clipboardContent.put(MyDataFormats.COMPONENT_SET, "");
+                clipboardContent.put(MyDataFormats.COMPONENT_REMOVE_FROM_HAND, "");
+                clipboard.setContent(clipboardContent);
+                event.consume();
+            } else {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND) || clipboard.hasContent(MyDataFormats.COMPONENT_SET) ) {
+                    event.consume();
+                } else if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE)) {
+                    Coordinates coordinates = (Coordinates) clipboard.getContent(MyDataFormats.COMPONENT_REMOVE);
+
+                    String xConverted = Integer.toString(xConverterReverse(coordinates.getX()));
+                    String yConverted = Integer.toString(yConverterReverse(coordinates.getY()));
+
+                    Request request = new Request();
+                    CommandGenerator.getInstance().removeTileFromShipCommand(request, xConverted, yConverted);
+                    event.consume();
+                }
+            }
+        });
+    }
+
+    private int xConverterReverse(int x) {
+        return x + X_OFFSET;
+    }
+
+    private int yConverterReverse(int y) {
+        return y + Y_OFFSET;
+    }
+
+
 }

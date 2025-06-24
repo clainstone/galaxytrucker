@@ -8,9 +8,12 @@ import it.polimi.ingsw.client.gui.animation.AnimationSetter;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
+import it.polimi.ingsw.client.gui.stagemanager.StageManager;
+import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.utils.DragAndDropUtils;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
+import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.beans.property.ListProperty;
@@ -38,6 +41,7 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
     private ListChangeListener<ShipComponentViewModel> coveredComponentsListener;
     private ChangeListener<StatusCode> statusCodeListener;
 
+
     public CoveredComponentPoolPane() {
         coveredComponents = ComponentPoolViewModel.getInstance().coveredTilesProperty();
         heapOverlay.minWidthProperty().bind(this.widthProperty().multiply(SCALING));
@@ -52,14 +56,10 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
 
 
     @Override
-    public void dispose() {
-
-    }
+    public void dispose() {}
 
     @Override
-    public void setupBindings() {
-
-    }
+    public void setupBindings() {}
 
     @Override
     public void initialize() {
@@ -83,6 +83,7 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
                         else{
                             heapOverlay.getChildren().remove(componentPane);
                             components.remove(shipComponent.idProperty().get());
+                            StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.LEFT);
                         }
                         request.getStatusCodeProperty().removeListener(statusCodeListener);
                     };

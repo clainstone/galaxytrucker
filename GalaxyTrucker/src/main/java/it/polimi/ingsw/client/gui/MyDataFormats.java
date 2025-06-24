@@ -5,8 +5,8 @@ import javafx.scene.input.DataFormat;
 public class MyDataFormats {
 
     public static final DataFormat TIMER_FORMAT = new DataFormat("application/timer");
-    public static final DataFormat DRAW_COVERED = new DataFormat("application/draw-covered");
-    public static final DataFormat DRAW_UNCOVERED = new DataFormat("application/draw-uncovered");
-
+    public static final DataFormat COMPONENT_SET = new DataFormat("application/component-set");
+    public static final DataFormat COMPONENT_REMOVE = new DataFormat("application/component-remove");
+    public static final DataFormat COMPONENT_REMOVE_FROM_HAND = new DataFormat("application/component-remove-from-hand");
 
 }

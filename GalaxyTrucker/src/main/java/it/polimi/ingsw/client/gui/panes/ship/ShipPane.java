@@ -1,13 +1,17 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
+import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.Clipboard;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -35,8 +39,29 @@ public class ShipPane extends StackPane {
         setUpShipImage();
         setUpShipGridOverlay();
         setUpShipGrid();
+
+        setUpClickToBeBlocked();
+        setUpClick();
         if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
 
+    }
+
+    private void setUpClickToBeBlocked(){
+        shipGridOverlay.setOnMouseClicked(event -> {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) event.consume();
+            //TODO complete with other data formats if necessary
+        });
+    }
+
+    private void setUpClick(){
+        this.setOnMouseClicked(event -> {
+           Clipboard clipboard = Clipboard.getSystemClipboard();
+           if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
+               Request request = new Request();
+               CommandGenerator.getInstance().removeTileFromHandCommand(request);
+           }
+        });
     }
 
     private void setupWallpaper() {

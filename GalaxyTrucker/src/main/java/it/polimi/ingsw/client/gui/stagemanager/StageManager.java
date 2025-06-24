@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.stagemanager;
 
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.GUIClientController;
+import it.polimi.ingsw.client.gui.panes.componentpool.ComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.componentpool.CoveredComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
@@ -116,7 +117,7 @@ public class StageManager {
         //-----My ship-----
         tmp = new HashMap<>();
         tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
-        tmp.put(Direction.RIGHT, null);
+        tmp.put(Direction.RIGHT, StageNames.UNCOVERED_TILES_STAGE);
         tmp.put(Direction.BOTTOM, null);
         tmp.put(Direction.LEFT, StageNames.COVERED_TILES_STAGE);
         stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
@@ -149,7 +150,7 @@ public class StageManager {
             stagePositions.put(StageNames.THIRD_OPPONENT_SHIP, tmp);
         }
 
-        //-----Covered component pool
+        //-----Covered component pool-----
         if (stages.containsKey(StageNames.COVERED_TILES_STAGE)) {
             tmp = new HashMap<>();
             tmp.put(Direction.RIGHT, StageNames.MY_SHIP_STAGE);
@@ -158,6 +159,17 @@ public class StageManager {
             tmp.put(Direction.TOP, null);
             stagePositions.put(StageNames.COVERED_TILES_STAGE, tmp);
         }
+
+        //-----Uncovered component pool-----
+        if(stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)){
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.TOP, null);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, StageNames.MY_SHIP_STAGE);
+            stagePositions.put(StageNames.UNCOVERED_TILES_STAGE, tmp);
+        }
+
     }
 
     public void createOtherStages() {
@@ -172,7 +184,8 @@ public class StageManager {
             else if (nickList.indexOf(nick) == 2) stages.put(StageNames.THIRD_OPPONENT_SHIP, new ShipPane(nick));
         }
 
-        stages.put(StageNames.COVERED_TILES_STAGE, new CoveredComponentPoolPane());
+        stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(true));
+        stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(false));
 
 
         setStagePositions();
@@ -233,32 +246,43 @@ public class StageManager {
     }
 
 
+    /**
+     * Displays the specified stage by performing a transition from the current stage
+     * to the next stage in the given direction. If no current stage is set, it directly
+     * displays the next stage without animation. Handles updating the current pane and
+     * stage references, and resets or creates mouse listeners as needed.
+     *
+     * @param nextStage the name of the stage to be displayed
+     * @param direction the direction in which the current pane should move during the transition
+     */
     public void showStage(StageNames nextStage, Direction direction) {
-        Node nextPane = stages.get(nextStage);
-        if (nextPane != null) {
-            Pane rootContainer = (Pane) primaryStage.getScene().getRoot();
-            if (currentPane == null) {
+        if(currentStageName!=nextStage) {
+            Node nextPane = stages.get(nextStage);
+            if (nextPane != null) {
+                Pane rootContainer = (Pane) primaryStage.getScene().getRoot();
+                if (currentPane == null) {
+                    rootContainer.getChildren().add((Pane) nextPane);
+                    currentStageName = nextStage;
+                    currentPane = nextPane;
+                    return;
+                }
                 rootContainer.getChildren().add((Pane) nextPane);
-                currentStageName = nextStage;
-                currentPane = nextPane;
-                return;
+                TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
+                TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
+                ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
+                parallelTransition.setCycleCount(1);
+                parallelTransition.setAutoReverse(false);
+                parallelTransition.setOnFinished(event -> {
+                    rootContainer.getChildren().remove(leavingTransition.getNode());
+                    currentStageName = nextStage;
+                    currentPane = nextPane;
+                    createMousePositionListeners();
+                });
+                resetMousePositionListeners();
+                parallelTransition.play();
+            } else {
+                throw new IllegalArgumentException("Stage (Pane) not found for name: " + nextStage);
             }
-            rootContainer.getChildren().add((Pane) nextPane);
-            TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
-            TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
-            ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
-            parallelTransition.setCycleCount(1);
-            parallelTransition.setAutoReverse(false);
-            parallelTransition.setOnFinished(event -> {
-                rootContainer.getChildren().remove(leavingTransition.getNode());
-                currentStageName = nextStage;
-                currentPane = nextPane;
-                createMousePositionListeners();
-            });
-            resetMousePositionListeners();
-            parallelTransition.play();
-        } else {
-            throw new IllegalArgumentException("Stage (Pane) not found for name: " + nextStage);
         }
     }
 

@@ -1,10 +1,11 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
-import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.gui.AppConstants;
+import it.polimi.ingsw.client.gui.CommandGenerator;
+import it.polimi.ingsw.client.gui.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
-import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
+import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.ship.ShipGridViewModel;
@@ -12,6 +13,9 @@ import it.polimi.ingsw.model.components.Coordinates;
 import javafx.beans.property.ListProperty;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Insets;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,6 +26,8 @@ import java.util.HashSet;
 
 public class ShipGridPane extends GridPane implements ViewLifeCycle {
     private static final Logger logger = LogManager.getLogger(ShipGridPane.class);
+    private final int X_OFFSET = 4;
+    private final int Y_OFFSET = 5;
     private final int SHIP_MAX_WIDTH = 7;
     private final int SHIP_MAX_HEIGHT = 5;
     private final double CELL_WIDTH = 120.0;
@@ -109,8 +115,71 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                 componentPane.minHeightProperty().bind(heightProperty().multiply(CELL_WIDTH / (AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - MARGIN_V * 2)));
                 componentPane.maxHeightProperty().bind(heightProperty().multiply(CELL_WIDTH / (AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - MARGIN_V * 2)));
                 componentsMap.put(new Coordinates(j, i), componentPane);
+                setUpClickCopyAndPut(componentPane);
                 this.add(componentPane, j, i);
             }
         }
+    }
+
+    private void setUpClickCopyAndPut(ComponentPane componentPane){
+        componentPane.setOnMouseClicked(event -> {
+            handleSingleClick(event, componentPane);
+            handleDoubleClick(event, componentPane);
+        });
+
+    }
+
+    private void handleSingleClick(MouseEvent event, ComponentPane componentPane){
+        if(event.getClickCount() == 1) {
+           if(componentPane.isEmpty()) emptyComponentPaneSingleClick(event, componentPane);
+           else fullComponentPaneSingleClick(event, componentPane);
+        }
+
+        //TODO complete this with every case
+    }
+
+    private void handleDoubleClick(MouseEvent event, ComponentPane componentPane){
+        if(event.getClickCount() == 2) {
+            if(!componentPane.isEmpty()){
+                Request request = new Request();
+                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                CommandGenerator.getInstance().rotateTileCommand(request, xConverted, yConverted);
+                event.consume();
+            }
+        }
+    }
+
+    private void emptyComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane){
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        if (clipboard.hasContent(MyDataFormats.COMPONENT_SET)) {
+            Coordinates coordinates = componentPane.getCoordinates();
+            Request request = new Request();
+            String xConverted = Integer.toString(xConverterReverse(coordinates.getX()));
+            String yConverted = Integer.toString(yConverterReverse(coordinates.getY()));
+
+            logger.warn(xConverted + " " + yConverted);
+
+            CommandGenerator.getInstance().placeTileCommand(request, xConverted, yConverted);
+            clipboard.setContent(null);
+            event.consume();
+        }
+    }
+
+    private void fullComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane){
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        ClipboardContent clipboardContent = new ClipboardContent();
+        clipboardContent.put(MyDataFormats.COMPONENT_REMOVE, componentPane.getCoordinates());
+        clipboard.setContent(clipboardContent);
+    }
+
+
+
+    private int xConverterReverse(int x){
+        return x + X_OFFSET;
+    }
+
+    private int yConverterReverse(int y){
+        return y + Y_OFFSET;
     }
 }

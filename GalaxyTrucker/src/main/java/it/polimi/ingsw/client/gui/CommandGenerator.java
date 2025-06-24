@@ -62,7 +62,7 @@ public class CommandGenerator {
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeTileInHandCommand(Request request){
+    public void removeTileFromHandCommand(Request request){
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.RM, "");
         GUIClientController.getInstance().execute(inputCommand);
