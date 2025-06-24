@@ -269,22 +269,28 @@ public class StageManager {
     public void showStage(StageNames nextStage, Direction direction) {
         if(currentStageName!=nextStage) {
             Node nextPane = stages.get(nextStage);
+            nextPane.setVisible(true);
             if (nextPane != null) {
                 Pane rootContainer = (Pane) primaryStage.getScene().getRoot();
                 if (currentPane == null) {
-                    rootContainer.getChildren().add((Pane) nextPane);
+                    if (!rootContainer.getChildren().contains(nextPane)) {
+                        rootContainer.getChildren().add(nextPane);
+                    }
                     currentStageName = nextStage;
                     currentPane = nextPane;
                     return;
                 }
-                rootContainer.getChildren().add((Pane) nextPane);
+                if (!rootContainer.getChildren().contains(nextPane)) {
+                    rootContainer.getChildren().add(nextPane);
+                }
                 TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
                 TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
                 ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
                 parallelTransition.setCycleCount(1);
                 parallelTransition.setAutoReverse(false);
                 parallelTransition.setOnFinished(event -> {
-                    rootContainer.getChildren().remove(leavingTransition.getNode());
+                    //rootContainer.getChildren().remove(leavingTransition.getNode());
+                    leavingTransition.getNode().setVisible(false);
                     currentStageName = nextStage;
                     currentPane = nextPane;
                     createMousePositionListeners();
@@ -398,4 +404,58 @@ public class StageManager {
         alert.setContentText(text);
         alert.show();
     }
+
+   public void activateRocketPositionSelection(){
+        if(stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)){
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.activateRocketPositionSelection();
+        }
+   }
+
+   public void deactivateRocketPositionSelection(){
+        if(stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)){
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.resetRocketPositionSelection();
+        }
+   }
+
+   public void hideSmallDecks(){
+        if(stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)){
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.hideSmallDecks();
+        }
+   }
+
+   public void removeShipClickActions(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)){
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.removeShipClickActions();
+        }
+   }
+
+   public void removeHeapPanesClickActions(){
+        if(stages.containsKey(StageNames.COVERED_TILES_STAGE)){
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.COVERED_TILES_STAGE);
+            componentPoolPane.removeClickActions();
+        }
+        if(stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)){
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.UNCOVERED_TILES_STAGE);
+            componentPoolPane.removeClickActions();
+        }
+        if(stages.containsKey(StageNames.MY_SHIP_DISCARD)){
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.MY_SHIP_DISCARD);
+            componentPoolPane.removeClickActions();
+        }
+   }
+
+   public void showCheckShipButtons(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)){
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showCheckShipButtons();
+        }
+   }
+
+
+
+
 }

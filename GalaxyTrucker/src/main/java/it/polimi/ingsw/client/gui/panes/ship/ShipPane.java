@@ -26,7 +26,11 @@ public class ShipPane extends StackPane {
     private Image shipImage;
     private ImageView shipImageView;
     private StackPane shipGridOverlay = new StackPane();
+    private ShipGridPane shipGridPane;
+    private HandPane handPane;
+    private ButtonPane buttonPane;
     private String nickname;
+
 
     public ShipPane(String nickname) {
         this.nickname = nickname;
@@ -39,28 +43,28 @@ public class ShipPane extends StackPane {
         setUpShipImage();
         setUpShipGridOverlay();
         setUpShipGrid();
-
+        setUpButtonPane();
         setUpClickToBeBlocked();
         setUpClick();
         if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
 
     }
 
-    private void setUpClickToBeBlocked(){
+    private void setUpClickToBeBlocked() {
         shipGridOverlay.setOnMouseClicked(event -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
-            if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) event.consume();
+            if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) event.consume();
             //TODO complete with other data formats if necessary
         });
     }
 
-    private void setUpClick(){
+    private void setUpClick() {
         this.setOnMouseClicked(event -> {
-           Clipboard clipboard = Clipboard.getSystemClipboard();
-           if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
-               Request request = new Request();
-               CommandGenerator.getInstance().removeTileFromHandCommand(request);
-           }
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
+                Request request = new Request();
+                CommandGenerator.getInstance().removeTileFromHandCommand(request);
+            }
         });
     }
 
@@ -99,8 +103,8 @@ public class ShipPane extends StackPane {
         this.getChildren().add(shipGridOverlay);
     }
 
-    public void setUpShipGrid() {
-        ShipGridPane shipGridPane = new ShipGridPane(nickname);
+    private void setUpShipGrid() {
+        shipGridPane = new ShipGridPane(nickname);
 
         shipGridPane.minWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
         shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
@@ -110,8 +114,8 @@ public class ShipPane extends StackPane {
         shipGridOverlay.getChildren().add(shipGridPane);
     }
 
-    public void setUpPlayerHand() {
-        HandPane handPane = new HandPane(nickname);
+    private void setUpPlayerHand() {
+        handPane = new HandPane(nickname);
         StackPane.setAlignment(handPane, Pos.TOP_LEFT);
 
         handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
@@ -128,8 +132,37 @@ public class ShipPane extends StackPane {
         this.getChildren().add(handPane);
     }
 
+    private void setUpButtonPane() {
+        buttonPane = new ButtonPane();
+        StackPane.setAlignment(buttonPane, Pos.TOP_RIGHT);
+        buttonPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+        buttonPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+        buttonPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+        buttonPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+        //buttonPane.translateXProperty().bind(buttonPane.widthProperty().multiply(-1));
+        buttonPane.translateYProperty().bind(this.heightProperty().subtract(buttonPane.heightProperty()).divide(2));
+        buttonPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
+
+        this.getChildren().add(buttonPane);
+    }
+
     public StageNames getStageName() {
         return StageNames.MY_SHIP_STAGE;
+    }
+
+    public void removeShipClickActions() {
+        shipGridPane.removeShipClickActions();
+        handPane.removeShipClickActions();
+        this.setOnMouseClicked(null);
+        shipGridOverlay.setOnMouseClicked(null);
+    }
+
+    public void showCheckShipButtons(){
+        buttonPane.addCheckShipButton();
+    }
+
+    public void removeBuildingButtons(){
+        buttonPane.removeAllButtons();
     }
 
 }

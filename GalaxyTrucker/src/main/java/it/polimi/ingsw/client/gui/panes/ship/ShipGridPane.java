@@ -185,4 +185,10 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     private int yConverterReverse(int y) {
         return y + Y_OFFSET;
     }
+
+    public void removeShipClickActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            pane.setOnMouseClicked(null);
+        }
+    }
 }
