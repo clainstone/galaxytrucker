@@ -682,7 +682,8 @@ public class DrawTUI {
             output.append("Player's EnginePower: ").append(playerEnginePower);
             output.append(NEWLINE);
 
-            output.append(NEWLINE);
+            output.append(SPACE + SPACE);
+            output.append("Player's discard/booking pile:").append(NEWLINE);
             output.append(printDestroyedOrBookedTiles(attributes));
             output.append(NEWLINE);
 
@@ -1384,6 +1385,106 @@ public class DrawTUI {
     private String printDestroyedOrBookedTiles(String playerName) {
         //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
         //bisogna controllare se il booked component viene salvato in maniera diversa
+        try {
+            StringBuilder[] output = new StringBuilder[5];
+            StringBuilder finalOutput = new StringBuilder();
+            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            ArrayList<ShipComponent> tilesToBeDrawn = null;
+
+            if (playerName == null || playerName.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            }
+
+            for (Player player : activePlayers) {
+                if (player.getNickname().equals(playerName)) {
+                    tilesToBeDrawn = player.getShip().getShipDiscart().getComponents();
+                }
+            }
+
+            if(tilesToBeDrawn == null) {
+                throw new RuntimeException("Player not found when looking for player's ship's booked/discarded tiles");
+            }
+
+            if (tilesToBeDrawn.isEmpty()) {
+                return "the pile is currently empty";
+            } else {
+                int numOfTiles = tilesToBeDrawn.size();
+                int currentTile = 0;
+                int tileSize = 23; //larghezza di una singola tile, come pensata e disegnata dal metodo printComponent()
+
+                while (currentTile < numOfTiles) {
+                    if ((numOfTiles - currentTile) > 5) {
+                        //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                        for (int i = 0; i < 5; i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+
+                            for (int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    } else {
+                        //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                        for (int i = 0; i < 5; i++) {
+                            output[i] = null;
+                        }
+
+                        int numOfRemainingTiles = numOfTiles - currentTile;
+                        for (int i = 0; i < numOfRemainingTiles; i++) {
+                            StringBuilder tmpOutput = new StringBuilder();
+                            tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+
+                            for (int j = 0; j < tileSize; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            int numberLength = getIntLength(currentTile);
+                            int totalSpace = tileSize - numberLength;
+
+                            for (int j = 0; j < totalSpace / 2; j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(currentTile);
+                            for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                tmpOutput.append(SPACE);
+                            }
+                            tmpOutput.append(NEWLINE);
+
+                            output[i] = tmpOutput;
+                            currentTile++;
+                        }
+
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    }
+                }
+
+                return finalOutput.toString();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing booked/discarded tiles");
+        }
     }
 
     /**
