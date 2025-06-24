@@ -343,5 +343,26 @@ public class GameController implements Controller {
     }
 
 
+
+    /**
+     * SetGame for testing Controller
+     */
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
+    /**
+     * SetEventRegistry for testing Controller
+     */
+    public void setEventRegistry(EventRegistry eventRegistry) {
+        this.eventRegistry = eventRegistry;
+    }
+
+    /**
+     *
+     */
+    public void setTurnHandlerContainer(TurnHandlerContainer turnHandlerContainer) {
+        this.turnHandlerContainer = turnHandlerContainer;
+    }
 }
 

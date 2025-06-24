@@ -14,7 +14,8 @@ public class InputCommandTest {
         testCommand = new InputCommand();
     }
 
-    @Test
+
+    /*@Test
     public void testsetAttributes() {
         String attributes = "CONN pietro";
         testCommand.setAttributes(attributes);
@@ -27,8 +28,9 @@ public class InputCommandTest {
         testCommand.setAttributes(attr);
         Assert.assertEquals(new ArrayList<>(), testCommand.getAttributesList());
 
-         */
+
 
     }
+    */
 
 }

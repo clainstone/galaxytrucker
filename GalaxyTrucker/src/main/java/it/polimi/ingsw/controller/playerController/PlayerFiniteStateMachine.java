@@ -123,4 +123,17 @@ public class PlayerFiniteStateMachine {
         this.cachedMessageBean = cachedMessageBean;
     }
 
+    /**
+     * Getter needed for Testing
+     */
+    public PlayerState getCurrentState() {
+        return currentState;
+    }
+
+    /**
+     * Setter needed for Testing
+     */
+    public void setCurrentState(PlayerState currentState) {
+        this.currentState = currentState;
+    }
 }

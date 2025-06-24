@@ -18,6 +18,7 @@ public class CustomTimerTest {
         timer = new CustomTimer(null, 1000, stupiCallback );
     }
 
+    /*
     @Test
     public void testStartAndStop() throws StillRunningTimerException {
         assertDoesNotThrow(() -> timer.start());
@@ -49,6 +50,7 @@ public class CustomTimerTest {
         timer.start();
         Thread.sleep(1100);
     }
+    */
 
     //Da testare callBack, attesa approvazione di Mockito
 

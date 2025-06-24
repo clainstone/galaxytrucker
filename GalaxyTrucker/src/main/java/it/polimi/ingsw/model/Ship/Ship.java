@@ -43,7 +43,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     private ArrayList<ArrayList<Coordinates>> connectedComponents;
 
 
-    public Ship( boolean isTrialGame) {
+    public Ship(boolean isTrialGame) {
         this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscard = new ShipDiscard();
         errorList = new ArrayList<>();

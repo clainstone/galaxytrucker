@@ -80,7 +80,7 @@ public class ChoosingRocketState extends PlayerState {
      * @param inputCommand the command object containing details about the player's
      *                     input, including the rocket color
      */
-    private void chooseRocketCommand(InputCommand inputCommand) {
+    public void chooseRocketCommand(InputCommand inputCommand) {
         RocketColor rocketColor = null;
         Player mementoPlayer = getPlayer().clone();
         GameContextBean mementoBean = game.getGameContextBean().clone();
