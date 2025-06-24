@@ -15,10 +15,10 @@ import java.util.Scanner;
  */
 public class MainTUI {
     /**
-     *
-     * <strong>Class constructor</strong>,
-     * it starts {@link TUIClientController},{@link ViewModelUpdater} and runs
+     * Class constructor.
+     * It starts {@link TUIClientController},{@link ViewModelUpdater} and runs
      * {@link #runCli()}
+     *
      * @param args host's address and port used for broadcast
      * @throws IOException
      */
@@ -34,9 +34,10 @@ public class MainTUI {
     }
 
     /**
-     * waits for an user input, clears the screen {@link TUIClientController#clearScreen()} if asked and then 
+     * waits for an user input, clears the screen {@link TUIClientController#clearScreen()} if asked and then
      * if the input is valid runs the {@link TUIClientController#acceptCommand(String)}, if the input is <b>"POISON"</b>
      * the program ends
+     *
      * @throws IOException
      */
     private void runCli() throws IOException {
@@ -44,8 +45,8 @@ public class MainTUI {
         while (true) {
             String string = scan.nextLine();
             TUIClientController.clearScreen();
-            if(string.equals("POISON")) break;
-            else if(string.equals("clear")) TUIClientController.clearScreen();
+            if (string.equals("POISON")) break;
+            else if (string.equals("clear")) TUIClientController.clearScreen();
             else {
                 synchronized (LocalModel.getInstance()) {
                     TUIClientController.getInstance().acceptCommand(string);

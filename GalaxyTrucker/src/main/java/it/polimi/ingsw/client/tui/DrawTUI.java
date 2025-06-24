@@ -3489,7 +3489,8 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      *
      * @param lines the <code>ArrayList</code> of <code>String</code>s to be evaluated
      * @return the length of the longest <code>String</code> in the <code>lines</code> argument
-     * @author Alessandro
+     * @author Alessandro Palliccia
+     * @author Daniele Panza
      */
     private int findLongestLine(ArrayList<String> lines) {
         int longestLine = 0;
@@ -3506,7 +3507,8 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      *
      * @param lines the <code>ArrayList</code>  of <code>ArrayList</code>s of <code>String</code>s to be evaluated
      * @return the length of the longest <code>ArrayList</code> in the <code>lines</code> argument
-     * @author Alessandro
+     * @author Alessandro Palliccia
+     * @author Daniele Panza
      */
     private int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
         int longestLine = 0;

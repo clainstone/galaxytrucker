@@ -12,8 +12,8 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 /**
- * Manages the type of connection (RMI or Socket) chosen by the user.
- *
+ * Manages the type of connection chosen by the user.
+ * The user can choose between two types of connection, RMI or Socket, which then get used to pass information from the client to the server and vice versa.
  * @Author Alessandro Palliccia
  */
 public class NetworkManager {
@@ -27,9 +27,9 @@ public class NetworkManager {
     /**
      * Class constructor.
      *
-     * @param ip               host's address
-     * @param port             host's port used for broadcast
-     * @param clientController the 
+     * @param ip               the ip address of the machine hosting the game's {@link it.polimi.ingsw.network.Server}
+     * @param port             the port used for broadcast by the <code>Server</code>
+     * @param clientController the controller containing the little bit of logic needed for the client to function properly
      */
     public NetworkManager(String ip, int port, ClientController clientController) {
         this.serverIp = ip;
