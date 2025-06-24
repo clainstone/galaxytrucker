@@ -129,4 +129,11 @@ public class PlayerFiniteStateMachine {
     public PlayerState getCurrentState() {
         return currentState;
     }
+
+    /**
+     * Setter needed for Testing
+     */
+    public void setCurrentState(PlayerState currentState) {
+        this.currentState = currentState;
+    }
 }
