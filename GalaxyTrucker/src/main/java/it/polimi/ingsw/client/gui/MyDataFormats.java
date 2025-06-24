@@ -8,5 +8,5 @@ public class MyDataFormats {
     public static final DataFormat COMPONENT_SET = new DataFormat("application/component-set");
     public static final DataFormat COMPONENT_REMOVE = new DataFormat("application/component-remove");
     public static final DataFormat COMPONENT_REMOVE_FROM_HAND = new DataFormat("application/component-remove-from-hand");
-
+    public static final DataFormat COMPONENT_PLACE_BOOKED = new DataFormat("application/component-place-booked");
 }

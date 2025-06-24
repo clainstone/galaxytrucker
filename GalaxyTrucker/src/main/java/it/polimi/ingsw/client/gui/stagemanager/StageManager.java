@@ -4,6 +4,7 @@ import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.componentpool.ComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.componentpool.CoveredComponentPoolPane;
+import it.polimi.ingsw.client.gui.panes.componentpool.HeapPaneType;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.client.gui.panes.ship.ShipPane;
@@ -118,7 +119,7 @@ public class StageManager {
         tmp = new HashMap<>();
         tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
         tmp.put(Direction.RIGHT, StageNames.UNCOVERED_TILES_STAGE);
-        tmp.put(Direction.BOTTOM, null);
+        tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_DISCARD);
         tmp.put(Direction.LEFT, StageNames.COVERED_TILES_STAGE);
         stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
 
@@ -170,6 +171,15 @@ public class StageManager {
             stagePositions.put(StageNames.UNCOVERED_TILES_STAGE, tmp);
         }
 
+        //-----Ship discard-----
+        if(stages.containsKey(StageNames.MY_SHIP_DISCARD)){
+            tmp = new HashMap<>();
+            tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, null);
+            stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
+        }
     }
 
     public void createOtherStages() {
@@ -184,8 +194,9 @@ public class StageManager {
             else if (nickList.indexOf(nick) == 2) stages.put(StageNames.THIRD_OPPONENT_SHIP, new ShipPane(nick));
         }
 
-        stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(true));
-        stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(false));
+        stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.COVERED_COMPONENT_POOL));
+        stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.UNCOVERED_COMPONENT_POOL));
+        stages.put(StageNames.MY_SHIP_DISCARD, new ComponentPoolPane(HeapPaneType.SHIP_DISCARD));
 
 
         setStagePositions();

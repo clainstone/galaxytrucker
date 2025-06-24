@@ -96,12 +96,19 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     private void setCopyAndPut(ComponentPane pane) {
         pane.setOnMouseClicked(event -> {
             if (!pane.isEmpty()) {
-                Clipboard clipboard = Clipboard.getSystemClipboard();
-                ClipboardContent clipboardContent = new ClipboardContent();
-                clipboardContent.put(MyDataFormats.COMPONENT_SET, "");
-                clipboardContent.put(MyDataFormats.COMPONENT_REMOVE_FROM_HAND, "");
-                clipboard.setContent(clipboardContent);
-                event.consume();
+                if(event.getClickCount()==2){
+                    Request request = new Request();
+                    CommandGenerator.getInstance().bookTileCommand(request);
+                    event.consume();
+                }
+                else{
+                    Clipboard clipboard = Clipboard.getSystemClipboard();
+                    ClipboardContent clipboardContent = new ClipboardContent();
+                    clipboardContent.put(MyDataFormats.COMPONENT_SET, "");
+                    clipboardContent.put(MyDataFormats.COMPONENT_REMOVE_FROM_HAND, "");
+                    clipboard.setContent(clipboardContent);
+                    event.consume();
+                }
             } else {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND) || clipboard.hasContent(MyDataFormats.COMPONENT_SET) ) {

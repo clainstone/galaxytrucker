@@ -58,7 +58,7 @@ public class EmptyHandState extends PlayerState {
         if (!game.getIsTrial()) {
             initializeCommand(new CommandDefinition(CommandName.T, "", "start the timer"), this::StartNewTimerCommand);
             initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
-            initializeCommand(new CommandDefinition(CommandName.PBC, "<index> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.PBC, "<id> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
         }
 
         //-------------Debug section, this will be used during the demo----------------
@@ -271,16 +271,15 @@ public class EmptyHandState extends PlayerState {
     private void PlaceBookedComponentCommand(InputCommand inputCommand) {
         Player mementoPlayer = getPlayer().clone();
 
-        int whichComponent;
+        int id;
         int x;
         int y;
         ShipDiscard shipDiscard = game.getShipByPlayer(getPlayer()).getShipDiscart();
         Ship ship = getPlayer().getShip();
         try {
 
-            //0, this is indicating the slot in the ship discard area
-            int whichComponentExt = Integer.parseInt(inputCommand.getAttributesList().get(0));
-            whichComponent = whichComponentExt - 1;
+            //0, this is indicating the id of the component
+            id = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
             //1
             int xExt = Integer.parseInt(inputCommand.getAttributesList().get(1));
@@ -291,7 +290,7 @@ public class EmptyHandState extends PlayerState {
             y = yConverter(yExt);
 
             Coordinates coordinates = new Coordinates(x, y);
-            ShipComponent component = shipDiscard.removeComponent(whichComponent);
+            ShipComponent component = shipDiscard.removeComponent(Integer.toString(id));
             ship.setComponentAt(coordinates, component);
             getPlayer().setLastPlacedComponent(component);
             messageBean.setPlayer(getPlayer());

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Ship;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.MyLock;
@@ -86,16 +87,30 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
     }
 
     /**
-     * Removes a single {@code ShipComponent} from the discard pile.
+     * Removes a {@code ShipComponent} from the discard pile based on the provided ID.
+     * If a component with the matching ID is found, it is removed from the list of components
+     * and returned. If no matching component is found, an exception is thrown.
      *
-     * @param index The index of the component to be removed.
-     * @return The {@link ShipComponent} that has been removed from the discard pile.
+     * @param id The unique identifier of the {@code ShipComponent} to be removed.
+     * @return The removed {@code ShipComponent} associated with the specified ID.
+     * @throws InvalidIndexException If there is no component with the specified ID in the discard pile.
      */
-    public ShipComponent removeComponent(int index) {
-
-        numOfComponents--;
-        return components.remove(index);
-
+    public ShipComponent removeComponent(String id) throws InvalidIndexException {
+        ShipComponent component = null;
+        for (ShipComponent c : components) {
+            if (c.getId().equals(id)) {
+                component = c;
+                break;
+            }
+        }
+        if (component != null) {
+            numOfComponents--;
+            components.remove(component);
+            return component;
+        }
+        else{
+            throw new InvalidIndexException("This index component doesn't exists in your ship discard");
+        }
     }
 
     /**

@@ -3,6 +3,8 @@ package it.polimi.ingsw.client.gui.panes.componentpool;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
+import it.polimi.ingsw.client.gui.GUIClientController;
+import it.polimi.ingsw.client.gui.MyDataFormats;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
@@ -11,22 +13,27 @@ import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.ScaleTransition;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ListProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
+import javafx.event.EventHandler;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 import org.apache.logging.log4j.util.TriConsumer;
 
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
 
@@ -39,19 +46,23 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
     private final double ANIMATION_SCALE_FACTOR = 1.25;
     private HashMap<String, ComponentPane> components = new HashMap<>();
     private Pane heapOverlay = new Pane();
-    private ListProperty<ShipComponentViewModel> uncoveredComponents;
-    private ListProperty<ShipComponentViewModel> coveredComponents;
+    private ListProperty<ShipComponentViewModel> listProperty;
     private ListChangeListener<ShipComponentViewModel> uncoveredComponentsListener;
     private ChangeListener<StatusCode> statusCodeListener;
-    private TriConsumer<MouseEvent, ComponentPane, ShipComponentViewModel> onClickCallback;
-    private boolean isCoveredComponentPoolPane;
+    private TriConsumer<MouseEvent, ComponentPane, ShipComponentViewModel> onClickCallbackComponentPool;
+    private TriConsumer<MouseEvent, ComponentPane, ShipComponentViewModel> onClickCallbackShipDiscard;
+    private HeapPaneType heapPaneType;
 
-    public ComponentPoolPane(boolean isCoveredComponentPoolPane) {
-        this.isCoveredComponentPoolPane = isCoveredComponentPoolPane;
-        if (isCoveredComponentPoolPane) {
-            coveredComponents = ComponentPoolViewModel.getInstance().coveredTilesProperty();
-        } else {
-            uncoveredComponents = ComponentPoolViewModel.getInstance().uncoveredTilesProperty();
+    public ComponentPoolPane(HeapPaneType heapPaneType) {
+        if (heapPaneType == null) throw new IllegalArgumentException("HeapPaneType cannot be null");
+        this.heapPaneType = heapPaneType;
+        if (heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
+            listProperty = ComponentPoolViewModel.getInstance().coveredTilesProperty();
+        } else if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL) {
+            listProperty = ComponentPoolViewModel.getInstance().uncoveredTilesProperty();
+        } else if (heapPaneType == HeapPaneType.SHIP_DISCARD) {
+            listProperty = GameViewModel.getInstance().getShipViewModel(GUIClientController.getInstance().
+                    getNickname()).observableDiscardProperty().get().componentsProperty();
         }
         heapOverlay.minWidthProperty().bind(this.widthProperty().multiply(SCALING));
         heapOverlay.maxWidthProperty().bind(this.widthProperty().multiply(SCALING));
@@ -66,14 +77,14 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
 
     @Override
     public void dispose() {
-        if(!isCoveredComponentPoolPane){
-            uncoveredComponents.removeListener(uncoveredComponentsListener);
+        if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.SHIP_DISCARD) {
+            listProperty.removeListener(uncoveredComponentsListener);
         }
     }
 
     @Override
     public void setupBindings() {
-        if(!isCoveredComponentPoolPane){
+        if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.SHIP_DISCARD) {
             uncoveredComponentsListener = (ListChangeListener<ShipComponentViewModel>) change -> {
                 ArrayList<ShipComponentViewModel> added = new ArrayList<>();
                 ArrayList<ShipComponentViewModel> removed = new ArrayList<>();
@@ -94,50 +105,57 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
                 HashSet<ShipComponentViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
                 effectiveRemoved.removeAll(addedHashSet);
 
-                for(ShipComponentViewModel addedComponent : effectiveAdded){
+                for (ShipComponentViewModel addedComponent : effectiveAdded) {
                     initializeSingleComponent(addedComponent);
                 }
-                for(ShipComponentViewModel removedComponent : effectiveRemoved){
+                for (ShipComponentViewModel removedComponent : effectiveRemoved) {
                     removeSingleComponent(removedComponent);
                 }
             };
-            uncoveredComponents.addListener(uncoveredComponentsListener);
+            listProperty.addListener(uncoveredComponentsListener);
         }
     }
 
     @Override
     public void initialize() {
-        onClickCallback = (e, componentPane, shipComponent)->{
+        onClickCallbackComponentPool = (e, componentPane, shipComponent) -> {
             Request request = new Request();
             componentPane.removePane();
             componentPane.setMouseTransparent(true);
             statusCodeListener = (observable, oldValue, newValue) -> {
                 if (newValue == StatusCode.BAD_REQUEST) {
                     componentPane.addPane(shipComponent.idProperty().get());
-                    if (isCoveredComponentPoolPane) componentPane.showBack();
+                    if (heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) componentPane.showBack();
                     else componentPane.showFront();
                     componentPane.setMouseTransparent(false);
                 } else {
                     heapOverlay.getChildren().remove(componentPane);
                     components.remove(shipComponent.idProperty().get());
-                    if (isCoveredComponentPoolPane)
+                    if (heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
                         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.LEFT);
-                    else StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.RIGHT);
+                    } else if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL) {
+                        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.RIGHT);
+                    } else StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.BOTTOM);
                 }
                 request.getStatusCodeProperty().removeListener(statusCodeListener);
             };
             request.getStatusCodeProperty().addListener(statusCodeListener);
-            if (isCoveredComponentPoolPane) CommandGenerator.getInstance().drawCoveredTileCommand(request);
-            else
+            if (heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
+                CommandGenerator.getInstance().drawCoveredTileCommand(request);
+            } else if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL) {
                 CommandGenerator.getInstance().drawUncoveredTileCommand(request, componentPane.getComponentId());
+            }
         };
 
-        Iterable<ShipComponentViewModel> iterable = null;
-        if (isCoveredComponentPoolPane) {
-            iterable = coveredComponents;
-        } else {
-            iterable = uncoveredComponents;
-        }
+        onClickCallbackShipDiscard = (e, componentPane, shipComponent) -> {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            ClipboardContent clipboardContent = new ClipboardContent();
+            clipboardContent.put(MyDataFormats.COMPONENT_PLACE_BOOKED, componentPane.getComponentId());
+            clipboard.setContent(clipboardContent);
+            StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.BOTTOM);
+        };
+
+        Iterable<ShipComponentViewModel> iterable = listProperty;
         if (iterable != null && iterable.iterator().hasNext()) {
             for (ShipComponentViewModel shipComponent : iterable) {
                 initializeSingleComponent(shipComponent);
@@ -145,14 +163,17 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
         }
     }
 
-
-    private void initializeSingleComponent(ShipComponentViewModel shipComponent){
+    private void initializeSingleComponent(ShipComponentViewModel shipComponent) {
         Random random = new Random();
         double randomX = random.nextDouble(1);
         double randomY = random.nextDouble(1);
         int randomAngle = random.nextInt(360);
         ComponentPane componentPane = new ComponentPane(null);
-        componentPane.setOnMouseClicked((e)->onClickCallback.accept(e,componentPane,shipComponent));
+        if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
+            componentPane.setOnMouseClicked((e) -> onClickCallbackComponentPool.accept(e, componentPane, shipComponent));
+        } else {
+            componentPane.setOnMouseClicked((e) -> onClickCallbackShipDiscard.accept(e, componentPane, shipComponent));
+        }
         ScaleTransition scaleIn = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
         ScaleTransition scaleOut = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
         AnimationSetter.onEnterAnimation(componentPane, scaleIn, scaleOut, ANIMATION_SCALE_FACTOR);
@@ -166,14 +187,15 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
         componentPane.translateXProperty().bind(heapOverlay.widthProperty().multiply(randomX));
         componentPane.translateYProperty().bind(heapOverlay.heightProperty().multiply(randomY));
         componentPane.setRotate(randomAngle);
-        if (isCoveredComponentPoolPane) componentPane.showBack();
+        if (heapPaneType==HeapPaneType.COVERED_COMPONENT_POOL) componentPane.showBack();
+        else if(heapPaneType==HeapPaneType.UNCOVERED_COMPONENT_POOL) componentPane.showFront();
         else componentPane.showFront();
         heapOverlay.getChildren().add(componentPane);
     }
 
-    private void removeSingleComponent(ShipComponentViewModel shipComponent){
+    private void removeSingleComponent(ShipComponentViewModel shipComponent) {
         ComponentPane componentPane = components.get(shipComponent.idProperty().get());
-        if(componentPane!=null){
+        if (componentPane != null) {
             heapOverlay.getChildren().remove(componentPane);
             components.remove(shipComponent.idProperty().get());
         }

@@ -121,36 +121,32 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         }
     }
 
-    private void setUpClickCopyAndPut(ComponentPane componentPane){
+    private void setUpClickCopyAndPut(ComponentPane componentPane) {
         componentPane.setOnMouseClicked(event -> {
-            handleSingleClick(event, componentPane);
-            handleDoubleClick(event, componentPane);
+            if (event.getClickCount() == 1) handleSingleClick(event, componentPane);
+            else if (event.getClickCount() == 2) handleDoubleClick(event, componentPane);
         });
 
     }
 
-    private void handleSingleClick(MouseEvent event, ComponentPane componentPane){
-        if(event.getClickCount() == 1) {
-           if(componentPane.isEmpty()) emptyComponentPaneSingleClick(event, componentPane);
-           else fullComponentPaneSingleClick(event, componentPane);
-        }
+    private void handleSingleClick(MouseEvent event, ComponentPane componentPane) {
+        if (componentPane.isEmpty()) emptyComponentPaneSingleClick(event, componentPane);
+        else fullComponentPaneSingleClick(event, componentPane);
 
         //TODO complete this with every case
     }
 
-    private void handleDoubleClick(MouseEvent event, ComponentPane componentPane){
-        if(event.getClickCount() == 2) {
-            if(!componentPane.isEmpty()){
-                Request request = new Request();
-                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
-                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
-                CommandGenerator.getInstance().rotateTileCommand(request, xConverted, yConverted);
-                event.consume();
-            }
+    private void handleDoubleClick(MouseEvent event, ComponentPane componentPane) {
+        if (!componentPane.isEmpty()) {
+            Request request = new Request();
+            String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+            String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+            CommandGenerator.getInstance().rotateTileCommand(request, xConverted, yConverted);
+            event.consume();
         }
     }
 
-    private void emptyComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane){
+    private void emptyComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane) {
         Clipboard clipboard = Clipboard.getSystemClipboard();
         if (clipboard.hasContent(MyDataFormats.COMPONENT_SET)) {
             Coordinates coordinates = componentPane.getCoordinates();
@@ -163,10 +159,18 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             CommandGenerator.getInstance().placeTileCommand(request, xConverted, yConverted);
             clipboard.setContent(null);
             event.consume();
+        } else if (clipboard.hasContent(MyDataFormats.COMPONENT_PLACE_BOOKED)) {
+            Coordinates coordinates = componentPane.getCoordinates();
+            Request request = new Request();
+            String xConverted = Integer.toString(xConverterReverse(coordinates.getX()));
+            String yConverted = Integer.toString(yConverterReverse(coordinates.getY()));
+            String index = (String) clipboard.getContent(MyDataFormats.COMPONENT_PLACE_BOOKED);
+            CommandGenerator.getInstance().placeBookedTileCommand(request, index, xConverted, yConverted);
+            event.consume();
         }
     }
 
-    private void fullComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane){
+    private void fullComponentPaneSingleClick(MouseEvent event, ComponentPane componentPane) {
         Clipboard clipboard = Clipboard.getSystemClipboard();
         ClipboardContent clipboardContent = new ClipboardContent();
         clipboardContent.put(MyDataFormats.COMPONENT_REMOVE, componentPane.getCoordinates());
@@ -174,12 +178,11 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     }
 
 
-
-    private int xConverterReverse(int x){
+    private int xConverterReverse(int x) {
         return x + X_OFFSET;
     }
 
-    private int yConverterReverse(int y){
+    private int yConverterReverse(int y) {
         return y + Y_OFFSET;
     }
 }
