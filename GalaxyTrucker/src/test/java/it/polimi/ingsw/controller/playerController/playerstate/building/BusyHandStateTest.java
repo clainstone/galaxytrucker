@@ -1,4 +1,4 @@
-package it.polimi.ingsw.controller.playerController.playerstate.bulding;
+package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.beans.GameContextBean;
@@ -6,8 +6,6 @@ import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.controller.playerController.playerstate.building.BusyHandState;
-import it.polimi.ingsw.controller.playerController.playerstate.building.EmptyHandState;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
@@ -24,7 +22,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
