@@ -683,7 +683,7 @@ public class DrawTUI {
             output.append(NEWLINE);
 
             output.append(NEWLINE);
-            output.append(printDestroyedOrBookedTiles(null));
+            output.append(printDestroyedOrBookedTiles(attributes));
             output.append(NEWLINE);
 
             return output.toString();
@@ -1274,7 +1274,7 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}, if there are any present.
+     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}s, if there are any present.
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>ShipComponents</code>
@@ -1373,11 +1373,11 @@ public class DrawTUI {
     }
 
     /**
-     *
-     * @param attributes
+     * Creates a visual representation (in text form) of the {@link ShipComponent}s booked by the specified player, if there are any.
+     * @param playerName
      * @return
      */
-    private String printDestroyedOrBookedTiles(String attributes) {
+    private String printDestroyedOrBookedTiles(String playerName) {
         //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
         //bisogna controllare se il booked component viene salvato in maniera diversa
     }
@@ -1406,24 +1406,24 @@ public class DrawTUI {
                 case ONE:
                     output.append(
                             " _______________ " + NEWLINE +
-                            "/               \\" + NEWLINE +
-                            "|     _____     |" + NEWLINE +
-                            "|      | |      |" + NEWLINE +
-                            "|      | |      |" + NEWLINE +
-                            "|     _|_|_     |" + NEWLINE +
-                            "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE);
+                                    "/               \\" + NEWLINE +
+                                    "|     _____     |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|     _|_|_     |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
                     break;
                 case TWO:
                     output.append(
                             " _______________ " + NEWLINE +
-                            "/               \\" + NEWLINE +
-                            "|  _____ _____  |" + NEWLINE +
-                            "|   | |   | |   |" + NEWLINE +
-                            "|   | |   | |   |" + NEWLINE +
-                            "|  _|_|_ _|_|_  |" + NEWLINE +
-                            "|               |" + NEWLINE +
-                            "\\_______________/" + NEWLINE);
+                                    "/               \\" + NEWLINE +
+                                    "|  _____ _____  |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|  _|_|_ _|_|_  |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
                     break;
                 default:
                     throw new RuntimeException("Unexpected card level");
@@ -1473,7 +1473,7 @@ public class DrawTUI {
             int maxNumOfCards;
             StringBuilder output = new StringBuilder();
 
-            if(LocalModel.getInstance().getGame().getFlightBoard().getIsTrialRunFlightBoard()) {
+            if (LocalModel.getInstance().getGame().getFlightBoard().getIsTrialRunFlightBoard()) {
                 maxNumOfCards = 8;
             } else {
                 maxNumOfCards = 12;
@@ -3440,19 +3440,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s credits, and returns them.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
      * @return the <code>Player</code>'s credits, as an <code>int</code>
      * @author Daniele Panza
      */
-    private int getPlayerCredits(String attributes) {
+    private int getPlayerCredits(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {
@@ -3472,19 +3469,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's engine power, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
      * @return the <code>Player</code>'s ship's engine power, as a <code>double</code>
      * @author Daniele Panza
      */
-    private double getPlayerEnginePower(String attributes) {
+    private double getPlayerEnginePower(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {
@@ -3504,19 +3498,16 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      * Looks for the specified {@link Player}'s ship's firepower, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
      *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented
+     * @param playerName the nickname of the <code>Player</code> whose ship needs to be represented
      * @return the <code>Player</code>'s ship's firepower, as a <code>double</code>
      * @author Daniele Panza
      */
-    private double getPlayerFirePower(String attributes) {
+    private double getPlayerFirePower(String playerName) {
         try {
             ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
 
-            if (attributes == null || attributes.isEmpty()) {
+            if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
             }
 
             for (Player player : activePlayers) {
