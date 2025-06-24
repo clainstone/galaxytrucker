@@ -649,6 +649,7 @@ public class DrawTUI {
 
     /**
      * Creates a visual representation (in text form) of the ship of a specific {@link Player} and their info about credits, firepower and enginepower.
+     * It also includes a box containing the booked {@link ShipComponent}s, if there are any, while building the ship, and the destroyed <code>ShipComponent</code>s, if there are any, during the rest of the game.
      * If the <code>attributes</code> argument is empty or null, it displays the ship and info of the <code>Player</code> who called this method.
      *
      * @param attributes the nickname of the <code>Player</code> whose ship and info needs to be represented.
@@ -679,6 +680,10 @@ public class DrawTUI {
 
             output.append(SPACE + SPACE);
             output.append("Player's EnginePower: ").append(playerEnginePower);
+            output.append(NEWLINE);
+
+            output.append(NEWLINE);
+            output.append(printDestroyedOrBookedTiles(null));
             output.append(NEWLINE);
 
             return output.toString();
@@ -1368,7 +1373,18 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game}.
+     *
+     * @param attributes
+     * @return
+     */
+    private String printDestroyedOrBookedTiles(String attributes) {
+        //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
+        //bisogna controllare se il booked component viene salvato in maniera diversa
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game},
+     * and a line of info about the number of <code>Card</code>s present in the <code>Deck</code>.
      *
      * @param attributes not used
      * @return a singular String, representing the desired <code>Card</code>'s back

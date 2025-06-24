@@ -20,10 +20,8 @@ public class NetworkManager {
     private final String serverIp;
     private final int serverPort;
     private final ClientController clientController;
-
     private ClientRMI clientRMI;
     private ClientSocket clientSocket;
-
     private NetworkTechnology networkTechnology;
 
     /**
