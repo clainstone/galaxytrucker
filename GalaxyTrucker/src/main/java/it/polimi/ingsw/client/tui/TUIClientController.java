@@ -47,19 +47,13 @@ public class TUIClientController implements ClientController {
      * Holds an instance of the {@link CommandRegistry} for managing and registering
      * all local commands.
      */
-    private final CommandRegistry localCommandRegistry;
+   // private final CommandRegistry localCommandRegistry;
 
     /**
      * Holds an instance of the {@link CommandRegistry} for managing and registering
      * all available remote commands within the current state.
      */
     private CommandRegistry remoteCommandRegistry;
-
-    /**
-     * Holds an instance of a {@link CommandRegistry} with the available local commands for
-     * each and every {@link PlayerState}.
-     */
-    private final HashMap<PlayerStateName, CommandRegistry> localCommandsStateMap;
 
     /**
      * Name of this state
@@ -81,14 +75,12 @@ public class TUIClientController implements ClientController {
     private TUIClientController(String ip, int port) {
         networkManager = new NetworkManager(ip, port, this);
         localCommandMap = new HashMap<>();
-        localCommandRegistry = new CommandRegistry();
+    //    localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
-        localCommandsStateMap = new HashMap<>();
         incrId = new AtomicInteger(new Random().nextInt(START_ID_MAX_VALUE));
         commandProfiler = new MyProfiler();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
-        initializeLocalCommandsStateMap();
         this.draw = new DrawTUI();
         draw.drawStart();
         drawContext();
@@ -133,12 +125,36 @@ public class TUIClientController implements ClientController {
         // TODO va completata con tutti gli altri comandi di visualizzazione
     }
 
-    /**
-     * Initializes the
-     * Initializes a specific {@link CommandRegistry} with the available local commands for each and every {@link PlayerState}.
-     */
-    private void initializeLocalCommandsStateMap() {
+    private CommandRegistry getCurrentLocalCommands(PlayerStateName currentStateName) {
+        CommandRegistry localCommandRegistry = new CommandRegistry();
 
+        switch (currentStateName) {
+            case CHOOSE_NETWORK_TECHNOLOGY:
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"));
+                break;
+            case CHOOSE_NICKNAME:
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"));
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"));
+                break;
+        }
+
+        if(currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
+        }
+
+        localCommandRegistry.addCommand(new CommandDefinition(CommandName.P, "", "show players in game"));
+        localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
+        localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
+        localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
+        localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
+
+
+
+        return localCommandRegistry;
+
+        //allora, comando NET solo per lo stato CHOOSE_NETWORK_TECHNOLOGY
+        //comando CONN e RECONN solo nello stato CHOOSE_NICKNAME
+        //comando DIS in tutti gli altri, eccetto CHOOSE_NETWORK_TECHNOLOGY e CHOOSE_NICKNAME
+        //comandi P, UN, BOARD, SHIP vanno mostrati in tutti gli stati dopo che è stato creato il gioco
     }
 
     /**
@@ -189,7 +205,6 @@ public class TUIClientController implements ClientController {
                         if (localCommandMap.containsKey(commandNameEnum)) {
                             localCommandMap.get(commandNameEnum).execute(string);
                         } else {
-
                             if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
                                 // Otherwise, send the command to the server
                                 InputCommand inputCommand = createInputCommand(commandNameEnum, attributes);
@@ -213,7 +228,8 @@ public class TUIClientController implements ClientController {
 
 
     public void drawContext() {
-        draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
+       // draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
+        draw.showContext(getCurrentLocalCommands(playerStateName), remoteCommandRegistry, playerStateName);
     }
 
     /**
@@ -329,7 +345,7 @@ public class TUIClientController implements ClientController {
      *                          associated with the command to be executed locally.
      */
     private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
-        localCommandRegistry.addCommand(commandDefinition);
+       // localCommandRegistry.addCommand(commandDefinition);
         localCommandMap.put(commandDefinition.getName(), command);
     }
 
@@ -410,7 +426,7 @@ public class TUIClientController implements ClientController {
      * @param prompt                prompt chosen to be displayed
      * @param playerStateName
      * @param remoteCommandRegistry commands available
-     * @param statusCode            either OK or BAD_REQEUST
+     * @param statusCode            either OK or BAD_REQUEST
      * @param messageID
      */
     @Override
@@ -429,7 +445,8 @@ public class TUIClientController implements ClientController {
         //if the server assigned a new state to the player
         if (messageID != null || playerStateName != null || this.playerStateName.equals(PlayerStateName.WAIT)) {
             clearScreen();
-            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
+          //  draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
+            draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, getCurrentLocalCommands(this.playerStateName), statusCode, messageID);
         }
     }
 
