@@ -16,7 +16,8 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public static final String RED = "\u001B[31m";
     private final VirtualServerRMI server;
     private ExecutorService executor;
-    private boolean ClientDisconnected;
+    private boolean ClientDisconnected = false;
+    private boolean tmp = true;
 
     public ClientRMI(VirtualServerRMI server) throws RemoteException {
         this.server = server;
@@ -30,14 +31,10 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      * @throws RemoteException if a communication-related error occurs during the connection process
      */
     public void connect(InputCommand command) throws RemoteException {
-        ClientDisconnected = false;
         this.server.connect(command, this);
-        Thread T = new Thread(this::pingserver);
-        T.start();
     }
 
     public void disconnect(InputCommand inputCommand) throws RemoteException {
-        ClientDisconnected = true;
         this.server.disconnect(inputCommand);
     }
 
@@ -66,28 +63,41 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public void updateViewModel(MessageBean message) throws RemoteException {
         executor.submit(() -> {ViewModelUpdater.getInstance().update(message);});
     }
-
+    public void pingserver(){
+        while(!ClientDisconnected){
+            try {
+                this.server.pinned();
+            } catch (RemoteException e) {
+                System.err.println(RED + "connection lost, server not found" + RESET);
+                System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+                try {
+                    Thread.sleep(10000);
+                } catch (InterruptedException e1) {
+                    System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+                }
+                System.exit(0);
+            }
+        }
+    }
+    public void setClientDisconnected(Boolean clientDisconnected) {
+        this.ClientDisconnected = clientDisconnected;
+    }
     /**
      * Empty method that represents the operation of pinging a player client
      *
      * @throws RemoteException if the player has not been reached
      */
-    public void ping() throws RemoteException {}
 
-    public void pingserver(){
-        try{
-            while(!ClientDisconnected) {
-                this.server.pinned();
-            }
-        }catch (RemoteException e) {
-            System.err.println(RED + "connection lost, server not found" + RESET);
-            System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
-            try {
-                Thread.sleep(10000);
-            } catch (Exception e1) {
-                System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
-            }
-            System.exit(0);
+    public void ping() throws RemoteException{
+    }
+
+    public void ping1() {
+        if(tmp){
+            tmp = false;
+            Thread thread = new Thread(() -> {
+                pingserver();
+            });
+            thread.start();
         }
     }
 }
