@@ -1,8 +1,6 @@
 package it.polimi.ingsw.model.Deck;
 
-
 import java.io.Serial;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
@@ -28,7 +26,6 @@ public class SmallDeck extends Deck implements  Cloneable {
         this.cards = new ArrayList<>(cards);
     }
 
-
     /**
      * Default constructor
      */
@@ -39,7 +36,6 @@ public class SmallDeck extends Deck implements  Cloneable {
     public SmallDeck clone() {
         return (SmallDeck) super.clone();
     }
-
 
     /**
      * Factory method to create an empty deck
@@ -69,13 +65,10 @@ public class SmallDeck extends Deck implements  Cloneable {
         return cards.size();
     }
 
-
     public SmallDeckDTO getDTO() {
         SmallDeckDTO dto = new SmallDeckDTO();
         if (cards != null)
             dto.setCards(cards.stream().map(Card::getDTO).collect(Collectors.toCollection(ArrayList::new)));
         return dto;
     }
-
-
 }
