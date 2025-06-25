@@ -521,6 +521,7 @@ public abstract class PlayerState {
 
     /**
      * Executes the command to check the validity of the current player's ship.
+     * a list of errors with the associated components is then sent to the player
      *
      * @param inputCommand The input command that triggered the ship check action.
      */

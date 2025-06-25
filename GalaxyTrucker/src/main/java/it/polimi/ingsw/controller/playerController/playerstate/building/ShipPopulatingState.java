@@ -33,7 +33,10 @@ public class ShipPopulatingState extends PlayerState {
         isBrownAlienPresent = false;
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
-
+    /**
+     * initializes already present commands of connection and early land command, it adds HUM command and ST command.
+     * if the level of the game is 2 the AL command gets added
+     */
     @Override
     protected void initializeCommands() {
 
@@ -57,6 +60,10 @@ public class ShipPopulatingState extends PlayerState {
 
     }
 
+    /**
+     * it populates the ship with humans.
+     * Once the cabins are full the player's state is updated to the wait state
+     */
     @Override
     protected void automaticAction() {
         longWait();
@@ -174,6 +181,10 @@ public class ShipPopulatingState extends PlayerState {
         }
     }
 
+    /**
+     * saves the ship in the local disk, sends the message to the player and switch to the Wait State.
+     * @param inputCommand
+     */
     private void saveShipCommand(InputCommand inputCommand){
 
         //0
