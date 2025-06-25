@@ -37,7 +37,6 @@ public class PlacingRocketState extends PlayerState {
 
     /**
      *  tries to set the rocket position to the first available place.
-     *
      *  once the place is found a message is sent to the player, and there's a transition to the CheckShip state
      */
     @Override

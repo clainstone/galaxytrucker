@@ -25,8 +25,6 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
     private boolean wonCutestShip;
     private boolean earlyLanded;
 
-
-
     /**
      * Constructs a new ScoreBoard.
      */
@@ -48,7 +46,6 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
                 logger.error("Clone not supported", e);
                 throw new RuntimeException("Clone not supported");
             }
-
     }
 
     /**
@@ -56,9 +53,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the number of credits obtained through cards.
      */
     public int getCreditsFromCards() {
-
-            return creditsFromCards;
-
+        return creditsFromCards;
     }
 
     /**
@@ -66,9 +61,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param creditsFromCards the number of credits obtained through cards.
      */
     public void setCreditsFromCards(int creditsFromCards) {
-
-            this.creditsFromCards = creditsFromCards;
-
+        this.creditsFromCards = creditsFromCards;
     }
 
     /**
@@ -76,9 +69,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the number of credits obtained from selling.
      */
     public int getCreditsFromSelling() {
-
-            return creditsFromSelling;
-
+        return creditsFromSelling;
     }
 
     /**
@@ -86,9 +77,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param creditsFromSelling the number of credits obtained from selling.
      */
     public void setCreditsFromSelling(int creditsFromSelling) {
-
-            this.creditsFromSelling = creditsFromSelling;
-
+        this.creditsFromSelling = creditsFromSelling;
     }
 
     /**
@@ -96,9 +85,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the bonus credits for arrival order.
      */
     public int getArrivalOrderBonus() {
-
-            return arrivalOrderBonus;
-
+        return arrivalOrderBonus;
     }
 
     /**
@@ -106,9 +93,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param arrivalOrderBonus the bonus credits for arrival order.
      */
     public void setArrivalOrderBonus(int arrivalOrderBonus) {
-
-            this.arrivalOrderBonus = arrivalOrderBonus;
-
+        this.arrivalOrderBonus = arrivalOrderBonus;
     }
 
     /**
@@ -116,9 +101,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return the count of lost components.
      */
     public int getLostComponents() {
-
-            return lostComponents;
-
+        return lostComponents;
     }
 
     /**
@@ -126,9 +109,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param lostComponents the count of lost components.
      */
     public void setLostComponents(int lostComponents) {
-
-            this.lostComponents = lostComponents;
-
+        this.lostComponents = lostComponents;
     }
 
     /**
@@ -136,9 +117,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return {@code true} if the player won the "cutest ship" bonus, {@code false} otherwise.
      */
     public boolean isWonCutestShip() {
-
-            return wonCutestShip;
-
+        return wonCutestShip;
     }
 
     /**
@@ -146,9 +125,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param wonCutestShip {@code true} if the player won the bonus, {@code false} otherwise.
      */
     public void setWonCutestShip(boolean wonCutestShip) {
-
-            this.wonCutestShip = wonCutestShip;
-
+        this.wonCutestShip = wonCutestShip;
     }
 
     /**
@@ -156,9 +133,7 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @return {@code true} if the player landed early, {@code false} otherwise.
      */
     public boolean isEarlyLanded() {
-
-            return earlyLanded;
-
+        return earlyLanded;
     }
 
     /**
@@ -166,8 +141,6 @@ public class ScoreBoard implements Serializable,DtoTransformingCloneable {
      * @param earlyLanded {@code true} if the player landed early, {@code false} otherwise.
      */
     public void setEarlyLanded(boolean earlyLanded) {
-
-            this.earlyLanded = earlyLanded;
-
+        this.earlyLanded = earlyLanded;
     }
 }

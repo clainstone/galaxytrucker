@@ -22,7 +22,6 @@ public class Deck implements Serializable,Cloneable {
      */
     public Deck() {}
 
-
     @Override
     public Deck clone() {
         try {
@@ -37,8 +36,6 @@ public class Deck implements Serializable,Cloneable {
             throw new RuntimeException("Cloning of Deck failed", e);
         }
     }
-
-
 
     /**
      * Method used to mix the Deck

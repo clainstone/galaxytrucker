@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.Player;
 import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.utils.MyLock;
 
 import java.io.Serial;
 import java.util.Optional;
@@ -13,21 +12,16 @@ import java.util.Optional;
  *
  * @author alessandro
  */
-public class PlayerHand implements Cloneable{
+public class PlayerHand implements Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
-
-
     private Optional<ShipComponent> currentTile;
     private Optional<SmallDeck> watchedSmallDeck;
-
-
 
     /**
      * Class constructor
      */
     public PlayerHand() {
-
         currentTile = Optional.empty();
         watchedSmallDeck = Optional.empty();
     }
@@ -49,18 +43,14 @@ public class PlayerHand implements Cloneable{
      * Method used to remove the current tile from the player's hand
      */
     public void removeCurrentTile() {
-
-            currentTile = Optional.empty();
-
+        currentTile = Optional.empty();
     }
 
     /**
      * @return the option of the tile that the player is holding
      */
     public Optional<ShipComponent> getCurrentTile() {
-
-            return currentTile;
-
+        return currentTile;
     }
 
     /**
@@ -70,9 +60,7 @@ public class PlayerHand implements Cloneable{
      * @param tile the {@link ShipComponent} to set as the current tile; can be null
      */
     public void setCurrentTile(ShipComponent tile) {
-
-            currentTile = Optional.ofNullable(tile);
-
+        currentTile = Optional.ofNullable(tile);
     }
 
     /**
@@ -81,9 +69,7 @@ public class PlayerHand implements Cloneable{
      * @return the optional of the watched small deck, or an empty optional if there is no watched small deck
      */
     public Optional<SmallDeck> getWatchedSmallDeck() {
-
-            return watchedSmallDeck;
-
+        return watchedSmallDeck;
     }
 
     /**
@@ -93,9 +79,7 @@ public class PlayerHand implements Cloneable{
      * @param smalldeck the {@link SmallDeck} to set as the watched small deck; can be null
      */
     public void setWatchedSmallDeck(SmallDeck smalldeck) {
-
-            watchedSmallDeck = Optional.ofNullable(smalldeck);
-
+        watchedSmallDeck = Optional.ofNullable(smalldeck);
     }
 
     public PlayerHandDTO getDTO() {
@@ -104,7 +88,4 @@ public class PlayerHand implements Cloneable{
         if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::getDTO).orElse(null));
         return dto;
     }
-
-
-
 }
