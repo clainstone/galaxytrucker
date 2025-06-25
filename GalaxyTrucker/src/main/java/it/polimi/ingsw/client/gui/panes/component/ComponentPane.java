@@ -58,7 +58,7 @@ public class ComponentPane extends StackPane {
     public void addPane(String componentId) {
         this.id=componentId;
         Pane pane = ComponentPoolViewModel.getInstance().getViewById(componentId);
-        if (pane != null) {
+        if (pane != null && !this.getChildren().contains(pane)) {
             FadeTransition fadeOut;
             ParallelTransition parallelTransition;
             this.setMouseTransparent(true);
@@ -78,12 +78,13 @@ public class ComponentPane extends StackPane {
             if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
             else parallelTransition = new ParallelTransition(fadeIn);
             parallelTransition.setOnFinished(event -> {
-                if (lastPane != null) {
+                if (lastPane != null && this.getChildren().contains(lastPane)) {
                     lastPane.setVisible(false);
                     this.getChildren().remove(lastPane);
                 }
                 this.setMouseTransparent(false);
                 this.setPickOnBounds(true);
+                logger.info("Size COMPONENTPANEd: "+this.getChildren().size());
             });
             parallelTransition.play();
         } else {

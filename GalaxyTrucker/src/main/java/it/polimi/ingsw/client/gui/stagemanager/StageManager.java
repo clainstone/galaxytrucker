@@ -4,6 +4,7 @@ import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.componentpool.ComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.componentpool.HeapPaneType;
+import it.polimi.ingsw.client.gui.panes.debug.DebugPane;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.client.gui.panes.ship.ButtonType;
@@ -34,6 +35,8 @@ public class StageManager {
 
     private static final double ANIMATION_DURATION = 200;
 
+    //Used for debug
+    private final boolean CUSTOM_MODE_ENABLED = false;
     private static StageManager instance;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
@@ -44,6 +47,7 @@ public class StageManager {
     private HashMap<StageNames, HashMap<Direction, StageNames>> stagePositions;
     private boolean changing = false;
     private EventHandler<MouseEvent> mouseHandler;
+
 
     private StageManager() {
     }
@@ -175,9 +179,22 @@ public class StageManager {
             tmp = new HashMap<>();
             tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
             tmp.put(Direction.RIGHT, null);
-            tmp.put(Direction.BOTTOM, null);
+            if(CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
+            else tmp.put(Direction.BOTTOM, null);
             tmp.put(Direction.LEFT, null);
             stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
+        }
+
+        if(CUSTOM_MODE_ENABLED) {
+            //-----Debug-----
+            if (stages.containsKey(StageNames.DEBUG)) {
+                tmp = new HashMap<>();
+                tmp.put(Direction.TOP, StageNames.MY_SHIP_DISCARD);
+                tmp.put(Direction.RIGHT, null);
+                tmp.put(Direction.BOTTOM, null);
+                tmp.put(Direction.LEFT, null);
+                stagePositions.put(StageNames.DEBUG, tmp);
+            }
         }
     }
 
@@ -196,7 +213,7 @@ public class StageManager {
         stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.COVERED_COMPONENT_POOL));
         stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.UNCOVERED_COMPONENT_POOL));
         stages.put(StageNames.MY_SHIP_DISCARD, new ComponentPoolPane(HeapPaneType.SHIP_DISCARD));
-
+        if(CUSTOM_MODE_ENABLED) stages.put(StageNames.DEBUG, new DebugPane());
 
         setStagePositions();
 

@@ -7,13 +7,16 @@ import javafx.scene.input.DragEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.function.Consumer;
 
 public class ItemPane extends StackPane {
 
+    private final static Logger logger = LogManager.getLogger(ItemPane.class);
     private final double ITEM_SCALING = 0.5;
-    private final int TRANSITION_DURATION = 400;
+    private final int TRANSITION_DURATION = 50;
     private int rawIndex;
     private int columnIndex;
     private int indexOnTheCard;
@@ -45,37 +48,40 @@ public class ItemPane extends StackPane {
     }
 
     public void addPane(Pane pane) {
-        FadeTransition fadeOut;
-        ParallelTransition parallelTransition;
+        if(!this.getChildren().contains(pane)) {
+            FadeTransition fadeOut;
+            ParallelTransition parallelTransition;
 
-        this.setMouseTransparent(true);
-        this.setPickOnBounds(false);
+            this.setMouseTransparent(true);
+            this.setPickOnBounds(false);
 
-        setPaneBindings(pane);
+            setPaneBindings(pane);
 
-        pane.setOpacity(0);
+            pane.setOpacity(0);
 
-        Pane lastPane;
+            Pane lastPane;
 
-        if (!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
-        else lastPane = null;
-        this.getChildren().add(pane);
-        FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
-        if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
-        else fadeOut = null;
+            if (!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
+            else lastPane = null;
+            this.getChildren().add(pane);
+            FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
+            if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
+            else fadeOut = null;
 
-        if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
-        else parallelTransition = new ParallelTransition(fadeIn);
+            if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
+            else parallelTransition = new ParallelTransition(fadeIn);
 
-        parallelTransition.setOnFinished(event -> {
-            if (lastPane != null) {
-                lastPane.setVisible(false);
-                this.getChildren().remove(lastPane);
-            }
-            this.setMouseTransparent(false);
-            this.setPickOnBounds(true);
-        });
-        parallelTransition.play();
+            parallelTransition.setOnFinished(event -> {
+                if (lastPane != null && this.getChildren().contains(lastPane)) {
+                    lastPane.setVisible(false);
+                    this.getChildren().remove(lastPane);
+                }
+                this.setMouseTransparent(false);
+                this.setPickOnBounds(true);
+                logger.info("Size ITEMPANE: " + this.getChildren().size());
+            });
+            parallelTransition.play();
+        }
     }
 
     public void addPaneNoTransition(Pane pane){
@@ -89,14 +95,6 @@ public class ItemPane extends StackPane {
 
     public boolean isEmpty() {
         return this.getChildren().isEmpty();
-    }
-
-    public boolean isDragAndDropActive() {
-        return dragAndDropActive;
-    }
-
-    public void setDragAndDropActive(boolean dragAndDropActive) {
-        this.dragAndDropActive = dragAndDropActive;
     }
 
     private void setPaneBindings(Pane pane){
