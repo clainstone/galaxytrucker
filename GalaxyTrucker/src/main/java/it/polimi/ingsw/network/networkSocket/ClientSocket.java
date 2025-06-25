@@ -2,14 +2,17 @@ package it.polimi.ingsw.network.networkSocket;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.ClientController;
 import it.polimi.ingsw.client.ViewModelUpdater;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.net.SocketException;
 import java.rmi.RemoteException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -21,15 +24,21 @@ import java.util.concurrent.Executors;
 
 
 public class ClientSocket implements VirtualViewSocket {
-    public String ip;
-    public int port;
-    public Socket socket;
-    public ObjectOutputStream writer;
-    public ObjectInputStream receiver;
+    public static final String RESET = "\u001B[0m"; // Reset color
+    public static final String RED = "\u001B[31m";
+    private PlayerState currentPlayerState;
+    private String ip;
+    private int port;
+    private Socket socket;
+    private ObjectOutputStream writer;
+    private ObjectInputStream receiver;
     private ExecutorService executor;
     private ObjectMapper mapper = new ObjectMapper();
     private String nickname;
     private ClientController clientController;
+    private MessageBean messageBean;
+    private boolean serverClosed;
+    private boolean isDisconnected;
 
     /**
      * ClientSocket constructor,it creates the socket and sets the server's IP and the port which will be used,
@@ -52,9 +61,21 @@ public class ClientSocket implements VirtualViewSocket {
             try {
                 listen();
             } catch (ClassNotFoundException e){
-                System.out.println("Class not found");
+                System.err.println("Class not found");
             }catch (IOException e){
-                System.out.println("IO exception");
+                if(!isDisconnected) {
+                    serverClosed = true;
+                    System.err.println(RED + "connection lost, server not found" + RESET);
+                    close();
+                    executor.shutdown();
+                    System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);
+                    try {
+                        Thread.sleep(10000);
+                    } catch (InterruptedException e1) {
+                        System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);
+                    }
+                    System.exit(0);
+                }
             }
         });
         T.start();
@@ -110,7 +131,11 @@ public class ClientSocket implements VirtualViewSocket {
     @Override
     public void execute(InputCommand command) throws IOException {
         command.setSender(nickname);
-        writer.writeObject(command);
+        try {
+            writer.writeObject(command);
+        }catch (SocketException e){
+            System.err.println(RED + "the Server has been closed, the program will be closed" + RESET);
+        }
     }
 
     /**
@@ -123,15 +148,37 @@ public class ClientSocket implements VirtualViewSocket {
     public void listen() throws IOException, ClassNotFoundException {
         MessageBean serverResponse;
         while ((serverResponse = (MessageBean) receiver.readObject()) != null) {
-            /*
             if (serverResponse.getPoison() != null && serverResponse.getPoison() || serverResponse.getDisconnect() != null && serverResponse.getDisconnect()) {
+                isDisconnected = true;
                 socket.close();
                 writer.close();
                 receiver.close();
             }
-
-             */
             updateViewModel(serverResponse);
+        }
+    }
+
+    /**
+     * closure of socket and its streams of input and output.
+     * @throws IOException
+     */
+    public void close() {
+        try {
+            socket.close();
+            receiver.close();
+            writer.close();
+        }catch (IOException e){
+            System.out.println("Encountered an error while closing the socket");
+        }
+    }
+
+    protected void sendErrorMessage(String prompt) {
+        try {
+            messageBean.setPrompt(prompt);
+            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+            updateViewModel(messageBean);
+        } catch (RemoteException e) {
+            System.err.println("Encountered an error while sending the error message, but anyway you lost connection, client is closing");
         }
     }
 
@@ -143,8 +190,12 @@ public class ClientSocket implements VirtualViewSocket {
      * @throws RemoteException
      */
     public void updateViewModel(MessageBean message) throws RemoteException {
-        executor.submit(() -> {
-            ViewModelUpdater.getInstance().update(message);
-        });
+        if(!serverClosed){
+            executor.submit(() -> {
+                ViewModelUpdater.getInstance().update(message);
+            });}
+        else {
+            System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);
+        }
     }
 }

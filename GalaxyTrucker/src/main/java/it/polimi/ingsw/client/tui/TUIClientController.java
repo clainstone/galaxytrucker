@@ -12,6 +12,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
+import java.rmi.ConnectException;
 import java.rmi.NotBoundException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -193,7 +194,7 @@ public class TUIClientController implements ClientController {
             //Adds info about the command to the profiler
             commandProfiler.setCommandId(command.getMessageId(), command.getCommand());
             networkManager.execute(command);
-        } catch (NotBoundException e) {
+        } catch (ConnectException | NotBoundException e) {
             draw.showError("An error occurred with RMI server");
         }
     }

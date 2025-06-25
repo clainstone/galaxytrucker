@@ -1,6 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.client.ViewModelUpdater;
 import it.polimi.ingsw.messages.InputCommand;
 
@@ -11,8 +12,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Serializable {
+    public static final String RESET = "\u001B[0m"; // Reset color
+    public static final String RED = "\u001B[31m";
     private final VirtualServerRMI server;
     private ExecutorService executor;
+    private boolean ClientDisconnected;
 
     public ClientRMI(VirtualServerRMI server) throws RemoteException {
         this.server = server;
@@ -26,10 +30,14 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      * @throws RemoteException if a communication-related error occurs during the connection process
      */
     public void connect(InputCommand command) throws RemoteException {
+        ClientDisconnected = false;
         this.server.connect(command, this);
+        Thread T = new Thread(this::pingserver);
+        T.start();
     }
 
     public void disconnect(InputCommand inputCommand) throws RemoteException {
+        ClientDisconnected = true;
         this.server.disconnect(inputCommand);
     }
 
@@ -65,4 +73,21 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      * @throws RemoteException if the player has not been reached
      */
     public void ping() throws RemoteException {}
+
+    public void pingserver(){
+        try{
+            while(!ClientDisconnected) {
+                this.server.pinned();
+            }
+        }catch (RemoteException e) {
+            System.err.println(RED + "connection lost, server not found" + RESET);
+            System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+            try {
+                Thread.sleep(10000);
+            } catch (Exception e1) {
+                System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+            }
+            System.exit(0);
+        }
+    }
 }

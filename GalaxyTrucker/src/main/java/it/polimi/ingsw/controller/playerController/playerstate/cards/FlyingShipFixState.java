@@ -26,6 +26,19 @@ import java.util.ArrayList;
  */
 public class FlyingShipFixState extends PlayerState {
 
+    /**
+     * Class constructor that also checks if the player is online and calculates ConnectedComponents.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
+     */
     public FlyingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
@@ -36,6 +49,9 @@ public class FlyingShipFixState extends PlayerState {
 
     }
 
+    /**
+     * initializes default PlayerState's command and adds CH (selectSegmentCommand) command
+     */
     @Override
     protected void initializeCommands() {
 
@@ -45,6 +61,9 @@ public class FlyingShipFixState extends PlayerState {
                 "select a coordinate of the branch of the ship segment you intend to preserve"), this::selectSegmentCommand);
     }
 
+    /**
+     *
+     */
     @Override
     protected void automaticAction() {
         //Selects the first disconnected branch of the ship
