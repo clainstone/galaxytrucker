@@ -1,3 +1,17 @@
+
+/*
+    --space-blue: #1A2D6D;
+    --purple: #482C6A;
+    --engine-gold: #E1A624;
+    --hazard-red: #E52E26;
+    --battery-green: #59B04D;
+    --cyan: #93D9E9;
+    --laser-magenta: #C73094;
+    --starship-grey: #DCDCDC;
+
+
+ */
+
 .toggle-button {
     -fx-background-color: #ECEFF4;
     -fx-text-fill: #4C566A;
@@ -15,4 +29,14 @@
     -fx-background-color: #8FBCBB;
     -fx-text-fill: white;
     -fx-border-color: #8FBCBB;
+}
+
+.rectangle {
+    -fx-background-color: #482C6A;
+    -fx-background-radius: 15px;
+    -fx-border-color: #482C6A;
+    -fx-border-width: 4px;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px;
+
 }

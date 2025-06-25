@@ -135,5 +135,9 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         return y + Y_OFFSET;
     }
 
+    public void removeShipClickActions(){
+        setMouseTransparent(true);
+    }
+
 
 }

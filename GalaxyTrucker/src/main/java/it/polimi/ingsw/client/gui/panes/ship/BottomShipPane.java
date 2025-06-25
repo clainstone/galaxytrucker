@@ -1,0 +1,118 @@
+package it.polimi.ingsw.client.gui.panes.ship;
+
+import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.animation.AnimationSetter;
+import it.polimi.ingsw.client.gui.panes.component.ItemPane;
+import it.polimi.ingsw.client.gui.panes.crew.AlienView;
+import it.polimi.ingsw.client.gui.panes.crew.HumanView;
+import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.model.Crew.AlienColor;
+import javafx.animation.FadeTransition;
+import javafx.geometry.Pos;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
+
+public class BottomShipPane extends StackPane {
+
+    private ItemPane brownAlien;
+    private ItemPane purpleAlien;
+    private ItemPane crewMember;
+    private Rectangle rectangle;
+    private HBox hBox;
+    private double WIDTH_RATIO = 4;
+    private double HEIGHT_RATIO = 2;
+    private double SPACING_RATIO = 20;
+    private double TRANSITION_DURATION = 400;
+
+
+    public BottomShipPane() {
+        this.setAlignment(Pos.CENTER);
+        this.setOpacity(0);
+        this.setMouseTransparent(true);
+        setUpRectangle();
+
+
+    }
+
+
+    public void showCrewBottomBar() {
+        if (!GameViewModel.getInstance().isTrialProperty().get()) {
+            brownAlien = new ItemPane();
+            setDimensions(brownAlien);
+            brownAlien.addPaneNoTransition(AlienView.createAlienView(AlienColor.BROWN));
+            brownAlien.setOnMouseClicked(e -> {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                ClipboardContent clipboardContent = new ClipboardContent();
+                clipboardContent.put(MyDataFormats.ALIEN_ADD, AlienColor.BROWN);
+                clipboard.setContent(clipboardContent);
+                e.consume();
+            });
+            hBox.getChildren().add(brownAlien);
+
+            purpleAlien = new ItemPane();
+            setDimensions(purpleAlien);
+            purpleAlien.addPaneNoTransition(AlienView.createAlienView(AlienColor.PURPLE));
+            purpleAlien.setOnMouseClicked(e -> {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                ClipboardContent clipboardContent = new ClipboardContent();
+                clipboardContent.put(MyDataFormats.ALIEN_ADD, AlienColor.PURPLE);
+                clipboard.setContent(clipboardContent);
+                e.consume();
+            });
+            hBox.getChildren().add(purpleAlien);
+        }
+        crewMember = new ItemPane();
+        setDimensions(crewMember);
+        crewMember.addPaneNoTransition(HumanView.createHumanView());
+        crewMember.setOnMouseClicked(e -> {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            ClipboardContent clipboardContent = new ClipboardContent();
+            clipboardContent.put(MyDataFormats.CREW_MEMBER_ADD, "");
+            clipboard.setContent(clipboardContent);
+            e.consume();
+        });
+        hBox.getChildren().add(crewMember);
+
+        FadeTransition fadeIn = AnimationSetter.getFadeInTransition(this, TRANSITION_DURATION);
+        fadeIn.setOnFinished(e -> {
+            this.setMouseTransparent(false);
+        });
+        fadeIn.play();
+    }
+
+    public void hideAndDeleteAll() {
+        FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(this, TRANSITION_DURATION);
+        this.setMouseTransparent(true);
+        fadeOut.setOnFinished(e -> {
+            hBox.getChildren().removeAll();
+        });
+        fadeOut.play();
+    }
+
+    private void setDimensions(Pane pane) {
+        double ITEM_WIDTH = 3;
+        double ITEM_HEIGHT = 1;
+        pane.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        pane.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+        pane.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        pane.maxHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+    }
+
+    private void setUpRectangle() {
+
+        hBox = new HBox();
+        hBox.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
+        hBox.getStyleClass().add("rectangle");
+        hBox.setAlignment(Pos.CENTER);
+        hBox.spacingProperty().bind(hBox.widthProperty().divide(SPACING_RATIO));
+        hBox.minWidthProperty().bind(this.widthProperty().divide(WIDTH_RATIO));
+        hBox.minHeightProperty().bind(this.heightProperty().divide(HEIGHT_RATIO));
+        hBox.maxWidthProperty().bind(this.widthProperty().divide(WIDTH_RATIO));
+        hBox.maxHeightProperty().bind(this.heightProperty().divide(HEIGHT_RATIO));
+        this.getChildren().add(hBox);
+    }
+}

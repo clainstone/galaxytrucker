@@ -12,9 +12,22 @@ public enum AlienColor implements Serializable {
     /**
      * color purple
      */
-    PURPLE,
+    PURPLE("p"),
     /**
      * color brown
      */
-    BROWN
+    BROWN("b");
+
+
+
+    private String commandString;
+
+    AlienColor(String commandString){
+        this.commandString = commandString;
+    }
+
+    public String getCommandString(){
+        return commandString;
+    }
+
 }
