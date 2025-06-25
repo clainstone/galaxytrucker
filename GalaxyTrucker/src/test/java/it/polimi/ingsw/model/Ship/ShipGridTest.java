@@ -30,7 +30,8 @@ public class ShipGridTest {
         mapper.registerModule(new Jdk8Module());
 
         InputStream resource = getClass().getClassLoader().getResourceAsStream("shipGrid/test_ship/test_grid.json");
-        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>(){});
+        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {
+        });
 
         shipGrid = new ShipGrid(false);
 
@@ -151,7 +152,7 @@ public class ShipGridTest {
     }
 
     @Test
-    public void testGetConfiguration(){
+    public void testGetConfiguration() {
         ArrayList<ArrayList<Optional<ShipComponent>>> cfg = shipGrid.getConfiguration();
         assertNotNull(cfg);
         assertFalse(cfg.isEmpty());
@@ -294,6 +295,7 @@ public class ShipGridTest {
         shipGrid.addAlienAt(cabinCoordinate, AlienColor.PURPLE);
         assertTrue(shipGrid.isPurpleAlienPresent());
 
+        shipGrid.removeCrewMember(cabinCoordinate);
         shipGrid.removeComponentAt(cabinCoordinate);
         assertFalse(shipGrid.isPurpleAlienPresent());
     }
@@ -391,13 +393,7 @@ public class ShipGridTest {
 
     @Test
     public void testInitializeAndGetForbiddenCoordinates() {
-        Boolean[][] expectedTrial = {
-                {true, true, true, false, true, true, true},
-                {true, true, false, false, false, true, true},
-                {true, false, false, false, false, false, true},
-                {true, false, false, false, false, false, true},
-                {true, false, false, true, false, false, true}
-        };
+        Boolean[][] expectedTrial = {{true, true, true, false, true, true, true}, {true, true, false, false, false, true, true}, {true, false, false, false, false, false, true}, {true, false, false, false, false, false, true}, {true, false, false, true, false, false, true}};
 
         ShipGrid trialShip = new ShipGrid(true);
         ArrayList<ArrayList<Boolean>> trialForbidden = trialShip.getForbiddenCoordinates();
@@ -407,13 +403,7 @@ public class ShipGridTest {
             }
         }
 
-        Boolean[][] expectedNormal = {
-                {true, true, false, true, false, true, true},
-                {true, false, false, false, false, false, true},
-                {false, false, false, false, false, false, false},
-                {false, false, false, false, false, false, false},
-                {false, false, false, true, false, false, false}
-        };
+        Boolean[][] expectedNormal = {{true, true, false, true, false, true, true}, {true, false, false, false, false, false, true}, {false, false, false, false, false, false, false}, {false, false, false, false, false, false, false}, {false, false, false, true, false, false, false}};
 
         ShipGrid normalShip = new ShipGrid(false);
         ArrayList<ArrayList<Boolean>> normalForbidden = normalShip.getForbiddenCoordinates();
@@ -767,7 +757,7 @@ public class ShipGridTest {
 
         shipGrid.addGoodAt(normalCargoCoords, new Goods(GoodsColor.BLUE));
         shipGrid.addGoodAt(normalCargoCoords, new Goods(GoodsColor.GREEN));
-        shipGrid.addGoodAt(normalCargoCoords,  new Goods(GoodsColor.YELLOW));
+        shipGrid.addGoodAt(normalCargoCoords, new Goods(GoodsColor.YELLOW));
         shipGrid.addGoodAt(specialCargoCoords, new Goods(GoodsColor.RED));
 
         ArrayList<Goods> goods = shipGrid.getGoodsSorted();
