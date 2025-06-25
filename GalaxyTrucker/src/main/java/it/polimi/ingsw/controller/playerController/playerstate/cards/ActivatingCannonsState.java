@@ -21,6 +21,10 @@ public class ActivatingCannonsState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes the connection commands, the early land command and the AC command (Activate Cannon) and the ST command (stop activating command).
+     *
+     */
     @Override
     protected void initializeCommands() {
 
@@ -43,7 +47,10 @@ public class ActivatingCannonsState extends PlayerState {
         sendMessage(null,true);
         handleTurn();
     }
-
+    /**
+     * executes the StopActivatingCommand after a delay of 2 seconds.
+     * it happens only if the player is disconnected or crashed.
+     */
     @Override
     protected void automaticAction() {
         longWait();

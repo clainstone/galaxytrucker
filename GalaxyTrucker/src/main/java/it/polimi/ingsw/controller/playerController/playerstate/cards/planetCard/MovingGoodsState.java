@@ -193,7 +193,8 @@ public class MovingGoodsState extends PlayerState {
     /**
      * set the event of moving goods to stop.
      * a messsage update is sent to the player and the player's state is updated to the Wait State
-     * @param inputCommand
+     *
+     * @param inputCommand the command is null
      */
     private void stopMovingGoodsCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.STOP, "moving goods"), messageBean);
