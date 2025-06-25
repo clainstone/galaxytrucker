@@ -19,7 +19,7 @@ public class ShipCheckState extends PlayerState {
     }
 
     /**
-     *
+     * initializes already present commands of connection,early land command and CS command.
      */
     @Override
     protected void initializeCommands() {
@@ -30,6 +30,9 @@ public class ShipCheckState extends PlayerState {
                 "check ship"), this::CheckShipCommand);
     }
 
+    /**
+     * executes the shipcheck command
+     */
     @Override
     protected void automaticAction() {
         longWait();
