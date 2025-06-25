@@ -23,6 +23,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * with the corresponding player client. Subclasses define the specific behavior
  * for various player states. Almost every of these states has a corresponding state in the server that executes
  * business logic on the remote model.
+ *
+ * @author Alessandro Palliccia
+ * @author Daniele Panza
  */
 public class TUIClientController implements ClientController {
 
@@ -41,9 +44,14 @@ public class TUIClientController implements ClientController {
     private final HashMap<CommandName, ViewCommand> localCommandMap;
     /**
      * Holds an instance of the {@code CommandRegistry} for managing and registering
-     * all available commands within the current state.
+     * all local commands.
      */
     private final CommandRegistry localCommandRegistry;
+
+    /**
+     * Holds an instance of the {@code CommandRegistry} for managing and registering
+     * all available remote commands within the current state.
+     */
     private CommandRegistry remoteCommandRegistry;
     /**
      * Name of this state
@@ -97,6 +105,9 @@ public class TUIClientController implements ClientController {
      * This method is responsible for defining, configuring, and registering
      * commands that are executed locally within the client application,
      * without requiring server communication.
+     *
+     * @author Alessandro Palliccia
+     * @author Daniele Panza
      */
     private void initializeLocalCommands() {
         initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
@@ -179,6 +190,8 @@ public class TUIClientController implements ClientController {
             showError("Empty command");
         }
     }
+
+
     public void drawContext() {
         draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
     }

@@ -40,6 +40,9 @@ import java.util.HashMap;
  * defines a list of commands that a player can execute. This class contains some command(function) that can be used
  * by various concrete states. If a command(function) is used only used in the concrete state, it's declared in that
  * state as a private method, otherwise it's declared in this class as a protected method.
+ *
+ * @author Alessandro Palliccia
+ * @author Daniele Panza
  */
 public abstract class PlayerState {
     /**
@@ -523,6 +526,8 @@ public abstract class PlayerState {
      * Executes the command to check the validity of the current player's ship.
      *
      * @param inputCommand The input command that triggered the ship check action.
+     * @author Alessandro Palliccia
+     * @author Daniele Panza
      */
     protected void CheckShipCommand(InputCommand inputCommand) {
 
@@ -544,11 +549,13 @@ public abstract class PlayerState {
                 Coordinates errorCoordinates = error.getCoordinates();
                 AssemblyErrorType errorType = error.getAssemblyErrorType();
 
-                errorsExplained.append("Component at ");
-                errorsExplained.append(errorCoordinates.getX());
-                errorsExplained.append(" ");
-                errorsExplained.append(errorCoordinates.getY());
-                errorsExplained.append(" position");
+                if(errorType != AssemblyErrorType.SHIP_FRAGMENTED) {
+                    errorsExplained.append("Component at ");
+                    errorsExplained.append(errorCoordinates.getX());
+                    errorsExplained.append(" ");
+                    errorsExplained.append(errorCoordinates.getY());
+                    errorsExplained.append(" position");
+                }
 
                 switch (errorType) {
                     case CONNECTOR_MISMATCH:
@@ -570,7 +577,7 @@ public abstract class PlayerState {
                         errorsExplained.append(" is placed outside of the allowed building area.");
                         break;
                     case SHIP_FRAGMENTED:
-                        errorsExplained.append(" is part of a fragment of the ship disconnected from the rest.");
+                        errorsExplained.append("There is a fragment of the ship disconnected from the rest.");
                         break;
                 }
 
