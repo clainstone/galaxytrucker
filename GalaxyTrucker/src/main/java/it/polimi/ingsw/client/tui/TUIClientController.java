@@ -3,6 +3,7 @@ package it.polimi.ingsw.client.tui;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.*;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.NetworkTechnology;
 import it.polimi.ingsw.utils.EventRegistry;
@@ -43,16 +44,23 @@ public class TUIClientController implements ClientController {
      */
     private final HashMap<CommandName, ViewCommand> localCommandMap;
     /**
-     * Holds an instance of the {@code CommandRegistry} for managing and registering
+     * Holds an instance of the {@link CommandRegistry} for managing and registering
      * all local commands.
      */
     private final CommandRegistry localCommandRegistry;
 
     /**
-     * Holds an instance of the {@code CommandRegistry} for managing and registering
+     * Holds an instance of the {@link CommandRegistry} for managing and registering
      * all available remote commands within the current state.
      */
     private CommandRegistry remoteCommandRegistry;
+
+    /**
+     * Holds an instance of a {@link CommandRegistry} with the available local commands for
+     * each and every {@link PlayerState}.
+     */
+    private final HashMap<PlayerStateName, CommandRegistry> localCommandsStateMap;
+
     /**
      * Name of this state
      */
@@ -67,7 +75,7 @@ public class TUIClientController implements ClientController {
      * Class constructor, it starts the {@link NetworkManager}, initializes the local commands: {@link #initializeLocalCommands()} and {@link DrawTUI}
      * then starts drawing with {@link DrawTUI#drawStart()} and {@link #drawContext()}
      *
-     * @param ip host's address
+     * @param ip   host's address
      * @param port broadcast's port
      */
     private TUIClientController(String ip, int port) {
@@ -75,10 +83,12 @@ public class TUIClientController implements ClientController {
         localCommandMap = new HashMap<>();
         localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
+        localCommandsStateMap = new HashMap<>();
         incrId = new AtomicInteger(new Random().nextInt(START_ID_MAX_VALUE));
         commandProfiler = new MyProfiler();
         playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
         initializeLocalCommands();
+        initializeLocalCommandsStateMap();
         this.draw = new DrawTUI();
         draw.drawStart();
         drawContext();
@@ -86,6 +96,7 @@ public class TUIClientController implements ClientController {
 
     /**
      * getter method
+     *
      * @return the instance of the class
      */
     public static TUIClientController getInstance() {
@@ -94,17 +105,18 @@ public class TUIClientController implements ClientController {
 
     /**
      * creates a new instance of the class
-     * @param ip    host's address
-     * @param port  broadcast's port
+     *
+     * @param ip   host's address
+     * @param port broadcast's port
      */
     public static void start(String ip, int port) {
         instance = new TUIClientController(ip, port);
     }
 
     /**
-     * This method is responsible for defining, configuring, and registering
-     * commands that are executed locally within the client application,
-     * without requiring server communication.
+     * Initializes all the commands executed locally within the client application.
+     * Defines, configures, and registers commands that are executed locally within
+     * the client application without requiring server communication.
      *
      * @author Alessandro Palliccia
      * @author Daniele Panza
@@ -119,6 +131,14 @@ public class TUIClientController implements ClientController {
         initializeLocalCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"), this::executeDrawCommand);
         // TODO va completata con tutti gli altri comandi di visualizzazione
+    }
+
+    /**
+     * Initializes the
+     * Initializes a specific {@link CommandRegistry} with the available local commands for each and every {@link PlayerState}.
+     */
+    private void initializeLocalCommandsStateMap() {
+
     }
 
     /**
@@ -262,7 +282,7 @@ public class TUIClientController implements ClientController {
      * Disconnects the player from the server by invoking the {@code disconnect} method
      * of the associated {@code PlayerView} instance: {@link NetworkManager#disconnect(InputCommand)}
      */
-    private void disconnect(){
+    private void disconnect() {
         if (playerStateName.equals(PlayerStateName.END)) {
 
             LocalModel.getInstance().setGame(null);
@@ -275,8 +295,7 @@ public class TUIClientController implements ClientController {
                 InputCommand inputCommand = createInputCommand(CommandName.DIS, "");
                 networkManager.disconnect(inputCommand);
                 resetRemoteCommandRegistry();
-            }
-            catch (NotBoundException | IOException e){
+            } catch (NotBoundException | IOException e) {
                 showError("An error occurred disconnecting from server");
             }
         }
@@ -374,12 +393,10 @@ public class TUIClientController implements ClientController {
                 } else {
                     showError("Please enter 1 or 2");
                 }
-            }
-            catch (NotBoundException | IOException e){
+            } catch (NotBoundException | IOException e) {
                 playerStateName = PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY;
                 showError("Network error");
-            }
-            catch (NoSuchElementException e){
+            } catch (NoSuchElementException e) {
                 showError("Please enter a number");
             }
         } else {
@@ -389,10 +406,11 @@ public class TUIClientController implements ClientController {
 
     /**
      * it displays the prompt base on the playerState, its remote and local commands available
-     * @param prompt    prompt chosen to be displayed
+     *
+     * @param prompt                prompt chosen to be displayed
      * @param playerStateName
      * @param remoteCommandRegistry commands available
-     * @param statusCode    either OK or BAD_REQEUST
+     * @param statusCode            either OK or BAD_REQEUST
      * @param messageID
      */
     @Override
