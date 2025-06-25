@@ -5,6 +5,7 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
@@ -24,6 +25,10 @@ public class BuildingShipFixState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initilizes command already available in every other states plus the check ship command {@link CommandName#CS} and the remove tile command {@link CommandName#RM}
+     * with {@link #initializeCommands()}
+     */
     @Override
     protected void initializeCommands() {
         super.initializeCommands();
@@ -40,6 +45,11 @@ public class BuildingShipFixState extends PlayerState {
 
     /**
      * If the player disconnects in this phase loses all his ship component, so he gets defeated.
+     * it happens after a long delay, and all of his components are sent to the shipdiscart
+     * {@link Ship#removeAndGetAllComponents()},
+     * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
+     *
+     * then the message is sent via {@link #sendMessage(String, boolean)}
      */
     @Override
     protected void automaticAction() {

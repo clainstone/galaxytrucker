@@ -18,6 +18,9 @@ public class ShipCheckState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     *
+     */
     @Override
     protected void initializeCommands() {
 

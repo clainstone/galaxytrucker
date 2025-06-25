@@ -13,6 +13,7 @@ import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.Ship.ShipDiscard;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -35,7 +36,13 @@ public class BusyHandState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
-
+    /**
+     * initilizes command already available in every other states plus the set component {@link CommandName#SET}, the remove tile command {@link CommandName#RM}
+     * and the place rocket command {@link CommandName#PR}
+     * with {@link #initializeCommands()}
+     *
+     * if the game is not trial then more commands will be available such as {@link CommandName#BOOK}, {@link CommandName#ST} and {@link CommandName#DP}
+     */
     @Override
     protected void initializeCommands() {
 
@@ -271,7 +278,14 @@ public class BusyHandState extends PlayerState {
         }
 
     }
-
+    /**
+     * If the player disconnects in this phase loses all his ship component, so he gets defeated.
+     * it happens after a long delay, and all of his components are sent to the shipdiscart
+     * {@link Ship#removeAndGetAllComponents()},
+     * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
+     *
+     * then the message is sent via {@link #sendMessage(String, boolean)}
+     */
     @Override
     protected void automaticAction() {
         longWait();

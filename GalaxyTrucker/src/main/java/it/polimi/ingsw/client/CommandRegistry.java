@@ -22,19 +22,12 @@ public class CommandRegistry implements Serializable {
     // this field is only used with Jackson
     //private ArrayList<CommandDefinition> commands;
 
+    /**
+     * initializes the command registry map
+     */
     public CommandRegistry() {
         commandMap = new HashMap<>();
     }
-    /*
-    // Jackson will use this to deserializze
-    public void setCommands(ArrayList<CommandDefinition> commands) {
-        this.commands = commands;
-        for (CommandDefinition c : commands) {
-            commandMap.put(c.getName(), c);
-        }
-    }
-
-     */
     @JsonCreator
     public CommandRegistry(@JsonProperty("commands") ArrayList<CommandDefinition> commands) {
         this();
@@ -56,7 +49,7 @@ public class CommandRegistry implements Serializable {
     /**
      * getter CommandDefinition based on its name
      * @param name
-     * @return
+     * @return commandMap
      */
     public CommandDefinition getCommand(CommandName name) {
         return commandMap.get(name);
