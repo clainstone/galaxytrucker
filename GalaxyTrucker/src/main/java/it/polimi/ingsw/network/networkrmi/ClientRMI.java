@@ -35,6 +35,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     public void disconnect(InputCommand inputCommand) throws RemoteException {
+        ClientDisconnected = true;
         this.server.disconnect(inputCommand);
     }
 
@@ -88,10 +89,10 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      * @throws RemoteException if the player has not been reached
      */
 
-    public void ping() throws RemoteException{
+    public void ping1() throws RemoteException{
     }
 
-    public void ping1() {
+    public void ping() {
         if(tmp){
             tmp = false;
             Thread thread = new Thread(() -> {
