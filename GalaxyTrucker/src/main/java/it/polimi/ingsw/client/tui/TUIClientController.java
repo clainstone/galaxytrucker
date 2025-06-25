@@ -138,16 +138,16 @@ public class TUIClientController implements ClientController {
                 break;
         }
 
-        if(currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
+        if(!currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !currentStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
         }
 
-        localCommandRegistry.addCommand(new CommandDefinition(CommandName.P, "", "show players in game"));
-        localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
-        localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
-        localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
-        localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
-
-
+        if (LocalModel.getInstance().getGame() != null) {
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.P, "", "show players in game"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
+        }
 
         return localCommandRegistry;
 
