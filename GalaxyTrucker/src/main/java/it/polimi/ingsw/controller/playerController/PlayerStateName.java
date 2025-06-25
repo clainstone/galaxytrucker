@@ -105,7 +105,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "Now you hand is free";
+            return "Now your hand is free";
         }
     },
     BUSY_HAND {
@@ -116,7 +116,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "Now you hand is busy";
+            return "Now your hand is busy";
         }
     },
     CHECK_SHIP {
@@ -138,7 +138,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "You early landed, you can't perform any action until the game ends";
+            return "You already landed, you can't perform any action until the game ends";
         }
     },
     POPULATING_SHIP {
