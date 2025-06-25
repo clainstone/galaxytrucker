@@ -249,10 +249,6 @@ public class DrawTUI {
         builder.append(YELLOW).append("Info : ").append(playerStateName.getAction()).append(RESET).append(NEWLINE);
         builder.append(YELLOW).append("Available commands:").append(RESET).append(NEWLINE);
         builder.append(YELLOW).append("h -> help").append(RESET).append(NEWLINE);
-        builder.append(YELLOW).append("conn <nickname> -> connect").append(RESET).append(NEWLINE);
-        builder.append(YELLOW).append("dis -> disconnect").append(RESET).append(NEWLINE);
-        builder.append(YELLOW).append("reconn <nickname> -> reconnect").append(RESET).append(NEWLINE);
-
 
         if (localCommandRegistry != null) {
             ArrayList<CommandDefinition> commands = localCommandRegistry.getCommands();

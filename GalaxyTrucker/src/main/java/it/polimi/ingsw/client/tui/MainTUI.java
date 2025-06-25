@@ -14,6 +14,7 @@ import java.util.Scanner;
  * @author Alessandro Palliccia
  */
 public class MainTUI {
+
     /**
      * Class constructor.
      * It starts {@link TUIClientController},{@link ViewModelUpdater} and runs

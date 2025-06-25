@@ -36,7 +36,7 @@ public class ActivatingShields extends PlayerState {
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum
-     * @see {@link PlayerState#longWait()} to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     * @see #longWait() to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
      */
     public ActivatingShields(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
