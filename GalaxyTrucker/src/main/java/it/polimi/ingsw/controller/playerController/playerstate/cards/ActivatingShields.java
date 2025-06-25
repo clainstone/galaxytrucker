@@ -28,6 +28,16 @@ public class ActivatingShields extends PlayerState {
     private final int shotCoordinate;
     private final Direction shotDirection;
 
+    /**
+     * Class constructor that also checks if the player is online.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum
+     * @see {@link PlayerState#longWait()} to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     */
     public ActivatingShields(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         shotCoordinate = getPlayer().getShotsCoordinate();
@@ -85,7 +95,7 @@ public class ActivatingShields extends PlayerState {
 
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ACTIVATE_SHIELD, xShieldExt, yShieldExt, xBatteryExt, yBatteryExt), messageBean);
-            sendMessage(null,false);
+            sendMessage(null, false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
             sendErrorMessage(e.getMessage());
@@ -108,7 +118,7 @@ public class ActivatingShields extends PlayerState {
         if (protectedDirections.contains(shotDirection)) {
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.SURVIVED_TO_SHOT, "that side was protected by a shield"), messageBean);
-            sendMessage(null,true);
+            sendMessage(null, true);
             handleTurn();
         } else {
             //The component got destroyed
@@ -119,7 +129,7 @@ public class ActivatingShields extends PlayerState {
 
                     removeDestroyedComponents(shotDirection, shotCoordinate, coordinates, "shot");
                     messageBean.setPlayer(getPlayer());
-                    sendMessage(null,true);
+                    sendMessage(null, true);
                     if (getPlayer().getShip().checkFragmentation()) {
                         //The ship has been fragmented
                         playerFiniteStateMachine.transition(PlayerStateName.FLYING_SHIP_FIX);

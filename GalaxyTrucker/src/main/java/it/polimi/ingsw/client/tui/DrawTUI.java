@@ -1123,9 +1123,9 @@ public class DrawTUI {
 
     /**
      * Creates a visual representation of the data related to a single {@link LightPlayer},
-     * comparing it to a specific player, the caller.
+     * comparing it to the data related to the <code>LightPlayer</code> of a specific player, the caller.
      *
-     * @param lightPlayer the {@link LightPlayer} whose data needs to be represented
+     * @param lightPlayer the <code>LightPlayer</code> whose data needs to be represented
      * @param flightroute the {@link FlightRoute} on which the <code>lightPlayer</code> is located
      * @param callerName  the name of the player with whom the <code>lightPlayer</code> needs to be compared
      * @return a singular <code>String</code>, representing the data requested, in the correct formatting
