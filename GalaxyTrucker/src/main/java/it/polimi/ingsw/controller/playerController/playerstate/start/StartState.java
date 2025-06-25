@@ -23,6 +23,10 @@ public class StartState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes connections command, early land command and then the S command (Start game command).
+     *
+     */
     @Override
     protected void initializeCommands() {
 
