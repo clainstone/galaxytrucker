@@ -21,7 +21,6 @@ public class LightPlayer implements Serializable, DtoTransformingCloneable {
     private static final Logger logger = LogManager.getLogger(LightPlayer.class);
 
 
-
     public LightPlayer(String playerName, int playerPosition) {
         this.playerName = playerName;
         this.playerPosition = playerPosition;
@@ -54,13 +53,12 @@ public class LightPlayer implements Serializable, DtoTransformingCloneable {
 
 
     @Override
-    public boolean equals(Object o){
+    public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         LightPlayer that = (LightPlayer) o;
         return Objects.equals(this.playerName, that.playerName);
     }
-
 
 
 }
