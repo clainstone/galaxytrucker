@@ -2,22 +2,17 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
-import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
-import javafx.animation.Animation;
 import javafx.animation.ScaleTransition;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
-import org.w3c.dom.Text;
 
 public class PlayerInfoBox extends VBox implements ViewLifeCycle {
 
@@ -37,7 +32,7 @@ public class PlayerInfoBox extends VBox implements ViewLifeCycle {
 
      private final double FONT_SCALE_FATCTOR = 10;
 
-     private int HEIGHT_SPACING_RATINO =3;
+     private int HEIGHT_SPACING_RATIO =3;
 
     public PlayerInfoBox() {
 
@@ -75,7 +70,7 @@ public class PlayerInfoBox extends VBox implements ViewLifeCycle {
         getChildren().add(nickname);
         getChildren().add(credits);
 
-        this.spacingProperty().bind(this.heightProperty().divide(HEIGHT_SPACING_RATINO));
+        this.spacingProperty().bind(this.heightProperty().divide(HEIGHT_SPACING_RATIO));
     }
 
     @Override

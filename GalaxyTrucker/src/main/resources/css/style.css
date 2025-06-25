@@ -38,5 +38,8 @@
     -fx-border-width: 4px;
     -fx-border-radius: 10px;
     -fx-padding: 10px;
+}
 
+.info-label {
+    -fx-text-fill: #E1A624;
 }

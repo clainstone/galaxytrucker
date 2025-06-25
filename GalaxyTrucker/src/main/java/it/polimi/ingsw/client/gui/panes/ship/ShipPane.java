@@ -30,6 +30,7 @@ public class ShipPane extends StackPane {
     private HandPane handPane;
     private ButtonPane buttonPane;
     private BottomShipPane bottomPane;
+    private GameInfoPane gameInfoPane;
     private String nickname;
 
 
@@ -48,8 +49,8 @@ public class ShipPane extends StackPane {
         setUpClickToBeBlocked();
         setUpClick();
         setUpCrewMembersPane();
-        if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
-
+        setUpPlayerHand();
+        setUpInfoPane();
     }
 
     private void setUpClickToBeBlocked() {
@@ -117,21 +118,23 @@ public class ShipPane extends StackPane {
     }
 
     private void setUpPlayerHand() {
-        handPane = new HandPane(nickname);
-        StackPane.setAlignment(handPane, Pos.TOP_LEFT);
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) {
+            handPane = new HandPane(nickname);
+            StackPane.setAlignment(handPane, Pos.TOP_LEFT);
 
-        handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
-        handPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            handPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
 
-        handPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
-        handPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            handPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            handPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
 
-        handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
-        handPane.setTranslateX(0);
+            handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
+            handPane.setTranslateX(0);
 
-        handPane.setStyle("-fx-border-width: 2; -fx-border-color: green;");
+            handPane.setStyle("-fx-border-width: 2; -fx-border-color: green;");
 
-        this.getChildren().add(handPane);
+            this.getChildren().add(handPane);
+        }
     }
 
     private void setUpButtonPane() {
@@ -160,6 +163,20 @@ public class ShipPane extends StackPane {
             bottomPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
             bottomPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
             this.getChildren().add(bottomPane);
+        }
+    }
+
+    private void setUpInfoPane(){
+        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+            gameInfoPane = new GameInfoPane();
+            StackPane.setAlignment(gameInfoPane, Pos.TOP_LEFT);
+            gameInfoPane.minWidthProperty().bind(shipGridOverlay.widthProperty());
+            gameInfoPane.maxWidthProperty().bind(shipGridOverlay.widthProperty());
+            gameInfoPane.minHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            gameInfoPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            gameInfoPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
+            gameInfoPane.setStyle("-fx-border-width: 2; -fx-border-color: red;");
+            this.getChildren().add(gameInfoPane);
         }
     }
 
