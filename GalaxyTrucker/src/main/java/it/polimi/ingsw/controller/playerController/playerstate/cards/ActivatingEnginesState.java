@@ -23,7 +23,10 @@ public class ActivatingEnginesState extends PlayerState {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
-
+    /**
+     * initializes the connection commands, the early land command and the AE command (Activate Engine) and the ST command (stop activating command).
+     *
+     */
     @Override
     protected void initializeCommands() {
 
@@ -35,7 +38,10 @@ public class ActivatingEnginesState extends PlayerState {
                 "",
                 "stop activating"), this::stopActivatingEngineCommand);
     }
-
+    /**
+     * executes the StopActivatingEngineCommand after a delay of 2 seconds.
+     * it happens only if the player is disconnected or crashed.
+     */
     @Override
     protected void automaticAction() {
         longWait();

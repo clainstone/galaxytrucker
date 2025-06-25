@@ -24,6 +24,9 @@ public class AcceptingRewardState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes the connection commands, the early land command and the CH command (acceotRewardCinnabd)
+     */
     @Override
     protected void initializeCommands() {
 
@@ -31,6 +34,10 @@ public class AcceptingRewardState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
     }
 
+
+    /**
+     * a message of reward rejected is sent to the player, the player's state is updated to the wait State.
+     */
     @Override
     protected void automaticAction() {
 
