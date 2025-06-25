@@ -77,7 +77,4 @@ public class Dice implements Serializable, DtoTransformingCloneable {
             throw new RuntimeException();
         }
     }
-
-
-
 }
