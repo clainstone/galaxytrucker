@@ -23,7 +23,6 @@ public class ShipCheckStateTest {
     private PlayerFiniteStateMachine fsm;
     private PlayerFiniteStateMachine fsm2;
     private ShipCheckState state;
-    private ShipCheckState state2;
 
     @BeforeEach
     void setup() throws Exception {
@@ -41,7 +40,6 @@ public class ShipCheckStateTest {
         state = new ShipCheckState(game, fsm, PlayerStateName.CHECK_SHIP);
         fsm.setCurrentState(state);
     }
-
 
     @Test
     void acceptMessage_CheckAndTransitions() throws Exception {

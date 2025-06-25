@@ -271,9 +271,8 @@ public class EmptyHandStateTest {
     @Test
     void automaticAction_offlinePlayer_removesComponentsAndLoses() throws Exception {
         player.setPlayerIsOnline(false);
-        assertTrue(player2.getShip().getShipDiscart().getComponents().size() > 0);
+        assertFalse(player2.getShip().getShipDiscart().getComponents().isEmpty());
         assertTrue(player2.hasLost());
         assertEquals(PlayerStateName.WAIT, fsm2.getCurrentState().getStateName());
     }
-
 }
