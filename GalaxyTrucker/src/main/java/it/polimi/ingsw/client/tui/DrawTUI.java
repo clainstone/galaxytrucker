@@ -1414,19 +1414,20 @@ public class DrawTUI {
                         for (int i = 0; i < 5; i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+                            int id = Integer.parseInt(tilesToBeDrawn.get(currentTile).getId());
 
                             for (int j = 0; j < tileSize; j++) {
                                 tmpOutput.append(SPACE);
                             }
                             tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(currentTile+1);
+                            int numberLength = getIntLength(id);
                             int totalSpace = tileSize - numberLength;
 
                             for (int j = 0; j < totalSpace / 2; j++) {
                                 tmpOutput.append(SPACE);
                             }
-                            tmpOutput.append(currentTile+1);
+                            tmpOutput.append(id);
                             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                                 tmpOutput.append(SPACE);
                             }
@@ -1448,19 +1449,20 @@ public class DrawTUI {
                         for (int i = 0; i < numOfRemainingTiles; i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
+                            int id = Integer.parseInt(tilesToBeDrawn.get(currentTile).getId());
 
                             for (int j = 0; j < tileSize; j++) {
                                 tmpOutput.append(SPACE);
                             }
                             tmpOutput.append(NEWLINE);
 
-                            int numberLength = getIntLength(currentTile+1);
+                            int numberLength = getIntLength(id);
                             int totalSpace = tileSize - numberLength;
 
                             for (int j = 0; j < totalSpace / 2; j++) {
                                 tmpOutput.append(SPACE);
                             }
-                            tmpOutput.append(currentTile+1);
+                            tmpOutput.append(id);
                             for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
                                 tmpOutput.append(SPACE);
                             }
