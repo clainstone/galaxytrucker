@@ -1,49 +1,58 @@
 package it.polimi.ingsw.model.Deck;
 
-import it.polimi.ingsw.model.Card.Card;
-import org.junit.Test;
+import it.polimi.ingsw.model.Card.CardLevel;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.io.File;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DeckMasterTest {
+    private DeckMaster deckMaster;
+    private DeckMaster trialDeck;
+    private DeckMaster customOffDM;
 
-    @Test
-    public void createCardsTest(){
-        String stdPath = "src/main/resources/cardsLevelTwo";
-        Set<String> fileSet = listFilesUsingJavaIO(stdPath);
-        for (String file : fileSet) {
-            System.out.println(file);
-        }
-    }
-
-    public Set<String> listFilesUsingJavaIO(String dir) {
-        return Stream.of(new File(dir).listFiles())
-                .filter(file -> !file.isDirectory())
-                .map(File::getName)
-                .collect(Collectors.toSet());
-    }
-    @Test
-    public void ClassConstructorTest(){
-        DeckMasterTest deck = new DeckMasterTest();
+    @BeforeEach
+    void setUp() throws Exception {
+        deckMaster = new DeckMaster(false);
+        trialDeck = new DeckMaster(true);;
     }
 
     @Test
-    public void TestGenerateSmallDeck(){
-        DeckMaster deck = new DeckMaster();
-        SmallDeck smalldeck = deck.generateSmallDeck();
-        for(Card card: smalldeck.getCards()){
-            System.out.println(card.getName());
-        }
+    void constructor_normal() {
+        assertFalse(deckMaster.getCards().isEmpty());
+        assertTrue(deckMaster.getCards().stream().allMatch(c -> c.getLevel() == CardLevel.ONE || c.getLevel() == CardLevel.TWO));
     }
+
     @Test
-    public void TestgenerateTrialDeck(){
-        DeckMaster deck = new DeckMaster();
-        SmallDeck smalldeck = deck.getTrialDeck();
-        for(Card card: smalldeck.getCards()){
-            System.out.println(card.getName());
-        }
+    void constructor_trial() {
+        assertFalse(trialDeck.getCards().isEmpty());
+        assertTrue(trialDeck.getCards().stream().allMatch(c -> c.getLevel() == CardLevel.ONE));
+    }
+
+    @Test
+    void generateSmallDeck_remove() {
+        int before = deckMaster.getCards().size();
+        SmallDeck sd = deckMaster.generateSmallDeck();
+        assertEquals(3, sd.size());
+        assertEquals(before - 3, deckMaster.getCards().size());
+        long ones = sd.getCards().stream().filter(c -> c.getLevel() == CardLevel.ONE).count();
+        long twos = sd.getCards().stream().filter(c -> c.getLevel() == CardLevel.TWO).count();
+        assertEquals(1, ones);
+        assertEquals(2, twos);
+    }
+
+    @Test
+    void getTrialDeck() {
+        int before = trialDeck.getCards().size();
+        SmallDeck sd = trialDeck.getTrialDeck();
+        assertEquals(before, sd.size());
+        assertEquals(before, trialDeck.getCards().size());
+    }
+
+    @Test
+    void clone_isDeepCopyOfList() {
+        DeckMaster clone = deckMaster.clone();
+        assertNotSame(deckMaster, clone);
+        assertEquals(deckMaster.getCards().size(), clone.getCards().size());
     }
 }
