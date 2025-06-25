@@ -29,6 +29,7 @@ public class ShipPane extends StackPane {
     private ShipGridPane shipGridPane;
     private HandPane handPane;
     private ButtonPane buttonPane;
+    private BottomShipPane bottomPane;
     private String nickname;
 
 
@@ -46,6 +47,7 @@ public class ShipPane extends StackPane {
         setUpButtonPane();
         setUpClickToBeBlocked();
         setUpClick();
+        setUpCrewMembersPane();
         if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
 
     }
@@ -133,17 +135,32 @@ public class ShipPane extends StackPane {
     }
 
     private void setUpButtonPane() {
-        buttonPane = new ButtonPane();
-        StackPane.setAlignment(buttonPane, Pos.TOP_RIGHT);
-        buttonPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
-        buttonPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
-        buttonPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
-        buttonPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
-        //buttonPane.translateXProperty().bind(buttonPane.widthProperty().multiply(-1));
-        buttonPane.translateYProperty().bind(this.heightProperty().subtract(buttonPane.heightProperty()).divide(2));
-        buttonPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
+        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+            buttonPane = new ButtonPane();
+            StackPane.setAlignment(buttonPane, Pos.TOP_RIGHT);
+            buttonPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            buttonPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            buttonPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            buttonPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            //buttonPane.translateXProperty().bind(buttonPane.widthProperty().multiply(-1));
+            buttonPane.translateYProperty().bind(this.heightProperty().subtract(buttonPane.heightProperty()).divide(2));
+            buttonPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
 
-        this.getChildren().add(buttonPane);
+            this.getChildren().add(buttonPane);
+        }
+    }
+
+    private void setUpCrewMembersPane(){
+        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+            bottomPane = new BottomShipPane();
+            StackPane.setAlignment(bottomPane, Pos.BOTTOM_LEFT);
+            bottomPane.minWidthProperty().bind(shipGridOverlay.widthProperty());
+            bottomPane.maxWidthProperty().bind(shipGridOverlay.widthProperty());
+            bottomPane.minHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            bottomPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            bottomPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
+            this.getChildren().add(bottomPane);
+        }
     }
 
     public StageNames getStageName() {
@@ -157,12 +174,31 @@ public class ShipPane extends StackPane {
         shipGridOverlay.setOnMouseClicked(null);
     }
 
-    public void showCheckShipButtons(){
-        buttonPane.addCheckShipButton();
+    public void activateDeleteClickActions(){
+        shipGridPane.activateShipDeleteActions();
     }
 
-    public void removeBuildingButtons(){
+    public void hideShipButtons(){
         buttonPane.removeAllButtons();
+    }
+
+    public void showCrewBottomBar(){
+        bottomPane.showCrewBottomBar();
+    }
+
+    public void showButton(ButtonType buttonType){
+        switch (buttonType){
+            case STOP -> buttonPane.addStopButton();
+            case CHECK_SHIP -> buttonPane.addCheckShipButton();
+        }
+    }
+
+    public void activateShipPopulateActions(){
+        shipGridPane.activateShipPopulateActions();
+    }
+
+    public void hideBottomBar(){
+        bottomPane.hideAndDeleteAll();
     }
 
 }

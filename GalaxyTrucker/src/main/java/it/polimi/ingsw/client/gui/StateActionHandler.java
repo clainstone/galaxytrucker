@@ -1,11 +1,11 @@
 package it.polimi.ingsw.client.gui;
 
+import it.polimi.ingsw.client.gui.panes.ship.ButtonType;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Card.Direction;
 import javafx.beans.value.ChangeListener;
-import javafx.stage.Stage;
 
 import java.util.HashMap;
 
@@ -57,12 +57,16 @@ public class StateActionHandler {
         onStateEnterActions.put(PlayerStateName.PLACING_ROCKET, this::placingRocketEnter);
         onStateEnterActions.put(PlayerStateName.EMPTY_HAND, this::emptyHandEnter);
         onStateEnterActions.put(PlayerStateName.CHECK_SHIP, this::checkShipEnter);
+        onStateEnterActions.put(PlayerStateName.BUILDING_SHIP_FIX, this::buildingShipFixEnter);
+        onStateEnterActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipEnter);
 
 
     }
 
     private void mapOnStateExitActions(){
         onStateExitActions.put(PlayerStateName.START, this::startStateExit);
+        onStateExitActions.put(PlayerStateName.BUILDING_SHIP_FIX, this::buildingShipFixExit);
+        onStateExitActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipExit);
     }
 
 
@@ -84,22 +88,20 @@ public class StateActionHandler {
         StageManager.getInstance().hideSmallDecks();
         StageManager.getInstance().removeShipClickActions();
         StageManager.getInstance().removeHeapPanesClickActions();
-        StageManager.getInstance().showCheckShipButtons();
+        StageManager.getInstance().showShipButton(ButtonType.CHECK_SHIP);
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
     }
 
-    /*
     private void buildingShipFixEnter(){
         StageManager.getInstance().activateDeleteClickActions();
     }
 
     private void populatingShipEnter(){
-        StageManager.getInstance().activatePopulatingShipClickActions();
-        StageManager.getInstance().showCrewMembersBottomBar();
-        ShipButtonController.getInstance().showStopButton();
+        StageManager.getInstance().hideShipButtons();
+        StageManager.getInstance().showCrewBottomBar();
+        StageManager.getInstance().activateShipPopulateActions();
+        StageManager.getInstance().showShipButton(ButtonType.STOP);
     }
-
-     */
 
     //-----EXIT STATE ACTIONS-----
 /*
@@ -113,24 +115,18 @@ public class StateActionHandler {
     private void startStateExit(){
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
     }
-/*
+
     private void buildingShipFixExit(){
         StageManager.getInstance().removeShipClickActions();
-        ShipButtonController.getInstance().hideCheckShipButtons();
+        StageManager.getInstance().hideShipButtons();
     }
+
 
     private void populatingShipExit(){
         StageManager.getInstance().removeShipClickActions();
-        StageManager.getInstance().hideCrewMembersBottomBar();
-        ShipButtonController.getInstance().hideStopButton();
+        StageManager.getInstance().hideBottomBar();
+        StageManager.getInstance().hideShipButtons();
     }
-
- */
-
-
-
-
-
 
 
 }

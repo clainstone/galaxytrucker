@@ -9,6 +9,7 @@ import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.ship.ShipGridViewModel;
+import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.Coordinates;
 import javafx.beans.property.ListProperty;
 import javafx.collections.ListChangeListener;
@@ -190,5 +191,50 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         for(ComponentPane pane : componentsMap.values()){
             pane.setOnMouseClicked(null);
         }
+    }
+
+    public void activateShipDeleteActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            setDeleteAction(pane);
+        }
+    }
+
+    public void activateShipPopulateActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            setPopulateAction(pane);
+        }
+    }
+
+    public void setPopulateAction(ComponentPane componentPane){
+        componentPane.setOnMouseClicked(event -> {
+           if(!componentPane.isEmpty()){
+               Clipboard clipboard = Clipboard.getSystemClipboard();
+               String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+               String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+               if(clipboard.hasContent(MyDataFormats.ALIEN_ADD)){
+                   AlienColor alienColor = (AlienColor) clipboard.getContent(MyDataFormats.ALIEN_ADD);
+                   Request request = new Request();
+                   CommandGenerator.getInstance().placeAlienCommand(request, xConverted, yConverted, alienColor.getCommandString());
+                   event.consume();
+               }
+               else if(clipboard.hasContent(MyDataFormats.CREW_MEMBER_ADD)){
+                   Request request = new Request();
+                   CommandGenerator.getInstance().placeHumanCommand(request, xConverted, yConverted);
+                   event.consume();
+               }
+           }
+        });
+    }
+
+    private void setDeleteAction(ComponentPane componentPane){
+        componentPane.setOnMouseClicked(event -> {
+            if(!componentPane.isEmpty()){
+                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                Request request = new Request();
+                CommandGenerator.getInstance().removeTileFromShipCommand(request, xConverted, yConverted);
+                event.consume();
+            }
+        });
     }
 }

@@ -546,9 +546,9 @@ public abstract class PlayerState {
                 AssemblyErrorType errorType = error.getAssemblyErrorType();
 
                 errorsExplained.append("Component at ");
-                errorsExplained.append(errorCoordinates.getX());
+                errorsExplained.append(xConverterReverse(errorCoordinates.getX()));
                 errorsExplained.append(" ");
-                errorsExplained.append(errorCoordinates.getY());
+                errorsExplained.append(yConverterReverse(errorCoordinates.getY()));
                 errorsExplained.append(" position");
 
                 switch (errorType) {

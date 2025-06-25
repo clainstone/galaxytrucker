@@ -18,32 +18,18 @@ public class ItemPane extends StackPane {
     private int columnIndex;
     private int indexOnTheCard;
     private boolean dragAndDropActive;
-    private Consumer<MouseEvent> onDragDetected;
-    private Consumer<DragEvent> onDragOver;
-    private Consumer<DragEvent> onDragDropped;
-    private Consumer<DragEvent> onDragDone;
+
+
+
 
     public ItemPane(int rawIndex, int columnIndex, int indexOnTheCard) {
         this.rawIndex = rawIndex;
         this.columnIndex = columnIndex;
         this.indexOnTheCard = indexOnTheCard;
         dragAndDropActive = false;
+    }
 
-        this.setOnDragDetected((e)->{
-            if(onDragDetected != null && dragAndDropActive) onDragDetected.accept(e);
-        });
-
-        this.setOnDragOver((e)->{
-            if(onDragOver != null && dragAndDropActive) onDragOver.accept(e);
-        });
-
-        this.setOnDragDropped((e)->{
-            if(onDragDropped != null && dragAndDropActive) onDragDropped.accept(e);
-        });
-
-        this.setOnDragDone((e)->{
-            if(onDragDone != null && dragAndDropActive) onDragDone.accept(e);
-        });
+    public ItemPane() {
     }
 
     public int getRawIndex() {
@@ -68,9 +54,12 @@ public class ItemPane extends StackPane {
         setPaneBindings(pane);
 
         pane.setOpacity(0);
-        this.getChildren().add(pane);
-        Pane lastPane = (Pane) this.getChildren().getFirst();
 
+        Pane lastPane;
+
+        if (!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
+        else lastPane = null;
+        this.getChildren().add(pane);
         FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
         if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
         else fadeOut = null;

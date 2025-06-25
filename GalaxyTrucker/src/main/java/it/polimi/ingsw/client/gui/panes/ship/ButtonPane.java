@@ -24,7 +24,7 @@ public class ButtonPane extends VBox {
         this.spacingProperty().bind(this.heightProperty().divide(SPACING_RATIO));
     }
 
-    public void addExitButton(){
+    public void addStopButton(){
         addButton(ButtonType.STOP, event -> { CommandGenerator.getInstance().stopCommand(new Request()); });
     }
 
@@ -33,41 +33,47 @@ public class ButtonPane extends VBox {
     }
 
     private void addButton(ButtonType buttonType, EventHandler<ActionEvent> eventHandler){
-        Button button = new Button(buttonType.getLabel());
-        button.minWidthProperty().bind(this.widthProperty().divide(2));
-        button.maxWidthProperty().bind(this.widthProperty().divide(2));
-        button.setMouseTransparent(true);
-        button.setOnAction(eventHandler);
+        if(!this.getChildren().contains(buttons.get(buttonType))) {
+            Button button = new Button(buttonType.getLabel());
+            button.minWidthProperty().bind(this.widthProperty().divide(2));
+            button.maxWidthProperty().bind(this.widthProperty().divide(2));
+            button.setMouseTransparent(true);
+            button.setOnAction(eventHandler);
 
-        FadeTransition fadeIn = AnimationSetter.getFadeInTransition(button, ANIMATION_DURATION);
-        fadeIn.setOnFinished(e->{
-            button.setMouseTransparent(false);
-        });
-        button.setVisible(true);
-        buttons.put(buttonType, button);
-        this.getChildren().add(button);
-        fadeIn.play();
+            FadeTransition fadeIn = AnimationSetter.getFadeInTransition(button, ANIMATION_DURATION);
+            fadeIn.setOnFinished(e -> {
+                button.setMouseTransparent(false);
+            });
+            button.setVisible(true);
+            buttons.put(buttonType, button);
+            this.getChildren().add(button);
+            fadeIn.play();
+        }
     }
 
     public void removeAllButtons(){
         for(Button button : buttons.values()){
-            FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(button, ANIMATION_DURATION);
-            fadeOut.setOnFinished(e->{
-                button.setVisible(false);
-                this.getChildren().remove(button);
-            });
-            button.setMouseTransparent(true);
-            fadeOut.play();
+            if(this.getChildren().contains(button)) {
+                FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(button, ANIMATION_DURATION);
+                fadeOut.setOnFinished(e -> {
+                    button.setVisible(false);
+                    this.getChildren().remove(button);
+                });
+                button.setMouseTransparent(true);
+                fadeOut.play();
+            }
         }
     }
 
     public void removeButton(ButtonType buttonType){
-        buttons.get(buttonType).setMouseTransparent(true);
-        FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(buttons.get(buttonType), ANIMATION_DURATION);
-        fadeOut.setOnFinished(e->{
-            buttons.get(buttonType).setVisible(false);
-            this.getChildren().remove(buttons.get(buttonType));
-        });
-        fadeOut.play();
+        if(this.getChildren().contains(buttons.get(buttonType))) {
+            buttons.get(buttonType).setMouseTransparent(true);
+            FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(buttons.get(buttonType), ANIMATION_DURATION);
+            fadeOut.setOnFinished(e -> {
+                buttons.get(buttonType).setVisible(false);
+                this.getChildren().remove(buttons.get(buttonType));
+            });
+            fadeOut.play();
+        }
     }
 }

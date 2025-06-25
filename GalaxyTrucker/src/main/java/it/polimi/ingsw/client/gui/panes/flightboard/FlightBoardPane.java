@@ -441,14 +441,16 @@ public class FlightBoardPane extends StackPane implements Disposable {
     }
 
     public void hideSmallDecks(){
-        firstDeckView.setVisible(false);
-        secondDeckView.setVisible(false);
-        thirdDeckView.setVisible(false);
-        fourthDeckView.setVisible(false);
+        if(!GameViewModel.getInstance().isTrialProperty().get()) {
+            firstDeckView.setVisible(false);
+            secondDeckView.setVisible(false);
+            thirdDeckView.setVisible(false);
+            fourthDeckView.setVisible(false);
 
-        firstDeckView.setMouseTransparent(true);
-        secondDeckView.setMouseTransparent(true);
-        thirdDeckView.setMouseTransparent(true);
-        fourthDeckView.setMouseTransparent(true);
+            firstDeckView.setMouseTransparent(true);
+            secondDeckView.setMouseTransparent(true);
+            thirdDeckView.setMouseTransparent(true);
+            fourthDeckView.setMouseTransparent(true);
+        }
     }
 }
