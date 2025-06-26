@@ -201,4 +201,11 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
         }
     }
 
+    public void removeClickActions(){
+        for(ComponentPane componentPane:components.values()){
+            componentPane.setOnMouseClicked(null);
+            componentPane.setMouseTransparent(true);
+        }
+    }
+
 }

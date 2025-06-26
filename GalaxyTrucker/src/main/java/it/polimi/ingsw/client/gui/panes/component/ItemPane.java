@@ -7,43 +7,32 @@ import javafx.scene.input.DragEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.function.Consumer;
 
 public class ItemPane extends StackPane {
 
+    private final static Logger logger = LogManager.getLogger(ItemPane.class);
     private final double ITEM_SCALING = 0.5;
-    private final int TRANSITION_DURATION = 400;
+    private final int TRANSITION_DURATION = 50;
     private int rawIndex;
     private int columnIndex;
     private int indexOnTheCard;
     private boolean dragAndDropActive;
-    private Consumer<MouseEvent> onDragDetected;
-    private Consumer<DragEvent> onDragOver;
-    private Consumer<DragEvent> onDragDropped;
-    private Consumer<DragEvent> onDragDone;
+
+
+
 
     public ItemPane(int rawIndex, int columnIndex, int indexOnTheCard) {
         this.rawIndex = rawIndex;
         this.columnIndex = columnIndex;
         this.indexOnTheCard = indexOnTheCard;
         dragAndDropActive = false;
+    }
 
-        this.setOnDragDetected((e)->{
-            if(onDragDetected != null && dragAndDropActive) onDragDetected.accept(e);
-        });
-
-        this.setOnDragOver((e)->{
-            if(onDragOver != null && dragAndDropActive) onDragOver.accept(e);
-        });
-
-        this.setOnDragDropped((e)->{
-            if(onDragDropped != null && dragAndDropActive) onDragDropped.accept(e);
-        });
-
-        this.setOnDragDone((e)->{
-            if(onDragDone != null && dragAndDropActive) onDragDone.accept(e);
-        });
+    public ItemPane() {
     }
 
     public int getRawIndex() {
@@ -59,34 +48,40 @@ public class ItemPane extends StackPane {
     }
 
     public void addPane(Pane pane) {
-        FadeTransition fadeOut;
-        ParallelTransition parallelTransition;
+        if(!this.getChildren().contains(pane)) {
+            FadeTransition fadeOut;
+            ParallelTransition parallelTransition;
 
-        this.setMouseTransparent(true);
-        this.setPickOnBounds(false);
+            this.setMouseTransparent(true);
+            this.setPickOnBounds(false);
 
-        setPaneBindings(pane);
+            setPaneBindings(pane);
 
-        pane.setOpacity(0);
-        this.getChildren().add(pane);
-        Pane lastPane = (Pane) this.getChildren().getFirst();
+            pane.setOpacity(0);
 
-        FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
-        if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
-        else fadeOut = null;
+            Pane lastPane;
 
-        if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
-        else parallelTransition = new ParallelTransition(fadeIn);
+            if (!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
+            else lastPane = null;
+            this.getChildren().add(pane);
+            FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
+            if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
+            else fadeOut = null;
 
-        parallelTransition.setOnFinished(event -> {
-            if (lastPane != null) {
-                lastPane.setVisible(false);
-                this.getChildren().remove(lastPane);
-            }
-            this.setMouseTransparent(false);
-            this.setPickOnBounds(true);
-        });
-        parallelTransition.play();
+            if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
+            else parallelTransition = new ParallelTransition(fadeIn);
+
+            parallelTransition.setOnFinished(event -> {
+                if (lastPane != null && this.getChildren().contains(lastPane)) {
+                    lastPane.setVisible(false);
+                    this.getChildren().remove(lastPane);
+                }
+                this.setMouseTransparent(false);
+                this.setPickOnBounds(true);
+                logger.info("Size ITEMPANE: " + this.getChildren().size());
+            });
+            parallelTransition.play();
+        }
     }
 
     public void addPaneNoTransition(Pane pane){
@@ -100,14 +95,6 @@ public class ItemPane extends StackPane {
 
     public boolean isEmpty() {
         return this.getChildren().isEmpty();
-    }
-
-    public boolean isDragAndDropActive() {
-        return dragAndDropActive;
-    }
-
-    public void setDragAndDropActive(boolean dragAndDropActive) {
-        this.dragAndDropActive = dragAndDropActive;
     }
 
     private void setPaneBindings(Pane pane){

@@ -28,6 +28,9 @@ public class ChoosingPlanetState extends PlayerState {
 
     }
 
+    /**
+     * initializes the connections command and the early land command, then the CH (ChoosePlanetCommand) and the S (StopChoosingPlanetCommand).
+     */
     @Override
     protected void initializeCommands() {
 
@@ -36,6 +39,10 @@ public class ChoosingPlanetState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.S, "", "stop choosing"), this::stopChoosingPlanetCommand);
     }
 
+    /**
+     * executes the StopChoosingPlanet command after a delay of 2 seconds.
+     * it happens only if the player is disconnected or crashed.
+     */
     @Override
     protected void automaticAction() {
         //Automatically decides not to land

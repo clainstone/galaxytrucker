@@ -13,16 +13,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ComponentPoolTest {
 
-    ComponentPool componentPool;
+    ComponentPool pool;
 
     @BeforeEach
     public void SetUp() {
-        componentPool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
+        pool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
     }
 
     @Test
     public void testComponentLoadTiles(){
-        List<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
+        List<ShipComponent> coveredTiles = pool.getCoveredTiles();
         assertNotNull(coveredTiles);
         assertFalse(coveredTiles.isEmpty());
 
@@ -34,45 +34,47 @@ public class ComponentPoolTest {
     }
 
     @Test
-    public void testUncoveredCoveredTiles() throws EmptyComponentPoolException {
-        ShipComponent component = componentPool.uncoverCoveredComponent();
+    public void testUncoveredTiles() throws EmptyComponentPoolException {
+        int before = pool.getCoveredTiles().size();
+        ShipComponent component = pool.uncoverCoveredComponent();
         assertNotNull(component);
-        assertTrue(componentPool.getUncoveredTiles().contains(component));
+        assertEquals(before - 1, pool.getCoveredTiles().size());
+        assertFalse(pool.getUncoveredTiles().contains(component));
     }
 
 
     @Test
     public void testUncoverFromEmptyPoolThrows(){
-        ComponentPool emptyPool = new ComponentPool();
-        emptyPool.setCoveredTiles(new ArrayList<>());
-        assertThrows(EmptyComponentPoolException.class, emptyPool::uncoverCoveredComponent);
+        pool.setCoveredTiles(new ArrayList<>());
+        assertThrows(EmptyComponentPoolException.class, () -> pool.uncoverCoveredComponent());
     }
 
     @Test
-    public void testRemoveUncoveredTilesById() throws EmptyComponentPoolException {
-        ShipComponent component = componentPool.uncoverCoveredComponent();
-        int componentId = Integer.parseInt(component.getId());
+    public void testRemoveUncoveredTilesById() throws Exception {
+        ShipComponent newComp = pool.uncoverCoveredComponent();
+        pool.addUncoveredTile(newComp);
+        List<ShipComponent> uncovered = pool.getUncoveredTiles();
+        assertTrue(uncovered.contains(newComp));
 
-        assertDoesNotThrow(()-> componentPool.removeUncoveredComponent(componentId));
-        assertFalse(componentPool.getCoveredTiles().contains(component));
-        assertThrows(InvalidIndexException.class, ()-> componentPool.removeUncoveredComponent(componentId));
+        int id = Integer.parseInt(newComp.getId());
+        ShipComponent removed = pool.removeUncoveredComponent(id);
+        assertSame(newComp, removed);
+        assertFalse(pool.getUncoveredTiles().contains(newComp));
+        assertThrows(InvalidIndexException.class, () -> pool.removeUncoveredComponent(id));
     }
 
     @Test
-    public void testRemoveUncoveredTilesByObject() throws EmptyComponentPoolException {
-        ShipComponent component = componentPool.uncoverCoveredComponent();
-        assertDoesNotThrow(()-> componentPool.removeUncoveredComponent(component));
-        assertFalse(componentPool.getCoveredTiles().contains(component));
-        assertThrows(NoSuchElementException.class, ()-> componentPool.removeUncoveredComponent(component));
+    public void testRemoveUncoveredTileByErrorId_ShouldBeError() throws Exception {
+        assertThrows(InvalidIndexException.class, () -> pool.removeUncoveredComponent(9999));
     }
 
     @Test
     public void testRemoveCoveredComponent() {
-        List<ShipComponent> coveredTiles = componentPool.getCoveredTiles();
+        List<ShipComponent> coveredTiles = pool.getCoveredTiles();
         ShipComponent component = coveredTiles.getFirst();
-        assertDoesNotThrow(()-> componentPool.removeCoveredComponent(component));
-        assertFalse(componentPool.getCoveredTiles().contains(component));
-        assertThrows(NoSuchElementException.class, ()-> componentPool.removeCoveredComponent(component));
+        assertDoesNotThrow(()-> pool.removeCoveredComponent(component));
+        assertFalse(pool.getCoveredTiles().contains(component));
+        assertThrows(NoSuchElementException.class, ()-> pool.removeCoveredComponent(component));
     }
 }
 

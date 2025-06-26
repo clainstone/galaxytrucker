@@ -1,9 +1,12 @@
 package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.LocalModel;
+import it.polimi.ingsw.client.gui.CommandGenerator;
+import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
+import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.LightPlayerViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
@@ -28,13 +31,24 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
     private final CopyOnWriteArrayList<LightPlayerViewModel> playersOrderList;
     private ListChangeListener<LightPlayerViewModel> playersOrderListListener;
     private ChangeListener<Number> playerPositionListener;
+    private HashMap<Integer, String> startingPos = new HashMap<>();
 
     public FlightRoutePane() {
         rocketPositionPaneHashMap = new HashMap<>();
         playersOrderList = new CopyOnWriteArrayList<>();
+        if(GameViewModel.getInstance().isTrialProperty().get()){
+            startingPos.put(1,"1");
+            startingPos.put(17,"2");
+            startingPos.put(16,"3");
+            startingPos.put(15,"4");
+        }
+        else{
+            startingPos.put(1,"1");
+            startingPos.put(22,"2");
+            startingPos.put(20,"3");
+            startingPos.put(19,"4");
+        }
         initialize();
-        //this.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
-
         setupBindings();
     }
 
@@ -102,7 +116,6 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
             rocketPositionPane.maxWidthProperty().bind(this.widthProperty().multiply(39.0 / 1055));
             rocketPositionPane.maxHeightProperty().bind(this.heightProperty().multiply(39.0 / 639));
         }
-
         //rocketPositionPane.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
         this.getChildren().add(rocketPositionPane);
     }
@@ -164,5 +177,23 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
         }
     }
 
+    public void activateRocketPositionSelection(){
+        for(RocketPositionPane rocketPositionPane : rocketPositionPaneHashMap.values()){
+            int ordinal = rocketPositionPane.getOrdinal()+1;
+            if(startingPos.containsKey(ordinal)){
+                String pos = startingPos.get(ordinal);
+                rocketPositionPane.setOnMouseClicked(e->{
+                    Request request = new Request();
+                    CommandGenerator.getInstance().placeRocketCommand(request, pos);
+                    e.consume();
+                });
+            }
+        }
+    }
 
+    public void resetRocketPositionSelection(){
+        for(RocketPositionPane rocketPositionPane : rocketPositionPaneHashMap.values()){
+            rocketPositionPane.setOnMouseClicked(null);
+        }
+    }
 }

@@ -29,14 +29,16 @@ public class ActivatingShields extends PlayerState {
     private final Direction shotDirection;
 
     /**
-     * Class constructor that also checks if the player is online.
+     * Class constructor that also checks if the player is online and sets the ShotsCoordinate and the ShotDirection.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
      * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
      *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait
+     *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
-     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum
-     * @see #longWait() to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
      */
     public ActivatingShields(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -45,6 +47,10 @@ public class ActivatingShields extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+
+    /**
+     * initializes the connection commands, the early land command and the AS command (Activate Shild) and the ST command (stop activating command).
+     */
     @Override
     protected void initializeCommands() {
 
@@ -57,6 +63,10 @@ public class ActivatingShields extends PlayerState {
                 "stop activating"), this::stopActivatingShieldsCommand);
     }
 
+    /**
+     * Executes StopActivating command after a delay of 2 seconds.
+     * it Happens only if the player is disconnected or crashed.
+     */
     @Override
     protected void automaticAction() {
         longWait();
@@ -111,6 +121,8 @@ public class ActivatingShields extends PlayerState {
      * This method processes the player's current shield-protected directions to determine
      * if an incoming shot direction is blocked or results in damage to the ship. It registers
      * events for shield usage, missed shots, component destruction, and possible ship fragmentation.
+     *
+     * @param inputCommand
      */
     private void stopActivatingShieldsCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.STOP, "activating shields"), messageBean);

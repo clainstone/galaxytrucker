@@ -24,19 +24,8 @@ public class HumanView extends Pane {
 
         imageView.fitWidthProperty().bind(this.widthProperty());
         imageView.fitHeightProperty().bind(this.heightProperty());
+        this.getChildren().add(imageView);
 
-        imageView.setOnMouseClicked(e -> {
-            imageView.setRotate(imageView.getRotate() + 90);
-        });
-        getChildren().add(imageView);
-
-        this.setOnDragDetected((e) -> {
-            Dragboard db = this.startDragAndDrop(TransferMode.COPY);
-
-            ClipboardContent content = new ClipboardContent();
-            content.putString("Circle source text");
-            db.setContent(content);
-        });
     }
 
     public static HumanView createHumanView() {

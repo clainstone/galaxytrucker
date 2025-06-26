@@ -21,7 +21,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
-import java.util.function.Consumer;
 
 
 public class GUIClientController implements ClientController {
@@ -49,6 +48,7 @@ public class GUIClientController implements ClientController {
         ViewModelUpdater.start(this);
         networkManager = new NetworkManager(ip, port, getInstance());
         GameViewModel.start();
+        StateActionHandler.getInstance();
         StageManager.getInstance().start(primaryStage);
     }
 
@@ -156,9 +156,6 @@ public class GUIClientController implements ClientController {
         });
     }
 
-    private void executeStateRelatedAction(PlayerStateName stateName) {
-        DrawGUICommandMapper.getInstance().executeCommand(stateName);
-    }
 
     @Override
     public String getNickname() {

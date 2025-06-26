@@ -1,6 +1,5 @@
 package it.polimi.ingsw.model.Game;
 
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
@@ -24,7 +23,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
-
 
 public class Game implements Serializable, DtoTransformingCloneable, DtoStateConvertible {
     @Serial
@@ -96,7 +94,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             throw new RuntimeException("Cloning of Game failed", e);
         }
     }
-
 
     @Override
     public void toDTO() {
@@ -212,14 +209,12 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         }
     }
 
-
     /**
      * @return if this is a trial game
      */
     public boolean getIsTrial() {
         return isTrial;
     }
-
 
     /**
      * Retrieves the current GameContextBean instance associated with this game.
@@ -231,7 +226,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         return gameContextBean;
     }
 
-
     /**
      * Sets the GameContextBean instance for the current game.
      * The GameContextBean serves as a temporary data cache that is typically re-initialized
@@ -242,7 +236,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     public void setGameContextBean(GameContextBean gameContextBean) {
         this.gameContextBean = gameContextBean;
     }
-
 
     /**
      * Gets the reference to the list of defeated players
@@ -363,7 +356,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         return getFlightBoard().checkDoubled(player);
 
     }
-
 
     /**
      * Computes the final score for all players in the game.
@@ -531,6 +523,5 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             player.getScoreBoard().setWonCutestShip(true);
         }
     }
-
 
 }

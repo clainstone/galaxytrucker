@@ -45,7 +45,8 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         createComponents();
     }
 
-    public ComponentPool() {}
+    public ComponentPool() {
+    }
 
 
     @Override
@@ -54,25 +55,19 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
             ComponentPool clone = (ComponentPool) super.clone();
 
             if (this.coveredTiles != null) {
-                clone.coveredTiles = this.coveredTiles.stream()
-                        .map(ShipComponent::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
+                clone.coveredTiles = this.coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
             } else {
                 clone.coveredTiles = null;
             }
 
             if (this.uncoveredTilesMap != null) {
-                clone.uncoveredTilesMap = this.uncoveredTilesMap.values().stream()
-                        .map(ShipComponent::clone)
-                        .collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
+                clone.uncoveredTilesMap = this.uncoveredTilesMap.values().stream().map(ShipComponent::clone).collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
             } else {
                 clone.uncoveredTilesMap = null;
             }
 
             if (this.starterCabins != null) {
-                clone.starterCabins = this.starterCabins.stream()
-                        .map(ShipComponent::clone)
-                        .collect(Collectors.toCollection(ArrayList::new));
+                clone.starterCabins = this.starterCabins.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
             } else {
                 clone.starterCabins = null;
             }

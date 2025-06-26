@@ -24,7 +24,19 @@ public class ChoosingToLandState extends PlayerState {
 
     private int crewToBeRemoved;
 
-
+    /**
+     * Class constructor that also sets the number of crewMember to be removed and checks if the player is online.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
+     */
     public ChoosingToLandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         crewToBeRemoved = getPlayer().getCrewMembersToBeRemoved();
@@ -32,6 +44,9 @@ public class ChoosingToLandState extends PlayerState {
 
     }
 
+    /**
+     * initializes default PlayerState's Command (connections command and early land command) and the CH command (ChooseToLand Command) is added.
+     */
     @Override
     protected void initializeCommands() {
 
@@ -43,7 +58,8 @@ public class ChoosingToLandState extends PlayerState {
 
     /**
      * Processes the decision to land on an abandoned ship or station based on the player's input.
-     * The method evaluates the player's ability to land
+     * The method evaluates the player's ability to land base on the crewTobeRemoved
+     * if enough the player can decide whether to land or not
      *
      * @param inputCommand the input command provided by the player
      */
@@ -127,6 +143,8 @@ public class ChoosingToLandState extends PlayerState {
 
     /**
      * The system automatically decides that the disconnected player should not land on the abandoned ship or station.
+     * Happens only if the player is disconnected or crash.
+     * the Player's state is then set to WaitState.
      */
     @Override
     protected void automaticAction() {

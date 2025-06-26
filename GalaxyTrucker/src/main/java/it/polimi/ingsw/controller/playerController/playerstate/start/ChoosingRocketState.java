@@ -27,6 +27,10 @@ public class ChoosingRocketState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes the connection commands and early land, the command CH is then added.
+     * CH command is used to choose the color fo the rocket
+     */
     @Override
     protected void initializeCommands() {
 
@@ -36,7 +40,12 @@ public class ChoosingRocketState extends PlayerState {
                 "choose the color"), this::chooseRocketCommand);
     }
 
-    //Selects the first rocket color that is free and assigns it to the player
+    /**
+     * Selects the first rocket color that is free and assigns it to the player.
+     *
+     * this happens only if the player is disconnected or crashed, the reconnected player
+     * gets the first available color and its State is then changed to the Wait State
+     */
     @Override
     protected void automaticAction() {
 
@@ -76,6 +85,7 @@ public class ChoosingRocketState extends PlayerState {
     /**
      * Handles the player's rocket selection process by validating the input color
      * and assigning it to the player if available.
+     * if the rocket color is not available an error message is then sent to the player
      *
      * @param inputCommand the command object containing details about the player's
      *                     input, including the rocket color

@@ -3,10 +3,11 @@ package it.polimi.ingsw.client.gui.stagemanager;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.componentpool.ComponentPoolPane;
-import it.polimi.ingsw.client.gui.panes.componentpool.CoveredComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.componentpool.HeapPaneType;
+import it.polimi.ingsw.client.gui.panes.debug.DebugPane;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
+import it.polimi.ingsw.client.gui.panes.ship.ButtonType;
 import it.polimi.ingsw.client.gui.panes.ship.ShipPane;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Card.Direction;
@@ -20,7 +21,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.DragEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -35,6 +35,8 @@ public class StageManager {
 
     private static final double ANIMATION_DURATION = 200;
 
+    //Used for debug
+    private final boolean CUSTOM_MODE_ENABLED = false;
     private static StageManager instance;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
@@ -45,6 +47,7 @@ public class StageManager {
     private HashMap<StageNames, HashMap<Direction, StageNames>> stagePositions;
     private boolean changing = false;
     private EventHandler<MouseEvent> mouseHandler;
+
 
     private StageManager() {
     }
@@ -162,7 +165,7 @@ public class StageManager {
         }
 
         //-----Uncovered component pool-----
-        if(stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)){
+        if (stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)) {
             tmp = new HashMap<>();
             tmp.put(Direction.RIGHT, null);
             tmp.put(Direction.TOP, null);
@@ -172,13 +175,26 @@ public class StageManager {
         }
 
         //-----Ship discard-----
-        if(stages.containsKey(StageNames.MY_SHIP_DISCARD)){
+        if (stages.containsKey(StageNames.MY_SHIP_DISCARD)) {
             tmp = new HashMap<>();
             tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
             tmp.put(Direction.RIGHT, null);
-            tmp.put(Direction.BOTTOM, null);
+            if(CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
+            else tmp.put(Direction.BOTTOM, null);
             tmp.put(Direction.LEFT, null);
             stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
+        }
+
+        if(CUSTOM_MODE_ENABLED) {
+            //-----Debug-----
+            if (stages.containsKey(StageNames.DEBUG)) {
+                tmp = new HashMap<>();
+                tmp.put(Direction.TOP, StageNames.MY_SHIP_DISCARD);
+                tmp.put(Direction.RIGHT, null);
+                tmp.put(Direction.BOTTOM, null);
+                tmp.put(Direction.LEFT, null);
+                stagePositions.put(StageNames.DEBUG, tmp);
+            }
         }
     }
 
@@ -197,7 +213,7 @@ public class StageManager {
         stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.COVERED_COMPONENT_POOL));
         stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.UNCOVERED_COMPONENT_POOL));
         stages.put(StageNames.MY_SHIP_DISCARD, new ComponentPoolPane(HeapPaneType.SHIP_DISCARD));
-
+        if(CUSTOM_MODE_ENABLED) stages.put(StageNames.DEBUG, new DebugPane());
 
         setStagePositions();
 
@@ -267,24 +283,30 @@ public class StageManager {
      * @param direction the direction in which the current pane should move during the transition
      */
     public void showStage(StageNames nextStage, Direction direction) {
-        if(currentStageName!=nextStage) {
+        if (currentStageName != nextStage) {
             Node nextPane = stages.get(nextStage);
+            nextPane.setVisible(true);
             if (nextPane != null) {
                 Pane rootContainer = (Pane) primaryStage.getScene().getRoot();
                 if (currentPane == null) {
-                    rootContainer.getChildren().add((Pane) nextPane);
+                    if (!rootContainer.getChildren().contains(nextPane)) {
+                        rootContainer.getChildren().add(nextPane);
+                    }
                     currentStageName = nextStage;
                     currentPane = nextPane;
                     return;
                 }
-                rootContainer.getChildren().add((Pane) nextPane);
+                if (!rootContainer.getChildren().contains(nextPane)) {
+                    rootContainer.getChildren().add(nextPane);
+                }
                 TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
                 TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
                 ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
                 parallelTransition.setCycleCount(1);
                 parallelTransition.setAutoReverse(false);
                 parallelTransition.setOnFinished(event -> {
-                    rootContainer.getChildren().remove(leavingTransition.getNode());
+                    //rootContainer.getChildren().remove(leavingTransition.getNode());
+                    leavingTransition.getNode().setVisible(false);
                     currentStageName = nextStage;
                     currentPane = nextPane;
                     createMousePositionListeners();
@@ -398,4 +420,91 @@ public class StageManager {
         alert.setContentText(text);
         alert.show();
     }
+
+    public void activateRocketPositionSelection() {
+        if (stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.activateRocketPositionSelection();
+        }
+    }
+
+    public void deactivateRocketPositionSelection() {
+        if (stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.resetRocketPositionSelection();
+        }
+    }
+
+    public void hideSmallDecks() {
+        if (stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.hideSmallDecks();
+        }
+    }
+
+    public void removeShipClickActions() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.removeShipClickActions();
+        }
+    }
+
+    public void removeHeapPanesClickActions() {
+        if (stages.containsKey(StageNames.COVERED_TILES_STAGE)) {
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.COVERED_TILES_STAGE);
+            componentPoolPane.removeClickActions();
+        }
+        if (stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)) {
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.UNCOVERED_TILES_STAGE);
+            componentPoolPane.removeClickActions();
+        }
+        if (stages.containsKey(StageNames.MY_SHIP_DISCARD)) {
+            ComponentPoolPane componentPoolPane = (ComponentPoolPane) stages.get(StageNames.MY_SHIP_DISCARD);
+            componentPoolPane.removeClickActions();
+        }
+    }
+
+    public void activateDeleteClickActions() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.activateDeleteClickActions();
+        }
+    }
+
+    public void hideShipButtons() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.hideShipButtons();
+        }
+    }
+
+    public void showCrewBottomBar() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showCrewBottomBar();
+        }
+    }
+
+    public void showShipButton(ButtonType buttonType) {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showButton(buttonType);
+        }
+    }
+
+    public void activateShipPopulateActions(){
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.activateShipPopulateActions();
+        }
+    }
+
+    public void hideBottomBar(){
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.hideBottomBar();
+        }
+    }
+
+
 }

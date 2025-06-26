@@ -34,6 +34,10 @@ public class MeteorActivatingCannonState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes the connection commands, early land command, the AC command and the ST command are then added
+     * (activate command and stop activating command)
+     */
     @Override
     protected void initializeCommands() {
 
@@ -98,7 +102,9 @@ public class MeteorActivatingCannonState extends PlayerState {
     }
 
 
-
+    /**
+     * executes the StopActivating command after a delay of 2 seconds
+     */
     @Override
     protected void automaticAction() {
         longWait();

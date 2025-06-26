@@ -26,6 +26,10 @@ public class MovingGoodsState extends PlayerState {
 
     }
 
+    /**
+     * initializes connections command, the early land command, then the set (PlaceCommodity command), RM (removeCommodity command),
+     * MV (moveCommodity command) and S (stopMovingGoodsCommand) are added to the available commands.
+     */
     @Override
     protected void initializeCommands() {
 
@@ -40,6 +44,10 @@ public class MovingGoodsState extends PlayerState {
                 "stop moving"), this::stopMovingGoodsCommand);
     }
 
+    /**
+     * executes the StopMovingGoods Command after a delay of 2 seconds.
+     * it happens only if the player is disconnected or crashed.
+     */
     @Override
     protected void automaticAction() {
         longWait();
@@ -182,8 +190,11 @@ public class MovingGoodsState extends PlayerState {
     }
 
 
-    /*
-    This command is used to exit from this state
+    /**
+     * set the event of moving goods to stop.
+     * a messsage update is sent to the player and the player's state is updated to the Wait State
+     *
+     * @param inputCommand the command is null
      */
     private void stopMovingGoodsCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.STOP, "moving goods"), messageBean);

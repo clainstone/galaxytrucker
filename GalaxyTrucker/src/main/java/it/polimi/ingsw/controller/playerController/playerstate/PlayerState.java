@@ -524,6 +524,7 @@ public abstract class PlayerState {
 
     /**
      * Executes the command to check the validity of the current player's ship.
+     * a list of errors with the associated components is then sent to the player
      *
      * @param inputCommand The input command that triggered the ship check action.
      * @author Alessandro Palliccia
@@ -551,9 +552,9 @@ public abstract class PlayerState {
 
                 if(errorType != AssemblyErrorType.SHIP_FRAGMENTED) {
                     errorsExplained.append("Component at ");
-                    errorsExplained.append(errorCoordinates.getX());
+                    errorsExplained.append(xConverterReverse(errorCoordinates.getX()));
                     errorsExplained.append(" ");
-                    errorsExplained.append(errorCoordinates.getY());
+                    errorsExplained.append(yConverterReverse(errorCoordinates.getY()));
                     errorsExplained.append(" position");
                 }
 

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.client.ViewModelUpdater;
 import it.polimi.ingsw.messages.InputCommand;
 
@@ -11,8 +12,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Serializable {
+    public static final String RESET = "\u001B[0m"; // Reset color
+    public static final String RED = "\u001B[31m";
     private final VirtualServerRMI server;
     private ExecutorService executor;
+    private boolean ClientDisconnected = false;
+    private boolean tmp = true;
 
     public ClientRMI(VirtualServerRMI server) throws RemoteException {
         this.server = server;
@@ -30,6 +35,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     public void disconnect(InputCommand inputCommand) throws RemoteException {
+        ClientDisconnected = true;
         this.server.disconnect(inputCommand);
     }
 
@@ -58,11 +64,39 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public void updateViewModel(MessageBean message) throws RemoteException {
         executor.submit(() -> {ViewModelUpdater.getInstance().update(message);});
     }
+    public void pingserver(){
+        while(!ClientDisconnected){
+            try {
+                this.server.pinned();
+            } catch (RemoteException e) {
+                System.err.println(RED + "connection lost, server not found" + RESET);
+                System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+                try {
+                    Thread.sleep(10000);
+                } catch (InterruptedException e1) {
+                    System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
+                }
+                System.exit(0);
+            }
+        }
+    }
 
     /**
      * Empty method that represents the operation of pinging a player client
      *
      * @throws RemoteException if the player has not been reached
      */
-    public void ping() throws RemoteException {}
+
+
+
+    public void ping() {
+        if(tmp){
+            tmp = false;
+            Thread thread = new Thread(() -> {
+                pingserver();
+            });
+            thread.start();
+        }
+    }
+    public void ping1(){}
 }

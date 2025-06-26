@@ -68,7 +68,14 @@ public class EmptyHandState extends PlayerState {
         }
 
     }
-
+    /**
+     * If the player disconnects in this phase loses all his ship component, so he gets defeated.
+     * it happens after a long delay, and all of his components are sent to the shipdiscart
+     * {@link Ship#removeAndGetAllComponents()},
+     * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
+     *
+     * then the message is sent via {@link #sendMessage(String, boolean)}
+     */
 
     @Override
     protected void automaticAction() {

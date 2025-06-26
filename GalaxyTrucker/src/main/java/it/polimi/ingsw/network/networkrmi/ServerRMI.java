@@ -345,6 +345,8 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         }
     }
 
+    public void pinned() throws RemoteException{}
+
     /**
      * Periodically pings all connected RMI clients to check their availability.
      * If a client does not respond (throws a RemoteException), it is considered crashed

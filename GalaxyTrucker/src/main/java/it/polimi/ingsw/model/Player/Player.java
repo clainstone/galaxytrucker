@@ -82,9 +82,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     /**
      * Default constructor
      */
-    public Player() {
-
-    }
+    public Player() {}
 
     @Override
     public Player clone() {
@@ -121,20 +119,16 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
             clone.playerHand = playerHand.clone();
 
             return clone;
-
         } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported", e);
             throw new RuntimeException("Failed to clone Player", e);
         }
     }
 
-
     @Override
     public void toDTO() {
-
-            playerHandDTO = playerHand.getDTO();
-            logger.debug("Converted player hand to DTO: " + playerHandDTO);
-
+        playerHandDTO = playerHand.getDTO();
+        logger.debug("Converted player hand to DTO: " + playerHandDTO);
     }
 
     @Override
@@ -151,7 +145,6 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
         return nickname.equals(player.nickname);
     }
 
-
     /**
      * Getter of the player's name
      *
@@ -165,9 +158,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the number of credits of the player
      */
     public int getCredits() {
-
-            return credits;
-
+        return credits;
     }
 
     /**
@@ -176,9 +167,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param credits the amount of credits to sum to the current amount
      */
     public void addCredits(int credits) {
-
-            this.credits += credits;
-
+        this.credits += credits;
     }
 
     /**
@@ -210,9 +199,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the boolean value of the status of the player
      */
     public boolean getPlayerIsOnline() {
-
-            return playerIsOnline;
-
+        return playerIsOnline;
     }
 
     /**
@@ -220,10 +207,8 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      *
      * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
      */
-    public  void setPlayerIsOnline(boolean playerIsOnline) {
-
-            this.playerIsOnline = playerIsOnline;
-
+    public void setPlayerIsOnline(boolean playerIsOnline) {
+        this.playerIsOnline = playerIsOnline;
     }
 
     /**
@@ -232,22 +217,17 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the rocket color associated with the player
      */
     public RocketColor getRocketColor() {
-
-            return rocketColor;
-
+        return rocketColor;
     }
 
 
     public void setRocketColor(RocketColor rocketColor) {
-
-            this.rocketColor = rocketColor;
-
+        this.rocketColor = rocketColor;
     }
 
 
     public ShipComponent getLastPlacedComponent() {
-            return lastPlacedComponent;
-
+        return lastPlacedComponent;
     }
 
 
@@ -258,12 +238,10 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param lastPlacedComponent the new ship component to be set as the last placed component
      */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
-
-            if (this.lastPlacedComponent != null) {
-                this.lastPlacedComponent.setIsSoldered(true);
-            }
-            this.lastPlacedComponent = lastPlacedComponent;
-
+        if (this.lastPlacedComponent != null) {
+            this.lastPlacedComponent.setIsSoldered(true);
+        }
+        this.lastPlacedComponent = lastPlacedComponent;
     }
 
     /**
@@ -273,10 +251,9 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * has been soldered.
      */
     public void solderLastPlacedComponent() {
-            if (lastPlacedComponent != null) {
-                lastPlacedComponent.setIsSoldered(true);
-            }
-
+        if (lastPlacedComponent != null) {
+            lastPlacedComponent.setIsSoldered(true);
+        }
     }
 
     /**
@@ -285,9 +262,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the planet selected by the player, represented as an instance of the Planet class
      */
     public Planet getChosenPlanet() {
-
-            return chosenPlanet;
-
+        return chosenPlanet;
     }
 
     /**
@@ -296,9 +271,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param chosenPlanet the Planet instance representing the player's chosen planet
      */
     public void setChosenPlanet(Planet chosenPlanet) {
-
-            this.chosenPlanet = chosenPlanet;
-
+        this.chosenPlanet = chosenPlanet;
     }
 
 
@@ -308,9 +281,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return true if the player has lost, false otherwise
      */
     public boolean hasLost() {
-
-            return hasLost;
-
+        return hasLost;
     }
 
     /**
@@ -320,9 +291,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param hasLost a boolean value indicating the loss status of the player;
      */
     public void setHasLost(boolean hasLost) {
-
-            this.hasLost = hasLost;
-
+        this.hasLost = hasLost;
     }
 
     /**
@@ -333,9 +302,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the list of temporary goods associated with the player
      */
     public ArrayList<Goods> getGoodsToLoad() {
-
-            return goodsToLoad;
-
+        return goodsToLoad;
     }
 
     /**
@@ -346,9 +313,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param goodsToLoad the list of goods to be temporarily assigned to the player
      */
     public void setGoodsToLoad(ArrayList<Goods> goodsToLoad) {
-
-            this.goodsToLoad = goodsToLoad;
-
+        this.goodsToLoad = goodsToLoad;
     }
 
     /**
@@ -357,10 +322,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the coordinate (x or y) not the couple.
      */
     public int getShotsCoordinate() {
-
-            return shotsCoordinate;
-
-
+        return shotsCoordinate;
     }
 
     /**
@@ -369,9 +331,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param shotsCoordinate the shot coordinate to be assigned
      */
     public void setShotsCoordinate(int shotsCoordinate) {
-
-            this.shotsCoordinate = shotsCoordinate;
-
+        this.shotsCoordinate = shotsCoordinate;
     }
 
     /**
@@ -380,9 +340,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the direction of the shots, represented by a value of the Direction enum
      */
     public Direction getShotsDirection() {
-
-            return shotsDirection;
-
+        return shotsDirection;
     }
 
     /**
@@ -391,9 +349,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
      */
     public void setShotsDirection(Direction shotsDirection) {
-
-            this.shotsDirection = shotsDirection;
-
+        this.shotsDirection = shotsDirection;
     }
 
     /**
@@ -402,9 +358,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the number of crew members to be removed
      */
     public int getCrewMembersToBeRemoved() {
-
-            return crewMembersToBeRemoved;
-
+        return crewMembersToBeRemoved;
     }
 
     /**
@@ -413,9 +367,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param crewMembersToBeRemoved the number of crew members to be removed
      */
     public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
-
-            this.crewMembersToBeRemoved = crewMembersToBeRemoved;
-
+        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
     }
 
     /**
@@ -424,9 +376,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return true if the player has decided to land, false otherwise
      */
     public boolean getDecidedToLand() {
-
-            return decidedToLand;
-
+        return decidedToLand;
     }
 
     /**
@@ -435,9 +385,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param decidedToLand the new status; true if the player has decided to land, false otherwise
      */
     public void setDecidedToLand(boolean decidedToLand) {
-
-            this.decidedToLand = decidedToLand;
-
+        this.decidedToLand = decidedToLand;
     }
 
     /**
@@ -446,16 +394,12 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return an ArrayList of Goods that represents the most valuable goods of the player
      */
     public ArrayList<Goods> getMostValuableGoods() {
-
-            if (mostValuableGoods != null) return new ArrayList<>(mostValuableGoods);
-            else return null;
-
+        if (mostValuableGoods != null) return new ArrayList<>(mostValuableGoods);
+        else return null;
     }
 
     public void setMostValuableGoods(ArrayList<Goods> mostValuableGoods) {
-
-            this.mostValuableGoods = mostValuableGoods;
-
+        this.mostValuableGoods = mostValuableGoods;
     }
 
     /**
@@ -464,9 +408,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return the number of batteries to be removed
      */
     public int getBatteryToBeRemoved() {
-
-            return batteryToBeRemoved;
-
+        return batteryToBeRemoved;
     }
 
     /**
@@ -476,8 +418,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param batteryToBeRemoved the number of batteries to be removed
      */
     public void setBatteryToBeRemoved(int batteryToBeRemoved) {
-
-            this.batteryToBeRemoved = batteryToBeRemoved;
+        this.batteryToBeRemoved = batteryToBeRemoved;
 
     }
 
@@ -487,8 +428,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @return true if the player has accepted the reward, false otherwise.
      */
     public boolean getAcceptedReward() {
-
-            return acceptedReward;
+        return acceptedReward;
 
     }
 
@@ -498,9 +438,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param acceptedReward the new status indicating if the player has accepted the reward;
      */
     public void setAcceptedReward(boolean acceptedReward) {
-
-            this.acceptedReward = acceptedReward;
-
+        this.acceptedReward = acceptedReward;
     }
 
     /**
@@ -513,9 +451,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     }
 
     public void decreaseCrewMemberToRemove() {
-
-            crewMembersToBeRemoved--;
-
+        crewMembersToBeRemoved--;
     }
 
     /**
@@ -525,17 +461,13 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param good the good to be removed.
      */
     public void removeGoodToBeRemoved(Goods good) {
-
-            mostValuableGoods.remove(good);
-
+        mostValuableGoods.remove(good);
     }
 
     /**
      * Decreases the number of battery to be removed
      */
     public void decreaseBatteryToBeRemoved() {
-
-            batteryToBeRemoved--;
-
+        batteryToBeRemoved--;
     }
 }

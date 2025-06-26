@@ -22,6 +22,9 @@ public class PlacingRocketState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes already present commands of connection,early land command and PR command.
+     */
     @Override
     protected void initializeCommands() {
 
@@ -32,7 +35,10 @@ public class PlacingRocketState extends PlayerState {
     }
 
 
-
+    /**
+     *  tries to set the rocket position to the first available place.
+     *  once the place is found a message is sent to the player, and there's a transition to the CheckShip state
+     */
     @Override
     protected void automaticAction() {
         longWait();

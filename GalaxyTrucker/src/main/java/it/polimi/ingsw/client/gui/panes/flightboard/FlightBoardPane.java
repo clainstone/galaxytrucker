@@ -3,7 +3,6 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.button.RedSquaredExitButton;
@@ -21,18 +20,15 @@ import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
-import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.transform.Rotate;
-import javafx.stage.Modality;
 import javafx.util.Duration;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -40,7 +36,6 @@ import org.apache.logging.log4j.util.TriConsumer;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 public class FlightBoardPane extends StackPane implements Disposable {
 
@@ -276,43 +271,43 @@ public class FlightBoardPane extends StackPane implements Disposable {
     }
 
     private void hideSmallDeck(SmallDeckView smallDeckView) {
-            if (activeTransitions.containsKey(smallDeckView)) {
-                activeTransitions.get(smallDeckView).stop();
-            }
-            FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
-            fadeTransition.setFromValue(smallDeckView.getOpacity());
-            fadeTransition.setToValue(0);
-            smallDeckView.setMouseTransparent(true);
+        if (activeTransitions.containsKey(smallDeckView)) {
+            activeTransitions.get(smallDeckView).stop();
+        }
+        FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
+        fadeTransition.setFromValue(smallDeckView.getOpacity());
+        fadeTransition.setToValue(0);
+        smallDeckView.setMouseTransparent(true);
 
-            fadeTransition.setOnFinished(event -> {
-                smallDeckView.setVisible(false);
-                smallDeckView.setPickOnBounds(false);
-                activeTransitions.remove(smallDeckView);
-            });
+        fadeTransition.setOnFinished(event -> {
+            smallDeckView.setVisible(false);
+            smallDeckView.setPickOnBounds(false);
+            activeTransitions.remove(smallDeckView);
+        });
 
-            activeTransitions.put(smallDeckView, fadeTransition);
-            fadeTransition.play();
+        activeTransitions.put(smallDeckView, fadeTransition);
+        fadeTransition.play();
 
     }
 
     private void showSmallDeck(SmallDeckView smallDeckView) {
-            if (activeTransitions.containsKey(smallDeckView)) {
-                activeTransitions.get(smallDeckView).stop();
-            }
-            FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
-            smallDeckView.setOpacity(0);
-            fadeTransition.setFromValue(0);
-            smallDeckView.setVisible(true);
-            fadeTransition.setToValue(1);
+        if (activeTransitions.containsKey(smallDeckView)) {
+            activeTransitions.get(smallDeckView).stop();
+        }
+        FadeTransition fadeTransition = new FadeTransition(new Duration(1000), smallDeckView);
+        smallDeckView.setOpacity(0);
+        fadeTransition.setFromValue(0);
+        smallDeckView.setVisible(true);
+        fadeTransition.setToValue(1);
 
-            fadeTransition.setOnFinished(event -> {
-                smallDeckView.setPickOnBounds(true);
-                smallDeckView.setMouseTransparent(false);
-                activeTransitions.remove(smallDeckView);
-            });
+        fadeTransition.setOnFinished(event -> {
+            smallDeckView.setPickOnBounds(true);
+            smallDeckView.setMouseTransparent(false);
+            activeTransitions.remove(smallDeckView);
+        });
 
-            activeTransitions.put(smallDeckView, fadeTransition);
-            fadeTransition.play();
+        activeTransitions.put(smallDeckView, fadeTransition);
+        fadeTransition.play();
     }
 
     private void createPlayerInfo() {
@@ -372,14 +367,14 @@ public class FlightBoardPane extends StackPane implements Disposable {
         }
         StackPane.setAlignment(startButton, Pos.TOP_LEFT);
         toBeRemovedStartButtonCallback = (obs, oldVal, newVal) -> {
-                if (newVal) {
-                    TranslateTransition translateTransition = getTranslateTransition();
-                    ScaleTransition scaleTransition = startButton.getScaleTransition();
-                    if (scaleTransition != null && scaleTransition.getStatus() == Animation.Status.RUNNING)
-                        scaleTransition.stop();
-                    startButton.translateXProperty().unbind();
-                    translateTransition.play();
-                }
+            if (newVal) {
+                TranslateTransition translateTransition = getTranslateTransition();
+                ScaleTransition scaleTransition = startButton.getScaleTransition();
+                if (scaleTransition != null && scaleTransition.getStatus() == Animation.Status.RUNNING)
+                    scaleTransition.stop();
+                startButton.translateXProperty().unbind();
+                translateTransition.play();
+            }
         };
         startButton.toBeRemovedProperty().addListener(toBeRemovedStartButtonCallback);
         flightRouteOverlay.getChildren().add(startButton);
@@ -435,5 +430,27 @@ public class FlightBoardPane extends StackPane implements Disposable {
 
     public StageNames getStageName() {
         return StageNames.FLIGHT_BOARD_STAGE;
+    }
+
+    public void activateRocketPositionSelection() {
+        flightRoutePane.activateRocketPositionSelection();
+    }
+
+    public void resetRocketPositionSelection() {
+        flightRoutePane.resetRocketPositionSelection();
+    }
+
+    public void hideSmallDecks(){
+        if(!GameViewModel.getInstance().isTrialProperty().get()) {
+            firstDeckView.setVisible(false);
+            secondDeckView.setVisible(false);
+            thirdDeckView.setVisible(false);
+            fourthDeckView.setVisible(false);
+
+            firstDeckView.setMouseTransparent(true);
+            secondDeckView.setMouseTransparent(true);
+            thirdDeckView.setMouseTransparent(true);
+            fourthDeckView.setMouseTransparent(true);
+        }
     }
 }

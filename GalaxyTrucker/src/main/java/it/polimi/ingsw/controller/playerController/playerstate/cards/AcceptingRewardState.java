@@ -15,13 +15,28 @@ import it.polimi.ingsw.client.CommandName;
  * Represent a state in which a player can accept or decline a reward in the game.
  */
 public class AcceptingRewardState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
+     */
     public AcceptingRewardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         getPlayer().setAcceptedReward(false);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes the connection commands, the early land command and the CH command (acceotRewardCinnabd)
+     */
     @Override
     protected void initializeCommands() {
 
@@ -29,6 +44,10 @@ public class AcceptingRewardState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.CHOOSE, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
     }
 
+
+    /**
+     * a message of reward rejected is sent to the player, the player's state is updated to the wait State.
+     */
     @Override
     protected void automaticAction() {
 
