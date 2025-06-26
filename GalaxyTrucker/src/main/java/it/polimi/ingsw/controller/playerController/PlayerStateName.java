@@ -33,7 +33,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "Now you can choose network technology";
+            return "Now you can choose the network technology";
         }
     },
     CHOOSE_NICKNAME {
@@ -44,7 +44,7 @@ public enum PlayerStateName implements Serializable {
 
         @Override
         public String getAction() {
-            return "Now you can choose nickname";
+            return "Now you can choose your nickname";
         }
     },
 
