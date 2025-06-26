@@ -33,7 +33,6 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        addRocketColors();
         setSomeoneSaidStart();
         MessageBean messageBean = new MessageBean();
         messageBean.setGameContextBean(game.getGameContextBean());
@@ -69,27 +68,10 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
         }
     }
 
-    /**
-     * Initializes the list of rocket colors available in the game
-     */
-    private void addRocketColors() {
-        GameContextBean gameContextBean = game.getGameContextBean();
-
-        ArrayList<RocketColor> rocketColors = new ArrayList<>();
-        rocketColors.add(RocketColor.BLUE);
-        rocketColors.add(RocketColor.RED);
-        rocketColors.add(RocketColor.YELLOW);
-        rocketColors.add(RocketColor.GREEN);
-        gameContextBean.setRemainingRocketColor(rocketColors);
-
-    }
-
     private void setSomeoneSaidStart() {
         GameContextBean gameContextBean = game.getGameContextBean();
 
         gameContextBean.setSomeoneSaidStart(false);
 
     }
-
-
 }

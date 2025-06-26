@@ -272,8 +272,17 @@ public class DrawTUI {
     }
 
     String printRemainingRockets(String attributes) {
+        if (LocalModel.getInstance().getGame() == null) {
+            return drawErrorMessage("Rockets cannot be drawn because this game does not exist yet.");
+        }
+
         StringBuilder builder = new StringBuilder();
         ArrayList<RocketColor> rockets = LocalModel.getInstance().getGame().getGameContextBean().getRemainingRocketColor();
+
+        if (rockets == null) {
+            builder.append(drawErrorMessage("No rockets have been created"));
+        }
+
         if (!rockets.isEmpty()) {
             for (RocketColor rocketColor : rockets) {
                 builder.append(printRocket(rocketColor));

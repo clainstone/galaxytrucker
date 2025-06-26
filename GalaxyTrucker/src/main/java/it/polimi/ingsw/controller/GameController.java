@@ -37,13 +37,14 @@ public class GameController implements Controller {
 
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
 
-    /*
+    /**
      * Represents the current game instance within the GameController.
-     * Serves as the main model entity managing core game functionalities,
+     * Serves as the main model entity managing core gameplay functionalities,
      * including game state, players, and flight board operations.
      */
     private Game game;
     private ConcurrentHashMap<String, PlayerFiniteStateMachine> playersControllerMap;
+
     /**
      * Represents the callback to execute when the timer expires during the building phase.
      */

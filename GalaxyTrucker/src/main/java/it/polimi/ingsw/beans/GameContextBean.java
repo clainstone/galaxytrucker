@@ -37,6 +37,12 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
 
 
     public GameContextBean() {
+        ArrayList<RocketColor> rocketColors = new ArrayList<>();
+        rocketColors.add(RocketColor.BLUE);
+        rocketColors.add(RocketColor.RED);
+        rocketColors.add(RocketColor.YELLOW);
+        rocketColors.add(RocketColor.GREEN);
+        setRemainingRocketColor(rocketColors);
     }
 
 
