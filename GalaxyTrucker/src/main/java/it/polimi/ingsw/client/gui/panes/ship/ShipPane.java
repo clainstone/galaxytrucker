@@ -218,4 +218,8 @@ public class ShipPane extends StackPane {
         bottomPane.hideAndDeleteAll();
     }
 
+    public void showPlanetBottomBar(){
+        bottomPane.showPlanetBottomBar();
+    }
+
 }

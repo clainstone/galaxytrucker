@@ -64,6 +64,7 @@ public class PlanetCardTurnHandler extends TurnHandler {
 
         MessageBean messageBean = new MessageBean();
         registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose a planet"), messageBean, player.getNickname());
+        messageBean.setGameContextBean(game.getGameContextBean());
         send(messageBean);
 
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.CHOOSING_PLANET);
@@ -93,7 +94,6 @@ public class PlanetCardTurnHandler extends TurnHandler {
             i++;
         }
         gameContextBean.setRemainingPlanet(remainingPlanet);
-
     }
 
     /**

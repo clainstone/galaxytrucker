@@ -506,5 +506,12 @@ public class StageManager {
         }
     }
 
+    public void showPlanetBottomBar(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showPlanetBottomBar();
+        }
+    }
+
 
 }

@@ -59,6 +59,7 @@ public class StateActionHandler {
         onStateEnterActions.put(PlayerStateName.CHECK_SHIP, this::checkShipEnter);
         onStateEnterActions.put(PlayerStateName.BUILDING_SHIP_FIX, this::buildingShipFixEnter);
         onStateEnterActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipEnter);
+        onStateEnterActions.put(PlayerStateName.CHOOSING_PLANET, this::choosingPlanetEnter);
 
 
     }
@@ -67,6 +68,7 @@ public class StateActionHandler {
         onStateExitActions.put(PlayerStateName.START, this::startStateExit);
         onStateExitActions.put(PlayerStateName.BUILDING_SHIP_FIX, this::buildingShipFixExit);
         onStateExitActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipExit);
+        onStateExitActions.put(PlayerStateName.CHOOSING_PLANET, this::choosingPlanetExit);
     }
 
 
@@ -103,6 +105,12 @@ public class StateActionHandler {
         StageManager.getInstance().showShipButton(ButtonType.STOP);
     }
 
+    private void choosingPlanetEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().showShipButton(ButtonType.STOP);
+        StageManager.getInstance().showPlanetBottomBar();
+    }
+
     //-----EXIT STATE ACTIONS-----
 /*
 
@@ -126,6 +134,11 @@ public class StateActionHandler {
         StageManager.getInstance().removeShipClickActions();
         StageManager.getInstance().hideBottomBar();
         StageManager.getInstance().hideShipButtons();
+    }
+
+    private void choosingPlanetExit(){
+        StageManager.getInstance().removeShipClickActions();
+        StageManager.getInstance().hideBottomBar();
     }
 
 
