@@ -33,7 +33,7 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
 
     @Override
     public void start() {
-        addRocketColors();
+        //addRocketColors();
         setSomeoneSaidStart();
         MessageBean messageBean = new MessageBean();
         messageBean.setGameContextBean(game.getGameContextBean());

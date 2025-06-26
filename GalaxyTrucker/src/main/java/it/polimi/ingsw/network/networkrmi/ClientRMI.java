@@ -80,17 +80,14 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
             }
         }
     }
-    public void setClientDisconnected(Boolean clientDisconnected) {
-        this.ClientDisconnected = clientDisconnected;
-    }
+
     /**
      * Empty method that represents the operation of pinging a player client
      *
      * @throws RemoteException if the player has not been reached
      */
 
-    public void ping1() throws RemoteException{
-    }
+
 
     public void ping() {
         if(tmp){
@@ -101,4 +98,5 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
             thread.start();
         }
     }
+    public void ping1(){}
 }
