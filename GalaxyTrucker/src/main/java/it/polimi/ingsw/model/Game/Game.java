@@ -52,7 +52,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         logger.debug("The game has been created");
     }
 
-
     /**
      * No-args constructor used by the Jackson framework.
      */
@@ -316,7 +315,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         //Removes the player from the flight route
         flightBoard.removePlayer(player.getNickname());
     }
-
 
     /**
      * Retrieves the current instance of the AttributeExtractorVisitor associated with the game.

@@ -196,7 +196,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      * @param nick  the nickname of the player whose position needs to be updated
      * @param steps the number of steps to move the player forward or backward in the flight route
      */
-    void addPlayerPos(String nick, int steps) {
+    public void addPlayerPos(String nick, int steps) {
         if (playersOrderList.isEmpty()) {
             logger.error("Flight board can't be empty");
         }
