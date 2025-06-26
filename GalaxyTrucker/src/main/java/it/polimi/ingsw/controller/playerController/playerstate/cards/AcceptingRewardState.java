@@ -11,8 +11,6 @@ import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
 import it.polimi.ingsw.client.CommandName;
 
-import java.util.concurrent.BrokenBarrierException;
-
 /**
  * Represent a state in which a player can accept or decline a reward in the game.
  */
@@ -28,7 +26,7 @@ public class AcceptingRewardState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CH, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
+        initializeCommand(new CommandDefinition(CommandName.CHOOSE, "<choose>(yes|no)", "decide to accept the reward"), this::acceptRewardCommand);
     }
 
     @Override

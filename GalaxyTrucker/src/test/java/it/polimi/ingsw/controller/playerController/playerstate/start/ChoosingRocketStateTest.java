@@ -46,7 +46,7 @@ public class ChoosingRocketStateTest {
      */
     @Test
     void chooseRocketCommand_validColor_assignsCabinCorrectly() throws Exception {
-        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "RED");
+        InputCommand command = TestUtils.createInputCommand(CommandName.CHOOSE, "RED");
         state.chooseRocketCommand(command);
 
         assertEquals(RocketColor.RED, player.getRocketColor());
@@ -63,7 +63,7 @@ public class ChoosingRocketStateTest {
     @Test
     void chooseRocketCommand_colorAlreadyTaken_showsError() {
         game.getGameContextBean().setRemainingRocketColor(new ArrayList<>(List.of(RocketColor.BLUE)));
-        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "RED");
+        InputCommand command = TestUtils.createInputCommand(CommandName.CHOOSE, "RED");
         state.chooseRocketCommand(command);
         assertNull(player.getRocketColor());
     }
@@ -74,7 +74,7 @@ public class ChoosingRocketStateTest {
      */
     @Test
     void chooseRocketCommand_invalidColorString_showsError() {
-        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "NULL");
+        InputCommand command = TestUtils.createInputCommand(CommandName.CHOOSE, "NULL");
         state.chooseRocketCommand(command);
         assertNull(player.getRocketColor());
     }
@@ -85,7 +85,7 @@ public class ChoosingRocketStateTest {
      */
     @Test
     void chooseRocketCommand_missingArgument_showsError() {
-        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "");
+        InputCommand command = TestUtils.createInputCommand(CommandName.CHOOSE, "");
         state.chooseRocketCommand(command);
         assertNull(player.getRocketColor());
     }
@@ -124,7 +124,7 @@ public class ChoosingRocketStateTest {
         PlayerFiniteStateMachine spyFSM = spy(new PlayerFiniteStateMachine(player, game, gameController));
         ChoosingRocketState state = new ChoosingRocketState(game, spyFSM, PlayerStateName.CHOOSING_ROCKET);
 
-        InputCommand command = TestUtils.createInputCommand(CommandName.CH, "RED");
+        InputCommand command = TestUtils.createInputCommand(CommandName.CHOOSE, "RED");
         state.chooseRocketCommand(command);
 
         verify(spyFSM).transition(PlayerStateName.WAIT);

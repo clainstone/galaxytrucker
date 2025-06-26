@@ -31,7 +31,7 @@ public class ChoosingRocketState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CH,
+        initializeCommand(new CommandDefinition(CommandName.CHOOSE,
                 "<color>(blue|red|yellow|green)",
                 "choose the color"), this::chooseRocketCommand);
     }

@@ -45,7 +45,7 @@ public class LobbyController implements Controller {
         if (command.equals(CommandName.CONN)) {
             addPlayerToLobbyOrCreateANewOne(message);
             logger.debug("Player " + message.getSender() + " is joining a lobby");
-        } else if (command.equals(CommandName.CH)) {
+        } else if (command.equals(CommandName.CHOOSE)) {
             chooseNumOfPlayers(message);
             logger.debug("Player " + message.getSender() + " is choosing number of players");
         } else if (command.equals(CommandName.DIS)) {

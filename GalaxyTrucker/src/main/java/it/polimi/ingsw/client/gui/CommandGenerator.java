@@ -52,7 +52,7 @@ public class CommandGenerator {
 
     public void gameChoiceCommand(Request request, String isTrial, String playerNumber){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(playerNumber,isTrial));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(playerNumber,isTrial));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -166,7 +166,7 @@ public class CommandGenerator {
 
     public void choosePlanetCommand(Request request, String index){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(index));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(index));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -190,7 +190,7 @@ public class CommandGenerator {
 
     public void acceptRewardCommand(Request request, String decision){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(decision));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(decision));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -214,13 +214,13 @@ public class CommandGenerator {
 
     public void chooseToLandCommand(Request request, String decision){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(decision));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(decision));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
     public void selectShipFragmentCommand(Request request, String x, String y){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(x,y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -256,7 +256,7 @@ public class CommandGenerator {
 
     public void chooseRocketCommand(Request request, String color){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CH, spaceStrings(color));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(color));
         GUIClientController.getInstance().execute(inputCommand);
     }
 

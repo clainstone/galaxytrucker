@@ -14,7 +14,7 @@ public enum CommandName implements Serializable {
     NET,
 
     /** Choose command */
-    CH,
+    CHOOSE,
 
     /** Disconnect command */
     DIS,
@@ -126,6 +126,4 @@ public enum CommandName implements Serializable {
 
     //Show ship
     SHIP
-
-
 }
