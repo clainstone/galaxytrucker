@@ -28,10 +28,7 @@ public class ChoosingRocketTurnHandlerTest {
         p1 = TestUtils.createPlayer("Player1");
         p2 = TestUtils.createPlayer("Player2");
 
-        game = TestUtils.createGame(
-                List.of(p1, p2),
-                List.of(RocketColor.RED, RocketColor.BLUE)
-        );
+        game = TestUtils.createGame(List.of(p1, p2), List.of(RocketColor.RED, RocketColor.BLUE));
 
         controller = mock(GameController.class);
         when(controller.getGame()).thenReturn(game);
@@ -67,10 +64,7 @@ public class ChoosingRocketTurnHandlerTest {
     @Test
     void start_setsInitialGameContextAndSendsPhaseStartEvent() {
         turnHandler.start();
-
-        List<RocketColor> expectedColors = List.of(
-                RocketColor.BLUE, RocketColor.RED, RocketColor.YELLOW, RocketColor.GREEN
-        );
+        List<RocketColor> expectedColors = List.of(RocketColor.RED, RocketColor.BLUE);
         assertEquals(expectedColors, game.getGameContextBean().getRemainingRocketColor());
         assertFalse(game.getGameContextBean().getSomeoneSaidStart());
     }
