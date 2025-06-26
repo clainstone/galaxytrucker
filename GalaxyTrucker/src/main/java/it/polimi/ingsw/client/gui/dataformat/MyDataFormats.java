@@ -1,4 +1,4 @@
-package it.polimi.ingsw.client.gui;
+package it.polimi.ingsw.client.gui.dataformat;
 
 import javafx.scene.input.DataFormat;
 
@@ -11,4 +11,6 @@ public class MyDataFormats {
     public static final DataFormat COMPONENT_PLACE_BOOKED = new DataFormat("application/component-place-booked");
     public static final DataFormat ALIEN_ADD = new DataFormat("application/alien-add");
     public static final DataFormat CREW_MEMBER_ADD = new DataFormat("application/crew-member-add");
-}
+    public static final DataFormat GOODS_SET = new DataFormat("application/goods-set");
+    public static final DataFormat GOODS_MOVE = new DataFormat("application/goods-remove");
+ }

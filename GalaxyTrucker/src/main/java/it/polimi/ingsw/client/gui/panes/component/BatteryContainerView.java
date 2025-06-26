@@ -25,7 +25,7 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
         batteryCounter = model.currentChargeProperty();
         for(int i = 0; i < batteryCounter.get(); i++){
             ItemPane itemPane = getComponent(i);
-            itemPane.addPaneNoTransition(BatteryView.createBatteryView());
+            itemPane.replacePane(BatteryView.createBatteryView());
         }
     }
 
@@ -39,7 +39,7 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
     public void setupBindings() {
         changeListener = (obs, oldVal, newVal) -> {
             for(int i = 0; i < newVal.intValue(); i++){
-                components.get(i).addPane(BatteryView.createBatteryView());
+                itemPaneMap.get(i).replacePane(BatteryView.createBatteryView());
             }
         };
         batteryCounter.addListener(changeListener);

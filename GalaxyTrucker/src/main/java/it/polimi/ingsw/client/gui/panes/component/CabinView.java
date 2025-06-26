@@ -40,11 +40,11 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
                 if(crewMember.isAlien()){
                     Alien alien = (Alien) crewMember;
                     ItemPane itemPane = getComponent(index);
-                    itemPane.addPane(AlienView.createAlienView(alien.getColor()));
+                    itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
                 }
                 else{
                     ItemPane itemPane = getComponent(index);
-                    itemPane.addPane(HumanView.createHumanView());
+                    itemPane.replacePane(HumanView.createHumanView());
                 }
             }
         };
@@ -59,11 +59,11 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
             if(crewMember.isAlien()){
                 Alien alien = (Alien) crewMember;
                 ItemPane itemPane = getComponent(index);
-                itemPane.addPaneNoTransition(AlienView.createAlienView(alien.getColor()));
+                itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
             }
             else{
                 ItemPane itemPane = getComponent(index);
-                itemPane.addPaneNoTransition(HumanView.createHumanView());
+                itemPane.replacePane(HumanView.createHumanView());
             }
         }
     }

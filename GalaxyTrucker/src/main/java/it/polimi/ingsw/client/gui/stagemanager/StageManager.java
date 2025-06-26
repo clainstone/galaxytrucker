@@ -34,13 +34,13 @@ import java.util.HashMap;
 public class StageManager {
 
     private static final double ANIMATION_DURATION = 200;
-
+    private static StageManager instance;
     //Used for debug
     private final boolean CUSTOM_MODE_ENABLED = false;
-    private static StageManager instance;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
     private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
+    private final double EDGE_RECOGNITION_PERCENTAGE = 0.25;
     private Stage primaryStage;
     private Node currentPane;
     private StageNames currentStageName;
@@ -179,13 +179,13 @@ public class StageManager {
             tmp = new HashMap<>();
             tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
             tmp.put(Direction.RIGHT, null);
-            if(CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
+            if (CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
             else tmp.put(Direction.BOTTOM, null);
             tmp.put(Direction.LEFT, null);
             stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
         }
 
-        if(CUSTOM_MODE_ENABLED) {
+        if (CUSTOM_MODE_ENABLED) {
             //-----Debug-----
             if (stages.containsKey(StageNames.DEBUG)) {
                 tmp = new HashMap<>();
@@ -213,7 +213,7 @@ public class StageManager {
         stages.put(StageNames.COVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.COVERED_COMPONENT_POOL));
         stages.put(StageNames.UNCOVERED_TILES_STAGE, new ComponentPoolPane(HeapPaneType.UNCOVERED_COMPONENT_POOL));
         stages.put(StageNames.MY_SHIP_DISCARD, new ComponentPoolPane(HeapPaneType.SHIP_DISCARD));
-        if(CUSTOM_MODE_ENABLED) stages.put(StageNames.DEBUG, new DebugPane());
+        if (CUSTOM_MODE_ENABLED) stages.put(StageNames.DEBUG, new DebugPane());
 
         setStagePositions();
 
@@ -236,10 +236,17 @@ public class StageManager {
             boolean nearTop;
             boolean nearBottom;
 
-            nearLeft = mouseX < scene.getWidth() * EDGE_TRESHOLD_PERCENTAGE;
-            nearRight = mouseX > scene.getWidth() * (1 - EDGE_TRESHOLD_PERCENTAGE);
-            nearTop = mouseY < scene.getHeight() * EDGE_TRESHOLD_PERCENTAGE;
-            nearBottom = mouseY > scene.getHeight() * (1 - EDGE_TRESHOLD_PERCENTAGE);
+            nearLeft = mouseX < scene.getWidth() * EDGE_TRESHOLD_PERCENTAGE
+                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearRight = mouseX > scene.getWidth() * (1 - EDGE_TRESHOLD_PERCENTAGE)
+                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearTop = mouseY < scene.getHeight() * EDGE_TRESHOLD_PERCENTAGE
+                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearBottom = mouseY > scene.getHeight() * (1 - EDGE_TRESHOLD_PERCENTAGE)
+                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
 
             Direction direction = null;
             if (nearBottom) {
@@ -492,26 +499,35 @@ public class StageManager {
         }
     }
 
-    public void activateShipPopulateActions(){
+    public void activateShipPopulateActions() {
         if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.activateShipPopulateActions();
         }
     }
 
-    public void hideBottomBar(){
+    public void hideBottomBar() {
         if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.hideBottomBar();
         }
     }
 
-    public void showPlanetBottomBar(){
-        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+    public void showPlanetBottomBar() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.showPlanetBottomBar();
         }
     }
+
+    public void showGoodsToLoad() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showGoodsToLoad();
+            shipPane.activateMoveGoodsActions();
+        }
+    }
+
 
 
 }

@@ -6,6 +6,7 @@ import it.polimi.ingsw.client.gui.viewmodel.components.CargoBayViewModel;
 import it.polimi.ingsw.model.Goods.Goods;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
+
 import java.util.ArrayList;
 
 public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
@@ -31,10 +32,14 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     public void setupBindings() {
         invalidationListener = (obs) -> {
             ArrayList<Goods> added = new ArrayList<>(goodsList);
-            for(Goods goods : added){
-                int index = goodsList.indexOf(goods);
+            int index = 0;
+            for (ItemPane itemPane : itemPaneMap.values()) {
+                itemPane.clear();
+            }
+            for (Goods goods : added) {
                 ItemPane itemPane = getComponent(index);
-                itemPane.addPane(GoodsView.createGoodsView(goods.getColor()));
+                itemPane.replacePane(GoodsView.createGoodsView(goods.getColor()));
+                index++;
             }
         };
         goodsList.addListener(invalidationListener);
@@ -43,10 +48,11 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     @Override
     public void initialize() {
         goodsList = model.goodsProperty();
-        for(Goods goods : goodsList){
-            int index = goodsList.indexOf(goods);
+        int index = 0;
+        for (Goods goods : goodsList) {
             ItemPane itemPane = getComponent(index);
-            itemPane.addPaneNoTransition(GoodsView.createGoodsView(goods.getColor()));
+            itemPane.replacePane(GoodsView.createGoodsView(goods.getColor()));
+            index++;
         }
     }
 }

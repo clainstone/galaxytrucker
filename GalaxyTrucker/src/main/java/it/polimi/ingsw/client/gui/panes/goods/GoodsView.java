@@ -16,29 +16,15 @@ public class GoodsView extends Pane {
 
     public GoodsView(GoodsColor color) {
         model = new GoodsViewModel(color);
-
         Image image = new Image(model.imagePathProperty().get());
         ImageView imageView = new ImageView(image);
-        imageView.setPreserveRatio(true);
         imageView.setSmooth(true);
         imageView.setCache(true);
 
-        imageView.setOnMouseClicked(e -> {
-            imageView.setRotate(imageView.getRotate() + 90);
-        });
-
-        imageView.setFitWidth(AppConstants.GOODS_WIDTH);
-        imageView.setFitHeight(AppConstants.GOODS_HEIGTH);
+        imageView.fitWidthProperty().bind(this.widthProperty());
+        imageView.fitHeightProperty().bind(this.heightProperty());
 
         getChildren().add(imageView);
-
-        this.setOnDragDetected((e) -> {
-            Dragboard db = this.startDragAndDrop(TransferMode.COPY);
-
-            ClipboardContent content = new ClipboardContent();
-            content.putString("Circle source text");
-            db.setContent(content);
-        });
     }
 
     public static GoodsView createGoodsView(GoodsColor color){
@@ -53,5 +39,4 @@ public class GoodsView extends Pane {
         GoodsView other = (GoodsView) obj;
         return this.model.equals(other.model);
     }
-
 }

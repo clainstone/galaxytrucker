@@ -3,7 +3,7 @@ package it.polimi.ingsw.client.gui.panes.ship;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
-import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
@@ -47,7 +47,7 @@ public class ShipPane extends StackPane {
         setUpShipGrid();
         setUpButtonPane();
         setUpClickToBeBlocked();
-        setUpClick();
+        setUpBuildingClick();
         setUpCrewMembersPane();
         setUpPlayerHand();
         setUpInfoPane();
@@ -61,13 +61,21 @@ public class ShipPane extends StackPane {
         });
     }
 
-    private void setUpClick() {
+    private void setUpBuildingClick() {
         this.setOnMouseClicked(event -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
                 Request request = new Request();
                 CommandGenerator.getInstance().removeTileFromHandCommand(request);
             }
+        });
+    }
+
+    private void setUpCleanUpClick(){
+        this.setOnMouseClicked(event -> {
+            Clipboard clipboard = Clipboard.getSystemClipboard();
+            clipboard.setContent(null);
+            System.out.println("Clean click!");
         });
     }
 
@@ -214,6 +222,11 @@ public class ShipPane extends StackPane {
         shipGridPane.activateShipPopulateActions();
     }
 
+    public void activateMoveGoodsActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateMoveGoodsActions();
+    }
+
     public void hideBottomBar(){
         bottomPane.hideAndDeleteAll();
     }
@@ -221,5 +234,10 @@ public class ShipPane extends StackPane {
     public void showPlanetBottomBar(){
         bottomPane.showPlanetBottomBar();
     }
+
+    public void showGoodsToLoad(){
+        bottomPane.showGoodsToLoad();
+    }
+
 
 }

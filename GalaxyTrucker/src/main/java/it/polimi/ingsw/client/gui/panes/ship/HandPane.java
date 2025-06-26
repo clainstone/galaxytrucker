@@ -1,7 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
@@ -71,7 +71,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     @Override
     public void initialize() {
         if (currentTileProperty.get() != null) {
-            componentPane.addPaneNoTransition(currentTileProperty.get().idProperty().get());
+            componentPane.replacePane(currentTileProperty.get().idProperty().get());
         }
 
     }
@@ -85,7 +85,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     public void setupBindings() {
         changeListener = (obs, oldVal, newVal) -> {
             if (newVal != null) {
-                componentPane.addPane(newVal.idProperty().get());
+                componentPane.replacePane(newVal.idProperty().get());
             } else {
                 componentPane.removePane();
             }

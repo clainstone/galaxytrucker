@@ -1,19 +1,22 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.MyDataFormats;
-import it.polimi.ingsw.client.gui.animation.AnimationSetter;
+import it.polimi.ingsw.client.gui.GUIClientController;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.component.ItemPane;
 import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.client.gui.panes.crew.HumanView;
+import it.polimi.ingsw.client.gui.panes.goods.GoodsView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.player.PlayerViewModel;
 import it.polimi.ingsw.model.Card.Planet;
 import it.polimi.ingsw.model.Crew.AlienColor;
-import javafx.animation.FadeTransition;
+import it.polimi.ingsw.model.Goods.Goods;
 import javafx.beans.InvalidationListener;
+import javafx.beans.property.ListProperty;
 import javafx.beans.property.MapProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -33,10 +36,12 @@ public class BottomShipPane extends StackPane implements Disposable {
     private ItemPane crewMember;
     private Rectangle rectangle;
     private MapProperty<Integer, Planet> planetMap;
+    private ListProperty<Goods> goodsList;
     private HashMap<Integer, Button> planetButtonMap;
     private InvalidationListener planetMapListener;
+    private InvalidationListener goodsListListener;
     private HBox hBox;
-    private double WIDTH_RATIO = 2;
+    private double WIDTH_RATIO = 1.5;
     private double HEIGHT_RATIO = 2;
     private double SPACING_RATIO = 20;
     private double TRANSITION_DURATION = 400;
@@ -44,7 +49,7 @@ public class BottomShipPane extends StackPane implements Disposable {
 
     public BottomShipPane() {
         this.setAlignment(Pos.CENTER);
-        this.setOpacity(0);
+        this.setVisible(false);
         this.setMouseTransparent(true);
         setUpRectangle();
     }
@@ -54,7 +59,7 @@ public class BottomShipPane extends StackPane implements Disposable {
         if (!GameViewModel.getInstance().isTrialProperty().get()) {
             brownAlien = new ItemPane();
             setDimensions(brownAlien);
-            brownAlien.addPaneNoTransition(AlienView.createAlienView(AlienColor.BROWN));
+            brownAlien.replacePane(AlienView.createAlienView(AlienColor.BROWN));
             brownAlien.setOnMouseClicked(e -> {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 ClipboardContent clipboardContent = new ClipboardContent();
@@ -66,7 +71,7 @@ public class BottomShipPane extends StackPane implements Disposable {
 
             purpleAlien = new ItemPane();
             setDimensions(purpleAlien);
-            purpleAlien.addPaneNoTransition(AlienView.createAlienView(AlienColor.PURPLE));
+            purpleAlien.replacePane(AlienView.createAlienView(AlienColor.PURPLE));
             purpleAlien.setOnMouseClicked(e -> {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 ClipboardContent clipboardContent = new ClipboardContent();
@@ -78,7 +83,7 @@ public class BottomShipPane extends StackPane implements Disposable {
         }
         crewMember = new ItemPane();
         setDimensions(crewMember);
-        crewMember.addPaneNoTransition(HumanView.createHumanView());
+        crewMember.replacePane(HumanView.createHumanView());
         crewMember.setOnMouseClicked(e -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             ClipboardContent clipboardContent = new ClipboardContent();
@@ -87,7 +92,6 @@ public class BottomShipPane extends StackPane implements Disposable {
             e.consume();
         });
         hBox.getChildren().add(crewMember);
-
         show();
     }
 
@@ -136,27 +140,55 @@ public class BottomShipPane extends StackPane implements Disposable {
         show();
     }
 
+    public void showGoodsToLoad() {
+        addGoods();
+        goodsListListener = observable -> {
+            addGoods();
+        };
+        goodsList.addListener(goodsListListener);
+        show();
+    }
+
+    private void addGoods() {
+        hBox.getChildren().clear();
+        PlayerViewModel playerViewModel = GameViewModel.getInstance().getPlayerViewModel(GUIClientController.getInstance().getNickname());
+        goodsList = playerViewModel.goodsToLoadProperty();
+        int index = 0;
+        for (Goods goods : goodsList) {
+            ItemPane itemPane = new ItemPane();
+            GoodsView goodsView = GoodsView.createGoodsView(goods.getColor());
+            itemPane.replacePane(goodsView);
+            itemPane.setIndex(index + 1);
+            setDimensions(itemPane);
+            itemPane.setOnMouseClicked(e -> {
+                ItemPane source = (ItemPane) e.getSource();
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                ClipboardContent clipboardContent = new ClipboardContent();
+                String indexString = Integer.toString(source.getIndex());
+                clipboardContent.put(MyDataFormats.GOODS_SET, indexString);
+                System.out.println("copied " + source.getIndex() + " to clipboard : GOODS_SET");
+                clipboard.setContent(clipboardContent);
+                e.consume();
+            });
+            hBox.getChildren().add(itemPane);
+            index++;
+        }
+    }
+
     private void show() {
-        this.setMouseTransparent(true);
-        FadeTransition fadeIn = AnimationSetter.getFadeInTransition(this, TRANSITION_DURATION);
-        fadeIn.setOnFinished(e -> {
-            this.setMouseTransparent(false);
-        });
-        fadeIn.play();
+        this.setMouseTransparent(false);
+        this.setVisible(true);
     }
 
     public void hideAndDeleteAll() {
-        FadeTransition fadeOut = AnimationSetter.getFadeOutTransition(this, TRANSITION_DURATION);
         this.setMouseTransparent(true);
-        fadeOut.setOnFinished(e -> {
-            dispose();
-            hBox.getChildren().clear();
-        });
-        fadeOut.play();
+        this.setVisible(false);
+        dispose();
+        hBox.getChildren().clear();
     }
 
     private void setDimensions(Pane pane) {
-        double ITEM_WIDTH = 5;
+        double ITEM_WIDTH = 6;
         double ITEM_HEIGHT = 1;
         pane.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
         pane.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
@@ -166,7 +198,7 @@ public class BottomShipPane extends StackPane implements Disposable {
 
     private void setDimensions(Button button) {
         double ITEM_WIDTH = 6;
-        double ITEM_HEIGHT = 2.5;
+        double ITEM_HEIGHT = 2;
         button.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
         button.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
         button.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
@@ -191,6 +223,9 @@ public class BottomShipPane extends StackPane implements Disposable {
     public void dispose() {
         if (planetMapListener != null) {
             GameContextBeanViewModel.getInstance().remainingPlanetProperty().removeListener(planetMapListener);
+        }
+        if (goodsListListener != null) {
+            goodsList.removeListener(goodsListListener);
         }
     }
 }
