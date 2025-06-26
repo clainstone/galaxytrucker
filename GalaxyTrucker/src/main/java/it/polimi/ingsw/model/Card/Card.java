@@ -89,12 +89,9 @@ public abstract class Card  {
         this.isTrialRunCard = isTrialRunCard;
     }
 
-
     public abstract void accept(CardVisitor visitor);
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
     public abstract void accept(PrintVisitor printVisitor);
-
-
 
     /**
      * Populates the given {@link CardDTO} instance with the values from this {@code Card}.
@@ -121,6 +118,5 @@ public abstract class Card  {
         Card that = (Card) o;
         return Objects.equals(this.uniqueID, that.uniqueID);
     }
-
 
 }
