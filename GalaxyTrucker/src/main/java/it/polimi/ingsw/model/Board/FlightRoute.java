@@ -239,6 +239,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      *
      * @param nick the nickname of the player whose position is to be retrieved
      * @return the position on the flight route of the chosen player
+     * @author Daniele Panza
      */
     @JsonIgnore
     public int getPlayerActualPosition(String nick) {
