@@ -9,7 +9,6 @@ import it.polimi.ingsw.model.DtoStateConvertible;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.components.*;
-import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -51,17 +50,17 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
     @Override
     public Ship clone() {
-            try {
-                Ship clone = (Ship) super.clone();
-                clone.shipGrid = this.shipGrid.clone();
-                clone.shipDiscard = this.shipDiscard.clone();
-                clone.errorList = new ArrayList<>(this.errorList);
-                if (this.connectedComponents != null) clone.connectedComponents = copyConnectedComponents();
-                return clone;
-            } catch (CloneNotSupportedException e) {
-                logger.error("Clone not supported");
-                throw new RuntimeException();
-            }
+        try {
+            Ship clone = (Ship) super.clone();
+            clone.shipGrid = this.shipGrid.clone();
+            clone.shipDiscard = this.shipDiscard.clone();
+            clone.errorList = new ArrayList<>(this.errorList);
+            if (this.connectedComponents != null) clone.connectedComponents = copyConnectedComponents();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported");
+            throw new RuntimeException();
+        }
 
     }
 
@@ -154,24 +153,24 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Pietro Pallotta and Alessandro Palliccia
      */
     public void checkShip() {
-            errorList = new ArrayList<>();
-            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-            Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
-            while (iter.hasNext()) {
-                for (Optional<ShipComponent> opt : iter.next()) {
-                    if (opt.isPresent()) {
-                        ShipComponent component = opt.get();
+        errorList = new ArrayList<>();
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+        Iterator<ArrayList<Optional<ShipComponent>>> iter = configuration.iterator();
+        while (iter.hasNext()) {
+            for (Optional<ShipComponent> opt : iter.next()) {
+                if (opt.isPresent()) {
+                    ShipComponent component = opt.get();
 
-                        checkSmoothAdjacentConnector(component);
-                        connectorMismatch(component);
-                        checkEngineBlocked(component);
-                        checkEngineWrongDirection(component);
-                        checkCannonBlocked(component);
-                        checkOutOfBounds(component);
-                    }
+                    checkSmoothAdjacentConnector(component);
+                    connectorMismatch(component);
+                    checkEngineBlocked(component);
+                    checkEngineWrongDirection(component);
+                    checkCannonBlocked(component);
+                    checkOutOfBounds(component);
                 }
             }
-            new FragmentationChecker(this, errorList).start();
+        }
+        new FragmentationChecker(this, errorList).start();
     }
 
     /**
@@ -183,58 +182,58 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     private void checkSmoothAdjacentConnector(ShipComponent component) {
 
 
-            //NORTH CHECK
-            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().isConnector())) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
-                    if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) {
+        //NORTH CHECK
+        if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().isConnector())) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                if (adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SMOOTH)) {
 
-                        //Adds the error object to the list of errors
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+                    //Adds the error object to the list of errors
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //WEST CHECK
-            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().isConnector())) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
-                    if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
+        }
+        //WEST CHECK
+        if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().isConnector())) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                if (adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SMOOTH)) {
 
-                        //Adds the error object to the list of errors
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+                    //Adds the error object to the list of errors
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //EAST CHECK
-            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().isConnector())) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
-                    if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
+        }
+        //EAST CHECK
+        if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().isConnector())) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                if (adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SMOOTH)) {
 
-                        //Adds the error object to the list of errors
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+                    //Adds the error object to the list of errors
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //SOUTH CHECK
-            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().isConnector())) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
-                    if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
+        }
+        //SOUTH CHECK
+        if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().isConnector())) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                if (adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SMOOTH)) {
 
-                        //Adds the error object to the list of errors
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+                    //Adds the error object to the list of errors
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.SMOOTH_ADJACENT_CONNECTOR));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
+        }
 
     }
 
@@ -246,59 +245,59 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void connectorMismatch(ShipComponent component) {
 
-            //NORTH CHECK
-            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
-                    if (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    } else if (component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        //NORTH CHECK
+        if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                if (component.getNorth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                } else if (component.getNorth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getSouth().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //WEST CHECK
-            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
-                    if (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    } else if (component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        }
+        //WEST CHECK
+        if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) || component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                if (component.getWest().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                } else if (component.getWest().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getEast().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //SOUTH CHECK
-            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
-                    if (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    } else if (component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        }
+        //SOUTH CHECK
+        if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) || component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                if (component.getSouth().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                } else if (component.getSouth().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getNorth().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
+        }
 
-            //EAST CHECK
-            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
-                    if (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    } else if (component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        //EAST CHECK
+        if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) || component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                if (component.getEast().getType().equals(SideType.SINGLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.DOUBLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
+                } else if (component.getEast().getType().equals(SideType.DOUBLE_CONNECTOR) && adjacent.isPresent() && adjacent.get().getWest().getType().equals(SideType.SINGLE_CONNECTOR)) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CONNECTOR_MISMATCH));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
+        }
 
     }
 
@@ -310,18 +309,18 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkEngineBlocked(ShipComponent component) {
 
-            if (component.getLoadType().equals(LoadType.ENGINE)) {
-                if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
-                    try {
-                        Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
-                        if (adjacent.isPresent()) {
-                            errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED));
-                        }
-                    } catch (OutOfBoundException e) {
-                        logger.error("Invalid exception thrown");
+        if (component.getLoadType().equals(LoadType.ENGINE)) {
+            if (shipGrid.notAdjacentToSouthBorder(component) && component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+                try {
+                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                    if (adjacent.isPresent()) {
+                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_BLOCKED));
                     }
+                } catch (OutOfBoundException e) {
+                    logger.error("Invalid exception thrown");
                 }
             }
+        }
 
     }
 
@@ -333,11 +332,11 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkEngineWrongDirection(ShipComponent component) {
 
-            if (component.getLoadType().equals(LoadType.ENGINE)) {
-                if (!component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
-                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
-                }
+        if (component.getLoadType().equals(LoadType.ENGINE)) {
+            if (!component.getSouth().getType().equals(SideType.ENGINE_BACK)) {
+                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.ENGINE_WRONG_DIRECTION));
             }
+        }
 
     }
 
@@ -349,50 +348,50 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private void checkCannonBlocked(ShipComponent component) {
 
-            //NORTH CHECK
-            if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
-                    if (adjacent.isPresent()) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        //NORTH CHECK
+        if (shipGrid.notAdjacentToNorthBorder(component) && (component.getNorth().getType().equals(SideType.CANNON_HEAD))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(component);
+                if (adjacent.isPresent()) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //WEST CHECK
-            if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.CANNON_HEAD))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
-                    if (adjacent.isPresent()) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        }
+        //WEST CHECK
+        if (shipGrid.notAdjacentToWestBorder(component) && (component.getWest().getType().equals(SideType.CANNON_HEAD))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(component);
+                if (adjacent.isPresent()) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //SOUTH CHECK
-            if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.CANNON_HEAD))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
-                    if (adjacent.isPresent()) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        }
+        //SOUTH CHECK
+        if (shipGrid.notAdjacentToSouthBorder(component) && (component.getSouth().getType().equals(SideType.CANNON_HEAD))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(component);
+                if (adjacent.isPresent()) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
-            //EAST CHECK
-            if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.CANNON_HEAD))) {
-                try {
-                    Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
-                    if (adjacent.isPresent()) {
-                        errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
-                    }
-                } catch (OutOfBoundException e) {
-                    logger.error("Invalid exception thrown");
+        }
+        //EAST CHECK
+        if (shipGrid.notAdjacentToEastBorder(component) && (component.getEast().getType().equals(SideType.CANNON_HEAD))) {
+            try {
+                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(component);
+                if (adjacent.isPresent()) {
+                    errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.CANNON_BLOCKED));
                 }
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid exception thrown");
             }
+        }
 
     }
 
@@ -403,11 +402,11 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @author Alessandro Palliccia
      */
     private void checkOutOfBounds(ShipComponent component) {
-            int x = component.getCoordinates().getX();
-            int y = component.getCoordinates().getY();
-            if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
-                errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS));
-            }
+        int x = component.getCoordinates().getX();
+        int y = component.getCoordinates().getY();
+        if (shipGrid.getForbiddenCoordinates().get(y).get(x)) {
+            errorList.add(new ShipError(component.getCoordinates(), AssemblyErrorType.OUT_OF_BOUNDS));
+        }
     }
 
     /**
@@ -419,57 +418,57 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public int getNumOfExposedConnectors() {
 
-            int numOfExposedConnectors = 0;
-            ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
-            for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
-                for (Optional<ShipComponent> opt : optionals) {
-                    if (opt.isPresent()) {
-                        ShipComponent componente = opt.get();
-                        Side side = componente.getNorth();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest north
-                                numOfExposedConnectors++;
-                            }
+        int numOfExposedConnectors = 0;
+        ArrayList<ArrayList<Optional<ShipComponent>>> configuration = shipGrid.getConfiguration();
+        for (ArrayList<Optional<ShipComponent>> optionals : configuration) {
+            for (Optional<ShipComponent> opt : optionals) {
+                if (opt.isPresent()) {
+                    ShipComponent componente = opt.get();
+                    Side side = componente.getNorth();
+                    if (side.isConnector()) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipGrid.getNorthComponent(componente);
+                            if (adjacent.isEmpty()) numOfExposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest north
+                            numOfExposedConnectors++;
                         }
-                        side = componente.getSouth();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
-                                if (adjacent.isEmpty()) numOfExposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest south
-                                numOfExposedConnectors++;
-                            }
-                        }
-                        side = componente.getEast();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
-                                if (adjacent.isEmpty()) numOfExposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest east
-                                numOfExposedConnectors++;
-                            }
-                        }
-                        side = componente.getWest();
-                        if (side.isConnector()) {
-                            try {
-                                Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
-                                if (adjacent.isEmpty()) numOfExposedConnectors++;
-                            } catch (OutOfBoundException e) {
-                                //this exception is thrown if the component is the one furthest west
-                                numOfExposedConnectors++;
-                            }
-                        }
-
                     }
+                    side = componente.getSouth();
+                    if (side.isConnector()) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipGrid.getSouthComponent(componente);
+                            if (adjacent.isEmpty()) numOfExposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest south
+                            numOfExposedConnectors++;
+                        }
+                    }
+                    side = componente.getEast();
+                    if (side.isConnector()) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipGrid.getEastComponent(componente);
+                            if (adjacent.isEmpty()) numOfExposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest east
+                            numOfExposedConnectors++;
+                        }
+                    }
+                    side = componente.getWest();
+                    if (side.isConnector()) {
+                        try {
+                            Optional<ShipComponent> adjacent = shipGrid.getWestComponent(componente);
+                            if (adjacent.isEmpty()) numOfExposedConnectors++;
+                        } catch (OutOfBoundException e) {
+                            //this exception is thrown if the component is the one furthest west
+                            numOfExposedConnectors++;
+                        }
+                    }
+
                 }
             }
-            return numOfExposedConnectors;
+        }
+        return numOfExposedConnectors;
 
     }
 
@@ -499,7 +498,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public boolean isErrorListEmpty() {
 
-            return errorList.isEmpty();
+        return errorList.isEmpty();
 
     }
 
@@ -518,7 +517,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void setComponentAt(Coordinates coordinates, ShipComponent component) throws BusyException, InvalidIndexException {
 
-            shipGrid.setComponentAt(coordinates, component);
+        shipGrid.setComponentAt(coordinates, component);
 
     }
 
@@ -532,11 +531,11 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     @JsonIgnore
     public ShipComponent getComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, InvalidIndexException {
-            Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
-            if (shipComponent.isPresent()) {
-                return shipComponent.get();
-            }
-            throw new EmptyCoordinatesException("Empty coordinates");
+        Optional<ShipComponent> shipComponent = shipGrid.getComponentAt(coordinates);
+        if (shipComponent.isPresent()) {
+            return shipComponent.get();
+        }
+        throw new EmptyCoordinatesException("Empty coordinates");
 
     }
 
@@ -551,7 +550,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
 
-            return shipGrid.removeComponentAt(coordinates);
+        return shipGrid.removeComponentAt(coordinates);
 
     }
 
@@ -578,7 +577,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     @JsonIgnore
     public int getNumOfComponents() {
-            return shipGrid.getNumOfComponents();
+        return shipGrid.getNumOfComponents();
     }
 
     /**
@@ -588,7 +587,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void addHumanAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, AlreadyPresentException, CollectionSizeLimitExceeded {
 
-            shipGrid.addHumanAt(coordinates);
+        shipGrid.addHumanAt(coordinates);
 
     }
 
@@ -603,7 +602,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void addAlienAt(Coordinates coordinates, AlienColor alienColor) throws InvalidIndexException, CollectionSizeLimitExceeded, EmptyCoordinatesException {
 
-            shipGrid.addAlienAt(coordinates, alienColor);
+        shipGrid.addAlienAt(coordinates, alienColor);
 
     }
 
@@ -618,7 +617,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void addGoodAt(Coordinates coordinates, Goods good) throws InvalidIndexException, BusyException, EmptyCoordinatesException {
 
-            shipGrid.addGoodAt(coordinates, good);
+        shipGrid.addGoodAt(coordinates, good);
 
     }
 
@@ -635,7 +634,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public Goods removeGoodAt(Coordinates coordinates, int index) throws InvalidIndexException, IndexOutOfBoundsException, EmptyCoordinatesException {
 
-            return shipGrid.removeGoodAt(coordinates, index);
+        return shipGrid.removeGoodAt(coordinates, index);
 
     }
 
@@ -644,7 +643,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void fillBatteries() {
 
-            shipGrid.fillBatteries();
+        shipGrid.fillBatteries();
 
     }
 
@@ -656,7 +655,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public int getNumOfCrewMembers() {
 
-            return shipGrid.getNumOfCrewMembers();
+        return shipGrid.getNumOfCrewMembers();
 
     }
 
@@ -671,7 +670,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public Coordinates isHitShot(Direction direction, int coordinate) {
 
-            return shipGrid.isHitShot(direction, coordinate);
+        return shipGrid.isHitShot(direction, coordinate);
 
     }
 
@@ -682,7 +681,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public double calculateFirePower() {
 
-            return shipGrid.calculateFirePower();
+        return shipGrid.calculateFirePower();
 
     }
 
@@ -693,7 +692,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public int calculateEnginePower() {
 
-            return shipGrid.calculateEnginePower();
+        return shipGrid.calculateEnginePower();
 
     }
 
@@ -708,7 +707,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
 
-            shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
+        shipGrid.activateShield(shieldCoordinates, batteryCoordinates);
 
     }
 
@@ -719,7 +718,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * @return an ArrayList of unique directions that are protected by active shields
      */
     public ArrayList<Direction> calcShieldProtectedDirection() {
-            return shipGrid.calcShieldProtectedDirections();
+        return shipGrid.calcShieldProtectedDirections();
     }
 
     /**
@@ -732,7 +731,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void activateCannon(Coordinates cannonCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
 
-            shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
+        shipGrid.activateCannon(cannonCoordinates, batteryCoordinates);
 
     }
 
@@ -746,7 +745,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
 
-            shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
+        shipGrid.activateEngine(engineCoordinates, batteryCoordinates);
 
     }
 
@@ -758,7 +757,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<ArrayList<Coordinates>> getConnectedComponent() {
 
-            return this.connectedComponents;
+        return this.connectedComponents;
 
     }
 
@@ -778,9 +777,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * {@code getConnectedComponents} method.
      */
     public void calculateConnectedComponents() {
-
-            new FragmentationChecker(this, errorList).calculateConnectedComponents();
-
+        new FragmentationChecker(this, errorList).calculateConnectedComponents();
     }
 
     /**
@@ -794,7 +791,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
 
-            return shipGrid.calcCannonProtectedCoordinates(direction);
+        return shipGrid.calcCannonProtectedCoordinates(direction);
 
     }
 
@@ -809,7 +806,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void removeCrewMember(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException, NoSuchElementException, NotFoundException {
 
-            shipGrid.removeCrewMember(coordinates);
+        shipGrid.removeCrewMember(coordinates);
 
     }
 
@@ -823,7 +820,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public ArrayList<Goods> getGoodsSorted() {
 
-            return shipGrid.getGoodsSorted();
+        return shipGrid.getGoodsSorted();
 
     }
 
@@ -835,7 +832,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public int getNumOfBatteries() {
 
-            return shipGrid.getNumOfBatteries();
+        return shipGrid.getNumOfBatteries();
 
     }
 
@@ -844,7 +841,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void removeAllGoods() {
 
-            shipGrid.removeAllGoods();
+        shipGrid.removeAllGoods();
 
     }
 
@@ -854,7 +851,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void removeAllBatteries() {
 
-            shipGrid.removeAllBatteries();
+        shipGrid.removeAllBatteries();
 
     }
 
@@ -868,7 +865,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void removeBatteryAt(Coordinates coordinates) throws InvalidIndexException, EmptyCoordinatesException {
 
-            shipGrid.removeBatterChargeAt(coordinates);
+        shipGrid.removeBatterChargeAt(coordinates);
 
     }
 
@@ -879,7 +876,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void removeAllCrewMembers() {
 
-            shipGrid.removeAllCrewMembers();
+        shipGrid.removeAllCrewMembers();
 
     }
 
@@ -891,7 +888,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
     @JsonIgnore
     public ArrayList<Cabin> getCommunicatingCabins() {
 
-            return shipGrid.getCommunicatingCabins();
+        return shipGrid.getCommunicatingCabins();
 
     }
 
@@ -903,7 +900,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public void addComponentToCenter(ShipComponent component) {
 
-            shipGrid.addComponentToCenter(component);
+        shipGrid.addComponentToCenter(component);
 
     }
 
@@ -917,7 +914,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<ShipComponent> removeAndGetAllComponents() {
 
-            return shipGrid.removeAndGetAllComponents();
+        return shipGrid.removeAndGetAllComponents();
 
     }
 
@@ -925,7 +922,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      * Fulfill every cabin that does not contain an alien with humans.
      */
     public void populateShipWithHumans() {
-            shipGrid.populateShipWithHumans();
+        shipGrid.populateShipWithHumans();
     }
 
     /**
@@ -937,35 +934,35 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<ShipComponent> removeSingleComponents() {
 
-            ArrayList<ShipComponent> destroyedComponents = new ArrayList<>();
+        ArrayList<ShipComponent> destroyedComponents = new ArrayList<>();
 
-            calculateConnectedComponents();
-            ArrayList<ArrayList<Coordinates>> connectedComponentsCopy = new ArrayList<>(connectedComponents);
+        calculateConnectedComponents();
+        ArrayList<ArrayList<Coordinates>> connectedComponentsCopy = new ArrayList<>(connectedComponents);
 
-            //Iterates on the copy to avoid modification exception
-            for (ArrayList<Coordinates> list : connectedComponentsCopy) {
-                //Means that the component is composed only by one tile (not connected to any other tile)
-                if (list.size() == 1) {
-                    try {
+        //Iterates on the copy to avoid modification exception
+        for (ArrayList<Coordinates> list : connectedComponentsCopy) {
+            //Means that the component is composed only by one tile (not connected to any other tile)
+            if (list.size() == 1) {
+                try {
 
-                        ShipComponent destroyedComponent = getComponentAt(list.getFirst());
-                        destroyedComponent.setIsSoldered(false);
+                    ShipComponent destroyedComponent = getComponentAt(list.getFirst());
+                    destroyedComponent.setIsSoldered(false);
 
-                        //Removes that tile from the ship grid
-                        removeComponentAt(list.getFirst());
+                    //Removes that tile from the ship grid
+                    removeComponentAt(list.getFirst());
 
-                        destroyedComponents.add(destroyedComponent);
+                    destroyedComponents.add(destroyedComponent);
 
-                        //Removes the component composed only by one tile from the list of connected components
-                        connectedComponents.remove(list);
+                    //Removes the component composed only by one tile from the list of connected components
+                    connectedComponents.remove(list);
 
-                    } catch (Exception e) {
-                        throw new RuntimeException("Should not happen", e);
-                    }
+                } catch (Exception e) {
+                    throw new RuntimeException("Should not happen", e);
                 }
             }
+        }
 
-            return destroyedComponents;
+        return destroyedComponents;
 
     }
 
@@ -979,7 +976,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<Coordinates> removeBatteries(int number) {
 
-            return shipGrid.removeBatteries(number);
+        return shipGrid.removeBatteries(number);
 
     }
 
@@ -996,7 +993,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<Coordinates> removeCrewMembers(int number) {
 
-            return shipGrid.removeCrewMembers(number);
+        return shipGrid.removeCrewMembers(number);
 
     }
 
@@ -1011,7 +1008,7 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public ArrayList<Coordinates> removeGoods(ArrayList<Goods> goodsToBeRemoved) {
 
-            return shipGrid.removeGoods(goodsToBeRemoved);
+        return shipGrid.removeGoods(goodsToBeRemoved);
 
     }
 
@@ -1022,10 +1019,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     public boolean checkFragmentation() {
 
-            errorList.clear();
-            new FragmentationChecker(this, errorList).start();
-            ArrayList<ShipError> tmp = new ArrayList<>(errorList);
-            return !tmp.isEmpty();
+        errorList.clear();
+        new FragmentationChecker(this, errorList).start();
+        ArrayList<ShipError> tmp = new ArrayList<>(errorList);
+        return !tmp.isEmpty();
 
     }
 

@@ -1,7 +1,8 @@
 package it.polimi.ingsw.model.components;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.client.tui.PrintVisitor;
+import it.polimi.ingsw.model.DtoTransformingCloneable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -26,11 +27,12 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
         this.currentCharge = maxCharge;
         this.setLoadType(LoadType.BATTERY);
     }
-    public Battery(){
+
+    public Battery() {
     }
 
     @Override
-    public Battery clone()  {
+    public Battery clone() {
         Battery clone = (Battery) super.clone();
         clone.maxCharge = this.maxCharge;
         clone.currentCharge = this.currentCharge;
@@ -38,14 +40,17 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
     }
 
     /**
-     *  Gets maximum charge capability of this component
+     * Gets maximum charge capability of this component
+     *
      * @return the value of maxCharge attribute
      */
     public int getMaxCharge() {
         return maxCharge;
     }
+
     /**
      * Getter of the CurrentCharge
+     *
      * @return the currentCharge
      */
     public int getCurrentCharge() {
@@ -58,10 +63,12 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
      */
     public void consumeOneCharge() {
         currentCharge--;
-        if(currentCharge < 0) logger.error("Charge can't be negative");
+        if (currentCharge < 0) logger.error("Charge can't be negative");
     }
+
     /**
      * Determines if the battery currently has any charge remaining.
+     *
      * @return true if the battery's current charge is greater than zero, false otherwise.
      */
     public boolean hasCharge() {
@@ -70,6 +77,7 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
 
     /**
      * Checks if the battery is fully charged.
+     *
      * @return true if the current charge equals the maximum charge, false otherwise.
      */
     @JsonIgnore
@@ -79,6 +87,7 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
 
     /**
      * Checks if the battery is empty, meaning it has no remaining charge.
+     *
      * @return true if the current charge of the battery is zero, false otherwise.
      */
     @JsonIgnore
@@ -92,10 +101,11 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
     public void fillToMaxCharge() {
         currentCharge = maxCharge;
     }
+
     /**
      * Resets the battery's current charge to zero.
      */
-    public void reset(){
+    public void reset() {
         currentCharge = 0;
     }
 

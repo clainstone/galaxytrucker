@@ -21,7 +21,7 @@ public class AbandonedStationCardTest {
     private AbandonedStationCard card;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         card = new AbandonedStationCard();
     }
 
@@ -29,7 +29,7 @@ public class AbandonedStationCardTest {
      * Test basic setters/getters.
      */
     @Test
-    public void testAbandonedStationCard() {
+    void testAbandonedStationCard() {
         card.setLostDays(2);
         assertTrue(card.getLostDays().isPresent());
         assertEquals(2, card.getLostDays().get());
@@ -51,7 +51,7 @@ public class AbandonedStationCardTest {
      * Test goodsList setter/getter.
      */
     @Test
-    public void testGoodsList() {
+    void testGoodsList() {
         ArrayList<Goods> goodsList = new ArrayList<>();
         goodsList.add(new Goods(GoodsColor.RED));
         goodsList.add(new Goods(GoodsColor.BLUE));
@@ -70,7 +70,7 @@ public class AbandonedStationCardTest {
      * getDTO should include goodsList and base fields.
      */
     @Test
-    public void getDTO_includesGoodsAndFields() {
+    void getDTO_includesGoodsAndFields() {
         card.setLostDays(5);
         card.setGainedCredits(7);
         card.setRequiredCrewMembers(2);
@@ -90,30 +90,30 @@ public class AbandonedStationCardTest {
     }
 
     /**
-     * accept(CardVisitor) should call CardVisitor.visit(this).
+     * accept(CardVisitor) should calls visit(this).
      */
     @Test
-    public void accept_cardVisitor_delegatesToVisit() {
+    void accept_cardVisitor_delegatesToVisit() {
         CardVisitor fake = mock(CardVisitor.class);
         card.accept(fake);
         verify(fake).visit(card);
     }
 
     /**
-     * accept(AttributeExtractorVisitor) should call AttributeExtractorVisitor.visit(this).
+     * accept(AttributeExtractorVisitor) should calls visit(this).
      */
     @Test
-    public void accept_attributeExtractorVisitor_delegatesToVisit() {
+    void accept_attributeExtractorVisitor_delegatesToVisit() {
         AttributeExtractorVisitor fake = mock(AttributeExtractorVisitor.class);
         card.accept(fake);
         verify(fake).visit(card);
     }
 
     /**
-     * accept(PrintVisitor) should call PrintVisitor.visit(this).
+     * accept(PrintVisitor) should calls visit(this).
      */
     @Test
-    public void accept_printVisitor_delegatesToVisit() {
+    void accept_printVisitor_delegatesToVisit() {
         PrintVisitor fake = mock(PrintVisitor.class);
         card.accept(fake);
         verify(fake).visit(card);

@@ -1,20 +1,16 @@
 package it.polimi.ingsw.model.components;
 
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ShipComponentTest {
     Cannon cannon;
 
     @BeforeEach
-    public void setUp() {
-        cannon = new Cannon(
-                new Side(SideType.CANNON_HEAD),
-                new Side(SideType.UNIVERSAL_CONNECTOR),
-                new Side(SideType.UNIVERSAL_CONNECTOR),
-                new Side(SideType.UNIVERSAL_CONNECTOR),
-                true
-        );
+    void setUp() {
+        cannon = new Cannon(new Side(SideType.CANNON_HEAD), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), true);
 
         cannon.setId("007");
         cannon.setName("Giosia");
@@ -25,8 +21,11 @@ public class ShipComponentTest {
         cannon.setCanBePutBack(false);
     }
 
+    /**
+     * Test counterclockwise rotation of sides.
+     */
     @Test
-    public void testRotateCounterclockwise(){
+    void testRotateCounterclockwise() {
         Side originalNorth = cannon.getNorth();
         Side originalSouth = cannon.getSouth();
         Side originalEast = cannon.getEast();
@@ -39,8 +38,11 @@ public class ShipComponentTest {
         assertEquals(originalNorth, cannon.getWest());
     }
 
+    /**
+     * Test clockwise rotation of sides.
+     */
     @Test
-    public void testRotateClockwise(){
+    void testRotateClockwise() {
         Side originalNorth = cannon.getNorth();
         Side originalSouth = cannon.getSouth();
         Side originalEast = cannon.getEast();
@@ -54,20 +56,29 @@ public class ShipComponentTest {
         assertEquals(originalSouth, cannon.getWest());
     }
 
+    /**
+     * Test that null or invalid rotate direction throws exception.
+     */
     @Test
-    public void testNullRotate(){
-        assertThrows(IllegalArgumentException.class, ()-> cannon.rotate(null));
-        assertThrows(IllegalArgumentException.class, ()-> cannon.rotate(RotateDirection.valueOf("test")));
+    void testNullRotate() {
+        assertThrows(IllegalArgumentException.class, () -> cannon.rotate(null));
+        assertThrows(IllegalArgumentException.class, () -> cannon.rotate(RotateDirection.valueOf("test")));
     }
 
+    /**
+     * Test soldered flag setter and getter.
+     */
     @Test
-    public void testSolderedFlag(){
+    void testSolderedFlag() {
         cannon.setIsSoldered(true);
         assertTrue(cannon.getIsSoldered());
     }
 
+    /**
+     * Test canBePutBack flag setter and getter.
+     */
     @Test
-    public void testCanBePutBack(){
+    void testCanBePutBack() {
         cannon.setCanBePutBack(true);
         assertTrue(cannon.canBePutBack());
     }

@@ -3,11 +3,11 @@ package it.polimi.ingsw.model.components;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.exceptions.BusyException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.client.tui.PrintVisitor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -127,7 +127,7 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
     }
 
     public void removeGoods(Goods good) {
-        if(!goods.contains(good)) throw new RuntimeException("Goods not found");
+        if (!goods.contains(good)) throw new RuntimeException("Goods not found");
         goods.remove(good);
     }
 
