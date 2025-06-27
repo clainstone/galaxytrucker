@@ -415,8 +415,9 @@ public class StageManager {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
         alert.setHeaderText(null);
+        alert.initModality(Modality.NONE);
         alert.setContentText(text);
-        alert.showAndWait();
+        alert.show();
     }
 
     public void showInfo(String text) {

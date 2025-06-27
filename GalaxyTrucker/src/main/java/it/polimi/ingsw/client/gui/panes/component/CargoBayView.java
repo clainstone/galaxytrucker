@@ -6,6 +6,8 @@ import it.polimi.ingsw.client.gui.viewmodel.components.CargoBayViewModel;
 import it.polimi.ingsw.model.Goods.Goods;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
+import javafx.collections.ListChangeListener;
+import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 
@@ -14,6 +16,7 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     private CargoBayViewModel model;
     private ListProperty<Goods> goodsList;
     private InvalidationListener invalidationListener;
+    private ListChangeListener<Goods> goodsListChangeListener;
 
     public CargoBayView(CargoBayViewModel viewModel) {
         super(viewModel);
@@ -25,24 +28,28 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     @Override
     public void dispose() {
         super.dispose();
-        goodsList.removeListener(invalidationListener);
+        goodsList.removeListener(goodsListChangeListener);
     }
 
     @Override
     public void setupBindings() {
-        invalidationListener = (obs) -> {
+        goodsListChangeListener = (c) -> {
+            while (c.next()) {
+                //ignored
+            }
             ArrayList<Goods> added = new ArrayList<>(goodsList);
-            int index = 0;
-            for (ItemPane itemPane : itemPaneMap.values()) {
-                itemPane.clear();
+            this.setMouseTransparent(true);
+            for (int i = 0; i < itemPaneMap.size(); i++) {
+                ItemPane itemPane = getComponent(i);
+                if (i < added.size()) {
+                    itemPane.replacePane(GoodsView.createGoodsView(added.get(i).getColor()));
+                } else {
+                    itemPane.replacePane(new Pane());
+                }
             }
-            for (Goods goods : added) {
-                ItemPane itemPane = getComponent(index);
-                itemPane.replacePane(GoodsView.createGoodsView(goods.getColor()));
-                index++;
-            }
+            this.setMouseTransparent(false);
         };
-        goodsList.addListener(invalidationListener);
+        goodsList.addListener(goodsListChangeListener);
     }
 
     @Override

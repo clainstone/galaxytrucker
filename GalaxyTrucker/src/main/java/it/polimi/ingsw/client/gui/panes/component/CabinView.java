@@ -8,6 +8,7 @@ import it.polimi.ingsw.model.Crew.Alien;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
+import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 
@@ -35,14 +36,16 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
     public void setupBindings() {
         invalidationListener = (obs) -> {
             ArrayList<CrewMember> added = new ArrayList<>(crewMembers);
-            for(CrewMember crewMember : added){
+            for (ItemPane itemPane : itemPaneMap.values()) {
+                itemPane.replacePane(new Pane());
+            }
+            for (CrewMember crewMember : added) {
                 int index = crewMembers.indexOf(crewMember);
-                if(crewMember.isAlien()){
+                if (crewMember.isAlien()) {
                     Alien alien = (Alien) crewMember;
                     ItemPane itemPane = getComponent(index);
                     itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
-                }
-                else{
+                } else {
                     ItemPane itemPane = getComponent(index);
                     itemPane.replacePane(HumanView.createHumanView());
                 }
@@ -54,14 +57,13 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
     @Override
     public void initialize() {
         crewMembers = model.crewMembersProperty();
-        for(CrewMember crewMember : crewMembers){
+        for (CrewMember crewMember : crewMembers) {
             int index = crewMembers.indexOf(crewMember);
-            if(crewMember.isAlien()){
+            if (crewMember.isAlien()) {
                 Alien alien = (Alien) crewMember;
                 ItemPane itemPane = getComponent(index);
                 itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
-            }
-            else{
+            } else {
                 ItemPane itemPane = getComponent(index);
                 itemPane.replacePane(HumanView.createHumanView());
             }
