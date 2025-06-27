@@ -44,10 +44,10 @@ public enum CommandName implements Serializable {
     RT,
 
     /** Start the timer */
-    T,
+    TIMER,
 
     /** Check ship */
-    CS,
+    CHECK,
 
     /** Place human */
     HUM,

@@ -58,7 +58,7 @@ public class BusyHandState extends PlayerState {
 
         if (!game.getIsTrial()) {
             initializeCommand(new CommandDefinition(CommandName.BOOK, "", "book this tile"), this::BookComponentCommand);
-            initializeCommand(new CommandDefinition(CommandName.T, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
             initializeCommand(new CommandDefinition(CommandName.DP, "", "discard the pile in your hand"), this::DiscardDeckCommand);
         }
     }

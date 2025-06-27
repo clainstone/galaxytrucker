@@ -26,13 +26,13 @@ public class BuildingShipFixState extends PlayerState {
     }
 
     /**
-     * initilizes command already available in every other states plus the check ship command {@link CommandName#CS} and the remove tile command {@link CommandName#RM}
+     * initilizes command already available in every other states plus the check ship command {@link CommandName#CHECK} and the remove tile command {@link CommandName#RM}
      * with {@link #initializeCommands()}
      */
     @Override
     protected void initializeCommands() {
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CS, "", "check ship"), this::CheckShipCommand);
+        initializeCommand(new CommandDefinition(CommandName.CHECK, "", "check ship"), this::CheckShipCommand);
 
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove tile"), this::DeleteComponentCommand);
 

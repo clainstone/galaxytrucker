@@ -58,7 +58,7 @@ public class CommandGenerator {
 
     public void checkShipCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CS, "");
+        InputCommand inputCommand = createInputCommand(CommandName.CHECK, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -94,7 +94,7 @@ public class CommandGenerator {
 
     public void startTimerCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.T, "");
+        InputCommand inputCommand = createInputCommand(CommandName.TIMER, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
