@@ -115,7 +115,7 @@ public class TUIClientController implements ClientController {
      */
     private void initializeLocalCommands() {
         initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
-        initializeLocalCommand(new CommandDefinition(CommandName.P, "", "show players in game"), this::executeDrawCommand);
+        initializeLocalCommand(new CommandDefinition(CommandName.PLAYERS, "", "show players in game"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"), this::executeDrawCommand);
@@ -143,7 +143,7 @@ public class TUIClientController implements ClientController {
         }
 
         if (LocalModel.getInstance().getGame() != null) {
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.P, "", "show players in game"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.PLAYERS, "", "show players in game"));
             localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
             localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
             localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
