@@ -50,13 +50,13 @@ public enum CommandName implements Serializable {
     CHECK,
 
     /** Place human */
-    HUM,
+    HUMAN,
 
     /** Place alien */
     AL,
 
     /** Stop */
-    ST,
+    STOP,
 
     /** Set command */
     SET,

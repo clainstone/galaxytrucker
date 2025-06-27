@@ -45,7 +45,7 @@ public class MeteorActivatingCannonState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.AC,
                 "<xCannon> <yCannon> <xBattery> <yBattery>",
                 "activate cannon"), this::activateCannonCommand);
-        initializeCommand(new CommandDefinition(CommandName.ST,
+        initializeCommand(new CommandDefinition(CommandName.STOP,
                 "",
                 "stop activating"), this::stopActivatingCannonsCommand);
     }

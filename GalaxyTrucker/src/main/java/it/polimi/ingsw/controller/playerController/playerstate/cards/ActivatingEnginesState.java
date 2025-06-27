@@ -50,7 +50,7 @@ public class ActivatingEnginesState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.AE,
                 "<xEngine> <yEngine> <xBattery> <yBattery>",
                 "activate engine"), this::activateEngineCommand);
-        initializeCommand(new CommandDefinition(CommandName.ST,
+        initializeCommand(new CommandDefinition(CommandName.STOP,
                 "",
                 "stop activating"), this::stopActivatingEngineCommand);
     }

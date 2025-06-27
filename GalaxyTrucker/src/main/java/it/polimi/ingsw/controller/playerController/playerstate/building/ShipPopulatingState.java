@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -34,17 +33,17 @@ public class ShipPopulatingState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
     /**
-     * initializes already present commands of connection and early land command, it adds HUM command and ST command.
-     * if the level of the game is 2 the AL command gets added
+     * initializes already present commands of connection and early land command, it adds human command and stop command.
+     * if the level of the game is 2 the alien command gets added
      */
     @Override
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.HUM,
+        initializeCommand(new CommandDefinition(CommandName.HUMAN,
                 "<x> <y>",
                 "place human"), this::addHumanCommand);
-        initializeCommand(new CommandDefinition(CommandName.ST,
+        initializeCommand(new CommandDefinition(CommandName.STOP,
                 "",
                 "stop populating your ship"), this::stopCommand);
 

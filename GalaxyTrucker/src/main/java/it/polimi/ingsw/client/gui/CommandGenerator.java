@@ -142,7 +142,7 @@ public class CommandGenerator {
 
     public void placeHumanCommand(Request request, String x, String y){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.HUM, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.HUMAN, spaceStrings(x,y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -154,7 +154,7 @@ public class CommandGenerator {
 
     public void stopCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ST, "");
+        InputCommand inputCommand = createInputCommand(CommandName.STOP, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 

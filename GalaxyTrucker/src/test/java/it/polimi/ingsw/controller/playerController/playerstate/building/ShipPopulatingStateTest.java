@@ -72,7 +72,7 @@ public class ShipPopulatingStateTest {
         assertNotNull(cabin);
         assertFalse(cabin.isFull());
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUM, "5", "7");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "5", "7");
         state.acceptMessage(cmd);
         state.acceptMessage(cmd);
 
@@ -88,7 +88,7 @@ public class ShipPopulatingStateTest {
         assertNotNull(cabin);
         assertFalse(cabin.isFull());
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUM, "error1", "error2");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "error1", "error2");
         state.acceptMessage(cmd);
 
         Cabin cabinAfter = (Cabin) game.getShipByPlayer(player).getComponentAt(coord);
@@ -98,7 +98,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void addHuman_outOfBounds_errorNoTransition() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUM, "3", "7");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "3", "7");
         state.acceptMessage(cmd);
 
         Coordinates internal = new Coordinates(1, 2);
@@ -109,7 +109,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void addHuman_alreadyPresent_errorNoTransition() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUM, "5", "7");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "5", "7");
         state.acceptMessage(cmd);
         state.acceptMessage(cmd);
 
@@ -186,7 +186,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void stop_notEnoughHumans_errorNoTransition() {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.STOP, "");
         state.acceptMessage(cmd);
         verify(fsm, never()).transition(any());
     }
@@ -194,7 +194,7 @@ public class ShipPopulatingStateTest {
     @Test
     void stop_allCabinsFilled_transitionsToNextState() {
         game.getShipByPlayer(player).populateShipWithHumans();
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.STOP, "");
         state.acceptMessage(cmd);
         verify(fsm).transition(PlayerStateName.WAIT);
     }
