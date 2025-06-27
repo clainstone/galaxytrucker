@@ -99,8 +99,7 @@ public class DrawTUI {
 
     /**
      * Displays the provided error message.
-     * It does so by merging it with the {@link it.polimi.ingsw.controller.playerController.playerstate.PlayerState}'s
-     * action prompt if available, and then sends the output to the player client.
+     * It does so by coloring the error message red, and sending the output to the player client.
      *
      * @param error the error message to be displayed
      */
