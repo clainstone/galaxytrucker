@@ -26,8 +26,8 @@ import it.polimi.ingsw.client.*;
 import java.util.*;
 
 /**
- * This class manages the visual rendering and command execution for a game,
- * specifically adapting the output to a textual format intended for players interacting via a terminal.
+ * Manages the visual rendering and command execution in the TUI, on the client application.
+ * It specifically adapts the output to a textual format intended for players interacting via a terminal.
  *
  * @author Alessandro Palliccia
  * @author Daniele Panza
@@ -53,32 +53,23 @@ public class DrawTUI {
     private final String GREEN_BACKGROUND = "\u001B[42m";
     private final String YELLOW_BACKGROUND = "\u001B[43m";
     private final String BLUE_BACKGROUND = "\u001B[44m";
-    private final String PURPLE_BACKGROUND = "\u001B[45m";
     private final String RESET = "\u001B[0m";
     private final String YELLOW_CRATE = YELLOW + "[]" + RESET;
     private final String BLUE_CRATE = BLUE + "[]" + RESET;
     private final String RED_CRATE = RED + "[]" + RESET;
     private final String GREEN_CRATE = GREEN + "[]" + RESET;
-    private final String PLANET1 = "o";
-    private final String PLANET2 = "O";
-    private final String PLANET3 = "0";
-    private final String PLANET4 = "*";
-    private final String SMALL_FIRE = " s";
-    private final String BIG_FIRE = " S";
-    private final String SMALL_METEOR = " m";
-    private final String BIG_METEOR = " M";
-    private final String ALIEN = " A";
-    private final String ASTRONAUT = " H";
     private final String TROPHY = "\uE131";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
-    /*
-    Map<LightPlayerStateName, Map<DrawCommandName, DrawCommand>>
+    /**
+     * A mapping between command names and their corresponding draw commands.
+     * It is used for local commands, as it allows to directly execute a specific
+     * draw command upon receiving a command from the player client.
      */
     private HashMap<CommandName, DrawCommand> drawCommands;
 
-    /*
+    /**
      * A mapping between state names and their corresponding default draw commands.
      * The purpose of this map is to streamline the rendering process by providing
      * a pre-defined, state-specific command for each state in the application (for example when the client enters
