@@ -24,19 +24,33 @@ import java.util.NoSuchElementException;
 public class RemovingBatteriesState extends PlayerState {
 
 
-
+    /**
+     * Class constructor that also checks if the player is online.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
+     */
     public RemovingBatteriesState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes default commands in PlayerState and adds RM command (remove Battery command)
+     */
     @Override
     protected void initializeCommands() {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove battery"), this::removeBatteryCommand);
     }
-
+    /**
+     * The system automatically decides that the disconnected player's batteries have to be removed.
+     * Happens only if the player is disconnected or crash.
+     * the Player's state is then set to WaitState.
+     */
     @Override
     protected void automaticAction() {
         //Removes random batteries from the ship.
