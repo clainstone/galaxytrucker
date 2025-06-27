@@ -19,7 +19,19 @@ import it.polimi.ingsw.client.CommandName;
 import java.util.ArrayList;
 
 public class MovingGoodsState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
+     */
     public MovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
