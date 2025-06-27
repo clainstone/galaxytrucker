@@ -77,9 +77,18 @@ public class DrawTUI {
      */
     private HashMap<PlayerStateName, DrawCommand> stateDefaultDrawCommands;
 
-    //indicates whether all the players have placed their rockets or not. It is updated by printFlightBoard, and used by printComplexFlightBoard
-    private boolean rocketsPlaced = false;
+    /**
+     * Indicates whether all the players have placed their rockets or not.
+     * It is updated by printFlightBoard, and used by printComplexFlightBoard
+     */
+    private boolean rocketsPlaced;
 
+    /**
+     * Class constructor.
+     * It maps the draw commands to their respective command name.
+     *
+     * @see DrawTUICommandMapper logic behind command mapping
+     */
     public DrawTUI() {
         this.drawCommands = new HashMap<>();
         this.stateDefaultDrawCommands = new HashMap<>();
@@ -89,8 +98,9 @@ public class DrawTUI {
     }
 
     /**
-     * Displays the provided error message by merging it with the player state's action prompt
-     * if available, and then sends the output to the player client.
+     * Displays the provided error message.
+     * It does so by merging it with the {@link it.polimi.ingsw.controller.playerController.playerstate.PlayerState}'s
+     * action prompt if available, and then sends the output to the player client.
      *
      * @param error the error message to be displayed
      */
@@ -1397,7 +1407,7 @@ public class DrawTUI {
                 }
             }
 
-            if(tilesToBeDrawn == null) {
+            if (tilesToBeDrawn == null) {
                 throw new RuntimeException("Player not found when looking for player's ship's booked/destroyed tiles");
             }
 
