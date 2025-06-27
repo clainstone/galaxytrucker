@@ -34,7 +34,6 @@ public class AbandonedShipCard extends AttributeCards {
         printVisitor.visit(this);
     }
 
-
     public CardDTO getDTO(){
         AbandonedShipCardDTO dto = new AbandonedShipCardDTO();
         super.populateDTO(dto);
