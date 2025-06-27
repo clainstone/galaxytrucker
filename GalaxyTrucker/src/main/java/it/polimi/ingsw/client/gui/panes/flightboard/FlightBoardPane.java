@@ -11,6 +11,7 @@ import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
+import it.polimi.ingsw.client.gui.viewmodel.board.DiceViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
@@ -63,6 +64,7 @@ public class FlightBoardPane extends StackPane implements Disposable {
     private ChangeListener<StatusCode> peekPileStatusCodeListener;
     private ChangeListener<Boolean> smallDeckDialogCloseListener;
     private ChangeListener<Boolean> toBeRemovedStartButtonCallback;
+    private ChangeListener<Boolean> diceUpdated;
 
     public FlightBoardPane() {
         //this.setMinSize(1270, 720);
@@ -426,6 +428,8 @@ public class FlightBoardPane extends StackPane implements Disposable {
         startingRocketHBox.dispose();
         if (timerPositionPanes != null) timerPositionPanes.dispose();
         gameLogPane.dispose();
+        DiceViewModel.getInstance().updatedProperty().removeListener(diceUpdated);
+
     }
 
     public StageNames getStageName() {
@@ -453,4 +457,5 @@ public class FlightBoardPane extends StackPane implements Disposable {
             fourthDeckView.setMouseTransparent(true);
         }
     }
+
 }

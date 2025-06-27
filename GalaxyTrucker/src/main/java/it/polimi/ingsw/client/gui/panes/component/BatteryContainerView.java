@@ -42,12 +42,14 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
     @Override
     public void setupBindings() {
         changeListener = (obs, oldVal, newVal) -> {
+            Platform.runLater(()->{
                 for(ItemPane item : itemPaneMap.values()){
                     item.clear();
                 }
                 for (int i = 0; i < newVal.intValue(); i++) {
                     itemPaneMap.get(i).replacePane(ItemPaneType.BATTERY);
                 }
+            });
         };
         batteryCounter.addListener(changeListener);
     }

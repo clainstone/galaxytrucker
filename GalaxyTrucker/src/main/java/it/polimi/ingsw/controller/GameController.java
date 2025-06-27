@@ -130,6 +130,7 @@ public class GameController implements Controller {
      */
     @Override
     public void acceptMessage(InputCommand message) {
+        logger.debug("Receiving comand" + message.getCommand());
         switch (message.getCommand()) {
             case DIS, RECONN -> {
                 synchronized (this) {

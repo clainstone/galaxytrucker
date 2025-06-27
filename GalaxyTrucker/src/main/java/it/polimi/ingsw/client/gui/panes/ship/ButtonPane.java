@@ -54,15 +54,21 @@ public class ButtonPane extends VBox {
         });
     }
 
+    public void addDebugButton() {
+        addButton(ButtonType.DEBUG, event -> {
+            CommandGenerator.getInstance().loadDebugCommand(new Request());
+        });
+    }
+
     public void addRollDiceButton(){
         addButton(ButtonType.ROLL_DICE, event -> {
             Request request = new Request();
             AtomicReference<ChangeListener<StatusCode>> wrapper = new AtomicReference<>();
             ChangeListener<StatusCode> listener = (obs, oldVal, newVal) -> {
                 if(newVal.equals(StatusCode.OK)){
-                    removeButton(ButtonType.ROLL_DICE);
                     DiceHBox diceHBox = new DiceHBox();
                     diceHBox.show();
+                    removeButton(ButtonType.ROLL_DICE);
                     request.getStatusCodeProperty().removeListener(wrapper.get());
                 }
             };

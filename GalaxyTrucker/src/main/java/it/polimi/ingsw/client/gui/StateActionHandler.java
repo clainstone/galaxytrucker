@@ -104,6 +104,7 @@ public class StateActionHandler {
 
     private void emptyHandEnter(){
         StageManager.getInstance().activateRocketPositionSelection();
+        StageManager.getInstance().showShipButton(ButtonType.DEBUG);
     }
 
     private void placingRocketEnter(){
@@ -181,7 +182,7 @@ public class StateActionHandler {
 
     private void removingGoodsEnter(){
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
-        StageManager.getInstance().activateDeleteClickActions();
+        StageManager.getInstance().activateRemoveGoodsActions();
     }
 
     private void rollDiceEnter() {

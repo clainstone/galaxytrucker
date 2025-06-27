@@ -1,6 +1,11 @@
 package it.polimi.ingsw.client.gui.dataformat;
 
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.DataFormat;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 
 public class MyDataFormats {
 
@@ -14,4 +19,6 @@ public class MyDataFormats {
     public static final DataFormat GOODS_SET = new DataFormat("application/goods-set");
     public static final DataFormat GOODS_MOVE = new DataFormat("application/goods-remove");
     public static final DataFormat ACTIVATE = new DataFormat("application/activate");
- }
+
+
+}

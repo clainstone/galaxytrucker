@@ -52,7 +52,7 @@ public class MovingGoodsState extends PlayerState {
                 "remove a good from you ship"), this::removeCommodityCommand);
         initializeCommand(new CommandDefinition(CommandName.MOVE, "<index_on_cargo_bay> <xStart> <yStart> <xEnd> <yEnd>",
                 "move a good"), this::moveCommodityCommand);
-        initializeCommand(new CommandDefinition(CommandName.START, "",
+        initializeCommand(new CommandDefinition(CommandName.STOP, "",
                 "stop moving"), this::stopMovingGoodsCommand);
     }
 

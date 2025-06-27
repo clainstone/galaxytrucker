@@ -8,7 +8,8 @@ public enum ButtonType {
     NO("No"),
     CALCULATE("Calculate"),
     ROLL_DICE("Roll dices"),
-    SHOW_DICE("Show dices");
+    SHOW_DICE("Show dices"),
+    DEBUG("Debug");
 
 
     private String label;

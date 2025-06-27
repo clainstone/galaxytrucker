@@ -12,6 +12,7 @@ import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -67,6 +68,7 @@ public class ShipPane extends StackPane {
             if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
                 Request request = new Request();
                 CommandGenerator.getInstance().removeTileFromHandCommand(request);
+                clipboard.clear();
             }
         });
     }
@@ -74,8 +76,9 @@ public class ShipPane extends StackPane {
     private void setUpCleanUpClick(){
         this.setOnMouseClicked(event -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
-            clipboard.setContent(null);
+            clipboard.clear();
             System.out.println("Clean click!");
+            event.consume();
         });
     }
 
@@ -218,6 +221,7 @@ public class ShipPane extends StackPane {
             case CALCULATE -> buttonPane.addCalculateButton();
             case SHOW_DICE -> buttonPane.addShowDicesButton();
             case ROLL_DICE -> buttonPane.addRollDiceButton();
+            case DEBUG -> buttonPane.addDebugButton();
         }
     }
 

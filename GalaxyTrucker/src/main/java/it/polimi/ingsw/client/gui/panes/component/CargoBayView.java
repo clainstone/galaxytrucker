@@ -35,9 +35,7 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     @Override
     public void setupBindings() {
         goodsListChangeListener = (c) -> {
-            while (c.next()) {
-                //ignored
-            }
+            //while (c.next()) {}
             Platform.runLater(() -> {
                 ArrayList<Goods> added = new ArrayList<>(goodsList);
                 this.setMouseTransparent(true);

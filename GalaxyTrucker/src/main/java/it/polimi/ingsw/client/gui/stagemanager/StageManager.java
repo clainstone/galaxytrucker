@@ -549,7 +549,4 @@ public class StageManager {
             shipPane.activateRemoveGoodsActions();
         }
     }
-
-
-
 }
