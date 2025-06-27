@@ -10,7 +10,9 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 
-public class AlienView extends Pane {
+public class
+
+AlienView extends Pane {
 
     private AlienViewModel model;
 
