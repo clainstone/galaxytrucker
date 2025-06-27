@@ -5,6 +5,7 @@ import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.client.gui.panes.crew.HumanView;
 import it.polimi.ingsw.client.gui.viewmodel.components.CabinViewModel;
 import it.polimi.ingsw.model.Crew.Alien;
+import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
@@ -37,17 +38,23 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
         invalidationListener = (obs) -> {
             ArrayList<CrewMember> added = new ArrayList<>(crewMembers);
             for (ItemPane itemPane : itemPaneMap.values()) {
-                itemPane.replacePane(new Pane());
+                itemPane.clear();
             }
             for (CrewMember crewMember : added) {
                 int index = crewMembers.indexOf(crewMember);
                 if (crewMember.isAlien()) {
                     Alien alien = (Alien) crewMember;
                     ItemPane itemPane = getComponent(index);
-                    itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
+                    if(alien.getColor()== AlienColor.PURPLE) {
+                        itemPane.replacePane(ItemPaneType.PURPLE_ALIEN);
+                    }
+                    else {
+                        itemPane.replacePane(ItemPaneType.BROWN_ALIEN);
+                    }
+
                 } else {
                     ItemPane itemPane = getComponent(index);
-                    itemPane.replacePane(HumanView.createHumanView());
+                    itemPane.replacePane(ItemPaneType.HUMAN);
                 }
             }
         };
@@ -62,10 +69,16 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
             if (crewMember.isAlien()) {
                 Alien alien = (Alien) crewMember;
                 ItemPane itemPane = getComponent(index);
-                itemPane.replacePane(AlienView.createAlienView(alien.getColor()));
+                if(alien.getColor()== AlienColor.PURPLE) {
+                    itemPane.replacePane(ItemPaneType.PURPLE_ALIEN);
+                }
+                else {
+                    itemPane.replacePane(ItemPaneType.BROWN_ALIEN);
+                }
+
             } else {
                 ItemPane itemPane = getComponent(index);
-                itemPane.replacePane(HumanView.createHumanView());
+                itemPane.replacePane(ItemPaneType.HUMAN);
             }
         }
     }

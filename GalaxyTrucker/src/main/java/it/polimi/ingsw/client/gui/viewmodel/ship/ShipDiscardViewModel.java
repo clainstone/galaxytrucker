@@ -51,7 +51,7 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
     }
 
     public void updateTilesRegistry(ShipDiscard shipDiscard){
-        shipDiscard.getComponents().forEach(component -> {ComponentPoolViewModel.getInstance().updateComponent(component);});
+        shipDiscard.getComponents().forEach(component -> {ComponentPoolViewModel.getInstance().addToCache(component);});
     }
 
     /**

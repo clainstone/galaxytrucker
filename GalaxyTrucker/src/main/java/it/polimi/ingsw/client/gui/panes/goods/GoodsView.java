@@ -20,10 +20,8 @@ public class GoodsView extends Pane {
         ImageView imageView = new ImageView(image);
         imageView.setSmooth(true);
         imageView.setCache(true);
-
         imageView.fitWidthProperty().bind(this.widthProperty());
         imageView.fitHeightProperty().bind(this.heightProperty());
-
         getChildren().add(imageView);
     }
 

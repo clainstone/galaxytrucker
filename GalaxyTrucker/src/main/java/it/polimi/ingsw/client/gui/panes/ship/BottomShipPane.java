@@ -5,6 +5,7 @@ import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.component.ItemPane;
+import it.polimi.ingsw.client.gui.panes.component.ItemPaneType;
 import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.client.gui.panes.crew.HumanView;
 import it.polimi.ingsw.client.gui.panes.goods.GoodsView;
@@ -59,7 +60,7 @@ public class BottomShipPane extends StackPane implements Disposable {
         if (!GameViewModel.getInstance().isTrialProperty().get()) {
             brownAlien = new ItemPane();
             setDimensions(brownAlien);
-            brownAlien.replacePane(AlienView.createAlienView(AlienColor.BROWN));
+            brownAlien.replacePane(ItemPaneType.BROWN_ALIEN);
             brownAlien.setOnMouseClicked(e -> {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 ClipboardContent clipboardContent = new ClipboardContent();
@@ -71,7 +72,7 @@ public class BottomShipPane extends StackPane implements Disposable {
 
             purpleAlien = new ItemPane();
             setDimensions(purpleAlien);
-            purpleAlien.replacePane(AlienView.createAlienView(AlienColor.PURPLE));
+            purpleAlien.replacePane(ItemPaneType.PURPLE_ALIEN);
             purpleAlien.setOnMouseClicked(e -> {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 ClipboardContent clipboardContent = new ClipboardContent();
@@ -83,7 +84,7 @@ public class BottomShipPane extends StackPane implements Disposable {
         }
         crewMember = new ItemPane();
         setDimensions(crewMember);
-        crewMember.replacePane(HumanView.createHumanView());
+        crewMember.replacePane(ItemPaneType.HUMAN);
         crewMember.setOnMouseClicked(e -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             ClipboardContent clipboardContent = new ClipboardContent();
@@ -156,8 +157,7 @@ public class BottomShipPane extends StackPane implements Disposable {
         int index = 0;
         for (Goods goods : goodsList) {
             ItemPane itemPane = new ItemPane();
-            GoodsView goodsView = GoodsView.createGoodsView(goods.getColor());
-            itemPane.replacePane(goodsView);
+            itemPane.replacePane(goods);
             itemPane.setIndex(index + 1);
             setDimensions(itemPane);
             itemPane.setOnMouseClicked(e -> {

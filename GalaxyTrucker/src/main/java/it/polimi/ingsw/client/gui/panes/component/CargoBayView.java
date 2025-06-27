@@ -4,10 +4,11 @@ import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.goods.GoodsView;
 import it.polimi.ingsw.client.gui.viewmodel.components.CargoBayViewModel;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Goods.GoodsColor;
+import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
 import javafx.collections.ListChangeListener;
-import javafx.scene.layout.Pane;
 
 import java.util.ArrayList;
 
@@ -37,20 +38,25 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
             while (c.next()) {
                 //ignored
             }
-            ArrayList<Goods> added = new ArrayList<>(goodsList);
-            this.setMouseTransparent(true);
-            for (int i = 0; i < itemPaneMap.size(); i++) {
-                ItemPane itemPane = getComponent(i);
-                if (i < added.size()) {
-                    itemPane.replacePane(GoodsView.createGoodsView(added.get(i).getColor()));
-                } else {
-                    itemPane.replacePane(new Pane());
+            Platform.runLater(() -> {
+                ArrayList<Goods> added = new ArrayList<>(goodsList);
+                this.setMouseTransparent(true);
+                for (int i = 0; i < itemPaneMap.size(); i++) {
+                    ItemPane itemPane = getComponent(i);
+                    if (i < added.size()) {
+                        Goods goods = added.get(i);
+                        itemPane.replacePane(goods);
+                    } else {
+                        itemPane.clear();
+                    }
                 }
-            }
-            this.setMouseTransparent(false);
+                this.setMouseTransparent(false);
+            });
         };
         goodsList.addListener(goodsListChangeListener);
     }
+
+
 
     @Override
     public void initialize() {
@@ -58,7 +64,7 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
         int index = 0;
         for (Goods goods : goodsList) {
             ItemPane itemPane = getComponent(index);
-            itemPane.replacePane(GoodsView.createGoodsView(goods.getColor()));
+            itemPane.replacePane(goods);
             index++;
         }
     }
