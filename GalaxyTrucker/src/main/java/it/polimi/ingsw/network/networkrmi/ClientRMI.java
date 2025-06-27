@@ -67,8 +67,9 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public void pingserver(){
         while(!ClientDisconnected){
             try {
+                Thread.sleep(1000);
                 this.server.pinned();
-            } catch (RemoteException e) {
+            } catch (RemoteException | InterruptedException e) {
                 System.err.println(RED + "connection lost, server not found" + RESET);
                 System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
                 try {
