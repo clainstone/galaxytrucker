@@ -124,7 +124,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void addAlien_purpleValid_addsPurpleAlienNoTransition() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.AL, "5", "7", "p");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "p");
         state.acceptMessage(cmd);
 
         Coordinates internal = new Coordinates(1, 2);
@@ -137,7 +137,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void addAlien_purpleTwice_errorNoTransition() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.AL, "5", "7", "p");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "p");
         state.acceptMessage(cmd);
 
         Cabin cabin = (Cabin) game.getShipByPlayer(player).getComponentAt(new Coordinates(1, 2));
@@ -162,7 +162,7 @@ public class ShipPopulatingStateTest {
         ship.setComponentAt(coordCabin, testCabin);
         assertTrue(((Cabin) ship.getComponentAt(coordCabin)).isEmpty());
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.AL, "7", "7", "b");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "7", "7", "b");
         state.acceptMessage(cmd);
 
         Cabin cabinAfter = (Cabin) ship.getComponentAt(coordCabin);
@@ -174,7 +174,7 @@ public class ShipPopulatingStateTest {
 
     @Test
     void addAlien_invalidColor_errorNoTransition() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.AL, "5", "7", "x");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "x");
         state.acceptMessage(cmd);
 
         verify(fsm, never()).transition(any());

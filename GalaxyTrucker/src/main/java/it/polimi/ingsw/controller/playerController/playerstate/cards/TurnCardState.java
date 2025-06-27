@@ -34,13 +34,13 @@ public class TurnCardState extends PlayerState {
     }
 
     /**
-     *initializes the PlayerState's default command, it also adds the D command (DrawCard command).
+     *initializes the PlayerState's default command, it also adds the draw command (DrawCard command).
      */
     @Override
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.D,
+        initializeCommand(new CommandDefinition(CommandName.DRAW,
                 "",
                 "draw a card"), this::drawCardCommand);
     }

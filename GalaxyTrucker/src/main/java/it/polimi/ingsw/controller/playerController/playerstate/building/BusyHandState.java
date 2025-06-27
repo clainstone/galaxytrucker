@@ -54,7 +54,7 @@ public class BusyHandState extends PlayerState {
      * and the place rocket command {@link CommandName#PR}
      * with {@link #initializeCommands()}
      *
-     * if the game is not trial then more commands will be available such as {@link CommandName#BOOK}, {@link CommandName#STOP} and {@link CommandName#DP}
+     * if the game is not trial then more commands will be available such as {@link CommandName#BOOK}, {@link CommandName#TIMER} and {@link CommandName#DP}
      */
     @Override
     protected void initializeCommands() {
