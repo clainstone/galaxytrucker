@@ -31,7 +31,7 @@ public class StartState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.S,
+        initializeCommand(new CommandDefinition(CommandName.START,
                 "",
                 "start the game"), this::startGameCommand);
     }

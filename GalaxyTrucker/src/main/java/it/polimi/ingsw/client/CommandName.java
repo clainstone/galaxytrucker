@@ -20,7 +20,7 @@ public enum CommandName implements Serializable {
     DIS,
 
     /** To start the game */
-    S,
+    START,
 
     /** Draw a covered tile */
     DC,

@@ -262,7 +262,7 @@ public class CommandGenerator {
 
     public void startGameCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.S, "");
+        InputCommand inputCommand = createInputCommand(CommandName.START, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
