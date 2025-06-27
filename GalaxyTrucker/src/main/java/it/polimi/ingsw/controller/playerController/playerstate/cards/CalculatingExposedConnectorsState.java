@@ -41,7 +41,7 @@ public class CalculatingExposedConnectorsState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CALC,
+        initializeCommand(new CommandDefinition(CommandName.C,
                 "",
                 "calculate"), this::calculateExposedConnectorsCommand);
     }

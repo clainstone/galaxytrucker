@@ -10,6 +10,8 @@ import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.client.CommandDefinition;
 import it.polimi.ingsw.client.CommandName;
 
+import java.util.concurrent.BrokenBarrierException;
+
 /**
  * this class represents the State where the player has to roll the dice.
  * the class only handles the right execution of this task.
@@ -40,7 +42,7 @@ public class RollDiceOneTimeState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.ROLL,
+        initializeCommand(new CommandDefinition(CommandName.R,
                 "",
                 "roll the dice"), this::rollDiceCommand);
     }

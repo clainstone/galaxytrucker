@@ -53,7 +53,7 @@ public enum CommandName implements Serializable {
     HUMAN,
 
     /** Place alien */
-    ALIEN,
+    AL,
 
     /** Stop */
     STOP,
@@ -68,13 +68,13 @@ public enum CommandName implements Serializable {
     DP,
 
     /** Draw a card */
-    DRAW,
+    D,
 
     /** Shuffle the deck */
     MIX,
 
     /** Move */
-    MOVE,
+    MV,
 
     /** Activate cannon*/
     AC,
@@ -86,10 +86,10 @@ public enum CommandName implements Serializable {
     AE,
 
     /**Roll dice*/
-    ROLL,
+    R,
 
     /**Calculate*/
-    CALC,
+    C,
 
     //Command used by the system
     CRASH,
@@ -98,13 +98,13 @@ public enum CommandName implements Serializable {
     CLEAR,
 
     //Show players in game
-    PLAYERS,
+    P,
 
     //Reconnect command
     RECONN,
 
     //Early land
-    QUIT,
+    Q,
 
     //Show uncovered tiles
     UN,

@@ -148,7 +148,7 @@ public class CommandGenerator {
 
     public void placeAlienCommand(Request request, String x, String y, String color){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ALIEN, spaceStrings(x,y,color));
+        InputCommand inputCommand = createInputCommand(CommandName.AL, spaceStrings(x,y,color));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -184,7 +184,7 @@ public class CommandGenerator {
 
     public void moveGoodInTheShipCommand(Request request, String indexOnCargoBay, String xStart, String yStart, String xEnd,String yEnd){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.MOVE, spaceStrings(indexOnCargoBay,xStart,yStart,xEnd,yEnd));
+        InputCommand inputCommand = createInputCommand(CommandName.MV, spaceStrings(indexOnCargoBay,xStart,yStart,xEnd,yEnd));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -208,7 +208,7 @@ public class CommandGenerator {
 
     public void calculateExposedConnectorsCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CALC, "");
+        InputCommand inputCommand = createInputCommand(CommandName.C, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -244,13 +244,13 @@ public class CommandGenerator {
 
     public void rollDiceCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ROLL, "");
+        InputCommand inputCommand = createInputCommand(CommandName.R, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
     public void drawCardCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.DRAW, "");
+        InputCommand inputCommand = createInputCommand(CommandName.D, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
