@@ -40,7 +40,7 @@ public class TurnCardState extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.D,
+        initializeCommand(new CommandDefinition(CommandName.DRAW,
                 "",
                 "draw a card"), this::drawCardCommand);
     }

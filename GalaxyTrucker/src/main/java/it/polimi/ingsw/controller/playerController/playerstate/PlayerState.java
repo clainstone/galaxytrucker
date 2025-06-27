@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate;
 
-import com.sun.source.tree.NewArrayTree;
 import it.polimi.ingsw.beans.GameContextBean;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
@@ -167,7 +166,7 @@ public abstract class PlayerState {
     protected void initializeCommands() {
         commandByName.put(CommandName.DIS, this::disconnectionCommand);
         commandByName.put(CommandName.RECONN, this::reconnectionCommand);
-        initializeCommand(new CommandDefinition(CommandName.Q, "", "early lands"), this::earlyLandingCommand);
+        initializeCommand(new CommandDefinition(CommandName.QUIT, "", "early lands"), this::earlyLandingCommand);
     }
 
     /**

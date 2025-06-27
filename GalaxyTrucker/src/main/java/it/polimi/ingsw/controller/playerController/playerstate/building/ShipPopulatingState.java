@@ -61,7 +61,7 @@ public class ShipPopulatingState extends PlayerState {
 
         //Level two actions----------------------------------------------
 
-        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.AL,
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.ALIEN,
                 "<x> <y> <color>(p|b)",
                 "place an alien"), this::addAlienCommand);
         //Debug section, this will be used during the demo----------------
