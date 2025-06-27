@@ -19,13 +19,23 @@ import it.polimi.ingsw.utils.LogUtils;
  * Represents the state in which the leading player is allowed to turn a card during the game.
  */
 public class TurnCardState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
+     */
     public TurnCardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 
+    /**
+     *initializes the PlayerState's default command, it also adds the D command (DrawCard command).
+     */
     @Override
     protected void initializeCommands() {
 

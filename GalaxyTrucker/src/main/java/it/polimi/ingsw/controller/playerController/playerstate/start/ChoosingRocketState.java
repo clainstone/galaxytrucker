@@ -21,7 +21,13 @@ import java.util.ArrayList;
  * handles the player's input for choosing a rocket, validates the selection
  */
 public class ChoosingRocketState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     */
     public ChoosingRocketState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();

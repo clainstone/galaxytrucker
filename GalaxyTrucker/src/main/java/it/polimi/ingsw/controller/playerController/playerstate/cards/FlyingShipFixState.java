@@ -28,15 +28,10 @@ public class FlyingShipFixState extends PlayerState {
 
     /**
      * Class constructor that also checks if the player is online and calculates ConnectedComponents.
-     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
-     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
-     *
-     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
      *
      */
     public FlyingShipFixState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
@@ -62,7 +57,8 @@ public class FlyingShipFixState extends PlayerState {
     }
 
     /**
-     *
+     *is the player is not online the state automatically selects for him the fragment of the ship and removes the others.
+     * if the player has disconnected or crashed his state is set to Wait State.
      */
     @Override
     protected void automaticAction() {
