@@ -58,7 +58,7 @@ public class CommandGenerator {
 
     public void checkShipCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CS, "");
+        InputCommand inputCommand = createInputCommand(CommandName.CHECK, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -94,7 +94,7 @@ public class CommandGenerator {
 
     public void startTimerCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.T, "");
+        InputCommand inputCommand = createInputCommand(CommandName.TIMER, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -142,19 +142,19 @@ public class CommandGenerator {
 
     public void placeHumanCommand(Request request, String x, String y){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.HUM, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.HUMAN, spaceStrings(x,y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
     public void placeAlienCommand(Request request, String x, String y, String color){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.AL, spaceStrings(x,y,color));
+        InputCommand inputCommand = createInputCommand(CommandName.ALIEN, spaceStrings(x,y,color));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
     public void stopCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ST, "");
+        InputCommand inputCommand = createInputCommand(CommandName.STOP, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -184,7 +184,7 @@ public class CommandGenerator {
 
     public void moveGoodInTheShipCommand(Request request, String indexOnCargoBay, String xStart, String yStart, String xEnd,String yEnd){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.MV, spaceStrings(indexOnCargoBay,xStart,yStart,xEnd,yEnd));
+        InputCommand inputCommand = createInputCommand(CommandName.MOVE, spaceStrings(indexOnCargoBay,xStart,yStart,xEnd,yEnd));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -208,7 +208,7 @@ public class CommandGenerator {
 
     public void calculateExposedConnectorsCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.C, "");
+        InputCommand inputCommand = createInputCommand(CommandName.CALC, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -244,13 +244,13 @@ public class CommandGenerator {
 
     public void rollDiceCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.R, "");
+        InputCommand inputCommand = createInputCommand(CommandName.ROLL, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
     public void drawCardCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.D, "");
+        InputCommand inputCommand = createInputCommand(CommandName.DRAW, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -262,7 +262,7 @@ public class CommandGenerator {
 
     public void startGameCommand(Request request){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.S, "");
+        InputCommand inputCommand = createInputCommand(CommandName.START, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 

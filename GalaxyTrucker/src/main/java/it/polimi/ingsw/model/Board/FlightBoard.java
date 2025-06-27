@@ -90,9 +90,6 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         }
     }
 
-    public FlightBoard() {
-    }
-
     @Override
     public FlightBoard clone() {
         toDTO();

@@ -6,6 +6,9 @@ import java.util.Arrays;
 /**
  * This class provides utilities for generating a boxed text display by formatting strings
  * within a box-like structure.
+ *
+ * @author Alessandro Palliccia
+ * @author Daniele Panza
  */
 public class BoxPrinter {
 

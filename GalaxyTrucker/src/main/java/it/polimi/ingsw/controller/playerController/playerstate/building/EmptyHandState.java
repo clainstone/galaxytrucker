@@ -75,7 +75,7 @@ public class EmptyHandState extends PlayerState {
         //Level two actions----------------------------------------------
 
         if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.T, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
             initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
             initializeCommand(new CommandDefinition(CommandName.PBC, "<id> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
         }

@@ -43,7 +43,7 @@ public class ShipCheckStateTest {
 
     @Test
     void acceptMessage_CheckAndTransitions() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.CS, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.CHECK, "");
         state.acceptMessage(cmd);
         verify(fsm).transition(PlayerStateName.POPULATING_SHIP);
     }

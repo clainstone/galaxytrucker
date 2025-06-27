@@ -38,7 +38,7 @@ public class StartStateTest {
      */
     @Test
     void startGameCommand_firstPlayer_setsFlagAndProceeds() {
-        InputCommand command = TestUtils.createInputCommand(CommandName.S, "");
+        InputCommand command = TestUtils.createInputCommand(CommandName.START, "");
         state.acceptMessage(command);
         assertTrue(game.getGameContextBean().getSomeoneSaidStart());
     }
@@ -49,7 +49,7 @@ public class StartStateTest {
     @Test
     void startGameCommand_alreadyStarted_showsError() {
         game.getGameContextBean().setSomeoneSaidStart(true);
-        InputCommand command = TestUtils.createInputCommand(CommandName.S, "");
+        InputCommand command = TestUtils.createInputCommand(CommandName.START, "");
         state.acceptMessage(command);
         assertTrue(game.getGameContextBean().getSomeoneSaidStart());
     }
@@ -59,7 +59,7 @@ public class StartStateTest {
         PlayerFiniteStateMachine spyFSM = spy(new PlayerFiniteStateMachine(player, game, controller));
         StartState spyState = new StartState(game, spyFSM, PlayerStateName.START);
 
-        InputCommand command = TestUtils.createInputCommand(CommandName.S, "");
+        InputCommand command = TestUtils.createInputCommand(CommandName.START, "");
         spyState.acceptMessage(command);
         verify(spyFSM, atLeastOnce()).transition(PlayerStateName.WAIT);
     }

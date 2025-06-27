@@ -50,9 +50,9 @@ public class MovingGoodsState extends PlayerState {
                 , "move the good from the given position to given coordinates"), this::placeCommodityCommand);
         initializeCommand(new CommandDefinition(CommandName.RM, "<index_on_cargo_bay> <x> <y>",
                 "remove a good from you ship"), this::removeCommodityCommand);
-        initializeCommand(new CommandDefinition(CommandName.MV, "<index_on_cargo_bay> <xStart> <yStart> <xEnd> <yEnd>",
+        initializeCommand(new CommandDefinition(CommandName.MOVE, "<index_on_cargo_bay> <xStart> <yStart> <xEnd> <yEnd>",
                 "move a good"), this::moveCommodityCommand);
-        initializeCommand(new CommandDefinition(CommandName.S, "",
+        initializeCommand(new CommandDefinition(CommandName.START, "",
                 "stop moving"), this::stopMovingGoodsCommand);
     }
 

@@ -60,7 +60,7 @@ public class BuildingShipFixStateTest {
 
     @Test
     void checkShip_validShip_transitionsToEmptyHand() throws Exception {
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.CS, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.CHECK, "");
         state.acceptMessage(cmd);
         verify(fsm).transition(PlayerStateName.POPULATING_SHIP);
     }
@@ -70,7 +70,7 @@ public class BuildingShipFixStateTest {
         Ship invalid = TestUtils.loadShipFromJson("shipGrid/cannon/cannon_blocked_north.json");
         player.setShip(invalid);
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.CS, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.CHECK, "");
         state.acceptMessage(cmd);
         verify(fsm).transition(PlayerStateName.BUILDING_SHIP_FIX);
     }

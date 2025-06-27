@@ -19,11 +19,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The TUIClientController class serves as an abstract representation of a player's state
- * within the application. It provides a framework for handling user commands,
- * managing actions and behaviors both locally and remotely, and interacting
- * with the corresponding player client. Subclasses define the specific behavior
- * for various player states. Almost every of these states has a corresponding state in the server that executes
+ * Serves as an abstract representation of a player's state within the application.
+ * It provides a framework for handling user commands, managing actions and behaviors
+ * both locally and remotely, and interacting with the corresponding player client.
+ * Subclasses define the specific behavior for various player states.
+ * Almost every one of these states has a corresponding state in the server that executes
  * business logic on the remote model.
  *
  * @author Alessandro Palliccia
@@ -37,6 +37,7 @@ public class TUIClientController implements ClientController {
     private final NetworkManager networkManager;
     private String nickname;
     private DrawTUI draw;
+
     /**
      * The `localCommandMap` is used for actions or behaviors that deal with updates
      * to the local model or client, which do not require server communication. An
@@ -44,11 +45,6 @@ public class TUIClientController implements ClientController {
      * is frequently synchronized and does not depend on server-side operations.
      */
     private final HashMap<CommandName, ViewCommand> localCommandMap;
-    /**
-     * Holds an instance of the {@link CommandRegistry} for managing and registering
-     * all local commands.
-     */
-   // private final CommandRegistry localCommandRegistry;
 
     /**
      * Holds an instance of the {@link CommandRegistry} for managing and registering
@@ -57,17 +53,20 @@ public class TUIClientController implements ClientController {
     private CommandRegistry remoteCommandRegistry;
 
     /**
-     * Name of this state
+     * Name of the current {@link PlayerState}
      */
     private PlayerStateName playerStateName;
+
     /**
-     * Auto incrementale message id.
+     * Auto incremental message id.
      */
     private final AtomicInteger incrId;
     private final MyProfiler commandProfiler;
 
     /**
-     * Class constructor, it starts the {@link NetworkManager}, initializes the local commands: {@link #initializeLocalCommands()} and {@link DrawTUI}
+     * Class constructor that creates most of the client.
+     *
+     * , it starts the {@link NetworkManager}, initializes the local commands: {@link #initializeLocalCommands()} and {@link DrawTUI}
      * then starts drawing with {@link DrawTUI#drawStart()} and {@link #drawContext()}
      *
      * @param ip   host's address
@@ -76,7 +75,6 @@ public class TUIClientController implements ClientController {
     private TUIClientController(String ip, int port) {
         networkManager = new NetworkManager(ip, port, this);
         localCommandMap = new HashMap<>();
-    //    localCommandRegistry = new CommandRegistry();
         remoteCommandRegistry = new CommandRegistry();
         incrId = new AtomicInteger(new Random().nextInt(START_ID_MAX_VALUE));
         commandProfiler = new MyProfiler();
@@ -107,9 +105,10 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Initializes all the commands executed locally within the client application.
-     * Defines, configures, and registers commands that are executed locally within
-     * the client application without requiring server communication.
+     * Initializes all the commands whose information is stored locally within the client application.
+     * Defines, configures, and registers commands that are either executed locally, within
+     * the client application without requiring server communication, or whose input information
+     * is stored only locally, withing the client application.
      *
      * @author Alessandro Palliccia
      * @author Daniele Panza
