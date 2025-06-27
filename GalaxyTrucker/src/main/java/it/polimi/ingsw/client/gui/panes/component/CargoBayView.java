@@ -36,7 +36,6 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     public void setupBindings() {
         goodsListChangeListener = (c) -> {
             //while (c.next()) {}
-            Platform.runLater(() -> {
                 ArrayList<Goods> added = new ArrayList<>(goodsList);
                 this.setMouseTransparent(true);
                 for (int i = 0; i < itemPaneMap.size(); i++) {
@@ -49,7 +48,6 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
                     }
                 }
                 this.setMouseTransparent(false);
-            });
         };
         goodsList.addListener(goodsListChangeListener);
     }

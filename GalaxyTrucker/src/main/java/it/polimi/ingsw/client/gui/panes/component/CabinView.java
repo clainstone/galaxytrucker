@@ -39,7 +39,6 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
     public void setupBindings() {
         listChangeListener = (c) -> {
             //while (c.next()) {}
-            Platform.runLater(()->{
                 ArrayList<CrewMember> added = new ArrayList<>(crewMembers);
                 this.setMouseTransparent(true);
                 for (int i = 0; i < itemPaneMap.size(); i++) {
@@ -60,7 +59,6 @@ public class CabinView extends ShipComponentView implements ViewLifeCycle {
                     else itemPane.clear();
                 }
                 this.setMouseTransparent(false);
-            });
 
         };
         crewMembers.addListener(listChangeListener);
