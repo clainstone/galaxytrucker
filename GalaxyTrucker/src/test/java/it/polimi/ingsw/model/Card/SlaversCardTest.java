@@ -1,9 +1,15 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.client.tui.PrintVisitor;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.controller.visitor.CardVisitor;
+import it.polimi.ingsw.dto.dto.Card.SlaversCardDTO;
+import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
  * @author Giosia Pacilli
@@ -13,12 +19,15 @@ public class SlaversCardTest {
     private SlaversCard slaversCard;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         slaversCard = new SlaversCard();
     }
 
+    /**
+     * Test setter and getter.
+     */
     @Test
-    public void testSetterGetter() {
+    void testSetterGetter() {
         slaversCard.setLostDays(2);
         assertTrue(slaversCard.getLostDays().isPresent());
         assertEquals(2, slaversCard.getLostDays().get());
@@ -34,6 +43,57 @@ public class SlaversCardTest {
         slaversCard.setLostCrewMembers(2);
         assertTrue(slaversCard.getLostCrewMembers().isPresent());
         assertEquals(2, slaversCard.getLostCrewMembers().get());
+    }
+
+    /**
+     * Test that accept(CardVisitor) calls visit(this).
+     */
+    @Test
+    void testAcceptCardVisitor() {
+        CardVisitor visitor = mock(CardVisitor.class);
+        slaversCard.accept(visitor);
+        verify(visitor).visit(slaversCard);
+    }
+
+    /**
+     * Test that accept(AttributeExtractorVisitor) calls visit(this).
+     */
+    @Test
+    void testAcceptAttributeExtractorVisitor() {
+        AttributeExtractorVisitor visitor = mock(AttributeExtractorVisitor.class);
+        slaversCard.accept(visitor);
+        verify(visitor).visit(slaversCard);
+    }
+
+    /**
+     * Test that accept(PrintVisitor) calls visit(this).
+     */
+    @Test
+    void testAcceptPrintVisitor() {
+        PrintVisitor visitor = mock(PrintVisitor.class);
+        slaversCard.accept(visitor);
+        verify(visitor).visit(slaversCard);
+    }
+
+    /**
+     * Test getDTO().
+     */
+    @Test
+    void testGetDTO() {
+        slaversCard.setName("testCardName");
+        slaversCard.setLostDays(1);
+        slaversCard.setGainedCredits(2);
+        slaversCard.setRequiredCrewMembers(3);
+        slaversCard.setLostCrewMembers(4);
+
+        CardDTO cardDTO = slaversCard.getDTO();
+        SlaversCardDTO dto = (SlaversCardDTO) cardDTO;
+
+        assertEquals("testCardName", dto.getName());
+        assertEquals(1, dto.getLostDays());
+        assertEquals(2, dto.getGainedCredits());
+        assertEquals(3, dto.getRequiredCrewMembers());
+        assertEquals(4, dto.getLostCrewMembers());
     }
 
 }

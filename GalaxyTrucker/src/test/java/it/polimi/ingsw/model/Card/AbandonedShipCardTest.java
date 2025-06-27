@@ -17,12 +17,12 @@ public class AbandonedShipCardTest {
     private AbandonedShipCard card;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         card = new AbandonedShipCard();
     }
 
     @Test
-    public void testSetterGetter() {
+    void testSetterGetter() {
         card.setLostDays(2);
         assertTrue(card.getLostDays().isPresent());
         assertEquals(2, card.getLostDays().get());
@@ -54,7 +54,7 @@ public class AbandonedShipCardTest {
     }
 
     /**
-     * accept(CardVisitor) should call CardVisitor.visit(this).
+     * accept(CardVisitor) should calls visit(this).
      */
     @Test
     void accept_cardVisitor_delegatesToVisit() {
@@ -64,7 +64,7 @@ public class AbandonedShipCardTest {
     }
 
     /**
-     * accept(AttributeExtractorVisitor) should call AttributeExtractorVisitor.visit(this).
+     * accept(AttributeExtractorVisitor) should calls visit(this).
      */
     @Test
     void accept_attributeExtractorVisitor_delegatesToVisit() {
@@ -74,7 +74,7 @@ public class AbandonedShipCardTest {
     }
 
     /**
-     * accept(PrintVisitor) should call PrintVisitor.visit(this).
+     * accept(PrintVisitor) should calls visit(this).
      */
     @Test
     void accept_printVisitor_delegatesToVisit() {

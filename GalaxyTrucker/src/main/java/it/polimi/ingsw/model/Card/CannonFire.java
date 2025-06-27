@@ -12,7 +12,9 @@ public class CannonFire implements Serializable {
     Direction direction;
     Size size;
 
-    public CannonFire() {}
+    public CannonFire() {
+    }
+
     public CannonFire(Direction direction, Size size) {
         this.direction = direction;
         this.size = size;
@@ -21,6 +23,7 @@ public class CannonFire implements Serializable {
     public void setDirection(Direction direction) {
         this.direction = direction;
     }
+
     public Direction getDirection() {
         return direction;
     }
@@ -28,6 +31,7 @@ public class CannonFire implements Serializable {
     public Size getSize() {
         return size;
     }
+
     public void setSize(Size size) {
         this.size = size;
     }
@@ -38,9 +42,9 @@ public class CannonFire implements Serializable {
     }
 
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(o == null || getClass() != o.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         CannonFire that = (CannonFire) o;
         return direction == that.direction && size == that.size;
     }

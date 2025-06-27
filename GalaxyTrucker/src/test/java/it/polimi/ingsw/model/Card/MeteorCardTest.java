@@ -2,9 +2,11 @@ package it.polimi.ingsw.model.Card;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * @author Giosia Pacilli
@@ -14,12 +16,12 @@ public class MeteorCardTest {
     private MeteorCard meteorCard;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         meteorCard = new MeteorCard();
     }
 
     @Test
-    public void meteorCardTest(){
+    void meteorCardTest() {
         ArrayList<Meteor> meteors = new ArrayList<>();
 
         meteors.add(new Meteor());

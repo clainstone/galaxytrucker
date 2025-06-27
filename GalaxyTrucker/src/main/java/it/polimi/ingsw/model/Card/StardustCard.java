@@ -9,9 +9,10 @@ import it.polimi.ingsw.client.tui.PrintVisitor;
 /**
  * @author Alessandro Palliccia
  */
-public class StardustCard extends Card  {
+public class StardustCard extends Card {
 
-    public StardustCard() {}
+    public StardustCard() {
+    }
 
     @Override
     public void accept(CardVisitor cardVisitor) {
@@ -19,16 +20,16 @@ public class StardustCard extends Card  {
     }
 
     @Override
-    public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
+    public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
         attributeExtractorVisitor.visit(this);
     }
 
     @Override
-    public void accept(PrintVisitor printVisitor){
+    public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
     }
 
-    public CardDTO getDTO(){
+    public CardDTO getDTO() {
         StardustCardDTO dto = new StardustCardDTO();
         super.populateDTO(dto);
         return dto;

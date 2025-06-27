@@ -11,7 +11,8 @@ import it.polimi.ingsw.client.tui.PrintVisitor;
  */
 public class EpidemicCard extends Card {
 
-    public EpidemicCard() {}
+    public EpidemicCard() {
+    }
 
     @Override
     public void accept(CardVisitor cardVisitor) {
@@ -19,16 +20,16 @@ public class EpidemicCard extends Card {
     }
 
     @Override
-    public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
+    public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
         attributeExtractorVisitor.visit(this);
     }
 
     @Override
-    public void accept(PrintVisitor printVisitor){
+    public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
     }
 
-    public CardDTO getDTO(){
+    public CardDTO getDTO() {
         EpidemicCardDTO dto = new EpidemicCardDTO();
         super.populateDTO(dto);
         return dto;

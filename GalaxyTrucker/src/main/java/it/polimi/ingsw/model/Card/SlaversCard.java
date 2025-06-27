@@ -7,7 +7,7 @@ import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.SlaversCardDTO;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 
-/**Represents the slavers Card
+/** Represents the slavers Card
  * @author Alessandro Palliccia
  */
 public class SlaversCard extends AttributeCards  {

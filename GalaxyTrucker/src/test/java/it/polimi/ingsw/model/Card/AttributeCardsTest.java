@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AttributeCardsTest {
 
@@ -16,7 +17,7 @@ public class AttributeCardsTest {
      * Test basic setters and getters.
      */
     @Test
-    public void testGetSet() {
+    void testGetSet() {
         card.setLostDays(1);
         card.setGainedCredits(2);
         card.setLostCrewMembers(3);
