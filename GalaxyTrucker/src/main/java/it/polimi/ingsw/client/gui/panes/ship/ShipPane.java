@@ -13,6 +13,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DataFormat;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -68,19 +69,20 @@ public class ShipPane extends StackPane {
             if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
                 Request request = new Request();
                 CommandGenerator.getInstance().removeTileFromHandCommand(request);
-                clipboard.clear();
+                MyDataFormats.clearClipboard();
             }
         });
     }
 
-    private void setUpCleanUpClick(){
+
+    private void setUpCleanUpClick() {
         this.setOnMouseClicked(event -> {
-            Clipboard clipboard = Clipboard.getSystemClipboard();
-            clipboard.clear();
-            System.out.println("Clean click!");
+            MyDataFormats.clearClipboard();
             event.consume();
         });
     }
+
+
 
     private void setupWallpaper() {
         Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);

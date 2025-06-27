@@ -160,7 +160,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             logger.warn(xConverted + " " + yConverted);
 
             CommandGenerator.getInstance().placeTileCommand(request, xConverted, yConverted);
-            clipboard.clear();
+            MyDataFormats.clearClipboard();
             event.consume();
         } else if (clipboard.hasContent(MyDataFormats.COMPONENT_PLACE_BOOKED)) {
             Coordinates coordinates = componentPane.getCoordinates();
@@ -238,12 +238,12 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                     Request request = new Request();
                     CommandGenerator.getInstance().placeAlienCommand(request, xConverted, yConverted, alienColor.getCommandString());
                     event.consume();
-                    clipboard.clear();
+                    MyDataFormats.clearClipboard();
                 } else if (clipboard.hasContent(MyDataFormats.CREW_MEMBER_ADD)) {
                     Request request = new Request();
                     CommandGenerator.getInstance().placeHumanCommand(request, xConverted, yConverted);
                     event.consume();
-                    clipboard.clear();
+                    MyDataFormats.clearClipboard();
                 }
             }
         });
@@ -261,7 +261,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                     Request request = new Request();
                     System.out.println("sent command to add a good");
                     CommandGenerator.getInstance().moveGoodFromACardCommand(request, index, xConverted, yConverted);
-                    clipboard.clear();
+                    MyDataFormats.clearClipboard();
                     event.consume();
                 } else if (clipboard.hasContent(MyDataFormats.GOODS_MOVE)) {
                     GoodsMoveDataFormat goodsMoveDataFormat = (GoodsMoveDataFormat) clipboard.getContent(MyDataFormats.GOODS_MOVE);
@@ -309,7 +309,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                             Request request = new Request();
                             CommandGenerator.getInstance().removeGoodFromShipCommand(request, indexString, thisXConverted, thisYConverted);
                             event.consume();
-                            clipboard.clear();
+                            MyDataFormats.clearClipboard();
                             itemPane.setMouseTransparent(false);
                         }
                     }
@@ -372,7 +372,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                         System.out.println("xConverted: "+xConverted+" yConverted: "+yConverted+" xConvertedEnd: "+xConvertedEnd+" yConvertedEnd: "+yConvertedEnd);
                         CommandGenerator.getInstance().activateCommand(request, xConverted, yConverted,xConvertedEnd,yConvertedEnd );
                         event.consume();
-                        clipboard.clear();
+                        MyDataFormats.clearClipboard();
                     }
                 }
             }

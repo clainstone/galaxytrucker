@@ -4,11 +4,13 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.DataFormat;
 
+import javax.xml.crypto.Data;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 public class MyDataFormats {
 
+    public static final DataFormat FAKE_EMPTY = new DataFormat("application/fake-empty");
     public static final DataFormat TIMER_FORMAT = new DataFormat("application/timer");
     public static final DataFormat COMPONENT_SET = new DataFormat("application/component-set");
     public static final DataFormat COMPONENT_REMOVE = new DataFormat("application/component-remove");
@@ -20,5 +22,11 @@ public class MyDataFormats {
     public static final DataFormat GOODS_MOVE = new DataFormat("application/goods-remove");
     public static final DataFormat ACTIVATE = new DataFormat("application/activate");
 
+    public static void clearClipboard(){
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        ClipboardContent content = new ClipboardContent();
+        content.put(FAKE_EMPTY, "");
+        clipboard.setContent(content);
+    }
 
 }
