@@ -2,6 +2,7 @@ package it.polimi.ingsw.client.gui.panes.component;
 
 import it.polimi.ingsw.client.gui.panes.imageregistry.ImageRegistry;
 import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Player.RocketColor;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
@@ -10,18 +11,23 @@ public class ItemPane extends StackPane {
     private final double ITEM_SCALING = 0.5;
     private int rawIndex;
     private int columnIndex;
-    private int indexOnTheCard;
+    private int index;
     private final ImageView imageView = new ImageView();
 
 
-    public ItemPane(int rawIndex, int columnIndex, int indexOnTheCard) {
+    public ItemPane(int rawIndex, int columnIndex, int index) {
         this.rawIndex = rawIndex;
         this.columnIndex = columnIndex;
-        this.indexOnTheCard = indexOnTheCard;
+        this.index = index;
         setImageView();
     }
 
     public ItemPane() {
+        setImageView();
+    }
+
+    public ItemPane(int index){
+        this.index = index;
         setImageView();
     }
 
@@ -35,6 +41,16 @@ public class ItemPane extends StackPane {
         imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(goods)));
     }
 
+    public void replacePane(RocketColor rocketColor){
+        imageView.setVisible(true);
+        imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(rocketColor)));
+    }
+
+    public void setImageViewDimension(double scaling){
+        imageView.fitWidthProperty().bind(this.widthProperty().multiply(scaling));
+        imageView.fitHeightProperty().bind(this.heightProperty().multiply(scaling));
+    }
+
 
     public void clear() {
         hideAll();
@@ -45,11 +61,11 @@ public class ItemPane extends StackPane {
     }
 
     public int getIndex() {
-        return this.indexOnTheCard;
+        return this.index;
     }
 
     public void setIndex(int index) {
-        this.indexOnTheCard = index;
+        this.index = index;
     }
 
     private void hideAll() {
@@ -71,11 +87,27 @@ public class ItemPane extends StackPane {
         }
     }
 
+    private ItemPaneType getItemPaneType(RocketColor rocketColor){
+        switch (rocketColor) {
+            case RED:
+                return ItemPaneType.RED_ROCKET;
+            case BLUE:
+                return ItemPaneType.BLUE_ROCKET;
+            case GREEN:
+                return ItemPaneType.GREEN_ROCKET;
+            case YELLOW:
+                return ItemPaneType.YELLOW_ROCKET;
+            default:
+                return null;
+        }
+    }
+
     private void setImageView() {
         imageView.setSmooth(true);
         imageView.setCache(true);
         imageView.fitWidthProperty().bind(this.widthProperty().multiply(ITEM_SCALING));
         imageView.fitHeightProperty().bind(this.heightProperty().multiply(ITEM_SCALING));
+        imageView.setStyle("-fx-border-width: 3; -fx-border-color: green");
         this.getChildren().add(imageView);
     }
 

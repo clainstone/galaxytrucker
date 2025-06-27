@@ -8,5 +8,9 @@ public enum ItemPaneType {
     BATTERY,
     PURPLE_ALIEN,
     BROWN_ALIEN,
-    HUMAN
+    HUMAN,
+    RED_ROCKET,
+    BLUE_ROCKET,
+    YELLOW_ROCKET,
+    GREEN_ROCKET
 }

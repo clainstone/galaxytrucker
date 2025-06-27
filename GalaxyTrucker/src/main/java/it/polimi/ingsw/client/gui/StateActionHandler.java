@@ -119,6 +119,8 @@ public class StateActionHandler {
         StageManager.getInstance().showGoodsToLoad();
     }
 
+
+
     //-----EXIT STATE ACTIONS-----
 /*
 

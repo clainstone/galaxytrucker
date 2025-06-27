@@ -6,8 +6,10 @@ import it.polimi.ingsw.client.gui.viewmodel.battery.BatteryViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.crew.AlienViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.crew.HumanViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.goods.GoodsViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Goods.GoodsColor;
+import it.polimi.ingsw.model.Player.RocketColor;
 import javafx.scene.image.Image;
 
 import java.util.HashMap;
@@ -25,6 +27,13 @@ public class ImageRegistry {
             Image image = new Image(model.imagePathProperty().get());
             ItemPaneType itemPaneType = getItemPaneType(color);
             if (itemPaneType != null) imagesMap.put(itemPaneType, image);
+        }
+
+        for(RocketColor rocketColor : RocketColor.values()){
+            RocketViewModel rocketViewModel = new RocketViewModel(rocketColor);
+            Image image = new Image(rocketViewModel.imagePathProperty().get());
+            ItemPaneType itemPaneType = getItemPaneType(rocketColor);
+            if(itemPaneType!=null) imagesMap.put(itemPaneType, image);
         }
 
         BatteryViewModel batteryViewModel = new BatteryViewModel();
@@ -65,6 +74,21 @@ public class ImageRegistry {
                 return ItemPaneType.GREEN_GOOD;
             case YELLOW:
                 return ItemPaneType.YELLOW_GOOD;
+            default:
+                return null;
+        }
+    }
+
+    private ItemPaneType getItemPaneType(RocketColor color){
+        switch (color) {
+            case RED:
+                return ItemPaneType.RED_ROCKET;
+            case BLUE:
+                return ItemPaneType.BLUE_ROCKET;
+            case GREEN:
+                return ItemPaneType.GREEN_ROCKET;
+            case YELLOW:
+                return ItemPaneType.YELLOW_ROCKET;
             default:
                 return null;
         }
