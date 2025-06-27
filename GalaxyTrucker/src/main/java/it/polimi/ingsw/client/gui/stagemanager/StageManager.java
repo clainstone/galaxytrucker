@@ -529,6 +529,27 @@ public class StageManager {
         }
     }
 
+    public void activateActivateActions(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.activateActivateActions();
+        }
+    }
+
+    public void showChoiceButtons(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.showChoiceButtons();
+        }
+    }
+
+    public void activateRemoveGoodsActions(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.activateRemoveGoodsActions();
+        }
+    }
+
 
 
 }

@@ -150,6 +150,8 @@ public class BottomShipPane extends StackPane implements Disposable {
         show();
     }
 
+
+
     private void addGoods() {
         hBox.getChildren().clear();
         PlayerViewModel playerViewModel = GameViewModel.getInstance().getPlayerViewModel(GUIClientController.getInstance().getNickname());

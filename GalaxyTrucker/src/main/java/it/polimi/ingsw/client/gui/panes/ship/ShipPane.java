@@ -215,7 +215,14 @@ public class ShipPane extends StackPane {
         switch (buttonType){
             case STOP -> buttonPane.addStopButton();
             case CHECK_SHIP -> buttonPane.addCheckShipButton();
+            case CALCULATE -> buttonPane.addCalculateButton();
+            case SHOW_DICE -> buttonPane.addShowDicesButton();
+            case ROLL_DICE -> buttonPane.addRollDiceButton();
         }
+    }
+
+    public void showChoiceButtons(){
+        buttonPane.addYesAndNoButtons();
     }
 
     public void activateShipPopulateActions(){
@@ -237,6 +244,16 @@ public class ShipPane extends StackPane {
 
     public void showGoodsToLoad(){
         bottomPane.showGoodsToLoad();
+    }
+
+    public void activateActivateActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateActivateActions();
+    }
+
+    public void activateRemoveGoodsActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateRemoveGoodsActions();
     }
 
 

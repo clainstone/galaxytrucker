@@ -6,13 +6,13 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
 public class DiceViewModel {
-    private static final ObjectProperty<ConcreteDiceViewModel> firstDice = new SimpleObjectProperty<>();
-    private static final ObjectProperty<ConcreteDiceViewModel> secondDice = new SimpleObjectProperty<>();
+    private final ConcreteDiceViewModel firstDice;
+    private final ConcreteDiceViewModel secondDice;
     private static DiceViewModel instance;
 
     private DiceViewModel() {
-        firstDice.set(new ConcreteDiceViewModel());
-        secondDice.set(new ConcreteDiceViewModel());
+        firstDice = new ConcreteDiceViewModel();
+        secondDice = new ConcreteDiceViewModel();
     }
 
     public static DiceViewModel getInstance() {
@@ -22,10 +22,17 @@ public class DiceViewModel {
         return instance;
     }
 
+    public ConcreteDiceViewModel firstDice() {
+        return firstDice;
+    }
+
+    public ConcreteDiceViewModel secondDice() {
+        return secondDice;
+    }
 
     public void updateFromModel(Dice model) {
-        firstDice.get().updateFromModel(model.getFirstDice());
-        secondDice.get().updateFromModel(model.getSecondDice());
+        firstDice.updateFromModel(model.getFirstDice());
+        secondDice.updateFromModel(model.getSecondDice());
     }
 
 }

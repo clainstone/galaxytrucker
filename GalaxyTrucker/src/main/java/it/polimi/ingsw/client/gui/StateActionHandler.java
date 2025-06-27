@@ -61,6 +61,19 @@ public class StateActionHandler {
         onStateEnterActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipEnter);
         onStateEnterActions.put(PlayerStateName.CHOOSING_PLANET, this::choosingPlanetEnter);
         onStateEnterActions.put(PlayerStateName.MOVING_GOODS, this::movingGoodsEnter);
+        onStateEnterActions.put(PlayerStateName.ACTIVATING_CANNONS, this::activatingEnter);
+        onStateEnterActions.put(PlayerStateName.METEOR_ACTIVATING_CANNONS, this::activatingEnter);
+        onStateEnterActions.put(PlayerStateName.ACTIVATING_ENGINES, this::activatingEnter);
+        onStateEnterActions.put(PlayerStateName.ACTIVATING_SHIELDS, this::activatingEnter);
+        onStateEnterActions.put(PlayerStateName.ACCEPTING_REWARD, this::acceptingEnter);
+        onStateEnterActions.put(PlayerStateName.CHOOSING_TO_LAND, this::acceptingEnter);
+        onStateEnterActions.put(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS, this::calculatingExposedConnectorsEnter);
+        onStateEnterActions.put(PlayerStateName.FLYING_SHIP_FIX, this::flyingShipFixEnter);
+        onStateEnterActions.put(PlayerStateName.REMOVING_BATTERIES, this::removingBatteriesEnter);
+        onStateEnterActions.put(PlayerStateName.REMOVING_CREW, this::removingCrewEnter);
+        onStateEnterActions.put(PlayerStateName.REMOVING_CREW_EPIDEMIC, this::removingCrewEnter);
+        onStateEnterActions.put(PlayerStateName.REMOVING_GOODS, this::removingGoodsEnter);
+        onStateEnterActions.put(PlayerStateName.ROLL_DICE, this::rollDiceEnter);
 
 
     }
@@ -71,10 +84,23 @@ public class StateActionHandler {
         onStateExitActions.put(PlayerStateName.POPULATING_SHIP, this::populatingShipExit);
         onStateExitActions.put(PlayerStateName.CHOOSING_PLANET, this::choosingPlanetExit);
         onStateExitActions.put(PlayerStateName.MOVING_GOODS, this::movingGoodsExit);
+        onStateExitActions.put(PlayerStateName.ACTIVATING_CANNONS, this::activatingExit);
+        onStateExitActions.put(PlayerStateName.METEOR_ACTIVATING_CANNONS, this::activatingExit);
+        onStateExitActions.put(PlayerStateName.ACTIVATING_ENGINES, this::activatingExit);
+        onStateExitActions.put(PlayerStateName.ACTIVATING_SHIELDS, this::activatingExit);
+        onStateExitActions.put(PlayerStateName.ACCEPTING_REWARD, this::acceptingExit);
+        onStateExitActions.put(PlayerStateName.CHOOSING_TO_LAND, this::acceptingExit);
+        onStateExitActions.put(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS, this::calculatingExposedConnectorsExit);
+        onStateExitActions.put(PlayerStateName.FLYING_SHIP_FIX, this::flyingShipFixExit);
+        onStateExitActions.put(PlayerStateName.REMOVING_BATTERIES, this::removingBatteriesExit);
+        onStateExitActions.put(PlayerStateName.REMOVING_CREW, this::removingCrewExit);
+        onStateExitActions.put(PlayerStateName.REMOVING_CREW_EPIDEMIC, this::removingCrewExit);
+        onStateExitActions.put(PlayerStateName.REMOVING_GOODS, this::removingGoodsExit);
+        onStateExitActions.put(PlayerStateName.ROLL_DICE, this::rollDiceExit);
     }
 
 
-    //-----ENTER STATE ACTIONS-----
+    //=============ENTER STATE ACTIONS==================
 
     private void emptyHandEnter(){
         StageManager.getInstance().activateRocketPositionSelection();
@@ -119,17 +145,55 @@ public class StateActionHandler {
         StageManager.getInstance().showGoodsToLoad();
     }
 
+    private void activatingEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().showShipButton(ButtonType.STOP);
+        StageManager.getInstance().activateActivateActions();
+    }
 
+    private void acceptingEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().hideShipButtons();
+        StageManager.getInstance().showChoiceButtons();
+    }
 
-    //-----EXIT STATE ACTIONS-----
-/*
+    private void calculatingExposedConnectorsEnter(){
+        StageManager.getInstance().hideShipButtons();
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().showShipButton(ButtonType.CALCULATE);
+    }
 
-    private void choosingRocketExit(){
-        StageManager.getInstance().hideRemainigRockets();
+    private void flyingShipFixEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().showShipButton(ButtonType.STOP);
+        StageManager.getInstance().activateDeleteClickActions();
+    }
+
+    private void removingBatteriesEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().activateDeleteClickActions();
+    }
+
+    private void removingCrewEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().activateDeleteClickActions();
+    }
+
+    private void removingGoodsEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().activateDeleteClickActions();
+    }
+
+    private void rollDiceEnter() {
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+        StageManager.getInstance().showShipButton(ButtonType.ROLL_DICE);
     }
 
 
- */
+
+
+    //==========EXIT STATE ACTIONS==============
+
     private void startStateExit(){
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
     }
@@ -156,5 +220,41 @@ public class StateActionHandler {
         StageManager.getInstance().removeShipClickActions();
         StageManager.getInstance().hideBottomBar();
         StageManager.getInstance().hideShipButtons();
+    }
+
+    private void activatingExit(){
+        StageManager.getInstance().removeShipClickActions();
+        StageManager.getInstance().hideShipButtons();
+    }
+
+    private void acceptingExit(){
+        StageManager.getInstance().removeShipClickActions();
+        StageManager.getInstance().hideShipButtons();
+    }
+
+    private void calculatingExposedConnectorsExit(){
+        StageManager.getInstance().removeShipClickActions();
+        StageManager.getInstance().hideShipButtons();
+    }
+
+    private void flyingShipFixExit(){
+        StageManager.getInstance().removeShipClickActions();
+        StageManager.getInstance().hideShipButtons();
+    }
+
+    private void removingBatteriesExit(){
+        StageManager.getInstance().removeShipClickActions();
+    }
+
+    private void removingCrewExit(){
+        StageManager.getInstance().removeShipClickActions();
+    }
+
+    private void removingGoodsExit(){
+        StageManager.getInstance().removeShipClickActions();
+    }
+
+    private void rollDiceExit() {
+        StageManager.getInstance().removeShipClickActions();
     }
 }

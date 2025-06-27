@@ -13,4 +13,5 @@ public class MyDataFormats {
     public static final DataFormat CREW_MEMBER_ADD = new DataFormat("application/crew-member-add");
     public static final DataFormat GOODS_SET = new DataFormat("application/goods-set");
     public static final DataFormat GOODS_MOVE = new DataFormat("application/goods-remove");
+    public static final DataFormat ACTIVATE = new DataFormat("application/activate");
  }

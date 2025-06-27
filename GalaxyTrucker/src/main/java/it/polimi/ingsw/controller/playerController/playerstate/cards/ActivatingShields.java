@@ -55,7 +55,7 @@ public class ActivatingShields extends PlayerState {
     protected void initializeCommands() {
 
         super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.AS,
+        initializeCommand(new CommandDefinition(CommandName.AC,
                 "<xShield> <yShield> <xBattery> <yBattery>",
                 "activate shield"), this::activatingShieldsCommand);
         initializeCommand(new CommandDefinition(CommandName.STOP,
