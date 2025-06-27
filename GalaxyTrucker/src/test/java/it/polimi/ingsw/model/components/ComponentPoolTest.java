@@ -1,10 +1,11 @@
 package it.polimi.ingsw.model.components;
 
-import it.polimi.ingsw.exceptions.EmptyComponentPoolException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
+import it.polimi.ingsw.model.Player.RocketColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -16,41 +17,47 @@ public class ComponentPoolTest {
     ComponentPool pool;
 
     @BeforeEach
-    public void SetUp() {
+    void SetUp() {
         pool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
+        assertFalse(pool.isCustomModeEnabled());
     }
 
+    /**
+     * Test covered tiles loaded.
+     */
     @Test
-    public void testComponentLoadTiles(){
+    void testComponentLoadTiles() {
         List<ShipComponent> coveredTiles = pool.getCoveredTiles();
         assertNotNull(coveredTiles);
         assertFalse(coveredTiles.isEmpty());
 
-        for(ShipComponent component : coveredTiles){
+        for (ShipComponent component : coveredTiles) {
             assertNotNull(component);
             assertNotNull(component.getId());
             assertNotNull(component.getName());
         }
     }
 
+    /**
+     * Test removeUncoveredComponent by component.
+     */
     @Test
-    public void testUncoveredTiles() throws EmptyComponentPoolException {
-        int before = pool.getCoveredTiles().size();
-        ShipComponent component = pool.uncoverCoveredComponent();
-        assertNotNull(component);
-        assertEquals(before - 1, pool.getCoveredTiles().size());
-        assertFalse(pool.getUncoveredTiles().contains(component));
+    public void testRemoveUncoveredComponentByComponent() throws Exception {
+        ShipComponent comp = pool.uncoverCoveredComponent();
+        pool.addUncoveredTile(comp);
+
+        assertTrue(pool.getUncoveredTiles().contains(comp));
+        pool.removeUncoveredComponent(comp);
+        assertFalse(pool.getUncoveredTiles().contains(comp));
+        NoSuchElementException ex = assertThrows(NoSuchElementException.class, () -> pool.removeUncoveredComponent(comp));
+        assertNotNull(ex);
     }
 
-
+    /**
+     * Test removeUnCoveredComponent by id.
+     */
     @Test
-    public void testUncoverFromEmptyPoolThrows(){
-        pool.setCoveredTiles(new ArrayList<>());
-        assertThrows(EmptyComponentPoolException.class, () -> pool.uncoverCoveredComponent());
-    }
-
-    @Test
-    public void testRemoveUncoveredTilesById() throws Exception {
+    void testRemoveUncoveredId() throws Exception {
         ShipComponent newComp = pool.uncoverCoveredComponent();
         pool.addUncoveredTile(newComp);
         List<ShipComponent> uncovered = pool.getUncoveredTiles();
@@ -61,20 +68,51 @@ public class ComponentPoolTest {
         assertSame(newComp, removed);
         assertFalse(pool.getUncoveredTiles().contains(newComp));
         assertThrows(InvalidIndexException.class, () -> pool.removeUncoveredComponent(id));
+        ShipComponent comp = pool.getCoveredTiles().getFirst();
+        pool.removeCoveredComponent(comp);
+        assertThrows(NoSuchElementException.class, () -> pool.removeCoveredComponent(comp));
     }
 
     @Test
-    public void testRemoveUncoveredTileByErrorId_ShouldBeError() throws Exception {
+    void testRemoveUncoveredTileError() throws Exception {
         assertThrows(InvalidIndexException.class, () -> pool.removeUncoveredComponent(9999));
     }
 
+    /**
+     * Test clone produces a deep copy.
+     */
     @Test
-    public void testRemoveCoveredComponent() {
-        List<ShipComponent> coveredTiles = pool.getCoveredTiles();
-        ShipComponent component = coveredTiles.getFirst();
-        assertDoesNotThrow(()-> pool.removeCoveredComponent(component));
-        assertFalse(pool.getCoveredTiles().contains(component));
-        assertThrows(NoSuchElementException.class, ()-> pool.removeCoveredComponent(component));
+    void testClone() {
+        ComponentPool copy = pool.clone();
+        assertNotSame(pool, copy);
+        assertEquals(pool.getCoveredTiles().size(), copy.getCoveredTiles().size());
+    }
+
+    /**
+     * Test removeAndGetStarterCabin returns correct cabin or throws if not found.
+     */
+    @Test
+    public void testRemoveAndGetStarterCabin() throws Exception {
+        Cabin redCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
+        Field starterColorField = Cabin.class.getDeclaredField("starterColor");
+        starterColorField.setAccessible(true);
+        starterColorField.set(redCabin, RocketColor.RED);
+
+        Cabin blueCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
+        starterColorField.set(blueCabin, RocketColor.BLUE);
+
+        ArrayList<ShipComponent> list = new ArrayList<>();
+        list.add(redCabin);
+        list.add(blueCabin);
+
+        Field starterField = ComponentPool.class.getDeclaredField("starterCabins");
+        starterField.setAccessible(true);
+        starterField.set(pool, list);
+
+        ShipComponent removed = pool.removeAndGetStarterCabin(RocketColor.RED);
+        assertSame(redCabin, removed);
+
+        assertThrows(RuntimeException.class, () -> pool.removeAndGetStarterCabin(RocketColor.GREEN));
     }
 }
 

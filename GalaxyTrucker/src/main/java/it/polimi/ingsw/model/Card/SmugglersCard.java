@@ -1,24 +1,24 @@
 package it.polimi.ingsw.model.Card;
 
-
-import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.SmugglersCardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
+import it.polimi.ingsw.model.Goods.Goods;
 
 import java.util.ArrayList;
 
 /**
  * @author Alessandro Palliccia
  */
-public class SmugglersCard extends AttributeCards  {
+public class SmugglersCard extends AttributeCards {
     private ArrayList<Goods> goodsList;
 
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
+
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
@@ -29,16 +29,16 @@ public class SmugglersCard extends AttributeCards  {
     }
 
     @Override
-    public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
+    public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
         attributeExtractorVisitor.visit(this);
     }
 
     @Override
-    public void accept(PrintVisitor printVisitor){
+    public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
     }
 
-    public CardDTO getDTO(){
+    public CardDTO getDTO() {
         SmugglersCardDTO dto = new SmugglersCardDTO();
         dto.setGoodsList(goodsList);
         super.populateDTO(dto);

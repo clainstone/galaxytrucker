@@ -24,13 +24,23 @@ import java.util.ArrayList;
  * that the correct number of removals is executed.
  */
 public class RemovingCrewState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
+     */
     public RemovingCrewState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         logger.info(getPlayer().getCrewMembersToBeRemoved() + "INFOOOOOOO");
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes PlayerState's default commands, it also adds the RM command (remove CrewMemberCommand)
+     */
     @Override
     protected void initializeCommands() {
 
@@ -80,10 +90,13 @@ public class RemovingCrewState extends PlayerState {
 
     }
 
-
+    /**
+     * if the player disconnects or crashes the State automatically removes the specified number of crew members from the ship.
+     * it happens only if the player is not online.
+     */
     @Override
     protected void automaticAction() {
-        //Removes the specified number of crew members from the ship.
+
         ArrayList<Coordinates> crewRemoved = getPlayer().getShip().removeCrewMembers(getPlayer().getCrewMembersToBeRemoved());
         for (Coordinates coordinates : crewRemoved) {
             registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xConverterReverse(coordinates.getX()), yConverterReverse(coordinates.getY())), messageBean);

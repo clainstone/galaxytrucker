@@ -1,55 +1,79 @@
 package it.polimi.ingsw.model.Card;
 
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.dto.dto.Card.CardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
+import it.polimi.ingsw.dto.dto.Card.AbandonedStationCardDTO;
+import it.polimi.ingsw.dto.dto.Card.AttributeCardsDTO;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AttributeCardsTest {
 
-    public static class FakeClass extends AttributeCards{
+    AttributeCards card = new AbandonedStationCard();
 
-        @Override
-        public void accept(CardVisitor visitor) {
-            //Non serve
-        }
+    /**
+     * Test basic setters and getters.
+     */
+    @Test
+    void testGetSet() {
+        card.setLostDays(1);
+        card.setGainedCredits(2);
+        card.setLostCrewMembers(3);
+        card.setRequiredCannonStrength(4);
+        card.setRequiredCrewMembers(5);
+        card.setLostGoods(6);
 
-        @Override
-        public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
-
-        }
-
-        @Override
-        public void accept(PrintVisitor printVisitor) {
-
-        }
-
-        @Override
-        public CardDTO getDTO(){
-            return null;
-        }
+        assertEquals(Optional.of(1), card.getLostDays());
+        assertEquals(Optional.of(2), card.getGainedCredits());
+        assertEquals(Optional.of(3), card.getLostCrewMembers());
+        assertEquals(Optional.of(4), card.getRequiredCannonStrength());
+        assertEquals(Optional.of(5), card.getRequiredCrewMembers());
+        assertEquals(Optional.of(6), card.getLostGoods());
     }
 
-    AttributeCards attributeCards = new FakeClass();
-
+    /**
+     * toString testing.
+     */
     @Test
-    public void testGetSet() {
-        attributeCards.setLostDays(1);
-        attributeCards.setGainedCredits(2);
-        attributeCards.setLostCrewMembers(3);
-        attributeCards.setRequiredCannonStrength(4);
-        attributeCards.setRequiredCrewMembers(5);
-        attributeCards.setLostGoods(6);
-        assertEquals(Optional.of(1), attributeCards.getLostDays());
-        assertEquals(Optional.of(2), attributeCards.getGainedCredits());
-        assertEquals(Optional.of(3), attributeCards.getLostCrewMembers());
-        assertEquals(Optional.of(4), attributeCards.getRequiredCannonStrength());
-        assertEquals(Optional.of(5), attributeCards.getRequiredCrewMembers());
-        assertEquals(Optional.of(6), attributeCards.getLostGoods());
+    void toStringTest() {
+        card.setLostDays(1);
+        card.setGainedCredits(2);
+        card.setLostCrewMembers(3);
+        card.setRequiredCannonStrength(4);
+        card.setRequiredCrewMembers(5);
+        card.setLostGoods(6);
+
+        String toStr = card.toString();
+        assertTrue(toStr.contains("lostDays=Optional[1]"));
+        assertTrue(toStr.contains("gainedCredits=Optional[2]"));
+        assertTrue(toStr.contains("lostCrewMembers=Optional[3]"));
+        assertTrue(toStr.contains("requiredCannonStrength=Optional[4]"));
+        assertTrue(toStr.contains("requireCrewMembers=Optional[5]"));
+        assertTrue(toStr.contains("lostGoods=Optional[6]"));
+    }
+
+    /**
+     * populateDTO should copy all attributes into the DTO.
+     */
+    @Test
+    void populateDTOTest() {
+        card.setLostDays(1);
+        card.setGainedCredits(2);
+        card.setLostCrewMembers(3);
+        card.setRequiredCannonStrength(4);
+        card.setRequiredCrewMembers(5);
+        card.setLostGoods(6);
+
+        AttributeCardsDTO dto = new AbandonedStationCardDTO();
+        card.populateDTO(dto);
+
+        assertEquals(1, dto.getLostDays());
+        assertEquals(2, dto.getGainedCredits());
+        assertEquals(3, dto.getLostCrewMembers());
+        assertEquals(4, dto.getRequiredCannonStrength());
+        assertEquals(5, dto.getRequiredCrewMembers());
+        assertEquals(6, dto.getLostGoods());
     }
 }

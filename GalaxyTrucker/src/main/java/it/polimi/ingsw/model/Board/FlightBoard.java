@@ -34,7 +34,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     private final int timerMaxSlots = 3;
     private final int LEVELTWODECKSIZE = 12;
     private final int TRIALGAMEDECKSIZE = 8;
-    private final int LEVEL_TWO_SMALL_DECK_SIZE =3;
+    private final int LEVEL_TWO_SMALL_DECK_SIZE = 3;
     private transient SmallDeck firstDeck;
     private transient SmallDeck secondDeck;
     private transient SmallDeck thirdDeck;
@@ -81,18 +81,15 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
             gameDeck = gameDeck.mergeWithDeck(fourthDeck); //these three instructions prepare the gameDeck
 
             //Bug report in case of invalid deck sizes.
-            if(firstDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE || secondDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE ||
-                    thirdDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE || fourthDeck.size()!=LEVEL_TWO_SMALL_DECK_SIZE){
-                logger.error("First deck size :"+ firstDeck.size()+"," +
-                        " second deck size:"+secondDeck.size()+"," +
-                        " third deck size:"+thirdDeck.size()+"," +
-                        " fourth deck size:"+fourthDeck.size());
+            if (firstDeck.size() != LEVEL_TWO_SMALL_DECK_SIZE || secondDeck.size() != LEVEL_TWO_SMALL_DECK_SIZE || thirdDeck.size() != LEVEL_TWO_SMALL_DECK_SIZE || fourthDeck.size() != LEVEL_TWO_SMALL_DECK_SIZE) {
+                logger.error("First deck size :" + firstDeck.size() + "," + " second deck size:" + secondDeck.size() + "," + " third deck size:" + thirdDeck.size() + "," + " fourth deck size:" + fourthDeck.size());
             }
         } else {
             // if the game is a trial game smallDecks and timer are not used
             gameDeck = deckMaster.getTrialDeck();
         }
     }
+
     public FlightBoard() {
     }
 
@@ -118,14 +115,13 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
             if (fourthDeck != null) clone.fourthDeck = fourthDeck.clone();
             if (gameDeck != null) clone.gameDeck = gameDeck.clone();
             if (deckMaster != null) clone.deckMaster = deckMaster.clone();
-
             return clone;
-
         } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported", e);
             throw new RuntimeException("Failed to clone FlightBoard", e);
         }
     }
+
     @Override
     public void toDTO() {
         if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
@@ -134,6 +130,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         if (fourthDeck != null) fourthDeckDTO = fourthDeck.getDTO();
         gameDeckDTO = gameDeck.getDTO();
     }
+
     @Override
     public void toEntity() {
         if (firstDeckDTO != null) firstDeck = firstDeckDTO.getEntity();
@@ -153,6 +150,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public SmallDeck getFirstDeck() {
         return firstDeck;
     }
+
     /**
      * Getter of the secondDeck
      *
@@ -161,6 +159,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public SmallDeck getSecondDeck() {
         return secondDeck;
     }
+
     /**
      * Getter of the thirdDeck
      *
@@ -169,6 +168,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public SmallDeck getThirdDeck() {
         return thirdDeck;
     }
+
     public SmallDeck getGameDeck() {
         return gameDeck;
     }
@@ -182,6 +182,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public int getDiceValue() {
         return dice.getCurrValue();
     }
+
     /**
      * Rolls the dice associated with the FlightBoard.
      * This initiates a roll action on the dice object, updating its current state.
@@ -189,6 +190,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public void rollDice() {
         dice.rollDice();
     }
+
     public Dice getDice() {
         return dice;
     }
@@ -201,6 +203,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public FlightRoute getFlightRoute() {
         return flightRoute;
     }
+
     /**
      * Getter of the current game
      *
@@ -209,6 +212,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public Game getGame() {
         return game;
     }
+
     /**
      * Sets the game instance for the FlightBoard. This method is used to associate a specific
      * game instance with the current FlightBoard.
@@ -218,6 +222,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public void setGame(Game game) {
         this.game = game;
     }
+
     /**
      * Getter of the board's max timer's slots
      * * @return timer's max slots
@@ -225,12 +230,14 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public int getTimerMaxSlots() {
         return timerMaxSlots;
     }
+
     /**
      * Getter of isTrialRunFlightBoard attribute
      */
     public boolean getIsTrialRunFlightBoard() {
         return isTrialRunFlightBoard;
     }
+
     /**
      * Retrieves the component pool associated with the FlightBoard.
      *
@@ -239,6 +246,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public ComponentPool getComponentPool() {
         return componentPool;
     }
+
     /**
      * Getter for the deckMaster attribute.
      *
@@ -254,7 +262,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * is available, the player is added to the flight route, and the list of players is sorted
      * based on their positions.
      *
-     * @param player          the player whose starting position needs to be set: a Player instance.
+     * @param player         the player whose starting position needs to be set: a Player instance.
      * @param positionChosen the desired starting position for the player (1-based index): 1 means first, 2 means second
      *                       and so on...
      * @throws AlreadyTakenPositionException if the chosen position is already occupied by another player
@@ -265,13 +273,14 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         }
         flightRoute.setStartingPos(player.getNickname(), positionChosen);
     }
+
     /**
      * Updates the position of a player in the flight route based on the given steps.
      * Sorts the list of players in descending order of their positions after updating.
      * Throws an IllegalStateException if there are no players in the flight route.
      *
      * @param playerNick the nickname of the player whose position needs to be updated
-     * @param pos the number of steps to move the player forward or backward in the flight route
+     * @param pos        the number of steps to move the player forward or backward in the flight route
      */
     public void addPlayerPos(String playerNick, int pos) {
         flightRoute.addPlayerPos(playerNick, pos);
@@ -280,7 +289,8 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
-     *1 means first, 2 second etc...
+     * 1 means first, 2 second etc...
+     *
      * @param nick the nickname of the player whose position is to be retrieved
      * @return the 1-based index of the player's position in the flight route,
      * or 0 if the player does not exist in the list
@@ -289,7 +299,8 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
     }
-    public List<String> getPlayersOrderNicknameList(){
+
+    public List<String> getPlayersOrderNicknameList() {
         return flightRoute.getPlayersOrderNicknameList();
     }
 
@@ -303,6 +314,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         if (isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
         else return LEVELTWODECKSIZE;
     }
+
     public boolean checkDoubled(Player player) {
         return flightRoute.checkDoubled(player.getNickname());
     }
@@ -316,6 +328,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public ShipComponent removeUncoveredComponent(int index) throws InvalidIndexException {
         return componentPool.removeUncoveredComponent(index);
     }
+
     /**
      * Uncovers a randomly selected component from the pool of covered tiles.
      *
@@ -325,6 +338,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public ShipComponent uncoverCoveredComponent() throws EmptyComponentPoolException {
         return componentPool.uncoverCoveredComponent();
     }
+
     /**
      * Adds a specific ShipComponent to the pool of uncovered tiles.
      *
@@ -333,6 +347,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public void addUncoveredTile(ShipComponent tile) {
         componentPool.addUncoveredTile(tile);
     }
+
     /**
      * Removes and retrieves a starter cabin of the specified color from the pool of starter cabins.
      *
@@ -340,9 +355,10 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      * @return The {@link ShipComponent} representing the starter cabin of the specified color.
      * @throws RuntimeException if a cabin of the specified color is not found.
      */
-    public ShipComponent removeAndGetStarterCabin(RocketColor color){
+    public ShipComponent removeAndGetStarterCabin(RocketColor color) {
         return componentPool.removeAndGetStarterCabin(color);
     }
+
     /**
      * Removes a player from the flight route by their nickname.
      * Decrements the size of the flight route to reflect the removal.
@@ -351,6 +367,33 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      */
     public void removePlayer(String nick) {
         flightRoute.removePlayer(nick);
+    }
+
+    /**
+     * Setter FirstDeck.
+     *
+     * @param firstDeck
+     */
+    public void setFirstDeck(SmallDeck firstDeck) {
+        this.firstDeck = firstDeck;
+    }
+
+    /**
+     * Setter SecondDeck.
+     *
+     * @param secondDeck
+     */
+    public void setSecondDeck(SmallDeck secondDeck) {
+        this.secondDeck = secondDeck;
+    }
+
+    /**
+     * Setter ThirdDeck.
+     *
+     * @param thirdDeck
+     */
+    public void setThirdDeck(SmallDeck thirdDeck) {
+        this.thirdDeck = thirdDeck;
     }
 }
 

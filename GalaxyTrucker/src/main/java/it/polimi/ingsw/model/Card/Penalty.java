@@ -1,9 +1,6 @@
 package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
-
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Optional;
 

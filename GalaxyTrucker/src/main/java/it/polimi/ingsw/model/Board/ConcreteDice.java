@@ -10,7 +10,7 @@ public class ConcreteDice implements Serializable, Cloneable {
     private int value;
 
     public ConcreteDice() {
-        value =1;
+        value = 1;
     }
 
     public void roll() {
@@ -22,8 +22,8 @@ public class ConcreteDice implements Serializable, Cloneable {
     }
 
     @Override
-    public ConcreteDice clone(){
-        try{
+    public ConcreteDice clone() {
+        try {
             ConcreteDice clone = (ConcreteDice) super.clone();
             clone.value = value;
             return clone;

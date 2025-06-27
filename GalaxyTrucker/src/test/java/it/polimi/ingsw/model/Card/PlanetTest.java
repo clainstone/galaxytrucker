@@ -4,6 +4,7 @@ import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;

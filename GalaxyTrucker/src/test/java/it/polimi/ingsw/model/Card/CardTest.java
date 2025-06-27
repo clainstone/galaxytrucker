@@ -1,61 +1,60 @@
 package it.polimi.ingsw.model.Card;
 
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.dto.dto.Card.CardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
+import it.polimi.ingsw.dto.dto.Card.AbandonedShipCardDTO;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CardTest {
 
-    private static class FakeCard extends Card {
+    Card card = new AbandonedShipCard();
 
-        @Override
-        public void accept(CardVisitor visitor) {
-            //Non serve
-        }
-
-        @Override
-        public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
-
-        }
-
-        @Override
-        public void accept(PrintVisitor printVisitor) {
-
-        }
-
-        @Override
-        public CardDTO getDTO() {
-            return null;
-        }
+    /**
+     * Test getter and setter card.
+     */
+    @Test
+    void testGetSetCard() {
+        card.setLevel(CardLevel.ONE);
+        card.setName("Test");
+        card.setUniqueID("Test01");
+        card.setIsTrialRunCard(Boolean.TRUE);
+        assertEquals(CardLevel.ONE, card.getLevel());
+        assertEquals("Test", card.getName());
+        assertEquals("Test01", card.getUniqueID());
+        assertTrue(card.isTrialRunCard());
     }
 
-    Card testCard = new FakeCard();
-
+    /**
+     * Test getDTO.
+     */
     @Test
-    public void testGetSetCard() {
-        testCard.setLevel(CardLevel.ONE);
-        assertEquals(CardLevel.ONE, testCard.getLevel());
+    void getDTO_Test() {
+        card.setName("Ship");
+        card.setLevel(CardLevel.ONE);
+        card.setIsTrialRunCard(false);
+        card.setUniqueID("ABC");
+
+        AbandonedShipCardDTO dto = (AbandonedShipCardDTO) card.getDTO();
+        assertEquals("Ship", dto.getName());
+        assertEquals(CardLevel.ONE, dto.getLevel());
+        assertFalse(dto.getEntity().getIsTrialRunCard());
+        assertEquals("ABC", dto.getUniqueID());
     }
 
+    /**
+     * equals() test.
+     */
     @Test
-    public void testSetSetCard() {
-        testCard.setName("Test");
-        assertEquals("Test", testCard.getName());
-    }
+    void equals_Test() {
+        card.setUniqueID("X");
+        AbandonedShipCard same = new AbandonedShipCard();
+        same.setUniqueID("X");
+        AbandonedShipCard different = new AbandonedShipCard();
+        different.setUniqueID("Y");
 
-    @Test
-    public void testUniqueID() {
-        testCard.setUniqueID("Test01");
-        assertEquals("Test01", testCard.getUniqueID());
-    }
-
-    @Test
-    public void testIsTrialRunCard() {
-        testCard.setIsTrialRunCard(Boolean.TRUE);
-        assertTrue(testCard.isTrialRunCard());
+        assertEquals(card, card);
+        assertTrue(card.equals(same) && same.equals(card));
+        assertNotEquals(card, different);
+        assertNotEquals(null, card);
     }
 }

@@ -27,13 +27,24 @@ import java.util.ArrayList;
  */
 public class RemovingGoodsState extends PlayerState {
 
-
+    /**
+     * Class constructor that also checks if the player is online.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
+     */
     public RemovingGoodsState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
     }
 
+    /**
+     * initializes the PlayerState's default commands, it also adds the RM command (removeGoodCommand).
+     *
+     */
     @Override
     protected void initializeCommands() {
 
@@ -41,6 +52,11 @@ public class RemovingGoodsState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM, "<index> <x> <y>", "remove a good"), this::removeGoodCommand);
     }
 
+    /**
+     * automatically removes the most valuable goods from the player ships.
+     * it happens only if the player is disconnected or crashed.
+     * the player State is then set to Wait State.
+     */
     @Override
     protected void automaticAction() {
         //Removes all goods

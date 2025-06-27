@@ -8,18 +8,24 @@ public class SideTest {
     Side side;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         side = new Side();
     }
 
+    /**
+     * Test setter and getter.
+     */
     @Test
-    public void testType() {
+    void testType() {
         side.setType(SideType.SMOOTH);
         assertEquals(SideType.SMOOTH, side.getType());
     }
 
+    /**
+     * Test connectorType.
+     */
     @Test
-    public void testConnector() {
+    void testConnector() {
         side.setType(SideType.SINGLE_CONNECTOR);
         assertTrue(side.isConnector());
         side.setType(SideType.DOUBLE_CONNECTOR);

@@ -1,7 +1,5 @@
 package it.polimi.ingsw.model.Card;
 
-
-
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;

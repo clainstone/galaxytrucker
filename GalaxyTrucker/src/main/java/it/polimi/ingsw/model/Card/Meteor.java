@@ -18,6 +18,7 @@ public class Meteor implements Serializable {
     public void setMeteorSize(Size meteorSize) {
         this.meteorSize = meteorSize;
     }
+
     public Size getMeteorSize() {
         return meteorSize;
     }
@@ -25,6 +26,7 @@ public class Meteor implements Serializable {
     public void setMeteorDirection(Direction meteorDirection) {
         this.meteorDirection = meteorDirection;
     }
+
     public Direction getMeteorDirection() {
         return meteorDirection;
     }
@@ -35,9 +37,9 @@ public class Meteor implements Serializable {
     }
 
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(o == null || getClass() != o.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         Meteor that = (Meteor) o;
         return meteorDirection == that.meteorDirection && meteorSize == that.meteorSize;
     }

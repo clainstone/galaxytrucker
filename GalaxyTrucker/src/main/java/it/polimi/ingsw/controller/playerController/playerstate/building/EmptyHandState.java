@@ -33,12 +33,31 @@ import java.util.NoSuchElementException;
  * removing or rotating components.
  */
 public class EmptyHandState extends PlayerState {
-
+    /**
+     * Class constructor that also checks if the player is online.
+     * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
+     * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
+     *
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
+     */
     public EmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes PlayerState's default commands,
+     * it also adds the DC command (DrawCoveredCard command), DU command (DrawUncoveredCard command),
+     * PR command (PlaceRocket command), RM command (RemoveComponent command) and the RT command (RotateComponent command).
+     *
+     * if the game's level is 2 it then adds the T command (StartNewTimer command),PP command (PeekPileOfCards command)
+     */
     @Override
     protected void initializeCommands() {
 

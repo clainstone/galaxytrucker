@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Board;
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
 import org.junit.jupiter.api.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,6 +21,9 @@ public class FlightRouteTest {
         route = new FlightRoute(false);
     }
 
+    /**
+     * setStartingPos should add a single player at position 1.
+     */
     @Test
     void setStartingPos_addPlayer() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -28,12 +32,18 @@ public class FlightRouteTest {
         assertEquals(p1, names.getFirst());
     }
 
+    /**
+     * setStartingPos should throw if two players pick the same slot.
+     */
     @Test
     void setStartingPos_throwsAlreadyTakenPositionException() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 2);
         assertThrows(AlreadyTakenPositionException.class, () -> route.setStartingPos(p2, 2));
     }
 
+    /**
+     * getPlayersOrderNicknameList should return all names in order.
+     */
     @Test
     void getPlayersOrderNicknameList() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -44,6 +54,9 @@ public class FlightRouteTest {
         assertEquals(List.of(p1, p2, p3, p4), names);
     }
 
+    /**
+     * addPlayerPos with positive steps should move a player forward.
+     */
     @Test
     void addPlayerPos_positiveSteps_movesPlayerForwardCorrectly() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -57,6 +70,9 @@ public class FlightRouteTest {
 
     }
 
+    /**
+     * addPlayerPos with negative steps should move a player backward.
+     */
     @Test
     void addPlayerPos_negativeSteps_movesPlayerBackwardCorrectly() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -67,8 +83,11 @@ public class FlightRouteTest {
         assertEquals(2, route.getPlayerPosition(p2));
     }
 
+    /**
+     * addPlayerPos should wrap around when steps exceed maxPos.
+     */
     @Test
-    void addPlayerPos_wrapsAroundBeyondMaxPos_movesCorrectly() throws AlreadyTakenPositionException {
+    void addPlayerPos_MaxPosTest() throws AlreadyTakenPositionException {
         route = new FlightRoute(false);
         route.setStartingPos(p1, 1);
         int max = route.getMaxPos();
@@ -76,8 +95,11 @@ public class FlightRouteTest {
         assertEquals(route.getFirstStartingPos() + max + 2, route.getPlayerActualPosition(p1));
     }
 
+    /**
+     * addPlayerPos should skip over occupied slots.
+     */
     @Test
-    void addPlayerPos_withCollision_skipsOccupiedSlots() throws AlreadyTakenPositionException {
+    void addPlayerPos_skipsOccupiedSlots() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
         route.setStartingPos(p2, 2);
         route.addPlayerPos(p2, 4);
@@ -85,6 +107,9 @@ public class FlightRouteTest {
         assertEquals(1, route.getPlayerActualPosition(p1));
     }
 
+    /**
+     * checkDoubled should return false if no one has lapped the player.
+     */
     @Test
     void checkDoubled_noDouble() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -92,6 +117,9 @@ public class FlightRouteTest {
         assertFalse(route.checkDoubled(p2));
     }
 
+    /**
+     * checkDoubled should return true when a player is lapped.
+     */
     @Test
     void checkDoubled_double() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -101,6 +129,9 @@ public class FlightRouteTest {
         assertTrue(route.checkDoubled(p2));
     }
 
+    /**
+     * getPlayerPosition should report the correctly position.
+     */
     @Test
     void getPlayerPosition_test() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -109,6 +140,9 @@ public class FlightRouteTest {
         assertEquals(2, route.getPlayerPosition(p2));
     }
 
+    /**
+     * getPlayerActualPosition should return the raw slot coordinate.
+     */
     @Test
     void getPlayerActualPosition_test() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -117,6 +151,9 @@ public class FlightRouteTest {
         assertEquals(-3, route.getPlayerActualPosition(p2));
     }
 
+    /**
+     * removePlayer should drop a player from the route list.
+     */
     @Test
     void removePlayer_test() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -126,6 +163,9 @@ public class FlightRouteTest {
         assertTrue(route.getPlayersOrderNicknameList().contains(p2));
     }
 
+    /**
+     * After removal, getPlayerPosition for removed player returns zero.
+     */
     @Test
     void removePlayer_GetPlayerPosition() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -133,6 +173,9 @@ public class FlightRouteTest {
         assertEquals(0, route.getPlayerPosition(p1));
     }
 
+    /**
+     * clone should produce an independent copy.
+     */
     @Test
     void clone_test() throws AlreadyTakenPositionException {
         route.setStartingPos(p1, 1);
@@ -141,8 +184,42 @@ public class FlightRouteTest {
         assertEquals(0, cloned.getPlayerActualPosition(p1));
     }
 
+    /**
+     * getPlayerPosition for unknown nick returns zero.
+     */
     @Test
     void getPlayerPosition_unknownPlayer_returnsZero() {
         assertEquals(0, route.getPlayerPosition("Unknown"));
+    }
+
+    /**
+     * getThirdStartingPos should return -5 for a standard route.
+     */
+    @Test
+    void getThirdAndFourthStartingPos() {
+        assertEquals(-5, route.getThirdStartingPos());
+        assertEquals(-6, route.getFourthStartingPos());
+    }
+
+    /**
+     * getPlayersOrderList returns a copy—mutating it does not change the route.
+     */
+    @Test
+    void getPlayersOrderList_defensiveCopy() throws AlreadyTakenPositionException {
+        route.setStartingPos(p1, 1);
+        ArrayList<LightPlayer> copy = route.getPlayersOrderList();
+        copy.clear();
+        assertEquals(1, route.getPlayersOrderNicknameList().size());
+    }
+
+    /**
+     * addPlayerPos on empty route should not throw and should log error.
+     */
+    @Test
+    void addPlayerPos_onEmpty_doesNothing() {
+        FlightRoute empty = new FlightRoute(false);
+        assertTrue(empty.getPlayersOrderNicknameList().isEmpty());
+        empty.addPlayerPos("nobody", 5);
+        assertTrue(empty.getPlayersOrderNicknameList().isEmpty());
     }
 }

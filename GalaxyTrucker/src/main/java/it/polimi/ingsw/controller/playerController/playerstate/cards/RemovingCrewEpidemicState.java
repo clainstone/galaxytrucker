@@ -25,7 +25,14 @@ import java.util.stream.Collectors;
  */
 public class RemovingCrewEpidemicState extends PlayerState {
     private ArrayList<Cabin> nonEmptyConnectedCabins;
-
+    /**
+     * Class constructor that also checks if the player is online, it also checks if there are Cabins where CrewMembers can be removed, if not then an Error Message is sent.
+     *
+     * @param game                     the current {@link Game} being played
+     * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
+     * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
+     *
+     */
     public RemovingCrewEpidemicState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
          nonEmptyConnectedCabins = getPlayer().getShip().getCommunicatingCabins().stream().filter((el)->!el.isEmpty()).collect(Collectors.toCollection(ArrayList::new)
@@ -36,6 +43,9 @@ public class RemovingCrewEpidemicState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+    /**
+     * initializes Playerstate's default commands and adds the RM command (RemoveCrewmMember).
+     */
     @Override
     protected void initializeCommands() {
 
@@ -43,10 +53,13 @@ public class RemovingCrewEpidemicState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove crew member"), this::removeCrewMemberCommand);
     }
 
+    /**
+     * if the players is not online or is crashed the state automatically removes a creaw member from every interconnected cabin.
+     */
     @Override
     protected void automaticAction() {
 
-        //Removes a crew member from every interconnected cabin.
+
         for(Cabin cabin : nonEmptyConnectedCabins) {
             Coordinates coordinates = cabin.getCoordinates();
             try {
