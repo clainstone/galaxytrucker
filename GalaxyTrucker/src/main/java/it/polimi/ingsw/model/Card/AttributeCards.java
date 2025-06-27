@@ -80,18 +80,7 @@ public abstract class AttributeCards extends Card {
      */
     @Override
     public String toString() {
-        return "Card{" +
-                "id='" + getUniqueID() + '\'' +
-                ", name='" + getName() + '\'' +
-                ", level='" + getLevel() + '\'' +
-                ", trial=" + isTrialRunCard() +
-                ", lostDays=" + lostDays +
-                ", gainedCredits=" + gainedCredits +
-                ", lostCrewMembers=" + lostCrewMembers +
-                ", requiredCannonStrength=" + requiredCannonStrength +
-                ", requireCrewMembers=" + requiredCrewMembers +
-                ", lostGoods=" + lostGoods +
-                '}';
+        return "Card{" + "id='" + getUniqueID() + '\'' + ", name='" + getName() + '\'' + ", level='" + getLevel() + '\'' + ", trial=" + isTrialRunCard() + ", lostDays=" + lostDays + ", gainedCredits=" + gainedCredits + ", lostCrewMembers=" + lostCrewMembers + ", requiredCannonStrength=" + requiredCannonStrength + ", requireCrewMembers=" + requiredCrewMembers + ", lostGoods=" + lostGoods + '}';
     }
 
     abstract public void accept(CardVisitor visitor);
