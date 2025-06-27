@@ -80,13 +80,5 @@ public class CardVisitor {
     }
 
     public void visit(SabotageCard card) {
-
     }
-
-
-
-
-
-
-
 }
