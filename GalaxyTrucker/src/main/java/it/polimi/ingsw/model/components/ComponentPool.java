@@ -45,6 +45,9 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         createComponents();
     }
 
+    /**
+     * Empty class constructor
+     */
     public ComponentPool() {
     }
 

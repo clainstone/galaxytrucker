@@ -21,6 +21,14 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
     private int currentCharge;
     private final static Logger logger = LogManager.getLogger(Battery.class);
 
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     * @param maxCharge max charge of the battery
+     */
     public Battery(Side north, Side south, Side east, Side west, int maxCharge) {
         super(north, south, east, west);
         this.maxCharge = maxCharge;
@@ -28,6 +36,9 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
         this.setLoadType(LoadType.BATTERY);
     }
 
+    /**
+     * empty Class constructor
+     */
     public Battery() {
     }
 
@@ -108,7 +119,10 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
     public void reset() {
         currentCharge = 0;
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);

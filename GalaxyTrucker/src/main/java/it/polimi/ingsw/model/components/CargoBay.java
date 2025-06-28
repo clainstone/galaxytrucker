@@ -36,6 +36,14 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
     public CargoBay() {
     }
 
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     * @param capacity capacity of the cargo to hold goods
+     */
     public CargoBay(Side north, Side south, Side east, Side west, CargoHoldType type, int capacity) {
         super(north, south, east, west);
         this.type = type;
@@ -63,7 +71,10 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         return this.capacity;
     }
 
-
+    /**
+     * setter of the cargo's capacity
+     * @param capacity
+     */
     public void setCapacity(Integer capacity) {
         this.capacity = capacity;
     }
@@ -75,22 +86,43 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
 
     }
 
+    /**
+     * getter of Cargo Hold type
+     * @return type
+     */
     public CargoHoldType getCargoHoldType() {
         return type;
     }
 
+    /**
+     * setter of the Cargo Hold Type
+     * @param type
+     */
     public void setCargoHoldType(CargoHoldType type) {
         this.type = type;
     }
 
+    /**
+     * setter of Goods
+     * @return goods
+     */
     public ArrayList<Goods> getGoods() {
         return this.goods;
     }
 
+    /**
+     * this method checks if the cargo contains goods or not
+     * @param good
+     * @return goods.contains(good) true if it does, false if it doesn't
+     */
     public boolean containsGoods(Goods good) {
         return goods.contains(good);
     }
 
+    /**
+     * setter of Goods
+     * @param goods
+     */
     public void setGoods(ArrayList<Goods> goods) {
         this.goods = new ArrayList<>(goods);
     }
@@ -114,7 +146,12 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         return goods.remove(index);
     }
 
-
+    /**
+     * getter of gooods
+     * @param index
+     * @return good
+     * @throws IndexOutOfBoundsException
+     */
     public Goods getGood(int index) throws IndexOutOfBoundsException {
         return goods.get(index);
     }
@@ -130,7 +167,10 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         if (!goods.contains(good)) throw new RuntimeException("Goods not found");
         goods.remove(good);
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);

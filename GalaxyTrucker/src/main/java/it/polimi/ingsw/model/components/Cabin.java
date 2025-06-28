@@ -36,7 +36,14 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
      */
     public Cabin() {
     }
-
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     * @param isStarter check if the cabin is the one on the 7 7 coordinates
+     */
     public Cabin(Side north, Side south, Side east, Side west, boolean isStarter) {
         super(north, south, east, west);
         this.isStarter = isStarter;
@@ -139,7 +146,10 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
         if (crewMembers == null) return true;
         return crewMembers.isEmpty();
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
@@ -155,6 +165,10 @@ public class Cabin extends ShipComponent implements Serializable, DtoTransformin
         return starterColor;
     }
 
+    /**
+     * setter of the starter rocket color
+     * @param starterColor
+     */
     public void setStarterColor(RocketColor starterColor) {
         this.starterColor = starterColor;
     }

@@ -49,6 +49,13 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
     public ShipComponent() {
         rotationAngle = 0;
     }
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     */
     public ShipComponent(Side north, Side south, Side east, Side west) {
         this.north = north;
         this.south = south;
@@ -211,7 +218,10 @@ public abstract class ShipComponent implements Serializable, DtoTransformingClon
                 throw new IllegalArgumentException("Rotation direction invalid");
         }
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     public abstract void accept(PrintVisitor printVisitor);
 
     @Override

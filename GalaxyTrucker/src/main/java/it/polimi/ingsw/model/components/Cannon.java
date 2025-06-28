@@ -29,6 +29,10 @@ public class Cannon extends ShipComponent implements Serializable, DtoTransformi
         this.isDouble = isDouble;
         this.setLoadType(LoadType.CANNON);
     }
+
+    /**
+     * Empty class constructor
+     */
     public Cannon(){}
 
     @Override
@@ -77,7 +81,10 @@ public class Cannon extends ShipComponent implements Serializable, DtoTransformi
     public boolean isDouble() {
         return this.isDouble;
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
