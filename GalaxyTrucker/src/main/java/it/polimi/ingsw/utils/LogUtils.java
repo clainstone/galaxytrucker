@@ -13,12 +13,11 @@ public class LogUtils {
      */
     private static final HashMap<EventType, String> FORMATTED_TEMPLATES = new HashMap<>();
 
-    /*
+    /**
      * Static initializer block that populates the template map with predefined formats
      * for various event types.
      */
     static{
-
         //-----Player specific templates-----
 
         FORMATTED_TEMPLATES.put(EventType.GENERIC, "%s");
@@ -103,10 +102,6 @@ public class LogUtils {
         //-----Server specific templates-----
         FORMATTED_TEMPLATES.put(EventType.SERVER_ERROR, "Error when connecting to the server, try again");
         FORMATTED_TEMPLATES.put(EventType.SERVER_OFFLINE, "Server is offline, try again");
-
-
-
-
     }
 
     /**
