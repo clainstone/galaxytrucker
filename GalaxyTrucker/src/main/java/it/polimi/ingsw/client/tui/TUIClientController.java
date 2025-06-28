@@ -240,7 +240,7 @@ public class TUIClientController implements ClientController {
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
      *
-     * @param command a string containing user input
+     * @param command the user input
      */
     private void connect(String command) throws IOException {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
@@ -267,7 +267,7 @@ public class TUIClientController implements ClientController {
      * This method attempts to re-establish a connection by invoking the {@code reconnect} method of the
      * associated {@code PlayerView} instance. When a player reconnects to the server must indicate his name.
      *
-     * @param command a string containing user input
+     * @param command the user input
      */
     private void reconnect(String command) {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
