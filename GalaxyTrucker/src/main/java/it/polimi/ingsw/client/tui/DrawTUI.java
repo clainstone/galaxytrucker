@@ -395,52 +395,39 @@ public class DrawTUI {
         }
     }
 
-    String printPlayers(String attributes) {
-        if (LocalModel.getInstance().getGame() != null) {
-            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
-            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
-            StringBuilder builder = new StringBuilder();
-            for (Player player : players) {
-                builder.append(player.getNickname()).append(TAB);
-
-
-                if (player.getRocketColor() != null) {
-                    builder.append(printRocket(player.getRocketColor()));
-                } else {
-                    builder.append(CROSS_MARK);
-                }
-                //Mark to indicate what the nickname of the player who started this client is.
-                if (player.getNickname().equals(TUIClientController.getInstance().getNickname()))
-                    builder.append(TAB).append("<-");
-                builder.append(NEWLINE);
-            }
-            return builder.toString();
-        } else return drawErrorMessage("Can't execute this, game didn't start yet");
-    }
 
     /**
      * Creates a visual representation (in text form) of a list of the current {@link it.polimi.ingsw.model.Game.Game}'s players, their rockets and their credits.
      *
      * @param attributes not used
      * @return a singular <code>String</code>, with the player list as desired
+     * @author Alessandro Palliccia
      * @author Daniele Panza
      */
-    String printPlayersAndCredits(String attributes) {
+    String printPlayers(String attributes) {
         if (LocalModel.getInstance().getGame() != null) {
             try {
-                StringBuilder output = new StringBuilder();
-                ArrayList<String> content = transformStringToArray(printPlayers(null));
                 ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
                 players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+                StringBuilder builder = new StringBuilder();
+                for (Player player : players) {
+                    builder.append(player.getNickname()).append(TAB);
 
-                for (int i = 0; i < content.size(); i++) {
-                    output.append(content.get(i));
-                    output.append(SPACE + SPACE);
-                    output.append("Cosmic Credits: ").append(getPlayerCredits(players.get(i).getNickname()));
-                    output.append(NEWLINE);
+                    if (player.getRocketColor() != null) {
+                        builder.append(printRocket(player.getRocketColor()));
+                    } else {
+                        builder.append(CROSS_MARK);
+                    }
+
+                    //Mark to indicate what the nickname of the player who started this client is.
+                    if (player.getNickname().equals(TUIClientController.getInstance().getNickname()))
+                        builder.append(TAB).append("<-");
+
+                    builder.append(SPACE + SPACE);
+                    builder.append("Cosmic Credits: ").append(player.getCredits());
+                    builder.append(NEWLINE);
                 }
-
-                return output.toString();
+                return builder.toString();
             } catch (Exception e) {
                 e.printStackTrace();
                 throw new RuntimeException("Error in printing players and credits");
@@ -3560,13 +3547,14 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      */
     private int getPlayerCredits(String playerName) {
         try {
-            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
 
             if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
             }
 
-            for (Player player : activePlayers) {
+            for (Player player : players) {
                 if (player.getNickname().equals(playerName)) {
                     return player.getCredits();
                 }
@@ -3578,7 +3566,6 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         }
     }
 
-
     /**
      * Looks for the specified {@link Player}'s ship's engine power, and returns it.
      * If the <code>attributes</code> argument is empty or null, it returns the credits of the <code>Player</code> who called this method.
@@ -3589,13 +3576,14 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      */
     private double getPlayerEnginePower(String playerName) {
         try {
-            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
 
             if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
             }
 
-            for (Player player : activePlayers) {
+            for (Player player : players) {
                 if (player.getNickname().equals(playerName)) {
                     return player.getShip().getShipGrid().getEnginePower();
                 }
@@ -3618,13 +3606,14 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
      */
     private double getPlayerFirePower(String playerName) {
         try {
-            ArrayList<Player> activePlayers = LocalModel.getInstance().getGame().getActivePlayerList();
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
 
             if (playerName == null || playerName.isEmpty()) {
                 playerName = TUIClientController.getInstance().getNickname();
             }
 
-            for (Player player : activePlayers) {
+            for (Player player : players) {
                 if (player.getNickname().equals(playerName)) {
                     return player.getShip().getShipGrid().getFirePower();
                 }

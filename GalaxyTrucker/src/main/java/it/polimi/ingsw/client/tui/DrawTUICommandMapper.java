@@ -69,7 +69,7 @@ public class DrawTUICommandMapper {
 
     private void mapCommands(){
 
-        grantCommand(CommandName.PLAYERS, drawTUI::printPlayersAndCredits);
+        grantCommand(CommandName.PLAYERS, drawTUI::printPlayers);
         grantCommand(CommandName.UN, drawTUI::printUncoveredTiles);
         grantCommand(CommandName.BOARD, drawTUI::printComplexFlightBoard);
         grantCommand(CommandName.SHIP, drawTUI::printShipAndInfo);
