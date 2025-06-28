@@ -40,7 +40,7 @@ public class MovingGoodsState extends PlayerState {
 
     /**
      * initializes connections command, the early land command, then the set (PlaceCommodity command), RM (removeCommodity command),
-     * MV (moveCommodity command) and S (stopMovingGoodsCommand) are added to the available commands.
+     * MV (moveCommodity command) and STOP (stopMovingGoodsCommand) are added to the available commands.
      */
     @Override
     protected void initializeCommands() {
@@ -52,7 +52,7 @@ public class MovingGoodsState extends PlayerState {
                 "remove a good from you ship"), this::removeCommodityCommand);
         initializeCommand(new CommandDefinition(CommandName.MOVE, "<index_on_cargo_bay> <xStart> <yStart> <xEnd> <yEnd>",
                 "move a good"), this::moveCommodityCommand);
-        initializeCommand(new CommandDefinition(CommandName.START, "",
+        initializeCommand(new CommandDefinition(CommandName.STOP, "",
                 "stop moving"), this::stopMovingGoodsCommand);
     }
 

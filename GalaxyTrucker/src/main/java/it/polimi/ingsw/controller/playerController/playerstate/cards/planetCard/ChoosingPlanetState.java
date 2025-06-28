@@ -41,14 +41,14 @@ public class ChoosingPlanetState extends PlayerState {
     }
 
     /**
-     * initializes the connections command and the early land command, then the CH (ChoosePlanetCommand) and the S (StopChoosingPlanetCommand).
+     * initializes the connections command and the early land command, then the CH (ChoosePlanetCommand) and the STOP (StopChoosingPlanetCommand).
      */
     @Override
     protected void initializeCommands() {
 
         super.initializeCommands();
         initializeCommand(new CommandDefinition(CommandName.CHOOSE, "<index>", "choose a planet"), this::choosePlanetCommand);
-        initializeCommand(new CommandDefinition(CommandName.START, "", "stop choosing"), this::stopChoosingPlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.STOP, "", "stop choosing"), this::stopChoosingPlanetCommand);
     }
 
     /**
