@@ -107,7 +107,6 @@ public class ItemPane extends StackPane {
         imageView.setCache(true);
         imageView.fitWidthProperty().bind(this.widthProperty().multiply(ITEM_SCALING));
         imageView.fitHeightProperty().bind(this.heightProperty().multiply(ITEM_SCALING));
-        imageView.setStyle("-fx-border-width: 3; -fx-border-color: green");
         this.getChildren().add(imageView);
     }
 

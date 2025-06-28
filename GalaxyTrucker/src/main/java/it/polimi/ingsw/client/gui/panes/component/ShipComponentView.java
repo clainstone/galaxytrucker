@@ -116,7 +116,6 @@ public abstract class ShipComponentView extends StackPane {
             pane.minHeightProperty().bind(gridPane.heightProperty().divide(2));
             pane.maxWidthProperty().bind(gridPane.widthProperty().divide(2));
             pane.maxHeightProperty().bind(gridPane.heightProperty().divide(2));
-            pane.setStyle("-fx-border-color: green; -fx-border-width: 2px");
         }
         setupGridConstraints();
         gridPane.setHgap(0);

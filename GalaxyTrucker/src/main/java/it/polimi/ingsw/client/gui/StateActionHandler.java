@@ -74,6 +74,7 @@ public class StateActionHandler {
         onStateEnterActions.put(PlayerStateName.REMOVING_CREW_EPIDEMIC, this::removingCrewEnter);
         onStateEnterActions.put(PlayerStateName.REMOVING_GOODS, this::removingGoodsEnter);
         onStateEnterActions.put(PlayerStateName.ROLL_DICE, this::rollDiceEnter);
+        onStateEnterActions.put(PlayerStateName.TURN_CARD, this::drawCardEnter);
 
 
     }
@@ -166,8 +167,7 @@ public class StateActionHandler {
 
     private void flyingShipFixEnter(){
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
-        StageManager.getInstance().showShipButton(ButtonType.STOP);
-        StageManager.getInstance().activateDeleteClickActions();
+        StageManager.getInstance().activateChooseClickActions();
     }
 
     private void removingBatteriesEnter(){
@@ -188,6 +188,10 @@ public class StateActionHandler {
     private void rollDiceEnter() {
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
         StageManager.getInstance().showShipButton(ButtonType.ROLL_DICE);
+    }
+
+    private void drawCardEnter(){
+        StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
     }
 
 

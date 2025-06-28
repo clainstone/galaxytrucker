@@ -48,8 +48,12 @@ public class GUIClientController implements ClientController {
         ViewModelUpdater.start(this);
         networkManager = new NetworkManager(ip, port, getInstance());
         GameViewModel.start();
-        StateActionHandler.getInstance();
+
         StageManager.getInstance().start(primaryStage);
+    }
+
+    public void activateStateActionsListener(){
+        StateActionHandler.getInstance();
     }
 
 

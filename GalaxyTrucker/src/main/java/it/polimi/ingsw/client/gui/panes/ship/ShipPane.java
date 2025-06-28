@@ -126,13 +126,13 @@ public class ShipPane extends StackPane {
         shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
         shipGridPane.minHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
         shipGridPane.maxHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-        //shipGridPane.setStyle("-fx-border-width: 4; -fx-border-color: red");
         shipGridOverlay.getChildren().add(shipGridPane);
     }
 
     private void setUpPlayerHand() {
         if (nickname.equals(GUIClientController.getInstance().getNickname())) {
             handPane = new HandPane(nickname);
+            handPane.setPickOnBounds(false);
             StackPane.setAlignment(handPane, Pos.TOP_LEFT);
 
             handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
@@ -143,9 +143,6 @@ public class ShipPane extends StackPane {
 
             handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
             handPane.setTranslateX(0);
-
-            handPane.setStyle("-fx-border-width: 2; -fx-border-color: green;");
-
             this.getChildren().add(handPane);
         }
     }
@@ -160,7 +157,6 @@ public class ShipPane extends StackPane {
             buttonPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
             //buttonPane.translateXProperty().bind(buttonPane.widthProperty().multiply(-1));
             buttonPane.translateYProperty().bind(this.heightProperty().subtract(buttonPane.heightProperty()).divide(2));
-            buttonPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
 
             this.getChildren().add(buttonPane);
         }
@@ -188,7 +184,6 @@ public class ShipPane extends StackPane {
             gameInfoPane.minHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
             gameInfoPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
             gameInfoPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
-            gameInfoPane.setStyle("-fx-border-width: 2; -fx-border-color: red;");
             this.getChildren().add(gameInfoPane);
         }
     }
@@ -260,6 +255,11 @@ public class ShipPane extends StackPane {
     public void activateRemoveGoodsActions(){
         setUpCleanUpClick();
         shipGridPane.activateRemoveGoodsActions();
+    }
+
+    public void activateChooseClickActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateChooseClickActions();
     }
 
 

@@ -53,15 +53,13 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         imageView.setScaleY(2.8);
         imageView.fitWidthProperty().bind(this.widthProperty());
         imageView.fitHeightProperty().bind(this.heightProperty());
+        imageView.setMouseTransparent(true);
         this.getChildren().add(imageView);
         componentPane = new ComponentPane(null);
         componentPane.minWidthProperty().bind(this.widthProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_WIDTH));
         componentPane.maxWidthProperty().bind(this.widthProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_WIDTH));
         componentPane.minHeightProperty().bind(this.heightProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_HEIGHT));
         componentPane.maxHeightProperty().bind(this.heightProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_HEIGHT));
-
-        componentPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
-
         initialize();
         setupBindings();
         setCopyAndPut(componentPane);

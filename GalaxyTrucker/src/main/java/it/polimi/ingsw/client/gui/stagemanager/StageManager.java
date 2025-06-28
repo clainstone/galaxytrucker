@@ -11,6 +11,7 @@ import it.polimi.ingsw.client.gui.panes.ship.ButtonType;
 import it.polimi.ingsw.client.gui.panes.ship.ShipPane;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.model.Card.Direction;
+import javafx.animation.Animation;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
@@ -47,6 +48,7 @@ public class StageManager {
     private HashMap<StageNames, HashMap<Direction, StageNames>> stagePositions;
     private boolean changing = false;
     private EventHandler<MouseEvent> mouseHandler;
+    private ParallelTransition currentTransition = new ParallelTransition();
 
 
     private StageManager() {
@@ -290,7 +292,7 @@ public class StageManager {
      * @param direction the direction in which the current pane should move during the transition
      */
     public void showStage(StageNames nextStage, Direction direction) {
-        if (currentStageName != nextStage) {
+        if (currentStageName != nextStage && currentTransition!=null && !(currentTransition.getStatus() == Animation.Status.RUNNING)) {
             Node nextPane = stages.get(nextStage);
             nextPane.setVisible(true);
             if (nextPane != null) {
@@ -308,10 +310,10 @@ public class StageManager {
                 }
                 TranslateTransition leavingTransition = translateTransition(currentPane, direction, true);
                 TranslateTransition arrivingTransition = translateTransition(nextPane, direction, false);
-                ParallelTransition parallelTransition = new ParallelTransition(leavingTransition, arrivingTransition);
-                parallelTransition.setCycleCount(1);
-                parallelTransition.setAutoReverse(false);
-                parallelTransition.setOnFinished(event -> {
+                currentTransition = new ParallelTransition(leavingTransition, arrivingTransition);
+                currentTransition.setCycleCount(1);
+                currentTransition.setAutoReverse(false);
+                currentTransition.setOnFinished(event -> {
                     //rootContainer.getChildren().remove(leavingTransition.getNode());
                     leavingTransition.getNode().setVisible(false);
                     currentStageName = nextStage;
@@ -319,7 +321,7 @@ public class StageManager {
                     createMousePositionListeners();
                 });
                 resetMousePositionListeners();
-                parallelTransition.play();
+                currentTransition.play();
             } else {
                 throw new IllegalArgumentException("Stage (Pane) not found for name: " + nextStage);
             }
@@ -547,6 +549,13 @@ public class StageManager {
         if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.activateRemoveGoodsActions();
+        }
+    }
+
+    public void activateChooseClickActions(){
+        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+            ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
+            shipPane.activateChooseClickActions();
         }
     }
 }
