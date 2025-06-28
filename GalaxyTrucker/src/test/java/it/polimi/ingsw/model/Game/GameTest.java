@@ -145,7 +145,7 @@ public class GameTest {
      */
     @Test
     void computeFinalScore_remainingGoodsCredit() throws Exception {
-        CargoBay cargoBay = new CargoBay(new Side(SideType.UNIVERSAL_CONNECTOR),new Side(SideType.UNIVERSAL_CONNECTOR),new Side(SideType.UNIVERSAL_CONNECTOR),new Side(SideType.UNIVERSAL_CONNECTOR), CargoHoldType.NORMAL, 2);
+        CargoBay cargoBay = new CargoBay(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), CargoHoldType.NORMAL, 2);
         cargoBay.setCanBePutBack(true);
         cargoBay.setIsSoldered(false);
         cargoBay.setCoordinates(new Coordinates(3, 2));

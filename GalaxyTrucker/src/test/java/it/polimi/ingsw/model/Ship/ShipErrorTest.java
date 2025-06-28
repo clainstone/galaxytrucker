@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.Ship;
 import it.polimi.ingsw.model.components.Coordinates;
 
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 

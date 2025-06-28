@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utilsTest;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
@@ -20,6 +21,7 @@ import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+
 import static org.mockito.Mockito.*;
 
 
@@ -33,9 +35,10 @@ public class TestUtils {
         mapper.registerModule(new Jdk8Module());
 
         InputStream resource = TestUtils.class.getClassLoader().getResourceAsStream(path);
-        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {});
+        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {
+        });
 
-        Ship ship = new Ship( false);
+        Ship ship = new Ship(false);
         for (int y = 0; y < jsonGrid.size(); y++) {
             for (int x = 0; x < jsonGrid.get(y).size(); x++) {
                 it.polimi.ingsw.model.components.ShipComponent component = jsonGrid.get(y).get(x);
@@ -132,20 +135,12 @@ public class TestUtils {
             throw new FileNotFoundException("File non trovato: " + path);
         }
 
-        return mapper.readValue(resource, new TypeReference<>() {});
+        return mapper.readValue(resource, new TypeReference<>() {
+        });
     }
 
     public static void populateCoveredPoolFromJson(Game game) throws Exception {
-        List<String> componentFiles = List.of(
-                "components/alienmodules.json",
-                "components/batteries.json",
-                "components/cabin.json",
-                "components/cannons.json",
-                "components/cargobay.json",
-                "components/engines.json",
-                "components/shields.json",
-                "components/structuralmodules.json"
-        );
+        List<String> componentFiles = List.of("components/alienmodules.json", "components/batteries.json", "components/cabin.json", "components/cannons.json", "components/cargobay.json", "components/engines.json", "components/shields.json", "components/structuralmodules.json");
 
         List<ShipComponent> allComponents = new ArrayList<>();
         for (String file : componentFiles) {
