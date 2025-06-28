@@ -9,7 +9,12 @@ import java.io.*;
 
 import static it.polimi.ingsw.lobby.Lobby.logger;
 
-
+/**
+ * the socket client handler is a class created from the socket server to handle multiple clients
+ * it has a references to the server and through I/O stream is able to transmit messages from the server to the client and vice versa.
+ * in case of crash or disconnection from the client the execution is directly handled here.
+ *
+ */
 public class SocketClientHandler {
     private String nickname;
     private final Server server;
@@ -20,10 +25,10 @@ public class SocketClientHandler {
     /**
      * the SocketClientHandler class handles each client, it helps the server also to synchronize each player, it gets executed directly with the runVirtualView,
      * it's executed by a thread created inside SocketServer, and it's linked with a client.
-     * @param serverSocket
-     * @param server
-     * @param reader
-     * @param writer
+     * @param serverSocket it's the socket server required that created the client handler.
+     * @param server       it's the main server, it has all the common commands shared between RMI and Socket.
+     * @param reader       it's the input stream created by the socket server and is used to read the datas sent by the Socket server
+     * @param writer       it's the output stream created by the socket server and serves to send the datas to the client.
      */
     public SocketClientHandler(VIrtualServerSocket serverSocket, Server server, ObjectInputStream reader, ObjectOutputStream writer){
         this.reader = reader;
@@ -35,7 +40,8 @@ public class SocketClientHandler {
     /**
      * the runVirtualView Method waits for a command sent by the client linked, if the command si CONN then it updates the PlayersMap, synchronized with the SocketServer,
      * then the command will be sent to the server for the execution, after that it stays on listen for new commands, if the command is DIS then it just disconnects, if otherwise then the
-     * command will be sent to the server again
+     * command will be sent to the server again.
+     *
      * @throws IOException
      */
     public void runVirtualView() throws IOException {
@@ -88,12 +94,14 @@ public class SocketClientHandler {
             }
         }
     }
+
+    /**
+     * Sends a command to the controller associated with the client that crashed to notify it that.
+     * For example, if a player crashes when he is participating in an active game, the controller activates
+     * the "automatic mode" for that player.
+     */
     public void handleCrash() {
-        /*
-         * Sends a command to the controller associated with the client that crashed to notify it that.
-         * For example, if a player crashes when he is participating in an active game, the controller activates
-         * the "automatic mode" for that player.
-         */
+
         InputCommand inputCommand = new InputCommand();
         inputCommand.setSender(nickname);
         inputCommand.setCommand(CommandName.DIS);
@@ -104,12 +112,10 @@ public class SocketClientHandler {
         }
     }
 
-    public void SendCommandToServer(InputCommand command) throws IOException {
-        server.executeRMICommand(command);
-    }
 
     /**
-     * this method sends the MessageBean to the client linked with this istance and it will be processed by the client to update its model
+     * this method sends the MessageBean to the client linked with this instance, and it will be processed by the client to update its model.
+     *
      * @param messageBean
      * @throws IOException
      */

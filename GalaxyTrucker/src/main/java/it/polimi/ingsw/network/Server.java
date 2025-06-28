@@ -49,7 +49,12 @@ public class Server {
     private LobbyController lobbyController;
     private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
-
+    /**
+     * class server constructor, it setups the RMI server and the Socket Server, it's based on the player's decision
+     * which one to use.
+     *
+     * @throws IOException
+     */
     public Server() throws IOException {
         initializeCollections();
         initializeLobbyController();
@@ -63,12 +68,21 @@ public class Server {
         Server server = new Server();
     }
 
+    /**
+     * initializes the maps who associate players with controller and
+     * the list of disconnected players.
+     */
     private void initializeCollections() {
         controllerToPlayers = new ConcurrentHashMap<>();
         playerToControllers = new ConcurrentHashMap<>();
         disconnectedPlayers = new CopyOnWriteArrayList<>();
     }
 
+    /**
+     * it sets up the Socket server and make it run.
+     *
+     * @throws IOException
+     */
     private void setupSOCKETServer() throws IOException {
         int net = 2;
         socketServer = new SocketServer(this, REGISTRY_PORT + 1);
@@ -80,6 +94,10 @@ public class Server {
         return socketServer;
     }
 
+    /**
+     * it creates the RMI server and its Local commands.
+     *
+     */
     private void setupRMIServer() {
         try {
             int net = 1;
@@ -94,6 +112,10 @@ public class Server {
         }
     }
 
+    /**
+     * initializes lobby controller, which manages the lobbies present in the game.
+     *
+     */
     private void initializeLobbyController() {
         lobbyController = new LobbyController(this);
     }
