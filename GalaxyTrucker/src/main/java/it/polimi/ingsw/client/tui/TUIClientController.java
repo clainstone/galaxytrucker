@@ -119,9 +119,9 @@ public class TUIClientController implements ClientController {
         initializeLocalCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"), this::executeDrawCommand);
         initializeLocalCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"), this::executeDrawCommand);
+        initializeLocalCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"), this::connect);
         initializeLocalCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"), this::executeDrawCommand);
+        initializeLocalCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"), this::reconnect);
         // TODO va completata con tutti gli altri comandi di visualizzazione
     }
 
@@ -177,25 +177,12 @@ public class TUIClientController implements ClientController {
             switch (commandName) {
                 case "H" -> {
                     drawContext();
-                    break;
                 }
                 case "DIS" -> {
                     //Allow disconnect if not in initial states
                     if (!playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
                         disconnect();
                     else showError("You can't execute disconnection command now");
-                }
-                case "CONN" -> {
-                    //Allow connecting in the CHOOSE_NICKNAME state
-                    if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
-                        showError("You can't execute connection command now");
-                    else connect(attributes);
-                }
-                case "RECONN" -> {
-                    //Allow reconnecting in the CHOOSE_NICKNAME state
-                    if (!playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME))
-                        showError("You can't execute reconnection command now");
-                    else reconnect(attributes);
                 }
                 default -> {
                     try {
@@ -253,22 +240,26 @@ public class TUIClientController implements ClientController {
      * This method attempts to establish a connection by invoking the {@code connect} method
      * of the associated {@code PlayerView} instance
      *
-     * @param attributes the string containing the name of the player
+     * @param command a string containing user input
      */
-    private void connect(String attributes) throws IOException {
-        try {
+    private void connect(String command) throws IOException {
+        if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+            String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
-            if (scanner.hasNext()) {
-                nickname = scanner.next();
-                InputCommand inputCommand = createInputCommand(CommandName.CONN, "");
-                networkManager.connect(inputCommand);
-            } else {
-                showError("Enter your nickname");
+
+            try {
+                if (scanner.hasNext()) {
+                    nickname = scanner.next();
+                    InputCommand inputCommand = createInputCommand(CommandName.CONN, "");
+                    networkManager.connect(inputCommand);
+                } else {
+                    showError("Enter your nickname");
+                }
+            } catch (NotBoundException | IOException | InterruptedException e) {
+                playerStateName = PlayerStateName.CHOOSE_NICKNAME;
+                draw.showError("An error occurred connecting to RMI server");
             }
-        } catch (NotBoundException | IOException | InterruptedException e) {
-            playerStateName = PlayerStateName.CHOOSE_NICKNAME;
-            draw.showError("An error occurred connecting to RMI server");
-        }
+        } else showError("You can't execute connection command now");
     }
 
     /**
@@ -276,22 +267,26 @@ public class TUIClientController implements ClientController {
      * This method attempts to re-establish a connection by invoking the {@code reconnect} method of the
      * associated {@code PlayerView} instance. When a player reconnects to the server must indicate his name.
      *
-     * @param attributes the string containing the name of the player
+     * @param command a string containing user input
      */
-    private void reconnect(String attributes) {
-        try {
+    private void reconnect(String command) {
+        if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+            String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
-            if (scanner.hasNext()) {
-                this.nickname = scanner.next();
-                InputCommand inputCommand = createInputCommand(CommandName.RECONN, "");
-                networkManager.reconnect(inputCommand);
-            } else {
-                showError("Enter your nickname");
+
+            try {
+                if (scanner.hasNext()) {
+                    this.nickname = scanner.next();
+                    InputCommand inputCommand = createInputCommand(CommandName.RECONN, "");
+                    networkManager.reconnect(inputCommand);
+                } else {
+                    showError("Enter your nickname");
+                }
+            } catch (NotBoundException | IOException e) {
+                playerStateName = PlayerStateName.CHOOSE_NICKNAME;
+                draw.showError("An error occurred reconnecting to RMI server");
             }
-        } catch (NotBoundException | IOException e) {
-            playerStateName = PlayerStateName.CHOOSE_NICKNAME;
-            draw.showError("An error occurred reconnecting to RMI server");
-        }
+        } else showError("You can't execute reconnection command now");
     }
 
     /**
@@ -389,9 +384,9 @@ public class TUIClientController implements ClientController {
      * Allows the player to choose a network technology for the game.
      * If the PlayerStateName is not CHOOSE_NETWORK_TECHNOLOGY, an error is displayed. {@link PlayerStateName#CHOOSE_NETWORK_TECHNOLOGY}
      *
-     * @param command a string containing user input.
+     * @param command a string containing user input
      */
-    private void chooseNetworkTechnology(String command) throws IOException {
+    private void chooseNetworkTechnology(String command) {
         if (playerStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY)) {
             String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
