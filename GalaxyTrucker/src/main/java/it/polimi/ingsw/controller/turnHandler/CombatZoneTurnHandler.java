@@ -19,6 +19,9 @@ import java.util.ArrayList;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the turn during CombatZone Card
+ */
 public class CombatZoneTurnHandler extends TurnHandler {
     private static final Logger logger = LogManager.getLogger(CombatZoneTurnHandler.class);
     private int criterionIndex;
@@ -30,12 +33,22 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private int shotIndex;
     private boolean diceRolled;
 
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         criterionIndex = 0;
 
     }
 
+    /**
+     * It first updates local player references, then delegates
+     * to the appropriate handler method based on the player's current state.
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -48,6 +61,9 @@ public class CombatZoneTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * decreases criterioIndex by one and then executes the Card's logic {@link #nextCriterionLogic()}.
+     */
     @Override
     public void start() {
 

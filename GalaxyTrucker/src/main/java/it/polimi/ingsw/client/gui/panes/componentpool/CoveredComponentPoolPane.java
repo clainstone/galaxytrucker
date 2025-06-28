@@ -3,23 +3,19 @@ package it.polimi.ingsw.client.gui.panes.componentpool;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.MyDataFormats;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
-import it.polimi.ingsw.client.gui.utils.DragAndDropUtils;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.model.Card.Direction;
-import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
 import javafx.beans.property.ListProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
-import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
@@ -76,7 +72,7 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
                     componentPane.setMouseTransparent(true);
                     statusCodeListener = (observable, oldValue, newValue) -> {
                         if(newValue==StatusCode.BAD_REQUEST){
-                            componentPane.addPane(shipComponent.idProperty().get());
+                            componentPane.replacePane(shipComponent.idProperty().get());
                             componentPane.showBack();
                             componentPane.setMouseTransparent(false);
                         }
@@ -96,7 +92,7 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
                 AnimationSetter.onEnterAnimation(componentPane,scaleIn,scaleOut, ANIMATION_SCALE_FACTOR);
                 AnimationSetter.onExitAnimation(componentPane, scaleOut, scaleIn);
 
-                componentPane.addPaneNoTransition(shipComponent.idProperty().get());
+                componentPane.replacePane(shipComponent.idProperty().get());
                 components.put(shipComponent.idProperty().get(), componentPane);
                 componentPane.minWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
                 componentPane.minHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT /AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));

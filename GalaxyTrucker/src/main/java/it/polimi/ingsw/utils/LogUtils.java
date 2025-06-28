@@ -118,11 +118,15 @@ public class LogUtils {
      * @return the formatted message string based on the specified event type and arguments
      */
     public static String get(EventType eventType, Object... args ){
-        String template = FORMATTED_TEMPLATES.get(eventType);
-        if(template!=null){
-            return String.format(template, args);
+        try {
+            String template = FORMATTED_TEMPLATES.get(eventType);
+            if (template != null) {
+                return String.format(template, args);
+            }
+            return "";
+        } catch (Exception e) {
+            return "";
         }
-        else throw new RuntimeException("Message type not defined");
     }
 
 

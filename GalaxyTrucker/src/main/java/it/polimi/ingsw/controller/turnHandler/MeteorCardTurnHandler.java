@@ -29,7 +29,12 @@ public class MeteorCardTurnHandler extends TurnHandler {
     private int playersActivating;
     private boolean diceNeedToBeRolled;
     private boolean diceJustRolled;
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public MeteorCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         meteorList = new ArrayList<>();
@@ -40,6 +45,10 @@ public class MeteorCardTurnHandler extends TurnHandler {
         diceJustRolled = false;
     }
 
+    /**
+     * updates local references then if the dice is already rolled the meteorological is started, if not a new registered players is added and if
+     * registered player is also an activating player the MeteorCard logic is also started. {@link #meteorCardLogic()}
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -55,6 +64,9 @@ public class MeteorCardTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * sets the metorList and then executes the card logic.
+     */
     @Override
     public void start() {
 

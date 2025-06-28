@@ -49,7 +49,7 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
 
     public void updateTilesRegistry(ShipGrid shipGrid){
         ArrayList<ShipComponent> nonNull = shipGrid.getConfiguration().stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
-        nonNull.forEach(component -> {ComponentPoolViewModel.getInstance().updateComponent(component);});
+        nonNull.forEach(component -> {ComponentPoolViewModel.getInstance().addToCache(component);});
     }
 
     private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, ArrayList<ShipComponent> modelList){

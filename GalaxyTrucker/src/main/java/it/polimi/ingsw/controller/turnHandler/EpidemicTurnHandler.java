@@ -11,14 +11,25 @@ import it.polimi.ingsw.utils.LogUtils;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
 
+/**
+ * Handles turn during Epidemic Card
+ */
 public class EpidemicTurnHandler extends TurnHandler {
     private int choosingPlayers;
 
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public EpidemicTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * adds one more to the registeredPlayers, if the registeredPlayers is equal to the ChoosingPlayers the {@link #coreFunction()} is executed.
+     */
     @Override
     protected void handle() {
         registeredPlayers++;
@@ -27,6 +38,10 @@ public class EpidemicTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * for each active player gets a list of connectedCabins non-empty and sets the player State to {@link PlayerStateName#REMOVING_CREW_EPIDEMIC}-
+     * if there are no connectedCabins non-empty a message is sent to the player.
+     */
     @Override
     public void start() {
         MessageBean messageBean1 = new MessageBean();

@@ -5,7 +5,7 @@ import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
-import it.polimi.ingsw.client.gui.panes.rocket.RocketView;
+import it.polimi.ingsw.client.gui.panes.component.ItemPane;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.LightPlayerViewModel;
@@ -27,7 +27,8 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
 
     private final int TRIAL_MAX_POS = 18;
     private final int LEVEL_TWO_MAX_POS = 24;
-    private final HashMap<Integer, RocketPositionPane> rocketPositionPaneHashMap;
+    private final double ITEM_PANE_DIMENSION = 120.0;
+    private final HashMap<Integer, ItemPane> rocketPositionPaneHashMap;
     private final CopyOnWriteArrayList<LightPlayerViewModel> playersOrderList;
     private ListChangeListener<LightPlayerViewModel> playersOrderListListener;
     private ChangeListener<Number> playerPositionListener;
@@ -101,23 +102,23 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
     }
 
     private void createPositionPane(RocketPositionPanePosition positionPanePosition) {
-        RocketPositionPane rocketPositionPane = new RocketPositionPane(positionPanePosition.getOrdinal());
-        rocketPositionPane.translateXProperty().bind(this.widthProperty().multiply(positionPanePosition.getValue_x()).subtract(rocketPositionPane.widthProperty().divide(2)));
-        rocketPositionPane.translateYProperty().bind(this.heightProperty().multiply(positionPanePosition.getValue_y()).subtract(rocketPositionPane.heightProperty().divide(2)));
-        rocketPositionPaneHashMap.put(positionPanePosition.getOrdinal(), rocketPositionPane);
+        ItemPane itemPane = new ItemPane(positionPanePosition.getOrdinal());
+        itemPane.translateXProperty().bind(this.widthProperty().multiply(positionPanePosition.getValue_x()).subtract(itemPane.widthProperty().divide(2)));
+        itemPane.translateYProperty().bind(this.heightProperty().multiply(positionPanePosition.getValue_y()).subtract(itemPane.heightProperty().divide(2)));
+        rocketPositionPaneHashMap.put(positionPanePosition.getOrdinal(), itemPane);
         if (GameViewModel.getInstance().isTrialProperty().get()) {
-            rocketPositionPane.minWidthProperty().bind(this.widthProperty().multiply(39.0 / 985));
-            rocketPositionPane.minHeightProperty().bind(this.heightProperty().multiply(39.0 / 546));
-            rocketPositionPane.maxWidthProperty().bind(this.widthProperty().multiply(39.0 / 985));
-            rocketPositionPane.maxHeightProperty().bind(this.heightProperty().multiply(39.0 / 546));
+            itemPane.minWidthProperty().bind(this.widthProperty().multiply(ITEM_PANE_DIMENSION / 985));
+            itemPane.minHeightProperty().bind(this.heightProperty().multiply(ITEM_PANE_DIMENSION / 546));
+            itemPane.maxWidthProperty().bind(this.widthProperty().multiply(ITEM_PANE_DIMENSION / 985));
+            itemPane.maxHeightProperty().bind(this.heightProperty().multiply(ITEM_PANE_DIMENSION / 546));
         } else {
-            rocketPositionPane.minWidthProperty().bind(this.widthProperty().multiply(39.0 / 1055));
-            rocketPositionPane.minHeightProperty().bind(this.heightProperty().multiply(39.0 / 639));
-            rocketPositionPane.maxWidthProperty().bind(this.widthProperty().multiply(39.0 / 1055));
-            rocketPositionPane.maxHeightProperty().bind(this.heightProperty().multiply(39.0 / 639));
+            itemPane.minWidthProperty().bind(this.widthProperty().multiply(ITEM_PANE_DIMENSION / 1055));
+            itemPane.minHeightProperty().bind(this.heightProperty().multiply(ITEM_PANE_DIMENSION / 639));
+            itemPane.maxWidthProperty().bind(this.widthProperty().multiply(ITEM_PANE_DIMENSION / 1055));
+            itemPane.maxHeightProperty().bind(this.heightProperty().multiply(ITEM_PANE_DIMENSION / 639));
         }
         //rocketPositionPane.setStyle("-fx-border-color: red;fx-border-width: 8px;fx-border-style: solid;");
-        this.getChildren().add(rocketPositionPane);
+        this.getChildren().add(itemPane);
     }
 
     private void addToObservableList(Set<LightPlayerViewModel> players) {
@@ -128,12 +129,11 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
             } else {
                 effectivePos = Math.floorMod(player.playerPositionProperty().get(), LEVEL_TWO_MAX_POS);
             }
-            RocketPositionPane rocketPositionPane = rocketPositionPaneHashMap.get(effectivePos);
+            ItemPane rocketPositionPane = rocketPositionPaneHashMap.get(effectivePos);
             if (rocketPositionPane != null) {
                 RocketColor color = LocalModel.getInstance().getGame().getPlayerByNickname(player.playerNameProperty().get()).getRocketColor();
                 if (color != null) {
-                    RocketView rocketViewToAdd = new RocketView(new RocketViewModel(color));
-                    rocketPositionPane.addRocketView(rocketViewToAdd);
+                    rocketPositionPane.replacePane(color);
                 } else
                     throw new IllegalStateException("Player " + player.playerNameProperty().get() + " has no rocket");
                 playersOrderList.add(player);
@@ -149,8 +149,8 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
                             oldPos = Math.floorMod(oldVal.intValue(), LEVEL_TWO_MAX_POS);
                             newPos = Math.floorMod(newVal.intValue(), LEVEL_TWO_MAX_POS);
                         }
-                        RocketView rocketToMove = rocketPositionPaneHashMap.get(oldPos).removeRocket();
-                        rocketPositionPaneHashMap.get(newPos).addRocketView(rocketToMove);
+                        rocketPositionPaneHashMap.get(oldPos).clear();
+                        rocketPositionPaneHashMap.get(newPos).replacePane(color);
                     }
                 };
                 player.playerPositionProperty().addListener(playerPositionListener);
@@ -168,9 +168,9 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
             } else {
                 effectivePos = Math.floorMod(player.playerPositionProperty().get(), LEVEL_TWO_MAX_POS);
             }
-            RocketPositionPane rocketPositionPane = rocketPositionPaneHashMap.get(effectivePos);
+            ItemPane rocketPositionPane = rocketPositionPaneHashMap.get(effectivePos);
             if (rocketPositionPane != null) {
-                rocketPositionPane.removeRocket();
+                rocketPositionPane.clear();
             }
             player.playerPositionProperty().removeListener(playerPositionListener);
             playersOrderList.remove(player);
@@ -178,11 +178,11 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
     }
 
     public void activateRocketPositionSelection(){
-        for(RocketPositionPane rocketPositionPane : rocketPositionPaneHashMap.values()){
-            int ordinal = rocketPositionPane.getOrdinal()+1;
+        for(ItemPane itemPane : rocketPositionPaneHashMap.values()){
+            int ordinal = itemPane.getIndex()+1;
             if(startingPos.containsKey(ordinal)){
                 String pos = startingPos.get(ordinal);
-                rocketPositionPane.setOnMouseClicked(e->{
+                itemPane.setOnMouseClicked(e->{
                     Request request = new Request();
                     CommandGenerator.getInstance().placeRocketCommand(request, pos);
                     e.consume();
@@ -192,8 +192,8 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
     }
 
     public void resetRocketPositionSelection(){
-        for(RocketPositionPane rocketPositionPane : rocketPositionPaneHashMap.values()){
-            rocketPositionPane.setOnMouseClicked(null);
+        for(ItemPane itemPane : rocketPositionPaneHashMap.values()){
+            itemPane.setOnMouseClicked(null);
         }
     }
 }

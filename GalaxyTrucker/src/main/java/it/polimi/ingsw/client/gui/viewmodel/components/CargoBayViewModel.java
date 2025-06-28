@@ -36,14 +36,13 @@ public class CargoBayViewModel extends ShipComponentViewModel {
         CargoBay cargoBayModel = (CargoBay) model;
         this.type.set(cargoBayModel.getCargoHoldType());
         this.capacity.set(cargoBayModel.getCapacity());
-        this.goods.clear();
         if (cargoBayModel.getGoods() != null) {
-            this.goods.addAll(cargoBayModel.getGoods());
+            this.goods.setAll(cargoBayModel.getGoods());
         }
     }
 
     @Override
-    public CargoBayView getView(){
+    public CargoBayView getView() {
         return new CargoBayView(this);
     }
 

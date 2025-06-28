@@ -1,6 +1,7 @@
 package it.polimi.ingsw.controller.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import it.polimi.ingsw.controller.turnHandler.AbandonedShipTurnHandler;
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.DtoStateConvertible;
@@ -90,7 +91,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         }
     }
 
-
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param planetCard card being process
+     */
     public void visit(PlanetCard planetCard) {
         this.name = planetCard.getName();
         this.level = planetCard.getLevel();
@@ -100,6 +105,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.planetList = planetCard.getPlanets();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card AbandonedShipCard processed
+     */
     public void visit(AbandonedShipCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -110,6 +120,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.lostDays = card.getLostDays().get();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card abandonedStationCard processed
+     */
     public void visit(AbandonedStationCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -120,6 +135,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.goodsList = card.getGoodsList();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param combatZoneCard card being processed
+     */
     public void visit(CombatZoneCard combatZoneCard) {
         this.name = combatZoneCard.getName();
         this.level = combatZoneCard.getLevel();
@@ -135,6 +155,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.penaltyList.add(combatZoneCard.getThirdPenalty());
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card epidemicCard processed
+     */
     public void visit(EpidemicCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -142,6 +167,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.trialRunCard = card.isTrialRunCard();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card MeteorCard processed
+     */
     public void visit(MeteorCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -150,6 +180,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.meteorList = card.getMeteorsList();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card OpenSpaceCard processed
+     */
     public void visit(OpenSpaceCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -157,6 +192,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.trialRunCard = card.isTrialRunCard();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card PiratesCard processed
+     */
     public void visit(PiratesCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -168,6 +208,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.shotsList = card.getShotsList();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card slaversCard processed
+     */
     public void visit(SlaversCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -179,6 +224,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.lostCrewMembers = card.getLostCrewMembers().get();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card SmugglersCard processed
+     */
     public void visit(SmugglersCard card) {
         this.name = card.getName();
         this.level = card.getLevel();
@@ -190,6 +240,11 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
         this.lostDays = card.getLostDays().get();
     }
 
+    /**
+     * this visit method extract the attributes printed on the card.
+     *
+     * @param card StarDust card processed
+     */
     public void visit(StardustCard card) {
         this.name = card.getName();
         this.level = card.getLevel();

@@ -350,7 +350,7 @@ public class BusyHandStateTest {
         fsm = spy(new PlayerFiniteStateMachine(player, game, spyController));
         state = new BusyHandState(game, fsm, PlayerStateName.BUSY_HAND);
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.START, "");
         state.acceptMessage(cmd);
 
         verify(timerMock, times(1)).start();
@@ -371,7 +371,7 @@ public class BusyHandStateTest {
         fsm = spy(new PlayerFiniteStateMachine(player, game, spyController));
         state = new BusyHandState(game, fsm, PlayerStateName.BUSY_HAND);
 
-        InputCommand cmd = TestUtils.createInputCommand(CommandName.ST, "");
+        InputCommand cmd = TestUtils.createInputCommand(CommandName.START, "");
         state.acceptMessage(cmd);
         verify(fsm, never()).transition(any());
 

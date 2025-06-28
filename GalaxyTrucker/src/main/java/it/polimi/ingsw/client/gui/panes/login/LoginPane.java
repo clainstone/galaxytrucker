@@ -348,8 +348,9 @@ public class LoginPane extends StackPane {
 
 
     private void navigateToFlightBoard() {
-        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
         StageManager.getInstance().createOtherStages();
+        GUIClientController.getInstance().activateStateActionsListener();
+        GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
         StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
     }
 

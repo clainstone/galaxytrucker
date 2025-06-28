@@ -1,7 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
@@ -53,15 +53,13 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         imageView.setScaleY(2.8);
         imageView.fitWidthProperty().bind(this.widthProperty());
         imageView.fitHeightProperty().bind(this.heightProperty());
+        imageView.setMouseTransparent(true);
         this.getChildren().add(imageView);
         componentPane = new ComponentPane(null);
         componentPane.minWidthProperty().bind(this.widthProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_WIDTH));
         componentPane.maxWidthProperty().bind(this.widthProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_WIDTH));
         componentPane.minHeightProperty().bind(this.heightProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_HEIGHT));
         componentPane.maxHeightProperty().bind(this.heightProperty().multiply(REFERENCE_ELEMENT_WIDTH / IMAGE_HEIGHT));
-
-        componentPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
-
         initialize();
         setupBindings();
         setCopyAndPut(componentPane);
@@ -71,7 +69,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     @Override
     public void initialize() {
         if (currentTileProperty.get() != null) {
-            componentPane.addPaneNoTransition(currentTileProperty.get().idProperty().get());
+            componentPane.replacePane(currentTileProperty.get().idProperty().get());
         }
 
     }
@@ -85,7 +83,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     public void setupBindings() {
         changeListener = (obs, oldVal, newVal) -> {
             if (newVal != null) {
-                componentPane.addPane(newVal.idProperty().get());
+                componentPane.replacePane(newVal.idProperty().get());
             } else {
                 componentPane.removePane();
             }

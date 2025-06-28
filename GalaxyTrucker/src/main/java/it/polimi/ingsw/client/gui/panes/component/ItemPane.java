@@ -1,107 +1,113 @@
 package it.polimi.ingsw.client.gui.panes.component;
 
-import it.polimi.ingsw.client.gui.animation.AnimationSetter;
-import javafx.animation.FadeTransition;
-import javafx.animation.ParallelTransition;
-import javafx.scene.input.DragEvent;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.Pane;
+import it.polimi.ingsw.client.gui.panes.imageregistry.ImageRegistry;
+import it.polimi.ingsw.model.Goods.Goods;
+import it.polimi.ingsw.model.Player.RocketColor;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
-import java.util.function.Consumer;
 
 public class ItemPane extends StackPane {
 
-    private final static Logger logger = LogManager.getLogger(ItemPane.class);
     private final double ITEM_SCALING = 0.5;
-    private final int TRANSITION_DURATION = 50;
     private int rawIndex;
     private int columnIndex;
-    private int indexOnTheCard;
-    private boolean dragAndDropActive;
+    private int index;
+    private final ImageView imageView = new ImageView();
 
 
-
-
-    public ItemPane(int rawIndex, int columnIndex, int indexOnTheCard) {
+    public ItemPane(int rawIndex, int columnIndex, int index) {
         this.rawIndex = rawIndex;
         this.columnIndex = columnIndex;
-        this.indexOnTheCard = indexOnTheCard;
-        dragAndDropActive = false;
+        this.index = index;
+        setImageView();
     }
 
     public ItemPane() {
+        setImageView();
     }
 
-    public int getRawIndex() {
-        return rawIndex;
+    public ItemPane(int index){
+        this.index = index;
+        setImageView();
     }
 
-    public int getColumnIndex() {
-        return columnIndex;
+    public void replacePane(ItemPaneType itemPaneType) {
+        imageView.setVisible(true);
+        imageView.setImage(ImageRegistry.getInstance().getImage(itemPaneType));
     }
 
-    public int getIndexOnTheCard() {
-        return indexOnTheCard;
+    public void replacePane(Goods goods) {
+        imageView.setVisible(true);
+        imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(goods)));
     }
 
-    public void addPane(Pane pane) {
-        if(!this.getChildren().contains(pane)) {
-            FadeTransition fadeOut;
-            ParallelTransition parallelTransition;
-
-            this.setMouseTransparent(true);
-            this.setPickOnBounds(false);
-
-            setPaneBindings(pane);
-
-            pane.setOpacity(0);
-
-            Pane lastPane;
-
-            if (!this.getChildren().isEmpty()) lastPane = (Pane) this.getChildren().getFirst();
-            else lastPane = null;
-            this.getChildren().add(pane);
-            FadeTransition fadeIn = AnimationSetter.getFadeInTransition(pane, TRANSITION_DURATION);
-            if (lastPane != null) fadeOut = AnimationSetter.getFadeOutTransition(lastPane, TRANSITION_DURATION);
-            else fadeOut = null;
-
-            if (lastPane != null) parallelTransition = new ParallelTransition(fadeIn, fadeOut);
-            else parallelTransition = new ParallelTransition(fadeIn);
-
-            parallelTransition.setOnFinished(event -> {
-                if (lastPane != null && this.getChildren().contains(lastPane)) {
-                    lastPane.setVisible(false);
-                    this.getChildren().remove(lastPane);
-                }
-                this.setMouseTransparent(false);
-                this.setPickOnBounds(true);
-                logger.info("Size ITEMPANE: " + this.getChildren().size());
-            });
-            parallelTransition.play();
-        }
+    public void replacePane(RocketColor rocketColor){
+        imageView.setVisible(true);
+        imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(rocketColor)));
     }
 
-    public void addPaneNoTransition(Pane pane){
-        setPaneBindings(pane);
-        this.getChildren().add(pane);
+    public void setImageViewDimension(double scaling){
+        imageView.fitWidthProperty().bind(this.widthProperty().multiply(scaling));
+        imageView.fitHeightProperty().bind(this.heightProperty().multiply(scaling));
     }
 
-    public void removePane() {
-        this.getChildren().clear();
+
+    public void clear() {
+        hideAll();
     }
 
     public boolean isEmpty() {
         return this.getChildren().isEmpty();
     }
 
-    private void setPaneBindings(Pane pane){
-        pane.minWidthProperty().bind(this.widthProperty().multiply(ITEM_SCALING));
-        pane.minHeightProperty().bind(this.heightProperty().multiply(ITEM_SCALING));
-        pane.maxWidthProperty().bind(this.widthProperty().multiply(ITEM_SCALING));
-        pane.maxHeightProperty().bind(this.heightProperty().multiply(ITEM_SCALING));
+    public int getIndex() {
+        return this.index;
+    }
+
+    public void setIndex(int index) {
+        this.index = index;
+    }
+
+    private void hideAll() {
+        imageView.setVisible(false);
+    }
+
+    private ItemPaneType getItemPaneType(Goods goods) {
+        switch (goods.getColor()) {
+            case RED:
+                return ItemPaneType.RED_GOOD;
+            case BLUE:
+                return ItemPaneType.BLUE_GOOD;
+            case GREEN:
+                return ItemPaneType.GREEN_GOOD;
+            case YELLOW:
+                return ItemPaneType.YELLOW_GOOD;
+            default:
+                return null;
+        }
+    }
+
+    private ItemPaneType getItemPaneType(RocketColor rocketColor){
+        switch (rocketColor) {
+            case RED:
+                return ItemPaneType.RED_ROCKET;
+            case BLUE:
+                return ItemPaneType.BLUE_ROCKET;
+            case GREEN:
+                return ItemPaneType.GREEN_ROCKET;
+            case YELLOW:
+                return ItemPaneType.YELLOW_ROCKET;
+            default:
+                return null;
+        }
+    }
+
+    private void setImageView() {
+        imageView.setSmooth(true);
+        imageView.setCache(true);
+        imageView.fitWidthProperty().bind(this.widthProperty().multiply(ITEM_SCALING));
+        imageView.fitHeightProperty().bind(this.heightProperty().multiply(ITEM_SCALING));
+        this.getChildren().add(imageView);
     }
 
 }

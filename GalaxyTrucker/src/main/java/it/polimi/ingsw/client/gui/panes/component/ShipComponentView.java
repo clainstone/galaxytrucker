@@ -10,11 +10,12 @@ import javafx.scene.layout.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class ShipComponentView extends StackPane {
 
-    protected ConcurrentHashMap<Integer, ItemPane> components = new ConcurrentHashMap<>();
+    protected ConcurrentHashMap<Integer, ItemPane> itemPaneMap = new ConcurrentHashMap<>();
     Logger logger = LogManager.getLogger(ShipComponentView.class);
     private Image frontImage;
     private ImageView frontImageView;
@@ -61,13 +62,13 @@ public abstract class ShipComponentView extends StackPane {
     }
 
     public void setItemContainersTransparent(boolean transparent) {
-        for (Pane pane : components.values()) {
+        for (Pane pane : itemPaneMap.values()) {
             pane.setMouseTransparent(transparent);
         }
     }
 
     public ItemPane getComponent(int index) {
-        return components.get(index);
+        return itemPaneMap.get(index);
     }
 
 
@@ -76,10 +77,10 @@ public abstract class ShipComponentView extends StackPane {
     }
 
     private void createItemsPane() {
-        components.put(0, new ItemPane(0, 0, 0));
-        components.put(1, new ItemPane(0, 1, 1));
-        components.put(2, new ItemPane(1, 0, 2));
-        components.put(3, new ItemPane(1, 1, 3));
+        itemPaneMap.put(0, new ItemPane(0, 0, 0));
+        itemPaneMap.put(1, new ItemPane(0, 1, 1));
+        itemPaneMap.put(2, new ItemPane(1, 0, 2));
+        itemPaneMap.put(3, new ItemPane(1, 1, 3));
     }
 
     public void initializeComponent() {
@@ -106,16 +107,15 @@ public abstract class ShipComponentView extends StackPane {
         gridPane.maxWidthProperty().bind(this.widthProperty());
         gridPane.maxHeightProperty().bind(this.heightProperty());
 
-        gridPane.add(components.get(0), 0, 0);
-        gridPane.add(components.get(1), 1, 0);
-        gridPane.add(components.get(2), 0, 1);
-        gridPane.add(components.get(3), 1, 1);
-        for (Pane pane : components.values()) {
+        gridPane.add(itemPaneMap.get(0), 0, 0);
+        gridPane.add(itemPaneMap.get(1), 1, 0);
+        gridPane.add(itemPaneMap.get(2), 0, 1);
+        gridPane.add(itemPaneMap.get(3), 1, 1);
+        for (Pane pane : itemPaneMap.values()) {
             pane.minWidthProperty().bind(gridPane.widthProperty().divide(2));
             pane.minHeightProperty().bind(gridPane.heightProperty().divide(2));
             pane.maxWidthProperty().bind(gridPane.widthProperty().divide(2));
             pane.maxHeightProperty().bind(gridPane.heightProperty().divide(2));
-            pane.setStyle("-fx-border-color: green; -fx-border-width: 2px");
         }
         setupGridConstraints();
         gridPane.setHgap(0);
@@ -165,5 +165,7 @@ public abstract class ShipComponentView extends StackPane {
         }
     }
 
-
+    public ArrayList<ItemPane> getItemPanes(){
+       return new ArrayList<>(itemPaneMap.values());
+    }
 }

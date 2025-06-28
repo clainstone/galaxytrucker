@@ -23,11 +23,23 @@ public class SlaversTurnHandler extends TurnHandler {
     private SlaversPhase slaversPhase;
     private int gainedCredits;
     private boolean rewardNeedsToBeDecided;
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public SlaversTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * this method updates the local references of the player in turn,
+     * then handles the next phase for the Slavers card and in case of the player victory.
+     * {@link #handleWin()}
+     * if the slavers card's phase is attacking it calculates the PlayerInTurn's Cannon Strength,
+     * if it's lose it goes to the next player
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -45,7 +57,10 @@ public class SlaversTurnHandler extends TurnHandler {
 
 
     }
-
+    /**
+     * this method starts the logic of the Slavers card.
+     * it sets the required attributes for comparing players' firepower
+     */
     @Override
     public void start() {
 

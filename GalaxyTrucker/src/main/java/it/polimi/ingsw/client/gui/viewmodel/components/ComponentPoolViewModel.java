@@ -20,6 +20,7 @@ public class ComponentPoolViewModel  {
     private final ListProperty<ShipComponentViewModel> coveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<ShipComponentViewModel> uncoveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final Map<String, ShipComponentViewModel> componentViewModelRegistry = new HashMap<>();
+    private final HashMap<String, ShipComponent> cachedShipComponents = new HashMap<>();
 
 
     private ComponentPoolViewModel(){
@@ -43,15 +44,11 @@ public class ComponentPoolViewModel  {
     }
 
     public ShipComponentView getViewById(String id){
-        ShipComponentViewModel vm = componentViewModelRegistry.get(id);
+        ShipComponentViewModel vm = getViewModel(id);
         if(vm!=null){
             return vm.getView();
         }
         return null;
-    }
-
-    public ShipComponentViewModel getViewModelById(String id){
-        return componentViewModelRegistry.get(id);
     }
 
     public void updateFromModel(ComponentPool model) {
@@ -109,12 +106,45 @@ public class ComponentPoolViewModel  {
      */
     public ShipComponentViewModel getViewModel(ShipComponent model) {
         String id = model.getId();
+        ShipComponent shipComponent = cachedShipComponents.get(id);
+        if(shipComponent!=null){
+            cachedShipComponents.remove(id);
+            componentViewModelRegistry.get(id).updateFromModel(shipComponent);
+        }
+        return componentViewModelRegistry.get(id);
+
+
+
+        /*
+
         ShipComponentViewModel vm = componentViewModelRegistry.get(id);
         return vm;
+
+         */
     }
 
-    public void updateComponent(ShipComponent component){
-       if(component!=null) componentViewModelRegistry.get(component.getId()).updateFromModel(component);
+    private ShipComponentViewModel getViewModel(String id){
+        ShipComponent shipComponent = cachedShipComponents.get(id);
+        if(shipComponent!=null){
+            cachedShipComponents.remove(id);
+            componentViewModelRegistry.get(id).updateFromModel(shipComponent);
+        }
+        return componentViewModelRegistry.get(id);
+    }
+
+    /**
+     * Updates the cached ship components with the provided ShipComponent.
+     * If the specified component is not null, it is added to the cache
+     * using its ID as the key.
+     *
+     * @param component The ShipComponent to be updated and cached. If null,
+     *                  no action is taken.
+     */
+    public void addToCache(ShipComponent component){
+       if(component!=null){
+           cachedShipComponents.put(component.getId(), component);
+           //componentViewModelRegistry.get(component.getId()).updateFromModel(component);
+       }
     }
 
     /**

@@ -23,6 +23,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * this class creates a ServerSocket.
+ * Manages TCP connections on a specified port.
+ */
 
 public class SocketServer implements VIrtualServerSocket {
     private static final Logger logger = LogManager.getLogger(ServerRMI.class);
@@ -38,8 +42,8 @@ public class SocketServer implements VIrtualServerSocket {
     /**
      * the SocketServer constructor creates the ServerSocket, the PlayersMap and the nick_of_Players in the game
      *
-     * @param server
-     * @param port
+     * @param server       it's the main server, it has all the common commands shared between RMI and Socket.
+     * @param port         the port used to communicate with the server.
      * @throws IOException
      */
     public SocketServer(Server server, int port) throws IOException {
@@ -162,7 +166,7 @@ public class SocketServer implements VIrtualServerSocket {
     }
 
     /**
-     * this method is called when the client sends the DIS command and it removes the nickplayer associated with the command just sent
+     * this method is called when the client sends the DIS command, and it removes the nickname associated with the command just sent
      *
      * @param command
      * @throws IOException
@@ -205,6 +209,13 @@ public class SocketServer implements VIrtualServerSocket {
         players_map.put(nickname, socketClientHandler);
     }
 
+    /**
+     * this method handles the case where a player tries to connect with a nickname already used and present in a game.
+     *
+     * @param inputCommand command sent by the player
+     * @param client    client's handler to be notified with the message
+     * @param prompt    the invalid nickname message
+     */
     private void handleInvalidName(InputCommand inputCommand, SocketClientHandler client, String prompt) {
         String nickname = inputCommand.getSender();
         MessageBean messageBean = new MessageBean(nickname);

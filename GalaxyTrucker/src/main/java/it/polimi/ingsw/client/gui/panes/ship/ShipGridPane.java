@@ -2,9 +2,12 @@ package it.polimi.ingsw.client.gui.panes.ship;
 
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.dataformat.GoodsMoveDataFormat;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
+import it.polimi.ingsw.client.gui.panes.component.ItemPane;
+import it.polimi.ingsw.client.gui.panes.component.ShipComponentView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
@@ -24,6 +27,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.function.Consumer;
 
 public class ShipGridPane extends GridPane implements ViewLifeCycle {
     private static final Logger logger = LogManager.getLogger(ShipGridPane.class);
@@ -81,7 +85,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             for (ShipComponentViewModel shipComponent : effectiveAdded) {
                 Coordinates coordinates = shipComponent.coordinatesProperty().get();
                 if (coordinates != null) {
-                    componentsMap.get(coordinates).addPane(shipComponent.idProperty().get());
+                    componentsMap.get(coordinates).replacePane(shipComponent.idProperty().get());
                 }
             }
             for (ShipComponentViewModel shipComponent : effectiveRemoved) {
@@ -102,7 +106,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         for (ShipComponentViewModel shipComponent : shipComponents) {
             Coordinates coordinates = shipComponent.coordinatesProperty().get();
             if (coordinates != null)
-                componentsMap.get(coordinates).addPaneNoTransition(shipComponent.idProperty().get());
+                componentsMap.get(coordinates).replacePane(shipComponent.idProperty().get());
         }
     }
 
@@ -110,7 +114,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         for (int i = 0; i < SHIP_MAX_HEIGHT; i++) {
             for (int j = 0; j < SHIP_MAX_WIDTH; j++) {
                 ComponentPane componentPane = new ComponentPane(new Coordinates(j, i));
-                componentPane.setStyle("-fx-border-width: 2; -fx-border-color: red;");
+                componentPane.setPickOnBounds(true);
                 componentPane.minWidthProperty().bind(widthProperty().multiply(CELL_WIDTH / (AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - MARGIN_H * 2)));
                 componentPane.maxWidthProperty().bind(widthProperty().multiply(CELL_WIDTH / (AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - MARGIN_H * 2)));
                 componentPane.minHeightProperty().bind(heightProperty().multiply(CELL_WIDTH / (AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - MARGIN_V * 2)));
@@ -126,6 +130,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         componentPane.setOnMouseClicked(event -> {
             if (event.getClickCount() == 1) handleSingleClick(event, componentPane);
             else if (event.getClickCount() == 2) handleDoubleClick(event, componentPane);
+            event.consume();
         });
 
     }
@@ -133,8 +138,6 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     private void handleSingleClick(MouseEvent event, ComponentPane componentPane) {
         if (componentPane.isEmpty()) emptyComponentPaneSingleClick(event, componentPane);
         else fullComponentPaneSingleClick(event, componentPane);
-
-        //TODO complete this with every case
     }
 
     private void handleDoubleClick(MouseEvent event, ComponentPane componentPane) {
@@ -143,7 +146,6 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
             String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
             CommandGenerator.getInstance().rotateTileCommand(request, xConverted, yConverted);
-            event.consume();
         }
     }
 
@@ -158,8 +160,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             logger.warn(xConverted + " " + yConverted);
 
             CommandGenerator.getInstance().placeTileCommand(request, xConverted, yConverted);
-            clipboard.setContent(null);
-            event.consume();
+            MyDataFormats.clearClipboard();
         } else if (clipboard.hasContent(MyDataFormats.COMPONENT_PLACE_BOOKED)) {
             Coordinates coordinates = componentPane.getCoordinates();
             Request request = new Request();
@@ -167,7 +168,6 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
             String yConverted = Integer.toString(yConverterReverse(coordinates.getY()));
             String index = (String) clipboard.getContent(MyDataFormats.COMPONENT_PLACE_BOOKED);
             CommandGenerator.getInstance().placeBookedTileCommand(request, index, xConverted, yConverted);
-            event.consume();
         }
     }
 
@@ -187,54 +187,214 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         return y + Y_OFFSET;
     }
 
-    public void removeShipClickActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void removeShipClickActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             pane.setOnMouseClicked(null);
+            pane.resetOnMouseClickedItemPanes();
         }
     }
 
-    public void activateShipDeleteActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void activateShipDeleteActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             setDeleteAction(pane);
         }
     }
 
-    public void activateShipPopulateActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void activateShipPopulateActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             setPopulateAction(pane);
         }
     }
 
-    public void setPopulateAction(ComponentPane componentPane){
-        componentPane.setOnMouseClicked(event -> {
-           if(!componentPane.isEmpty()){
-               Clipboard clipboard = Clipboard.getSystemClipboard();
-               String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
-               String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
-               if(clipboard.hasContent(MyDataFormats.ALIEN_ADD)){
-                   AlienColor alienColor = (AlienColor) clipboard.getContent(MyDataFormats.ALIEN_ADD);
-                   Request request = new Request();
-                   CommandGenerator.getInstance().placeAlienCommand(request, xConverted, yConverted, alienColor.getCommandString());
-                   event.consume();
-               }
-               else if(clipboard.hasContent(MyDataFormats.CREW_MEMBER_ADD)){
-                   Request request = new Request();
-                   CommandGenerator.getInstance().placeHumanCommand(request, xConverted, yConverted);
-                   event.consume();
-               }
-           }
-        });
+    public void activateMoveGoodsActions() {
+        System.out.println("activate move goods actions");
+        for (ComponentPane pane : componentsMap.values()) {
+            setMoveGoodsAction(pane);
+        }
     }
 
-    private void setDeleteAction(ComponentPane componentPane){
+    public void activateActivateActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            setActivateAction(pane);
+        }
+    }
+
+    public void activateRemoveGoodsActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            setRemoveGoodsAction(pane);
+        }
+    }
+
+    public void activateChooseClickActions(){
+        for(ComponentPane pane : componentsMap.values()){
+            setChooseClickAction(pane);
+        }
+    }
+
+    private void setChooseClickAction(ComponentPane componentPane){
         componentPane.setOnMouseClicked(event -> {
             if(!componentPane.isEmpty()){
                 String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
                 String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
                 Request request = new Request();
-                CommandGenerator.getInstance().removeTileFromShipCommand(request, xConverted, yConverted);
-                event.consume();
+                CommandGenerator.getInstance().selectShipFragmentCommand(request, xConverted, yConverted);
             }
+            event.consume();
+        });
+    }
+
+    private void setPopulateAction(ComponentPane componentPane) {
+        componentPane.setOnMouseClicked(event -> {
+            System.out.println("clicked on a component");
+            if (!componentPane.isEmpty()) {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                if (clipboard.hasContent(MyDataFormats.ALIEN_ADD)) {
+                    AlienColor alienColor = (AlienColor) clipboard.getContent(MyDataFormats.ALIEN_ADD);
+                    Request request = new Request();
+                    CommandGenerator.getInstance().placeAlienCommand(request, xConverted, yConverted, alienColor.getCommandString());
+                    event.consume();
+                    MyDataFormats.clearClipboard();
+                } else if (clipboard.hasContent(MyDataFormats.CREW_MEMBER_ADD)) {
+                    Request request = new Request();
+                    CommandGenerator.getInstance().placeHumanCommand(request, xConverted, yConverted);
+                    event.consume();
+                    MyDataFormats.clearClipboard();
+                }
+            }
+
+        });
+    }
+
+    private void setMoveGoodsAction(ComponentPane componentPane) {
+        componentPane.setOnMouseClicked(event -> {
+            System.out.println("clicked on a component to handle goods");
+            if (!componentPane.isEmpty()) {
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                componentPane.setMouseTransparent(true);
+                if (clipboard.hasContent(MyDataFormats.GOODS_SET)) {
+                    String index = (String) clipboard.getContent(MyDataFormats.GOODS_SET);
+                    String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                    String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                    Request request = new Request();
+                    System.out.println("sent command to add a good");
+                    CommandGenerator.getInstance().moveGoodFromACardCommand(request, index, xConverted, yConverted);
+                    MyDataFormats.clearClipboard();
+                } else if (clipboard.hasContent(MyDataFormats.GOODS_MOVE)) {
+                    GoodsMoveDataFormat goodsMoveDataFormat = (GoodsMoveDataFormat) clipboard.getContent(MyDataFormats.GOODS_MOVE);
+                    String xConverted = goodsMoveDataFormat.getX();
+                    String yConverted = goodsMoveDataFormat.getY();
+                    String indexString = goodsMoveDataFormat.getIndex();
+
+                    String thisXConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                    String thisYConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                    if(!(xConverted.equals(thisXConverted) && yConverted.equals(thisYConverted))) {
+                        Request request = new Request();
+                        CommandGenerator.getInstance().moveGoodInTheShipCommand(request, indexString, xConverted, yConverted, thisXConverted, thisYConverted);
+                    }
+                    MyDataFormats.clearClipboard();
+                }
+                componentPane.setMouseTransparent(false);
+            }
+            event.consume();
+        });
+        Consumer<ShipComponentView> callback = (shipComponentView) -> {
+            for (ItemPane itemPane : shipComponentView.getItemPanes()) {
+                itemPane.setOnMouseClicked(event -> {
+                    Clipboard clipboard = Clipboard.getSystemClipboard();
+                    if (!itemPane.isEmpty()) {
+                        if (event.getClickCount() == 1) {
+                            if (!clipboard.hasContent(MyDataFormats.GOODS_SET) && !clipboard.hasContent(MyDataFormats.GOODS_MOVE)) {
+                                itemPane.setMouseTransparent(true);
+                                ClipboardContent clipboardContent = new ClipboardContent();
+                                int index = itemPane.getIndex();
+                                index++;
+                                String indexString = Integer.toString(index);
+                                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                                GoodsMoveDataFormat goodsMoveDataFormat = new GoodsMoveDataFormat(xConverted, yConverted, indexString);
+                                clipboardContent.put(MyDataFormats.GOODS_MOVE, goodsMoveDataFormat);
+                                clipboard.setContent(clipboardContent);
+                                itemPane.setMouseTransparent(false);
+                                event.consume();
+                            }
+                        } else if (event.getClickCount() == 2) {
+                            itemPane.setMouseTransparent(true);
+                            String indexString = Integer.toString(itemPane.getIndex() + 1);
+                            String thisXConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                            String thisYConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                            Request request = new Request();
+                            CommandGenerator.getInstance().removeGoodFromShipCommand(request, indexString, thisXConverted, thisYConverted);
+                            MyDataFormats.clearClipboard();
+                            itemPane.setMouseTransparent(false);
+                            event.consume();
+                        }
+                    }
+
+                });
+            }
+        };
+        componentPane.setOnMouseClickedItemPanes(callback);
+    }
+
+    private void setDeleteAction(ComponentPane componentPane) {
+        componentPane.setOnMouseClicked(event -> {
+            if (!componentPane.isEmpty()) {
+                String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                Request request = new Request();
+                CommandGenerator.getInstance().removeTileFromShipCommand(request, xConverted, yConverted);
+            }
+            event.consume();
+        });
+    }
+
+    private void setRemoveGoodsAction(ComponentPane componentPane){
+        Consumer<ShipComponentView> callback = (shipComponentView) -> {
+            for (ItemPane itemPane : shipComponentView.getItemPanes()) {
+                itemPane.setOnMouseClicked(event -> {
+                    if (!itemPane.isEmpty() && event.getClickCount() == 2) {
+                        String indexString = Integer.toString(itemPane.getIndex()+1);
+                        String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                        String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                        Request request = new Request();
+                        CommandGenerator.getInstance().removeGoodFromShipCommand(request, indexString, xConverted, yConverted);
+
+                    }
+                    event.consume();
+                });
+            }
+        };
+        componentPane.setOnMouseClickedItemPanes(callback);
+    }
+
+    private void setActivateAction(ComponentPane componentPane){
+        componentPane.setOnMouseClicked(event -> {
+            if(!componentPane.isEmpty()){
+                Clipboard clipboard = Clipboard.getSystemClipboard();
+                if(!clipboard.hasContent(MyDataFormats.ACTIVATE)){
+                    ClipboardContent clipboardContent = new ClipboardContent();
+                    int xConverted = xConverterReverse(componentPane.getCoordinates().getX());
+                    int yConverted = yConverterReverse(componentPane.getCoordinates().getY());
+                    clipboardContent.put(MyDataFormats.ACTIVATE, new Coordinates(xConverted, yConverted));
+                    clipboard.setContent(clipboardContent);
+                }
+                else if(clipboard.hasContent(MyDataFormats.ACTIVATE)){
+                    Coordinates coordinates = (Coordinates) clipboard.getContent(MyDataFormats.ACTIVATE);
+                    if(!coordinates.equals(componentPane.getCoordinates())){
+                        Request request = new Request();
+                        String xConverted = Integer.toString(coordinates.getX());
+                        String yConverted = Integer.toString(coordinates.getY());
+                        String xConvertedEnd = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
+                        String yConvertedEnd = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
+                        System.out.println("xConverted: "+xConverted+" yConverted: "+yConverted+" xConvertedEnd: "+xConvertedEnd+" yConvertedEnd: "+yConvertedEnd);
+                        CommandGenerator.getInstance().activateCommand(request, xConverted, yConverted,xConvertedEnd,yConvertedEnd );
+                        MyDataFormats.clearClipboard();
+                    }
+                }
+            }
+            event.consume();
         });
     }
 }

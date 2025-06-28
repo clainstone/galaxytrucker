@@ -48,8 +48,12 @@ public class GUIClientController implements ClientController {
         ViewModelUpdater.start(this);
         networkManager = new NetworkManager(ip, port, getInstance());
         GameViewModel.start();
-        StateActionHandler.getInstance();
+
         StageManager.getInstance().start(primaryStage);
+    }
+
+    public void activateStateActionsListener(){
+        StateActionHandler.getInstance();
     }
 
 
@@ -144,11 +148,12 @@ public class GUIClientController implements ClientController {
                 if (request != null) request.setStatusCodeProperty(statusCode);
             }
             if (prompt != null) {
-                if (statusCode != null) {
-                    if (statusCode.equals(StatusCode.OK)) {
-                        notifyInfo(prompt);
-                    } else notifyError(prompt);
-                } else notifyInfo(prompt);
+
+                    if (statusCode != null) {
+                        if (statusCode.equals(StatusCode.OK)) {
+                            notifyInfo(prompt);
+                        } else notifyError(prompt);
+                    } else notifyInfo(prompt);
             }
             if (playerStateName != null) {
                 currentState.set(playerStateName);

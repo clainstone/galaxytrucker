@@ -19,6 +19,12 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     private boolean ClientDisconnected = false;
     private boolean tmp = true;
 
+    /**
+     * class constructor
+     *
+     * @param server       it's the main server, it has all the common commands shared between RMI and Socket.
+     * @throws RemoteException
+     */
     public ClientRMI(VirtualServerRMI server) throws RemoteException {
         this.server = server;
         executor = Executors.newSingleThreadExecutor();
@@ -27,18 +33,30 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     /**
      * Connects the client to the server using the provided input command.
      *
-     * @param command the input command containing the necessary information to establish the connection
-     * @throws RemoteException if a communication-related error occurs during the connection process
+     * @param command the input command containing the necessary information to establish the connection.
+     * @throws RemoteException if a communication-related error occurs during the connection process.
      */
     public void connect(InputCommand command) throws RemoteException {
         this.server.connect(command, this);
     }
 
+    /**
+     * disconnection method, it sets the client disconnected attribute to true in order to step the pinging to the server, then executes the disconnection logic.
+     *
+     * @param inputCommand command of disconnection sent by the user.
+     * @throws RemoteException
+     */
     public void disconnect(InputCommand inputCommand) throws RemoteException {
         ClientDisconnected = true;
         this.server.disconnect(inputCommand);
     }
 
+    /**
+     * general execution method, it takes the input command and sends it directly to server to be processed correctly.
+     *
+     * @param command command sent by the user to be executed.
+     * @throws RemoteException
+     */
     public synchronized void execute(InputCommand command) throws RemoteException {
         this.server.execute(command);
     }
@@ -64,11 +82,18 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     public void updateViewModel(MessageBean message) throws RemoteException {
         executor.submit(() -> {ViewModelUpdater.getInstance().update(message);});
     }
+
+    /**
+     * this method ping the server if the client is connected and in case of errors closes the client and stop the program.
+     *
+     * @throws RemoteException it's the exception thrown by the server in case it's unreachable.
+     */
     public void pingserver(){
         while(!ClientDisconnected){
             try {
+                Thread.sleep(1000);
                 this.server.pinned();
-            } catch (RemoteException e) {
+            } catch (RemoteException | InterruptedException e) {
                 System.err.println(RED + "connection lost, server not found" + RESET);
                 System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
                 try {
@@ -82,13 +107,11 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     /**
-     * Empty method that represents the operation of pinging a player client
+     * method used to represent the operation of pinging a player client.
+     * it also starts a new thread the pings the server back {@link #pingserver()}
      *
      * @throws RemoteException if the player has not been reached
      */
-
-
-
     public void ping() {
         if(tmp){
             tmp = false;

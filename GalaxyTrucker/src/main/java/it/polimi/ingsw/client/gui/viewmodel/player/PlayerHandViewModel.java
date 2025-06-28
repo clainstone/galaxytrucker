@@ -53,7 +53,7 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
     public void updateTilesRegistry(PlayerHand playerHand){
         if(playerHand.getCurrentTile().isPresent()){
             ShipComponent currentTile = playerHand.getCurrentTile().get();
-            ComponentPoolViewModel.getInstance().updateComponent(currentTile);
+            ComponentPoolViewModel.getInstance().addToCache(currentTile);
         }
     }
 

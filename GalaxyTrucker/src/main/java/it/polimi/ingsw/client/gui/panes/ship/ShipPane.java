@@ -3,7 +3,7 @@ package it.polimi.ingsw.client.gui.panes.ship;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
-import it.polimi.ingsw.client.gui.MyDataFormats;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
@@ -12,6 +12,8 @@ import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.DataFormat;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -30,6 +32,7 @@ public class ShipPane extends StackPane {
     private HandPane handPane;
     private ButtonPane buttonPane;
     private BottomShipPane bottomPane;
+    private GameInfoPane gameInfoPane;
     private String nickname;
 
 
@@ -46,10 +49,10 @@ public class ShipPane extends StackPane {
         setUpShipGrid();
         setUpButtonPane();
         setUpClickToBeBlocked();
-        setUpClick();
+        setUpBuildingClick();
         setUpCrewMembersPane();
-        if (nickname.equals(GUIClientController.getInstance().getNickname())) setUpPlayerHand();
-
+        setUpPlayerHand();
+        setUpInfoPane();
     }
 
     private void setUpClickToBeBlocked() {
@@ -60,15 +63,27 @@ public class ShipPane extends StackPane {
         });
     }
 
-    private void setUpClick() {
+    private void setUpBuildingClick() {
         this.setOnMouseClicked(event -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) {
                 Request request = new Request();
                 CommandGenerator.getInstance().removeTileFromHandCommand(request);
+                MyDataFormats.clearClipboard();
             }
         });
     }
+
+
+    private void setUpCleanUpClick() {
+        this.setOnMouseClicked(event -> {
+            System.out.println("Clean up click");
+            MyDataFormats.clearClipboard();
+            event.consume();
+        });
+    }
+
+
 
     private void setupWallpaper() {
         Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
@@ -112,26 +127,25 @@ public class ShipPane extends StackPane {
         shipGridPane.maxWidthProperty().bind(shipGridOverlay.widthProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_WIDTH - (MARGIN_H * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
         shipGridPane.minHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
         shipGridPane.maxHeightProperty().bind(shipGridOverlay.heightProperty().multiply((AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT - (MARGIN_V * 2)) / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-        //shipGridPane.setStyle("-fx-border-width: 4; -fx-border-color: red");
         shipGridOverlay.getChildren().add(shipGridPane);
     }
 
     private void setUpPlayerHand() {
-        handPane = new HandPane(nickname);
-        StackPane.setAlignment(handPane, Pos.TOP_LEFT);
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) {
+            handPane = new HandPane(nickname);
+            handPane.setPickOnBounds(false);
+            StackPane.setAlignment(handPane, Pos.TOP_LEFT);
 
-        handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
-        handPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            handPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            handPane.maxWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
 
-        handPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
-        handPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            handPane.minHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
+            handPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
 
-        handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
-        handPane.setTranslateX(0);
-
-        handPane.setStyle("-fx-border-width: 2; -fx-border-color: green;");
-
-        this.getChildren().add(handPane);
+            handPane.translateYProperty().bind(this.heightProperty().multiply(LAYER_SCALING_PERCENTAGE - 0.1));
+            handPane.setTranslateX(0);
+            this.getChildren().add(handPane);
+        }
     }
 
     private void setUpButtonPane() {
@@ -144,7 +158,6 @@ public class ShipPane extends StackPane {
             buttonPane.maxHeightProperty().bind(this.heightProperty().multiply((LAYER_SCALING_PERCENTAGE) / 3));
             //buttonPane.translateXProperty().bind(buttonPane.widthProperty().multiply(-1));
             buttonPane.translateYProperty().bind(this.heightProperty().subtract(buttonPane.heightProperty()).divide(2));
-            buttonPane.setStyle("-fx-border-width: 2; -fx-border-color: blue;");
 
             this.getChildren().add(buttonPane);
         }
@@ -160,6 +173,19 @@ public class ShipPane extends StackPane {
             bottomPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
             bottomPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
             this.getChildren().add(bottomPane);
+        }
+    }
+
+    private void setUpInfoPane(){
+        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+            gameInfoPane = new GameInfoPane();
+            StackPane.setAlignment(gameInfoPane, Pos.TOP_LEFT);
+            gameInfoPane.minWidthProperty().bind(shipGridOverlay.widthProperty());
+            gameInfoPane.maxWidthProperty().bind(shipGridOverlay.widthProperty());
+            gameInfoPane.minHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            gameInfoPane.maxHeightProperty().bind(this.heightProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
+            gameInfoPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
+            this.getChildren().add(gameInfoPane);
         }
     }
 
@@ -190,15 +216,52 @@ public class ShipPane extends StackPane {
         switch (buttonType){
             case STOP -> buttonPane.addStopButton();
             case CHECK_SHIP -> buttonPane.addCheckShipButton();
+            case CALCULATE -> buttonPane.addCalculateButton();
+            case SHOW_DICE -> buttonPane.addShowDicesButton();
+            case ROLL_DICE -> buttonPane.addRollDiceButton();
+            case DEBUG -> buttonPane.addDebugButton();
         }
+    }
+
+    public void showChoiceButtons(){
+        buttonPane.addYesAndNoButtons();
     }
 
     public void activateShipPopulateActions(){
         shipGridPane.activateShipPopulateActions();
     }
 
+    public void activateMoveGoodsActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateMoveGoodsActions();
+    }
+
     public void hideBottomBar(){
         bottomPane.hideAndDeleteAll();
     }
+
+    public void showPlanetBottomBar(){
+        bottomPane.showPlanetBottomBar();
+    }
+
+    public void showGoodsToLoad(){
+        bottomPane.showGoodsToLoad();
+    }
+
+    public void activateActivateActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateActivateActions();
+    }
+
+    public void activateRemoveGoodsActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateRemoveGoodsActions();
+    }
+
+    public void activateChooseClickActions(){
+        setUpCleanUpClick();
+        shipGridPane.activateChooseClickActions();
+    }
+
 
 }

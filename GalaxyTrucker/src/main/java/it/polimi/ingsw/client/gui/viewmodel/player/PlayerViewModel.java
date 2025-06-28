@@ -154,7 +154,7 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
     }
 
     public void updateTilesRegistry(Player player){
-        ComponentPoolViewModel.getInstance().updateComponent(player.getLastPlacedComponent());
+        ComponentPoolViewModel.getInstance().addToCache(player.getLastPlacedComponent());
         playerHand.get().updateTilesRegistry(player.getPlayerHand());
         ship.get().updateTilesRegistry(player.getShip());
     }

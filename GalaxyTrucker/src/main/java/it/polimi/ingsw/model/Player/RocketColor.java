@@ -10,5 +10,9 @@ public enum RocketColor implements Serializable {
     GREEN,
     YELLOW,
     BLUE,
-    RED
+    RED;
+
+    public String getName(){
+        return this.toString().toLowerCase();
+    }
 }

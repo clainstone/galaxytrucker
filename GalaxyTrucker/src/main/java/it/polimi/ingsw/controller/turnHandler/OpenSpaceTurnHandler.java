@@ -13,11 +13,20 @@ import it.polimi.ingsw.utils.LogUtils;
 public class OpenSpaceTurnHandler extends TurnHandler {
     Player playerInTurn;
 
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public OpenSpaceTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * updates local references then if exists a new player, the turn is passed to him, if no more player it ends the Card process.
+     *
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -26,7 +35,6 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
         String nextPlayer = getNextPlayer(playerInTurn.getNickname());
 
-        //If exists a nex player in flight order, the turn is passed to him.
         if(nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
             MessageBean messageBean = new MessageBean();
@@ -35,7 +43,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
 
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
         }
-        //If no more player in flight order.
+
         else{
             MessageBean messageBean = new MessageBean();
             registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Open Space"), messageBean);
@@ -44,7 +52,9 @@ public class OpenSpaceTurnHandler extends TurnHandler {
         }
     }
 
-
+    /**
+     * sends the message update to the PlayerInTurn then switch his State to ACTIVATING_ENGINES.
+     */
     @Override
     public void start() {
 

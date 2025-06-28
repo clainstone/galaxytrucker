@@ -158,9 +158,9 @@ public class CommandGenerator {
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void activateCannonCommand(Request request, String xCannon, String yCannon, String xBattery, String yBattery){
+    public void activateCommand(Request request, String xTarget, String yTarget, String xBattery, String yBattery){
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.AC, spaceStrings(xCannon,yCannon,xBattery,yBattery));
+        InputCommand inputCommand = createInputCommand(CommandName.AC, spaceStrings(xTarget,yTarget,xBattery,yBattery));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
@@ -188,31 +188,13 @@ public class CommandGenerator {
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void acceptRewardCommand(Request request, String decision){
-        prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(decision));
-        GUIClientController.getInstance().execute(inputCommand);
-    }
-
-    public void activateEngineCommand(Request request, String xEngine, String yEngine, String xBattery, String yBattery){
-        prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.AE, spaceStrings(xEngine,yEngine,xBattery,yBattery));
-        GUIClientController.getInstance().execute(inputCommand);
-    }
-
-    public void activateShieldCommand(Request request, String xShield, String yShield, String xBattery, String yBattery){
-        prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.AS, spaceStrings(xShield,yShield,xBattery,yBattery));
-        GUIClientController.getInstance().execute(inputCommand);
-    }
-
     public void calculateExposedConnectorsCommand(Request request){
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CALC, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void chooseToLandCommand(Request request, String decision){
+    public void chooseCommand(Request request, String decision){
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(decision));
         GUIClientController.getInstance().execute(inputCommand);
@@ -263,6 +245,12 @@ public class CommandGenerator {
     public void startGameCommand(Request request){
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.START, "");
+        GUIClientController.getInstance().execute(inputCommand);
+    }
+
+    public void loadDebugCommand(Request request){
+        prepareRequest(request);
+        InputCommand inputCommand = createInputCommand(CommandName.LOAD, "combat1");
         GUIClientController.getInstance().execute(inputCommand);
     }
 

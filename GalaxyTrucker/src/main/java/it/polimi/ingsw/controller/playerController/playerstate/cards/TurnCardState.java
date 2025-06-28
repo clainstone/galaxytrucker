@@ -47,9 +47,8 @@ public class TurnCardState extends PlayerState {
 
     @Override
     protected void automaticAction() {
-
+        //ignored
     }
-
     /**
      * Executes the command to draw a card from the game's deck. If the deck is not empty,
      * the method retrieves the first card. In case of an invalid draw, the deck is shuffled, and an error message is sent.

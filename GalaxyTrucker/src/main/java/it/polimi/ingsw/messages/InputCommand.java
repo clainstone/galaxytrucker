@@ -24,6 +24,12 @@ public class InputCommand implements Serializable {
     public InputCommand() {
     }
 
+    /**
+     * class constructor.
+     *
+     * @param sender the player's nickname who sent the command
+     * @param messageId Message serial number
+     */
     public InputCommand( String sender, Integer messageId) {
         this.sender = sender;
         this.messageId = messageId;
