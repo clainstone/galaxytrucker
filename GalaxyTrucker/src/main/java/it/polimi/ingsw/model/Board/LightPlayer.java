@@ -20,20 +20,37 @@ public class LightPlayer implements Serializable, DtoTransformingCloneable {
 
     private static final Logger logger = LogManager.getLogger(LightPlayer.class);
 
-
+    /**
+     * Class constructor.
+     *
+     * @param playerName is the Player's nickname
+     * @param playerPosition    player's position in the flight board
+     */
     public LightPlayer(String playerName, int playerPosition) {
         this.playerName = playerName;
         this.playerPosition = playerPosition;
     }
 
+    /**
+     * getter method for the player's nickname
+     * @return playername
+     */
     public String getPlayerName() {
         return playerName;
     }
 
+    /**
+     * getter player position
+     * @return playerPosition
+     */
     public int getPlayerPos() {
         return playerPosition;
     }
 
+    /**
+     * setter of playerPosition
+     * @param playerPosition player position to be set
+     */
     public void setPlayerPos(int playerPosition) {
         this.playerPosition = playerPosition;
     }

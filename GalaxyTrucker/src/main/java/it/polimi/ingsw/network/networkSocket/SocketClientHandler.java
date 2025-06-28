@@ -21,6 +21,7 @@ public class SocketClientHandler {
     private final ObjectInputStream reader;
     private final ObjectOutputStream writer;
     private final VIrtualServerSocket serverSocket;
+    private boolean triestodisconnect = false;
 
     /**
      * the SocketClientHandler class handles each client, it helps the server also to synchronize each player, it gets executed directly with the runVirtualView,
@@ -56,11 +57,13 @@ public class SocketClientHandler {
         if(command.getCommand().equals(CommandName.CONN)){
             synchronized (serverSocket) {
                 //serverSocket.setPlayersMap(nickname, this);
+                triestodisconnect = false;
                 serverSocket.connect(command, this);
             }
         } else if (command.getCommand().equals(CommandName.RECONN)) {
             synchronized (serverSocket) {
                 //serverSocket.setPlayersMap(nickname, this);
+                triestodisconnect = false;
                 server.getSocketServer().reconnect(command, this);
             }
         }
@@ -76,16 +79,21 @@ public class SocketClientHandler {
             nickname = command1.getSender();
             switch (command1.getCommand()){
                 case CommandName.RECONN:
+
                     synchronized (serverSocket) {
+                        triestodisconnect = false;
                         server.getSocketServer().reconnect(command1, this);
                     }
                     break;
                 case CommandName.CONN:
+
                     synchronized (serverSocket) {
+                        triestodisconnect = false;
                         serverSocket.connect(command1, this);
                     }
                     break;
                 case CommandName.DIS:
+                    triestodisconnect = true;
                     server.getSocketServer().disconnect(command1);
                     break;
                 default:
@@ -125,5 +133,8 @@ public class SocketClientHandler {
 
     public String getNickname() {
         return nickname;
+    }
+    public boolean getTriestodisconnect() {
+        return triestodisconnect;
     }
 }

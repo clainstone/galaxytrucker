@@ -12,26 +12,50 @@ public class CannonFire implements Serializable {
     Direction direction;
     Size size;
 
+    /**
+     * Empty Class constructor
+     */
     public CannonFire() {
     }
 
+    /**
+     * class constructor
+     * @param direction {@link Direction}.
+     * @param size size of the cannon fire
+     */
     public CannonFire(Direction direction, Size size) {
         this.direction = direction;
         this.size = size;
     }
 
+    /**
+     * setter of cannonFire direction
+     * @param direction
+     */
     public void setDirection(Direction direction) {
         this.direction = direction;
     }
 
+    /**
+     * getter of direction
+     * @return direction
+     */
     public Direction getDirection() {
         return direction;
     }
 
+    /**
+     * getter of size
+     * @return size
+     */
     public Size getSize() {
         return size;
     }
 
+    /**
+     * setter of size
+     * @param size size to be set
+     */
     public void setSize(Size size) {
         this.size = size;
     }

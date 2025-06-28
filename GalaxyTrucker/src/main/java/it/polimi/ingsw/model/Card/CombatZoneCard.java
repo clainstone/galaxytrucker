@@ -17,66 +17,138 @@ public class CombatZoneCard extends Card {
     private Penalty secondPenalty;
     private Penalty thirdPenalty;
 
+    /**
+     * empty class constructor
+     */
     public CombatZoneCard() {}
 
+    /**
+     *  getter of the first Criterion.
+     * @return firstCriterion
+     */
     public Criterion getFirstCriterion() {
         return firstCriterion;
     }
+
+    /**
+     * setter of the first Criterion.
+     * @param firstCriterion
+     */
     public void setFirstCriterion(Criterion firstCriterion) {
         this.firstCriterion = firstCriterion;
     }
 
+    /**
+     * getter of the second Criterion.
+     * @return secondCriterion
+     */
     public Criterion getSecondCriterion() {
         return secondCriterion;
     }
+
+    /**
+     * setter of the second Criterion.
+     * @param secondCriterion
+     */
     public void setSecondCriterion(Criterion secondCriterion) {
         this.secondCriterion = secondCriterion;
     }
 
+    /**
+     * getter of the third Criterion.
+     * @return
+     */
     public Criterion getThirdCriterion() {
         return thirdCriterion;
     }
+
+    /**
+     * setter of the thirdCriterion
+     * @param thirdCriterion
+     */
     public void setThirdCriterion(Criterion thirdCriterion) {
         this.thirdCriterion = thirdCriterion;
     }
 
+    /**
+     * getter of the first penality
+     * @return firstpenalty
+     */
     public Penalty getFirstPenalty() {
         return firstPenalty;
     }
+
+    /**
+     * setter of the first penalty
+     * @param firstPenalty
+     */
     public void setFirstPenalty(Penalty firstPenalty) {
         this.firstPenalty = firstPenalty;
     }
 
+    /**
+     * getter of the second penalty
+     * @return
+     */
     public Penalty getSecondPenalty() {
         return secondPenalty;
     }
+
+    /**
+     * stter of the second penalty
+     * @param secondPenalty
+     */
     public void setSecondPenalty(Penalty secondPenalty) {
         this.secondPenalty = secondPenalty;
     }
 
+    /**
+     * getter of the third penalty
+     * @return
+     */
     public Penalty getThirdPenalty() {
         return thirdPenalty;
     }
+
+    /**
+     * setter of the third penalty
+     * @param thirdPenalty
+     */
     public void setThirdPenalty(Penalty thirdPenalty) {
         this.thirdPenalty = thirdPenalty;
     }
 
+    /**
+     * accept method for the visitor pattern for the CardVisitor
+     * @param cardVisitor
+     */
     @Override
     public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
 
+    /**
+     * accept method for the visitor pattern for the attributeExtractorVisitor
+     * @param attributeExtractorVisitor
+     */
     @Override
     public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
         attributeExtractorVisitor.visit(this);
     }
 
+    /**
+     * accept method for the visitor pattern for the PrintVisitor
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor){
         printVisitor.visit(this);
     }
 
-
+    /**
+     * getter of the combatzonecardDTO after setting the penalties and the decks.
+     * @return dto
+     */
     public CardDTO getDTO(){
         CombatZoneCardDTO dto = new CombatZoneCardDTO();
         dto.setFirstCriterion(firstCriterion);

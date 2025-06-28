@@ -90,9 +90,17 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         }
     }
 
+    /**
+     * class constructor with no arguments
+     */
     public FlightBoard() {
     }
 
+    /**
+     * the method clones the flight board and clones all the four decks, the game deck, the dice and the component pool.
+     *
+     * @return clone returns the flight board's clone
+     */
     @Override
     public FlightBoard clone() {
         toDTO();
@@ -122,6 +130,9 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         }
     }
 
+    /**
+     * is the four decks are not null this method class the DTO for each of them
+     */
     @Override
     public void toDTO() {
         if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
@@ -131,6 +142,9 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         gameDeckDTO = gameDeck.getDTO();
     }
 
+    /**
+     * this method sets for each of the four deck its Entity based on if they are null or not
+     */
     @Override
     public void toEntity() {
         if (firstDeckDTO != null) firstDeck = firstDeckDTO.getEntity();

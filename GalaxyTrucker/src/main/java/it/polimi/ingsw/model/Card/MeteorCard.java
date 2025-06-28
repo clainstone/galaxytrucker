@@ -15,8 +15,15 @@ import java.util.ArrayList;
 public class MeteorCard extends Card {
     private ArrayList<Meteor> meteorsList;
 
+    /**
+     * empty class constructor
+     */
     public MeteorCard() {}
 
+    /**
+     * setter MeteorsList
+     * @param meteorsList
+     */
     public void setMeteorsList(ArrayList<Meteor> meteorsList) {
         this.meteorsList = meteorsList;
     }
@@ -24,26 +31,42 @@ public class MeteorCard extends Card {
         return meteorsList;
     }
 
+    /**
+     * getter NumOfMeteors
+     * @return
+     */
     public int getNumOfMeteors() {
         return meteorsList.size();
     }
-
+    /**
+     * accept method for the visitor pattern for the cardVisitor.
+     * @param cardVisitor
+     */
     @Override
     public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the attributeExtractorVisitor.
+     * @param attributeExtractorVisitor
+     */
     @Override
     public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
         attributeExtractorVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor){
         printVisitor.visit(this);
     }
 
-
+    /**
+     * getter of the MeteorCard DTO
+     * @return
+     */
     public CardDTO getDTO(){
         MeteorCardDTO dto = new MeteorCardDTO();
         dto.setMeteorsList(meteorsList);
