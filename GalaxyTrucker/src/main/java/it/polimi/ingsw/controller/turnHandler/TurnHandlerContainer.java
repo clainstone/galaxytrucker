@@ -14,7 +14,11 @@ public class TurnHandlerContainer {
     private TurnHandler turnHandler;
     private GameController gameController;
 
-
+    /**
+     * Class constructor
+     *
+     * @param gameController    the {@link GameController} associated with the player
+     */
     public TurnHandlerContainer(GameController gameController) {
         this.gameController = gameController;
     }

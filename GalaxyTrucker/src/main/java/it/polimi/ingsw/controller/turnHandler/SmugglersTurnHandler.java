@@ -23,10 +23,21 @@ public class SmugglersTurnHandler extends TurnHandler{
     private int lostGoods;
     private boolean rewardNeedsToBeDecided;
 
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public SmugglersTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * this method updates the local references of the player in turn,
+     * then handles the next phase for the Smugglers card and in case of the player victory.
+     * {@link #handleWin()}
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -47,6 +58,19 @@ public class SmugglersTurnHandler extends TurnHandler{
 
     }
 
+    /**
+     * this methods starts the logic of the Smugglers card
+     * <p>
+     * This method implements the start of the smugglers' attack phase, which includes:
+     * <ul>
+     *   <li>Retrieving and storing card attributes (required cannon strength,
+     *       lost days, lost goods)</li>
+     *   <li>Setting the current phase to {@link SmugglersPhase#ATTACKING}</li>
+     *   <li>Determining the first player who must react to the attack</li>
+     *   <li>Sending appropriate game notifications</li>
+     *   <li>Transitioning the player's state to {@code ACTIVATING_CANNONS}</li>
+     * </ul>
+     */
     @Override
     public void start() {
 
@@ -167,6 +191,10 @@ public class SmugglersTurnHandler extends TurnHandler{
         }
     }
 
+    /**
+     * Handles the victory scenario when a player successfully defends against the smuggler's attack.
+     * This method manages the post-victory logic based on the player's decision regarding the smuggler's reward.
+     */
     private void handleWin(){
         if(rewardNeedsToBeDecided){
             decideRewardAcceptance(playerInTurn);
@@ -194,6 +222,10 @@ public class SmugglersTurnHandler extends TurnHandler{
         }
     }
 
+    /**
+     * this method looks for another player to be attacked, if there is not the Card effect is over and the {@link EventType#END_PROCESSING_OF_A_CARD} is launch,
+     * but if there is a next player then the attack phase is switched to him and his cannons gets activated.
+     */
     private void nextPlayer(){
         phase = SmugglersPhase.ATTACKING;
 
@@ -218,6 +250,10 @@ public class SmugglersTurnHandler extends TurnHandler{
         }
     }
 
+    /**
+     * it manages the end of the card proces and sends a message
+     *
+     */
     private void end(){
         MessageBean messageBean = new MessageBean();
         registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Smugglers"), messageBean);

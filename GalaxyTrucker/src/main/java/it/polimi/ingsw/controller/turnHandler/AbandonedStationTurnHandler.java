@@ -14,11 +14,23 @@ import it.polimi.ingsw.utils.LogUtils;
 public class AbandonedStationTurnHandler extends TurnHandler {
     private Player playerInTurn;
 
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public AbandonedStationTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * This method processes the current player's decision about whether to land on the Abandoned Station
+     * and manages the subsequent game flow. The handling varies based on the player's choice and their
+     * position in the flight order sequence.
+     *
+     * if a player chooses to land on the abandoned station he loses flight days, if he doesn't choose the turn is passed to the nex player.
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -70,6 +82,10 @@ public class AbandonedStationTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * this method starts the logic of the card by resetting Player's attribute about whether to land or not, the player receives the turn
+     * and switch his state to {@link PlayerStateName#CHOOSING_TO_LAND}.
+     */
     @Override
     public void start() {
 

@@ -20,7 +20,12 @@ import java.util.ArrayList;
 public class BuildingTurnHandler extends TurnHandler {
 
     private static final Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
 
@@ -28,6 +33,11 @@ public class BuildingTurnHandler extends TurnHandler {
         registeredPlayers = 0;
     }
 
+    /**
+     * adds a new RegisteredPlayers then if the registeredPlayers are the same number of startingPlayers the building phase is ended.
+     * it means that everyone has built his own ship,
+     * and it's now time to draw a new card.
+     */
     @Override
     protected void handle() {
         registeredPlayers++;
@@ -42,6 +52,11 @@ public class BuildingTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * This method sets up and starts the building phase, including timer management,
+     * deck initialization, and player state transitions. The behavior differs between regular
+     * games and trial runs.
+     */
     @Override
     public void start() {
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();

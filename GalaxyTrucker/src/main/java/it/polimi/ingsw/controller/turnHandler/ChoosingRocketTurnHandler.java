@@ -12,12 +12,20 @@ import it.polimi.ingsw.utils.LogUtils;
 
 import java.util.ArrayList;
 
+/**
+ * handles the turn during ChoosingRocketTurn.
+ */
 public class ChoosingRocketTurnHandler extends TurnHandler {
 
     private boolean choosingRocketPhase;
     private boolean startPhase;
     private int choosingRocketRegisteredPlayers;
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public ChoosingRocketTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         choosingRocketPhase = true;
@@ -25,12 +33,18 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
         choosingRocketRegisteredPlayers = 0;
     }
 
+    /**
+     * if the player's state is Choosing a rocket, it calls {@link #handleChoosingRocketPhase()}, otherwise it sets the StartPhase {@link #handleStartPhase()}.
+     */
     @Override
     protected void handle() {
         if (choosingRocketPhase) handleChoosingRocketPhase();
         else handleStartPhase();
     }
 
+    /**
+     * sets the Rocket selection Phase and sends the update message to the players.
+     */
     @Override
     public void start() {
         setSomeoneSaidStart();
@@ -68,6 +82,9 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * sets the SomeoneSaidStart attribute to false.
+     */
     private void setSomeoneSaidStart() {
         GameContextBean gameContextBean = game.getGameContextBean();
 

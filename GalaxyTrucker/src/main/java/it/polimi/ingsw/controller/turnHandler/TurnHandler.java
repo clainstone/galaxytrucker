@@ -67,6 +67,12 @@ public abstract class TurnHandler {
 
     };
 
+    /**
+     * Class constructor
+     *
+     * @param gameController    the {@link GameController} associated with the player
+     * @param turnHandlerContainer  the {@link TurnHandlerContainer} that handles the player's turn
+     */
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
         this.game = gameController.getGame();

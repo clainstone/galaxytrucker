@@ -20,6 +20,9 @@ import java.util.ArrayList;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * handles the turn during PiratesCard
+ */
 public class PiratesCardTurnHandler extends TurnHandler {
     private static final Logger logger = LogManager.getLogger(PiratesCardTurnHandler.class);
     private int shotIndex;
@@ -38,11 +41,21 @@ public class PiratesCardTurnHandler extends TurnHandler {
     private boolean diceNeedToBeRolled;
     private boolean diceJustRolled;
 
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public PiratesCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * updates the local references of the players and then choose the action based on the PiratesCardPhase.
+     * if {@link PiratesCardPhase#ATTACKING} compute the firepower of the player to verify if he has won or lost
+     * If {@link PiratesCardPhase#FIRING}, all players waits until every player activated shields or fixed his ship.
+     */
     @Override
     protected void handle() {
 
@@ -79,6 +92,9 @@ public class PiratesCardTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * gets Attribute and initializes attributes for this card, then call {@link #handleCannonActivationPhase()}.
+     */
     @Override
     public void start() {
 
@@ -91,7 +107,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
         someoneAcceptingReward = false;
         diceNeedToBeRolled = false;
         diceJustRolled = false;
-        //Get attribute value for this card
+
         shotList = game.getAttributeExtractorVisitor().getShotsList();
         lostDays = game.getAttributeExtractorVisitor().getLostDays();
         gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
@@ -102,6 +118,9 @@ public class PiratesCardTurnHandler extends TurnHandler {
 
     }
 
+    /**
+     * if the player accept  the rewards the player in turn gains credits and lose flight days.
+     */
     private void rewardAcceptance() {
         if (playerInTurn.getAcceptedReward()) {
 

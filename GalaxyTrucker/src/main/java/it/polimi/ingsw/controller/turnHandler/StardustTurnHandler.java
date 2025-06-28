@@ -13,10 +13,21 @@ import it.polimi.ingsw.utils.LogUtils;
 public class StardustTurnHandler extends TurnHandler {
     Player playerInTurn;
 
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public StardustTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     *  calculates the number of exposed connectors for player in turn and the next player.
+     * it's used to calculate the number of lost day flight.
+     * @see PlayerStateName#CALCULATING_EXPOSED_CONNECTORS
+     */
     @Override
     protected void handle() {
         //Updates local references
@@ -40,6 +51,10 @@ public class StardustTurnHandler extends TurnHandler {
         }
     }
 
+    /**
+     * this method sets the PlayerInTurn and makes a transition to the Calculating_Exposes_Connectors state.
+     * {@link it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine#transition(PlayerStateName)}
+     */
     @Override
     public void start() {
         String lastPlayer = getLastPlayer();

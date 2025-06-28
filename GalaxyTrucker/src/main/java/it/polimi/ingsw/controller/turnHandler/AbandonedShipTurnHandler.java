@@ -15,11 +15,22 @@ public class AbandonedShipTurnHandler extends TurnHandler {
 
     private int crewMembersToBeRemoved;
 
-
+    /**
+     * class constructor.
+     *
+     * @param gameController the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     */
     public AbandonedShipTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+    /**
+     * This method processes the current player's decision about whether to board the Abandoned Ship
+     * and manages the subsequent game flow.
+     * if the players decides to land he gains credits but gets a penalty of gays lost, but if the player
+     * decides not to land the turn is passed to the next player.
+     */
     @Override
     protected void handle() {
         //Updates local references
