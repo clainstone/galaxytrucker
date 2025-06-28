@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Represents an event that occurs during gameplay.
@@ -16,6 +17,8 @@ public class Event implements Serializable, Comparable<Event> {
     private final String player;
     private final String text;
     private final LocalTime timeStamp;
+    private static final AtomicInteger sequenceCounter = new AtomicInteger(0);
+    private final int sequenceNumber;
 
     /**
      * Creates a new Event with the specified player and descriptive text.
@@ -27,20 +30,27 @@ public class Event implements Serializable, Comparable<Event> {
     public Event(String player, String text) {
         this.text = text;
         this.player = player;
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
-
         timeStamp = LocalDateTime.now().toLocalTime();
+        sequenceNumber = sequenceCounter.incrementAndGet();
     }
 
     /**
-     * Compares this event to another event based on their timestamp.
-     * @param other the object to be compared.
-     * @return a negative integer, zero, or a positive integer as this event is less than, equal to, or greater than the specified event.
+     * Compares the current Event instance with another Event instance based on their timestamp
+     * and, if the timestamps are identical, their sequence number.
+     *
+     * @param other the Event instance to compare with
+     * @return a negative integer, zero, or a positive integer as this Event is less than,
+     *         equal to, or greater than the specified Event
      */
-    public int compareTo(Event other){
-        return timeStamp.compareTo(other.timeStamp);
+    @Override
+    public int compareTo(Event other) {
+        int timeComparison = timeStamp.compareTo(other.timeStamp);
+        if (timeComparison != 0) {
+            return timeComparison;
+        }
+        return Long.compare(sequenceNumber, other.sequenceNumber);
     }
+
 
     /**
      * Gets the player involved in this event.
