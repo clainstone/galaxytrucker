@@ -19,7 +19,6 @@ public class ComponentPane extends StackPane {
     private int x;
     private int y;
     private String id;
-    private final BooleanProperty needToBeRemoved = new SimpleBooleanProperty(false);
 
     public ComponentPane(Coordinates coordinates) {
         if (coordinates != null) {
@@ -47,8 +46,8 @@ public class ComponentPane extends StackPane {
         if (!this.getChildren().isEmpty()) {
             ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
             shipComponentView.dispose();
-            this.getChildren().clear();
         }
+        this.getChildren().clear();
     }
 
 
@@ -73,11 +72,6 @@ public class ComponentPane extends StackPane {
     public String getComponentId(){
         return id;
     }
-
-    public BooleanProperty needToBeRemovedProperty() {
-        return needToBeRemoved;
-    }
-
 
     public boolean isEmpty(){
         return this.getChildren().isEmpty();

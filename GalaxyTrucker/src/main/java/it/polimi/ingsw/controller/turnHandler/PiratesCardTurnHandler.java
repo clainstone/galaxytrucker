@@ -67,7 +67,6 @@ public class PiratesCardTurnHandler extends TurnHandler {
         switch (piratesCardPhase) {
             //If the phase of the card is attacking, compute the firepower of the player to verify if he has won or lost
             case ATTACKING -> {
-
                 if (someoneAcceptingReward) {
                     someoneAcceptingReward = false;
                     rewardAcceptance();
@@ -137,6 +136,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
             send(messageBean);
         }
         //Go to the phase where all losers will be hit by shots
+        piratesCardPhase = PiratesCardPhase.FIRING;
         handleFiringPhase();
     }
 
