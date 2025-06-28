@@ -109,10 +109,10 @@ public class DrawTUI {
     }
 
     /**
-     * Renders the default client for the specified player state(the first thing that you see
-     * when you enter a new player state).
+     * Renders and displays the default draw command associated with the specified player state.
+     * The default draw command would be the main output that you see when you enter a new player state.
      *
-     * @param playerStateName the name of the current light player state
+     * @param playerStateName the name of the current player state
      */
     public void renderCurrentState(PlayerStateName playerStateName) {
         if (stateDefaultDrawCommands.containsKey(playerStateName)) {
