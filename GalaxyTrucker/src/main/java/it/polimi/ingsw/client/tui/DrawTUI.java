@@ -898,6 +898,8 @@ public class DrawTUI {
                 output.append(printStartingFlightBoardRockets(LocalModel.getInstance().getGame().getIsTrial(), rocketsInOrder));
 
                 output.append(NEWLINE).append(printPlayers(null));
+
+                output.append(NEWLINE).append(printTimerInfo(null));
             } else if (lightPlayers.size() == activePlayers.size()) {
                 //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
                 rocketsPlaced = true;
@@ -1723,6 +1725,25 @@ public class DrawTUI {
         |    ●   ●    |
         |_____________|
          */
+    }
+
+    private String printTimerInfo(String attributes) {
+        try {
+            StringBuilder output = new StringBuilder();
+            int timerPosition = LocalModel.getInstance().getGame().getGameContextBean().getCurrentTimerPosition();
+
+            if(timerPosition > 0) {
+                output.append("The timer is currently placed in position ").append(timerPosition);
+            } else {
+                output.append("The timer has not started yet");
+            }
+            output.append(NEWLINE);
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing timer info");
+        }
     }
 
     /**

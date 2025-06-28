@@ -17,7 +17,7 @@ import java.util.HashMap;
 
 /**
  * Represents a temporary cache for game state values and context information during gameplay.
- * stored in this bean are meant to be temporary and may be reset or updated
+ * Information stored in this bean is meant to be temporary and may be reset or updated
  * as the game progresses through different phases.
  */
 @JsonIgnoreProperties("currentCard")
@@ -35,7 +35,9 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
     private transient Card currentCard;
     private CardDTO currentCardDTO;
 
-
+    /**
+     * Class constructor that creates the rockets for the current game.
+     */
     public GameContextBean() {
         ArrayList<RocketColor> rocketColors = new ArrayList<>();
         rocketColors.add(RocketColor.BLUE);
@@ -47,7 +49,7 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
 
 
     @Override
-    public  GameContextBean clone() {
+    public GameContextBean clone() {
         try {
 
             toDTO();
@@ -86,7 +88,7 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
     }
 
     @Override
-    public  void toDTO() {
+    public void toDTO() {
         if (currentCard != null) {
             currentCardDTO = currentCard.getDTO();
         }
