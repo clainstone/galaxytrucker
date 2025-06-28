@@ -395,7 +395,6 @@ public class DrawTUI {
         }
     }
 
-
     /**
      * Creates a visual representation (in text form) of a list of the current {@link it.polimi.ingsw.model.Game.Game}'s players, their rockets and their credits.
      *
@@ -812,11 +811,17 @@ public class DrawTUI {
 
                     for (int i = 0; i < maxHeight; i++) {
                         for (int j = 0; j < content.size(); j++) {
+                            int lineLength = findLongestLine(content.get(j));
+
                             if (i < content.get(j).size()) {
                                 output.append(content.get(j).get(i));
-                            } else {
-                                int lineLength = findLongestLine(content.get(j));
 
+                                if (content.get(j).get(i).length() < lineLength) {
+                                    for (int k = 0; k < lineLength - (content.get(j).get(i).length()); k++) {
+                                        output.append(SPACE);
+                                    }
+                                }
+                            } else {
                                 for (int k = 0; k < lineLength; k++) {
                                     output.append(SPACE);
                                 }
