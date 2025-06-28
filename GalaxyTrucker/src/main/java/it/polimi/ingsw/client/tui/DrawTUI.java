@@ -72,8 +72,8 @@ public class DrawTUI {
     /**
      * A mapping between state names and their corresponding default draw commands.
      * The purpose of this map is to streamline the rendering process by providing
-     * a pre-defined, state-specific command for each state in the application (for example when the client enters
-     * a new lightPlayerState).
+     * a pre-defined, state-specific command for each state in the application
+     * (these commands are then used, for example, when the client enters a new player state).
      */
     private HashMap<PlayerStateName, DrawCommand> stateDefaultDrawCommands;
 
@@ -99,7 +99,7 @@ public class DrawTUI {
 
     /**
      * Displays the provided error message.
-     * It does so by coloring the error message red, and sending the output to the player client.
+     * It does so by coloring the error message red, and sending the output to the player screen.
      *
      * @param error the error message to be displayed
      */
