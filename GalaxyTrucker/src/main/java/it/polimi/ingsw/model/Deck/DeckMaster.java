@@ -36,6 +36,10 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
         createCardsLevelTwo();
     }
 
+    /**
+     * class constructor that creates the cards based on the type of the game and its level
+     * @param trial
+     */
     public DeckMaster(boolean trial) {
         cards = new ArrayList<>();
         if (trial) createCardsTrial();

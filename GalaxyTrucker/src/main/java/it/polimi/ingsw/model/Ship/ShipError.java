@@ -19,6 +19,11 @@ public class ShipError implements Serializable , DtoTransformingCloneable {
     private final Coordinates coordinates;
     private final AssemblyErrorType assemblyErrorType;
 
+    /**
+     * class constructor.
+     * @param coordinates the coordinates of the component
+     * @param assemblyErrorType the type of error related
+     */
     public ShipError(Coordinates coordinates, AssemblyErrorType assemblyErrorType) {
         this.coordinates = coordinates;
         this.assemblyErrorType = assemblyErrorType;
