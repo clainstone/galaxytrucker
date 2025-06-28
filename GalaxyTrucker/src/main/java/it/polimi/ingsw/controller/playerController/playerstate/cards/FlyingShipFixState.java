@@ -115,12 +115,12 @@ public class FlyingShipFixState extends PlayerState {
             }
             else{
                 game.setPlayer(memento);
-                sendErrorMessage("Invalid coordinates, there is no component at that coordinates");
+                sendErrorMessage("Invalid coordinates, there is no component at that coordinates", false);
             }
         }
         catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid input");
+            sendErrorMessage("Invalid input", false);
         }
     }
 

@@ -143,7 +143,7 @@ public class EmptyHandState extends PlayerState {
         } catch (EmptyComponentPoolException e) {
             game.setFlightBoard(mementoBoard);
             game.setPlayer(mementoPlayer);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -181,7 +181,7 @@ public class EmptyHandState extends PlayerState {
         } catch (IndexOutOfBoundsException | NumberFormatException | InvalidIndexException e) {
             game.setFlightBoard(mementoBoard);
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
     }
 
@@ -199,7 +199,7 @@ public class EmptyHandState extends PlayerState {
         GameContextBean mementoBean = game.getGameContextBean().clone();
 
         Ship ship = game.getShipByPlayer(getPlayer());
-        if (ship.getNumOfComponents() > 0) {
+        if (ship.getNumOfComponents() > 1) {
             FlightBoard flightBoard = game.getFlightBoard();
             int whichDeck;
             try {
@@ -226,7 +226,7 @@ public class EmptyHandState extends PlayerState {
                         game.setPlayer(mementoPlayer);
                         game.setGameContextBean(mementoBean);
 
-                        sendErrorMessage("You can't watch now this deck");
+                        sendErrorMessage("You can't watch now this deck", false);
                     }
                 } else if (whichDeck == 2) {
                     if (gameContextBean.getSecondDeckHolder() == null) {
@@ -243,7 +243,7 @@ public class EmptyHandState extends PlayerState {
 
                         game.setPlayer(mementoPlayer);
                         game.setGameContextBean(mementoBean);
-                        sendErrorMessage("You can't watch now this deck");
+                        sendErrorMessage("You can't watch now this deck", false);
                     }
                 } else if (whichDeck == 3) {
                     if (gameContextBean.getThirdDeckHolder() == null) {
@@ -260,28 +260,28 @@ public class EmptyHandState extends PlayerState {
 
                         game.setPlayer(mementoPlayer);
                         game.setGameContextBean(mementoBean);
-                        sendErrorMessage("You can't watch now this deck");
+                        sendErrorMessage("You can't watch now this deck", false);
                     }
                 } else if (whichDeck == 4) {
                     game.setPlayer(mementoPlayer);
                     game.setGameContextBean(mementoBean);
-                    sendErrorMessage("You can't watch the fourth deck, is not permitted");
+                    sendErrorMessage("You can't watch the fourth deck, is not permitted", false);
                 } else {
                     game.setPlayer(mementoPlayer);
                     game.setGameContextBean(mementoBean);
-                    sendErrorMessage("Invalid deck number");
+                    sendErrorMessage("Invalid deck number", false);
                 }
 
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
                 game.setPlayer(mementoPlayer);
                 game.setGameContextBean(mementoBean);
-                sendErrorMessage("Invalid attributes");
+                sendErrorMessage("Invalid attributes", false);
             }
 
         } else {
             game.setPlayer(mementoPlayer);
             game.setGameContextBean(mementoBean);
-            sendErrorMessage("You cant hold a deck, you didn't place any component on your ship");
+            sendErrorMessage("You cant hold a deck, you didn't place any component on your ship", false);
         }
     }
 
@@ -325,10 +325,10 @@ public class EmptyHandState extends PlayerState {
             sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (BusyException | InvalidIndexException e) {
             game.setPlayer(mementoPlayer);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
 
     }
@@ -366,10 +366,10 @@ public class EmptyHandState extends PlayerState {
             playerFiniteStateMachine.transition(PlayerStateName.BUSY_HAND);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -415,7 +415,7 @@ public class EmptyHandState extends PlayerState {
 
             if (angle < -360 || angle > 360 || Math.floorMod(angle, 90) != 0) {
                 game.setPlayer(memento);
-                sendErrorMessage("Invalid angle");
+                sendErrorMessage("Invalid angle", false);
             } else {
                 Coordinates coordinates = new Coordinates(x, y);
                 ship.rotateComponentAt(coordinates, direction, angle);
@@ -425,10 +425,10 @@ public class EmptyHandState extends PlayerState {
             }
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -477,9 +477,9 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
             sendMessage(null,false);
         } catch (NoSuchElementException e) {
-            sendErrorMessage("Enter a file name");
+            sendErrorMessage("Enter a file name", false);
         } catch (NotFoundException e) {
-            sendErrorMessage("File not found");
+            sendErrorMessage("File not found", false);
         }
     }
 

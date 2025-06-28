@@ -124,10 +124,10 @@ public class ShipPopulatingState extends PlayerState {
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("invalid input");
+            sendErrorMessage("invalid input", false);
         }
     }
 
@@ -162,15 +162,15 @@ public class ShipPopulatingState extends PlayerState {
                 sendMessage(null,false);
             } else {
                 game.setPlayer(memento);
-                sendErrorMessage("You already have that alien");
+                sendErrorMessage("You already have that alien", false);
             }
         } catch (InvalidInputException | EmptyCoordinatesException | CollectionSizeLimitExceeded |
                  InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("invalid input");
+            sendErrorMessage("invalid input", false);
         }
     }
 
@@ -189,7 +189,7 @@ public class ShipPopulatingState extends PlayerState {
             sendMessage(null,true);
             handleTurn();
         } else {
-            sendErrorMessage("Not enough humans");
+            sendErrorMessage("Not all cabins have been filled", false);
         }
     }
 

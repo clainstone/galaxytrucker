@@ -114,14 +114,14 @@ public class BusyHandState extends PlayerState {
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 game.setPlayer(memento);
-                sendErrorMessage("You don't have a tile in your hand");
+                sendErrorMessage("You don't have a tile in your hand", false);
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("invalid attribute");
+            sendErrorMessage("invalid attribute", false);
         } catch (BusyException | InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
 
     }
@@ -151,11 +151,11 @@ public class BusyHandState extends PlayerState {
                 playerFiniteStateMachine.transition(PlayerStateName.EMPTY_HAND);
             } else {
                 game.setPlayer(memento);
-                sendErrorMessage("You don't have a tile in your hand");
+                sendErrorMessage("You don't have a tile in your hand", false);
             }
         } else {
             game.setPlayer(memento);
-            sendErrorMessage("You can't book a tile now");
+            sendErrorMessage("You can't book a tile now", false);
         }
     }
 
@@ -184,11 +184,11 @@ public class BusyHandState extends PlayerState {
         } else if (heldTile.isEmpty()) {
             game.setPlayer(mementoPlayer);
             game.setFlightBoard(mementoBoard);
-            sendErrorMessage("You don't have a tile in your hand");
+            sendErrorMessage("You don't have a tile in your hand", false);
         } else {
             game.setPlayer(mementoPlayer);
             game.setFlightBoard(mementoBoard);
-            sendErrorMessage("You can't put back this tile because has been booked before");
+            sendErrorMessage("You can't put back this tile because has been booked before", false);
         }
     }
 
@@ -249,9 +249,8 @@ public class BusyHandState extends PlayerState {
         } else {
             game.setPlayer(mementoPlayer);
             game.setGameContextBean(mementoGameContextBean);
-            sendErrorMessage("You don't have a deck in your hand");
+            sendErrorMessage("You don't have a deck in your hand", false);
         }
-
     }
 
     /**

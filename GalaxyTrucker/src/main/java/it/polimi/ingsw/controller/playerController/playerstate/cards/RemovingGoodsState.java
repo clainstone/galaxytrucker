@@ -114,22 +114,22 @@ public class RemovingGoodsState extends PlayerState {
                 }
                 else{
                     game.setPlayer(memento);
-                    sendErrorMessage("This not a most valuable good");
+                    sendErrorMessage("This is not one of your most valuable good", false);
                 }
 
             }
             else{
                 game.setPlayer(memento);
-                sendErrorMessage("Chosen ship component is not a Cargo bay");
+                sendErrorMessage("Chosen ship component is not a Cargo bay" , false);
             }
 
         }
         catch  (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch(NumberFormatException | IndexOutOfBoundsException e){
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
     }
 

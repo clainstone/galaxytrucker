@@ -26,7 +26,9 @@ import java.util.stream.Collectors;
 public class RemovingCrewEpidemicState extends PlayerState {
     private ArrayList<Cabin> nonEmptyConnectedCabins;
     /**
-     * Class constructor that also checks if the player is online, it also checks if there are Cabins where CrewMembers can be removed, if not then an Error Message is sent.
+     * Class constructor that also checks if the player is online,
+     * it also checks if there are Cabins where CrewMembers can be removed,
+     * if not then an Error Message is sent.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
@@ -113,13 +115,13 @@ public class RemovingCrewEpidemicState extends PlayerState {
             }
             else{
                 game.setPlayer(memento);
-                sendErrorMessage("This is not a cabin where you can remove a crew member");
+                sendErrorMessage("This is not a cabin where you can remove a crew member", false);
             }
 
         }
         catch(NumberFormatException | IndexOutOfBoundsException e){
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             logger.error("Invalid behaviour because of the check done by the caller", e);
         }

@@ -141,7 +141,7 @@ public abstract class PlayerState {
         } else {
 
             //Notify the player that the command is not valid for that player state
-            sendErrorMessage("Can't execute this command now");
+            sendErrorMessage("Can't execute this command now", false);
             logger.debug("Player :" + playerFiniteStateMachine.getPlayer().getNickname() + "inserted an invalid command :" + message.getCommand());
         }
     }
@@ -278,7 +278,7 @@ public abstract class PlayerState {
         GameContextBean mementoBean = gameContextBean.clone();
 
         if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-            sendErrorMessage("The timer is on its maximum position, you can't start it again");
+            sendErrorMessage("The timer is on its maximum position, you can't start it again", false);
         } else {
             try {
 
@@ -303,7 +303,7 @@ public abstract class PlayerState {
                 sendMessage(null, false);
             } catch (StillRunningTimerException e) {
                 game.setGameContextBean(mementoBean);
-                sendErrorMessage(e.getMessage());
+                sendErrorMessage(e.getMessage(), false);
             }
         }
 
@@ -445,10 +445,10 @@ public abstract class PlayerState {
             sendMessage(null, false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid input");
+            sendErrorMessage("Invalid input", false);
         } catch (EmptyCoordinatesException | SolderedComponentException | InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -486,10 +486,10 @@ public abstract class PlayerState {
             sendMessage(null, false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
 
     }
@@ -503,8 +503,6 @@ public abstract class PlayerState {
         FlightBoard memento = game.getFlightBoard().clone();
 
         try {
-
-            //0
             int position = Integer.parseInt(inputCommand.getAttributesList().get(0));
 
             game.getFlightBoard().setStartingPos(getPlayer(), position);
@@ -514,10 +512,10 @@ public abstract class PlayerState {
             playerFiniteStateMachine.transition(PlayerStateName.CHECK_SHIP);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setFlightBoard(memento);
-            sendErrorMessage("Invalid input");
+            sendErrorMessage("Invalid input", false);
         } catch (InvalidIndexException | AlreadyTakenPositionException e) {
             game.setFlightBoard(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -584,7 +582,7 @@ public abstract class PlayerState {
                 errorsExplained.append("\n");
             }
 
-            sendErrorMessage(errorsExplained.toString());
+            sendErrorMessage(errorsExplained.toString(), true);
             playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
         }
     }
@@ -616,18 +614,23 @@ public abstract class PlayerState {
      * immediate feedback about an error condition.
      *
      * @param prompt the error message or prompt to be sent to the player
+     * @param cached indicates whether the message should be cached or sent immediately
      */
-    protected void sendErrorMessage(String prompt) {
+    protected void sendErrorMessage(String prompt, boolean cached) {
         messageBean.setPrompt(prompt);
         messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-        send(messageBean);
+        if (cached) {
+            playerFiniteStateMachine.setCachedMessageBean(messageBean);
+        } else {
+            send(messageBean);
+        }
     }
 
     /**
      * Sends a message based on the provided prompt and cached flag.
      *
      * @param prompt The message prompt to be sent.
-     * @param cached A boolean indicating whether the message should be cached or sent immediately.
+     * @param cached indicates whether the message should be cached or sent immediately
      */
     protected void sendMessage(String prompt, boolean cached) {
         messageBean.setPrompt(prompt);

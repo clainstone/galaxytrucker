@@ -107,10 +107,10 @@ public class MovingGoodsState extends PlayerState {
             sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -144,10 +144,10 @@ public class MovingGoodsState extends PlayerState {
         } catch (IndexOutOfBoundsException | NumberFormatException e) {
             game.setPlayer(memento);
             logger.debug(e.getMessage() + " " + e.getStackTrace());
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (EmptyCoordinatesException | InvalidIndexException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 
@@ -194,10 +194,10 @@ public class MovingGoodsState extends PlayerState {
             sendMessage(null,false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         } catch (InvalidIndexException | BusyException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }
     }
 

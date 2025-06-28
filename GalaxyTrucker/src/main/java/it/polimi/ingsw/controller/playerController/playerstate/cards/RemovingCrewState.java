@@ -82,10 +82,10 @@ public class RemovingCrewState extends PlayerState {
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
 
     }

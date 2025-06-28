@@ -61,7 +61,7 @@ public class StartState extends PlayerState {
             sendMessage(null,true);
             handleTurn();
         } else {
-            sendErrorMessage("Someone already said start");
+            sendErrorMessage("Someone already said start", true);
         }
 
     }

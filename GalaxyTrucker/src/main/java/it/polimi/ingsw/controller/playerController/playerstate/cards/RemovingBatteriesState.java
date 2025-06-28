@@ -95,17 +95,17 @@ public class RemovingBatteriesState extends PlayerState {
                 handleTurn();
             }
             else if(getPlayer().getBatteryToBeRemoved() < 0){
-                logger.error("Crew members cannot be negative");
+                logger.error("Batteries cannot be negative");
             }
             else{
                 sendMessage(null,false);
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NoSuchElementException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         }catch(NumberFormatException | IndexOutOfBoundsException e){
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
     }
 }

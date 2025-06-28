@@ -83,13 +83,13 @@ public class ChoosingPlanetState extends PlayerState {
             } else {
                 game.setGameContextBean(mementoBean);
                 game.setPlayer(mementoPlayer);
-                sendErrorMessage("You can't land on that planet");
+                sendErrorMessage("You can't land on that planet", false);
             }
 
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
 
     }

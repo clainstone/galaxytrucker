@@ -134,18 +134,18 @@ public class ChoosingRocketState extends PlayerState {
             } else {
                 game.setGameContextBean(mementoBean);
                 game.setPlayer(mementoPlayer);
-                sendErrorMessage("This rocket has already been taken, try again");
+                sendErrorMessage("This rocket has already been taken, try again", false);
             }
 
 
         } catch (IllegalArgumentException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("This rocket color does not exist, try again");
+            sendErrorMessage("This rocket color does not exist, try again", false);
         } catch (IndexOutOfBoundsException e) {
             game.setGameContextBean(mementoBean);
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("Invalid rocket color");
+            sendErrorMessage("Invalid rocket color", false);
         }
 
 

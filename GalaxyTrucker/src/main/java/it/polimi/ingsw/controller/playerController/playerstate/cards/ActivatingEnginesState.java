@@ -101,10 +101,10 @@ public class ActivatingEnginesState extends PlayerState {
             sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException e) {
             game.setPlayer(memento);
-            sendErrorMessage(e.getMessage());
+            sendErrorMessage(e.getMessage(), false);
         } catch(NumberFormatException | IndexOutOfBoundsException e){
             game.setPlayer(memento);
-            sendErrorMessage("Invalid attributes");
+            sendErrorMessage("Invalid attributes", false);
         }
 
     }

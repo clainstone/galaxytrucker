@@ -87,11 +87,11 @@ public class AcceptingRewardState extends PlayerState {
                 handleTurn();
             } else {
                 game.setPlayer(mementoPlayer);
-                sendErrorMessage("Invalid attributes");
+                sendErrorMessage("Invalid attributes", false);
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
-            sendErrorMessage("Invalid attribute");
+            sendErrorMessage("Invalid attribute", false);
         }
     }
 

@@ -91,7 +91,7 @@ public class ChoosingToLandState extends PlayerState {
                         //Not enough crew members to be removed.
                         getPlayer().setDecidedToLand(false);
                         registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned ship"), messageBean);
-                        sendErrorMessage("You can't land because you don't have enough crew members");
+                        sendErrorMessage("You can't land because you don't have enough crew members", true);
                         handleTurn();
                     }
                 } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
@@ -114,7 +114,7 @@ public class ChoosingToLandState extends PlayerState {
                         //If the player doesn't have enough crew members to land on the station, he can't land.
                         getPlayer().setDecidedToLand(false);
                         registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned ship"), messageBean);
-                        sendErrorMessage("You can't land because you don't have enough crew members");
+                        sendErrorMessage("You can't land because you don't have enough crew members", true);
                         handleTurn();
                     }
 
@@ -134,10 +134,10 @@ public class ChoosingToLandState extends PlayerState {
                 sendMessage(null,true);
                 handleTurn();
             } else {
-                sendErrorMessage("Invalid attribute");
+                sendErrorMessage("Invalid attribute", false);
             }
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            sendErrorMessage("Invalid attribute");
+            sendErrorMessage("Invalid attribute", false);
         }
     }
 

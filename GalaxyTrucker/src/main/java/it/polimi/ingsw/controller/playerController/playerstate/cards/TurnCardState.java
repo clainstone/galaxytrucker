@@ -91,7 +91,7 @@ public class TurnCardState extends PlayerState {
                 //Mix the deck because the first card was not of the level of this game
                 gameDeck.mix();
                 messageBean.setFlightBoard(game.getFlightBoard());
-                sendErrorMessage("The first card was not of the level of this game, try again");
+                sendErrorMessage("The first card was not of the level of this game, try again", false);
             }
         } else {
             logger.error("drawCardCommand called with empty deck, bug");

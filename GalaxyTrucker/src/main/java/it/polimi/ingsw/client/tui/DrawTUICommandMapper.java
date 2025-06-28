@@ -60,21 +60,13 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.ACCEPTING_REWARD, drawTUI::printCurrentCard);
         grantStateDefaultCommand(PlayerStateName.REMOVING_CREW_EPIDEMIC, drawTUI::printShipAndCurrentCard);
         grantStateDefaultCommand(PlayerStateName.WAIT, drawTUI::printCurrentCardControlled);
-
-
-
-        //Other mappings for every state
-
     }
 
     private void mapCommands(){
-
         grantCommand(CommandName.PLAYERS, drawTUI::printPlayers);
         grantCommand(CommandName.UN, drawTUI::printUncoveredTiles);
         grantCommand(CommandName.BOARD, drawTUI::printComplexFlightBoard);
         grantCommand(CommandName.SHIP, drawTUI::printShipAndInfo);
-        //Other mappings for every local command
-
     }
 
     /**

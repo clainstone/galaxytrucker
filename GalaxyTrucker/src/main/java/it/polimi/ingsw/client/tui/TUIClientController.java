@@ -351,8 +351,8 @@ public class TUIClientController implements ClientController {
      * @param error the error message to be displayed
      */
     public void showError(String error) {
-        draw.showError(error);
         drawContext();
+        draw.showError(error);
     }
 
     /**
