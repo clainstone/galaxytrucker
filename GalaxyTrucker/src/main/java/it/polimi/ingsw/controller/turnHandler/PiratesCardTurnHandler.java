@@ -262,7 +262,7 @@ public class PiratesCardTurnHandler extends TurnHandler {
         if (diceNeedToBeRolled) {
             CannonFire currentCannonFire = shotList.get(shotIndex);
             MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), messageBean);
+            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex+1), messageBean);
             send(messageBean);
 
             //The dice is rolled by the first loser (the first player that loses against the enemy)
