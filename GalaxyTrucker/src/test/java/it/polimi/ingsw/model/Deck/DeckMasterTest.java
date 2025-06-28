@@ -14,7 +14,7 @@ public class DeckMasterTest {
     @BeforeEach
     void setUp() throws Exception {
         deckMaster = new DeckMaster(false);
-        trialDeck = new DeckMaster(true);;
+        trialDeck = new DeckMaster(true);
     }
 
     @Test

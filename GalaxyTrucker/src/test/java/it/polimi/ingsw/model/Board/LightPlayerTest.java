@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
 import org.junit.jupiter.api.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LightPlayerTest {
@@ -19,9 +20,9 @@ public class LightPlayerTest {
     @Test
     void constructorLightPlayerTest() {
         assertEquals("Player1", lightPlayer1.getPlayerName());
-        assertEquals(5,     lightPlayer1.getPlayerPos());
-        assertEquals("Player2",  lightPlayer2.getPlayerName());
-        assertEquals(-3,    lightPlayer2.getPlayerPos());
+        assertEquals(5, lightPlayer1.getPlayerPos());
+        assertEquals("Player2", lightPlayer2.getPlayerName());
+        assertEquals(-3, lightPlayer2.getPlayerPos());
     }
 
     /**
@@ -67,9 +68,9 @@ public class LightPlayerTest {
     void clone_independentCopy() {
         lightPlayerClone = lightPlayer1.clone();
         assertEquals(lightPlayer1.getPlayerName(), lightPlayerClone.getPlayerName());
-        assertEquals(lightPlayer1.getPlayerPos(),  lightPlayerClone.getPlayerPos());
+        assertEquals(lightPlayer1.getPlayerPos(), lightPlayerClone.getPlayerPos());
         lightPlayerClone.setPlayerPos(8);
-        assertEquals(5,    lightPlayer1.getPlayerPos());
+        assertEquals(5, lightPlayer1.getPlayerPos());
         assertEquals(8, lightPlayerClone.getPlayerPos());
     }
 }

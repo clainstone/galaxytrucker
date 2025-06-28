@@ -262,7 +262,7 @@ public class ShipTest {
     }
 
     @Test
-    public void singleToNull_ShouldNotAddError()throws Exception {
+    public void singleToNull_ShouldNotAddError() throws Exception {
         Ship ship = loadShipFromJson("shipGrid/connectorMismatch/single_to_null.json");
 
         ship.checkShip();
@@ -708,16 +708,15 @@ public class ShipTest {
     }
 
 
-
-
     private Ship loadShipFromJson(String path) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new Jdk8Module());
 
         InputStream resource = getClass().getClassLoader().getResourceAsStream(path);
-        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {});
+        List<List<ShipComponent>> jsonGrid = mapper.readValue(resource, new TypeReference<>() {
+        });
 
-        Ship ship = new Ship( false);
+        Ship ship = new Ship(false);
         for (int y = 0; y < jsonGrid.size(); y++) {
             for (int x = 0; x < jsonGrid.get(y).size(); x++) {
                 ShipComponent component = jsonGrid.get(y).get(x);

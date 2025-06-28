@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.Board;
 
 import org.junit.jupiter.api.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ConcreteDiceTest {
