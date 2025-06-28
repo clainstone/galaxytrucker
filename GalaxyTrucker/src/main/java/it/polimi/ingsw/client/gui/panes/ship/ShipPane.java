@@ -77,6 +77,7 @@ public class ShipPane extends StackPane {
 
     private void setUpCleanUpClick() {
         this.setOnMouseClicked(event -> {
+            System.out.println("Clean up click");
             MyDataFormats.clearClipboard();
             event.consume();
         });

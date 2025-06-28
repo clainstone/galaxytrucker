@@ -207,6 +207,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
     }
 
     public void activateMoveGoodsActions() {
+        System.out.println("activate move goods actions");
         for (ComponentPane pane : componentsMap.values()) {
             setMoveGoodsAction(pane);
         }
@@ -253,21 +254,22 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                     AlienColor alienColor = (AlienColor) clipboard.getContent(MyDataFormats.ALIEN_ADD);
                     Request request = new Request();
                     CommandGenerator.getInstance().placeAlienCommand(request, xConverted, yConverted, alienColor.getCommandString());
-
+                    event.consume();
                     MyDataFormats.clearClipboard();
                 } else if (clipboard.hasContent(MyDataFormats.CREW_MEMBER_ADD)) {
                     Request request = new Request();
                     CommandGenerator.getInstance().placeHumanCommand(request, xConverted, yConverted);
-
+                    event.consume();
                     MyDataFormats.clearClipboard();
                 }
             }
-            event.consume();
+
         });
     }
 
     private void setMoveGoodsAction(ComponentPane componentPane) {
         componentPane.setOnMouseClicked(event -> {
+            System.out.println("clicked on a component to handle goods");
             if (!componentPane.isEmpty()) {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
                 componentPane.setMouseTransparent(true);
@@ -291,7 +293,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                         Request request = new Request();
                         CommandGenerator.getInstance().moveGoodInTheShipCommand(request, indexString, xConverted, yConverted, thisXConverted, thisYConverted);
                     }
-                    clipboard.clear();
+                    MyDataFormats.clearClipboard();
                 }
                 componentPane.setMouseTransparent(false);
             }
@@ -315,6 +317,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                                 clipboardContent.put(MyDataFormats.GOODS_MOVE, goodsMoveDataFormat);
                                 clipboard.setContent(clipboardContent);
                                 itemPane.setMouseTransparent(false);
+                                event.consume();
                             }
                         } else if (event.getClickCount() == 2) {
                             itemPane.setMouseTransparent(true);
@@ -325,9 +328,10 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                             CommandGenerator.getInstance().removeGoodFromShipCommand(request, indexString, thisXConverted, thisYConverted);
                             MyDataFormats.clearClipboard();
                             itemPane.setMouseTransparent(false);
+                            event.consume();
                         }
                     }
-                    event.consume();
+
                 });
             }
         };
@@ -375,7 +379,6 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                     int yConverted = yConverterReverse(componentPane.getCoordinates().getY());
                     clipboardContent.put(MyDataFormats.ACTIVATE, new Coordinates(xConverted, yConverted));
                     clipboard.setContent(clipboardContent);
-
                 }
                 else if(clipboard.hasContent(MyDataFormats.ACTIVATE)){
                     Coordinates coordinates = (Coordinates) clipboard.getContent(MyDataFormats.ACTIVATE);

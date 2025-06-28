@@ -172,7 +172,7 @@ public class SmugglersTurnHandler extends TurnHandler{
         //DRAW
         else if(firePower == requiredCannonStrength){
             MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.DREW_AGAINST_ENEMY), messageBean, playerInTurn.getNickname());
+            registerEvent(LogUtils.get(EventType.DREW_AGAINST_ENEMY, "smugglers"), messageBean, playerInTurn.getNickname());
             send(messageBean);
 
             //The enemy attacks the next player
