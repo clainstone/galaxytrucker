@@ -149,9 +149,9 @@ public class DrawTUI {
      * The context is composed of the help message, with the available commands' info, the action log and,
      * in case there is one mapped to the provided player state, the associated default draw command.
      *
-     * @param localCommandRegistry the command registry containing the information about the available commands saved in the client
-     * @param remoteCommandRegistry the command registry with the information about the commands available in the provided state
-     * @param playerStateName the name of the player state
+     * @param localCommandRegistry the command registry containing the information about the locally saved commands available in the provided state
+     * @param remoteCommandRegistry the command registry with the information about all the remotely saved commands available in the provided state
+     * @param playerStateName the name of the player state that needs to be represented
      */
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
@@ -226,6 +226,9 @@ public class DrawTUI {
         return builder.toString();
     }
 
+    /**
+     * Draws the start logo on the player screen.
+     */
     public void drawStart() {
         updatePlayerView(printStartLogo());
     }

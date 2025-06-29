@@ -16,8 +16,8 @@ public class CommandRegistry implements Serializable {
     /**
      * A mapping between command names and their corresponding command definitions.
      * Each entry in this map associates a unique command name with
-     * a {@link CommandDefinition} object, which encapsulates details about the command,
-     * such as its description, usage hints, and parameter keys.
+     * a {@code CommandDefinition} instance representing the details of the
+     * command to be registered, such as its name, description, and usage hints.
      */
     private HashMap<CommandName, CommandDefinition> commandMap;
 

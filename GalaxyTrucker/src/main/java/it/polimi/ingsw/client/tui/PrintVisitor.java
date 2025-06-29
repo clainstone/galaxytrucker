@@ -1058,7 +1058,7 @@ public class PrintVisitor {
     }
 
     /**
-     * Getter of the information about the <code>Class</code> visited.
+     * Returns the information about the <code>Class</code> visited.
      *
      * @return the <code>ArrayList</code> containing the information about the card or component visited.
      */

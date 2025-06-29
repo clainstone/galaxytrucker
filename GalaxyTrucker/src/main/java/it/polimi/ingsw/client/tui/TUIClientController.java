@@ -32,6 +32,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class TUIClientController implements ClientController {
 
     private static final Logger logger = LogManager.getLogger(TUIClientController.class);
+
+    /**
+     * Static instance of this class.
+     * There is one for each client.
+     * It is needed to store information, like the player name and the current player state.
+     */
     private static TUIClientController instance;
     private final int START_ID_MAX_VALUE = (int) 10e6;
     private final NetworkManager networkManager;
@@ -48,12 +54,14 @@ public class TUIClientController implements ClientController {
 
     /**
      * Holds an instance of the {@link CommandRegistry} for managing and registering
-     * all available remote commands within the current state.
+     * nearly all available remote commands within the current state.
+     * Not all the available remote commands are saved here:
+     * some remote commands, like DIS, CONN and RECONN, are stored locally.
      */
     private CommandRegistry remoteCommandRegistry;
 
     /**
-     * Name of the current {@link PlayerState}
+     * Name of the current {@link PlayerState}.
      */
     private PlayerStateName playerStateName;
 
@@ -64,10 +72,7 @@ public class TUIClientController implements ClientController {
     private final MyProfiler commandProfiler;
 
     /**
-     * Class constructor that creates most of the client.??
-     *
-     * , it starts the {@link NetworkManager}, initializes the local commands: {@link #initializeLocalCommands()} and {@link DrawTUI}
-     * then starts drawing with {@link DrawTUI#drawStart()} and {@link #drawContext()}
+     * Class constructor that creates most of the client and initializes the local commands.
      *
      * @param ip   host's address
      * @param port broadcast's port
@@ -86,16 +91,16 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * getter method
+     * Returns the static instance of this class.
      *
-     * @return the instance of the class
+     * @return the current instance of this class
      */
     public static TUIClientController getInstance() {
         return instance;
     }
 
     /**
-     * creates a new instance of the class
+     * Creates a new instance of this class, thus starting the client.
      *
      * @param ip   host's address
      * @param port broadcast's port
@@ -138,7 +143,7 @@ public class TUIClientController implements ClientController {
                 break;
         }
 
-        if(!currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !currentStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+        if (!currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !currentStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
             localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
         }
 
@@ -215,7 +220,7 @@ public class TUIClientController implements ClientController {
 
 
     public void drawContext() {
-       // draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
+        // draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
         draw.showContext(getCurrentLocalCommands(playerStateName), remoteCommandRegistry, playerStateName);
     }
 
@@ -332,9 +337,8 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Registers a command for local execution by adding its definition to the local command registry
-     * and mapping the command in the local command map. This setup enables the command to be executed
-     * within the client application without server communication.
+     * Registers a command for local execution by mapping the command and its name in the local command map.
+     * This setup enables the command to be executed within the client application without server communication.
      *
      * @param commandDefinition the {@code CommandDefinition} instance representing the details of the
      *                          command to be registered, such as its name, description, and usage hints.
@@ -342,12 +346,12 @@ public class TUIClientController implements ClientController {
      *                          associated with the command to be executed locally.
      */
     private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
-       // localCommandRegistry.addCommand(commandDefinition);
         localCommandMap.put(commandDefinition.getName(), command);
     }
 
     /**
-     * Displays an error message to the user interface through the associated Draw instance. {@link DrawTUI#showError(String)}
+     * Displays the current context
+     * Displays an error message to the user interface through the associated {@link DrawTUI} instance.
      * Then it displays a help message to the user. {@link #drawContext()}
      *
      * @param error the error message to be displayed
@@ -441,7 +445,7 @@ public class TUIClientController implements ClientController {
         //if the server assigned a new state to the player
         if (messageID != null || playerStateName != null || this.playerStateName.equals(PlayerStateName.WAIT)) {
             clearScreen();
-          //  draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
+            //  draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
             draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, getCurrentLocalCommands(this.playerStateName), statusCode, messageID);
         }
     }
