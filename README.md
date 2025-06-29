@@ -34,9 +34,39 @@ Galaxy Trucker is a comprehensive Java-based implementation of the popular board
 
 ***
 ## 📖Documentation
-- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)**: _Link to UML diagrams_
+- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)**: _Created using draw.io_
 
-- **[JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)**: _API JavaDoc generated with Intellij is available here_
+- **JavaDoc**: Here there are an example of our Javadoc
+```java
+/**
+* Handles the "Start Game" command by initiating the start of the game if no one
+* has already started it.
+* @param inputCommand the input command received
+*/
+private void startGameCommand(InputCommand inputCommand) {
+ ...
+ ...
+}
+```
+
+- **Coverage Testing**:
+  - **Classes tested:** 97%  
+  - **Lines covered:** 81%
+
+> All core game flows and main logic have dedicated unit tests.
+> The remaining uncovered lines belong to utility/helper methods which are not exercised by tests on purpose.
+
+```java
+/**
+* Test calculateFirepower().
+*/
+@Test
+void calculatePowerTest() {
+  cannon.setNorth(new Side(SideType.CANNON_HEAD));
+  cannon.setIsDouble(true);
+  assertEquals(2, cannon.calculateFirepower());
+}
+```
 
 - **[Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)**: _Some client-server message exchange_
 
@@ -93,7 +123,7 @@ ___
 ```
 java ...
 ```
-_Here are some pictures of TUI_
+_Here are some photos of TUI_
 ***
 ![TUI START](/deliverables/images/tui.start.png)
 
