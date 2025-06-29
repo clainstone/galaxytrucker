@@ -4,6 +4,7 @@ import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.client.LocalModelUpdater;
 import it.polimi.ingsw.messages.InputCommand;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -94,6 +95,21 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
                 Thread.sleep(1000);
                 this.server.pinned();
             } catch (RemoteException | InterruptedException e) {
+                try {
+                    //Windows compatibility
+                    if (System.getProperty("os.name").contains("Windows")) {
+                        new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                        new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                    }
+                    //Unix-like compatibility
+                    else {
+                        new ProcessBuilder("clear").inheritIO().start().waitFor();
+                        new ProcessBuilder("clear").inheritIO().start().waitFor();
+                    }
+                } catch (IOException | InterruptedException e1) {
+
+                    System.err.println("Errore durante la pulizia della console: " + e1.getMessage());
+                }
                 System.err.println(RED + "connection lost, server not found" + RESET);
                 System.err.println(RED + "RMI closed, exiting in 10 seconds" + RESET);
                 try {
