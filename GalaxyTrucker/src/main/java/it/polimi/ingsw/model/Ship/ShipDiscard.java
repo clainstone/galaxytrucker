@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,9 +54,7 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
      * @return The number of components currently in the discard pile.
      */
     public int getNumOfComponents() {
-
         return numOfComponents;
-
     }
 
     /**
@@ -67,9 +64,7 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
      * representing the components that have been discarded or booked during the building phase of the game.
      */
     public ArrayList<ShipComponent> getComponents() {
-
         return components;
-
     }
 
     /**
@@ -80,10 +75,8 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
      * @param component The {@link ShipComponent} to be added to the discard pile.
      */
     public void addComponent(ShipComponent component) {
-
         components.add(component);
         numOfComponents++;
-
     }
 
     /**
@@ -107,8 +100,7 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
             numOfComponents--;
             components.remove(component);
             return component;
-        }
-        else{
+        } else {
             throw new InvalidIndexException("This index component doesn't exists in your ship discard");
         }
     }
@@ -120,7 +112,6 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
      */
     @JsonIgnore
     public Boolean isFull() {
-
         return numOfComponents == buildMaxComponents;
 
     }

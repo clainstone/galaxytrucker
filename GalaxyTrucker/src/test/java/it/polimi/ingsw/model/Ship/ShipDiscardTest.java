@@ -1,8 +1,8 @@
 package it.polimi.ingsw.model.Ship;
 
+import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.components.Cannon;
 import it.polimi.ingsw.model.components.Side;
-import it.polimi.ingsw.utils.MyLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,28 +16,38 @@ public class ShipDiscardTest {
         shipDiscard = new ShipDiscard();
     }
 
+    /**
+     * Verifies an emptyDiscard.
+     */
     @Test
-    public void testComponents() {
+    public void emptyDiscard_initiallyEmpty() {
         assertEquals(0, shipDiscard.getNumOfComponents());
+        assertTrue(shipDiscard.isEmpty());
+        assertFalse(shipDiscard.isFull());
+    }
 
-        Cannon cannon1 = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
-        Cannon cannon2 = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
-        shipDiscard.addComponent(cannon1);
+    /**
+     * Ensures that adding components increments the count correctly.
+     */
+    @Test
+    public void addComponent_increasesCount() {
+        Cannon c1 = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
+        shipDiscard.addComponent(c1);
         assertEquals(1, shipDiscard.getNumOfComponents());
+        assertFalse(shipDiscard.isEmpty());
 
-        shipDiscard.addComponent(cannon2);
+        Cannon c2 = new Cannon(new Side(), new Side(), new Side(), new Side(), false);
+        shipDiscard.addComponent(c2);
         assertEquals(2, shipDiscard.getNumOfComponents());
+        assertTrue(shipDiscard.isFull());
+    }
 
-        //TODO rivedere ciò
-        try {
-            assertTrue(shipDiscard.isFull());
-            shipDiscard.removeComponent(Integer.toString(0));
-            assertEquals(1, shipDiscard.getNumOfComponents());
-            shipDiscard.removeComponent(Integer.toString(0));
-            assertEquals(0, shipDiscard.getNumOfComponents());
-            assertTrue(shipDiscard.isEmpty());
-        } catch (Exception ignored) {
-
-        }
+    /**
+     * Verifies that attempting to remove a component by a non-existent ID.
+     */
+    @Test
+    public void removeComponent_invalidId() {
+        InvalidIndexException e = assertThrows(InvalidIndexException.class, () -> shipDiscard.removeComponent("error"));
+        assertTrue(e.getMessage().contains("doesn't exists"));
     }
 }
