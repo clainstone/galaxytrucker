@@ -34,13 +34,9 @@ import java.util.concurrent.locks.ReentrantLock;
  * @author Daniele Panza
  */
 public class Server {
-    // Extracted constants
-    private static final int REGISTRY_PORT = 1234;
     private static final String SERVER_NAME = "Server";
     private static Logger logger = LogManager.getLogger(Server.class);
     private final ReentrantLock DATALOCK = new ReentrantLock();
-    // Class fields
-    private int net;
     private SocketServer socketServer;
     private ServerRMI serverRMI;
     private ConcurrentHashMap<GameController, ArrayList<String>> controllerToPlayers;
@@ -49,23 +45,27 @@ public class Server {
     private LobbyController lobbyController;
     private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
-    /**
-     * class server constructor, it setups the RMI server and the Socket Server, it's based on the player's decision
-     * which one to use.
-     *
-     * @throws IOException
-     */
-    public Server() throws IOException {
+
+    public Server(int port) throws IOException {
         initializeCollections();
         initializeLobbyController();
-        setupRMIServer();
-        setupSOCKETServer();
-
-
+        setupRMIServer(port);
+        setupSOCKETServer(port+1);
     }
 
     public static void main(String[] args) throws IOException {
-        Server server = new Server();
+        int port;
+        if(args.length==0) {
+            System.out.println("No port specified");
+            return;
+        }
+        try {
+            port = Integer.parseInt(args[0]);
+        } catch (NumberFormatException e) {
+            System.out.println("Port must be a number");
+            return;
+        }
+        Server server = new Server(port);
     }
 
     /**
@@ -79,13 +79,14 @@ public class Server {
     }
 
     /**
-     * it sets up the Socket server and make it run.
+     * Sets up the SOCKET server by initializing the SocketServer class with the specified port number
+     * and starting its execution.
      *
-     * @throws IOException
+     * @param port the port number on which the socket server will listen for incoming connections
+     * @throws IOException if an I/O error occurs during the initialization or execution of the socket server
      */
-    private void setupSOCKETServer() throws IOException {
-        int net = 2;
-        socketServer = new SocketServer(this, REGISTRY_PORT + 1);
+    private void setupSOCKETServer(int port) throws IOException {
+        socketServer = new SocketServer(this, port);
         socketServer.run();
 
     }
@@ -95,15 +96,15 @@ public class Server {
     }
 
     /**
-     * it creates the RMI server and its Local commands.
+     * Sets up the RMIserver by creating an instance of the RMI server.
      *
+     * @param port the port number on which the RMI registry is to be created and bound
      */
-    private void setupRMIServer() {
+    private void setupRMIServer(int port) {
         try {
-            int net = 1;
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
-            Registry registry = LocateRegistry.createRegistry(REGISTRY_PORT);
+            Registry registry = LocateRegistry.createRegistry(port);
             registry.rebind(SERVER_NAME, stub);
             System.out.println("Server bound.");
             this.serverRMI = server;
