@@ -88,7 +88,7 @@ Library/Plugin | Version | Description
 ### Game-Specific
 - [x] **Complete _Galaxy Trucker_ game rules**
 - [x] **TUI** Interface
-- [ ] **GUI** Interface _(not completely finished)_
+- [x] **GUI** Interface
 - [x] **Client–Server** architecture over **Socket**
 - [x] **Client–Server** architecture over **RMI**
 - [x] **Trial run**: Lightweight “proof‐of‐concept” mode with reduced board size and simplified rules, ideal for new players
