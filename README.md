@@ -29,14 +29,11 @@ Galaxy Trucker is a comprehensive Java-based implementation of the popular board
 
 ***
 ## 📖Documentation
-- **High-Level UML** - _Link to UML diagrams:_
-  - [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)
+- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)**: _Link to UML diagrams_
 
-- **JavaDoc** - _API JavaDoc generated with Intellij is available here:_
-  - [JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
+- **[JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)**: _API JavaDoc generated with Intellij is available here_
 
-- **Sequence Diagrams** - _Some client-server message exchange:_
-  - [Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)
+- **[Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)**: _Some client-server message exchange_
 
 ***
 ## 📚Librery and Plugins
@@ -92,12 +89,13 @@ ___
 java ...
 ```
 _Here are some pictures of TUI_
+***
 ![TUI START](/deliverables/images/tui.start.png)
 
 ![TUI SHIP](/deliverables/images/tui.ship.png)
 
 ![TUI END](/deliverables/images/tui.end.png)
-
+***
 #### GUI
 ```
 java ...
