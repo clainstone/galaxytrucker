@@ -1,11 +1,15 @@
 # Final Project for Software Engineering – AA 2024–2025  
 _Implementation of the board game Galaxy Trucker_
-![GALAXY TRUCKER](/deliverables/images/galaxy.trucker.png)
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
 ![Java Version](https://img.shields.io/badge/java-23%2B-blue)
 ![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
+
+***
+<p align="center">
+  <img src="/deliverables/images/galaxy.trucker.png" alt="GALAXY TRUCKER" />
+</p>
 
 ***
 ## 📖 Table of Contents
