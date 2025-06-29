@@ -235,12 +235,13 @@ public class DrawTUI {
 
 
     /**
-     * Sends the output to the playerView
+     * Sends a string output to the player screen.
+     *
+     * @param output the string to be passed on the player screen
      */
     private void updatePlayerView(String output) {
         System.out.println(output);
     }
-
 
     /**
      * Generates and returns a formatted help message that includes information about
@@ -859,7 +860,7 @@ public class DrawTUI {
             StringBuilder output = new StringBuilder();
             ArrayList<LightPlayer> lightPlayers = flightroute.getPlayersOrderList();
 
-            //SE MANCANO DEI GIOCATORI A SCEGLIERE LE LORO POSIZIONI DI PARTENZA, ALLORA MOSTRO LA FLIGHBOARD INIZIALE
+            //se mancano dei giocatori a scegliere le loro posizioni di partenza, allora mostro la flightboard iniziale
             if (lightPlayers.size() < activePlayers.size()) {
                 rocketsPlaced = false;
                 String[] rocketsInOrder = new String[4];
@@ -907,7 +908,7 @@ public class DrawTUI {
 
                 output.append(NEWLINE).append(printTimerInfo());
             } else if (lightPlayers.size() == activePlayers.size()) {
-                //ALTRIMENTI MOSTRO LA FLIGHTBOARD CON POSIZIONI RELATIVE
+                //altrimenti mostro la flightboard con posizioni relative
                 rocketsPlaced = true;
 
                 if (!lightPlayers.isEmpty()) {
@@ -979,41 +980,6 @@ public class DrawTUI {
             e.printStackTrace();
             throw new RuntimeException("Error in printing flightboard");
         }
-
-        /*
-        Versione iniziale (la stampo quando non tutti hanno deciso dove mettere il razzo):
-
-        |\         |\         |\         |\         |\         |\         |\
-        | \        | \        | \        | \        | \        | \        | \
-        |  \       |  \       |  \       |  \       |  \       |  \       |  \
-        | 4 | ---- | 3 | ---- |   | ---- | 2 | ---- |   | ---- |   | ---- | 1 |
-        |  /       |  /       |  /       |  /       |  /       |  /       |  /
-        | /        | /        | /        | /        | /        | /        | /
-        |/         |/         |/         |/         |/         |/         |/
-        E          E                     E                                E
-
-        Versione durante il volo:
-             |\                    |\                    |\                    |\
-             | \                   | \                   | \                   | \
-             |  \                  |  \                  |  \                  |  \
-             | E | --------------- | E | ----  ...  ---- | E | ----  ...  ---- | E |
-             |  /                  |  /                  |  /                  |  /
-             | /                   | /                   | /                   | /
-             |/                    |/                    |/                    |/
-    12345678ABC12345678
-           Anna                  Pippo                  Ale                  Eugenio
-             4°                    3°                    2°                    1°
-     2 position behind     1 position behind            You             1 position ahead
-       Distance: -3            Distance: -2                              Distance: 3
-
-    Uso lo stesso codice per le scritte centrate che ho usato negli altri metodi.
-    La larghezza di riferimento deve essere di minimo 17 (la scritta più larga "x position behind").
-    Ipotizzando la necessità di 1 spazio di distanza dal bordo a sx, e di 1 a dx, questo equivale a 4 trattini (----)
-    e a una larghezza di 19.
-    Per consentire la larghezza giusta per i ..., occorre avere distanza di 3 SPACE tra i vari blocchi da 19 caratteri delle scritte.
-
-
-         */
     }
 
     /**
@@ -1143,7 +1109,7 @@ public class DrawTUI {
         if (isPlayerActive(callerName)) {
             referencePlayerName = callerName;
         } else {
-            //SE IL CHIAMANTE E' FUORI DALLA PARTITA, USO COME RIFERIMENTO IL PRIMO GIOCATORE SULLA ROTTA
+            //se il chiamante è fuori dalla partita, uso come riferimento il primo giocatore sulla rotta
             referencePlayerName = flightroute.getPlayersOrderList().getFirst().getPlayerName();
         }
 
@@ -1303,7 +1269,7 @@ public class DrawTUI {
 
                     while (currentTile < numOfTiles) {
                         if ((numOfTiles - currentTile) > 5) {
-                            //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                            //stampo le prime 5 tile in una sola box
                             for (int i = 0; i < 5; i++) {
                                 StringBuilder tmpOutput = new StringBuilder();
                                 tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
@@ -1331,7 +1297,7 @@ public class DrawTUI {
                             }
 
                         } else {
-                            //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                            //stampo tutte le tile riimanenti. Prima però devo svuotare l'array
                             for (int i = 0; i < 5; i++) {
                                 output[i] = null;
                             }
@@ -1386,8 +1352,6 @@ public class DrawTUI {
      * @return a singular <code>String</code>, representing the desired <code>ShipComponent</code>s
      */
     private String printDestroyedOrBookedTiles(String playerName) {
-        //codice analogo a printUncoveredTiles. Ricordarsi di mettere 2 SPACE prima di ogni riga, per allineare alla nave
-        //bisogna controllare se il booked component viene salvato in maniera diversa
         try {
             StringBuilder[] output = new StringBuilder[5];
             StringBuilder finalOutput = new StringBuilder();
@@ -1417,7 +1381,7 @@ public class DrawTUI {
 
                 while (currentTile < numOfTiles) {
                     if ((numOfTiles - currentTile) > 5) {
-                        //STAMPO LE PRIME 5 IN UNA BOX SOLA
+                        //stampo le prime 5 tile in una box sola
                         for (int i = 0; i < 5; i++) {
                             StringBuilder tmpOutput = new StringBuilder();
                             tmpOutput.append(printComponent(tilesToBeDrawn.get(currentTile)));
@@ -1445,7 +1409,7 @@ public class DrawTUI {
                         }
 
                     } else {
-                        //STAMPO TUTTE LE RIMANENTI. PRIMA PERO' DEVO SVUOTARE L'ARRAY
+                        //stampo tutte le tile rimanenti. Prima però devo svuotare l'array
                         for (int i = 0; i < 5; i++) {
                             output[i] = null;
                         }
@@ -1545,26 +1509,6 @@ public class DrawTUI {
             e.printStackTrace();
             throw new RuntimeException("Error in printing deckTop");
         }
-        /*
-
-         _______________
-        /               \
-        |     _____     |
-        |      | |      |
-        |      | |      |
-        |     _|_|_     |
-        |               |
-        \_______________/
-
-         _______________
-        /               \
-        |  _____ _____  |
-        |   | |   | |   |
-        |   | |   | |   |
-        |  _|_|_ _|_|_  |
-        |               |
-        \_______________/
-         */
     }
 
     /**
@@ -1682,50 +1626,6 @@ public class DrawTUI {
             default:
                 throw new RuntimeException("Impossible dice number");
         }
-
-        /*
-         _____________
-        |             |
-        |             |
-        |      ●      |
-        |             |
-        |_____________|
-
-         _____________
-        |             |
-        |    ●        |
-        |             |
-        |        ●    |
-        |_____________|
-
-         _____________
-        |             |
-        |    ●        |
-        |      ●      |
-        |        ●    |
-        |_____________|
-
-         _____________
-        |             |
-        |    ●   ●    |
-        |             |
-        |    ●   ●    |
-        |_____________|
-
-         _____________
-        |             |
-        |    ●   ●    |
-        |      ●      |
-        |    ●   ●    |
-        |_____________|
-
-         _____________
-        |             |
-        |    ●   ●    |
-        |    ●   ●    |
-        |    ●   ●    |
-        |_____________|
-         */
     }
 
     /**
@@ -1795,7 +1695,7 @@ public class DrawTUI {
         int height = 5;
         StringBuilder finalOutput = new StringBuilder();
 
-        //STAMPO GLI INDICI SOPRA
+        //stampo gli indici sopra
         finalOutput.append(SPACE + SPACE); //offset per via degli indici laterali
         for (int i = 4; i < 11; i++) {
             for (int j = 0; j < 11; j++) {
@@ -1810,7 +1710,7 @@ public class DrawTUI {
 
 
         for (int i = 0; i < height; i++) {
-            //STAMPO UNA RIGA DELLA GRIGLIA
+            //stampo una riga della griglia
             finalOutput.append(printShipGridLine(shipToBePrinted, i));
         }
 
@@ -1889,114 +1789,6 @@ public class DrawTUI {
                     "|        " + RED + SLASH + "   " + BACKSLASH + RESET + "        |" + NEWLINE +
                     "|_____________________|" + NEWLINE;
         }
-
-        /*
-
-        StringBuilder tmpOutput = new StringBuilder();
-        int width = 21;
-        int height = 8;
-
-
-
-
-        //stampo la prima riga, uguale in entrambe le situazioni
-        tmpOutput.append(printLine1());
-
-        //stampo la seconda riga, uguale in entrambe le situazioni
-        tmpOutput.append(VERTICAL_LINE);
-        for (int i = 0; i < width; i++) {
-            tmpOutput.append(SPACE);
-        }
-        tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-        //stampo le altre righe, che variano se la coordinata in cui va inserito questo riquadro è proibita o meno
-        if (isLegal) {
-            for (int i = 2; i < height - 1; i++) {
-                tmpOutput.append(VERTICAL_LINE);
-                for (int j = 0; j < width; j++) {
-                    tmpOutput.append(SPACE);
-                }
-                tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-            }
-        } else {
-            //stampo la riga 3
-            tmpOutput.append(VERTICAL_LINE);
-            for (int i = 0; i < 8; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + BACKSLASH + RESET);
-            for (int i = 0; i < 3; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + SLASH + RESET);
-            for (int i = 0; i < 8; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-            //stampo la riga 4
-            tmpOutput.append(VERTICAL_LINE);
-            for (int i = 0; i < 9; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + BACKSLASH + RESET);
-            tmpOutput.append(SPACE);
-            tmpOutput.append(RED + SLASH + RESET);
-            for (int i = 0; i < 9; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-            //stampo la riga 5
-            tmpOutput.append(VERTICAL_LINE);
-            for (int i = 0; i < 10; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + "X" + RESET);
-            for (int i = 0; i < 10; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-            //stampo la riga 6
-            tmpOutput.append(VERTICAL_LINE);
-            for (int i = 0; i < 9; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + SLASH + RESET);
-            tmpOutput.append(SPACE);
-            tmpOutput.append(RED + BACKSLASH + RESET);
-            for (int i = 0; i < 9; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-            //stampo la riga 7
-            tmpOutput.append(VERTICAL_LINE);
-            for (int i = 0; i < 8; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + SLASH + RESET);
-            for (int i = 0; i < 3; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(RED + BACKSLASH + RESET);
-            for (int i = 0; i < 8; i++) {
-                tmpOutput.append(SPACE);
-            }
-            tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-        }
-
-        //stampo l'ottava riga, uguale in entrambe le situazioni
-        tmpOutput.append(VERTICAL_LINE);
-        for (int i = 0; i < width; i++) {
-            tmpOutput.append(UNDERLINE);
-        }
-        tmpOutput.append(VERTICAL_LINE).append(NEWLINE);
-
-        return tmpOutput.toString();
-
-         */
     }
 
     /**
@@ -2108,137 +1900,6 @@ public class DrawTUI {
         finalOutput.append(SLASH).append(NEWLINE);
 
         return finalOutput.toString();
-
-
-        /*
-        riferimento:
-
-        Il senso è:
-        nome carta
-        giorni persi
-        requisiti
-        potenziali perdite
-        potenziali vincite
-
-
-        Il trucco dovrebbe essere il seguente:
-
-        Scrivo il contenuto delle stringhe che devo stampare
-        Trovo quella più lunga.
-        A lei aggiungo |, 2 spazi, la stringa, 2 spazi, |
-        Conto il numero di caratteri di questa stringa costruita.
-        Uso questa info per creare le altre righe (in base alle regole che avevo scritto e che sono andate cancellate)
-
-        Potrei semplicemente trovare la riga più lunga, tramite un ciclo for?
-
-
-        Adesso provo a scrivere tutte le possibili righe, tramite l'uso di esempi di output
-
-        (Lettera singola sta al posto di una emoji)
-         _________________________
-        /                         \
-        |    ABANDONED STATION    |
-        |                         |
-        | Lost travel days: 1  |
-        | Crewmembers required: 5 |
-        |  Available goods: C C   |
-        \_________________________/
-
-         _____________________________
-        /                             \
-        |           SLAVERS           |
-        |                             |
-        |   Lost travel days: 1    |
-        | Cannon strength required: 6 |
-        |   Lost crewmembers: 3    |
-        |     Available credits: 5     |
-        \_____________________________/
-
-         ________________________
-        /                        \
-        |        PLANETS         |
-        |                        |
-        | Lost travel days: 3 |
-        |      P: C C C C C      |
-        |        P: C C C        |
-        |       P: C C C C       |
-        |         P: C C         |
-        \________________________/
-
-         _____________________________
-        /                             \
-        |          SMUGGLERS          |
-        |                             |
-        |   Lost travel days: 1    |
-        | Cannon strength required: 8 |
-        |      Lost goods: 3       |
-        |   Available goods: C C C    |
-        \_____________________________/
-
-         _____________________________
-        /                             \
-        |           PIRATES           |
-        |                             |
-        |   Lost travel days: 1    |
-        | Cannon strength required: 5 |
-        |       Incoming shots:       |
-        |         Top: F F F          |
-        |     Available credits: 4     |
-        \_____________________________/
-
-         ________________________
-        /                        \
-        |     ABANDONED SHIP     |
-        |                        |
-        | Lost travel days: 1 |
-        | Lost crewmembers: 4 |
-        |  Available credits: 6   |
-        \________________________/
-
-         ____________
-        /            \
-        | OPEN SPACE |
-        |            |
-        \____________/
-
-         __________
-        /          \
-        | EPIDEMIC |
-        |          |
-        \__________/
-
-         __________
-        /          \
-        | STARDUST |
-        |          |
-        \__________/
-
-         ______________
-        /              \
-        | METEOR SWARM |
-        |   Top: M M   |
-        | Left: M M M  |
-        \______________/
-
-        Per la pioggia di meteore è rilevante capire come vengono distribuite dentro la List nella classe MeteorCard, per poterle mostrare a schermo nel giusto ordine
-        Discorso analogo per i proiettili dei pirati e della combat zone
-         ______________________________________
-        /                                      \
-        |             COMBAT ZONE              |
-        |                                      |
-        | First criterion: fewest crewmembers  |
-        |  First penalty: 3 travel days lost   |
-        | Second criterion: lowest enginepower |
-        |  Second penalty: 2 crewmembers lost  |
-        |  Third criterion: lowest firepower   |
-        |   Third penalty: 2 shots incoming    |
-        |             Bottom: F F              |
-        \______________________________________/
-
-
-
-
-         */
     }
 
     /**
@@ -2341,130 +2002,6 @@ public class DrawTUI {
         finalOutput.append(printLine8(component));
 
         return finalOutput.toString();
-
-
-        /*
-        I riquadri vanno fatti grandi uguali di dimensione, in modo che siano compatibili con la griglia della ship poi.
-
-        Ogni nome viene scritto in un colore diverso.
-
-        I tipi sono:                                    colore:
-
-        Brown
-        Life Support
-        System                                          Marrone (Giallo)
-
-        Purple
-        Life Support
-        System                                          Viola
-
-        Battery
-        Component                                       Verde
-        E
-
-        Cabin                                           Bianco
-        E
-
-        Engine                                          Giallo
-        Cannon                                          Rosa (Viola)
-        Double Engine                                   Giallo
-        Double Cannon                                   Rosa (Viola)
-        Cargo Hold                                      Azzurro (Ciano)
-        E
-
-        Special
-        Cargo Hold                                      Rosso
-        E
-
-        Shield
-        Generator                                       Verde
-
-        Structural
-        Module                                          Bianco
-
-        Posso provare ad integrare delle emoji per renderli più facilmente riconoscibili.
-        Mentre per i connettori vorrei provare a fare text art
-
-        esempi di come disegnare i vari connettori sui vari lati (non sono componenti effettivamente realizzabili)
-
-______________________________________________________________________________________________________________________________________________________________________
-
-larghezza massima 166. Diviso 7, sono 23 caratteri per ogni riquadro, inclusi i bordi. Esclusi i bordi, 21 caratteri dentro.
-Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, sono 17 caratteri interni. Togliendo 1 altro carattere di padding a lato (per staccare contenuto da connettori), sono 15 caratteri per le scritte interne.
-
-         _____________________
-        |    ||   | |   ||    |
-        |==                 ==|
-        |       Purple        |
-        |==  Life Support   ==|
-        |       System        |
-        |==                 ==|
-        |____||___|_|___||____|
-
-         _____________________
-        |        \___/        |
-        |                     |
-        |\                   /|
-        | |     Engine      | |
-        |/                   \|
-        |         ___         |
-        |________/___\________|
-
-         _____________________
-        |\    \___/ \___/    /|
-        | |                 | |
-        |/                   \|
-        |\   Double Engine   /|
-        | |                 | |
-        |/     ___   ___     \|
-        |_____/___\_/___\_____|
-
-         _____________________
-        |          O          |
-        |         | |         |
-        |                     |
-        |O=     Cannon      =O|
-        |                     |
-        |         | |         |
-        |__________O__________|
-
-         _____________________
-        |       O     O       |
-        |      | |   | |      |
-        |O=                 =O|
-        |    Double Cannon    |
-        |O=                 =O|
-        |      | |   | |      |
-        |_______O_____O_______|
-
-         _____________________
-        |                     |
-        |    _____________    |
-        |  |               |  |
-        |  |    Shield     |  |
-        |  |               |  |
-        |  | _____________ |  |
-        |_____________________|
-
-         _____________________
-        |                     |
-        |                     |
-        |                     |
-        |                     |
-        |                     |
-        |                     |
-        |_____________________|
-
-         _____________________
-        |                     |
-        |        \   /        |
-        |         \ /         |
-        |          X          |
-        |         / \         |
-        |        /   \        |
-        |_____________________|
-
-         */
     }
 
     /**
