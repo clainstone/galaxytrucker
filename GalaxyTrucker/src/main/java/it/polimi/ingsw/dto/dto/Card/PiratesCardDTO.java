@@ -26,7 +26,12 @@ public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, C
     public int getNumOfShots() {
         return shotsList != null ? shotsList.size() : 0;
     }
-
+    /**
+     * Creates a PiratesCard instance from this DTO.
+     * Populates and sets the shots list for pirate attacks.
+     *
+     * @return a new PiratesCard with shot configurations
+     */
     @Override
     public Card getEntity() {
         PiratesCard card = new PiratesCard();

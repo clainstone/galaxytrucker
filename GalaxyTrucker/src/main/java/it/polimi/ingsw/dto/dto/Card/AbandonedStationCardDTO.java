@@ -17,17 +17,32 @@ public class AbandonedStationCardDTO extends AttributeCardsDTO implements Serial
     private static final long serialVersionUID = 1L;
     private ArrayList<Goods> goodsList;
 
+    /**
+     * empty class constructor
+     */
     public AbandonedStationCardDTO() {
     }
 
+    /**
+     * getter of the GoodsList
+     * @return
+     */
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
 
+    /**
+     * setter of the Good
+     * @param goodsList
+     */
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
 
+    /**
+     * getter of the card, it creates an abandonedStationCard instance and populates it.
+     * @return card
+     */
     @Override
     public Card getEntity() {
         AbandonedStationCard card = new AbandonedStationCard();

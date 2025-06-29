@@ -22,7 +22,11 @@ public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable,
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
-
+    /**
+     * Creates a SmugglersCard instance from this DTO.
+     *
+     * @return a new SmugglersCard
+     */
     @Override
     public Card getEntity() {
         SmugglersCard card = new SmugglersCard();

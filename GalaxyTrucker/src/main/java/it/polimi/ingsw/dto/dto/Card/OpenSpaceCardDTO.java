@@ -11,7 +11,11 @@ public class OpenSpaceCardDTO extends CardDTO implements Serializable, Cloneable
     private static final long serialVersionUID = 1L;
     public OpenSpaceCardDTO() {
     }
-
+    /**
+     * Creates an OpenSpaceCard instance from this DTO.
+     *
+     * @return a new OpenSpaceCard
+     */
     @Override
     public Card getEntity() {
         OpenSpaceCard card = new OpenSpaceCard();

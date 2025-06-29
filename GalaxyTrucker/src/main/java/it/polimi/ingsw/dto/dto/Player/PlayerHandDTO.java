@@ -34,6 +34,12 @@ public class PlayerHandDTO implements Serializable, Cloneable {
         this.watchedSmallDeck = watchedSmallDeck;
     }
 
+    /**
+     * creates a new instance of the playerHand, sets its curretTile, then if the small deck is not null then the references to the small deck
+     * is set.
+     * if the small decks is null then even the reference to the small decks will be null
+     * @return the new instance created of the PlayerHand
+     */
     public PlayerHand getEntity(){
         PlayerHand playerHand = new PlayerHand();
         playerHand.setCurrentTile(currentTile);
