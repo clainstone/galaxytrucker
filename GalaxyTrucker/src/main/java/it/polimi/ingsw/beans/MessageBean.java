@@ -8,7 +8,7 @@ import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.client.CommandRegistry;
-import it.polimi.ingsw.client.ViewModelUpdater;
+import it.polimi.ingsw.client.LocalModelUpdater;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 /**
  * This class is a Java Bean used to transmit changes and updates to players
  *  All value must be reference type and not primitive type, to
- * check their nullity in the client, in  {@link ViewModelUpdater#update(MessageBean)}}.
+ * check their nullity in the client, in  {@link LocalModelUpdater#update(MessageBean)}}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageBean implements Serializable {
@@ -368,15 +368,6 @@ public class MessageBean implements Serializable {
      */
     public void setEventRegistryAndClone(EventRegistry eventRegistry){
         this.eventRegistry = eventRegistry.clone();
-    }
-
-
-    public String getDefeatedPlayer() {
-        return defeatedPlayer;
-    }
-
-    public void setDefeatedPlayer(String defeatedPlayer) {
-        this.defeatedPlayer = defeatedPlayer;
     }
 
 

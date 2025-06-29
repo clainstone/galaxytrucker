@@ -9,7 +9,7 @@ import java.util.HashMap;
 
 /**
  * The DrawTUICommandMapper class is responsible for mapping various states of the player to their respective
- * drawing commands within a text-based user interface (TUI). This class allows creating associations between
+ * drawing commands within a text-based user interface. This class allows creating associations between
  * player states, command names, and the corresponding draw commands to be executed.
  */
 public class DrawTUICommandMapper {
@@ -33,6 +33,9 @@ public class DrawTUICommandMapper {
         mapCommands();
     }
 
+    /**
+     * Maps each {@link PlayerStateName} to its corresponding default {@link DrawCommand}.
+     */
     private void mapStateDefaultCommands(){
         grantStateDefaultCommand(PlayerStateName.CHOOSING_ROCKET, drawTUI::printRemainingRockets);
         grantStateDefaultCommand(PlayerStateName.EMPTY_HAND, drawTUI::printShip);
@@ -62,6 +65,9 @@ public class DrawTUICommandMapper {
         grantStateDefaultCommand(PlayerStateName.WAIT, drawTUI::printCurrentCardControlled);
     }
 
+    /**
+     * Maps specific {@link CommandName} constants to their corresponding {@link DrawCommand} implementations.
+     */
     private void mapCommands(){
         grantCommand(CommandName.PLAYERS, drawTUI::printPlayers);
         grantCommand(CommandName.UN, drawTUI::printUncoveredTiles);

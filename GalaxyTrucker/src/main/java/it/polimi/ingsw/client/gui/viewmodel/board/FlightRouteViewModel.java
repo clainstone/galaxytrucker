@@ -14,10 +14,10 @@ public class FlightRouteViewModel {
 
     private static FlightRouteViewModel instance;
 
-    private final String prefix = "graphic/cardboard";
+    private final String prefix = "/graphic/cardboard";
 
-    private final String levelOneFlightBoard = prefix + "/cardboard-3.png";
-    private final String levelTwoFlightBoard = prefix + "/cardboard-5.png";
+    private final String levelOneFlightBoard = getClass().getResource(prefix + "/cardboard-3.png").toString();
+    private final String levelTwoFlightBoard = getClass().getResource(prefix + "/cardboard-5.png").toString();
     private final IntegerProperty firstStartingPos = new SimpleIntegerProperty();
     private final IntegerProperty secondStartingPos = new SimpleIntegerProperty();
     private final IntegerProperty thirdStartingPos = new SimpleIntegerProperty();

@@ -10,7 +10,7 @@ public class HumanViewModel {
 
     public HumanViewModel(){
         prefix = "/graphic/crewmembers";
-        imagePath = new SimpleStringProperty(prefix+"/human.png");
+        imagePath = new SimpleStringProperty(getClass().getResource(prefix+"/human.png").toString());
     }
 
     public StringProperty imagePathProperty(){

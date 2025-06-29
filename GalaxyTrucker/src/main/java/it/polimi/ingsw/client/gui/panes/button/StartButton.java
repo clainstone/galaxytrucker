@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 
 public class StartButton extends StackPane {
 
-    private final String IMAGE_PATH = "/graphic/buttons/start-button.png";
+    private final String IMAGE_PATH = getClass().getResource("/graphic/buttons/start-button.png").toString();
     private final Image image;
     private final ImageView imageView;
 
@@ -45,7 +45,7 @@ public class StartButton extends StackPane {
     private BooleanProperty toBeRemoved = new SimpleBooleanProperty(false);
 
     public StartButton() {
-        image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(IMAGE_PATH)));
+        image = new Image(IMAGE_PATH);
         imageView = new ImageView(image);
         imageView.setPreserveRatio(true);
         imageView.setSmooth(true);

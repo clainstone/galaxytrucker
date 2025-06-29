@@ -8,6 +8,7 @@ import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.button.RedSquaredExitButton;
 import it.polimi.ingsw.client.gui.panes.button.StartButton;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
+import it.polimi.ingsw.client.gui.panes.ship.TimerCounter;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.stagemanager.StageNames;
@@ -61,6 +62,7 @@ public class FlightBoardPane extends StackPane implements Disposable {
     private GameLogPane gameLogPane;
     private Image flightRouteImage;
     private ImageView flightRouteImageView;
+    private TimerCounter timerCounter;
     private ChangeListener<StatusCode> peekPileStatusCodeListener;
     private ChangeListener<Boolean> smallDeckDialogCloseListener;
     private ChangeListener<Boolean> toBeRemovedStartButtonCallback;
@@ -458,4 +460,27 @@ public class FlightBoardPane extends StackPane implements Disposable {
         }
     }
 
+    public void triggerTimer(){
+        if(timerCounter!=null) {
+            startTimer();
+        }
+        else createAndStartTimer();
+    }
+
+    public void createAndStartTimer(){
+        timerCounter = new TimerCounter();
+        timerCounter.minWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
+        timerCounter.maxWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
+        timerCounter.minHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
+        timerCounter.maxHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
+        flightRouteOverlay.getChildren().add(timerCounter);
+        timerCounter.start();
+        System.out.println("Timer started");
+    }
+
+    private void startTimer(){
+        timerCounter.stop();
+        timerCounter.reset();
+        timerCounter.start();
+    }
 }

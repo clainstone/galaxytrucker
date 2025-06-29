@@ -17,8 +17,8 @@ public class FlightBoardViewModel {
 
     private static final Map<String, CardViewModel> cardsViewModelRegistry = new HashMap<>();
     private static FlightBoardViewModel instance;
-    private final String levelOneBoardPath = "graphic/cardboard/cardboard-3.png";
-    private final String levelTwoBoardPath = "graphic/cardboard/cardboard-5.png";
+    private final String levelOneBoardPath = getClass().getResource("/graphic/cardboard/cardboard-3.png").toExternalForm();
+    private final String levelTwoBoardPath = getClass().getResource("/graphic/cardboard/cardboard-5.png").toExternalForm();
     private final StringProperty imagePath = new SimpleStringProperty();
     private final BooleanProperty isTrialRunFlightBoard = new SimpleBooleanProperty();
     private final ObjectProperty<SmallDeckViewModel> firstObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());

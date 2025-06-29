@@ -14,10 +14,10 @@ public class CardPicLoader {
 
 
     public void deserialize() {
-        String path = "cardsmappings/idtopath.json";
         ObjectMapper mapper = new ObjectMapper();
         ArrayList<CardIdToPath> cardIdToPathList = null;
-        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream(path); BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))) {
+        try (InputStream indexReader = getClass().getResourceAsStream("/cardsmappings/idtopath.json"
+        ); BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))) {
             cardIdToPathList = mapper.readValue(indexBufferedReader, new TypeReference<ArrayList<CardIdToPath>>() {
             });
 

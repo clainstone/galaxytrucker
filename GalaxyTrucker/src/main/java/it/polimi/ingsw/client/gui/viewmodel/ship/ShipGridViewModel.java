@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 
 public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
     private static final Logger logger = LogManager.getLogger(ShipComponentViewModel.class);
-    private final String levelOneShipGridPath = "graphic/cardboard/cardboard-1.jpg";
-    private final String levelTwoShipGridPath = "graphic/cardboard/cardboard-1b.jpg";
+    private final String levelOneShipGridPath = getClass().getResource("/graphic/cardboard/cardboard-1.jpg").toExternalForm();
+    private final String levelTwoShipGridPath = getClass().getResource("/graphic/cardboard/cardboard-1b.jpg").toExternalForm();
 
     private final StringProperty imagePath = new SimpleStringProperty();
     private final ListProperty<ShipComponentViewModel> tilesProperty = new SimpleListProperty<>(FXCollections.observableArrayList());

@@ -45,7 +45,7 @@ public class GUIClientController implements ClientController {
     public void start(Stage primary, String ip, int port) {
         primaryStage = primary;
         currentState = new SimpleObjectProperty<>();
-        ViewModelUpdater.start(this);
+        LocalModelUpdater.start(this);
         networkManager = new NetworkManager(ip, port, getInstance());
         GameViewModel.start();
 
@@ -124,7 +124,7 @@ public class GUIClientController implements ClientController {
     }
 
     @Override
-    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger) {
 
         //This is necessary to avoid race conditions. It's necessary to clone the local model to avoid
         //conflicts in JavaFx thread
@@ -158,7 +158,12 @@ public class GUIClientController implements ClientController {
             if (playerStateName != null) {
                 currentState.set(playerStateName);
             }
+            if(timerTrigger!=null && timerTrigger){
+                System.out.println("Timer triggered in GUI client controller" );
+                StageManager.getInstance().triggerTimer();
+            }
         });
+
     }
 
 

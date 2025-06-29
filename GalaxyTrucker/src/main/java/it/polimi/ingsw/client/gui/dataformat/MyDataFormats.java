@@ -3,11 +3,6 @@ package it.polimi.ingsw.client.gui.dataformat;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.DataFormat;
-
-import javax.xml.crypto.Data;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-
 public class MyDataFormats {
 
     public static final DataFormat FAKE_EMPTY = new DataFormat("application/fake-empty");

@@ -1,8 +1,7 @@
 package it.polimi.ingsw.network.networkrmi;
 
 import it.polimi.ingsw.beans.MessageBean;
-import it.polimi.ingsw.client.CommandName;
-import it.polimi.ingsw.client.ViewModelUpdater;
+import it.polimi.ingsw.client.LocalModelUpdater;
 import it.polimi.ingsw.messages.InputCommand;
 
 import java.io.Serializable;
@@ -80,7 +79,8 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      */
     @Override
     public void updateViewModel(MessageBean message) throws RemoteException {
-        executor.submit(() -> {ViewModelUpdater.getInstance().update(message);});
+        executor.submit(() -> {
+            LocalModelUpdater.getInstance().update(message);});
     }
 
     /**

@@ -21,7 +21,6 @@ public class ButtonPane extends VBox {
     private final double SPACING_RATIO = 10;
     private HashMap<ButtonType, Button> buttons = new HashMap<>();
 
-
     public ButtonPane() {
         this.setAlignment(Pos.CENTER);
         this.spacingProperty().bind(this.heightProperty().divide(SPACING_RATIO));
@@ -111,4 +110,8 @@ public class ButtonPane extends VBox {
             this.getChildren().remove(buttons.get(buttonType));
         }
     }
+
+
+
+
 }

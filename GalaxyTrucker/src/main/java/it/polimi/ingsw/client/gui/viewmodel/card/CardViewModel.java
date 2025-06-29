@@ -13,8 +13,8 @@ public class CardViewModel {
 
     private final String prefix = "/graphic/cards";
 
-    private final String levelOneBackPath = prefix + "/GT-cards_I_IT_0121.jpg";
-    private final String levelTwoBackPath = prefix + "/GT-cards_II_IT_0121.jpg";
+    private final String levelOneBackPath = getClass().getResource(prefix + "/GT-cards_I_IT_0121.jpg").toString();
+    private final String levelTwoBackPath = getClass().getResource(prefix + "/GT-cards_II_IT_0121.jpg").toString();
 
 
     private final StringProperty name = new SimpleStringProperty();

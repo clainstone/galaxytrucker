@@ -9,11 +9,11 @@ import java.util.function.Consumer;
 
 public class RocketViewModel {
 
-    private final String prefix = "graphic/rockets";
-    private final String redRocket = prefix+"/red.png";
-    private final String blueRocket = prefix+"/blue.png";
-    private final String yellowRocket = prefix+"/yellow.png";
-    private final String greenRocket = prefix+"/green.png";
+    private final String prefix = "/graphic/rockets";
+    private final String redRocket = getClass().getResource(prefix+"/red.png").toString();
+    private final String blueRocket = getClass().getResource(prefix+"/blue.png").toString();
+    private final String yellowRocket = getClass().getResource(prefix+"/yellow.png").toString();
+    private final String greenRocket = getClass().getResource(prefix+"/green.png").toString();
 
     private final RocketColor rocketColor;
 

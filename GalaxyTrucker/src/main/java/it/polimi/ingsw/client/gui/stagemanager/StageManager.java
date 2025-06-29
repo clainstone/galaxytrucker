@@ -558,4 +558,11 @@ public class StageManager {
             shipPane.activateChooseClickActions();
         }
     }
+
+    public void triggerTimer(){
+        if(stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
+            FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
+            flightBoardPane.triggerTimer();
+        }
+    }
 }
