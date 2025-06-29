@@ -282,10 +282,12 @@ public class BusyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
 
             //Registers the event and sends an ack message
-            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT), true);
+            registerEvent(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT), messageBean);
+            sendMessage(null, true);
             playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
         } else {
-            sendMessage(LogUtils.get(EventType.TIMER_ELAPSED), false);
+            registerEvent(LogUtils.get(EventType.TIMER_ELAPSED), messageBean);
+            sendMessage(null, false);
         }
 
     }

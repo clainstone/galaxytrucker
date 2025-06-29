@@ -345,12 +345,7 @@ public class FlightBoardPane extends StackPane implements Disposable {
         redSquaredExitButton.maxHeightProperty().bind(masterPane.heightProperty().multiply(0.075));
         StackPane.setAlignment(redSquaredExitButton, Pos.TOP_LEFT);
         redSquaredExitButton.setOnClickCallback((e) -> {
-            Request request = new Request();
-            CommandGenerator.getInstance().disconnectCommand(request);
-            StageManager.getInstance().resetLoginStage();
-            StageManager.getInstance().showStage(StageNames.LOGIN_STAGE, Direction.RIGHT);
-            dispose();
-            GUIClientController.getInstance().reset();
+            GUIClientController.getInstance().exit();
 
         });
         masterPane.getChildren().add(redSquaredExitButton);

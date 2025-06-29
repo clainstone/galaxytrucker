@@ -444,10 +444,12 @@ public class EmptyHandState extends PlayerState {
         GameContextBean gameContextBean = game.getGameContextBean();
         synchronized (gameContextBean) {
             if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots()) {
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED_LAST_SLOT), true);
+                registerEvent(LogUtils.get(EventType.TIMER_ELAPSED), messageBean);
+                sendMessage(null, true);
                 playerFiniteStateMachine.transition(PlayerStateName.PLACING_ROCKET);
             } else {
-                sendMessage(LogUtils.get(EventType.TIMER_ELAPSED),false);
+                registerEvent(LogUtils.get(EventType.TIMER_ELAPSED), messageBean);
+                sendMessage(null, false);
             }
         }
     }

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.debug;
 
+import it.polimi.ingsw.client.gui.panes.card.CardView;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -14,49 +15,30 @@ import javafx.stage.Modality;
 public class DebugPane extends StackPane {
 
     private VBox root;
-    private TextField textField;
     private double SCALING_FACTOR = 0.5;
     private String lastId;
 
     public DebugPane() {
-
-        textField = new TextField();
         root = new VBox();
         root.minWidthProperty().bind(this.widthProperty().multiply(SCALING_FACTOR));
         root.minHeightProperty().bind(this.heightProperty().multiply(SCALING_FACTOR));
 
-        Button submitButton = new Button("Submit");
-        submitButton.setOnAction(e -> {
-            try {
-                String id = textField.getText();
-                int integer = Integer.parseInt(id);
-                if (integer > 0 && integer < 156) {
-                    lastId = id;
-                    Alert dialog = new Alert(Alert.AlertType.INFORMATION, "ID: " + id);
-                    dialog.setGraphic( ComponentPoolViewModel.getInstance().getViewById(id));
-                    dialog.initModality(Modality.NONE);
-                    dialog.showAndWait();
-                } else {
-                    Alert dialog = new Alert(Alert.AlertType.ERROR, "Invalid ID");
-                    dialog.showAndWait();
+        Button button = new Button("Show");
+        button.setMinWidth(100);
+        button.setMinHeight(50);
+        button.setOnAction(e -> {
+            try{
+                for(int i=1;i<=40;i++){
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                    alert.setTitle(Integer.toString(i) + " Card" );
+                    alert.getDialogPane().setContent(CardView.createCardView(Integer.toString(i)));
+                    alert.show();
                 }
-            } catch (Exception ex) {
-                new Alert(Alert.AlertType.ERROR, "Invalid ID").showAndWait();
+            } catch (Exception ignored) {
+                ignored.printStackTrace();
             }
         });
-
-        Button next = new Button();
-        next.setOnAction((e)->{
-            int lastIdInt = Integer.parseInt(lastId);
-            lastIdInt++;
-            lastId = Integer.toString(lastIdInt);
-            Alert dialog = new Alert(Alert.AlertType.INFORMATION, "ID: " + lastIdInt);
-            dialog.setGraphic( ComponentPoolViewModel.getInstance().getViewById(Integer.toString(lastIdInt)));
-            dialog.initModality(Modality.NONE);
-            dialog.showAndWait();
-        });
-
-        root.getChildren().addAll(textField,submitButton, next);
+        root.getChildren().addAll( button);
         this.getChildren().add(root);
     }
 

@@ -76,7 +76,7 @@ public class CardViewModel {
             this.name.set(model.getName());
             this.level.set(model.getLevel());
             this.isTrialRunCard.set(model.isTrialRunCard());
-            if(isTrialRunCard.get()){
+            if(model.getLevel() == CardLevel.ONE){
                 setBackImagePath(CardLevel.ONE);
             }
             else {

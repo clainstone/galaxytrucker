@@ -7,6 +7,11 @@ import it.polimi.ingsw.messages.InputCommand;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * The CommandGenerator class is a singleton utility class responsible for generating
+ * server commands related to game actions. It interacts with the GUI application
+ * to perform various operations based on user inputs and requests.
+ */
 public class CommandGenerator {
 
 

@@ -54,9 +54,11 @@ public class ButtonPane extends VBox {
     }
 
     public void addDebugButton() {
+        /*
         addButton(ButtonType.DEBUG, event -> {
             CommandGenerator.getInstance().loadDebugCommand(new Request());
         });
+         */
     }
 
     public void addRollDiceButton(){

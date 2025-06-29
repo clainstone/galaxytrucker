@@ -1,5 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.card;
 
+import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -65,17 +66,18 @@ public class CardView extends Pane {
         });
     }
 
-    public void setOnClickCallback(Consumer<Event> callback) {
-        onClickCallback = callback;
-    }
-
-
     public void showOtherSide() {
         isFrontShown.set(!isFrontShown.get());
     }
 
     public void showFront(){
         isFrontShown.set(true);
+    }
+
+    public static CardView createCardView(String id){
+        CardView cardView = new CardView(FlightBoardViewModel.getInstance().getViewModel(id));
+        cardView.showFront();
+        return cardView;
     }
 
     @Override

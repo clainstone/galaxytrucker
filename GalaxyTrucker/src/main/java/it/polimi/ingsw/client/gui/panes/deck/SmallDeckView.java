@@ -43,7 +43,6 @@ public class SmallDeckView extends StackPane {
         }
         setupBindings();
         setUpAnimation();
-
     }
 
 
@@ -57,7 +56,6 @@ public class SmallDeckView extends StackPane {
 
 
         model.cardsProperty().addListener((ListChangeListener<CardViewModel>) c -> {
-            //while (c.next()) {}
                 if (top != null) {
                     if (model.cardsProperty().get().isEmpty()) {
                         FadeTransition ft = new FadeTransition(Duration.millis(1000), top);
@@ -93,21 +91,14 @@ public class SmallDeckView extends StackPane {
                                 if (onUpdatedCallback != null) onUpdatedCallback.accept(top);
                             });
                         }
-
                     }
                 }
         });
     }
 
-
-
-
-
     private void setUpAnimation(){
-
         scaleIn = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
         scaleOut = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
-
         AnimationSetter.onEnterAnimation(this, scaleIn, scaleOut, SCALE_ANIMATION_SCALING);
         AnimationSetter.onExitAnimation(this, scaleOut, scaleIn);
     }

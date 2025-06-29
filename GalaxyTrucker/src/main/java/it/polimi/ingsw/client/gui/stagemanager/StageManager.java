@@ -5,6 +5,7 @@ import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.panes.componentpool.ComponentPoolPane;
 import it.polimi.ingsw.client.gui.panes.componentpool.HeapPaneType;
 import it.polimi.ingsw.client.gui.panes.debug.DebugPane;
+import it.polimi.ingsw.client.gui.panes.finalresult.FinalResultPane;
 import it.polimi.ingsw.client.gui.panes.flightboard.FlightBoardPane;
 import it.polimi.ingsw.client.gui.panes.login.LoginPane;
 import it.polimi.ingsw.client.gui.panes.ship.ButtonType;
@@ -37,7 +38,7 @@ public class StageManager {
     private static final double ANIMATION_DURATION = 200;
     private static StageManager instance;
     //Used for debug
-    private final boolean CUSTOM_MODE_ENABLED = false;
+    private final boolean CUSTOM_MODE_ENABLED = true;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
     private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
@@ -564,5 +565,10 @@ public class StageManager {
             FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
             flightBoardPane.triggerTimer();
         }
+    }
+
+    public void showEndResults(){
+        FinalResultPane finalResultPane = new FinalResultPane();
+        finalResultPane.show();
     }
 }

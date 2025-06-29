@@ -24,6 +24,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -114,7 +115,7 @@ public class LoginPane extends StackPane {
         VBox layer = UIFactory.createVBox(this, VBOX_SPACING, PADDING, LAYER_SCALING_PERCENTAGE);
 
         Label networkLabel = new Label("Choose your network technology");
-
+        networkLabel.setTextFill(Color.WHITE);
         Button rmiButton = UIFactory.createButton("RMI");
         rmiButton.setOnAction(event -> {
             CommandGenerator.getInstance().chooseNetworkTechnologyCommand(1);
@@ -200,6 +201,7 @@ public class LoginPane extends StackPane {
         VBox layer = UIFactory.createVBox(this, VBOX_SPACING, PADDING, LAYER_SCALING_PERCENTAGE);
 
         Label waitLabel = new Label("Waiting for other players...");
+        waitLabel.setTextFill(Color.WHITE);
         waitLabel.setAlignment(Pos.CENTER);
 
         Button backButton = UIFactory.createButton("BACK");

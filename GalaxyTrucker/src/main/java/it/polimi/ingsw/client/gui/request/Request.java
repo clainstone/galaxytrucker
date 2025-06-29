@@ -20,12 +20,9 @@ public class Request {
         statusCodeProperty = new SimpleObjectProperty<>();
         stateAssignedProperty = new SimpleObjectProperty<>();
     }
-
-
     public Integer getMessageID() {
         return messageID;
     }
-
     public ObservableObjectValue<StatusCode> getStatusCodeProperty() {
         return statusCodeProperty;
     }
@@ -38,10 +35,7 @@ public class Request {
     public void setStateAssignedProperty(PlayerStateName stateAssigned) {
         this.stateAssignedProperty.set(stateAssigned);
     }
-
     public void setId(int id){
         this.messageID = id;
     }
-
-
 }

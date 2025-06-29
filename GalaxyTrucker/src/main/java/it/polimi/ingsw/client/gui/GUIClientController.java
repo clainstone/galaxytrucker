@@ -59,8 +59,12 @@ public class GUIClientController implements ClientController {
 
 
     public void exit() {
-        primaryStage.close();
-        System.exit(0);
+        try {
+            primaryStage.getScene().getWindow().hide();
+            Platform.exit();
+            System.exit(0);
+        }
+        catch (Exception ignored){}
     }
 
     public ObjectProperty<PlayerStateName> getCurrentState() {

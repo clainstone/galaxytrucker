@@ -9,6 +9,14 @@ import javafx.beans.value.ChangeListener;
 
 import java.util.HashMap;
 
+/**
+ * The StateActionHandler class is responsible for managing and handling state-based actions in the application. It
+ * provides methods and mechanisms to execute specific actions when entering or exiting various player states. This
+ * class follows a singleton pattern to ensure a single instance is used across the application.
+ * The primary purpose of this class is to:
+ * - Map specific actions to be executed on entering and exiting states.
+ * - Listen and react to changes in the player's state.
+ */
 public class StateActionHandler {
 
     private static StateActionHandler instance;
@@ -75,6 +83,7 @@ public class StateActionHandler {
         onStateEnterActions.put(PlayerStateName.REMOVING_GOODS, this::removingGoodsEnter);
         onStateEnterActions.put(PlayerStateName.ROLL_DICE, this::rollDiceEnter);
         onStateEnterActions.put(PlayerStateName.TURN_CARD, this::drawCardEnter);
+        onStateEnterActions.put(PlayerStateName.END, this::endEnter);
 
 
     }
@@ -192,6 +201,10 @@ public class StateActionHandler {
 
     private void drawCardEnter(){
         StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.TOP);
+    }
+
+    private void endEnter(){
+        StageManager.getInstance().showEndResults();
     }
 
 

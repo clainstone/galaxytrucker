@@ -32,4 +32,9 @@ public class MainGUI extends Application {
             System.exit(1);
         }
     }
+
+    @Override
+    public void stop() throws Exception {
+        GUIClientController.getInstance().exit();
+    }
 }
