@@ -146,6 +146,8 @@ _Here are some photos of the GUI_
 
 ![GUI START](/deliverables/images/gui.start.gif)
 
+![GUI SHIP](/deliverables/images/gui.ship.png)
+
 ![GUI BOARD](/deliverables/images/gui.board.png)
 
 ![GUI CARDS](/deliverables/images/gui.cards.png)
