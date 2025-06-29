@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.Player;
 
 import it.polimi.ingsw.model.Deck.SmallDeck;
-import it.polimi.ingsw.dto.dto.Player.PlayerHandDTO;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.components.StructuralModule;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,12 +23,18 @@ public class PlayerHandTest {
         sDeck = new SmallDeck();
     }
 
+    /**
+     * Test that a new PlayerHand has no current tile or watched deck.
+     */
     @Test
     void constructorTest() {
         assertFalse(playerHad.getCurrentTile().isPresent());
         assertFalse(playerHad.getWatchedSmallDeck().isPresent());
     }
 
+    /**
+     * Test that setting a current tile stores the exact ShipComponent instance.
+     */
     @Test
     void currentTileTest() {
         playerHad.setCurrentTile(component);
@@ -38,12 +43,19 @@ public class PlayerHandTest {
         assertSame(component, currentTile.get());
     }
 
+    /**
+     * Test that setting the current tile to null clears the Optional.
+     */
     @Test
     void currentTileNullTest() {
         playerHad.setCurrentTile(null);
         assertFalse(playerHad.getCurrentTile().isPresent());
     }
 
+
+    /**
+     * Test that removeCurrentTile() correctly empties the current tile.
+     */
     @Test
     void removeCurrentTileTest() {
         playerHad.setCurrentTile(component);
@@ -51,6 +63,9 @@ public class PlayerHandTest {
         assertFalse(playerHad.getCurrentTile().isPresent());
     }
 
+    /**
+     * Test that setting a watched SmallDeck stores the exact instance.
+     */
     @Test
     void smallDeckTest() {
         playerHad.setWatchedSmallDeck(sDeck);
@@ -59,12 +74,18 @@ public class PlayerHandTest {
         assertSame(sDeck, got.get());
     }
 
+    /**
+     * Test that setting the watched SmallDeck to null clears the Optional.
+     */
     @Test
     void smallDeckNullTest() {
         playerHad.setWatchedSmallDeck(null);
         assertFalse(playerHad.getWatchedSmallDeck().isPresent());
     }
 
+    /**
+     * Test clone().
+     */
     @Test
     void clonePlayerHandTest() {
         playerHad.setCurrentTile(component);

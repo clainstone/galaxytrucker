@@ -58,15 +58,22 @@ public class BuildingShipFixStateTest {
         fsm2.setCurrentState(state2);
     }
 
+    /**
+     * Verifies that issuing CHECK on a valid ship transitions the FSM to POPULATING_SHIP.
+     */
     @Test
-    void checkShip_validShip_transitionsToEmptyHand() throws Exception {
+    void checkShip_validShip() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.CHECK, "");
         state.acceptMessage(cmd);
         verify(fsm).transition(PlayerStateName.POPULATING_SHIP);
     }
 
+    /**
+     * Verifies that issuing CHECK on an invalid ship keeps the FSM in BUILDING_SHIP_FIX
+     * and does not perform any state transition.
+     */
     @Test
-    void checkShip_invalidShip_sendsErrorAndStaysInFix() throws Exception {
+    void checkShip_invalidShip() throws Exception {
         Ship invalid = TestUtils.loadShipFromJson("shipGrid/cannon/cannon_blocked_north.json");
         player.setShip(invalid);
 
@@ -75,8 +82,12 @@ public class BuildingShipFixStateTest {
         verify(fsm).transition(PlayerStateName.BUILDING_SHIP_FIX);
     }
 
+    /**
+     * Verifies that issuing RM with valid coordinates removes the component from the ship,
+     * adds it to the ShipDiscard, and does not trigger any FSM transition.
+     */
     @Test
-    void deleteComponent_validCoordinates_removesComponentAndTransitionsToEmptyHand() throws Exception {
+    void deleteComponent_validCoordinates() throws Exception {
         Coordinates coord = new Coordinates(2, 3);
         ShipComponent toRemove = player.getShip().getComponentAt(coord);
         assertNotNull(toRemove);
@@ -89,8 +100,12 @@ public class BuildingShipFixStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Verifies that issuing RM with invalid coordinates does nothing
+     * and the FSM remains in the current state without any transition.
+     */
     @Test
-    void deleteComponent_invalidCoordinates_sendsErrorNoTransition() throws Exception {
+    void deleteComponent_invalidCoordinates() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.RM, "0", "0");
         state.acceptMessage(cmd);
         verify(fsm, never()).transition(any());

@@ -28,6 +28,10 @@ public class DeckTest {
         deck.setCards(initial);
     }
 
+    /**
+     * Verifies that getCards() returns a copy of the internal list.
+     * Removing from the returned list must not affect the deck’s own list.
+     */
     @Test
     void getCards_returnsCopy() {
         List<Card> copy = deck.getCards();
@@ -36,6 +40,11 @@ public class DeckTest {
         assertEquals(3, deck.getCards().size());
     }
 
+    /**
+     * Checks isEmpty():
+     * - returns false when the deck has cards
+     * - returns true after clearing all cards
+     */
     @Test
     void isEmptyDeck() {
         assertFalse(deck.isEmpty());
@@ -43,6 +52,10 @@ public class DeckTest {
         assertTrue(deck.isEmpty());
     }
 
+    /**
+     * Ensures getFirstCard() and removeFirstCard() work as expected:
+     * after removal, the next card becomes first.
+     */
     @Test
     void getFirstCard_removeFirstCard() {
         assertSame(c1, deck.getFirstCard());
@@ -50,20 +63,30 @@ public class DeckTest {
         assertSame(c2, deck.getFirstCard());
     }
 
+    /**
+     * Asserts that getFirstCard() on an empty deck throws NoSuchElementException.
+     */
     @Test
-    void getFirstCard_emptyDeck_throwsException() {
+    void getFirstCard_emptyDeck() {
         deck.setCards(new ArrayList<>());
         assertThrows(NoSuchElementException.class, deck::getFirstCard);
     }
 
+    /**
+     * Asserts that removeFirstCard() on an empty deck throws NoSuchElementException.
+     */
     @Test
-    void removeFirstCard_emptyDeck_throwsException() {
+    void removeFirstCard_emptyDeck() {
         deck.setCards(new ArrayList<>());
         assertThrows(NoSuchElementException.class, deck::removeFirstCard);
     }
 
+    /**
+     * Verifies that mix() shuffles the deck non-trivially.
+     * If the order doesn’t change on the first shuffle, it shuffles again.
+     */
     @Test
-    void mix_changesOrder_randomly() {
+    void mix_changesOrder() {
         List<String> before = deck.getCards().stream().map(Card::getUniqueID).toList();
         deck.mix();
         List<String> after = deck.getCards().stream().map(Card::getUniqueID).toList();
@@ -74,6 +97,9 @@ public class DeckTest {
         assertNotEquals(before, after);
     }
 
+    /**
+     * Test clone().
+     */
     @Test
     void clone_independentCopy() {
         Deck clone = deck.clone();

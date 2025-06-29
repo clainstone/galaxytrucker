@@ -17,6 +17,9 @@ public class GoodsTest {
         goods = new Goods();
     }
 
+    /**
+     * Test getter and setter.
+     */
     @Test
     public void testColorGoods() {
         goods.setColor(GoodsColor.RED);

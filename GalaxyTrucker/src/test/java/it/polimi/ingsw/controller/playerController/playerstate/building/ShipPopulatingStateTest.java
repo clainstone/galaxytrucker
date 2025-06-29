@@ -65,8 +65,12 @@ public class ShipPopulatingStateTest {
         fsm2.setCurrentState(state2);
     }
 
+    /**
+     * Tests that adding two humans at the same valid cabin coordinates
+     * fills the cabin but does not trigger a state transition.
+     */
     @Test
-    void addHuman_validCoordinates_addsHumanNoTransition() throws Exception {
+    void addHuman_validCoordinates() throws Exception {
         Coordinates internal = new Coordinates(1, 2);
         Cabin cabin = (Cabin) game.getShipByPlayer(player).getComponentAt(internal);
         assertNotNull(cabin);
@@ -81,8 +85,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that non-numeric input for adding a human produces an error
+     * and the cabin remains empty without state transition.
+     */
     @Test
-    void addHuman_nonNumericInput_errorNoTransition() throws Exception {
+    void addHuman_nonNumericInput() throws Exception {
         Coordinates coord = new Coordinates(1, 2);
         Cabin cabin = (Cabin) game.getShipByPlayer(player).getComponentAt(coord);
         assertNotNull(cabin);
@@ -96,8 +104,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that out-of-bounds coordinates for adding a human are ignored
+     * and do not trigger a state transition.
+     */
     @Test
-    void addHuman_outOfBounds_errorNoTransition() throws Exception {
+    void addHuman_outOfBounds() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "3", "7");
         state.acceptMessage(cmd);
 
@@ -107,8 +119,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that attempting to add a third human to an already full cabin
+     * has no effect and does not change the state.
+     */
     @Test
-    void addHuman_alreadyPresent_errorNoTransition() throws Exception {
+    void addHuman_alreadyPresent() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.HUMAN, "5", "7");
         state.acceptMessage(cmd);
         state.acceptMessage(cmd);
@@ -122,8 +138,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that adding a purple alien at valid coordinates works correctly
+     * without causing a state transition.
+     */
     @Test
-    void addAlien_purpleValid_addsPurpleAlienNoTransition() throws Exception {
+    void addAlien_purpleValid() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "p");
         state.acceptMessage(cmd);
 
@@ -135,8 +155,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that attempting to add two purple aliens to the same cabin
+     * results in only one alien and no state transition.
+     */
     @Test
-    void addAlien_purpleTwice_errorNoTransition() throws Exception {
+    void addAlien_purpleTwice() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "p");
         state.acceptMessage(cmd);
 
@@ -152,11 +176,15 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that adding a brown alien into an empty cabin
+     * succeeds without triggering a state transition.
+     */
     @Test
-    void addAlien_brownValid_addsBrownAlienNoTransition() throws Exception {
+    void addAlien_brownValid() throws Exception {
         Ship ship = game.getShipByPlayer(player);
         Coordinates coordCabin = new Coordinates(3, 2);
-        Cabin testCabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR),new Side(SideType.UNIVERSAL_CONNECTOR),new Side(SideType.UNIVERSAL_CONNECTOR), false);
+        Cabin testCabin = new Cabin(new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), new Side(SideType.UNIVERSAL_CONNECTOR), false);
         testCabin.setCoordinates(coordCabin);
         game.getShipByPlayer(player).removeComponentAt(coordCabin);
         ship.setComponentAt(coordCabin, testCabin);
@@ -172,8 +200,12 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that an invalid alien color code is ignored
+     * and does not add anything or change state.
+     */
     @Test
-    void addAlien_invalidColor_errorNoTransition() throws Exception {
+    void addAlien_invalidColor() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.ALIEN, "5", "7", "x");
         state.acceptMessage(cmd);
 
@@ -184,6 +216,10 @@ public class ShipPopulatingStateTest {
         assertTrue(cab.isEmpty(), "La cabina non deve contenere nessun alieno");
     }
 
+    /**
+     * Tests that issuing STOP when not all cabins are filled
+     * does not trigger a state transition.
+     */
     @Test
     void stop_notEnoughHumans_errorNoTransition() {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.STOP, "");
@@ -191,6 +227,10 @@ public class ShipPopulatingStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that issuing STOP after populating all cabins
+     * triggers a transition to the WAIT state.
+     */
     @Test
     void stop_allCabinsFilled_transitionsToNextState() {
         game.getShipByPlayer(player).populateShipWithHumans();

@@ -2,7 +2,14 @@
 _Implementation of the board game Galaxy Trucker_
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-85%25-green)
+![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
+![Java Version](https://img.shields.io/badge/java-23%2B-blue)
+![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
+
+***
+<p align="center">
+  <img src="/deliverables/images/galaxy.trucker.png" alt="GALAXY TRUCKER" />
+</p>
 
 ***
 ## 📖 Table of Contents
@@ -19,36 +26,41 @@ _Implementation of the board game Galaxy Trucker_
 ***
 ## 🎮Introduction
 
-This project is a **software implementation** of the board game _Galaxy Trucker_. It faithfully reproduces the Level II rules (no intergalactic flight) and supports both **standard** and **trial runs**.
+Galaxy Trucker is a comprehensive Java-based implementation of the popular board game designed for our Software Engineering capstone. In this project, you will:
+- Strategically **assemble your spaceship** under time pressure, managing limited resources and adapting to unexpected hazards.
+- Play under both **trial-run** and **full Level II rule** sets, focusing on ship-building without intergalactic travel.
+- Select from a streamlined **Text User Interface (TUI)** for command-line efficiency or a **JavaFX GUI** for a better graphical experience.
+- Engage in **real-time multiplayer** via a robust **socket** and **rmi** based client–server architecture, with automatic handling of client disconnects and session recovery.
 
 ***
 ## 📖Documentation
-- **High-Level UML**: _Link to UML diagrams:_
-  - [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)
+- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)**: _Link to UML diagrams_
 
-- **JavaDoc**: _API JavaDoc generated with Maven is available here:_
-  - [JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
+- **[JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)**: _API JavaDoc generated with Intellij is available here_
 
-- **Sequence Diagrams**: _Some client-server message exchange:_
-  - [Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
+- **[Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)**: _Some client-server message exchange_
 
 ***
 ## 📚Librery and Plugins
-Library/Plugin | Description
------------- | -------------
-**Maven** | build automation 
-**JavaFX** | graphical user interface 
-**JUnit 5** | unit testing framework
+Library/Plugin | Version | Description
+------------ | ------------- | -------------
+**Maven Compiler Plugin** | 3.11.0 | Build automation 
+**JavaFX** | 23.0.1 | Graphical user interface 
+**JUnit Jupiter (JUnit 5)** | 5.10.2 | Unit-testing API
+**Maven** | 3.11.0 | Build automation 
+**Mockito Core** | 5.11.0 | Mocking/stubbing for unit tests
+**Jackson Databind** | 2.17.2 | JSON (de)serialization library
+
 
 ***
 ## 💡Features
 
 ### Game-Specific
-- [x] Complete _Galaxy Trucker_ game rules
+- [x] **Complete _Galaxy Trucker_ game rules**
 - [x] **TUI** Interface
 - [ ] **GUI** Interface _(not completely finished)_
-- [x] **Client–Server** architecture over sockets
-- [x] **Client–Server** architecture over RMI
+- [x] **Client–Server** architecture over **Socket**
+- [x] **Client–Server** architecture over **RMI**
 - [x] **Trial run**: Lightweight “proof‐of‐concept” mode with reduced board size and simplified rules, ideal for new players
 - [x] **Multiple Game**: Supports hosting several simultaneous matches on the same server instance, each isolated by unique game IDs
 - [x] **Robustness to client disconnects**: Automatic detection of dropped clients, state preservation, and reconnection within a grace period without losing game progress
@@ -81,7 +93,14 @@ ___
 ```
 java ...
 ```
+_Here are some pictures of TUI_
+***
+![TUI START](/deliverables/images/tui.start.png)
 
+![TUI SHIP](/deliverables/images/tui.ship.png)
+
+![TUI END](/deliverables/images/tui.end.png)
+***
 #### GUI
 ```
 java ...
