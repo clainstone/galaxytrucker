@@ -243,6 +243,7 @@ public class TUIClientController implements ClientController {
      * @param command the user input
      */
     private void connect(String command) throws IOException {
+        //Allows connecting if in the correct state
         if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
             String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
@@ -270,6 +271,7 @@ public class TUIClientController implements ClientController {
      * @param command the user input
      */
     private void reconnect(String command) {
+        //Allows reconnecting if in the correct state
         if (playerStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
             String attributes = MyParser.removeFirstToken(command);
             Scanner scanner = new Scanner(attributes);
@@ -363,10 +365,9 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Executes a drawing command using the associated {@code Draw} instance. {@link DrawTUI#executeDrawCommand(String)}
-     * This method takes the given command string and the current player's state name.
+     * Executes a draw command via the associated {@link DrawTUI} instance.
      *
-     * @param command the drawing command to be executed, represented as a string
+     * @param command the draw command to be executed, composed of the draw command name and its attributes
      */
     private void executeDrawCommand(String command) {
         draw.executeDrawCommand(command);

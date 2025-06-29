@@ -110,7 +110,7 @@ public class DrawTUI {
 
     /**
      * Renders and displays the default draw command associated with the specified player state.
-     * The default draw command would be the main output that you see when you enter a new player state.
+     * The default draw command is the main output that you see when you are in a specific player state.
      *
      * @param playerStateName the name of the current player state
      */
@@ -123,16 +123,14 @@ public class DrawTUI {
     }
 
     /**
-     * Executes a drawing command based on the provided input string. The input command string
-     * is parsed to identify the command name and its associated attributes. The appropriate draw
-     * command is then executed with the parsed attributes, and the resulting output is sent
-     * to the player's client.
+     * Executes a drawing command based on the provided input string.
+     * The input command string is parsed to identify the command name and its associated attributes.
+     * The appropriate draw command is then executed with the parsed attributes, and the resulting output is sent to the player's screen.
      *
-     * @param command the input string representing the drawing command to be executed. The string
-     *                includes a command name as its first token followed by the attributes.
+     * @param command the name of the draw command to be executed.
+     *                The string includes a command name as its first token followed by the attributes.
      */
     public void executeDrawCommand(String command) {
-
         //The control about the presence of the first token is done by the caller
         CommandName commandName = CommandName.valueOf(new Scanner(command).next().toUpperCase(Locale.US));
         DrawCommand drawCommand = drawCommands.get(commandName);
@@ -146,7 +144,15 @@ public class DrawTUI {
         updatePlayerView(result);
     }
 
-
+    /**
+     * Pieces together and shows to the player's screen the context based on the info provided.
+     * The context is composed of the help message, with the available commands' info, the action log and,
+     * in case there is one mapped to the provided player state, the associated default draw command.
+     *
+     * @param localCommandRegistry
+     * @param remoteCommandRegistry
+     * @param playerStateName
+     */
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
         int MAX_EVENTS_TO_PRINT = 20;
@@ -160,7 +166,6 @@ public class DrawTUI {
         updatePlayerView(mergedBoxes.toString());
 
         renderCurrentState(playerStateName);
-
     }
 
     private void printPrompt(String prompt, StatusCode statusCode) {
@@ -1730,7 +1735,7 @@ public class DrawTUI {
             StringBuilder output = new StringBuilder();
             int timerPosition = LocalModel.getInstance().getGame().getGameContextBean().getCurrentTimerPosition();
 
-            if(timerPosition > 0) {
+            if (timerPosition > 0) {
                 output.append("The timer is currently placed in position ").append(timerPosition);
             } else {
                 output.append("The timer has not started yet");

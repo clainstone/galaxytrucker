@@ -5,12 +5,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * Central registry for all game commands. Maintains command definitions with their parameters (list of the name of keys),
  * descriptions, and usage hints. Every lightState contains one instance of this class.
  */
-
 public class CommandRegistry implements Serializable {
+
     /**
      * A mapping between command names and their corresponding command definitions.
      * Each entry in this map associates a unique command name (as a String) with
@@ -66,7 +67,4 @@ public class CommandRegistry implements Serializable {
     public ArrayList<CommandDefinition> getCommands(){
         return new ArrayList<>(commandMap.values());
     }
-
-
-
 }

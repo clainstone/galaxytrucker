@@ -14,7 +14,8 @@ import java.util.stream.Collectors;
 /**
  * Represents the flightRoute, the place where rockets fly.
  *
- * @author alessandro
+ * @author Alessandro Palliccia
+ * @author Daniele Panza
  */
 public class FlightRoute implements Serializable, DtoTransformingCloneable {
     @Serial
@@ -217,8 +218,6 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     void removePlayer(String nick) {
         playersOrderList.remove(getLightPlayer(nick));
     }
-
-
 
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.
