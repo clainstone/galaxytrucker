@@ -2,7 +2,7 @@
 _Implementation of the board game Galaxy Trucker_
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-83%25-brightgreen)
 ![Java Version](https://img.shields.io/badge/java-23%2B-blue)
 ![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
 
@@ -51,7 +51,7 @@ private void startGameCommand(InputCommand inputCommand) {
 
 - **Coverage Testing**:
   - **Classes tested:** 97%  
-  - **Lines covered:** 81%
+  - **Lines covered:** 83%
 
 > All core game flows and main logic have dedicated unit tests.
 > The remaining uncovered lines belong to utility/helper methods which are not exercised by tests on purpose.
