@@ -18,6 +18,10 @@ import javafx.scene.layout.StackPane;
 
 import java.net.URL;
 
+/**
+ * Represents the graphical interface of a ship in the game, providing different components like
+ * grid overlays, player hand, button pane, and additional information panes.
+ */
 public class ShipPane extends StackPane {
 
     private final URL TRIAL_SHIP_IMAGE_PATH = getClass().getResource("/graphic/cardboard/cardboard-1.jpg");
@@ -42,8 +46,6 @@ public class ShipPane extends StackPane {
         this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
         this.maxHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
-
-        // setupWallpaper();
         setUpShipImage();
         setUpShipGridOverlay();
         setUpShipGrid();
@@ -59,7 +61,6 @@ public class ShipPane extends StackPane {
         shipGridOverlay.setOnMouseClicked(event -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND)) event.consume();
-            //TODO complete with other data formats if necessary
         });
     }
 

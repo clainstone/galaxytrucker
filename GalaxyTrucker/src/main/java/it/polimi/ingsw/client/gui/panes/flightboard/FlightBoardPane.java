@@ -39,6 +39,11 @@ import org.apache.logging.log4j.util.TriConsumer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+
+/**
+ * The FlightBoardPane class is a GUI component representing the main pane for managing
+ * and displaying the flight board section of the game.
+ */
 public class FlightBoardPane extends StackPane implements Disposable {
 
     private static final Logger logger = LogManager.getLogger(FlightBoardPane.class);
@@ -69,14 +74,10 @@ public class FlightBoardPane extends StackPane implements Disposable {
     private ChangeListener<Boolean> diceUpdated;
 
     public FlightBoardPane() {
-        //this.setMinSize(1270, 720);
-        //this.setPrefSize(1270, 720);
-        //this.setMaxSize(1920, 1080);
         this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.minHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
         this.maxHeightProperty().bind(StageManager.getInstance().sceneHeightProperty());
-        //setupWallpaper();
         setUpFlightRouteImage();
         setUpFlightRouteOverlay();
         setUpStartingRocketPanes();
@@ -186,9 +187,6 @@ public class FlightBoardPane extends StackPane implements Disposable {
         }
         gameDeckPane.setSpacing(40);
         gameDeckPane.setVisible(true);
-
-        //TODO remove this
-        //gameDeckPane.setStyle("-fx-border-color: red; -fx-border-width: 2;");
         flightRouteOverlay.getChildren().add(gameDeckPane);
     }
 

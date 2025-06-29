@@ -2,6 +2,10 @@ package it.polimi.ingsw.client.gui.request;
 
 import java.util.HashMap;
 
+/**
+ * RequestsRegistry is a singleton class responsible for managing a registry of {@code Request} objects.
+ * It allows adding, retrieving, and removing requests based on a unique message ID.
+ */
 public class RequestsRegistry {
 
     private static RequestsRegistry instance;

@@ -3,6 +3,10 @@ package it.polimi.ingsw.client;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 
+/**
+ * The ClientController interface serves as a contract for controlling the client-side
+ * operations in a client-server application.
+ */
 public interface ClientController {
 
     public void notifyError(String text);

@@ -56,7 +56,6 @@ public class CardViewModel {
         return backImagePath;
     }
 
-    //TODO remove this method once debugging ends
     public void setBackImagePath(CardLevel level) {
         switch (level) {
             case ONE -> {

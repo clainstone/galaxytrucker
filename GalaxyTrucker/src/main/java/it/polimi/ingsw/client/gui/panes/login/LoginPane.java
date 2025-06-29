@@ -220,8 +220,6 @@ public class LoginPane extends StackPane {
             if (newVal.equals(StatusCode.OK)) {
                 System.out.println("Game choice successful.");
                 showInfo("Game choice successful");
-
-                //TODO transizione alla vista della flightboard
             } else {
                 showError("Game choice failed.");
             }

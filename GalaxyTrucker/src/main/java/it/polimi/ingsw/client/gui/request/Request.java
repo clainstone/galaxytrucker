@@ -8,13 +8,15 @@ import javafx.beans.value.ObservableObjectValue;
 
 import java.time.LocalDateTime;
 
+/**
+ * Represents a request containing various properties such as a message ID, status code,
+ * timestamp, and assigned state.
+ */
 public class Request {
-
     private Integer messageID;
     private ObjectProperty<StatusCode> statusCodeProperty;
     private LocalDateTime timeStamp;
     private ObjectProperty<PlayerStateName> stateAssignedProperty;
-
     public Request() {
         timeStamp = LocalDateTime.now();
         statusCodeProperty = new SimpleObjectProperty<>();

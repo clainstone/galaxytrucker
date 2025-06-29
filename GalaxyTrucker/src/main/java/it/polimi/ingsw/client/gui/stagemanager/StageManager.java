@@ -33,11 +33,17 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * The StageManager class is responsible for managing and displaying
+ * different stages in the application. It handles stage transitions,
+ * aspect ratio setup, positioning, mouse interaction setup, and other
+ * stage-related behaviors. This is implemented as a singleton to ensure
+ * a single instance is used throughout the application.
+ */
 public class StageManager {
 
     private static final double ANIMATION_DURATION = 200;
     private static StageManager instance;
-    //Used for debug
     private final boolean CUSTOM_MODE_ENABLED = false;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
@@ -72,7 +78,6 @@ public class StageManager {
             rootContainer.getChildren().add((Node) stages.get(StageNames.LOGIN_STAGE));
             Scene scene = new Scene(rootContainer, 800, 400);
             scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
-            //setUpAspectRatio(primaryStage);
             primaryStage.setScene(scene);
         });
     }
@@ -105,10 +110,11 @@ public class StageManager {
         pane.getChildren().add(wallpaper);
     }
 
-
+    /**
+     * Configures the stage positions and their directional relationships.
+     */
     private void setStagePositions() {
         stagePositions = new HashMap<>();
-
 
         HashMap<Direction, StageNames> tmp = new HashMap<>();
         tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_STAGE);
@@ -219,14 +225,16 @@ public class StageManager {
         if (CUSTOM_MODE_ENABLED) stages.put(StageNames.DEBUG, new DebugPane());
 
         setStagePositions();
-
-        //TODO end this
-
-
         createMousePositionListeners();
     }
 
 
+    /**
+     * Initializes and sets up mouse position listeners for detecting cursor movement
+     * near the edges of the application window. When the cursor is close to a specific
+     * edge, a directional transition occurs to display the next stage associated with
+     * that edge.
+     */
     private void createMousePositionListeners() {
         Scene scene = primaryStage.getScene();
 
@@ -315,7 +323,6 @@ public class StageManager {
                 currentTransition.setCycleCount(1);
                 currentTransition.setAutoReverse(false);
                 currentTransition.setOnFinished(event -> {
-                    //rootContainer.getChildren().remove(leavingTransition.getNode());
                     leavingTransition.getNode().setVisible(false);
                     currentStageName = nextStage;
                     currentPane = nextPane;

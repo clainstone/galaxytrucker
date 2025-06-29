@@ -22,7 +22,11 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.rmi.NotBoundException;
 
-
+/**
+ * GUIClientController is a singleton class responsible for managing the GUI-based client controller.
+ * It handles user interactions, network connections, state updates, and error or informational messages.
+ * This class implements the ClientController interface to handle client-specific functionality.
+ */
 public class GUIClientController implements ClientController {
 
     private static GUIClientController instance;
@@ -127,6 +131,16 @@ public class GUIClientController implements ClientController {
         StageManager.getInstance().showInfo(text);
     }
 
+    /**
+     * Updates the display of the client application based on the given parameters.
+     *
+     * @param prompt A string message to be displayed as an information or error notification.
+     * @param playerStateName The current state of the player, which updates the client's state display.
+     * @param remoteCommandRegistry The registry containing remote commands associated with the update.
+     * @param statusCode The status code of the update, used to determine success or error scenarios.
+     * @param messageID An identifier for the message or request being updated, enabling linking to specific requests.
+     * @param timerTrigger A boolean indicating whether a timer-related event has occurred, triggering corresponding actions.
+     */
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger) {
 

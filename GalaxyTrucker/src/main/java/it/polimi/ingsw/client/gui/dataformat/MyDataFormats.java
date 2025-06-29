@@ -3,6 +3,11 @@ package it.polimi.ingsw.client.gui.dataformat;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.DataFormat;
+
+/**
+ * This class defines a set of custom data formats for use within the clipboard or other
+ * data-transfer-related contexts.
+ */
 public class MyDataFormats {
 
     public static final DataFormat FAKE_EMPTY = new DataFormat("application/fake-empty");
