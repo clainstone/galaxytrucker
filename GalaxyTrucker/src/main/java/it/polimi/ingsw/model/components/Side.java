@@ -66,23 +66,6 @@ public class Side implements Serializable, DtoTransformingCloneable {
         return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
     }
 
-    /* All of these methods are deprecated because are unused */
-    /**
-     * Check if the side is exposed.
-     * @deprecated
-     */
-    public boolean isExposed() {
-        return exposed;
-    }
-    /**
-     * Update the exposure status.
-     * @param exposed true to mark as exposed, false otherwise.
-     * @deprecated
-     */
-    public void setExposed(boolean exposed) {
-        this.exposed = exposed;
-    }
-
     @Override
     public boolean equals(Object o){
         if(this == o) return true;
