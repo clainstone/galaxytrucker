@@ -22,28 +22,32 @@ _Implementation of the board game Galaxy Trucker_
 ***
 ## 🎮Introduction
 
-This project is a **software implementation** of the board game _Galaxy Trucker_. It faithfully reproduces the Level II rules (no intergalactic flight) and supports both **standard** and **trial runs**.
+Galaxy Trucker is a comprehensive Java-based implementation of the popular board game designed for our Software Engineering capstone. In this project, you will:
+- Strategically **assemble your spaceship** under time pressure, managing limited resources and adapting to unexpected hazards.
+- Play under both **trial-run** and **full Level II rule** sets, focusing on ship-building without intergalactic travel.
+- Select from a streamlined **Text User Interface (TUI)** for command-line efficiency or a **JavaFX GUI** for a better graphical experience.
+- Engage in **real-time multiplayer** via a robust **socket** and **rmi** based client–server architecture, with automatic handling of client disconnects and session recovery.
 
 ***
 ## 📖Documentation
-- **High-Level UML**: _Link to UML diagrams:_
+- **High-Level UML** - _Link to UML diagrams:_
   - [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)
 
-- **JavaDoc**: _API JavaDoc generated with Intellij is available here:_
+- **JavaDoc** - _API JavaDoc generated with Intellij is available here:_
   - [JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
 
-- **Sequence Diagrams**: _Some client-server message exchange:_
+- **Sequence Diagrams** - _Some client-server message exchange:_
   - [Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)
 
 ***
 ## 📚Librery and Plugins
 Library/Plugin | Version | Description
 ------------ | ------------- | -------------
-**Maven Compiler Plugin** | 3.11.0 | build automation 
-**JavaFX** | 23.0.1 | graphical user interface 
-**JUnit Jupiter (JUnit 5)** | 5.10.2 | unit-testing API
-**Maven** | 3.11.0 | build automation 
-**Mockito Core** | 5.11.0 | mocking/stubbing for unit tests
+**Maven Compiler Plugin** | 3.11.0 | Build automation 
+**JavaFX** | 23.0.1 | Graphical user interface 
+**JUnit Jupiter (JUnit 5)** | 5.10.2 | Unit-testing API
+**Maven** | 3.11.0 | Build automation 
+**Mockito Core** | 5.11.0 | Mocking/stubbing for unit tests
 **Jackson Databind** | 2.17.2 | JSON (de)serialization library
 
 
@@ -51,11 +55,11 @@ Library/Plugin | Version | Description
 ## 💡Features
 
 ### Game-Specific
-- [x] Complete _Galaxy Trucker_ game rules
+- [x] **Complete _Galaxy Trucker_ game rules**
 - [x] **TUI** Interface
 - [ ] **GUI** Interface _(not completely finished)_
-- [x] **Client–Server** architecture over sockets
-- [x] **Client–Server** architecture over RMI
+- [x] **Client–Server** architecture over **Socket**
+- [x] **Client–Server** architecture over **RMI**
 - [x] **Trial run**: Lightweight “proof‐of‐concept” mode with reduced board size and simplified rules, ideal for new players
 - [x] **Multiple Game**: Supports hosting several simultaneous matches on the same server instance, each isolated by unique game IDs
 - [x] **Robustness to client disconnects**: Automatic detection of dropped clients, state preservation, and reconnection within a grace period without losing game progress
