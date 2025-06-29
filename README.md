@@ -5,7 +5,6 @@ _Implementation of the board game Galaxy Trucker_
 ![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
 ![Java Version](https://img.shields.io/badge/java-23%2B-blue)
 ![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
-![Last Commit](https://img.shields.io/github/last-commit/Org/Repo)
 
 ***
 ## 📖 Table of Contents
@@ -92,6 +91,12 @@ ___
 ```
 java ...
 ```
+_Here are some pictures of TUI_
+![TUI START](/deliverables/images/tui.start.png)
+
+![TUI SHIP](/deliverables/images/tui.ship.png)
+
+![TUI END](/deliverables/images/tui.end.png)
 
 #### GUI
 ```
