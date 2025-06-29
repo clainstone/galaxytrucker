@@ -102,18 +102,6 @@ Library/Plugin | Version | Description
 mvn clean package
 ```
 
-#### Jars
-
-```
-mvn clean package
-```
-
-***
-## Execution
-
-```
-java ...
-```
   
 
 ### Galaxy Trucker Client
@@ -121,7 +109,16 @@ ___
 
 #### TUI
 ```
-java ...
+java -jar GalaxyTrucker-Client-TUI.jar <ip> <port>
+```
+***
+#### GUI
+```
+java -jar GalaxyTrucker-Client-GUI.jar <ip> <port>
+```
+### Galaxy Trucker Server
+```
+java GalaxyTrucker-Server.jar <port>
 ```
 _Here are some photos of TUI_
 ***
@@ -130,16 +127,9 @@ _Here are some photos of TUI_
 ![TUI SHIP](/deliverables/images/tui.ship.png)
 
 ![TUI END](/deliverables/images/tui.end.png)
-***
-#### GUI
-```
-java ...
-```
 
-### Galaxy Trucker Server
-```
-java ...
-```
+
+
 
 ***
 ## Team Members
