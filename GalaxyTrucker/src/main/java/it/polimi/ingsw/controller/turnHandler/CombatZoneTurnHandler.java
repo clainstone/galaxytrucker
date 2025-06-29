@@ -357,7 +357,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 CannonFire currentCannonFire = shotsList.get(shotIndex);
 
                 MessageBean newMessageBean = new MessageBean();
-                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex), newMessageBean);
+                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex+1), newMessageBean);
                 send(newMessageBean);
 
                 //Gets the direction of the shot

@@ -58,7 +58,7 @@ public class DrawTUI {
     private final String BLUE_CRATE = BLUE + "[]" + RESET;
     private final String RED_CRATE = RED + "[]" + RESET;
     private final String GREEN_CRATE = GREEN + "[]" + RESET;
-    private final String TROPHY = "\uE131";
+    private final String TROPHY = "\uD83C\uDFC6";
     private final String ROCKET = "\uD83D\uDE80";
     private final String CROSS_MARK = "\u274C";
 
@@ -294,7 +294,6 @@ public class DrawTUI {
     }
 
     private String printRocket(RocketColor rocketColor) {
-
         StringBuilder builder = new StringBuilder();
         switch (rocketColor) {
             case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
@@ -304,7 +303,6 @@ public class DrawTUI {
             case null -> builder.append(CROSS_MARK).append(TAB);
         }
         return builder.toString();
-
     }
 
     private String printRocketNoTab(RocketColor rocketColor) {
@@ -484,21 +482,21 @@ public class DrawTUI {
     private String printFinalResults() {
         StringBuilder builder = new StringBuilder();
         builder.append(YELLOW);
-        builder.append("GAME RESULTS:").append(NEWLINE);
+        builder.append("GAME RESULTS:").append(NEWLINE).append(RESET);
         ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
         players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
         for (Player player : players) {
             ScoreBoard scoreBoard = player.getScoreBoard();
-            builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor()));
+            builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor())).append(NEWLINE);
             builder.append(TAB).append("Credits from adventure cards: ").
-                    append(player.getScoreBoard().getCreditsFromCards()).append(NEWLINE);
+                    append(scoreBoard.getCreditsFromCards()).append(NEWLINE);
             builder.append(TAB).append("Credits from selling goods: ").
-                    append(player.getScoreBoard().getCreditsFromSelling()).append(NEWLINE);
+                    append(scoreBoard.getCreditsFromSelling()).append(NEWLINE);
             builder.append(TAB).append("Arrival order bonus: ").
-                    append(player.getScoreBoard().getArrivalOrderBonus()).append(NEWLINE);
+                    append(scoreBoard.getArrivalOrderBonus()).append(NEWLINE);
             builder.append(TAB).append("Lost components: ").
-                    append(player.getScoreBoard().getLostComponents()).append(NEWLINE);
-            if (player.getScoreBoard().isWonCutestShip()) {
+                    append(scoreBoard.getLostComponents()).append(NEWLINE);
+            if (scoreBoard.isWonCutestShip()) {
                 builder.append(TAB).append("Won the cutest ship prize: ").append(TROPHY).append(NEWLINE);
             }
         }

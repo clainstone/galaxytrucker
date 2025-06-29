@@ -107,7 +107,7 @@ public class MeteorCardTurnHandler extends TurnHandler {
                 Meteor meteor = meteorList.get(meteorIndex);
 
                 MessageBean messageBean1 = new MessageBean();
-                registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex), messageBean1);
+                registerEvent(LogUtils.get(EventType.CURRENT_METEOR, meteor.toString(), meteorIndex+1), messageBean1);
                 send(messageBean1);
 
                 int coordinate = 0;
