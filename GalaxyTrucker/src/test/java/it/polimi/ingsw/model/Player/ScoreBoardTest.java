@@ -14,6 +14,9 @@ public class ScoreBoardTest {
     }
 
 
+    /**
+     * Test getters and setters.
+     */
     @Test
     void setAndGetTest() {
         board.setCreditsFromCards(5);
@@ -31,6 +34,10 @@ public class ScoreBoardTest {
         assertTrue(board.isEarlyLanded());
     }
 
+
+    /**
+     * Test clone().
+     */
     @Test
     void clone_independentCopy() {
         board.setCreditsFromCards(5);

@@ -33,7 +33,7 @@ public class PlacingRocketStateTest {
 
     @BeforeEach
     void setup() throws Exception {
-        player  = TestUtils.createPlayer("Player1");
+        player = TestUtils.createPlayer("Player1");
         player.setPlayerIsOnline(true);
         player2 = TestUtils.createPlayer("Player2");
         player2.setPlayerIsOnline(false);
@@ -44,14 +44,18 @@ public class PlacingRocketStateTest {
         player.setShip(new Ship(false));
         player2.setShip(new Ship(false));
         controller = TestUtils.createFakeGameController(game);
-        fsm  = spy(new PlayerFiniteStateMachine(player,  game, controller));
+        fsm = spy(new PlayerFiniteStateMachine(player, game, controller));
         fsm2 = spy(new PlayerFiniteStateMachine(player2, game, controller));
-        state  = new PlacingRocketState(game, fsm,  PlayerStateName.PLACING_ROCKET);
+        state = new PlacingRocketState(game, fsm, PlayerStateName.PLACING_ROCKET);
         state2 = new PlacingRocketState(game, fsm2, PlayerStateName.PLACING_ROCKET);
     }
 
+    /**
+     * Tests that if the player is offline, the state automatically places the rocket
+     * in the first available slot (position 1) and transitions to CHECK_SHIP.
+     */
     @Test
-    void automaticAction_offline_placesFirstFreePositionAndTransitionsToCheckShip() throws Exception {
+    void automaticAction_offline() throws Exception {
         FlightBoard boardSpy = spy(game.getFlightBoard());
         game.setFlightBoard(boardSpy);
         fsm2 = spy(new PlayerFiniteStateMachine(player2, game, controller));
@@ -61,8 +65,12 @@ public class PlacingRocketStateTest {
         verify(fsm2).transition(PlayerStateName.CHECK_SHIP);
     }
 
+    /**
+     * Tests that a valid numeric input command "PR 2" results in placing the rocket
+     * at position 2 and transitioning to CHECK_SHIP.
+     */
     @Test
-    void placeRocket_validInput_setsPositionAndTransitions() throws Exception {
+    void placeRocket_validInput() throws Exception {
         FlightBoard boardSpy = spy(game.getFlightBoard());
         game.setFlightBoard(boardSpy);
 
@@ -72,15 +80,23 @@ public class PlacingRocketStateTest {
         verify(fsm).transition(PlayerStateName.CHECK_SHIP);
     }
 
+    /**
+     * Tests that a non‐numeric input does not transition the FSM
+     * and does not attempt to place the rocket.
+     */
     @Test
-    void placeRocket_nonNumericInput_errorAndNoTransition() throws Exception {
+    void placeRocket_nonNumericInput() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.PR, "error");
         state.acceptMessage(cmd);
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that if setStartingPos throws AlreadyTakenPositionException for index 3,
+     * the FSM does not transition.
+     */
     @Test
-    void placeRocket_invalidIndexException_errorAndNoTransition() throws Exception {
+    void placeRocket_invalidIndexException() throws Exception {
         FlightBoard boardSpy = spy(game.getFlightBoard());
         doThrow(new AlreadyTakenPositionException("taken")).when(boardSpy).setStartingPos(player, 3);
         game.setFlightBoard(boardSpy);
@@ -90,8 +106,12 @@ public class PlacingRocketStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that if setStartingPos throws AlreadyTakenPositionException for index 1,
+     * the FSM does not transition (same as the previous test but for position 1).
+     */
     @Test
-    void placeRocket_alreadyTakenPosition_errorAndNoTransition() throws Exception {
+    void placeRocket_alreadyTakenPosition() throws Exception {
         FlightBoard boardSpy = spy(game.getFlightBoard());
         doThrow(new AlreadyTakenPositionException("taken")).when(boardSpy).setStartingPos(player, 1);
         game.setFlightBoard(boardSpy);
