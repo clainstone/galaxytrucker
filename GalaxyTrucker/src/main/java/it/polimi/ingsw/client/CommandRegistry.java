@@ -3,32 +3,36 @@ package it.polimi.ingsw.client;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Central registry for all game commands. Maintains command definitions with their parameters (list of the name of keys),
- * descriptions, and usage hints. Every lightState contains one instance of this class.
+ * Central registry for game commands input information. Maintains command definitions with their parameters (list of the name of keys),
+ * descriptions, and usage hints. Every player state contains one instance of this class.
  */
 public class CommandRegistry implements Serializable {
 
     /**
      * A mapping between command names and their corresponding command definitions.
-     * Each entry in this map associates a unique command name (as a String) with
-     * a {@code CommandDefinition} object, which encapsulates details about the command,
+     * Each entry in this map associates a unique command name with
+     * a {@link CommandDefinition} object, which encapsulates details about the command,
      * such as its description, usage hints, and parameter keys.
      */
     private HashMap<CommandName, CommandDefinition> commandMap;
 
-    // this field is only used with Jackson
-    //private ArrayList<CommandDefinition> commands;
-
     /**
-     * initializes the command registry map
+     * Class constructor.
      */
     public CommandRegistry() {
         commandMap = new HashMap<>();
     }
+
+    /**
+     * Class constructor that already adds a list of command definitions provided.
+     *
+     * @param commands the list of definitions of the commands that need to be added to this <code>CommandRegistry</code>
+     */
     @JsonCreator
     public CommandRegistry(@JsonProperty("commands") ArrayList<CommandDefinition> commands) {
         this();
@@ -40,8 +44,9 @@ public class CommandRegistry implements Serializable {
     }
 
     /**
-     * associates a command with his name
-     * @param command
+     * Adds the provided command, along with its definition, to this registry.
+     *
+     * @param command the definition of the command that needs to be added
      */
     public void addCommand(CommandDefinition command) {
         commandMap.put(command.getName(), command);
@@ -49,6 +54,7 @@ public class CommandRegistry implements Serializable {
 
     /**
      * getter CommandDefinition based on its name
+     *
      * @param name
      * @return commandMap
      */
@@ -56,15 +62,21 @@ public class CommandRegistry implements Serializable {
         return commandMap.get(name);
     }
 
+    /**
+     * @param name
+     * @return
+     */
     public boolean containsCommand(CommandName name) {
         return commandMap.containsKey(name);
     }
 
     /**
-     * getter for commandMap, it returns an Array of CommandDefinition saved
-     * @return commandMap.values()
+     * Gives access to the {@link CommandDefinition}s saved in this registry.
+     * It does so by turning the map in which the definitions are saved into an <code>ArrayList</code> before returning it.
+     *
+     * @return an <code>ArrayList</code> containing the command definitions saved in this registry
      */
-    public ArrayList<CommandDefinition> getCommands(){
+    public ArrayList<CommandDefinition> getCommands() {
         return new ArrayList<>(commandMap.values());
     }
 }

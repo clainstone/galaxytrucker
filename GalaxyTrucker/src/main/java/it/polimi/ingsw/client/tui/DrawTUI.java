@@ -149,9 +149,9 @@ public class DrawTUI {
      * The context is composed of the help message, with the available commands' info, the action log and,
      * in case there is one mapped to the provided player state, the associated default draw command.
      *
-     * @param localCommandRegistry
-     * @param remoteCommandRegistry
-     * @param playerStateName
+     * @param localCommandRegistry the command registry containing the information about the available commands saved in the client
+     * @param remoteCommandRegistry the command registry with the information about the commands available in the provided state
+     * @param playerStateName the name of the player state
      */
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
@@ -1730,6 +1730,12 @@ public class DrawTUI {
          */
     }
 
+    /**
+     * Checks the current timer position, and produces a properly formatted prompt string with this information.
+     *
+     * @param attributes not used
+     * @return the information about the current timer position, as a <code>String</code> intended to be read by the player
+     */
     private String printTimerInfo(String attributes) {
         try {
             StringBuilder output = new StringBuilder();
