@@ -22,18 +22,12 @@ public class AbandonedStationCard extends AttributeCards {
     public AbandonedStationCard() {
     }
 
-    /**
-     * getter method for GoodsList.
-     * @return goodsList
-     */
+
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
 
-    /**
-     * setter method for GoodList.
-     * @param goodsList Arraylist to be set.
-     */
+
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
@@ -63,10 +57,7 @@ public class AbandonedStationCard extends AttributeCards {
         printVisitor.visit(this);
     }
 
-    /**
-     * Creates the Abandoned Station DTO.
-     * @return dto the instance of the DTO.
-     */
+
     public CardDTO getDTO(){
         AbandonedStationCardDTO dto = new AbandonedStationCardDTO();
         dto.setGoodsList(goodsList);

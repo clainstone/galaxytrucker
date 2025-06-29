@@ -20,39 +20,49 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable,
     private Integer requiredCrewMembers;
     private Integer lostGoods;
 
+
     public AttributeCardsDTO() {}
+
 
     public Integer getLostDays() {
         return lostDays;
     }
 
+
     public void setLostDays(Integer lostDays) {
         this.lostDays = lostDays;
     }
+
 
     public Integer getGainedCredits() {
         return gainedCredits;
     }
 
+
     public void setGainedCredits(Integer gainedCredits) {
         this.gainedCredits = gainedCredits;
     }
+
 
     public Integer getLostCrewMembers() {
         return lostCrewMembers;
     }
 
+
     public void setLostCrewMembers(Integer lostCrewMembers) {
         this.lostCrewMembers = lostCrewMembers;
     }
+
 
     public Integer getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 
+
     public void setRequiredCannonStrength(Integer requiredCannonStrength) {
         this.requiredCannonStrength = requiredCannonStrength;
     }
+
 
     public Integer getRequiredCrewMembers() {
         return requiredCrewMembers;

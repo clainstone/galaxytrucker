@@ -12,6 +12,10 @@ public class StardustCardDTO extends CardDTO implements Serializable, Cloneable 
     public StardustCardDTO() {
     }
 
+    /**
+     * creates a new instance of the StardustCard, populates it with his prefixed datas.
+     * @return the new StardustCard's instance created
+     */
     @Override
     public Card getEntity() {
        StardustCard card = new StardustCard();

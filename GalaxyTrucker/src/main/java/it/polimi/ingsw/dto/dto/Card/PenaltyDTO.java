@@ -57,7 +57,12 @@ public class PenaltyDTO implements Serializable, Cloneable {
     public void setShotsList(ArrayList<CannonFire> shotsList) {
         this.shotsList = shotsList;
     }
-
+    /**
+     * Creates a Penalty instance from this DTO.
+     * Sets penalty type, lost items, number of shots, and shots list.
+     *
+     * @return a new Penalty with all penalty configurations
+     */
     public Penalty getEntity() {
         Penalty penalty = new Penalty();
         penalty.setType(type);

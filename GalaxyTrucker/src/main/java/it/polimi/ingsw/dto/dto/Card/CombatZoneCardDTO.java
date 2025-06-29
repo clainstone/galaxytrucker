@@ -69,7 +69,12 @@ public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneabl
     public void setThirdPenalty(PenaltyDTO thirdPenalty) {
         this.thirdPenalty = thirdPenalty;
     }
-
+    /**
+     * Creates a CombatZoneCard instance from this DTO.
+     * Populates base card properties and sets combat criteria with their associated penalties.
+     *
+     * @return a new CombatZoneCard with criteria and penalty configurations
+     */
     public Card getEntity(){
         CombatZoneCard card = new CombatZoneCard();
         super.populateEntity(card);

@@ -11,6 +11,10 @@ public class SabotageCardDTO extends CardDTO implements Serializable, Cloneable 
     private static final long serialVersionUID = 1L;
     public SabotageCardDTO() {}
 
+    /**
+     * Creates a new SabotageCardDTO instance and populates it.
+     * @return the new sabotageCard
+     */
     public Card getEntity(){
         SabotageCard  sabotageCard = new SabotageCard();
         super.populateEntity(sabotageCard);

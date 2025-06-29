@@ -11,7 +11,11 @@ public class SlaversCardDTO extends AttributeCardsDTO implements Serializable, C
     private static final long serialVersionUID = 1L;
     public SlaversCardDTO() {
     }
-
+    /**
+     * Creates a SlaversCard instance from this DTO.
+     *
+     * @return a new SlaversCard
+     */
     public Card getEntity(){
         SlaversCard card = new SlaversCard();
         super.populateEntity(card);

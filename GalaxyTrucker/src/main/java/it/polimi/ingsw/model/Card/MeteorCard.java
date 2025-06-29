@@ -20,10 +20,7 @@ public class MeteorCard extends Card {
      */
     public MeteorCard() {}
 
-    /**
-     * setter MeteorsList
-     * @param meteorsList
-     */
+
     public void setMeteorsList(ArrayList<Meteor> meteorsList) {
         this.meteorsList = meteorsList;
     }
@@ -31,10 +28,7 @@ public class MeteorCard extends Card {
         return meteorsList;
     }
 
-    /**
-     * getter NumOfMeteors
-     * @return
-     */
+
     public int getNumOfMeteors() {
         return meteorsList.size();
     }

@@ -28,34 +28,22 @@ public class CannonFire implements Serializable {
         this.size = size;
     }
 
-    /**
-     * setter of cannonFire direction
-     * @param direction
-     */
+
     public void setDirection(Direction direction) {
         this.direction = direction;
     }
 
-    /**
-     * getter of direction
-     * @return direction
-     */
+
     public Direction getDirection() {
         return direction;
     }
 
-    /**
-     * getter of size
-     * @return size
-     */
+
     public Size getSize() {
         return size;
     }
 
-    /**
-     * setter of size
-     * @param size size to be set
-     */
+
     public void setSize(Size size) {
         this.size = size;
     }
