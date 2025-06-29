@@ -34,7 +34,7 @@ Galaxy Trucker is a comprehensive Java-based implementation of the popular board
 
 ***
 ## 📖Documentation
-- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/uml_final)**: _Created using draw.io_
+- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/uml_final)**: _Created using draw.io and Intellij_
 
 - **JavaDoc**: _Here there is an example of our Javadoc_
 ```java
