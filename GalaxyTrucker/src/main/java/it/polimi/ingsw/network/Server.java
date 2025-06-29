@@ -127,7 +127,7 @@ public class Server {
      *
      * @param inputCommand the command to be executed
      */
-    public void executeRMICommand(InputCommand inputCommand) throws IOException {
+    public void executeCommand(InputCommand inputCommand) throws IOException {
         String sender = inputCommand.getSender();
         Controller controller;
         boolean nicknameTaken = false;
@@ -167,7 +167,7 @@ public class Server {
         } else {
             controller = playerToControllers.get(sender);
             if(controller!=null)controller.acceptMessage(inputCommand);
-            else logger.debug("Controller not found in executeRMICommand");
+            else logger.debug("Controller not found in executeCommand");
         }
     }
 
@@ -201,7 +201,6 @@ public class Server {
      * @param gameController the game controller associated with the players who should receive the message
      */
     public void sendUpdate(MessageBean messageBean, GameController gameController) {
-
         //If the disconnect flag is true and if the receiver is not null means that only the sender of the message needs to be disconnected, so
         //the message doesn't need to be sent to every player in that game
         if (messageBean.getDisconnect() != null && messageBean.getDisconnect()) {

@@ -101,7 +101,7 @@ public class LobbyController implements Controller {
                             }catch (InterruptedException e){
                                 throw new RuntimeException();
                             }
-                            server.executeRMICommand(command);
+                            server.executeCommand(command);
                         } else {
                             // Otherwise, delegate the disconnection directly to the lobby itself.
                             lobby.disconnect(command);

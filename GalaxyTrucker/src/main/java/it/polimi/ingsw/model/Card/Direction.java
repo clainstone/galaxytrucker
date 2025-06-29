@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.model.components.RotateDirection;
-import javafx.scene.transform.Rotate;
 
 import java.io.Serializable;
 

@@ -10,7 +10,6 @@ import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import javax.swing.plaf.IconUIResource;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -105,7 +104,7 @@ public class SocketServer implements VIrtualServerSocket {
                 if (myExecutor != null) {
                     myExecutor.execute(() -> {
                         try {
-                            server.executeRMICommand(inputCommand);
+                            server.executeCommand(inputCommand);
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
@@ -115,7 +114,7 @@ public class SocketServer implements VIrtualServerSocket {
                     executorsMap.put(sender, newExecutor);
                     newExecutor.execute(() -> {
                         try {
-                            server.executeRMICommand(inputCommand);
+                            server.executeCommand(inputCommand);
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
@@ -158,7 +157,7 @@ public class SocketServer implements VIrtualServerSocket {
                 ExecutorService myExecutor = executorsMap.get(sender);
                 myExecutor.execute(() -> {
                     try {
-                        server.executeRMICommand(command);
+                        server.executeCommand(command);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -190,7 +189,7 @@ public class SocketServer implements VIrtualServerSocket {
                         myExecutor.execute(() -> {
                             //sends a disconnection command inside the controller
                             try {
-                                server.executeRMICommand(command);
+                                server.executeCommand(command);
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }
