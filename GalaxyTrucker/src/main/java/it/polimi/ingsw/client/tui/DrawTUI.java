@@ -3491,10 +3491,10 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     }
 
     /**
-     * Calculates the actual length of a String, without counting any ANSI color codes.
+     * Calculates and returns the length of the provided string, without counting any ANSI color codes.
      *
-     * @param str the String whose actual length needs to be calculated
-     * @return the length of the inputted String
+     * @param str the string to be evaluated, which may contain ANSI escape codes
+     * @return the length of the inputted String, without any ANSI escape codes
      * @author Daniele Panza
      */
     private int getStringLengthWithoutANSI(String str) {
@@ -3502,7 +3502,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     }
 
     /**
-     * Calculates the length (in characters) of a <code>int</code>.
+     * Calculates and returns the length (in characters) of the provided <code>int</code>.
      *
      * @param num the <code>int</code> whose length needs to be calculated
      * @return the length of the inputted <code>int</code>

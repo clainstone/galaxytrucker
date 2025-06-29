@@ -521,9 +521,9 @@ public abstract class PlayerState {
 
     /**
      * Executes the command to check the validity of the current player's ship.
-     * a list of errors with the associated components is then sent to the player
+     * If there are any errors, an error message explaining what was built wrong (and how) is then sent to the player.
      *
-     * @param inputCommand The input command that triggered the ship check action.
+     * @param inputCommand the input command that triggered the ship check action
      * @author Alessandro Palliccia
      * @author Daniele Panza
      */
@@ -547,7 +547,7 @@ public abstract class PlayerState {
                 Coordinates errorCoordinates = error.getCoordinates();
                 AssemblyErrorType errorType = error.getAssemblyErrorType();
 
-                if(errorType != AssemblyErrorType.SHIP_FRAGMENTED) {
+                if (errorType != AssemblyErrorType.SHIP_FRAGMENTED) {
                     errorsExplained.append("Component at ");
                     errorsExplained.append(xConverterReverse(errorCoordinates.getX()));
                     errorsExplained.append(" ");
@@ -610,7 +610,8 @@ public abstract class PlayerState {
     /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
-     * This message is sent synchronously in direct response to a player's message, providing
+     * If the cached flag is true, the message is cached, and sent to the player with the next player state change.
+     * If the flag is false, the message is sent synchronously in direct response to a player's message, providing
      * immediate feedback about an error condition.
      *
      * @param prompt the error message or prompt to be sent to the player
@@ -627,7 +628,11 @@ public abstract class PlayerState {
     }
 
     /**
-     * Sends a message based on the provided prompt and cached flag.
+     * Sends a message based on the provided prompt and assigns it an OK status code.
+     * The message is prepared using the provided prompt, and then dispatched to the game controller.
+     * If the cached flag is true, the message is cached, and sent to the player with the next player state change.
+     * If the flag is false, the message is sent instantly in direct response to a player's message, providing
+     * immediate feedback about a correct result.
      *
      * @param prompt The message prompt to be sent.
      * @param cached indicates whether the message should be cached or sent immediately

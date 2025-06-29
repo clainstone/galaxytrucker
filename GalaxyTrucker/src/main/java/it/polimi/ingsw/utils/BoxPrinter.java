@@ -43,7 +43,7 @@ public class BoxPrinter {
         for (StringBuilder box : boxes) {
 
             //If the box is empty, skip it
-           if(box != null && !box.isEmpty()) singleBoxes.add(printSingleBox(box));
+            if (box != null && !box.isEmpty()) singleBoxes.add(printSingleBox(box));
         }
 
         ArrayList<ArrayList<String>> boxesLines = new ArrayList<>();
@@ -87,10 +87,9 @@ public class BoxPrinter {
             if (i == 0) {
                 //This is the case when the string builder passed to this function has only one line of text.
                 //This is both the first and the last line
-                if(lines.size() == 1) {
+                if (lines.size() == 1) {
                     printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, true);
-                }
-                else{
+                } else {
                     printSingleBoxRaw(result, maxLengthLine, lines.get(i), true, false);
                 }
             }
@@ -109,6 +108,7 @@ public class BoxPrinter {
     /**
      * Combines multiple StringBuilder objects into a unified box representation.
      * The box is printed line by line, with appropriate alignment and formatting.
+     *
      * @param stringBuilders an array of StringBuilder objects, where each object contains text to be framed in the box
      * @return a StringBuilder containing the combined boxed representation of all input StringBuilders
      * @author Daniele Panza
@@ -117,8 +117,8 @@ public class BoxPrinter {
         ArrayList<ArrayList<String>> contentToBeBoxed = new ArrayList<>();
         StringBuilder result = new StringBuilder();
 
-        for(StringBuilder stringBuilder : stringBuilders) {
-            if(stringBuilder != null && !stringBuilder.isEmpty()) {
+        for (StringBuilder stringBuilder : stringBuilders) {
+            if (stringBuilder != null && !stringBuilder.isEmpty()) {
                 ArrayList<String> lines = toArray(stringBuilder);
                 contentToBeBoxed.add(lines);
             }
@@ -126,12 +126,12 @@ public class BoxPrinter {
 
         int maxArrayLength = findLongestArrayLength(contentToBeBoxed);
 
-        for(ArrayList<String> lines : contentToBeBoxed) {
-            if(lines.size() < maxArrayLength) {
+        for (ArrayList<String> lines : contentToBeBoxed) {
+            if (lines.size() < maxArrayLength) {
                 int maxLength = findLongestLine(lines);
                 StringBuilder tmpBuilder = new StringBuilder();
 
-                for(int i = 0; i < maxLength; i++) {
+                for (int i = 0; i < maxLength; i++) {
                     tmpBuilder.append(SPACE);
                 }
                 lines.add(tmpBuilder.toString());
@@ -167,7 +167,7 @@ public class BoxPrinter {
             int totalLength = LEFT_PADDING + RIGHT_PADDING + maxLengthLine + 2;
             for (int i = 0; i < totalLength; i++) {
                 if (i == 0) stringBuilder.append(TOP_LEFT_CORNER);
-                else if(i == totalLength-1) stringBuilder.append(TOP_RIGHT_CORNER);
+                else if (i == totalLength - 1) stringBuilder.append(TOP_RIGHT_CORNER);
                 else stringBuilder.append(SEPARATOR_HORIZ);
             }
             stringBuilder.append(NEWLINE);
@@ -187,7 +187,7 @@ public class BoxPrinter {
             int totalLength = LEFT_PADDING + RIGHT_PADDING + maxLengthLine + 2;
             for (int i = 0; i < totalLength; i++) {
                 if (i == 0) stringBuilder.append(BOTTOM_LEFT_CORNER);
-                else if(i == totalLength-1) stringBuilder.append(BOTTOM_RIGHT_CORNER);
+                else if (i == totalLength - 1) stringBuilder.append(BOTTOM_RIGHT_CORNER);
                 else stringBuilder.append(SEPARATOR_HORIZ);
             }
             stringBuilder.append(NEWLINE);
@@ -201,7 +201,7 @@ public class BoxPrinter {
             for (int i = 0; maxArrayLength - lines.size() > 0; i++) {
 
                 //Hyp: every box got lines of the same length
-                lines.add(lines.size()-1,getPaddingLine(lengthNoAnsi(lines.getFirst())));
+                lines.add(lines.size() - 1, getPaddingLine(lengthNoAnsi(lines.getFirst())));
             }
         }
     }
@@ -217,9 +217,6 @@ public class BoxPrinter {
         }
         return paddingLine.toString();
     }
-
-
-
 
 
     /**
@@ -284,14 +281,13 @@ public class BoxPrinter {
     }
 
     /**
-     * Returns the length of the provided string, without any ANSI escape codes.
-     * @param string the string to be evaluated, which may contain ANSI escape codes.
-     * @return the length of the string, without any ANSI escape codes.
+     * Calculates and returns the length of the provided string, without any ANSI escape codes.
+     *
+     * @param string the string to be evaluated, which may contain ANSI escape codes
+     * @return the length of the inputted string, without any ANSI escape codes
      */
-    private static int lengthNoAnsi(String string){
+    private static int lengthNoAnsi(String string) {
         String tmp = string.replaceAll("\\u001B\\[[\\d;]*m", "");
         return tmp.length();
     }
-
-
 }
