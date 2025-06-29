@@ -119,7 +119,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         clone.configuration = clonedConfiguration;
     }
 
-
     private void cloneConfigurationNoOptional(ShipGrid clone) {
         clone.configurationNoOptional = new ArrayList<>();
         for (ArrayList<ShipComponent> row : configurationNoOptional) {
@@ -147,7 +146,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         configurationNoOptional = res;
     }
-
 
     @Override
     public void toEntity() {
@@ -213,7 +211,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     public ArrayList<CargoBay> getCargoBayes(){
         return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.GOODS).map(c->(CargoBay)c).collect(Collectors.toCollection(ArrayList::new));
     }
-
 
     public ArrayList<ArrayList<ShipComponent>> getConfigurationNoOptional() {
         return configurationNoOptional;
@@ -1331,7 +1328,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
             throw new RuntimeException("Invalid behaviour", e);
         }
     }
-
 
     /**
      * Removes all components from the ship grid and returns them as a list.
