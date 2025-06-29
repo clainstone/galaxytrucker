@@ -6,12 +6,12 @@ import javafx.beans.property.StringProperty;
 
 public class GoodsViewModel {
 
-    private final String prefix = "graphic/goods";
+    private final String prefix = "/graphic/goods";
 
-    private final String redImagePath = prefix+"/red.png";
-    private final String blueImagePath = prefix+"/blue.png";
-    private final String greenImagePath = prefix+"/green.png";
-    private final String yellowImagePath = prefix+"/yellow.png";
+    private final String redImagePath = getClass().getResource(prefix+"/red.png").toString();
+    private final String blueImagePath = getClass().getResource(prefix+"/blue.png").toString();
+    private final String greenImagePath = getClass().getResource(prefix+"/green.png").toString();
+    private final String yellowImagePath = getClass().getResource(prefix+"/yellow.png").toString();
 
     private final StringProperty imagePath = new SimpleStringProperty();
 

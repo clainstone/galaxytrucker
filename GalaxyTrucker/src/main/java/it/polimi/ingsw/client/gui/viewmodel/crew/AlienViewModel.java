@@ -6,10 +6,10 @@ import javafx.beans.property.StringProperty;
 
 public class AlienViewModel {
 
-    private final String prefix = "graphic/crewmembers";
+    private final String prefix = "/graphic/crewmembers";
 
-    private final String purple_alien_path = prefix + "/purple_alien.png";
-    private final String brown_alien_path = prefix + "/brown_alien.png";
+    private final String purple_alien_path = getClass().getResource(prefix + "/purple_alien.png").toString();
+    private final String brown_alien_path = getClass().getResource(prefix + "/brown_alien.png").toString();
 
     private final StringProperty imagePath = new SimpleStringProperty();
 

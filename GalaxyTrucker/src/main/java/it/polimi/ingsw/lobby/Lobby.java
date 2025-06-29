@@ -212,7 +212,7 @@ public class Lobby {
 
             //Means that the prompt of the message should be red by the client even if the "promptReceiver" of the message
             //doesn't correspond to the nickname memorized in the client (the nickname that the player chosen)
-            //See ViewModelUpdater and MessageBean classes.
+            //See LocalModelUpdater and MessageBean classes.
             messageBean.setPromptForAll(true);
 
             lobbyController.sendLobbyUpdate(messageBean);

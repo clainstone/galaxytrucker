@@ -418,17 +418,9 @@ public class TUIClientController implements ClientController {
         }
     }
 
-    /**
-     * it displays the prompt base on the playerState, its remote and local commands available
-     *
-     * @param prompt                prompt chosen to be displayed
-     * @param playerStateName
-     * @param remoteCommandRegistry commands available
-     * @param statusCode            either OK or BAD_REQUEST
-     * @param messageID
-     */
+
     @Override
-    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID) {
+    public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger) {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }

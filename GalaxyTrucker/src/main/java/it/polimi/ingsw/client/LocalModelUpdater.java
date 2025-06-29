@@ -18,16 +18,15 @@ import java.util.ArrayList;
 import java.util.NoSuchElementException;
 
 /**
- * The ViewModelUpdater class is responsible for managing updates to the {@link LocalModel}
+ * The LocalModelUpdater class is responsible for managing updates to the {@link LocalModel}
  * on the client side based on server-side changes reflected in the MessageBean. It
  * executes synchronized updates to components such as the game state, player details,
  * component pool, event registry
- * @Author Alessandro Palliccia
  */
-public class ViewModelUpdater {
+public class LocalModelUpdater {
 
-    public static ViewModelUpdater instance;
-    private static final Logger logger = LogManager.getLogger(ViewModelUpdater.class);
+    public static LocalModelUpdater instance;
+    private static final Logger logger = LogManager.getLogger(LocalModelUpdater.class);
     public ClientController clientController;
     private MessageBean messageBean;
     private CommandRegistry arrivedCommandRegistry;
@@ -36,18 +35,19 @@ public class ViewModelUpdater {
     private PlayerStateName playerStateName;
     private String arrivedPrompt;
     private ArrayList<Event> eventsToBeShown;
+    private Boolean timerTrigger;
 
-    private ViewModelUpdater(ClientController clientController) {
+    private LocalModelUpdater(ClientController clientController) {
         this.clientController = clientController;
     }
 
-    public static ViewModelUpdater getInstance() {
-        if(instance==null) throw new RuntimeException("ViewModelUpdater not initialized");
+    public static LocalModelUpdater getInstance() {
+        if(instance==null) throw new RuntimeException("LocalModelUpdater not initialized");
         else return instance;
     }
 
     public static void start(ClientController clientController) {
-      instance = new ViewModelUpdater(clientController);
+      instance = new LocalModelUpdater(clientController);
     }
 
 
@@ -72,6 +72,7 @@ public class ViewModelUpdater {
                 updateFlightBoard();
                 singlePlayerUpdate();
                 updateEventRegistry();
+                setTimerTrigger();
                 displayUpdate();
                 reset();
             }
@@ -84,7 +85,7 @@ public class ViewModelUpdater {
      * Informs the player client to display the help message associated with the player's current state.
      */
     private void displayUpdate() {
-        clientController.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID);
+        clientController.displayUpdate(arrivedPrompt, playerStateName, arrivedCommandRegistry, statusCode, messageID, timerTrigger);
     }
 
     /**
@@ -101,6 +102,16 @@ public class ViewModelUpdater {
         this.arrivedCommandRegistry = null;
         this.statusCode = null;
         this.messageID = null;
+        this.timerTrigger=null;
+    }
+
+    /**
+     * Sets the value of the timerTrigger field based on the triggerTimer flag in the messageBean.
+     */
+    private void setTimerTrigger(){
+        if(messageBean.getTriggerTimer()!=null && messageBean.getTriggerTimer()) {
+            timerTrigger = true;
+        }
     }
 
     /**

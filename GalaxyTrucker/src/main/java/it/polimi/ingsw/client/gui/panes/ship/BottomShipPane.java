@@ -221,6 +221,8 @@ public class BottomShipPane extends StackPane implements Disposable {
         this.getChildren().add(hBox);
     }
 
+
+
     @Override
     public void dispose() {
         if (planetMapListener != null) {

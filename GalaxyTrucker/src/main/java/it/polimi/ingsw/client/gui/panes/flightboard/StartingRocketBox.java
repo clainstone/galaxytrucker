@@ -2,7 +2,6 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.rocket.RocketView;

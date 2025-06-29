@@ -4,7 +4,6 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.DynamicPane;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;

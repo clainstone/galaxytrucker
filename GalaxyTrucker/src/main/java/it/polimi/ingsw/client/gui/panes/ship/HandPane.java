@@ -26,6 +26,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     private final int X_OFFSET = 4;
     private final int Y_OFFSET = 5;
     private final URL url = getClass().getResource("/graphic/hand/hand.png");
+
     private final double IMAGE_HEIGHT;
     private final double IMAGE_WIDTH;
     private final double REFERENCE_ELEMENT_WIDTH = 411;

@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 public class RedSquaredExitButton extends StackPane {
 
 
-    private final String IMAGE_PATH = "/graphic/buttons/exit-full-screen.png";
+    private final String IMAGE_PATH = getClass().getResource("/graphic/buttons/exit-full-screen.png").toString();
 
     private Image image;
     private ImageView imageView;
@@ -31,7 +31,7 @@ public class RedSquaredExitButton extends StackPane {
 
 
     public RedSquaredExitButton(){
-        image = new Image(Objects.requireNonNull(getClass().getResourceAsStream(IMAGE_PATH)));
+        image = new Image(IMAGE_PATH);
         imageView = new ImageView(image);
         imageView.setPreserveRatio(true);
         imageView.setSmooth(true);

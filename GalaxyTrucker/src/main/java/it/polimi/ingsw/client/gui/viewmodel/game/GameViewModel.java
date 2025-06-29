@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class GameViewModel {
-    private static final Logger logger  = LogManager.getLogger();
     private static GameViewModel instance;
     private final ListProperty<PlayerViewModel> activePlayerList = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final ListProperty<PlayerViewModel> defeatedPlayersList = new SimpleListProperty<>(FXCollections.observableArrayList());

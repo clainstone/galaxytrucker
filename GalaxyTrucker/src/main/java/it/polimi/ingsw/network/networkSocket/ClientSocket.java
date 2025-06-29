@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.ClientController;
-import it.polimi.ingsw.client.ViewModelUpdater;
+import it.polimi.ingsw.client.LocalModelUpdater;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.messages.InputCommand;
 
@@ -201,7 +201,7 @@ public class ClientSocket implements VirtualViewSocket {
     public void updateViewModel(MessageBean message) throws RemoteException {
         if(!serverClosed){
             executor.submit(() -> {
-                ViewModelUpdater.getInstance().update(message);
+                LocalModelUpdater.getInstance().update(message);
             });}
         else {
             System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);

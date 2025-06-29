@@ -13,12 +13,8 @@ import java.util.Objects;
 
 public class PositionsLoader {
     private static PositionsLoader instance;
-    private final String prefix = "/layout";
-    private final String rocketPositionPanesLevelTwoPath = "/rocketpositionpanesleveltwo.json";
-    private final String rocketPositionPanesTrial = "/rocketpositionpanestrial.json";
     private final HashMap<Integer, RocketPositionPanePosition> positionsLevelTwo;
     private final HashMap<Integer, RocketPositionPanePosition> positionsTrial;
-
 
 
     private PositionsLoader(){
@@ -36,7 +32,7 @@ public class PositionsLoader {
     private void loadPositions(){
         ArrayList<RocketPositionPanePosition> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
-        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream(prefix + rocketPositionPanesLevelTwoPath));
+        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanesleveltwo.json"));
             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
         ){
             tmp.addAll(mapper.readValue(reader, new TypeReference<ArrayList<RocketPositionPanePosition>>() {
@@ -50,7 +46,7 @@ public class PositionsLoader {
         }
         mapper = new ObjectMapper();
         tmp = new ArrayList<>();
-        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream(prefix + rocketPositionPanesTrial));
+        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanestrial.json"));
             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
         ){
             tmp.addAll(mapper.readValue(reader, new TypeReference<ArrayList<RocketPositionPanePosition>>() {

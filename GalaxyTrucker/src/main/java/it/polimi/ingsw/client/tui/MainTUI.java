@@ -2,7 +2,7 @@ package it.polimi.ingsw.client.tui;
 
 
 import it.polimi.ingsw.client.LocalModel;
-import it.polimi.ingsw.client.ViewModelUpdater;
+import it.polimi.ingsw.client.LocalModelUpdater;
 
 import java.io.IOException;
 import java.util.Scanner;
@@ -17,7 +17,7 @@ public class MainTUI {
 
     /**
      * Class constructor.
-     * It starts {@link TUIClientController},{@link ViewModelUpdater} and runs
+     * It starts {@link TUIClientController},{@link LocalModelUpdater} and runs
      * {@link #runCli()}
      *
      * @param args host's address and port used for broadcast
@@ -26,7 +26,7 @@ public class MainTUI {
     public MainTUI(String[] args) throws IOException {
         //Ip, port
         TUIClientController.start(args[0], Integer.parseInt(args[1]));
-        ViewModelUpdater.start(TUIClientController.getInstance());
+        LocalModelUpdater.start(TUIClientController.getInstance());
         runCli();
     }
 
