@@ -81,7 +81,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                 //Execute the connect command and populates data structures with the new player instance
                 clientExecutor.execute(() -> {
                     try {
-                        server.executeRMICommand(inputCommand);
+                        server.executeCommand(inputCommand);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -124,7 +124,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     myExecutor.execute(() -> {
                         try {
 
-                            server.executeRMICommand(inputCommand);
+                            server.executeCommand(inputCommand);
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
@@ -136,7 +136,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                     executorsMap.put(sender, newExecutor);
                     newExecutor.execute(() -> {
                         try {
-                            server.executeRMICommand(inputCommand);
+                            server.executeCommand(inputCommand);
                         } catch (IOException e) {
                             throw new RuntimeException(e);
                         }
@@ -171,7 +171,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
                         myExecutor.execute(() -> {
                             //sends a disconnection command inside the controller
                             try {
-                                server.executeRMICommand(inputCommand);
+                                server.executeCommand(inputCommand);
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }
@@ -198,7 +198,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
             if (myExecutor != null) {
                 myExecutor.execute(() -> {
                     try {
-                        server.executeRMICommand(inputCommand);
+                        server.executeCommand(inputCommand);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -339,7 +339,7 @@ public class ServerRMI implements VirtualServerRMI, VirtualSpecificServer {
         inputCommand.setSender(receiver);
         inputCommand.setCommand(CommandName.DIS);
         try {
-            server.executeRMICommand(inputCommand);
+            server.executeCommand(inputCommand);
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }

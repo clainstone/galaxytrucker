@@ -63,8 +63,12 @@ public class BusyHandStateTest {
         state2 = new BusyHandState(game, fsm2, PlayerStateName.BUSY_HAND);
     }
 
+    /**
+     * Tests that placing a valid component moves it from the player's hand to the ship grid
+     * and transitions the FSM to EMPTY_HAND.
+     */
     @Test
-    void placeComponent_valid_setsComponentAndTransitions() throws Exception {
+    void placeComponent_valid() throws Exception {
         ShipComponent comp = TestUtils.createShipComponent(0);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -77,8 +81,12 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that attempting to place without a tile in hand produces an error
+     * and does not change state or place a component.
+     */
     @Test
-    void placeComponent_noTileInHand_errorAndNoTransition() {
+    void placeComponent_noTileInHand() {
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
 
         InputCommand command = TestUtils.createInputCommand(CommandName.SET, "4", "5");
@@ -89,8 +97,12 @@ public class BusyHandStateTest {
         assertThrows(EmptyCoordinatesException.class, ()-> game.getShipByPlayer(player).getComponentAt(coord));
     }
 
+    /**
+     * Tests that invalid SET command arguments are handled gracefully:
+     * the component remains in hand and no state transition occurs.
+     */
     @Test
-    void placeComponent_invalidAttributes_errorAndNoTransition(){
+    void placeComponent_invalidAttributes(){
         ShipComponent comp = TestUtils.createShipComponent(0);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -102,8 +114,12 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that placing on an occupied coordinate throws BusyException,
+     * keeps the tile in hand, and does not transition state.
+     */
     @Test
-    void placeComponent_busyException_errorAndNoTransition() throws Exception {
+    void placeComponent_busyException() throws Exception {
         Coordinates busyCoord = new Coordinates(2, 1);
         ShipComponent originalComp = game.getShipByPlayer(player).getComponentAt(busyCoord);
         assertNotNull(originalComp);
@@ -120,8 +136,12 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that placing outside grid bounds throws InvalidIndexException,
+     * keeps the tile in hand, and does not transition state.
+     */
     @Test
-    void placeComponent_invalidIndexException_errorAndNoTransition() throws Exception {
+    void placeComponent_invalidIndexException() throws Exception {
         Coordinates busyCoord = new Coordinates(2, 1);
         ShipComponent originalComp = game.getShipByPlayer(player).getComponentAt(busyCoord);
         assertNotNull(originalComp);
@@ -138,8 +158,12 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that removing a component from hand (RM) returns it to the flight board pool
+     * and transitions to EMPTY_HAND.
+     */
     @Test
-    void leaveComponent_tilePresent_addsToBoardAndTransitions(){
+    void leaveComponent_tilePresent(){
         ShipComponent comp = TestUtils.createShipComponent(1);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -153,8 +177,12 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that RM with no tile in hand produces an error and no transition,
+     * leaving the flight board pool unchanged.
+     */
     @Test
-    void leaveComponent_noTileInHand_errorAndNoTransition() throws Exception {
+    void leaveComponent_noTileInHand() throws Exception {
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
         int beforeUncovered = game.getFlightBoard().getComponentPool().getUncoveredTiles().size();
 
@@ -166,8 +194,12 @@ public class BusyHandStateTest {
         assertEquals(beforeUncovered, game.getFlightBoard().getComponentPool().getUncoveredTiles().size());
     }
 
+    /**
+     * Tests that RM when the component cannot be put back produces an error and no transition,
+     * and the tile remains in hand.
+     */
     @Test
-    void leaveComponent_tileNotReturnable_errorAndNoTransition() throws Exception {
+    void leaveComponent() throws Exception {
         ShipComponent comp = TestUtils.createShipComponent(0);
         comp.setCanBePutBack(false);
         player.getPlayerHand().setCurrentTile(comp);
@@ -182,8 +214,11 @@ public class BusyHandStateTest {
         assertEquals(beforeUncovered, game.getFlightBoard().getComponentPool().getUncoveredTiles().size());
     }
 
+    /**
+     * Tests that BOOK adds the tile in hand to the ship discard and transitions to EMPTY_HAND.
+     */
     @Test
-    void bookComponent_valid_addsToDiscardAndTransitions() throws Exception {
+    void bookComponent_valid() throws Exception {
         ShipComponent comp = TestUtils.createShipComponent(0);
         player.getPlayerHand().setCurrentTile(comp);
         ShipDiscard discard = player.getShip().getShipDiscart();
@@ -200,8 +235,12 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that BOOK with no tile in hand produces an error and no transition,
+     * leaving the discard unchanged.
+     */
     @Test
-    void bookComponent_noTileInHand_errorAndNoTransition(){
+    void bookComponent_noTileInHand(){
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
         ShipDiscard discard = player.getShip().getShipDiscart();
         int beforeSize = discard.getComponents().size();
@@ -214,8 +253,12 @@ public class BusyHandStateTest {
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
     }
 
+    /**
+     * Tests that BOOK when discard is full produces an error and no transition,
+     * leaving tile in hand and discard unchanged.
+     */
     @Test
-    void bookComponent_discardFull_errorAndNoTransition() throws Exception {
+    void bookComponent_discardFull() throws Exception {
         ShipComponent comp = TestUtils.createShipComponent(0);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -238,8 +281,12 @@ public class BusyHandStateTest {
         assertEquals(beforeSize, spyDiscard.getComponents().size());
     }
 
+    /**
+     * Tests that DP removes the watched small deck from hand if held by the player,
+     * clears its holder in GameContextBean, and transitions to EMPTY_HAND.
+     */
     @Test
-    void discardDeck_firstHolder_removesDeckAndTransitions(){
+    void discardDeck_firstHolder(){
         SmallDeck firstDeck = game.getFlightBoard().getFirstDeck();
         player.getPlayerHand().setWatchedSmallDeck(firstDeck);
         game.getGameContextBean().setFirstDeckHolder(player.getNickname());
@@ -252,8 +299,11 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that DP for second deck holder behaves similarly.
+     */
     @Test
-    void discardDeck_secondHolder_removesDeckAndTransitions(){
+    void discardDeck_secondHolder(){
         SmallDeck secondDeck = game.getFlightBoard().getSecondDeck();
         player.getPlayerHand().setWatchedSmallDeck(secondDeck);
         game.getGameContextBean().setSecondDeckHolder(player.getNickname());
@@ -266,8 +316,11 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that DP for third deck holder behaves similarly.
+     */
     @Test
-    void discardDeck_thirdHolder_removesDeckAndTransitions(){
+    void discardDeck_thirdHolder(){
         SmallDeck thirdDeck = game.getFlightBoard().getThirdDeck();
         player.getPlayerHand().setWatchedSmallDeck(thirdDeck);
         game.getGameContextBean().setThirdDeckHolder(player.getNickname());
@@ -280,6 +333,9 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.EMPTY_HAND);
     }
 
+    /**
+     * Tests that DP with no deck in hand produces an error and no transition.
+     */
     @Test
     void discardDeck_noDeckInHand_errorAndNoTransition(){
         player.getPlayerHand().setWatchedSmallDeck(null);
@@ -296,8 +352,12 @@ public class BusyHandStateTest {
         assertNull(game.getGameContextBean().getThirdDeckHolder());
     }
 
+    /**
+     * Tests that a valid place-rocket (PR) command calls FlightBoard.setStartingPos(...)
+     * and transitions the FSM to CHECK_SHIP.
+     */
     @Test
-    void placeRocket_validInput_setsPositionAndTransitions() throws Exception {
+    void placeRocket_validInput() throws Exception {
         FlightBoard board = spy(game.getFlightBoard());
         game.setFlightBoard(board);
 
@@ -307,15 +367,24 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.CHECK_SHIP);
     }
 
+    /**
+     * Tests that a non‐numeric place-rocket argument is rejected,
+     * with no transition.
+     */
     @Test
-    void placeRocket_nonNumericInput_errorAndNoTransition(){
+    void placeRocket_nonNumericInput(){
         InputCommand command = TestUtils.createInputCommand(CommandName.PR, "error");
         state.acceptMessage(command);
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that if the chosen rocket position is already taken,
+     * setStartingPos throws AlreadyTakenPositionException, and
+     * no state transition occurs.
+     */
     @Test
-    void placeRocket_positionAlreadyTaken_errorAndNoTransition() throws Exception {
+    void placeRocket_positionAlreadyTaken() throws Exception {
         FlightBoard board = spy(game.getFlightBoard());
         doThrow(new AlreadyTakenPositionException("taken")).when(board).setStartingPos(player, 1);
         game.setFlightBoard(board);
@@ -326,8 +395,12 @@ public class BusyHandStateTest {
     }
 
 
+    /**
+     * Tests that STOP at the maximum timer slot does nothing:
+     * no transition, and timer position remains unchanged.
+     */
     @Test
-    void startTimer_atMaxSlot_errorAndNoTransition(){
+    void startTimer_atMaxSlot(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
         game.getGameContextBean().setCurrentTimerPosition(maxSlot);
 
@@ -338,8 +411,12 @@ public class BusyHandStateTest {
         assertEquals(maxSlot, game.getGameContextBean().getCurrentTimerPosition());
     }
 
+    /**
+     * Tests that TIMER at a valid slot starts the timer exactly once,
+     * increments timerPosition, and does not transition state.
+     */
     @Test
-    void startTimer_valid_startsTimerAndSendsMessage() throws Exception {
+    void startTimer_valid() throws Exception {
         int initialSlot = game.getFlightBoard().getTimerMaxSlots() - 1;
         game.getGameContextBean().setCurrentTimerPosition(initialSlot);
 
@@ -358,8 +435,12 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests that if the timer is already running (StillRunningTimerException),
+     * the exception is caught, no transition happens, and timerPosition stays the same.
+     */
     @Test
-    void startTimer_timerAlreadyRunning_errorAndNoTransition() throws Exception {
+    void startTimer_timerAlreadyRunning() throws Exception {
         int initialSlot = game.getFlightBoard().getTimerMaxSlots() - 1;
         game.getGameContextBean().setCurrentTimerPosition(initialSlot);
 
@@ -378,9 +459,13 @@ public class BusyHandStateTest {
         assertEquals(initialSlot, game.getGameContextBean().getCurrentTimerPosition());;
     }
 
-
+    /**
+     * Tests timer callback on last slot when a tile is in hand:
+     * the tile moves to ShipDiscard, hand is cleared, all deck holders reset,
+     * and FSM transitions to PLACING_ROCKET.
+     */
     @Test
-    void timerCallback_lastSlot_withTileInHand_transfersToDiscardAndTransitionsToPlacingRocket(){
+    void timerCallback_lastSlot_withTileInHand(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
         game.getGameContextBean().setCurrentTimerPosition(maxSlot);
         ShipComponent comp = TestUtils.createShipComponent(0);
@@ -398,8 +483,13 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.PLACING_ROCKET);
     }
 
+    /**
+     * Tests timer callback on last slot when a deck is in hand:
+     * the deck is returned to FlightBoard, holder reset,
+     * and FSM transitions to PLACING_ROCKET.
+     */
     @Test
-    void timerCallback_lastSlot_withDeckInHand_reinsertsDeckAndTransitionsToPlacingRocket(){
+    void timerCallback_lastSlot_withDeckInHand(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
         game.getGameContextBean().setCurrentTimerPosition(maxSlot);
 
@@ -413,16 +503,25 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.PLACING_ROCKET);
     }
 
+    /**
+     * Tests timer callback during mid-slot (not last):
+     * only an elapsed message is sent, no state transition.
+     */
     @Test
-    void timerCallback_midSlot_sendsElapsedMessageAndNoTransition(){
+    void timerCallback_midSlot(){
         int mid = game.getFlightBoard().getTimerMaxSlots() - 1;
         game.getGameContextBean().setCurrentTimerPosition(mid);
         state.timerCallBack();
         verify(fsm, never()).transition(any());
     }
 
+    /**
+     * Tests automaticAction for an offline player:
+     * ship components are discarded, player is marked lost,
+     * and FSM moves to WAIT.
+     */
     @Test
-    void automaticAction_offlinePlayer_clearsComponentsSetsLostAndTransitionsToWait(){
+    void automaticAction_offlinePlayer(){
         player.setPlayerIsOnline(false);
         assertTrue(player2.getShip().getShipDiscart().getComponents().size() > 0);
         assertTrue(player2.hasLost());

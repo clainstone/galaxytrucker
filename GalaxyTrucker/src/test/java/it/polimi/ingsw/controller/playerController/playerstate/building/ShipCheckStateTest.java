@@ -41,6 +41,10 @@ public class ShipCheckStateTest {
         fsm.setCurrentState(state);
     }
 
+    /**
+     * Tests that when the player issues the CHECK command on a valid ship,
+     * the FSM transitions to the POPULATING_SHIP state.
+     */
     @Test
     void acceptMessage_CheckAndTransitions() throws Exception {
         InputCommand cmd = TestUtils.createInputCommand(CommandName.CHECK, "");

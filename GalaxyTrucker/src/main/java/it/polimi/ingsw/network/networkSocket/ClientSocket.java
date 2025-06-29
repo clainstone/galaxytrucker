@@ -64,6 +64,21 @@ public class ClientSocket implements VirtualViewSocket {
                 System.err.println("Class not found");
             }catch (IOException e){
                 if(!isDisconnected) {
+                    try {
+                        //Windows compatibility
+                        if (System.getProperty("os.name").contains("Windows")) {
+                            new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                            new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                        }
+                        //Unix-like compatibility
+                        else {
+                            new ProcessBuilder("clear").inheritIO().start().waitFor();
+                            new ProcessBuilder("clear").inheritIO().start().waitFor();
+                        }
+                    } catch (IOException | InterruptedException e1) {
+
+                        System.err.println("Errore durante la pulizia della console: " + e1.getMessage());
+                    }
                     serverClosed = true;
                     System.err.println(RED + "connection lost, server not found" + RESET);
                     close();

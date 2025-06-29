@@ -188,7 +188,6 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
         return false;
     }
 
-
     /**
      * Updates the position of a player in the flight route based on the given steps.
      * Sorts the list of players in descending order of their positions after updating.

@@ -24,6 +24,9 @@ public class PlayerTest {
         player2 = new Player("Player2", true);
     }
 
+    /**
+     * Test that two Player objects with the same nickname are considered equal.
+     */
     @Test
     void sameNicknameTest() {
         Player copy = new Player("Player1", true);
@@ -31,11 +34,18 @@ public class PlayerTest {
         assertTrue(player1.equals(copy));
     }
 
+    /**
+     * Test that two Player objects with different nicknames are not equal.
+     */
     @Test
     public void differentNicknameTest() {
         assertNotEquals(player1, player2);
     }
 
+    /**
+     * Test that cloning a Player produces an independent copy:
+     * modifying credits and loss status in the clone does not affect the original.
+     */
     @Test
     void clonePlayerTest() {
         player1.addCredits(3);
@@ -51,6 +61,9 @@ public class PlayerTest {
         assertFalse(clone.hasLost());
     }
 
+    /**
+     * Test that credits start at zero and can be incremented correctly.
+     */
     @Test
     void credits_addAndGet() {
         assertEquals(0, player1.getCredits());
@@ -58,6 +71,9 @@ public class PlayerTest {
         assertEquals(5, player1.getCredits());
     }
 
+    /**
+     * Test the online status flag: default is true, can be toggled to false.
+     */
     @Test
     void onlineTest() {
         assertTrue(player1.getPlayerIsOnline());
@@ -65,6 +81,10 @@ public class PlayerTest {
         assertFalse(player1.getPlayerIsOnline());
     }
 
+    /**
+     * Test tracking of the last placed component:
+     * placing a new one solder-locks the previous.
+     */
     @Test
     void lastPlacedComponentTest() {
         ShipComponent first = new StructuralModule();
@@ -80,6 +100,9 @@ public class PlayerTest {
         assertSame(second, player1.getLastPlacedComponent());
     }
 
+    /**
+     * Test setting and retrieving the goods-to-load list.
+     */
     @Test
     void goodsTest() {
         ArrayList<Goods> list = new ArrayList<>();
@@ -89,6 +112,9 @@ public class PlayerTest {
         assertEquals(1, player1.getGoodsToLoad().size());
     }
 
+    /**
+     * Test that shots direction and coordinate getters reflect what was set.
+     */
     @Test
     void shotsDirectionTest() {
         player1.setShotsDirection(Direction.LEFT);
@@ -97,6 +123,10 @@ public class PlayerTest {
         assertEquals(3, player1.getShotsCoordinate());
     }
 
+    /**
+     * Test that the ScoreBoard can be cloned independently:
+     * changes in the clone do not affect the original board.
+     */
     @Test
     void scoreboardCloneTest() {
         ScoreBoard s1 = player1.getScoreBoard();
@@ -107,6 +137,9 @@ public class PlayerTest {
         assertEquals(4, s2.getCreditsFromCards());
     }
 
+    /**
+     * Test the decided-to-land and has-lost flags can be set and retrieved.
+     */
     @Test
     void decidedToLandTest() {
         assertFalse(player1.getDecidedToLand());
@@ -117,6 +150,9 @@ public class PlayerTest {
         assertTrue(player1.hasLost());
     }
 
+    /**
+     * Test removing goods, batteries, and crew members to be removed decrements the counters.
+     */
     @Test
     void removeGood_decreaseBatteryCrew() {
         player1.setMostValuableGoods(new ArrayList<>(List.of(new Goods(GoodsColor.RED), new Goods(GoodsColor.YELLOW))));

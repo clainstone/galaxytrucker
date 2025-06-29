@@ -42,7 +42,7 @@ public class EmptyHandStateTest {
         player.setPlayerIsOnline(true);
         player2 = TestUtils.createPlayer("Player2");
         player2.setPlayerIsOnline(false);
-        game = TestUtils.createGame( List.of(player, player2), List.of(RocketColor.RED, RocketColor.BLUE));
+        game = TestUtils.createGame(List.of(player, player2), List.of(RocketColor.RED, RocketColor.BLUE));
         game.setFlightBoard(new FlightBoard(false, game));
         TestUtils.populateCoveredPoolFromJson(game);
 
@@ -65,7 +65,7 @@ public class EmptyHandStateTest {
      * Test transition to Busy Hand
      */
     @Test
-    void drawCoveredCard_setsCardAndGoesToBusyHand(){
+    void drawCoveredCard() {
         InputCommand command = TestUtils.createInputCommand(CommandName.DC, "");
         state.acceptMessage(command);
 
@@ -77,7 +77,7 @@ public class EmptyHandStateTest {
      * Test for a draw uncovered Card
      */
     @Test
-    void drawUncoveredCard_validId_setsCardAndGoesToBusyHand(){
+    void drawUncoveredCard_validId() {
         List<ShipComponent> covered = game.getFlightBoard().getComponentPool().getCoveredTiles();
         ShipComponent comp = covered.removeFirst();
         game.getFlightBoard().getComponentPool().addUncoveredTile(comp);
@@ -97,7 +97,7 @@ public class EmptyHandStateTest {
      * Must show an Error
      */
     @Test
-    void drawCoveredCard_emptyPool_showsErrorAndNoTransition(){
+    void drawCoveredCard_emptyPool() {
         game.getFlightBoard().getComponentPool().getCoveredTiles().clear();
 
         InputCommand command = TestUtils.createInputCommand(CommandName.DC, "");
@@ -108,10 +108,10 @@ public class EmptyHandStateTest {
     }
 
     /**
-     *  Test for remove a Component
+     * Test for remove a Component
      */
     @Test
-    void removeComponent_movesToHandAndTransitions() throws Exception {
+    void removeComponent() throws Exception {
         Coordinates coord = new Coordinates(3, 1);
         assertNotNull(player.getShip().getComponentAt(coord));
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
@@ -129,7 +129,7 @@ public class EmptyHandStateTest {
      * Test for rotation a Component
      */
     @Test
-    void rotateComponent_validRotation_appliesRotation() throws Exception {
+    void rotateComponent_validRotation() throws Exception {
         Coordinates coord = new Coordinates(3, 1);
         assertNotNull(player.getShip().getComponentAt(coord));
 
@@ -144,7 +144,7 @@ public class EmptyHandStateTest {
      * Test for rotation a Component, but the angle is invalid
      */
     @Test
-    void rotateComponent_invalidAngle_showsError() throws Exception {
+    void rotateComponent_invalidAngle() throws Exception {
         Coordinates coord = new Coordinates(3, 1);
         assertNotNull(player.getShip().getComponentAt(coord));
 
@@ -155,9 +155,9 @@ public class EmptyHandStateTest {
 
         assertNotNull(after);
         assertEquals(before.getNorth().getType(), after.getNorth().getType());
-        assertEquals(before.getEast().getType(),  after.getEast().getType());
+        assertEquals(before.getEast().getType(), after.getEast().getType());
         assertEquals(before.getSouth().getType(), after.getSouth().getType());
-        assertEquals(before.getWest().getType(),  after.getWest().getType());
+        assertEquals(before.getWest().getType(), after.getWest().getType());
 
         verify(fsm, never()).transition(any());
     }
@@ -166,7 +166,7 @@ public class EmptyHandStateTest {
      * Test for peeking at a pile of the Deck on the flight board
      */
     @Test
-    void peekDeck_validFirstDeck_transitionsToBusyHand(){
+    void peekDeck_validFirstDeck() {
         assertFalse(game.getFlightBoard().getFirstDeck().isEmpty()); //ci sono i deck
         assertTrue(player.getPlayerHand().getWatchedSmallDeck().isEmpty());
 
@@ -182,7 +182,7 @@ public class EmptyHandStateTest {
      * taken, shows an Error
      */
     @Test
-    void peekDeck_whileDeckTaken_showsError(){
+    void peekDeck_whileDeckTaken() {
         InputCommand firstPeek = TestUtils.createInputCommand(CommandName.PP, "1");
         state.acceptMessage(firstPeek);
         assertEquals(PlayerStateName.BUSY_HAND, fsm.getCurrentState().getStateName());
@@ -202,7 +202,7 @@ public class EmptyHandStateTest {
      * But there isn't any placed component
      */
     @Test
-    void peekDeck_withoutAnyPlacedComponent_showsError(){
+    void peekDeck_withoutAnyPlacedComponent() {
         player.setShip(new Ship(false));
         assertEquals(0, player.getShip().getNumOfComponents());
 
@@ -218,7 +218,7 @@ public class EmptyHandStateTest {
      * Test for place a booked component
      */
     @Test
-    void placeBookedComponent_validPlacement_setsTile() throws Exception {
+    void placeBookedComponent_validPlacement() throws Exception {
         Coordinates coord = new Coordinates(2, 3);
         ShipComponent toBook = player.getShip().removeComponentAt(coord);
         assertNotNull(toBook);
@@ -243,7 +243,7 @@ public class EmptyHandStateTest {
      * Transition to PlacingRocket
      */
     @Test
-    void timerCallBack_lastSlot_transitionsToPlacingRocket(){
+    void timerCallBack_lastSlot() {
         int max = game.getFlightBoard().getTimerMaxSlots();
         game.getGameContextBean().setCurrentTimerPosition(max);
         state.timerCallBack();
@@ -256,7 +256,7 @@ public class EmptyHandStateTest {
      * send Elapsed Message
      */
     @Test
-    void timerCallBack_notLastSlot_sendsElapsedMessage(){
+    void timerCallBack_notLastSlot() {
         int notLast = game.getFlightBoard().getTimerMaxSlots() - 1;
         game.getGameContextBean().setCurrentTimerPosition(notLast);
         fsm.setCurrentState(new EmptyHandState(game, fsm, PlayerStateName.EMPTY_HAND));
@@ -269,7 +269,7 @@ public class EmptyHandStateTest {
      * Test if a Player is offline automatically removes Components
      */
     @Test
-    void automaticAction_offlinePlayer_removesComponentsAndLoses() throws Exception {
+    void automaticAction_offlinePlayer() throws Exception {
         player.setPlayerIsOnline(false);
         assertFalse(player2.getShip().getShipDiscart().getComponents().isEmpty());
         assertTrue(player2.hasLost());

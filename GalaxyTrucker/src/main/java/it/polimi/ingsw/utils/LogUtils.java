@@ -66,8 +66,8 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card finished being processed");
         FORMATTED_TEMPLATES.put(EventType.PHASE_START, "%s has started");
         FORMATTED_TEMPLATES.put(EventType.PHASE_END, "%s has ended");
-        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but is not on the last slot");
-        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, and it's on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED, "The timer elapsed, but it was not on the last slot");
+        FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, and it wasn't on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
         FORMATTED_TEMPLATES.put(EventType.DEFEATED, "lands early; now is a spectator");
 
