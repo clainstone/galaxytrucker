@@ -288,7 +288,7 @@ public class DrawTUI {
         ArrayList<RocketColor> rockets = LocalModel.getInstance().getGame().getGameContextBean().getRemainingRocketColor();
 
         if (rockets == null) {
-            builder.append(drawErrorMessage("No rockets have been created"));
+            return drawErrorMessage("No rockets have been created");
         }
 
         if (!rockets.isEmpty()) {

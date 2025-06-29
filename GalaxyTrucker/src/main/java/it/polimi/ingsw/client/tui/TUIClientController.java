@@ -119,15 +119,14 @@ public class TUIClientController implements ClientController {
      * @author Daniele Panza
      */
     private void initializeLocalCommands() {
-        initializeLocalCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"), this::chooseNetworkTechnology);
-        initializeLocalCommand(new CommandDefinition(CommandName.PLAYERS, "", "show players in game"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"), this::connect);
-        initializeLocalCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"), this::executeDrawCommand);
-        initializeLocalCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"), this::reconnect);
-        // TODO va completata con tutti gli altri comandi di visualizzazione
+        initializeLocalCommand(CommandName.NET, this::chooseNetworkTechnology);
+        initializeLocalCommand(CommandName.PLAYERS, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.UN, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.BOARD, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.SHIP, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.CONN, this::connect);
+        initializeLocalCommand(CommandName.DIS, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.RECONN, this::reconnect);
     }
 
     private CommandRegistry getCurrentLocalCommands(PlayerStateName currentStateName) {
@@ -340,13 +339,12 @@ public class TUIClientController implements ClientController {
      * Registers a command for local execution by mapping the command and its name in the local command map.
      * This setup enables the command to be executed within the client application without server communication.
      *
-     * @param commandDefinition the {@code CommandDefinition} instance representing the details of the
-     *                          command to be registered, such as its name, description, and usage hints.
-     * @param command           the {@code ViewCommand} instance representing the action or behavior
-     *                          associated with the command to be executed locally.
+     * @param commandName the name of the command to be registered
+     * @param command     the {@code ViewCommand} instance representing the action or behavior
+     *                    associated with the command to be executed locally
      */
-    private void initializeLocalCommand(CommandDefinition commandDefinition, ViewCommand command) {
-        localCommandMap.put(commandDefinition.getName(), command);
+    private void initializeLocalCommand(CommandName commandName, ViewCommand command) {
+        localCommandMap.put(commandName, command);
     }
 
     /**
