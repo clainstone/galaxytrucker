@@ -1,0 +1,54 @@
+-Dire che tutte le cabine hanno come cargo type “HUMAN” , i moduli alieni hanno come cargo type “ALIEN” anche se effettivamente non ci vivono dentro
+-Nel metodo insert component é necessario specificare che se il componente inserito é una cabina aliena, oppure una cabina con accanto una cabina aliena già presente nella grid, é necessario accedere alla cabina per inserire il modulo alieno tra la lista dei moduli, lo stesso vale per la rimozione, sia del modulo alieno, tanto quanto per la cabina
+-Per I thread é meglio usare ExecutorService
+-Inserire Errori relativi al fatto che non ci siano cabine in una nave ( se un player non ha cabine allora ha perso)(negli stati delle carte che levano umani, si implementa un metodo privato di controllo che nel caso non ci fossero piú umani notifica la perdita della partita al player ed esegue(in exit()) la logica di eliminazione del player
+-Sistema di password per accedere al gioco da parte di un giocatore
+-Verificare che in tutte le classi ci siano i selettori per i voli di prova
+-Necessaria fsm anche nella view per controllare i messaggi generabili da un player. Ogni stato del player all'interno della fsm nella view ha una mappa di possibili tipi di comandi(da mettere nel messaggio) generabili in quello stato
+    Mappa<ComandoTUI, ComandoDaMettereNelMessaggio> (tipo dizionario), tale mappa cambia in base allo stato del player quando il model notifica il cambiamento di stato(transition(NUOVOSTATO){ //crea nuova mappa di comandi})
+-Per aggiornare i players, si aggiorna sia il model che il loro stato nelle view, per il model si serializza utilizzando una classe apposta chiamata ModelStatus che contiene tutti gli oggetti presenti nel model di interesse
+-Se un player si disconnette, la network crea un messaggio con mittente SYSTEM ed esegue tutte le routine.
+-Bisogna controllare lo stato di attività dei player nel model
+-Far aggiungere getter, setter e costruttori di base
+-La partita, il game ed il resto vengono creati subito senza che il player debba per forza chiamare il metodo start()( i giocatori selezionano PRONTO!)
+-Il controllo dei tipi degli attributi dei messaggi è lato model, lasciare comunque i parseToInt, parseToBool, parseToInt lancia una runtimeException che non può essere cascata
+-Ciò che il player scrive nella riga di comando non deve essere uguale ai messaggi che viaggiano tra view e server : in ogni stato del player è necessario tradurre il comando che inserisce il player con un messaggio di rete che viaggia tra il client ed il server.
+-In caso di disconnessione il player diventa passivo ( in caso di disconnessione nella fase di costruzione (livello 2))
+-raccolgoRisorse 3 blu//raccolgoRisorse 3. la view riesce a notare (e segnalare al giocatore) questo tipo di errori, ma non riesce a segnalare questi (li nota il server quando prova ad eseguire il comando): (raccolgoRisorse blu 3)
+-se decidi di ritirarti diventi uno spettatore
+-un player non puó mandare piú messaggi senza aver ricevuto un feedback
+-A quanto pare non servono setter, Jackson può effettuare la conversione di tipo ma noi non la utilizziamo perché il messaggio (stringa json) viene deserializzato nella classe messaggio che ha tutti campi stringa (o mappe di stringhe), il controllo sui tipi é fatto nei metodi di playerState che racchiudono parseInt, parseBool all’interno di un blocco try catch. Trovare un modo per notificare all’utente il tipo di errore senza mandargli lo stacktrace.
+-/la conversione di tipo viene fatta in automatico, la mappa diventa : <Stringa, ?>, in seguito nel playerstate é necessario controllare che i valori di cui si fa la get abbiano tipo corretto
+-ogni stato concreto ha : private void disconnect()
+-Implementare il popolamento delle cabine (vedi appunti foto Daniele su discord): Una volta finito la checkship (quando ci si trova con la ship corretta), e prima di passare oltre, occorre popolare le Cabin nel seguente modo:
+    0- Calcolare valori della nave (potenza di fuoco, numero batterie e potenza motori) tramite i relativi metodi.
+    1- Scorrere l'intera griglia di ShipGrid. Quando si incontra la Starter Cabin, si popola con 2 umani. Mentre si scorre l'intera griglia, creare una List di Cabin. Da questa lista va esclusa solo la Starter Cabin.
+    2- Scorrere la List di Cabin (quella appena creata, senza Starter Cabin). Per ogni Cabin "fermarsi" e fare i seguenti:
+        2a- Guardare la LinkedList ConnectedAlienModules nella Cabin attuale e controllare i colori dei moduli alieni connessi. Si creano così le possibili scelte dell'utente (umani, ed eventualmente alieni viola e/o alieni marroni)
+        2b- Guardare dentro Ship, se il flag "IsPurpleAlienPresent" è su true, allora si rimuove l'eventuale opzione "alieno viola". Analogamente per l'alieno marrone.
+        2c- chiedere al giocatore: "Cosa vuoi inserire?" e passargli le opzioni come suoi possibili comandi (tramite la mappa dei comandi che l'utente può inserire) (ad esempio: "insert humans", "insert purple alien", "insert purple alien")
+        2d- il model istanzia e inserisce il giusto numero di CrewMembers in base al tipo indicato dal giocatore tramite comando (il giocatore così non può inserire 3 umani o 2 alieni, perché del numero se ne occupa il model correttamente).
+    3- Quando si arriva all'ultima Cabin della List, occorre andare a controllare il valore di "HumanCrewMembers" in Ship. Se è == 0, allora si rimuovono eventuali opzioni di inserimento alieno prima di passarle al giocatore (in quanto vanno per forza inseriti degli umani in quest'ultima cabina, altrimenti si perderebbe a tavolino).
+    NOTA: E nel caso non ci siano Cabin nella ship? (magari le ha eliminate il giocatore durante checkship). Non credo abbia senso considerarlo un errore (AssemblyErrorType) in quanto il giocatore può fixare questi errori (durante checkship) solo rimuovendo dei componenti dalla nave, e quindi non può far "risorgere" una cabina.
+        Piuttosto, non lo si considera un errore, ma quando si procede a fare i passaggi numerati qua sopra, e si arriva al numero 1, se la List creata è vuota, si controlla il valore di "HumanCrewMembers" in Ship. Se è == 0, il giocatore perde.
+
+- nel controller la coda in entrata viene letta da un thread (in loop): quando vede un nuovo messaggio, crea un nuovo thread e continua ad ascoltare
+-La lobby con i giocatori in attesa continua ad esistere fino a quando tutti i giocatori non dicono via(timeout).
+  Quando i giocatori concordano la partenza del gioco allora la lobby esegue la commutazione di contesto :
+     -crea il controller passando al costruttore le due code ed il messaggio di start
+     -si distrugge
+     -il controller non appena viene creato crea tutto il model in base ai parametri del messaggio dei giocatori
+
+- vanno poi rimossi tutti i commenti (e le parti di codice trasformate in commenti) che risultano superflui
+
+-il player é in ascolto come un macchina a stati finiti, prende il tipo di messaggio di output ed ha un comando associato
+
+-vanno sistemati i getter delle collections per far sì che restituiscano per riferimento e non shallow copies
+-andrebbe segnato @override per ogni metodo che fa override. Incluso quando si implementano metodi astratti "derivati" da classi astratte o da interfacce
+-mi sa che andrà anche guardato (mooolto poi) i vari messaggi di errore quali vanno passati a schermo ai giocatori e quali invece no
+-ho letto che è convenzione scrivere solitamente "public abstract class" al posto di "abstract public class", come ho visto in alcune classi nel nostro codice
+-le convenzioni Oracle dicono che i package vanno scritti in lowercase, quindi va cambiato il nome di package come "Game" a "game" e le rispettive reference nelle varie classi (se non ci riesce da solo Intellij)
+-andrebbero sistemate le eccezioni per renderle quanto più generiche possibili (e non limitate a una singola situazione) (ad es: "EmptyComponentPoolException" si potrebbe cambiare in un "EmptyCollectionException")
+-i commenti (non javadoc) che decidiamo di lasciare vanno tradotti in inglese (se già non lo sono)
+-volendo si potrebbe aggiungere il metodo "getInboundQueue" all'Interface "Controller", però sinceramente ho dei dubbi su questa interfaccia, visto che non la uso
+-credo andranno gestiti i casi in cui un giocatore manda un messaggio con il comando "getStatus" (diretto verso la Lobby e il LobbyController), e a metà strada intanto inizia la partita. In questi casi credo che il messaggio venga "negato" dal GameController, che non conoscendo il comando assume sia stato inserito errato o qualcosa di simile.

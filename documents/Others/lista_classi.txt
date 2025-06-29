@@ -1,0 +1,83 @@
+### Observable
+- Observable
+- GameTemplate
+
+### Game **PIETRO**
+- Game
+- GameState
+- ScoreBoard
+
+### Player **ALESSANDRO**
+- Player
+- PlayerState
+- PlayerHand
+- RocketColor
+
+### Board **ALESSANDRO**
+- FlightBoard
+- FlightRoute
+- Dice
+- Timer
+
+### Deck
+- Deck
+- DeckMaster
+- SmallDeck
+
+### Card **ALESSANDRO**
+- Card
+- CardLevel
+- Command
+- AttributeCards
+- PlanetCard
+- Planet
+- AbandonedShipCard
+- AbandonedStationCard
+- SmugglersCard
+- OpenSpaceCard
+- MeteorCard
+- Meteor
+- Size
+- Direction
+- CombatZoneCard
+- Penalty
+- PenaltyType
+- Criterion
+- StardustCard
+- SlaversCard
+- PiratesCard
+- CannonFire
+- EpidemicCard
+- SabotageCard
+
+### Components **GIOSIA**
+- ShipComponent
+- Coordinates
+- RotateDirection
+- ComponentPool
+- Side
+- SideType
+- LoadType
+- StructuralModule
+- Cannon
+- Battery
+- Engine
+- Shield
+- CargoBay
+- CargoHoldType
+- Cabin     **DANIELE**
+- AlienModule   **DANIELE**
+
+### Ship **PIETRO**
+- Ship
+- ShipGrid
+- ShipDiscart
+- AssemblyError
+- AssemblyErrorType
+
+### Others **DANIELE**
+- CrewMember
+- Alien
+- AlienColor
+- Goods
+- GoodsColor

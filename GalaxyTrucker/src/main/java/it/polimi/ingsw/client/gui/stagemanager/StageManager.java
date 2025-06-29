@@ -38,7 +38,7 @@ public class StageManager {
     private static final double ANIMATION_DURATION = 200;
     private static StageManager instance;
     //Used for debug
-    private final boolean CUSTOM_MODE_ENABLED = false;
+    private final boolean CUSTOM_MODE_ENABLED = true;
     private final double ASPECT_RATIO = 16.0 / 9.0;
     private final HashMap<StageNames, Node> stages = new HashMap<>();
     private final double EDGE_TRESHOLD_PERCENTAGE = 0.02;
