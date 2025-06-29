@@ -399,7 +399,7 @@ public class FlightBoardPane extends StackPane implements Disposable {
             timerPositionPanes.minHeightProperty().bind(flightRouteOverlay.heightProperty());
             timerPositionPanes.maxHeightProperty().bind(flightRouteOverlay.heightProperty());
             StackPane.setAlignment(timerPositionPanes, Pos.TOP_LEFT);
-            timerPositionPanes.setStyle("-fx-border-width: 2; -fx-border-color: red;");
+            //timerPositionPanes.setStyle("-fx-border-width: 2; -fx-border-color: red;");
             logger.debug("Timer position panes created");
             flightRouteOverlay.getChildren().add(timerPositionPanes);
         }

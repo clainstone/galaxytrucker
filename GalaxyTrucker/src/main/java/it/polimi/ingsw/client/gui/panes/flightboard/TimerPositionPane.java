@@ -136,7 +136,7 @@ public class TimerPositionPane extends StackPane implements ViewLifeCycle {
 
     @Override
     public void initialize() {
-        this.setStyle("-fx-border-width: 2px; -fx-border-color: red;");
+        //this.setStyle("-fx-border-width: 2px; -fx-border-color: red;");
         timerView = new TimerView();
         timerView.minWidthProperty().bind(this.widthProperty());
         timerView.minHeightProperty().bind(this.heightProperty());
