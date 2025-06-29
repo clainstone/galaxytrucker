@@ -2675,17 +2675,26 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         tmpOutput.append(VERTICAL_LINE);
 
         //continuo a costruirla passando ai primi 2 caratteri, che dipendono dal Side west
-        if (west.getType().equals(SideType.ENGINE_BACK)) {
-            if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
-                tmpOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
-            } else {
-                if (component.getLoadType() != LoadType.ENGINE) {
-                    throw new RuntimeException("Engine component expected");
+        switch (west.getType()) {
+            case ENGINE_BACK:
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                    tmpOutput.append(SPACE + YELLOW + VERTICAL_LINE + RESET);
+                } else {
+                    if (component.getLoadType() != LoadType.ENGINE) {
+                        throw new RuntimeException("Engine component expected");
+                    }
+                    tmpOutput.append(SPACE + SPACE);
                 }
+                break;
+            case DOUBLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            default:
                 tmpOutput.append(SPACE + SPACE);
-            }
-        } else {
-            tmpOutput.append(SPACE + SPACE);
+                break;
         }
 
         //passo a costruire la parte centrale della terza riga, che si basa sul Side north (e sull'eventuale lato protetto dallo scudo)
@@ -2702,63 +2711,75 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                 tmpOutput.append(SPACE);
             }
         } else {
-            if (north.getType().equals(SideType.CANNON_HEAD)) {
-                if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
-                    for (int i = 0; i < 4; i++) {
+            switch (north.getType()) {
+                case CANNON_HEAD:
+                    if (component.getLoadType() == LoadType.CANNON && ((Cannon) component).isDouble()) {
+                        for (int i = 0; i < 4; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 3; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 4; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    } else {
+                        if (component.getLoadType() != LoadType.CANNON) {
+                            throw new RuntimeException("Cannon component expected");
+                        }
+
+                        for (int i = 0; i < 7; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+                        tmpOutput.append(SPACE);
+                        tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
+
+                        for (int i = 0; i < 7; i++) {
+                            tmpOutput.append(SPACE);
+                        }
+                    }
+                    break;
+                default:
+                    for (int i = 2; i < length - 2; i++) {
                         tmpOutput.append(SPACE);
                     }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 3; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 4; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                } else {
-                    if (component.getLoadType() != LoadType.CANNON) {
-                        throw new RuntimeException("Cannon component expected");
-                    }
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-                    tmpOutput.append(SPACE);
-                    tmpOutput.append(PURPLE + VERTICAL_LINE + RESET);
-
-                    for (int i = 0; i < 7; i++) {
-                        tmpOutput.append(SPACE);
-                    }
-                }
-            } else {
-                for (int i = 2; i < length - 2; i++) {
-                    tmpOutput.append(SPACE);
-                }
+                    break;
             }
         }
 
         //continuo a costruire la terza riga passando agli ultimi 2 caratteri (escluso il bordo), che dipendono dal Side east
-        if (east.getType().equals(SideType.ENGINE_BACK)) {
-            if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
-                tmpOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
-            } else {
-                if (component.getLoadType() != LoadType.ENGINE) {
-                    throw new RuntimeException("Engine component expected");
+        switch (east.getType()) {
+            case ENGINE_BACK:
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                    tmpOutput.append(YELLOW + VERTICAL_LINE + RESET + SPACE);
+                } else {
+                    if (component.getLoadType() != LoadType.ENGINE) {
+                        throw new RuntimeException("Engine component expected");
+                    }
+                    tmpOutput.append(SPACE + SPACE);
                 }
+                break;
+            case DOUBLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            default:
                 tmpOutput.append(SPACE + SPACE);
-            }
-        } else {
-            tmpOutput.append(SPACE + SPACE);
+                break;
         }
 
         //aggiungo il bordo destro
@@ -2930,6 +2951,12 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     tmpOutput.append(YELLOW + "O" + RESET + PURPLE + EQUAL + RESET);
                 }
                 break;
+            case SINGLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
             default:
                 tmpOutput.append(SPACE + SPACE);
                 break;
@@ -2988,6 +3015,12 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
                     }
                     tmpOutput.append(PURPLE + EQUAL + RESET + YELLOW + "O" + RESET);
                 }
+                break;
+            case SINGLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
                 break;
             default:
                 tmpOutput.append(SPACE + SPACE);
@@ -3135,17 +3168,26 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         tmpOutput.append(VERTICAL_LINE);
 
         //inizio dai primi 2 caratteri, che si basano sul side west
-        if (west.getType().equals(SideType.ENGINE_BACK)) {
-            if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
-                tmpOutput.append(YELLOW + SLASH + RESET + SPACE);
-            } else {
-                if (component.getLoadType() != LoadType.ENGINE) {
-                    throw new RuntimeException("Engine component expected");
+        switch (west.getType()) {
+            case ENGINE_BACK:
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                    tmpOutput.append(YELLOW + SLASH + RESET + SPACE);
+                } else {
+                    if (component.getLoadType() != LoadType.ENGINE) {
+                        throw new RuntimeException("Engine component expected");
+                    }
+                    tmpOutput.append(SPACE + SPACE);
                 }
+                break;
+            case DOUBLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            default:
                 tmpOutput.append(SPACE + SPACE);
-            }
-        } else {
-            tmpOutput.append(SPACE + SPACE);
+                break;
         }
 
         //passo allo scudo LEFT
@@ -3258,17 +3300,26 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
         }
 
         //passo agli ultimi 2 caratteri (escluso il bordo)
-        if (east.getType().equals(SideType.ENGINE_BACK)) {
-            if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
-                tmpOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
-            } else {
-                if (component.getLoadType() != LoadType.ENGINE) {
-                    throw new RuntimeException("Engine component expected");
+        switch (east.getType()) {
+            case ENGINE_BACK:
+                if (component.getLoadType() == LoadType.ENGINE && ((Engine) component).isDouble()) {
+                    tmpOutput.append(SPACE + YELLOW + BACKSLASH + RESET);
+                } else {
+                    if (component.getLoadType() != LoadType.ENGINE) {
+                        throw new RuntimeException("Engine component expected");
+                    }
+                    tmpOutput.append(SPACE + SPACE);
                 }
+                break;
+            case DOUBLE_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            case UNIVERSAL_CONNECTOR:
+                tmpOutput.append(EQUAL + EQUAL);
+                break;
+            default:
                 tmpOutput.append(SPACE + SPACE);
-            }
-        } else {
-            tmpOutput.append(SPACE + SPACE);
+                break;
         }
 
         //aggiungo il bordo destro
