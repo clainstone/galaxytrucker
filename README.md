@@ -7,6 +7,11 @@ _Implementation of the board game Galaxy Trucker_
 ![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
 
 ***
+<p align="center">
+  <img src="/deliverables/images/galaxy.trucker.png" alt="GALAXY TRUCKER" />
+</p>
+
+***
 ## 📖 Table of Contents
 
 1. [Introduction](#introduction)
