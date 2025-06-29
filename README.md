@@ -2,7 +2,10 @@
 _Implementation of the board game Galaxy Trucker_
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-85%25-green)
+![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)
+![Java Version](https://img.shields.io/badge/java-23%2B-blue)
+![Maven Compiler Plugin](https://img.shields.io/badge/maven--compiler--plugin-3.11.0-blue)
+![Last Commit](https://img.shields.io/github/last-commit/Org/Repo)
 
 ***
 ## 📖 Table of Contents
@@ -26,19 +29,23 @@ This project is a **software implementation** of the board game _Galaxy Trucker_
 - **High-Level UML**: _Link to UML diagrams:_
   - [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)
 
-- **JavaDoc**: _API JavaDoc generated with Maven is available here:_
+- **JavaDoc**: _API JavaDoc generated with Intellij is available here:_
   - [JavaDoc](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
 
 - **Sequence Diagrams**: _Some client-server message exchange:_
-  - [Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/)
+  - [Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)
 
 ***
 ## 📚Librery and Plugins
-Library/Plugin | Description
------------- | -------------
-**Maven** | build automation 
-**JavaFX** | graphical user interface 
-**JUnit 5** | unit testing framework
+Library/Plugin | Version | Description
+------------ | ------------- | -------------
+**Maven Compiler Plugin** | 3.11.0 | build automation 
+**JavaFX** | 23.0.1 | graphical user interface 
+**JUnit Jupiter (JUnit 5)** | 5.10.2 | unit-testing API
+**Maven** | 3.11.0 | build automation 
+**Mockito Core** | 5.11.0 | mocking/stubbing for unit tests
+**Jackson Databind** | 2.17.2 | JSON (de)serialization library
+
 
 ***
 ## 💡Features
