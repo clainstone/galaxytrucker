@@ -30,13 +30,6 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
     ListView<TextFlow> eventListView;
     ObservableList<Event> model;
     private ListChangeListener<Event> listener;
-
-    private final String GREEN = "\u001B[32m";
-    private final String YELLOW = "\u001B[33m";
-    private final String BLUE = "\u001B[34m";
-    private final String PURPLE = "\u001B[35m";
-    private final String RED = "\u001B[31m";
-    private final String RESET = "\u001B[0m";
     public GameLogPane(){
         initialize();
         setupBindings();
@@ -80,6 +73,22 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
         eventListView.minHeightProperty().bind(heightProperty());
         eventListView.maxWidthProperty().bind(widthProperty());
         eventListView.maxHeightProperty().bind(heightProperty());
+
+        this.setStyle("""
+        -fx-background-color: #1e1e1e;
+        -fx-border-color: #404040;
+        -fx-border-width: 2px;
+        -fx-border-radius: 5px;
+        -fx-background-radius: 5px;
+        """);
+
+        eventListView.setStyle("""
+        -fx-background-color: #252525;
+        -fx-control-inner-background: #252525;
+        -fx-selection-bar: #404040;
+        -fx-selection-bar-non-focused: #303030;
+        -fx-border-color: transparent;
+        """);
         for(Event event : model){
             eventListView.getItems().add(formatEvent(event));
         }
@@ -100,17 +109,17 @@ public class GameLogPane extends Pane implements ViewLifeCycle {
         if(event.getPlayer()==null){
             Text text = new Text(event.getText());
             text.getStyleClass().add("game-event-text");
-            text.setFill(Color.BLACK);
+            text.setFill(Color.CYAN);
             textFlow.getChildren().addAll(text);
         }
         else{
 
-            Text name = new Text(event.getPlayer());
+            Text name = new Text(event.getPlayer() + " ");
             name.getStyleClass().add("player-name");
             name.setFill(getPlayerColor(event.getPlayer()));
             Text text = new Text(event.getText());
             text.getStyleClass().add("event-text");
-            text.setFill(Color.BLACK);
+            text.setFill(Color.WHITE);
             textFlow.getChildren().addAll(name,text);
         }
         return textFlow;

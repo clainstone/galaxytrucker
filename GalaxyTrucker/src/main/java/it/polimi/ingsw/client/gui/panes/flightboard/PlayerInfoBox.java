@@ -62,7 +62,6 @@ public class PlayerInfoBox extends VBox implements ViewLifeCycle {
         credits.maxWidthProperty().bind(this.widthProperty());
         setupFontListeners();
 
-        setupAnimations();
 
         setPickOnBounds(false);
         addFontListener(nickname,FONT_SCALE_FATCTOR);
@@ -81,17 +80,6 @@ public class PlayerInfoBox extends VBox implements ViewLifeCycle {
 
 
 
-    private void setupAnimations(){
-       scaleInTextField = new ScaleTransition(Duration.millis(ANIMATION_DURATION), nickname);
-       scaleOutTextField = new ScaleTransition(Duration.millis(ANIMATION_DURATION), nickname);
-       scaleInCredits = new ScaleTransition(Duration.millis(ANIMATION_DURATION), credits);
-       scaleOutCredits = new ScaleTransition(Duration.millis(ANIMATION_DURATION), credits);
-
-        AnimationSetter.onEnterAnimation(nickname,scaleInTextField,scaleOutTextField,ANIMATION_SCALING);
-        AnimationSetter.onExitAnimation(nickname,scaleOutTextField,scaleInTextField);
-        AnimationSetter.onEnterAnimation(credits,scaleInCredits,scaleOutCredits,ANIMATION_SCALING);
-        AnimationSetter.onExitAnimation(credits,scaleOutCredits,scaleInCredits);
-    }
 
     private void setupFontListeners(){
 

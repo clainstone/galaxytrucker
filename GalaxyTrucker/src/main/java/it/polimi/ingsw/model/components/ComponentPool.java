@@ -28,7 +28,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final Logger logger = LogManager.getLogger(ComponentPool.class);
-    private final boolean CUSTOM_MODE = true;
+    private final boolean CUSTOM_MODE = false;
     private ArrayList<ShipComponent> coveredTiles;
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
     private transient ArrayList<ShipComponent> starterCabins;
