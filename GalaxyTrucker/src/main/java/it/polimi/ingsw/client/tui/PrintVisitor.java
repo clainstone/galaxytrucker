@@ -8,23 +8,27 @@ import it.polimi.ingsw.model.components.*;
 import java.util.ArrayList;
 
 /**
- * it defines visit methods used for the Visitor Design Pattern
+ * Defines visit methods used for the Visitor Design Pattern.
+ * All the visit methods implemented in this class produce an <code>ArrayList</code> of <code>String</code>,
+ * containing the information to be printed about the card or component visited.
+ * In order to get this <code>ArrayList</code>, it is just needed to call {@link #getAttributes()}.
  *
  * @author Daniele Panza
  */
 public class PrintVisitor {
+
+    /**
+     * The <code>ArrayList</code> containing the information about the card or component visited.
+     */
     private ArrayList<String> attributes;
+
+    /**
+     * The <code>StringBuilder</code> used during the visits.
+     */
     private StringBuilder attributesBuilder;
     private final ArrayList<String> PLANETS;
 
-    private final String NEWLINE = "\n";
-    private final String SPACE = " ";
-    private final String UNDERLINE = "_";
-    private final String SLASH = "/";
-    private final String BACKSLASH = "\\";
-    private final String VERTICAL_LINE = "|";
-    private final String EQUAL = "=";
-    private final String TAB = "\t";
+    //ANSI colors area
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
     private final String YELLOW = "\u001B[33m";
@@ -32,11 +36,6 @@ public class PrintVisitor {
     private final String PURPLE = "\u001B[35m";
     private final String CYAN = "\u001B[36m";
     private final String WHITE = "\u001B[37m";
-    private final String RED_BACKGROUND = "\u001B[41m";
-    private final String GREEN_BACKGROUND = "\u001B[42m";
-    private final String YELLOW_BACKGROUND = "\u001B[43m";
-    private final String BLUE_BACKGROUND = "\u001B[44m";
-    private final String PURPLE_BACKGROUND = "\u001B[45m";
     private final String RESET = "\u001B[0m";
     private final String YELLOW_CRATE = YELLOW + "[]" + RESET;
     private final String BLUE_CRATE = BLUE + "[]" + RESET;
@@ -54,7 +53,7 @@ public class PrintVisitor {
     private final String ASTRONAUT = " H";
 
     /**
-     *
+     * Class constructor.
      */
     public PrintVisitor() {
         attributes = new ArrayList<>();
@@ -66,6 +65,13 @@ public class PrintVisitor {
         PLANETS.add(PLANET4);
     }
 
+    /**
+     * Visits the provided {@link AbandonedShipCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(AbandonedShipCard card) {
         //prima svuoto attributes
         attributes.clear();
@@ -91,6 +97,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link AbandonedStationCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(AbandonedStationCard card) {
         attributes.clear();
 
@@ -129,6 +142,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link CombatZoneCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(CombatZoneCard card) {
         attributes.clear();
 
@@ -440,6 +460,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link EpidemicCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(EpidemicCard card) {
         attributes.clear();
 
@@ -448,6 +475,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link MeteorCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(MeteorCard card) {
         attributes.clear();
 
@@ -521,6 +555,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link OpenSpaceCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(OpenSpaceCard card) {
         attributes.clear();
 
@@ -529,6 +570,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link PiratesCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(PiratesCard card) {
         attributes.clear();
 
@@ -621,6 +669,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link PlanetCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(PlanetCard card) {
         attributes.clear();
 
@@ -658,6 +713,13 @@ public class PrintVisitor {
         }
     }
 
+    /**
+     * Visits the provided {@link SabotageCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(SabotageCard card) {
         attributes.clear();
 
@@ -666,6 +728,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link SlaversCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(SlaversCard card) {
         attributes.clear();
 
@@ -694,6 +763,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link StardustCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(StardustCard card) {
         attributes.clear();
 
@@ -702,6 +778,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link SmugglersCard}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the card.
+     *
+     * @param card the card to be visited
+     */
     public void visit(SmugglersCard card) {
         attributes.clear();
 
@@ -745,6 +828,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link Cabin}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(Cabin shipComponent) {
         attributes.clear();
 
@@ -775,6 +865,13 @@ public class PrintVisitor {
         }
     }
 
+    /**
+     * Visits the provided {@link AlienModule}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(AlienModule shipComponent) {
         attributes.clear();
 
@@ -808,6 +905,13 @@ public class PrintVisitor {
         }
     }
 
+    /**
+     * Visits the provided {@link Battery}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(Battery shipComponent) {
         attributes.clear();
 
@@ -826,6 +930,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link Cannon}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(Cannon shipComponent) {
         attributes.clear();
 
@@ -838,6 +949,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link CargoBay}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(CargoBay shipComponent) {
         attributes.clear();
 
@@ -882,6 +1000,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link Engine}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(Engine shipComponent) {
         attributes.clear();
 
@@ -894,6 +1019,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link Shield}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(Shield shipComponent) {
         attributes.clear();
 
@@ -906,6 +1038,13 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Visits the provided {@link StructuralModule}.
+     * Fills the {@link #attributes} with already formatted strings containing
+     * the information about the provided instance of the ship component.
+     *
+     * @param shipComponent the ship component to be visited
+     */
     public void visit(StructuralModule shipComponent) {
         attributes.clear();
 
@@ -918,6 +1057,11 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+    /**
+     * Getter of the information about the <code>Class</code> visited.
+     *
+     * @return the <code>ArrayList</code> containing the information about the card or component visited.
+     */
     public ArrayList<String> getAttributes() {
         return attributes;
     }

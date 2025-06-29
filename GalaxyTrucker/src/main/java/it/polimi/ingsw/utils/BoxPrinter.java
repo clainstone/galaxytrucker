@@ -254,7 +254,7 @@ public class BoxPrinter {
      *
      * @param lines the <code>ArrayList</code> of <code>String</code>s to be evaluated
      * @return the length of the longest <code>String</code> in the <code>lines</code> argument
-     * @author Alessandro
+     * @author Alessandro Palliccia
      */
     private static int findLongestLine(ArrayList<String> lines) {
         int longestLine = 0;
@@ -271,7 +271,7 @@ public class BoxPrinter {
      *
      * @param lines the <code>ArrayList</code>  of <code>ArrayList</code>s of <code>String</code>s to be evaluated
      * @return the length of the longest <code>ArrayList</code> in the <code>lines</code> argument
-     * @author Alessandro
+     * @author Alessandro Palliccia
      */
     private static int findLongestArrayLength(ArrayList<ArrayList<String>> lines) {
         int longestLine = 0;
