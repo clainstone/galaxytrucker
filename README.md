@@ -34,7 +34,7 @@ Galaxy Trucker is a comprehensive Java-based implementation of the popular board
 
 ***
 ## 📖Documentation
-- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/UML_final)**: _Created using draw.io_
+- **High-Level [UML](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/uml_final)**: _Created using draw.io_
 
 - **JavaDoc**: Here there are an example of our Javadoc
 ```java
@@ -68,7 +68,7 @@ void calculatePowerTest() {
 }
 ```
 
-- **[Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/Sequence_diagrams)**: _Some client-server message exchange_
+- **[Sequence Diagrams](https://github.com/clainstone/ing-sw-2025-Panza-Pallotta-Palliccia-Pacilli/tree/main/deliverables/sequence_diagrams)**: _Some client-server message exchange_
 
 ***
 ## 📚Librery and Plugins
