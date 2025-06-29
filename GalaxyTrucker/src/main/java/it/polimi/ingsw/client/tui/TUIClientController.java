@@ -30,7 +30,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * @author Daniele Panza
  */
 public class TUIClientController implements ClientController {
-
     private static final Logger logger = LogManager.getLogger(TUIClientController.class);
 
     /**
@@ -70,6 +69,13 @@ public class TUIClientController implements ClientController {
      */
     private final AtomicInteger incrId;
     private final MyProfiler commandProfiler;
+
+    /**
+     * Cached prompt to be displayed when in WAIT state.
+     * Gets emptied after receiving an input from the player,
+     * or after receiving an update from the server with a new player state.
+     */
+    private String cachedPrompt;
 
     /**
      * Class constructor that creates most of the client and initializes the local commands.
@@ -174,6 +180,8 @@ public class TUIClientController implements ClientController {
         Scanner scanner = new Scanner(string);
         String commandName;
         String attributes = MyParser.removeFirstToken(string);
+
+        cachedPrompt = null;
 
         if (scanner.hasNext()) {
             commandName = scanner.next().toUpperCase(Locale.US);
@@ -433,6 +441,14 @@ public class TUIClientController implements ClientController {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
         if (playerStateName != null) {
+            if(playerStateName != this.playerStateName) {
+                cachedPrompt = null;
+            }
+
+            if(prompt != null) {
+                cachedPrompt = prompt;
+            }
+
             this.playerStateName = playerStateName;
             if (playerStateName.equals(PlayerStateName.WAIT)) {
                 //Resets the remote command registry if the server imposed the WAIT state
@@ -443,6 +459,11 @@ public class TUIClientController implements ClientController {
         //if the server assigned a new state to the player
         if (messageID != null || playerStateName != null || this.playerStateName.equals(PlayerStateName.WAIT)) {
             clearScreen();
+
+            if(this.playerStateName.equals(PlayerStateName.WAIT)) {
+                prompt = cachedPrompt;
+            }
+
             //  draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, this.localCommandRegistry, statusCode, messageID);
             draw.displayUpdate(prompt, this.playerStateName, this.remoteCommandRegistry, getCurrentLocalCommands(this.playerStateName), statusCode, messageID);
         }
