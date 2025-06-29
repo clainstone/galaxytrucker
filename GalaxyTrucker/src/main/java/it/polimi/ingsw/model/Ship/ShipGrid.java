@@ -51,6 +51,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private double enginePower;
     private ArrayList<Direction> protectedDirections;
 
+    /**
+     * class constructor
+     * @param isTrialGame type of the game, whether it's level 1 game or level 2.
+     */
     public ShipGrid(boolean isTrialGame) {
         this.protectedDirections = new ArrayList<>();
         this.configurationNoOptional = new ArrayList<>();
@@ -162,26 +166,50 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         configuration = res;
     }
 
+    /**
+     * getter of the cabins in the ship.
+     * @return cabins that are non empty
+     */
     public ArrayList<Cabin> getCabins() {
         return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.HUMAN).map(c -> (Cabin) c).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * getter of the batteries.
+     * @return non Empty batteries
+     */
     public ArrayList<Battery> getBatteries(){
         return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * getter of the cannons.
+     * @return the cannons activated in the ship
+     */
     public ArrayList<Cannon> getCannons(){
         return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * getter of the engines in the ship.
+     * @return Engines list
+     */
     public ArrayList<Engine> getEngines(){
         return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * getter of the shields.
+     * @return shields list
+     */
     public ArrayList<Shield> getShields(){
         return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * getter of Cargo bays.
+     * @return all the cargo bays in the ship
+     */
     public ArrayList<CargoBay> getCargoBayes(){
         return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.GOODS).map(c->(CargoBay)c).collect(Collectors.toCollection(ArrayList::new));
     }

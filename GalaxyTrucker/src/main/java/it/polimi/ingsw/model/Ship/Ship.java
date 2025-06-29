@@ -41,7 +41,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
      */
     private ArrayList<ArrayList<Coordinates>> connectedComponents;
 
-
+    /**
+     * clas constructor, it creates the shipgrid based on the trial game
+     * @param isTrialGame tells us whether the game has to be level 1 or level 2
+     */
     public Ship(boolean isTrialGame) {
         this.shipGrid = new ShipGrid(isTrialGame);
         this.shipDiscard = new ShipDiscard();
@@ -64,6 +67,10 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
 
     }
 
+    /**
+     * this method creates a copy of the connectedcomponents attribute.
+     * @return copy
+     */
     private ArrayList<ArrayList<Coordinates>> copyConnectedComponents() {
         ArrayList<ArrayList<Coordinates>> copy = new ArrayList<>();
         for (ArrayList<Coordinates> component : connectedComponents) {
@@ -82,7 +89,11 @@ public class Ship implements Serializable, DtoTransformingCloneable, DtoStateCon
         shipGrid.toEntity();
     }
 
-
+    /**
+     * this method gives us the list of the errors presents on the ship during the building phase.
+     *
+     * @return errorList
+     */
     public ArrayList<ShipError> getErrorList() {
         return errorList;
     }

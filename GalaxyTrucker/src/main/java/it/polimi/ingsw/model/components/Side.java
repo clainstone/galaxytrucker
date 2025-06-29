@@ -24,8 +24,16 @@ public class Side implements Serializable, DtoTransformingCloneable {
     private SideType type;
     private transient boolean exposed;
 
+    /**
+     * Empty class constructor
+     */
     public Side() {
     }
+
+    /**
+     * Class constructor
+     * @param type
+     */
     public Side(SideType type) {
         this.type = type;
         this.exposed = false;

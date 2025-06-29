@@ -25,7 +25,10 @@ public class StructuralModule extends ShipComponent implements Serializable, Dto
     public StructuralModule clone() {
         return (StructuralModule) super.clone();
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);

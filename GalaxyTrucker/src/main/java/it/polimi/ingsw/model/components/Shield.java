@@ -18,13 +18,23 @@ public class Shield extends ShipComponent implements Serializable, DtoTransformi
     private boolean active;
     private ArrayList<Direction> protectedDirections; //Protected directions by this shield when active
 
-
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     */
     public Shield(Side north, Side south, Side east, Side west) {
         super(north, south, east, west);
         this.active = false;
         this.setLoadType(LoadType.SHIELD);
         this.protectedDirections = new ArrayList<>();
     }
+
+    /**
+     * Emptu class constructor
+     */
     public Shield() {
     }
 
@@ -67,11 +77,18 @@ public class Shield extends ShipComponent implements Serializable, DtoTransformi
         return new ArrayList<>(protectedDirections);
     }
 
-
+    /**
+     * sets the protected coordinates of the ship
+     * @param protectedDirections
+     */
     public void setProtectedDirections(ArrayList<Direction> protectedDirections) {
         this.protectedDirections = protectedDirections;
     }
 
+    /**
+     * this method allows the player to rotate the component after the placement
+     * @param direction the rotation direction ({@link RotateDirection#CLOCKWISE} or {@link RotateDirection#COUNTERCLOCKWISE})
+     */
     @Override
     public void rotate(RotateDirection direction) {
         ArrayList<Direction> newDirections = new ArrayList<>();
@@ -81,7 +98,10 @@ public class Shield extends ShipComponent implements Serializable, DtoTransformi
         protectedDirections = newDirections;
         super.rotate(direction);
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);

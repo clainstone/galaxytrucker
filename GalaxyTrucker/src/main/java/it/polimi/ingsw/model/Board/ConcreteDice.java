@@ -4,23 +4,40 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Random;
 
+/**
+ * represents the actual dice used during the Cards' phases.
+ */
 public class ConcreteDice implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
     private int value;
 
+    /**
+     * sets the value attribute to 1
+     */
     public ConcreteDice() {
         value = 1;
     }
 
+    /**
+     * the roll method, gets a random value between 1 and 6.
+     */
     public void roll() {
         value = new Random().nextInt(6) + 1;
     }
 
+    /**
+     * getter value
+     * @return the value of the dice
+     */
     public int getValue() {
         return value;
     }
 
+    /**
+     * clones the concrete dice and sets his value the same
+     * @return a clone of the dice
+     */
     @Override
     public ConcreteDice clone() {
         try {

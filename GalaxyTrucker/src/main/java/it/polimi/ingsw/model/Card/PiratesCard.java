@@ -14,34 +14,63 @@ import java.util.ArrayList;
 public class PiratesCard extends AttributeCards {
     private ArrayList<CannonFire> shotsList;
 
+    /**
+     * Empty Class constructor.
+     */
     public PiratesCard() {}
 
+    /**
+     * getter of ShotsList.
+     * @return shotsList
+     */
     public ArrayList<CannonFire> getShotsList(){
         return shotsList;
     }
+
+    /**
+     * setter of ShotsList.
+     * @param shotsList
+     */
     public void setShotsList(ArrayList<CannonFire> shotsList){
         this.shotsList = shotsList;
     }
+
+    /**
+     * getter of NumOfShots
+     * @return
+     */
     public int getNumOfShots(){
         return shotsList.size();
     }
-
+    /**
+     * accept method for the visitor pattern for the cardVisitor.
+     * @param cardVisitor
+     */
     @Override
     public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the attributeExtractorVisitor.
+     * @param attributeExtractorVisitor
+     */
     @Override
     public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
         attributeExtractorVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor){
         printVisitor.visit(this);
     }
 
-
+    /**
+     * gettr of DTO. it also sets the ShotsList.
+     * @return dto
+     */
     public CardDTO getDTO(){
         PiratesCardDTO dto = new PiratesCardDTO();
         dto.setShotsList(shotsList);

@@ -24,17 +24,25 @@ public class Dice implements Serializable, DtoTransformingCloneable {
 
 
     /**
-     * No-args constructor
+     * No-args class constructor
      */
     public Dice() {
         firstDice = new ConcreteDice();
         secondDice = new ConcreteDice();
     }
 
+    /**
+     * getter first dice
+     * @return the first dice
+     */
     public ConcreteDice getFirstDice() {
         return firstDice;
     }
 
+    /**
+     * getter second dice
+     * @return the second dice
+     */
     public ConcreteDice getSecondDice() {
         return secondDice;
     }
@@ -59,6 +67,10 @@ public class Dice implements Serializable, DtoTransformingCloneable {
         return firstDice.getValue() + secondDice.getValue();
     }
 
+    /**
+     * convert the sum of the two dices to string
+     * @return tmp
+     */
     @Override
     public String toString() {
         int tmp = firstDice.getValue() + secondDice.getValue();

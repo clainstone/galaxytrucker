@@ -22,53 +22,104 @@ public abstract class AttributeCards extends Card {
     private Optional<Integer> requiredCrewMembers;
     private Optional<Integer> lostGoods;
 
+    /**
+     * empty class constructor
+     */
     public AttributeCards() {
     }
 
+    /**
+     * setter lost days.
+     * @param lostDays lost days to be set
+     */
     public void setLostDays(Integer lostDays) {
         this.lostDays = Optional.ofNullable(lostDays);
     }
 
+    /**
+     * getter lost days.
+     * @return lostDays
+     */
     public Optional<Integer> getLostDays() {
         return lostDays;
     }
 
+    /**
+     * setter Gained Credits.
+     * @param gainedCredits credits to be gained
+     */
     public void setGainedCredits(Integer gainedCredits) {
         this.gainedCredits = Optional.ofNullable(gainedCredits);
     }
 
+    /**
+     * getter gained Credits.
+     * @return credits gained
+     */
     public Optional<Integer> getGainedCredits() {
         return gainedCredits;
     }
 
+    /**
+     * setter lost CrewMembers.
+     * @param lostCrewMembers
+     */
     public void setLostCrewMembers(Integer lostCrewMembers) {
         this.lostCrewMembers = Optional.ofNullable(lostCrewMembers);
     }
 
+    /**
+     * getter lost CrewMembers.
+     * @return lostCrewMembers
+     */
     public Optional<Integer> getLostCrewMembers() {
         return lostCrewMembers;
     }
 
+    /**
+     * setter RequireCannonStrength.
+     * @param requiredCannonStrength cannon strength to be set
+     */
     public void setRequiredCannonStrength(Integer requiredCannonStrength) {
         this.requiredCannonStrength = Optional.ofNullable(requiredCannonStrength);
     }
 
+    /**
+     * gettere of requiredCannonStrenght.
+     * @return requireCannonStrength
+     */
     public Optional<Integer> getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 
+    /**
+     * setter RequiredCrewMembers.
+     * @param requiredCrewMembers CrewMembers to be set
+     */
     public void setRequiredCrewMembers(Integer requiredCrewMembers) {
         this.requiredCrewMembers = Optional.ofNullable(requiredCrewMembers);
     }
 
+    /**
+     * getter requireCrewMembers.
+     * @return requiredCrewMembers
+     */
     public Optional<Integer> getRequiredCrewMembers() {
         return requiredCrewMembers;
     }
 
+    /**
+     * setter LostGoods.
+     * @param lostGoods lostGoods to be set
+     */
     public void setLostGoods(Integer lostGoods) {
         this.lostGoods = Optional.ofNullable(lostGoods);
     }
 
+    /**
+     * getter lost Goods.
+     * @return lostGoods
+     */
     public Optional<Integer> getLostGoods() {
         return lostGoods;
     }
@@ -83,8 +134,16 @@ public abstract class AttributeCards extends Card {
         return "Card{" + "id='" + getUniqueID() + '\'' + ", name='" + getName() + '\'' + ", level='" + getLevel() + '\'' + ", trial=" + isTrialRunCard() + ", lostDays=" + lostDays + ", gainedCredits=" + gainedCredits + ", lostCrewMembers=" + lostCrewMembers + ", requiredCannonStrength=" + requiredCannonStrength + ", requireCrewMembers=" + requiredCrewMembers + ", lostGoods=" + lostGoods + '}';
     }
 
+    /**
+     * accept method for visitor pattern for CardVisitor.
+     * @param visitor
+     */
     abstract public void accept(CardVisitor visitor);
 
+    /**
+     * accept method for visitor patter for AttributeExtractorVisitor.
+     * @param attributeExtractorVisitor
+     */
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
 
     /**

@@ -14,15 +14,31 @@ public class Planet implements Serializable {
     private static final long serialVersionUID = 1L;
     private ArrayList<Goods> goodsList;
 
+    /**
+     * Empty Class constructor
+     */
     public Planet() {}
 
+    /**
+     * getter of GoodsList.
+     * @return goodsList
+     */
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
+
+    /**
+     * setter of GoodsList.
+     * @param goodsList
+     */
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
 
+    /**
+     * getter of NumOfGoods
+     * @return goodsList.size
+     */
     public int getNumOfGoods() {
         return goodsList.size();
     }

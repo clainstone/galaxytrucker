@@ -15,29 +15,50 @@ import java.util.ArrayList;
 public class SmugglersCard extends AttributeCards {
     private ArrayList<Goods> goodsList;
 
+    /**
+     * class constructor
+     * @param goodsList the goods list available
+     */
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
 
+    /**
+     * setter of GoodsList
+     * @return goodsList
+     */
     public ArrayList<Goods> getGoodsList() {
         return goodsList;
     }
-
+    /**
+     * accept method for the visitor pattern for the cardVisitor.
+     * @param cardVisitor
+     */
     @Override
     public void accept(CardVisitor cardVisitor) {
         cardVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the attributeExtractorVisitor.
+     * @param attributeExtractorVisitor
+     */
     @Override
     public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
         attributeExtractorVisitor.visit(this);
     }
-
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
     }
 
+    /**
+     * getter of DTO
+     * @return dto
+     */
     public CardDTO getDTO() {
         SmugglersCardDTO dto = new SmugglersCardDTO();
         dto.setGoodsList(goodsList);

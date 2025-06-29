@@ -28,6 +28,14 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
     public AlienModule() {
     }
 
+    /**
+     * class constructor
+     * @param north North side of the component
+     * @param south South side of the component
+     * @param east East side of the component
+     * @param west  West side of the component
+     * @param color color of the alien
+     */
     public AlienModule(Side north, Side south, Side east, Side west, AlienColor color) {
         super(north, south, east, west);
         this.color = color;
@@ -51,10 +59,17 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
         return color;
     }
 
+    /**
+     * setter of the alien's color
+     * @param color
+     */
     public void setColor(AlienColor color) {
         this.color = color;
     }
-
+    /**
+     * accept method for the visitor pattern for the print visitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);

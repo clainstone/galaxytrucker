@@ -12,21 +12,40 @@ public class Meteor implements Serializable {
     private Size meteorSize;
     private Direction meteorDirection;
 
+    /**
+     * emptyu class constructor
+     */
     public Meteor() {
     }
 
+    /**
+     * setter of the meteorsize
+     * @param meteorSize
+     */
     public void setMeteorSize(Size meteorSize) {
         this.meteorSize = meteorSize;
     }
 
+    /**
+     * getter of the meteorsize
+     * @return meteor size
+     */
     public Size getMeteorSize() {
         return meteorSize;
     }
 
+    /**
+     * setter of the meteorDirection.
+     * @param meteorDirection
+     */
     public void setMeteorDirection(Direction meteorDirection) {
         this.meteorDirection = meteorDirection;
     }
 
+    /**
+     * getter of the MeteorDirection.
+     * @return meteorDirection
+     */
     public Direction getMeteorDirection() {
         return meteorDirection;
     }

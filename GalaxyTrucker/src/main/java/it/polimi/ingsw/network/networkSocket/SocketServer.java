@@ -10,6 +10,7 @@ import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import javax.swing.plaf.IconUIResource;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -38,6 +39,7 @@ public class SocketServer implements VIrtualServerSocket {
     private ServerSocket listenSocket;
     private ConcurrentHashMap<String, ExecutorService> executorsMap;
     private HashMap<String, SocketClientHandler> Map_of_clients_handler;
+    private boolean CouldBeforlanded = false;
 
     /**
      * the SocketServer constructor creates the ServerSocket, the PlayersMap and the nick_of_Players in the game
@@ -71,8 +73,10 @@ public class SocketServer implements VIrtualServerSocket {
                 try {
                     handler.runVirtualView();
                 } catch (IOException e) {
-                    System.out.println("Player " + handler.getNickname() + " crashed");
-                    handler.handleCrash();
+                    if (!handler.getTriestodisconnect() && !CouldBeforlanded) {
+                        System.out.println("player " + handler.getNickname() + " crashed");
+                        handler.handleCrash();
+                    }
                 }
             }).start();
         }
@@ -86,6 +90,7 @@ public class SocketServer implements VIrtualServerSocket {
      * @param client       an object implementing the VirtualViewRMI interface that represents the RMI client client
      */
     public void reconnect(InputCommand inputCommand, SocketClientHandler client) {
+        this.CouldBeforlanded = false;
         String sender = inputCommand.getSender();
         try {
             //Restores the players as non-disconnected player
@@ -134,6 +139,7 @@ public class SocketServer implements VIrtualServerSocket {
      */
     @Override
     public void connect(InputCommand command, SocketClientHandler client) throws IOException {
+        this.CouldBeforlanded = false;
         String sender = command.getSender();
         boolean nicknameExists = server.lookUpForName(sender);
 
@@ -172,6 +178,7 @@ public class SocketServer implements VIrtualServerSocket {
      * @throws IOException
      */
     public void disconnect(InputCommand command) throws IOException {
+        this.CouldBeforlanded = false;
         String Client = command.getSender();
         if (Client != null) {
             synchronized (lock) {
@@ -255,10 +262,11 @@ public class SocketServer implements VIrtualServerSocket {
      * @param messageBean the message to be sent
      */
     public void sendUpdate(MessageBean messageBean) {
-
+        if(messageBean.getPoison()!= null && messageBean.getPoison()){
+            this.CouldBeforlanded = true;
+        }
         // Check if the message is a poison pill or a disconnect instruction.
         if (messageBean.getPoison() != null && messageBean.getPoison() || messageBean.getDisconnect() != null && messageBean.getDisconnect()) {
-
             // Player is being disconnected either by a poison pill or an explicit disconnect.
             String nickname = messageBean.getReceiver();
             SocketClientHandler handler2 = null;

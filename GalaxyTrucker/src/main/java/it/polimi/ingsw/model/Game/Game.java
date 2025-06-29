@@ -36,6 +36,10 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     private volatile GameContextBean gameContextBean;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+    /**
+     * class constructor
+     * @param startMessage it's the start message that's creating the game
+     */
     public Game(InputCommand startMessage) {
 
         defeatedPlayersList = new ArrayList<>();

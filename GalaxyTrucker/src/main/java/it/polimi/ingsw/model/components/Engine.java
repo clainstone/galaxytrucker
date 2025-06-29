@@ -30,6 +30,10 @@ public class Engine extends ShipComponent implements Serializable, DtoTransformi
         this.isDouble = isDouble;
         this.setLoadType(LoadType.ENGINE);
     }
+
+    /**
+     * Empty class constructor
+     */
     public Engine(){
 
     }
@@ -60,13 +64,30 @@ public class Engine extends ShipComponent implements Serializable, DtoTransformi
      * Deactivate the Engine
      */
     public void deactivate() { isActive = false; }
+
+    /**
+     * getter active mode of the engine
+     * @return isActive
+     */
     public boolean getIsActive() { return isActive; }
 
+    /**
+     * sets if the engine is double or not
+     * @param value
+     */
     public void setIsDouble(boolean value) {
         this.isDouble = value;
     }
-    public boolean isDouble() { return isDouble; }
 
+    /**
+     * gets if the engine is double or not
+     * @return
+     */
+    public boolean isDouble() { return isDouble; }
+    /**
+     * accept method for the visitor pattern for the PrintVisitor.
+     * @param printVisitor
+     */
     @Override
     public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
