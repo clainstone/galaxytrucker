@@ -110,7 +110,7 @@ public class DrawTUI {
 
     /**
      * Renders and displays the default draw command associated with the specified player state.
-     * The default draw command is the main output that you see when you are in a specific player state.
+     * The default draw command would be the main output that you see when you enter a new player state.
      *
      * @param playerStateName the name of the current player state
      */
@@ -123,14 +123,16 @@ public class DrawTUI {
     }
 
     /**
-     * Executes a drawing command based on the provided input string.
-     * The input command string is parsed to identify the command name and its associated attributes.
-     * The appropriate draw command is then executed with the parsed attributes, and the resulting output is sent to the player's screen.
+     * Executes a drawing command based on the provided input string. The input command string
+     * is parsed to identify the command name and its associated attributes. The appropriate draw
+     * command is then executed with the parsed attributes, and the resulting output is sent
+     * to the player's client.
      *
-     * @param command the name of the draw command to be executed.
-     *                The string includes a command name as its first token followed by the attributes.
+     * @param command the input string representing the drawing command to be executed. The string
+     *                includes a command name as its first token followed by the attributes.
      */
     public void executeDrawCommand(String command) {
+
         //The control about the presence of the first token is done by the caller
         CommandName commandName = CommandName.valueOf(new Scanner(command).next().toUpperCase(Locale.US));
         DrawCommand drawCommand = drawCommands.get(commandName);
@@ -288,7 +290,7 @@ public class DrawTUI {
         ArrayList<RocketColor> rockets = LocalModel.getInstance().getGame().getGameContextBean().getRemainingRocketColor();
 
         if (rockets == null) {
-            return drawErrorMessage("No rockets have been created");
+            builder.append(drawErrorMessage("No rockets have been created"));
         }
 
         if (!rockets.isEmpty()) {
@@ -1733,18 +1735,12 @@ public class DrawTUI {
          */
     }
 
-    /**
-     * Checks the current timer position, and produces a properly formatted prompt string with this information.
-     *
-     * @param attributes not used
-     * @return the information about the current timer position, as a <code>String</code> intended to be read by the player
-     */
     private String printTimerInfo(String attributes) {
         try {
             StringBuilder output = new StringBuilder();
             int timerPosition = LocalModel.getInstance().getGame().getGameContextBean().getCurrentTimerPosition();
 
-            if (timerPosition > 0) {
+            if(timerPosition > 0) {
                 output.append("The timer is currently placed in position ").append(timerPosition);
             } else {
                 output.append("The timer has not started yet");
@@ -3494,10 +3490,10 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     }
 
     /**
-     * Calculates and returns the length of the provided string, without counting any ANSI color codes.
+     * Calculates the actual length of a String, without counting any ANSI color codes.
      *
-     * @param str the string to be evaluated, which may contain ANSI escape codes
-     * @return the length of the inputted String, without any ANSI escape codes
+     * @param str the String whose actual length needs to be calculated
+     * @return the length of the inputted String
      * @author Daniele Panza
      */
     private int getStringLengthWithoutANSI(String str) {
@@ -3505,7 +3501,7 @@ Togliendo 2 caratteri da ogni lato per il minimo disegno dei connettori vari, so
     }
 
     /**
-     * Calculates and returns the length (in characters) of the provided <code>int</code>.
+     * Calculates the length (in characters) of a <code>int</code>.
      *
      * @param num the <code>int</code> whose length needs to be calculated
      * @return the length of the inputted <code>int</code>

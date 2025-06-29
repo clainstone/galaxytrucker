@@ -7,8 +7,6 @@ import it.polimi.ingsw.client.CommandName;
 
 import java.io.*;
 
-import static it.polimi.ingsw.lobby.Lobby.logger;
-
 /**
  * the socket client handler is a class created from the socket server to handle multiple clients
  * it has a references to the server and through I/O stream is able to transmit messages from the server to the client and vice versa.
@@ -68,7 +66,7 @@ public class SocketClientHandler {
             }
         }
 
-        //server.executeRMICommand(command);
+        //server.executeCommand(command);
         while (true){
             InputCommand command1 = new InputCommand();
             try {
@@ -97,7 +95,7 @@ public class SocketClientHandler {
                     server.getSocketServer().disconnect(command1);
                     break;
                 default:
-                    server.executeRMICommand(command1);
+                    server.executeCommand(command1);
                     break;
             }
         }
@@ -114,7 +112,7 @@ public class SocketClientHandler {
         inputCommand.setSender(nickname);
         inputCommand.setCommand(CommandName.DIS);
         try {
-            server.executeRMICommand(inputCommand);
+            server.executeCommand(inputCommand);
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
