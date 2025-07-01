@@ -133,8 +133,8 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         this.acceptedReward.set(model.getAcceptedReward());
 
         // Update nested ViewModels
-        this.playerHand.get().updateFromModel(model.getPlayerHand());
         this.ship.get().updateFromModel(model.getShip());
+        this.playerHand.get().updateFromModel(model.getPlayerHand());
         this.scoreBoard.get().updateFromModel(model.getScoreBoard());
 
 
