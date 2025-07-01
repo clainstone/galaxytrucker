@@ -238,7 +238,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
      * @param lastPlacedComponent the new ship component to be set as the last placed component
      */
     public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
-        if (this.lastPlacedComponent != null && !this.lastPlacedComponent.equals(lastPlacedComponent) ) {
+        if (this.lastPlacedComponent != null) {
             this.lastPlacedComponent.setIsSoldered(true);
         }
         this.lastPlacedComponent = lastPlacedComponent;
