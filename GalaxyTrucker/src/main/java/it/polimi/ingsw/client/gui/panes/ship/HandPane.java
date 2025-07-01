@@ -85,6 +85,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         changeListener = (obs, oldVal, newVal) -> {
             if (newVal != null) {
                 componentPane.replacePane(newVal.idProperty().get());
+                componentPane.showFront();
             } else {
                 componentPane.removePane();
             }

@@ -43,10 +43,13 @@ public class ComponentPane extends StackPane {
     }
 
     public void removePane() {
+        /*
         if (!this.getChildren().isEmpty()) {
             ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
             shipComponentView.dispose();
         }
+
+         */
         this.getChildren().clear();
     }
 
