@@ -86,6 +86,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
                 Coordinates coordinates = shipComponent.coordinatesProperty().get();
                 if (coordinates != null) {
                     componentsMap.get(coordinates).replacePane(shipComponent.idProperty().get());
+                    componentsMap.get(coordinates).showFront();
                 }
             }
             for (ShipComponentViewModel shipComponent : effectiveRemoved) {
@@ -105,8 +106,10 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         createComponentPane();
         for (ShipComponentViewModel shipComponent : shipComponents) {
             Coordinates coordinates = shipComponent.coordinatesProperty().get();
-            if (coordinates != null)
+            if (coordinates != null) {
                 componentsMap.get(coordinates).replacePane(shipComponent.idProperty().get());
+                componentsMap.get(coordinates).showFront();
+            }
         }
     }
 
@@ -213,27 +216,27 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         }
     }
 
-    public void activateActivateActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void activateActivateActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             setActivateAction(pane);
         }
     }
 
-    public void activateRemoveGoodsActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void activateRemoveGoodsActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             setRemoveGoodsAction(pane);
         }
     }
 
-    public void activateChooseClickActions(){
-        for(ComponentPane pane : componentsMap.values()){
+    public void activateChooseClickActions() {
+        for (ComponentPane pane : componentsMap.values()) {
             setChooseClickAction(pane);
         }
     }
 
-    private void setChooseClickAction(ComponentPane componentPane){
+    private void setChooseClickAction(ComponentPane componentPane) {
         componentPane.setOnMouseClicked(event -> {
-            if(!componentPane.isEmpty()){
+            if (!componentPane.isEmpty()) {
                 String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
                 String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
                 Request request = new Request();
@@ -289,7 +292,7 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
 
                     String thisXConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
                     String thisYConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
-                    if(!(xConverted.equals(thisXConverted) && yConverted.equals(thisYConverted))) {
+                    if (!(xConverted.equals(thisXConverted) && yConverted.equals(thisYConverted))) {
                         Request request = new Request();
                         CommandGenerator.getInstance().moveGoodInTheShipCommand(request, indexString, xConverted, yConverted, thisXConverted, thisYConverted);
                     }
@@ -350,12 +353,12 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         });
     }
 
-    private void setRemoveGoodsAction(ComponentPane componentPane){
+    private void setRemoveGoodsAction(ComponentPane componentPane) {
         Consumer<ShipComponentView> callback = (shipComponentView) -> {
             for (ItemPane itemPane : shipComponentView.getItemPanes()) {
                 itemPane.setOnMouseClicked(event -> {
                     if (!itemPane.isEmpty() && event.getClickCount() == 2) {
-                        String indexString = Integer.toString(itemPane.getIndex()+1);
+                        String indexString = Integer.toString(itemPane.getIndex() + 1);
                         String xConverted = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
                         String yConverted = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
                         Request request = new Request();
@@ -369,27 +372,26 @@ public class ShipGridPane extends GridPane implements ViewLifeCycle {
         componentPane.setOnMouseClickedItemPanes(callback);
     }
 
-    private void setActivateAction(ComponentPane componentPane){
+    private void setActivateAction(ComponentPane componentPane) {
         componentPane.setOnMouseClicked(event -> {
-            if(!componentPane.isEmpty()){
+            if (!componentPane.isEmpty()) {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
-                if(!clipboard.hasContent(MyDataFormats.ACTIVATE)){
+                if (!clipboard.hasContent(MyDataFormats.ACTIVATE)) {
                     ClipboardContent clipboardContent = new ClipboardContent();
                     int xConverted = xConverterReverse(componentPane.getCoordinates().getX());
                     int yConverted = yConverterReverse(componentPane.getCoordinates().getY());
                     clipboardContent.put(MyDataFormats.ACTIVATE, new Coordinates(xConverted, yConverted));
                     clipboard.setContent(clipboardContent);
-                }
-                else if(clipboard.hasContent(MyDataFormats.ACTIVATE)){
+                } else if (clipboard.hasContent(MyDataFormats.ACTIVATE)) {
                     Coordinates coordinates = (Coordinates) clipboard.getContent(MyDataFormats.ACTIVATE);
-                    if(!coordinates.equals(componentPane.getCoordinates())){
+                    if (!coordinates.equals(componentPane.getCoordinates())) {
                         Request request = new Request();
                         String xConverted = Integer.toString(coordinates.getX());
                         String yConverted = Integer.toString(coordinates.getY());
                         String xConvertedEnd = Integer.toString(xConverterReverse(componentPane.getCoordinates().getX()));
                         String yConvertedEnd = Integer.toString(yConverterReverse(componentPane.getCoordinates().getY()));
-                        System.out.println("xConverted: "+xConverted+" yConverted: "+yConverted+" xConvertedEnd: "+xConvertedEnd+" yConvertedEnd: "+yConvertedEnd);
-                        CommandGenerator.getInstance().activateCommand(request, xConverted, yConverted,xConvertedEnd,yConvertedEnd );
+                        System.out.println("xConverted: " + xConverted + " yConverted: " + yConverted + " xConvertedEnd: " + xConvertedEnd + " yConvertedEnd: " + yConvertedEnd);
+                        CommandGenerator.getInstance().activateCommand(request, xConverted, yConverted, xConvertedEnd, yConvertedEnd);
                         MyDataFormats.clearClipboard();
                     }
                 }

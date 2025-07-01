@@ -111,8 +111,8 @@ public class ComponentPoolViewModel  {
         ShipComponent shipComponent = cachedShipComponents.get(id);
         if(shipComponent!=null){
             cachedShipComponents.remove(id);
-            componentViewModelRegistry.get(id).updateFromModel(shipComponent);
         }
+        componentViewModelRegistry.get(id).updateFromModel(model);
         return componentViewModelRegistry.get(id);
 
 
