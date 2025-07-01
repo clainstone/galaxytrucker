@@ -21,17 +21,10 @@ public class ComponentPoolViewModel  {
     private final ListProperty<ShipComponentViewModel> uncoveredTiles = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final Map<String, ShipComponentViewModel> componentViewModelRegistry = new HashMap<>();
     private final HashMap<String, ShipComponent> cachedShipComponents = new HashMap<>();
-    private final HashMap<String, ShipComponentView> shipComponentViewsMap = new HashMap<>();
+
 
     private ComponentPoolViewModel(){
         initializeMappings();
-        createShipComponentView();
-    }
-
-    private void createShipComponentView(){
-        for(ShipComponentViewModel shipComponentViewModel : componentViewModelRegistry.values()){
-            shipComponentViewsMap.put(shipComponentViewModel.idProperty().get(), shipComponentViewModel.getView());
-        }
     }
 
     public ListProperty<ShipComponentViewModel> coveredTilesProperty() {
@@ -42,6 +35,7 @@ public class ComponentPoolViewModel  {
         return uncoveredTiles;
     }
 
+
     public static ComponentPoolViewModel getInstance(){
         if(instance==null){
             instance = new ComponentPoolViewModel();
@@ -50,7 +44,11 @@ public class ComponentPoolViewModel  {
     }
 
     public ShipComponentView getViewById(String id){
-        return shipComponentViewsMap.get(id);
+        ShipComponentViewModel vm = getViewModel(id);
+        if(vm!=null){
+            return vm.getView();
+        }
+        return null;
     }
 
     public void updateFromModel(ComponentPool model) {
