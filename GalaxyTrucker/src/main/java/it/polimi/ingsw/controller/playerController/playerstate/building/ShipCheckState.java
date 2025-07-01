@@ -40,6 +40,9 @@ public class ShipCheckState extends PlayerState {
         initializeCommand(new CommandDefinition(CommandName.CHECK,
                 "",
                 "check ship"), this::CheckShipCommand);
+        if(!game.getIsTrial()){
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+        }
     }
 
     /**
