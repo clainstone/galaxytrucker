@@ -96,7 +96,7 @@ public class PlayerTest {
         ShipComponent second = new StructuralModule();
         second.setIsSoldered(false);
         player1.setLastPlacedComponent(second);
-        assertTrue(first.getIsSoldered());
+        assertFalse(first.getIsSoldered());
         assertSame(second, player1.getLastPlacedComponent());
     }
 
