@@ -1,7 +1,6 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -14,6 +13,8 @@ import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.utils.ShipDAO;
 
 import java.util.ArrayList;
@@ -25,18 +26,18 @@ import java.util.ArrayList;
 public class ShipPopulatingState extends PlayerState {
     private boolean isPurpleAlienPresent;
     private boolean isBrownAlienPresent;
-
     /**
      * Class constructor that also checks if the player is online.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
      * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
-     * <p>
+     *
      * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     *                                 to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
+     *
      */
     public ShipPopulatingState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -44,7 +45,6 @@ public class ShipPopulatingState extends PlayerState {
         isBrownAlienPresent = false;
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
-
     /**
      * initializes already present commands of connection and early land command, it adds human command and stop command.
      * if the level of the game is 2 the alien command gets added
@@ -62,15 +62,12 @@ public class ShipPopulatingState extends PlayerState {
 
         //Level two actions----------------------------------------------
 
-        if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.ALIEN,
-                    "<x> <y> <color>(p|b)",
-                    "place an alien"), this::addAlienCommand);
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
-        }
+        if (!game.getIsTrial()) initializeCommand(new CommandDefinition(CommandName.ALIEN,
+                "<x> <y> <color>(p|b)",
+                "place an alien"), this::addAlienCommand);
         //Debug section, this will be used during the demo----------------
-        if (game.getComponentPool().isCustomModeEnabled()) {
-            initializeCommand(new CommandDefinition(CommandName.SAVE, "<filename>", "save this ship"), this::saveShipCommand);
+        if(game.getComponentPool().isCustomModeEnabled()){
+            initializeCommand(new CommandDefinition(CommandName.SAVE, "<filename>", "save this ship" ), this::saveShipCommand);
         }
 
     }
@@ -92,7 +89,7 @@ public class ShipPopulatingState extends PlayerState {
             fillBatteries();
             registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
             messageBean.setPlayer(getPlayer());
-            sendMessage(null, true);
+            sendMessage(null,true);
             handleTurn();
         } else {
             throw new RuntimeException("The ship should be fulfilled now");
@@ -123,7 +120,7 @@ public class ShipPopulatingState extends PlayerState {
             game.getShipByPlayer(getPlayer()).addHumanAt(new Coordinates(x, y));
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.ADD_HUMAN, xExt, yExt), messageBean);
-            sendMessage(null, false);
+            sendMessage(null,false);
         } catch (InvalidIndexException | EmptyCoordinatesException | AlreadyPresentException |
                  CollectionSizeLimitExceeded e) {
             game.setPlayer(memento);
@@ -162,7 +159,7 @@ public class ShipPopulatingState extends PlayerState {
                 }
                 messageBean.setPlayer(getPlayer());
                 registerEvent(LogUtils.get(EventType.ADD_ALIEN, alienColor.toString(), xExt, yExt), messageBean);
-                sendMessage(null, false);
+                sendMessage(null,false);
             } else {
                 game.setPlayer(memento);
                 sendErrorMessage("You already have that alien", false);
@@ -189,7 +186,7 @@ public class ShipPopulatingState extends PlayerState {
         if (checkMembers()) {
             fillBatteries();
             registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
-            sendMessage(null, true);
+            sendMessage(null,true);
             handleTurn();
         } else {
             sendErrorMessage("Not all cabins have been filled", false);
@@ -198,16 +195,15 @@ public class ShipPopulatingState extends PlayerState {
 
     /**
      * saves the ship in the local disk, sends the message to the player and switch to the Wait State.
-     *
      * @param inputCommand
      */
-    private void saveShipCommand(InputCommand inputCommand) {
+    private void saveShipCommand(InputCommand inputCommand){
 
         //0
         String filename = inputCommand.getAttributesList().getFirst();
         ShipDAO.getInstance().saveShip(filename, game.getShipByPlayer(getPlayer()));
         messageBean.setPlayer(getPlayer());
-        sendMessage(null, true);
+        sendMessage(null,true);
         handleTurn();
     }
 
