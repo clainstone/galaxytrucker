@@ -48,6 +48,9 @@ public class BuildingShipFixState extends PlayerState {
 
         initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove tile"), this::DeleteComponentCommand);
 
+        if(!game.getIsTrial()){
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+        }
 
         //-------DEBUG SECTION--------
         if(game.getFlightBoard().getComponentPool().isCustomModeEnabled()){
