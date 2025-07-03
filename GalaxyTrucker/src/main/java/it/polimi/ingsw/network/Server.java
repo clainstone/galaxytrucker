@@ -46,10 +46,10 @@ public class Server {
     private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
 
-    public Server(int port) throws IOException {
+    public Server(int port, String rmiIp) throws IOException {
         initializeCollections();
         initializeLobbyController();
-        setupRMIServer(port);
+        setupRMIServer(port, rmiIp);
         setupSOCKETServer(port+1);
     }
 
@@ -59,13 +59,24 @@ public class Server {
             System.out.println("No port specified");
             return;
         }
-        try {
-            port = Integer.parseInt(args[0]);
-        } catch (NumberFormatException e) {
-            System.out.println("Port must be a number");
-            return;
+        else if(args.length==1) {
+            try {
+                port = Integer.parseInt(args[0]);
+                Server server = new Server(port, null);
+            } catch (NumberFormatException e) {
+                System.out.println("Port must be a number");
+                return;
+            }
+
         }
-        Server server = new Server(port);
+        else if(args.length==2) {
+            try {
+                port = Integer.parseInt(args[0]);
+                Server server = new Server(port, args[1]);
+            } catch (NumberFormatException e) {
+                System.out.println("Port must be a number");
+            }
+        }
     }
 
     /**
@@ -100,8 +111,11 @@ public class Server {
      *
      * @param port the port number on which the RMI registry is to be created and bound
      */
-    private void setupRMIServer(int port) {
+    private void setupRMIServer(int port, String rmiIp) {
         try {
+            if(rmiIp!=null) {
+                System.setProperty("java.rmi.server.hostname", rmiIp);
+            }
             ServerRMI server = new ServerRMI(this);
             VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
             Registry registry = LocateRegistry.createRegistry(port);
