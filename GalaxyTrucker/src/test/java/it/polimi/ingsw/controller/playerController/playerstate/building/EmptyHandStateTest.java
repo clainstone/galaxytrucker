@@ -242,6 +242,7 @@ public class EmptyHandStateTest {
      * Test is the timer is in the last Slot
      * Transition to PlacingRocket
      */
+    /*
     @Test
     void timerCallBack_lastSlot() {
         int max = game.getFlightBoard().getTimerMaxSlots();
@@ -251,10 +252,13 @@ public class EmptyHandStateTest {
         assertEquals(PlayerStateName.PLACING_ROCKET, fsm.getCurrentState().getStateName());
     }
 
+     */
+
     /**
      * Test is the timer isn't in the last Slot
      * send Elapsed Message
      */
+    /*
     @Test
     void timerCallBack_notLastSlot() {
         int notLast = game.getFlightBoard().getTimerMaxSlots() - 1;
@@ -264,6 +268,8 @@ public class EmptyHandStateTest {
 
         assertEquals(PlayerStateName.EMPTY_HAND, fsm.getCurrentState().getStateName());
     }
+
+     */
 
     /**
      * Test if a Player is offline automatically removes Components

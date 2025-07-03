@@ -66,7 +66,7 @@ public class ShipPopulatingState extends PlayerState {
             initializeCommand(new CommandDefinition(CommandName.ALIEN,
                     "<x> <y> <color>(p|b)",
                     "place an alien"), this::addAlienCommand);
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommandAfterRocketPlacing);
         }
         //Debug section, this will be used during the demo----------------
         if (game.getComponentPool().isCustomModeEnabled()) {

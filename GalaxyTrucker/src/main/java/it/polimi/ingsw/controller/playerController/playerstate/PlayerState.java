@@ -273,7 +273,7 @@ public abstract class PlayerState {
      * @param inputCommand the input command received from a client, encapsulating
      *                     relevant information such as the sender and attributes for the command
      */
-    protected void StartNewTimerCommand(InputCommand inputCommand) {
+    protected void StartNewTimerCommandAfterRocketPlacing(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
         GameContextBean mementoBean = gameContextBean.clone();
 
@@ -308,6 +308,19 @@ public abstract class PlayerState {
         }
 
     }
+
+
+    protected void StartNewTimerCommand(InputCommand inputCommand) {
+        GameContextBean gameContextBean = game.getGameContextBean();
+        if(gameContextBean.getCurrentTimerPosition()==game.getFlightBoard().getTimerMaxSlots()-1){
+            sendErrorMessage("You can't start the last timer if you haven't placed your rocket", false);
+        }
+        else{
+            StartNewTimerCommandAfterRocketPlacing(inputCommand);
+        }
+    }
+
+
 
     /**
      * Executes the early landing command for the player. This method marks the player as having lost

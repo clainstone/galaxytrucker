@@ -41,7 +41,7 @@ public class ShipCheckState extends PlayerState {
                 "",
                 "check ship"), this::CheckShipCommand);
         if(!game.getIsTrial()){
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommandAfterRocketPlacing);
         }
     }
 

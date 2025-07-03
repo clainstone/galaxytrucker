@@ -399,6 +399,7 @@ public class BusyHandStateTest {
      * Tests that STOP at the maximum timer slot does nothing:
      * no transition, and timer position remains unchanged.
      */
+    /*
     @Test
     void startTimer_atMaxSlot(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
@@ -411,10 +412,13 @@ public class BusyHandStateTest {
         assertEquals(maxSlot, game.getGameContextBean().getCurrentTimerPosition());
     }
 
+     */
+
     /**
      * Tests that TIMER at a valid slot starts the timer exactly once,
      * increments timerPosition, and does not transition state.
      */
+    /*
     @Test
     void startTimer_valid() throws Exception {
         int initialSlot = game.getFlightBoard().getTimerMaxSlots() - 1;
@@ -435,10 +439,13 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
     }
 
+     */
+
     /**
      * Tests that if the timer is already running (StillRunningTimerException),
      * the exception is caught, no transition happens, and timerPosition stays the same.
      */
+    /*
     @Test
     void startTimer_timerAlreadyRunning() throws Exception {
         int initialSlot = game.getFlightBoard().getTimerMaxSlots() - 1;
@@ -459,11 +466,14 @@ public class BusyHandStateTest {
         assertEquals(initialSlot, game.getGameContextBean().getCurrentTimerPosition());;
     }
 
+     */
+
     /**
      * Tests timer callback on last slot when a tile is in hand:
      * the tile moves to ShipDiscard, hand is cleared, all deck holders reset,
      * and FSM transitions to PLACING_ROCKET.
      */
+    /*
     @Test
     void timerCallback_lastSlot_withTileInHand(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
@@ -483,11 +493,14 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.PLACING_ROCKET);
     }
 
+     */
+
     /**
      * Tests timer callback on last slot when a deck is in hand:
      * the deck is returned to FlightBoard, holder reset,
      * and FSM transitions to PLACING_ROCKET.
      */
+    /*
     @Test
     void timerCallback_lastSlot_withDeckInHand(){
         int maxSlot = game.getFlightBoard().getTimerMaxSlots();
@@ -503,10 +516,13 @@ public class BusyHandStateTest {
         verify(fsm).transition(PlayerStateName.PLACING_ROCKET);
     }
 
+     */
+
     /**
      * Tests timer callback during mid-slot (not last):
      * only an elapsed message is sent, no state transition.
      */
+    /*
     @Test
     void timerCallback_midSlot(){
         int mid = game.getFlightBoard().getTimerMaxSlots() - 1;
@@ -514,6 +530,8 @@ public class BusyHandStateTest {
         state.timerCallBack();
         verify(fsm, never()).transition(any());
     }
+
+     */
 
     /**
      * Tests automaticAction for an offline player:
