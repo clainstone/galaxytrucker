@@ -1636,6 +1636,11 @@ public class DrawTUI {
     private String printTimerInfo() {
         try {
             StringBuilder output = new StringBuilder();
+
+            if(LocalModel.getInstance().getGame().getIsTrial()) {
+                return "";
+            }
+
             int timerPosition = LocalModel.getInstance().getGame().getGameContextBean().getCurrentTimerPosition();
 
             if (timerPosition > 0) {
