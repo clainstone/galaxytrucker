@@ -6,7 +6,6 @@ import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 
@@ -20,38 +19,19 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
     private boolean choosingRocketPhase;
     private boolean startPhase;
     private int choosingRocketRegisteredPlayers;
+
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public ChoosingRocketTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         choosingRocketPhase = true;
         startPhase = false;
         choosingRocketRegisteredPlayers = 0;
-    }
-
-    /**
-     * if the player's state is Choosing a rocket, it calls {@link #handleChoosingRocketPhase()}, otherwise it sets the StartPhase {@link #handleStartPhase()}.
-     */
-    @Override
-    protected void handle() {
-        if (choosingRocketPhase) handleChoosingRocketPhase();
-        else handleStartPhase();
-    }
-
-    /**
-     * sets the Rocket selection Phase and sends the update message to the players.
-     */
-    @Override
-    public void start() {
-        setSomeoneSaidStart();
-        MessageBean messageBean = new MessageBean();
-        messageBean.setGameContextBean(game.getGameContextBean());
-        registerEvent(LogUtils.get(EventType.PHASE_START, "Rocket selection phase"), messageBean);
-        send(messageBean);
     }
 
     /**
@@ -90,5 +70,27 @@ public class ChoosingRocketTurnHandler extends TurnHandler {
 
         gameContextBean.setSomeoneSaidStart(false);
 
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * if the player's state is Choosing a rocket, it calls {@link #handleChoosingRocketPhase()}, otherwise it sets the StartPhase {@link #handleStartPhase()}.
+     */
+    @Override
+    protected void handle() {
+        if (choosingRocketPhase) handleChoosingRocketPhase();
+        else handleStartPhase();
+    }
+
+    /**
+     * sets the Rocket selection Phase and sends the update message to the players.
+     */
+    @Override
+    public void start() {
+        setSomeoneSaidStart();
+        MessageBean messageBean = new MessageBean();
+        messageBean.setGameContextBean(game.getGameContextBean());
+        registerEvent(LogUtils.get(EventType.PHASE_START, "Rocket selection phase"), messageBean);
+        send(messageBean);
     }
 }

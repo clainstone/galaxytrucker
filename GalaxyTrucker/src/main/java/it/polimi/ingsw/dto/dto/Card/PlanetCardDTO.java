@@ -13,12 +13,11 @@ public class PlanetCardDTO extends AttributeCardsDTO implements Serializable, Cl
     private static final long serialVersionUID = 1L;
     private ArrayList<Planet> planets;
 
-    public PlanetCardDTO() {}
-
-    public void setPlanets(ArrayList<Planet> planets) {
-        this.planets = planets;
+/*================================CONSTRUCTORS AREA==================================*/
+    public PlanetCardDTO() {
     }
 
+/*================================GETTERS AREA==================================*/
     public ArrayList<Planet> getPlanets() {
         return planets;
     }
@@ -26,13 +25,20 @@ public class PlanetCardDTO extends AttributeCardsDTO implements Serializable, Cl
     public int getNumOfPlanets() {
         return planets != null ? planets.size() : 0;
     }
+
+//*================================SETTERS AREA==================================*/
+    public void setPlanets(ArrayList<Planet> planets) {
+        this.planets = planets;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates a PlanetCard instance from this DTO.
      * Populates it and sets the planets configuration.
      *
      * @return a new PlanetCard
      */
-    public Card getEntity(){
+    public Card getEntity() {
         PlanetCard card = new PlanetCard();
         super.populateEntity(card);
         card.setPlanets(this.planets);

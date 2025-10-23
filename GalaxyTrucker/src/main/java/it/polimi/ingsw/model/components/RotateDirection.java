@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 /**
  * Represents the rotation direction of a ship component.
+ *
  * @author Giosia Pacilli
  */
 public enum RotateDirection implements Serializable {

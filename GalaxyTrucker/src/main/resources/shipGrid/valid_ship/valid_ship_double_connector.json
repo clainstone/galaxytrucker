@@ -1,225 +1,553 @@
 [
-  [null, null,
+  [
+    null,
+    null,
     {
-      "name": "CANNON", "id": "C0", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "C0",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     null,
     {
-      "name": "CANNON", "id": "C1", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "C1",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
-    null, null
+    null,
+    null
   ],
-  [null,
+  [
+    null,
     {
-      "name": "CANNON", "id": "DC0", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "DC0",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "STRUCTURAL_MODULE", "id": "S0", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "STRUCTURAL_MODULE",
+      "id": "S0",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "CABIN", "id": "CA0", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CABIN",
+      "id": "CA0",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "CABIN", "id": "CA1", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CABIN",
+      "id": "CA1",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "CANNON", "id": "DC1", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "DC1",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     null
   ],
   [
     {
-      "name": "CANNON", "id": "DC2", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "DC2",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "CABIN", "id": "CA2", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CABIN",
+      "id": "CA2",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "ALIEN_MODULE", "id": "AM0", "loadType": "ALIEN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ALIEN_MODULE",
+      "id": "AM0",
+      "loadType": "ALIEN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "color": "PURPLE"
     },
     {
-      "name": "CABIN", "id": "CA3", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "CABIN",
+      "id": "CA3",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "isStarter": true
     },
     {
-      "name": "ALIEN_MODULE", "id": "AM1", "loadType": "ALIEN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ALIEN_MODULE",
+      "id": "AM1",
+      "loadType": "ALIEN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "color": "BROWN"
     },
     {
-      "name": "CARGO_BAY", "id": "CB0", "loadType": "GOODS", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "CARGO_BAY",
+      "id": "CB0",
+      "loadType": "GOODS",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
     },
     {
-      "name": "CANNON", "id": "C2", "loadType": "CANNON", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "CANNON_HEAD" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CANNON",
+      "id": "C2",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "CANNON_HEAD"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     }
   ],
   [
     {
-      "name": "CARGO_BAY", "id": "CB1", "loadType": "GOODS", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "CARGO_BAY",
+      "id": "CB1",
+      "loadType": "GOODS",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
     },
     {
-      "name": "ALIEN_MODULE", "id": "AM2", "loadType": "ALIEN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ALIEN_MODULE",
+      "id": "AM2",
+      "loadType": "ALIEN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "color": "PURPLE"
     },
     {
-      "name": "CABIN", "id": "CA4", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CABIN",
+      "id": "CA4",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "BATTERY", "id": "B0", "loadType": "BATTERY", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "BATTERY",
+      "id": "B0",
+      "loadType": "BATTERY",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "currentCharge": 2,
       "maxCharge": 2
     },
     {
-      "name": "CABIN", "id": "CA5", "loadType": "HUMAN", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "CABIN",
+      "id": "CA5",
+      "loadType": "HUMAN",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "CARGO_BAY", "id": "CB2", "loadType": "GOODS", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "CARGO_BAY",
+      "id": "CB2",
+      "loadType": "GOODS",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
     },
     {
-      "name": "BATTERY", "id": "B1", "loadType": "BATTERY", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "BATTERY",
+      "id": "B1",
+      "loadType": "BATTERY",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "currentCharge": 2,
       "maxCharge": 2
     }
   ],
   [
     {
-      "name": "ENGINE", "id": "E0", "loadType": "ENGINE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ENGINE",
+      "id": "E0",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "isDouble": false
     },
     {
-      "name": "ENGINE", "id": "DE0", "loadType": "ENGINE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ENGINE",
+      "id": "DE0",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "isDouble": true
     },
     {
-      "name": "STRUCTURAL_MODULE", "id": "S2", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "STRUCTURAL_MODULE",
+      "id": "S2",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     null,
     {
-      "name": "STRUCTURAL_MODULE", "id": "S3", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "name": "STRUCTURAL_MODULE",
+      "id": "S3",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     {
-      "name": "ENGINE", "id": "DE1", "loadType": "ENGINE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ENGINE",
+      "id": "DE1",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "isDouble": true
     },
     {
-      "name": "ENGINE", "id": "E1", "loadType": "ENGINE", "isSoldered": false, "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" },
+      "name": "ENGINE",
+      "id": "E1",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      },
       "isDouble": false
     }
   ]

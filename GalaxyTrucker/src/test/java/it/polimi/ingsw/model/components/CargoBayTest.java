@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verify;
 public class CargoBayTest {
     CargoBay cargoBay;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         cargoBay = new CargoBay();

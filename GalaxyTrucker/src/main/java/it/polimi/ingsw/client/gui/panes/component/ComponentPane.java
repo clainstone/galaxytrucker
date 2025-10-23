@@ -2,8 +2,6 @@ package it.polimi.ingsw.client.gui.panes.component;
 
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.model.components.Coordinates;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import org.apache.logging.log4j.LogManager;
@@ -20,6 +18,7 @@ public class ComponentPane extends StackPane {
     private int y;
     private String id;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ComponentPane(Coordinates coordinates) {
         if (coordinates != null) {
             this.x = coordinates.getX();
@@ -27,8 +26,9 @@ public class ComponentPane extends StackPane {
         }
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void replacePane(String componentId) {
-        this.id=componentId;
+        this.id = componentId;
         Pane pane = ComponentPoolViewModel.getInstance().getViewById(componentId);
         if (pane != null && !this.getChildren().contains(pane)) {
             pane.minWidthProperty().bind(this.widthProperty());
@@ -50,11 +50,6 @@ public class ComponentPane extends StackPane {
         this.getChildren().clear();
     }
 
-
-    public Coordinates getCoordinates() {
-        return new Coordinates(x, y);
-    }
-
     public void showBack() {
         if (!this.getChildren().isEmpty()) {
             ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
@@ -69,30 +64,35 @@ public class ComponentPane extends StackPane {
         }
     }
 
-    public String getComponentId(){
-        return id;
-    }
-
-    public boolean isEmpty(){
-        return this.getChildren().isEmpty();
-    }
-
-    public void setOnMouseClickedItemPanes(Consumer<ShipComponentView> callback){
-        if(!this.getChildren().isEmpty()){
+    public void resetOnMouseClickedItemPanes() {
+        if (!this.getChildren().isEmpty()) {
             ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
-            callback.accept(shipComponentView);
-        }
-    }
-
-    public void resetOnMouseClickedItemPanes(){
-        if(!this.getChildren().isEmpty()){
-            ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
-            for(ItemPane itemPane : shipComponentView.getItemPanes()){
+            for (ItemPane itemPane : shipComponentView.getItemPanes()) {
                 itemPane.setOnMouseClicked(null);
             }
         }
     }
 
+/*================================GETTERS AREA==================================*/
+    public Coordinates getCoordinates() {
+        return new Coordinates(x, y);
+    }
+
+    public String getComponentId() {
+        return id;
+    }
+
+    public boolean isEmpty() {
+        return this.getChildren().isEmpty();
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setOnMouseClickedItemPanes(Consumer<ShipComponentView> callback) {
+        if (!this.getChildren().isEmpty()) {
+            ShipComponentView shipComponentView = (ShipComponentView) this.getChildren().getFirst();
+            callback.accept(shipComponentView);
+        }
+    }
 
 
 }

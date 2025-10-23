@@ -11,10 +11,12 @@ public class BatteryContainerViewModel extends ShipComponentViewModel {
     private final IntegerProperty maxCharge = new SimpleIntegerProperty();
     private final IntegerProperty currentCharge = new SimpleIntegerProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public BatteryContainerViewModel(String imagePath, String id) {
-        super( imagePath, id);
+        super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public IntegerProperty maxChargeProperty() {
         return maxCharge;
     }
@@ -23,6 +25,7 @@ public class BatteryContainerViewModel extends ShipComponentViewModel {
         return currentCharge;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         // Call the superclass's updateFromModel to handle common ShipComponent properties
@@ -35,10 +38,9 @@ public class BatteryContainerViewModel extends ShipComponentViewModel {
     }
 
     @Override
-    public BatteryContainerView getView(){
+    public BatteryContainerView getView() {
         return new BatteryContainerView(this);
     }
-
 
 
 }

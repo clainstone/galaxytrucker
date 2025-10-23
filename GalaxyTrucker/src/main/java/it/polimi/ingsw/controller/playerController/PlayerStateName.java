@@ -1,19 +1,18 @@
 package it.polimi.ingsw.controller.playerController;
 
+import it.polimi.ingsw.client.tui.TUIClientController;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
 import it.polimi.ingsw.controller.playerController.playerstate.building.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.*;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.meteorCard.MeteorActivatingCannonState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.ChoosingPlanetState;
 import it.polimi.ingsw.controller.playerController.playerstate.cards.planetCard.MovingGoodsState;
-import it.polimi.ingsw.controller.playerController.playerstate.cards.RemovingBatteriesState;
-import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.DefeatedState;
+import it.polimi.ingsw.controller.playerController.playerstate.general.EndState;
 import it.polimi.ingsw.controller.playerController.playerstate.general.WaitState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.ChoosingRocketState;
 import it.polimi.ingsw.controller.playerController.playerstate.start.StartState;
 import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.client.tui.TUIClientController;
 
 import java.io.Serializable;
 
@@ -317,7 +316,7 @@ public enum PlayerStateName implements Serializable {
             return "Remove your most valuable goods";
         }
     },
-    REMOVING_BATTERIES{
+    REMOVING_BATTERIES {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new RemovingBatteriesState(game, playerFiniteStateMachine, this);
@@ -328,7 +327,7 @@ public enum PlayerStateName implements Serializable {
             return "Remove necessary batteries";
         }
     },
-    CALCULATING_EXPOSED_CONNECTORS{
+    CALCULATING_EXPOSED_CONNECTORS {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new CalculatingExposedConnectorsState(game, playerFiniteStateMachine, this);
@@ -339,7 +338,7 @@ public enum PlayerStateName implements Serializable {
             return "Calculate exposed connectors";
         }
     },
-    ACCEPTING_REWARD{
+    ACCEPTING_REWARD {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new AcceptingRewardState(game, playerFiniteStateMachine, this);
@@ -350,7 +349,7 @@ public enum PlayerStateName implements Serializable {
             return "Decide if you want to accept the reward";
         }
     },
-    REMOVING_CREW_EPIDEMIC{
+    REMOVING_CREW_EPIDEMIC {
         @Override
         public PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game) {
             return new RemovingCrewEpidemicState(game, playerFiniteStateMachine, this);
@@ -360,10 +359,10 @@ public enum PlayerStateName implements Serializable {
         public String getAction() {
             return "Remove a crew member for every cabin that is connected to another cabin";
         }
-    }
-    ;
+    };
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Creates and returns a specific instance of {@link PlayerState}
      *
@@ -373,6 +372,7 @@ public enum PlayerStateName implements Serializable {
      */
     public abstract PlayerState createState(PlayerFiniteStateMachine playerFiniteStateMachine, Game game);
 
+/*================================GETTERS AREA==================================*/
     /**
      * Provides a textual description or prompt that represents the action
      * associated with a specific player state.

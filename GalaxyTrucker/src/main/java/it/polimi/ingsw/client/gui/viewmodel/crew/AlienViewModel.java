@@ -13,6 +13,7 @@ public class AlienViewModel {
 
     private final StringProperty imagePath = new SimpleStringProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public AlienViewModel(AlienColor alienColor) {
         switch (alienColor) {
             case PURPLE -> {
@@ -24,11 +25,24 @@ public class AlienViewModel {
         }
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty imagePathProperty() {
         return imagePath;
     }
 
+    public static AlienViewModel createAlien(AlienColor alienColor) {
+        switch (alienColor) {
+            case PURPLE -> {
+                return new AlienViewModel(AlienColor.PURPLE);
+            }
+            case BROWN -> {
+                return new AlienViewModel(AlienColor.BROWN);
+            }
+        }
+        return null;
+    }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -40,19 +54,6 @@ public class AlienViewModel {
     @Override
     public int hashCode() {
         return imagePath.get() != null ? imagePath.get().hashCode() : 0;
-    }
-
-
-    public static AlienViewModel createAlien(AlienColor alienColor){
-        switch (alienColor){
-            case PURPLE -> {
-                return new AlienViewModel(AlienColor.PURPLE);
-            }
-            case BROWN -> {
-                return new AlienViewModel(AlienColor.BROWN);
-            }
-        }
-        return null;
     }
 
 }

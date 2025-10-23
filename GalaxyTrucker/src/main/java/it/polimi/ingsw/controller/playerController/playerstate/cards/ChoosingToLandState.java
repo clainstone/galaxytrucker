@@ -1,5 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -7,8 +9,6 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 
 /**
@@ -24,36 +24,24 @@ public class ChoosingToLandState extends PlayerState {
 
     private int crewToBeRemoved;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also sets the number of crewMember to be removed and checks if the player is online.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
      * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
-     *
+     * <p>
      * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
-     *
+     *                                 to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
      */
     public ChoosingToLandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         crewToBeRemoved = getPlayer().getCrewMembersToBeRemoved();
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
-    }
-
-    /**
-     * initializes default PlayerState's Command (connections command and early land command) and the CH command (ChooseToLand Command) is added.
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CHOOSE,
-                "<choose>(yes|no)",
-                "decide to land"), this::chooseToLandCommand);
     }
 
     /**
@@ -76,12 +64,12 @@ public class ChoosingToLandState extends PlayerState {
                 if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_SHIP_CARD_NAME)) {
 
                     if (getPlayer().getShip().getNumOfCrewMembers() >= crewToBeRemoved) {
-                        logger.debug(crewToBeRemoved + " crew members to be removed" );
+                        logger.debug(crewToBeRemoved + " crew members to be removed");
                         //Enough crew members to be removed as a penalty
                         getPlayer().setDecidedToLand(true);
                         registerEvent(LogUtils.get(EventType.DECIDED_TO_LAND, "Abandoned ship"), messageBean);
 
-                        sendMessage(null,true);
+                        sendMessage(null, true);
 
                         //Sets the numbers of crew members to be removed as indicated on the top of the card.
                         getPlayer().setCrewMembersToBeRemoved(game.getAttributeExtractorVisitor().getLostCrewMembers());
@@ -98,7 +86,7 @@ public class ChoosingToLandState extends PlayerState {
 
                     //Required crew members to land on the abandoned station
                     int requiredCrewMembers = game.getAttributeExtractorVisitor().getRequiredCrewMembers();
-                    if(getPlayer().getShip().getNumOfCrewMembers() >= requiredCrewMembers) {
+                    if (getPlayer().getShip().getNumOfCrewMembers() >= requiredCrewMembers) {
 
                         //If the player has enough crew members to land on the station, he can land.
                         getPlayer().setDecidedToLand(true);
@@ -106,10 +94,9 @@ public class ChoosingToLandState extends PlayerState {
                         //Sets goods that can be loaded
                         getPlayer().setGoodsToLoad(game.getAttributeExtractorVisitor().getGoodsList());
                         logger.debug("GOODS TO LOAD : " + game.getAttributeExtractorVisitor().getGoodsList().size());
-                        sendMessage(null,true);
+                        sendMessage(null, true);
                         playerFiniteStateMachine.transition(PlayerStateName.MOVING_GOODS);
-                    }
-                    else{
+                    } else {
 
                         //If the player doesn't have enough crew members to land on the station, he can't land.
                         getPlayer().setDecidedToLand(false);
@@ -131,7 +118,7 @@ public class ChoosingToLandState extends PlayerState {
                 } else if (game.getAttributeExtractorVisitor().getName().equals(ABANDONED_STATION_CARD_NAME)) {
                     registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "Abandoned station"), messageBean);
                 }
-                sendMessage(null,true);
+                sendMessage(null, true);
                 handleTurn();
             } else {
                 sendErrorMessage("Invalid attribute", false);
@@ -139,6 +126,19 @@ public class ChoosingToLandState extends PlayerState {
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             sendErrorMessage("Invalid attribute", false);
         }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes default PlayerState's Command (connections command and early land command) and the CH command (ChooseToLand Command) is added.
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.CHOOSE,
+                "<choose>(yes|no)",
+                "decide to land"), this::chooseToLandCommand);
     }
 
     /**
@@ -159,7 +159,7 @@ public class ChoosingToLandState extends PlayerState {
 
         getPlayer().setDecidedToLand(false);
 
-        sendMessage(null,true);
+        sendMessage(null, true);
         handleTurn();
     }
 

@@ -26,7 +26,7 @@ public class AppConstants {
 
     public static final int ROCKET_POSITION_PANE_SIZE = 20;
 
-    public static final double TRANSLATE_TRANSITION_DURATION =300;
+    public static final double TRANSLATE_TRANSITION_DURATION = 300;
 
 
     public static final int TRIAL_BOARD_WIDTH = 985;
@@ -42,9 +42,7 @@ public class AppConstants {
     public static final int LEVEL_TWO_SHIPGRID_HEIGHT = 679;
 
 
-
     public static final String BACKGROUND_PATH = "graphic/background/background.jpg";
-
 
 
 }

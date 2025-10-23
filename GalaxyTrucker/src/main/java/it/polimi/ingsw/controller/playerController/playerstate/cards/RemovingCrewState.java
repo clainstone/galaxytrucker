@@ -1,5 +1,7 @@
 package it.polimi.ingsw.controller.playerController.playerstate.cards;
 
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -12,8 +14,6 @@ import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandName;
 
 import java.util.ArrayList;
 
@@ -24,28 +24,18 @@ import java.util.ArrayList;
  * that the correct number of removals is executed.
  */
 public class RemovingCrewState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     *
      */
     public RemovingCrewState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         logger.info(getPlayer().getCrewMembersToBeRemoved() + "INFOOOOOOO");
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
-    }
-
-    /**
-     * initializes PlayerState's default commands, it also adds the RM command (remove CrewMemberCommand)
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove crew member"), this::removeCrewMemberCommand);
     }
 
     /**
@@ -72,13 +62,13 @@ public class RemovingCrewState extends PlayerState {
             messageBean.setPlayer(getPlayer());
             registerEvent(LogUtils.get(EventType.REMOVE_CREW_MEMBER, xExt, yExt), messageBean);
             if (getPlayer().getCrewMembersToBeRemoved() == 0) {
-                sendMessage(null,true);
+                sendMessage(null, true);
                 handleTurn();
             } else if (getPlayer().getCrewMembersToBeRemoved() < 0) {
                 logger.error("Crew members cannot be negative");
                 throw new RuntimeException("Crew members cannot be negative");
             } else {
-                sendMessage(null,false);
+                sendMessage(null, false);
             }
         } catch (InvalidIndexException | EmptyCoordinatesException | NotFoundException e) {
             game.setPlayer(memento);
@@ -88,6 +78,17 @@ public class RemovingCrewState extends PlayerState {
             sendErrorMessage("Invalid attributes", false);
         }
 
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes PlayerState's default commands, it also adds the RM command (remove CrewMemberCommand)
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove crew member"), this::removeCrewMemberCommand);
     }
 
     /**
@@ -103,7 +104,7 @@ public class RemovingCrewState extends PlayerState {
         }
         messageBean.setPlayer(getPlayer());
         registerEvent(LogUtils.get(EventType.STOP, "removing crew members"), messageBean);
-        sendMessage(null,true);
+        sendMessage(null, true);
         handleTurn();
     }
 }

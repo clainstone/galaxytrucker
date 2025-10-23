@@ -1,13 +1,11 @@
 package it.polimi.ingsw.utils;
 
-import java.io.Serializable;
-
 /**
  * Enumeration of event types used for logging game events.
  * These events represent various game state transitions and player actions
  * that need to be logged during gameplay.
  */
-public enum EventType  {
+public enum EventType {
     GENERIC,
     RECEIVING_TURN_TO,
     DECIDED_TO_LAND,

@@ -1,12 +1,8 @@
 package it.polimi.ingsw.client.gui.panes.crew;
 
-import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.viewmodel.crew.HumanViewModel;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.Dragboard;
-import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 
 public class HumanView extends Pane {
@@ -14,6 +10,7 @@ public class HumanView extends Pane {
     private HumanViewModel model;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public HumanView() {
         model = new HumanViewModel();
         Image image = new Image(model.imagePathProperty().get());
@@ -28,15 +25,17 @@ public class HumanView extends Pane {
 
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static HumanView createHumanView() {
         return new HumanView();
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object obj){
-        if(obj == null) return false;
-        if(obj == this) return true;
-        if(obj.getClass() != HumanView.class) return false;
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+        if (obj == this) return true;
+        if (obj.getClass() != HumanView.class) return false;
         HumanView other = (HumanView) obj;
         return this.model.equals(other.model);
     }

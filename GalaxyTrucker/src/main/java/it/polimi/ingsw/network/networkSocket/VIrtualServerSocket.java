@@ -6,11 +6,13 @@ import java.io.IOException;
 import java.util.HashMap;
 
 public interface VIrtualServerSocket {
+/*================================PUBBLIC METHODS AREA==================================*/
     void execute(InputCommand command);
 
     void connect(InputCommand command, SocketClientHandler client) throws IOException;
 
-    HashMap<String, SocketClientHandler> getPlayers_map();
-
     void setPlayersMap(String nickname, SocketClientHandler socketClientHandler);
+
+/*================================GETTERS AREA==================================*/
+    HashMap<String, SocketClientHandler> getPlayers_map();
 }

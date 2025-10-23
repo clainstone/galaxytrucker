@@ -16,47 +16,33 @@ import java.util.ArrayList;
 public class PenaltyDTO implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+    private static final Logger logger = LogManager.getLogger(PenaltyDTO.class);
     private PenaltyType type;
     private Integer lostItems;
     private Integer numOfShots;
     private ArrayList<CannonFire> shotsList;
 
-    private static final Logger logger = LogManager.getLogger(PenaltyDTO.class);
-
+/*================================CONSTRUCTORS AREA==================================*/
     public PenaltyDTO() {
     }
 
+/*================================GETTERS AREA==================================*/
     public PenaltyType getType() {
         return type;
-    }
-
-    public void setType(PenaltyType type) {
-        this.type = type;
     }
 
     public Integer getLostItems() {
         return lostItems;
     }
 
-    public void setLostItems(Integer lostItems) {
-        this.lostItems = lostItems;
-    }
-
     public Integer getNumOfShots() {
         return numOfShots;
-    }
-
-    public void setNumOfShots(Integer numOfShots) {
-        this.numOfShots = numOfShots;
     }
 
     public ArrayList<CannonFire> getShotsList() {
         return shotsList;
     }
 
-    public void setShotsList(ArrayList<CannonFire> shotsList) {
-        this.shotsList = shotsList;
-    }
     /**
      * Creates a Penalty instance from this DTO.
      * Sets penalty type, lost items, number of shots, and shots list.
@@ -72,15 +58,33 @@ public class PenaltyDTO implements Serializable, Cloneable {
         return penalty;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setType(PenaltyType type) {
+        this.type = type;
+    }
+
+    public void setLostItems(Integer lostItems) {
+        this.lostItems = lostItems;
+    }
+
+    public void setNumOfShots(Integer numOfShots) {
+        this.numOfShots = numOfShots;
+    }
+
+    public void setShotsList(ArrayList<CannonFire> shotsList) {
+        this.shotsList = shotsList;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     public PenaltyDTO clone() {
-        try{
-        PenaltyDTO penaltyDTO = (PenaltyDTO) super.clone();
-        penaltyDTO.type = this.type;
-        penaltyDTO.lostItems = this.lostItems;
-        penaltyDTO.numOfShots = this.numOfShots;
-        if (this.shotsList != null) penaltyDTO.shotsList = new ArrayList<>(this.shotsList);
-        return penaltyDTO;
-    }catch (CloneNotSupportedException e){
+        try {
+            PenaltyDTO penaltyDTO = (PenaltyDTO) super.clone();
+            penaltyDTO.type = this.type;
+            penaltyDTO.lostItems = this.lostItems;
+            penaltyDTO.numOfShots = this.numOfShots;
+            if (this.shotsList != null) penaltyDTO.shotsList = new ArrayList<>(this.shotsList);
+            return penaltyDTO;
+        } catch (CloneNotSupportedException e) {
             logger.error("Error cloning PenaltyDTO: " + e.getMessage());
             throw new RuntimeException();
         }

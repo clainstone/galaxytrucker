@@ -40,11 +40,12 @@ public class SocketServer implements VIrtualServerSocket {
     private HashMap<String, SocketClientHandler> Map_of_clients_handler;
     private boolean CouldBeforlanded = false;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * the SocketServer constructor creates the ServerSocket, the PlayersMap and the nick_of_Players in the game
      *
-     * @param server       it's the main server, it has all the common commands shared between RMI and Socket.
-     * @param port         the port used to communicate with the server.
+     * @param server it's the main server, it has all the common commands shared between RMI and Socket.
+     * @param port   the port used to communicate with the server.
      * @throws IOException
      */
     public SocketServer(Server server, int port) throws IOException {
@@ -54,6 +55,7 @@ public class SocketServer implements VIrtualServerSocket {
         this.listenSocket = new ServerSocket(port);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * the run method is a method called inside the SOCKET setup and it creates the Reader and the Writer Stream of the server and the SocketClientHandler each time
      * a client Socket tries to connect with the server
@@ -131,46 +133,6 @@ public class SocketServer implements VIrtualServerSocket {
     }
 
     /**
-     * the connect method is executed when the Client command is CONN and creates a new thread that makes the command processed by the server only if the nickname has never been inserted before
-     *
-     * @param command
-     * @throws IOException
-     */
-    @Override
-    public void connect(InputCommand command, SocketClientHandler client) throws IOException {
-        this.CouldBeforlanded = false;
-        String sender = command.getSender();
-        boolean nicknameExists = server.lookUpForName(sender);
-
-        if (nicknameExists) {
-            String prompt = "Nickname already taken";
-            handleInvalidName(command, client, prompt);
-            return;
-        }
-        synchronized (lock) {
-            if (players_map.containsKey(sender)) {
-                nicknameExists = true;
-            } else {
-                players_map.put(sender, client);
-                //Assign an executor to this player
-                executorsMap.put(sender, Executors.newSingleThreadExecutor());
-                ExecutorService myExecutor = executorsMap.get(sender);
-                myExecutor.execute(() -> {
-                    try {
-                        server.executeCommand(command);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-            }
-        }
-        if (nicknameExists) {
-            String prompt = "Nickname already taken";
-            handleInvalidName(command, client, prompt);
-        }
-    }
-
-    /**
      * this method is called when the client sends the DIS command, and it removes the nickname associated with the command just sent
      *
      * @param command
@@ -200,47 +162,6 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
-    public HashMap<String, SocketClientHandler> getPlayers_map() {
-        return players_map;
-    }
-
-    /**
-     * setter method for the PlayerMap, it is executed inside the handler when the player sends the CONN command and it updates the players_map with the Client's nickname and the handler associated
-     *
-     * @param nickname
-     * @param socketClientHandler
-     */
-    @Override
-    public void setPlayersMap(String nickname, SocketClientHandler socketClientHandler) {
-        players_map.put(nickname, socketClientHandler);
-    }
-
-    /**
-     * this method handles the case where a player tries to connect with a nickname already used and present in a game.
-     *
-     * @param inputCommand command sent by the player
-     * @param client    client's handler to be notified with the message
-     * @param prompt    the invalid nickname message
-     */
-    private void handleInvalidName(InputCommand inputCommand, SocketClientHandler client, String prompt) {
-        String nickname = inputCommand.getSender();
-        MessageBean messageBean = new MessageBean(nickname);
-        messageBean.setMessageId(inputCommand.getMessageId());
-        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-        messageBean.setPrompt(prompt);
-
-        //Sets the state on the client.
-        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
-        try {
-            client.updateViewModel(messageBean);
-            logger.debug(nickname + " is an invalid nickname");
-        } catch (RemoteException e) {
-            logger.debug("A player chosen an invalid nickname, then crashed");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     /**
      * this method searchs for a nickname inside the PlayersMap, if found it returns true, false otherwise
      *
@@ -261,7 +182,7 @@ public class SocketServer implements VIrtualServerSocket {
      * @param messageBean the message to be sent
      */
     public void sendUpdate(MessageBean messageBean) {
-        if(messageBean.getPoison()!= null && messageBean.getPoison()){
+        if (messageBean.getPoison() != null && messageBean.getPoison()) {
             this.CouldBeforlanded = true;
         }
         // Check if the message is a poison pill or a disconnect instruction.
@@ -316,8 +237,90 @@ public class SocketServer implements VIrtualServerSocket {
         }
     }
 
+    /**
+     * this method handles the case where a player tries to connect with a nickname already used and present in a game.
+     *
+     * @param inputCommand command sent by the player
+     * @param client       client's handler to be notified with the message
+     * @param prompt       the invalid nickname message
+     */
+    private void handleInvalidName(InputCommand inputCommand, SocketClientHandler client, String prompt) {
+        String nickname = inputCommand.getSender();
+        MessageBean messageBean = new MessageBean(nickname);
+        messageBean.setMessageId(inputCommand.getMessageId());
+        messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+        messageBean.setPrompt(prompt);
+
+        //Sets the state on the client.
+        messageBean.setPlayerStateName(PlayerStateName.CHOOSE_NICKNAME);
+        try {
+            client.updateViewModel(messageBean);
+            logger.debug(nickname + " is an invalid nickname");
+        } catch (RemoteException e) {
+            logger.debug("A player chosen an invalid nickname, then crashed");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private SocketClientHandler findVirtualViewForReceiver(String receiver) {
         return players_map.getOrDefault(receiver, null);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * the connect method is executed when the Client command is CONN and creates a new thread that makes the command processed by the server only if the nickname has never been inserted before
+     *
+     * @param command
+     * @throws IOException
+     */
+    @Override
+    public void connect(InputCommand command, SocketClientHandler client) throws IOException {
+        this.CouldBeforlanded = false;
+        String sender = command.getSender();
+        boolean nicknameExists = server.lookUpForName(sender);
+
+        if (nicknameExists) {
+            String prompt = "Nickname already taken";
+            handleInvalidName(command, client, prompt);
+            return;
+        }
+        synchronized (lock) {
+            if (players_map.containsKey(sender)) {
+                nicknameExists = true;
+            } else {
+                players_map.put(sender, client);
+                //Assign an executor to this player
+                executorsMap.put(sender, Executors.newSingleThreadExecutor());
+                ExecutorService myExecutor = executorsMap.get(sender);
+                myExecutor.execute(() -> {
+                    try {
+                        server.executeCommand(command);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+            }
+        }
+        if (nicknameExists) {
+            String prompt = "Nickname already taken";
+            handleInvalidName(command, client, prompt);
+        }
+    }
+
+    public HashMap<String, SocketClientHandler> getPlayers_map() {
+        return players_map;
+    }
+
+    /**
+     * setter method for the PlayerMap, it is executed inside the handler when the player sends the CONN command and it updates the players_map with the Client's nickname and the handler associated
+     *
+     * @param nickname
+     * @param socketClientHandler
+     */
+    @Override
+    public void setPlayersMap(String nickname, SocketClientHandler socketClientHandler) {
+        players_map.put(nickname, socketClientHandler);
     }
 
     @Override

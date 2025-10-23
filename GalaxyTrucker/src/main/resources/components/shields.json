@@ -1,11 +1,186 @@
 [
-  {"name":"SHIELD","id": "149","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SMOOTH"},"east": {"type" :  "SINGLE_CONNECTOR"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "SINGLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "150","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SINGLE_CONNECTOR"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "SINGLE_CONNECTOR"},"west": {"type" :  "SINGLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "151","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "DOUBLE_CONNECTOR"},"east": {"type" :  "SINGLE_CONNECTOR"},"south": {"type" :  "DOUBLE_CONNECTOR"},"west": {"type" :  "SINGLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "152","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SMOOTH"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "DOUBLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "153","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SMOOTH"},"east": {"type" :  "DOUBLE_CONNECTOR"},"south": {"type" :  "DOUBLE_CONNECTOR"},"west": {"type" :  "DOUBLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "154","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SINGLE_CONNECTOR"},"east": {"type" :  "DOUBLE_CONNECTOR"},"south": {"type" :  "SINGLE_CONNECTOR"},"west": {"type" :  "DOUBLE_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "155","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SMOOTH"},"east": {"type" :  "SMOOTH"},"south": {"type" :  "SINGLE_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]},
-  {"name":"SHIELD","id": "156","loadType": "SHIELD", "isSoldered": "false", "canBePutBack": "true","north": {"type" :  "SMOOTH"},"east": {"type" :  "DOUBLE_CONNECTOR"},"south": {"type" :  "DOUBLE_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "protectedDirections" :  ["TOP", "RIGHT"]}
-
+  {
+    "name": "SHIELD",
+    "id": "149",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SMOOTH"
+    },
+    "east": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "150",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "east": {
+      "type": "SMOOTH"
+    },
+    "south": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "west": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "151",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "east": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "south": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "west": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "152",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SMOOTH"
+    },
+    "east": {
+      "type": "SMOOTH"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "153",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SMOOTH"
+    },
+    "east": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "south": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "west": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "154",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "east": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "south": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "west": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "155",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SMOOTH"
+    },
+    "east": {
+      "type": "SMOOTH"
+    },
+    "south": {
+      "type": "SINGLE_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  },
+  {
+    "name": "SHIELD",
+    "id": "156",
+    "loadType": "SHIELD",
+    "isSoldered": "false",
+    "canBePutBack": "true",
+    "north": {
+      "type": "SMOOTH"
+    },
+    "east": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "south": {
+      "type": "DOUBLE_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "protectedDirections": [
+      "TOP",
+      "RIGHT"
+    ]
+  }
 ]

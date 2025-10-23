@@ -4,16 +4,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
+import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.*;
-import it.polimi.ingsw.messages.InputCommand;
-import it.polimi.ingsw.client.CommandName;
-import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.network.Server;
 import it.polimi.ingsw.utils.EventRegistry;
 
@@ -22,11 +22,12 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
 
 
 public class TestUtils {
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Load a JSON Ship
      */

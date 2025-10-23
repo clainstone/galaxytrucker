@@ -13,7 +13,7 @@ import org.apache.logging.log4j.Logger;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ComponentPoolViewModel  {
+public class ComponentPoolViewModel {
     private static final Logger logger = LogManager.getLogger(ComponentPoolViewModel.class);
     private static ComponentPoolViewModel instance;
 
@@ -23,10 +23,12 @@ public class ComponentPoolViewModel  {
     private final HashMap<String, ShipComponent> cachedShipComponents = new HashMap<>();
 
 
-    private ComponentPoolViewModel(){
+/*================================CONSTRUCTORS AREA==================================*/
+    private ComponentPoolViewModel() {
         initializeMappings();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public ListProperty<ShipComponentViewModel> coveredTilesProperty() {
         return coveredTiles;
     }
@@ -35,17 +37,9 @@ public class ComponentPoolViewModel  {
         return uncoveredTiles;
     }
 
-
-    public static ComponentPoolViewModel getInstance(){
-        if(instance==null){
-            instance = new ComponentPoolViewModel();
-        }
-        return instance;
-    }
-
-    public ShipComponentView getViewById(String id){
+    public ShipComponentView getViewById(String id) {
         ShipComponentViewModel vm = getViewModel(id);
-        if(vm!=null){
+        if (vm != null) {
             return vm.getView();
         }
         return null;
@@ -65,49 +59,23 @@ public class ComponentPoolViewModel  {
 
     }
 
-    public void reset(){
+    public void reset() {
         componentViewModelRegistry.clear();
         coveredTiles.clear();
         uncoveredTiles.clear();
-        instance=null;
+        instance = null;
     }
-
-    /**
-     * Helper method to update an observable list of ShipComponentViewModels based on a list of ShipComponent models.
-     * It reuses existing ViewModels or creates new ones as needed.
-     *
-     * @param observableList The target observable list of ViewModels to update.
-     * @param modelList      The source list of ShipComponent models.
-     */
-    private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, Iterable<ShipComponent> modelList) {
-
-        // Create a temporary list to hold the ViewModels that should be in the observableList
-        ObservableList<ShipComponentViewModel> newViewModels = FXCollections.observableArrayList();
-
-        // Populate the temporary list with up-to-date ViewModels
-        if (modelList != null) {
-            for (ShipComponent model : modelList) {
-                if (model.getId() != null) { // Ensure the model has an ID for proper lookup
-                    ShipComponentViewModel vm = getViewModel(model);
-                    newViewModels.add(vm);
-                }
-            }
-        }
-        //Updates the observable list with the new client models.
-        observableList.setAll(newViewModels);
-    }
-
 
     /**
      * Retrieves an existing ShipComponentViewModel from the registry.
-
+     *
      * @param model The ShipComponent model for which to get or create a LocalModel.
      * @return The corresponding ShipComponentViewModel instance updated with the model's properties.
      */
     public ShipComponentViewModel getViewModel(ShipComponent model) {
         String id = model.getId();
         ShipComponent shipComponent = cachedShipComponents.get(id);
-        if(shipComponent!=null){
+        if (shipComponent != null) {
             cachedShipComponents.remove(id);
             componentViewModelRegistry.get(id).updateFromModel(shipComponent);
         }
@@ -123,15 +91,6 @@ public class ComponentPoolViewModel  {
          */
     }
 
-    private ShipComponentViewModel getViewModel(String id){
-        ShipComponent shipComponent = cachedShipComponents.get(id);
-        if(shipComponent!=null){
-            cachedShipComponents.remove(id);
-            componentViewModelRegistry.get(id).updateFromModel(shipComponent);
-        }
-        return componentViewModelRegistry.get(id);
-    }
-
     /**
      * Updates the cached ship components with the provided ShipComponent.
      * If the specified component is not null, it is added to the cache
@@ -140,11 +99,11 @@ public class ComponentPoolViewModel  {
      * @param component The ShipComponent to be updated and cached. If null,
      *                  no action is taken.
      */
-    public void addToCache(ShipComponent component){
-       if(component!=null){
-           cachedShipComponents.put(component.getId(), component);
-           //componentViewModelRegistry.get(component.getId()).updateFromModel(component);
-       }
+    public void addToCache(ShipComponent component) {
+        if (component != null) {
+            cachedShipComponents.put(component.getId(), component);
+            //componentViewModelRegistry.get(component.getId()).updateFromModel(component);
+        }
     }
 
     /**
@@ -219,5 +178,47 @@ public class ComponentPoolViewModel  {
 
         }
 
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static ComponentPoolViewModel getInstance() {
+        if (instance == null) {
+            instance = new ComponentPoolViewModel();
+        }
+        return instance;
+    }
+
+    /**
+     * Helper method to update an observable list of ShipComponentViewModels based on a list of ShipComponent models.
+     * It reuses existing ViewModels or creates new ones as needed.
+     *
+     * @param observableList The target observable list of ViewModels to update.
+     * @param modelList      The source list of ShipComponent models.
+     */
+    private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, Iterable<ShipComponent> modelList) {
+
+        // Create a temporary list to hold the ViewModels that should be in the observableList
+        ObservableList<ShipComponentViewModel> newViewModels = FXCollections.observableArrayList();
+
+        // Populate the temporary list with up-to-date ViewModels
+        if (modelList != null) {
+            for (ShipComponent model : modelList) {
+                if (model.getId() != null) { // Ensure the model has an ID for proper lookup
+                    ShipComponentViewModel vm = getViewModel(model);
+                    newViewModels.add(vm);
+                }
+            }
+        }
+        //Updates the observable list with the new client models.
+        observableList.setAll(newViewModels);
+    }
+
+    private ShipComponentViewModel getViewModel(String id) {
+        ShipComponent shipComponent = cachedShipComponents.get(id);
+        if (shipComponent != null) {
+            cachedShipComponents.remove(id);
+            componentViewModelRegistry.get(id).updateFromModel(shipComponent);
+        }
+        return componentViewModelRegistry.get(id);
     }
 }

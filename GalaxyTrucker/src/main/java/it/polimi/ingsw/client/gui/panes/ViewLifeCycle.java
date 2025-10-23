@@ -7,20 +7,21 @@ package it.polimi.ingsw.client.gui.panes;
  */
 public interface ViewLifeCycle {
 
-   /**
-    * Releases all resources and listeners associated with this object in order
-    * to clean up and free memory.
-    */
-   public void dispose();
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Releases all resources and listeners associated with this object in order
+     * to clean up and free memory.
+     */
+    public void dispose();
 
-   /**
-    * Establishes bindings between view properties and underlying data models.
-    */
-   public void setupBindings();
+    /**
+     * Establishes bindings between view properties and underlying data models.
+     */
+    public void setupBindings();
 
-   /**
-    * Performs the initialization of this object by setting up internal state
-    * or properties required for its operation.
-    */
-   public void initialize();
+    /**
+     * Performs the initialization of this object by setting up internal state
+     * or properties required for its operation.
+     */
+    public void initialize();
 }

@@ -9,12 +9,13 @@ import javafx.scene.layout.StackPane;
 public class ItemPane extends StackPane {
 
     private final double ITEM_SCALING = 0.5;
+    private final ImageView imageView = new ImageView();
     private int rawIndex;
     private int columnIndex;
     private int index;
-    private final ImageView imageView = new ImageView();
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ItemPane(int rawIndex, int columnIndex, int index) {
         this.rawIndex = rawIndex;
         this.columnIndex = columnIndex;
@@ -26,11 +27,12 @@ public class ItemPane extends StackPane {
         setImageView();
     }
 
-    public ItemPane(int index){
+    public ItemPane(int index) {
         this.index = index;
         setImageView();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void replacePane(ItemPaneType itemPaneType) {
         imageView.setVisible(true);
         imageView.setImage(ImageRegistry.getInstance().getImage(itemPaneType));
@@ -41,27 +43,28 @@ public class ItemPane extends StackPane {
         imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(goods)));
     }
 
-    public void replacePane(RocketColor rocketColor){
+    public void replacePane(RocketColor rocketColor) {
         imageView.setVisible(true);
         imageView.setImage(ImageRegistry.getInstance().getImage(getItemPaneType(rocketColor)));
     }
-
-    public void setImageViewDimension(double scaling){
-        imageView.fitWidthProperty().bind(this.widthProperty().multiply(scaling));
-        imageView.fitHeightProperty().bind(this.heightProperty().multiply(scaling));
-    }
-
 
     public void clear() {
         hideAll();
     }
 
+/*================================GETTERS AREA==================================*/
     public boolean isEmpty() {
         return this.getChildren().isEmpty();
     }
 
     public int getIndex() {
         return this.index;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setImageViewDimension(double scaling) {
+        imageView.fitWidthProperty().bind(this.widthProperty().multiply(scaling));
+        imageView.fitHeightProperty().bind(this.heightProperty().multiply(scaling));
     }
 
     public void setIndex(int index) {
@@ -87,7 +90,7 @@ public class ItemPane extends StackPane {
         }
     }
 
-    private ItemPaneType getItemPaneType(RocketColor rocketColor){
+    private ItemPaneType getItemPaneType(RocketColor rocketColor) {
         switch (rocketColor) {
             case RED:
                 return ItemPaneType.RED_ROCKET;

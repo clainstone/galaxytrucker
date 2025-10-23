@@ -9,8 +9,12 @@ import it.polimi.ingsw.controller.playerController.PlayerStateName;
  */
 public interface ClientController {
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void notifyError(String text);
+
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger);
+
+/*================================GETTERS AREA==================================*/
     public String getNickname();
 
 }

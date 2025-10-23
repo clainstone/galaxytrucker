@@ -20,11 +20,12 @@ public class PlanetCardTurnHandler extends TurnHandler {
     private int playerThatChosenPlanet;
     private PlanetCardTurnPhase currentPhase;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor and also sets the currentPhase and Attributes.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public PlanetCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -33,41 +34,6 @@ public class PlanetCardTurnHandler extends TurnHandler {
 
         registeredPlayers = 0;
         playerThatChosenPlanet = 0;
-    }
-
-    /**
-     * it looks at the card's current phase, if it's {@link PlanetCardTurnPhase#CHOOSING_PLANET} it executes the {@link #handleChoosingPlanetPhase()},
-     * if it's the {@link PlanetCardTurnPhase#MOVING_GOODS} phase it executes the {@link #handleMovingGoodsPhase()}.
-     *
-     */
-    @Override
-    protected void handle() {
-        switch (currentPhase) {
-            case CHOOSING_PLANET -> handleChoosingPlanetPhase();
-            case MOVING_GOODS -> handleMovingGoodsPhase();
-        }
-    }
-
-    /**
-     * cleans up the planet for each player then sets the {@link PlayerStateName#CHOOSING_PLANET}.
-     */
-    @Override
-    public void start() {
-
-        //Cleans planet-related information for all active players in the game.
-        cleanupPlanetInfos();
-
-        //Gets the first player in flight order and sets it as the current player.
-        String firstPlayerNick = getFirstPlayer();
-        currentPlayerName = firstPlayerNick;
-        Player player = game.getPlayerByNickname(firstPlayerNick);
-
-        MessageBean messageBean = new MessageBean();
-        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose a planet"), messageBean, player.getNickname());
-        messageBean.setGameContextBean(game.getGameContextBean());
-        send(messageBean);
-
-        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.CHOOSING_PLANET);
     }
 
     /**
@@ -192,6 +158,41 @@ public class PlanetCardTurnHandler extends TurnHandler {
 
             coreFunction();
         }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * it looks at the card's current phase, if it's {@link PlanetCardTurnPhase#CHOOSING_PLANET} it executes the {@link #handleChoosingPlanetPhase()},
+     * if it's the {@link PlanetCardTurnPhase#MOVING_GOODS} phase it executes the {@link #handleMovingGoodsPhase()}.
+     */
+    @Override
+    protected void handle() {
+        switch (currentPhase) {
+            case CHOOSING_PLANET -> handleChoosingPlanetPhase();
+            case MOVING_GOODS -> handleMovingGoodsPhase();
+        }
+    }
+
+    /**
+     * cleans up the planet for each player then sets the {@link PlayerStateName#CHOOSING_PLANET}.
+     */
+    @Override
+    public void start() {
+
+        //Cleans planet-related information for all active players in the game.
+        cleanupPlanetInfos();
+
+        //Gets the first player in flight order and sets it as the current player.
+        String firstPlayerNick = getFirstPlayer();
+        currentPlayerName = firstPlayerNick;
+        Player player = game.getPlayerByNickname(firstPlayerNick);
+
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "choose a planet"), messageBean, player.getNickname());
+        messageBean.setGameContextBean(game.getGameContextBean());
+        send(messageBean);
+
+        gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.CHOOSING_PLANET);
     }
 
     /**

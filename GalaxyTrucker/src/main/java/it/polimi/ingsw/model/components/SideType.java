@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 /**
  * Enum for the type of the side.
+ *
  * @author Giosia Pacilli
  */
 public enum SideType implements Serializable {

@@ -15,6 +15,17 @@ import static org.mockito.Mockito.verify;
 public class BatteryTest {
     Battery battery;
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Test fillToMaxCharge.
+     */
+    @Test
+    public void resetCharge() {
+        battery.reset();
+        assertFalse(battery.hasCharge());
+        assertEquals(0, battery.getCurrentCharge());
+    }
+
     @BeforeEach
     void setUp() {
         battery = new Battery(new Side(), new Side(), new Side(), new Side(), 2);
@@ -44,16 +55,6 @@ public class BatteryTest {
         battery.fillToMaxCharge();
         assertTrue(battery.hasCharge());
         assertTrue(battery.isFull());
-    }
-
-    /**
-     * Test fillToMaxCharge.
-     */
-    @Test
-    public void resetCharge() {
-        battery.reset();
-        assertFalse(battery.hasCharge());
-        assertEquals(0, battery.getCurrentCharge());
     }
 
     /**

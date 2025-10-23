@@ -17,17 +17,7 @@ import java.util.ArrayList;
  */
 public class PrintVisitor {
 
-    /**
-     * The <code>ArrayList</code> containing the information about the card or component visited.
-     */
-    private ArrayList<String> attributes;
-
-    /**
-     * The <code>StringBuilder</code> used during the visits.
-     */
-    private StringBuilder attributesBuilder;
     private final ArrayList<String> PLANETS;
-
     //ANSI colors area
     private final String RED = "\u001B[31m";
     private final String GREEN = "\u001B[32m";
@@ -51,7 +41,16 @@ public class PrintVisitor {
     private final String BIG_METEOR = " M";
     private final String ALIEN = " A";
     private final String ASTRONAUT = " H";
+    /**
+     * The <code>ArrayList</code> containing the information about the card or component visited.
+     */
+    private ArrayList<String> attributes;
+    /**
+     * The <code>StringBuilder</code> used during the visits.
+     */
+    private StringBuilder attributesBuilder;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      */
@@ -65,6 +64,7 @@ public class PrintVisitor {
         PLANETS.add(PLANET4);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Visits the provided {@link AbandonedShipCard}.
      * Fills the {@link #attributes} with already formatted strings containing
@@ -1057,6 +1057,7 @@ public class PrintVisitor {
         attributesBuilder.setLength(0);
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Returns the information about the <code>Class</code> visited.
      *

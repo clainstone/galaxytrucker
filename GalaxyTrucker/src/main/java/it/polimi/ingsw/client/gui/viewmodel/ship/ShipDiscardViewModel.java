@@ -1,16 +1,11 @@
 package it.polimi.ingsw.client.gui.viewmodel.ship;
 
-import it.polimi.ingsw.model.Ship.ShipDiscard;
-import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.ListProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleListProperty;
+import it.polimi.ingsw.model.Ship.ShipDiscard;
+import it.polimi.ingsw.model.components.ShipComponent;
+import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -21,9 +16,11 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
     private final BooleanProperty isFull = new SimpleBooleanProperty();
     private final BooleanProperty isEmpty = new SimpleBooleanProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ShipDiscardViewModel() {
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public ListProperty<ShipComponentViewModel> componentsProperty() {
         return components;
     }
@@ -40,18 +37,10 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
         return isEmpty;
     }
 
-    @Override
-    public void updateFromModel(ShipDiscard model) {
-        this.numOfComponents.set(model.getNumOfComponents());
-        this.isFull.set(model.isFull());
-        this.isEmpty.set(model.isEmpty());
-
-        // Update the observable list of ShipComponentViewModels
-        updateObservableList(this.components, model.getComponents());
-    }
-
-    public void updateTilesRegistry(ShipDiscard shipDiscard){
-        shipDiscard.getComponents().forEach(component -> {ComponentPoolViewModel.getInstance().addToCache(component);});
+    public void updateTilesRegistry(ShipDiscard shipDiscard) {
+        shipDiscard.getComponents().forEach(component -> {
+            ComponentPoolViewModel.getInstance().addToCache(component);
+        });
     }
 
     /**
@@ -73,6 +62,17 @@ public class ShipDiscardViewModel implements ViewModelUpdatableFromPOJO<ShipDisc
             }
         }
         observableList.setAll(newViewModels);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public void updateFromModel(ShipDiscard model) {
+        this.numOfComponents.set(model.getNumOfComponents());
+        this.isFull.set(model.isFull());
+        this.isEmpty.set(model.isEmpty());
+
+        // Update the observable list of ShipComponentViewModels
+        updateObservableList(this.components, model.getComponents());
     }
 
 }

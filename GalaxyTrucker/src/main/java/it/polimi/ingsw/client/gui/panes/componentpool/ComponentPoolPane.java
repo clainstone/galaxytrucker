@@ -4,8 +4,8 @@ import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
 import it.polimi.ingsw.client.gui.GUIClientController;
-import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ComponentPane;
 import it.polimi.ingsw.client.gui.request.Request;
@@ -50,6 +50,7 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
     private TriConsumer<MouseEvent, ComponentPane, ShipComponentViewModel> onClickCallbackShipDiscard;
     private HeapPaneType heapPaneType;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ComponentPoolPane(HeapPaneType heapPaneType) {
         if (heapPaneType == null) throw new IllegalArgumentException("HeapPaneType cannot be null");
         this.heapPaneType = heapPaneType;
@@ -71,7 +72,53 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
         setupBindings();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void removeClickActions() {
+        for (ComponentPane componentPane : components.values()) {
+            componentPane.setOnMouseClicked(null);
+            componentPane.setMouseTransparent(true);
+        }
+    }
 
+    private void initializeSingleComponent(ShipComponentViewModel shipComponent) {
+        Random random = new Random();
+        double randomX = random.nextDouble(1);
+        double randomY = random.nextDouble(1);
+        int randomAngle = random.nextInt(360);
+        ComponentPane componentPane = new ComponentPane(null);
+        if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
+            componentPane.setOnMouseClicked((e) -> onClickCallbackComponentPool.accept(e, componentPane, shipComponent));
+        } else {
+            componentPane.setOnMouseClicked((e) -> onClickCallbackShipDiscard.accept(e, componentPane, shipComponent));
+        }
+        ScaleTransition scaleIn = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
+        ScaleTransition scaleOut = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
+        AnimationSetter.onEnterAnimation(componentPane, scaleIn, scaleOut, ANIMATION_SCALE_FACTOR);
+        AnimationSetter.onExitAnimation(componentPane, scaleOut, scaleIn);
+        componentPane.replacePane(shipComponent.idProperty().get());
+        components.put(shipComponent.idProperty().get(), componentPane);
+        componentPane.minWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
+        componentPane.minHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
+        componentPane.maxWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
+        componentPane.maxHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
+        componentPane.translateXProperty().bind(heapOverlay.widthProperty().multiply(randomX));
+        componentPane.translateYProperty().bind(heapOverlay.heightProperty().multiply(randomY));
+        componentPane.setRotate(randomAngle);
+        if (heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) componentPane.showBack();
+        else if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL) componentPane.showFront();
+        else componentPane.showFront();
+        heapOverlay.getChildren().add(componentPane);
+    }
+
+    private void removeSingleComponent(ShipComponentViewModel shipComponent) {
+        ComponentPane componentPane = components.get(shipComponent.idProperty().get());
+        if (componentPane != null) {
+            heapOverlay.getChildren().remove(componentPane);
+            components.remove(shipComponent.idProperty().get());
+        }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void dispose() {
         if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.SHIP_DISCARD) {
@@ -157,51 +204,6 @@ public class ComponentPoolPane extends StackPane implements ViewLifeCycle {
             for (ShipComponentViewModel shipComponent : iterable) {
                 initializeSingleComponent(shipComponent);
             }
-        }
-    }
-
-    private void initializeSingleComponent(ShipComponentViewModel shipComponent) {
-        Random random = new Random();
-        double randomX = random.nextDouble(1);
-        double randomY = random.nextDouble(1);
-        int randomAngle = random.nextInt(360);
-        ComponentPane componentPane = new ComponentPane(null);
-        if (heapPaneType == HeapPaneType.UNCOVERED_COMPONENT_POOL || heapPaneType == HeapPaneType.COVERED_COMPONENT_POOL) {
-            componentPane.setOnMouseClicked((e) -> onClickCallbackComponentPool.accept(e, componentPane, shipComponent));
-        } else {
-            componentPane.setOnMouseClicked((e) -> onClickCallbackShipDiscard.accept(e, componentPane, shipComponent));
-        }
-        ScaleTransition scaleIn = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
-        ScaleTransition scaleOut = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
-        AnimationSetter.onEnterAnimation(componentPane, scaleIn, scaleOut, ANIMATION_SCALE_FACTOR);
-        AnimationSetter.onExitAnimation(componentPane, scaleOut, scaleIn);
-        componentPane.replacePane(shipComponent.idProperty().get());
-        components.put(shipComponent.idProperty().get(), componentPane);
-        componentPane.minWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-        componentPane.minHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-        componentPane.maxWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-        componentPane.maxHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-        componentPane.translateXProperty().bind(heapOverlay.widthProperty().multiply(randomX));
-        componentPane.translateYProperty().bind(heapOverlay.heightProperty().multiply(randomY));
-        componentPane.setRotate(randomAngle);
-        if (heapPaneType==HeapPaneType.COVERED_COMPONENT_POOL) componentPane.showBack();
-        else if(heapPaneType==HeapPaneType.UNCOVERED_COMPONENT_POOL) componentPane.showFront();
-        else componentPane.showFront();
-        heapOverlay.getChildren().add(componentPane);
-    }
-
-    private void removeSingleComponent(ShipComponentViewModel shipComponent) {
-        ComponentPane componentPane = components.get(shipComponent.idProperty().get());
-        if (componentPane != null) {
-            heapOverlay.getChildren().remove(componentPane);
-            components.remove(shipComponent.idProperty().get());
-        }
-    }
-
-    public void removeClickActions(){
-        for(ComponentPane componentPane:components.values()){
-            componentPane.setOnMouseClicked(null);
-            componentPane.setMouseTransparent(true);
         }
     }
 

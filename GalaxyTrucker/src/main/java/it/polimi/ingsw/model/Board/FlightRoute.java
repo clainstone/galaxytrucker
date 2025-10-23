@@ -8,7 +8,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -50,6 +52,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
      */
     private int maxPos;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor, create the flightRoute's starting positions considering the type of the game.
      *
@@ -77,17 +80,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     public FlightRoute() {
     }
 
-    /**
-     * Retrieves a list of player nicknames from the current players' order in the flight route.
-     * The nicknames are extracted by mapping the player objects to their corresponding names.
-     *
-     * @return a list of strings representing the nicknames of the players in the current order
-     */
-    public List<String> getPlayersOrderNicknameList() {
-        return playersOrderList.stream().map(LightPlayer::getPlayerName).collect(Collectors.toList());
-    }
-
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Sets the starting position for a player in the flight route. This method ensures that
      * the position chosen is valid and not already occupied by another player. If the position
@@ -103,7 +96,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
 
         // the first player that has finished to build can either choose to be in the last position
         int effectivePositionChosen;
-        switch(positionChosen) {
+        switch (positionChosen) {
             case 1:
                 effectivePositionChosen = firstStartingPos; //if the player has chosen to be the first then he occupies the 0 position in the grid
                 break;
@@ -121,6 +114,140 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
             playersOrderList.add(new LightPlayer(nick, effectivePositionChosen));
             playersOrderList.sort(new PositionComparator());
         } else throw new AlreadyTakenPositionException("That position on the flight route is busy");
+    }
+
+    /**
+     * Updates the position of a player in the flight route based on the given steps.
+     * Sorts the list of players in descending order of their positions after updating.
+     * Throws an IllegalStateException if there are no players in the flight route.
+     *
+     * @param nick  the nickname of the player whose position needs to be updated
+     * @param steps the number of steps to move the player forward or backward in the flight route
+     */
+    public void addPlayerPos(String nick, int steps) {
+        if (playersOrderList.isEmpty()) {
+            logger.error("Flight board can't be empty");
+        }
+        LightPlayer lightPlayer = getLightPlayer(nick);
+        if (lightPlayer != null) {
+            int tmp = nextEmptyPosition(lightPlayer, steps);
+            lightPlayer.setPlayerPos(tmp);
+            playersOrderList.sort(new PositionComparator());
+        } else logger.error("No players in this route");
+    }
+
+    /**
+     * Retrieves the current position of a player within the flight route based on their nickname.
+     * Positions are determined by the order in the players' list, adjusted to be 1-based.
+     * 1 means first, 2 second etc...
+     *
+     * @param nick the nickname of the player whose position is to be retrieved
+     * @return the 1-based index of the player's position in the flight route,
+     * or 0 if the player does not exist in the list
+     */
+    @JsonIgnore
+    public int getPlayerPosition(String nick) {
+        return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
+    }
+
+    /**
+     * Retrieves the actual current position of a player within the flight route based on their nickname.
+     *
+     * @param nick the nickname of the player whose position is to be retrieved
+     * @return the position on the flight route of the chosen player
+     * @author Daniele Panza
+     */
+    @JsonIgnore
+    public int getPlayerActualPosition(String nick) {
+        return playersOrderList.get(playersOrderList.indexOf(getLightPlayer(nick))).getPlayerPos();
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves a list of player nicknames from the current players' order in the flight route.
+     * The nicknames are extracted by mapping the player objects to their corresponding names.
+     *
+     * @return a list of strings representing the nicknames of the players in the current order
+     */
+    public List<String> getPlayersOrderNicknameList() {
+        return playersOrderList.stream().map(LightPlayer::getPlayerName).collect(Collectors.toList());
+    }
+
+    /**
+     * Method used for testing purposes
+     *
+     * @return a copy of the Collection containing players references
+     */
+    public ArrayList<LightPlayer> getPlayersOrderList() {
+        return new ArrayList<>(playersOrderList);
+    }
+
+    /**
+     * Gets the first starting position in the flight route.
+     *
+     * @return the value of the first starting position
+     */
+    public int getFirstStartingPos() {
+        return firstStartingPos;
+    }
+
+    /**
+     * Gets the second starting position for the flight route.
+     *
+     * @return the value of the second starting position
+     */
+    public int getSecondStartingPos() {
+        return secondStartingPos;
+    }
+
+    /**
+     * Gets the value of the third starting position in the flight route.
+     *
+     * @return the value of the third starting position
+     */
+    public int getThirdStartingPos() {
+        return thirdStartingPos;
+    }
+
+    /**
+     * Gets the value of the fourth starting position in the flight route.
+     *
+     * @return the value of the fourth starting position
+     */
+    public int getFourthStartingPos() {
+        return fourthStartingPos;
+    }
+
+    /**
+     * Gets the maximum number of steps in the flight route
+     *
+     * @return the value of maxPos
+     */
+    public int getMaxPos() {
+        return maxPos;
+    }
+
+    /**
+     * This method is used to check if a player has been doubled
+     */
+    boolean checkDoubled(String playerNick) {
+        int index = playersOrderList.indexOf(getLightPlayer(playerNick));
+        if (index == 0) return false;
+        for (int i = 0; i < index; i++) {
+            if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(index).getPlayerPos() > maxPos)
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Removes a player from the flight route by their nickname.
+     * Decrements the size of the flight route to reflect the removal.
+     *
+     * @param nick the nickname of the player to be removed
+     */
+    void removePlayer(String nick) {
+        playersOrderList.remove(getLightPlayer(nick));
     }
 
     /**
@@ -176,144 +303,6 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
     }
 
     /**
-     * This method is used to check if a player has been doubled
-     */
-    boolean checkDoubled(String playerNick) {
-        int index = playersOrderList.indexOf(getLightPlayer(playerNick));
-        if (index == 0) return false;
-        for (int i = 0; i < index; i++) {
-            if (playersOrderList.get(i).getPlayerPos() - playersOrderList.get(index).getPlayerPos() > maxPos)
-                return true;
-        }
-        return false;
-    }
-
-    /**
-     * Updates the position of a player in the flight route based on the given steps.
-     * Sorts the list of players in descending order of their positions after updating.
-     * Throws an IllegalStateException if there are no players in the flight route.
-     *
-     * @param nick  the nickname of the player whose position needs to be updated
-     * @param steps the number of steps to move the player forward or backward in the flight route
-     */
-    public void addPlayerPos(String nick, int steps) {
-        if (playersOrderList.isEmpty()) {
-            logger.error("Flight board can't be empty");
-        }
-        LightPlayer lightPlayer = getLightPlayer(nick);
-        if (lightPlayer != null) {
-            int tmp = nextEmptyPosition(lightPlayer, steps);
-            lightPlayer.setPlayerPos(tmp);
-            playersOrderList.sort(new PositionComparator());
-        } else logger.error("No players in this route");
-    }
-
-    /**
-     * Removes a player from the flight route by their nickname.
-     * Decrements the size of the flight route to reflect the removal.
-     *
-     * @param nick the nickname of the player to be removed
-     */
-    void removePlayer(String nick) {
-        playersOrderList.remove(getLightPlayer(nick));
-    }
-
-    /**
-     * Retrieves the current position of a player within the flight route based on their nickname.
-     * Positions are determined by the order in the players' list, adjusted to be 1-based.
-     * 1 means first, 2 second etc...
-     *
-     * @param nick the nickname of the player whose position is to be retrieved
-     * @return the 1-based index of the player's position in the flight route,
-     * or 0 if the player does not exist in the list
-     */
-    @JsonIgnore
-    public int getPlayerPosition(String nick) {
-        return playersOrderList.indexOf(getLightPlayer(nick)) + 1;
-    }
-
-    /**
-     * Retrieves the actual current position of a player within the flight route based on their nickname.
-     *
-     * @param nick the nickname of the player whose position is to be retrieved
-     * @return the position on the flight route of the chosen player
-     * @author Daniele Panza
-     */
-    @JsonIgnore
-    public int getPlayerActualPosition(String nick) {
-        return playersOrderList.get(playersOrderList.indexOf(getLightPlayer(nick))).getPlayerPos();
-    }
-
-    /**
-     * Method used for testing purposes
-     *
-     * @return a copy of the Collection containing players references
-     */
-    public ArrayList<LightPlayer> getPlayersOrderList() {
-        return new ArrayList<>(playersOrderList);
-    }
-
-
-    /**
-     * Gets the first starting position in the flight route.
-     *
-     * @return the value of the first starting position
-     */
-    public int getFirstStartingPos() {
-        return firstStartingPos;
-    }
-
-
-    /**
-     * Gets the second starting position for the flight route.
-     *
-     * @return the value of the second starting position
-     */
-    public int getSecondStartingPos() {
-        return secondStartingPos;
-    }
-
-
-    /**
-     * Gets the value of the third starting position in the flight route.
-     *
-     * @return the value of the third starting position
-     */
-    public int getThirdStartingPos() {
-        return thirdStartingPos;
-    }
-
-
-    /**
-     * Gets the value of the fourth starting position in the flight route.
-     *
-     * @return the value of the fourth starting position
-     */
-    public int getFourthStartingPos() {
-        return fourthStartingPos;
-    }
-
-    /**
-     * Gets the maximum number of steps in the flight route
-     *
-     * @return the value of maxPos
-     */
-    public int getMaxPos() {
-        return maxPos;
-    }
-
-    /**
-     * PositionComparator is a utility class that implements the Comparator interface
-     * to compare two Player objects based on their position in descending order.
-     */
-    static class PositionComparator implements Comparator<LightPlayer> {
-        @Override
-        public int compare(LightPlayer o1, LightPlayer o2) {
-            return o2.getPlayerPos() - o1.getPlayerPos();
-        }
-    }
-
-    /**
      * Retrieves the LightPlayer object associated with the given player nickname.
      * Searches through the list of players to find a match based on the provided nickname.
      *
@@ -341,6 +330,7 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
         return false;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public FlightRoute clone() {
         try {
@@ -356,6 +346,18 @@ public class FlightRoute implements Serializable, DtoTransformingCloneable {
         } catch (CloneNotSupportedException e) {
             logger.error("Clone not supported");
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * PositionComparator is a utility class that implements the Comparator interface
+     * to compare two Player objects based on their position in descending order.
+     */
+    static class PositionComparator implements Comparator<LightPlayer> {
+/*================================OVERRIDDEN METHODS AREA==================================*/
+        @Override
+        public int compare(LightPlayer o1, LightPlayer o2) {
+            return o2.getPlayerPos() - o1.getPlayerPos();
         }
     }
 

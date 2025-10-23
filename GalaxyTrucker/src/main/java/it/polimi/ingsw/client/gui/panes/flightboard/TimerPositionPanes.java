@@ -3,8 +3,8 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.animation.AnimationSetter;
+import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
@@ -35,50 +35,13 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
     private ChangeListener<StatusCode> timerChoiceStatusCodeListener;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public TimerPositionPanes() {
         timerPositionPanes = new ConcurrentHashMap<>();
         model = GameContextBeanViewModel.getInstance().currentTimerPositionProperty();
         initialize();
         setupBindings();
     }
-
-    @Override
-    public void dispose() {
-        model.removeListener(modelListener);
-    }
-
-    @Override
-    public void setupBindings() {
-        setupListener();
-    }
-
-    @Override
-    public void initialize() {
-        TimerPositionPane pane1 = new TimerPositionPane(1);
-        createPositionPaneBindings(pane1, 843.0, 86.0);
-        timerPositionPanes.put(1, pane1);
-        setupDragAndDrop(pane1);
-        //pane1.setStyle("-fx-border-width: 2 ; -fx-border-color: red");
-        if (model.get() == 1) pane1.addTimer();
-        this.getChildren().add(pane1);
-
-        TimerPositionPane pane2 = new TimerPositionPane(2);
-        createPositionPaneBindings(pane2, 932.0, 122.0);
-        timerPositionPanes.put(2, pane2);
-        setupDragAndDrop(pane2);
-        //pane2.setStyle("-fx-border-width: 2 ; -fx-border-color: blue");
-        if (model.get() == 2) pane2.addTimer();
-        this.getChildren().add(pane2);
-
-        TimerPositionPane pane3 = new TimerPositionPane(3);
-        createPositionPaneBindings(pane3, 987.0, 203.0);
-        timerPositionPanes.put(3, pane3);
-        setupDragAndDrop(pane3);
-        //pane3.setStyle("-fx-border-width: 2 ; -fx-border-color: green");
-        if (model.get() == 3) pane3.addTimer();
-        this.getChildren().add(pane3);
-    }
-
 
     private void createPositionPaneBindings(Pane pane, double x, double y) {
         pane.translateXProperty().bind(this.widthProperty().multiply(x / AppConstants.LEVEL_TWO_BOARD_WIDTH).subtract(pane.widthProperty().divide(2)));
@@ -89,7 +52,6 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
         pane.maxWidthProperty().bind(this.widthProperty().multiply(80.0 / AppConstants.LEVEL_TWO_BOARD_WIDTH));
         pane.maxHeightProperty().bind(this.heightProperty().multiply(160.0 / AppConstants.LEVEL_TWO_BOARD_HEIGHT));
     }
-
 
     private void setupListener() {
         modelListener = (obs, oldVal, newVal) -> {
@@ -181,6 +143,44 @@ public class TimerPositionPanes extends Pane implements ViewLifeCycle {
             e.consume();
         });
         logger.debug("TimerPositionPanes setupDragAndDrop");
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public void dispose() {
+        model.removeListener(modelListener);
+    }
+
+    @Override
+    public void setupBindings() {
+        setupListener();
+    }
+
+    @Override
+    public void initialize() {
+        TimerPositionPane pane1 = new TimerPositionPane(1);
+        createPositionPaneBindings(pane1, 843.0, 86.0);
+        timerPositionPanes.put(1, pane1);
+        setupDragAndDrop(pane1);
+        //pane1.setStyle("-fx-border-width: 2 ; -fx-border-color: red");
+        if (model.get() == 1) pane1.addTimer();
+        this.getChildren().add(pane1);
+
+        TimerPositionPane pane2 = new TimerPositionPane(2);
+        createPositionPaneBindings(pane2, 932.0, 122.0);
+        timerPositionPanes.put(2, pane2);
+        setupDragAndDrop(pane2);
+        //pane2.setStyle("-fx-border-width: 2 ; -fx-border-color: blue");
+        if (model.get() == 2) pane2.addTimer();
+        this.getChildren().add(pane2);
+
+        TimerPositionPane pane3 = new TimerPositionPane(3);
+        createPositionPaneBindings(pane3, 987.0, 203.0);
+        timerPositionPanes.put(3, pane3);
+        setupDragAndDrop(pane3);
+        //pane3.setStyle("-fx-border-width: 2 ; -fx-border-color: green");
+        if (model.get() == 3) pane3.addTimer();
+        this.getChildren().add(pane3);
     }
 
 

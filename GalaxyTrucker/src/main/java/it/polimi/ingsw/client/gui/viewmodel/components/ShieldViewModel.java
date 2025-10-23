@@ -15,10 +15,12 @@ public class ShieldViewModel extends ShipComponentViewModel {
     private final BooleanProperty active = new SimpleBooleanProperty();
     private final ListProperty<Direction> protectedDirections = new SimpleListProperty<>(FXCollections.observableArrayList());
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ShieldViewModel(String imagePath, String id) {
-        super(imagePath,id);
+        super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public BooleanProperty activeProperty() {
         return active;
     }
@@ -27,6 +29,7 @@ public class ShieldViewModel extends ShipComponentViewModel {
         return protectedDirections;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         super.updateFromModel(model);
@@ -39,7 +42,7 @@ public class ShieldViewModel extends ShipComponentViewModel {
     }
 
     @Override
-    public ShieldView getView(){
+    public ShieldView getView() {
         return new ShieldView(this);
     }
 

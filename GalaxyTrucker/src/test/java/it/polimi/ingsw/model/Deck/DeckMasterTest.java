@@ -39,9 +39,9 @@ public class DeckMasterTest {
 
     /**
      * Ensures generateSmallDeck():
-     *  - removes exactly three cards from the master deck,
-     *  - returns a SmallDeck of size 3,
-     *  - contains exactly one level-ONE card and two level-TWO cards.
+     * - removes exactly three cards from the master deck,
+     * - returns a SmallDeck of size 3,
+     * - contains exactly one level-ONE card and two level-TWO cards.
      */
     @Test
     void generateSmallDeck_remove() {
@@ -57,8 +57,8 @@ public class DeckMasterTest {
 
     /**
      * Ensures getTrialDeck():
-     *  - returns a SmallDeck containing all remaining cards,
-     *  - does not alter the master deck.
+     * - returns a SmallDeck containing all remaining cards,
+     * - does not alter the master deck.
      */
     @Test
     void getTrialDeck() {

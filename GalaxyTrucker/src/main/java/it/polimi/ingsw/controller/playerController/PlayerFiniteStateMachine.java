@@ -21,12 +21,13 @@ import it.polimi.ingsw.model.Player.Player;
  */
 @JsonIgnoreProperties(value = {"player", "game", "commonLock"})
 public class PlayerFiniteStateMachine {
-    private PlayerState currentState;
     private final String playerName;
     private final Game game;
     private final GameController gameController;
+    private PlayerState currentState;
     private MessageBean cachedMessageBean;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructs a PlayerFiniteStateMachine instance for a Player in the context of a specific Game.
      *
@@ -39,6 +40,7 @@ public class PlayerFiniteStateMachine {
         this.playerName = player.getNickname();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Initializes the finite state machine by setting its initial state.
      * This method is called during the initialization chain of the controller
@@ -47,17 +49,6 @@ public class PlayerFiniteStateMachine {
     public synchronized void startExecution() {
         currentState = PlayerStateName.CHOOSING_ROCKET.createState(this, game);
     }
-
-
-    /**
-     * Retrieves the player associated with this finite state machine
-     *
-     * @return the Player instance linked to this finite state machine
-     */
-    public synchronized Player getPlayer() {
-        return game.getPlayerByNickname(playerName);
-    }
-
 
     /**
      * Sets the state passed as parameter as the current state
@@ -76,11 +67,31 @@ public class PlayerFiniteStateMachine {
      * validate the message and perform actions or state transitions accordingly.
      *
      * @param message the {@link InputCommand} message received from the player,
-     * representing an action or input.
+     *                representing an action or input.
      * @see PlayerState#acceptMessage(InputCommand)
      */
     public synchronized void acceptMessage(InputCommand message) {
         currentState.acceptMessage(message);
+    }
+
+    /**
+     * Invokes the timer-based callback mechanism on the current state of the player's
+     * finite state machine.
+     * The implementation delegates the behavior to the current state, allowing state-specific
+     * logic to determine the appropriate actions or transitions in response to the timer event.
+     */
+    public synchronized void timerCallBack() {
+        currentState.timerCallBack();
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the player associated with this finite state machine
+     *
+     * @return the Player instance linked to this finite state machine
+     */
+    public synchronized Player getPlayer() {
+        return game.getPlayerByNickname(playerName);
     }
 
     /**
@@ -105,22 +116,8 @@ public class PlayerFiniteStateMachine {
         return gameController;
     }
 
-    /**
-     * Invokes the timer-based callback mechanism on the current state of the player's
-     * finite state machine.
-     * The implementation delegates the behavior to the current state, allowing state-specific
-     * logic to determine the appropriate actions or transitions in response to the timer event.
-     */
-    public synchronized void timerCallBack() {
-        currentState.timerCallBack();
-    }
-
     public MessageBean getCachedMessageBean() {
         return cachedMessageBean;
-    }
-
-    public void setCachedMessageBean(MessageBean cachedMessageBean) {
-        this.cachedMessageBean = cachedMessageBean;
     }
 
     /**
@@ -128,6 +125,11 @@ public class PlayerFiniteStateMachine {
      */
     public PlayerState getCurrentState() {
         return currentState;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setCachedMessageBean(MessageBean cachedMessageBean) {
+        this.cachedMessageBean = cachedMessageBean;
     }
 
     /**

@@ -1,11 +1,11 @@
 package it.polimi.ingsw.client.gui.viewmodel.ship;
 
-import it.polimi.ingsw.model.Ship.ShipGrid;
-import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.viewmodel.components.ComponentPoolViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.components.ShipComponentViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
+import it.polimi.ingsw.model.Ship.ShipGrid;
+import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -28,34 +28,27 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
     private final StringProperty imagePath = new SimpleStringProperty();
     private final ListProperty<ShipComponentViewModel> tilesProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ShipGridViewModel() {
 
     }
 
-    @Override
-    public void updateFromModel(ShipGrid pojo) {
-        ArrayList<ArrayList<Optional<ShipComponent>>> components = pojo.getConfiguration();
-        ArrayList<ShipComponent> nonNull = components.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
-        updateObservableList(tilesProperty, nonNull);
-        if(imagePath.get()==null){
-            boolean trialGame = GameViewModel.getInstance().isTrialProperty().get();
-            if(trialGame){
-                imagePath.set(levelOneShipGridPath);
-            }else{
-                imagePath.set(levelTwoShipGridPath);
-            }
-        }
-    }
-
-    public void updateTilesRegistry(ShipGrid shipGrid){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void updateTilesRegistry(ShipGrid shipGrid) {
         ArrayList<ShipComponent> nonNull = shipGrid.getConfiguration().stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
-        nonNull.forEach(component -> {ComponentPoolViewModel.getInstance().addToCache(component);});
+        nonNull.forEach(component -> {
+            ComponentPoolViewModel.getInstance().addToCache(component);
+        });
     }
 
-    private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, ArrayList<ShipComponent> modelList){
+    public ListProperty<ShipComponentViewModel> tilesProperty() {
+        return tilesProperty;
+    }
+
+    private void updateObservableList(ObservableList<ShipComponentViewModel> observableList, ArrayList<ShipComponent> modelList) {
         ArrayList<ShipComponentViewModel> vm = new ArrayList<>();
-        for(ShipComponent model : modelList){
-            if(model.getId() != null){
+        for (ShipComponent model : modelList) {
+            if (model.getId() != null) {
                 ShipComponentViewModel vmComponent = ComponentPoolViewModel.getInstance().getViewModel(model);
                 vm.add(vmComponent);
             }
@@ -63,10 +56,21 @@ public class ShipGridViewModel implements ViewModelUpdatableFromPOJO<ShipGrid> {
         observableList.setAll(vm);
     }
 
-    public ListProperty<ShipComponentViewModel> tilesProperty() {
-        return tilesProperty;
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public void updateFromModel(ShipGrid pojo) {
+        ArrayList<ArrayList<Optional<ShipComponent>>> components = pojo.getConfiguration();
+        ArrayList<ShipComponent> nonNull = components.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toCollection(ArrayList::new));
+        updateObservableList(tilesProperty, nonNull);
+        if (imagePath.get() == null) {
+            boolean trialGame = GameViewModel.getInstance().isTrialProperty().get();
+            if (trialGame) {
+                imagePath.set(levelOneShipGridPath);
+            } else {
+                imagePath.set(levelTwoShipGridPath);
+            }
+        }
     }
-
 
 
 }

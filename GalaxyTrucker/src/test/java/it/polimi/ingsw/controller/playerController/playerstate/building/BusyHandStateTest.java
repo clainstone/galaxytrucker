@@ -1,12 +1,11 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
 
 import it.polimi.ingsw.client.CommandName;
-import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.controller.CustomTimer;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.exceptions.*;
+import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
+import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Deck.SmallDeck;
@@ -59,7 +58,7 @@ public class BusyHandStateTest {
         fsm2 = spy(new PlayerFiniteStateMachine(player2, game, controller));
         fsm2.setCurrentState(new BusyHandState(game, fsm2, PlayerStateName.BUSY_HAND));
 
-        state  = new BusyHandState(game,  fsm,  PlayerStateName.BUSY_HAND);
+        state = new BusyHandState(game, fsm, PlayerStateName.BUSY_HAND);
         state2 = new BusyHandState(game, fsm2, PlayerStateName.BUSY_HAND);
     }
 
@@ -94,7 +93,7 @@ public class BusyHandStateTest {
         verify(fsm, never()).transition(any());
 
         Coordinates coord = new Coordinates(0, 0);
-        assertThrows(EmptyCoordinatesException.class, ()-> game.getShipByPlayer(player).getComponentAt(coord));
+        assertThrows(EmptyCoordinatesException.class, () -> game.getShipByPlayer(player).getComponentAt(coord));
     }
 
     /**
@@ -102,7 +101,7 @@ public class BusyHandStateTest {
      * the component remains in hand and no state transition occurs.
      */
     @Test
-    void placeComponent_invalidAttributes(){
+    void placeComponent_invalidAttributes() {
         ShipComponent comp = TestUtils.createShipComponent(0);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -163,7 +162,7 @@ public class BusyHandStateTest {
      * and transitions to EMPTY_HAND.
      */
     @Test
-    void leaveComponent_tilePresent(){
+    void leaveComponent_tilePresent() {
         ShipComponent comp = TestUtils.createShipComponent(1);
         player.getPlayerHand().setCurrentTile(comp);
 
@@ -240,7 +239,7 @@ public class BusyHandStateTest {
      * leaving the discard unchanged.
      */
     @Test
-    void bookComponent_noTileInHand(){
+    void bookComponent_noTileInHand() {
         assertTrue(player.getPlayerHand().getCurrentTile().isEmpty());
         ShipDiscard discard = player.getShip().getShipDiscart();
         int beforeSize = discard.getComponents().size();
@@ -286,7 +285,7 @@ public class BusyHandStateTest {
      * clears its holder in GameContextBean, and transitions to EMPTY_HAND.
      */
     @Test
-    void discardDeck_firstHolder(){
+    void discardDeck_firstHolder() {
         SmallDeck firstDeck = game.getFlightBoard().getFirstDeck();
         player.getPlayerHand().setWatchedSmallDeck(firstDeck);
         game.getGameContextBean().setFirstDeckHolder(player.getNickname());
@@ -303,7 +302,7 @@ public class BusyHandStateTest {
      * Tests that DP for second deck holder behaves similarly.
      */
     @Test
-    void discardDeck_secondHolder(){
+    void discardDeck_secondHolder() {
         SmallDeck secondDeck = game.getFlightBoard().getSecondDeck();
         player.getPlayerHand().setWatchedSmallDeck(secondDeck);
         game.getGameContextBean().setSecondDeckHolder(player.getNickname());
@@ -320,7 +319,7 @@ public class BusyHandStateTest {
      * Tests that DP for third deck holder behaves similarly.
      */
     @Test
-    void discardDeck_thirdHolder(){
+    void discardDeck_thirdHolder() {
         SmallDeck thirdDeck = game.getFlightBoard().getThirdDeck();
         player.getPlayerHand().setWatchedSmallDeck(thirdDeck);
         game.getGameContextBean().setThirdDeckHolder(player.getNickname());
@@ -337,7 +336,7 @@ public class BusyHandStateTest {
      * Tests that DP with no deck in hand produces an error and no transition.
      */
     @Test
-    void discardDeck_noDeckInHand_errorAndNoTransition(){
+    void discardDeck_noDeckInHand_errorAndNoTransition() {
         player.getPlayerHand().setWatchedSmallDeck(null);
         game.getGameContextBean().setFirstDeckHolder(null);
         game.getGameContextBean().setSecondDeckHolder(null);
@@ -372,7 +371,7 @@ public class BusyHandStateTest {
      * with no transition.
      */
     @Test
-    void placeRocket_nonNumericInput(){
+    void placeRocket_nonNumericInput() {
         InputCommand command = TestUtils.createInputCommand(CommandName.PR, "error");
         state.acceptMessage(command);
         verify(fsm, never()).transition(any());
@@ -539,7 +538,7 @@ public class BusyHandStateTest {
      * and FSM moves to WAIT.
      */
     @Test
-    void automaticAction_offlinePlayer(){
+    void automaticAction_offlinePlayer() {
         player.setPlayerIsOnline(false);
         assertTrue(player2.getShip().getShipDiscart().getComponents().size() > 0);
         assertTrue(player2.hasLost());

@@ -22,33 +22,11 @@ import java.util.HashMap;
  */
 public class ChoosingPlanetState extends PlayerState {
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ChoosingPlanetState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
-    }
-
-    /**
-     * initializes the connections command and the early land command, then the CH (ChoosePlanetCommand) and the STOP (StopChoosingPlanetCommand).
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.CHOOSE, "<index>", "choose a planet"), this::choosePlanetCommand);
-        initializeCommand(new CommandDefinition(CommandName.STOP, "", "stop choosing"), this::stopChoosingPlanetCommand);
-    }
-
-    /**
-     * executes the StopChoosingPlanet command after a delay of 2 seconds.
-     * it happens only if the player is disconnected or crashed.
-     */
-    @Override
-    protected void automaticAction() {
-        //Automatically decides not to land
-        longWait();
-
-        stopChoosingPlanetCommand(null);
     }
 
     /**
@@ -78,7 +56,7 @@ public class ChoosingPlanetState extends PlayerState {
                 messageBean.setPlayer(getPlayer());
                 messageBean.setGameContextBean(gameContextBean);
                 registerEvent(LogUtils.get(EventType.LANDED_ON_PLANET, indexExt), messageBean);
-                sendMessage(null,true);
+                sendMessage(null, true);
                 handleTurn();
             } else {
                 game.setGameContextBean(mementoBean);
@@ -102,8 +80,32 @@ public class ChoosingPlanetState extends PlayerState {
      */
     private void stopChoosingPlanetCommand(InputCommand inputCommand) {
         registerEvent(LogUtils.get(EventType.DECIDED_NOT_TO_LAND, "a planet"), messageBean);
-        sendMessage(null,true);
+        sendMessage(null, true);
         handleTurn();
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes the connections command and the early land command, then the CH (ChoosePlanetCommand) and the STOP (StopChoosingPlanetCommand).
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.CHOOSE, "<index>", "choose a planet"), this::choosePlanetCommand);
+        initializeCommand(new CommandDefinition(CommandName.STOP, "", "stop choosing"), this::stopChoosingPlanetCommand);
+    }
+
+    /**
+     * executes the StopChoosingPlanet command after a delay of 2 seconds.
+     * it happens only if the player is disconnected or crashed.
+     */
+    @Override
+    protected void automaticAction() {
+        //Automatically decides not to land
+        longWait();
+
+        stopChoosingPlanetCommand(null);
     }
 
 

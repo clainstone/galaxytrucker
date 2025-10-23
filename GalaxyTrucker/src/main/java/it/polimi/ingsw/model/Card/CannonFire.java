@@ -12,6 +12,7 @@ public class CannonFire implements Serializable {
     Direction direction;
     Size size;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Empty Class constructor
      */
@@ -20,34 +21,34 @@ public class CannonFire implements Serializable {
 
     /**
      * class constructor
+     *
      * @param direction {@link Direction}.
-     * @param size size of the cannon fire
+     * @param size      size of the cannon fire
      */
     public CannonFire(Direction direction, Size size) {
         this.direction = direction;
         this.size = size;
     }
 
-
-    public void setDirection(Direction direction) {
-        this.direction = direction;
-    }
-
-
+/*================================GETTERS AREA==================================*/
     public Direction getDirection() {
         return direction;
     }
-
 
     public Size getSize() {
         return size;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+    }
 
     public void setSize(Size size) {
         this.size = size;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public String toString() {
         return "CannonFire: " + direction + " " + size;

@@ -71,10 +71,12 @@ public class GameController implements Controller {
     private EventRegistry eventRegistry;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public GameController(Server server) {
         this.server = server;
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Starts the game by initializing various components such as the game instance, players' controllers,
      * the game timer, and turn handler. Coordinates the setup required for the game to begin.
@@ -94,71 +96,6 @@ public class GameController implements Controller {
         createPlayersController();
     }
 
-    /**
-     * Initializes and populates the `playersControllerMap` with PlayerFiniteStateMachine instances for all active players
-     * in the current game. This is a part of the initialization chain of the game
-     */
-    private void createPlayersController() {
-        for (Player player : game.getActivePlayerList()) {
-            PlayerFiniteStateMachine playerFiniteStateMachine = new PlayerFiniteStateMachine(player, game, this);
-            playersControllerMap.put(player.getNickname(), playerFiniteStateMachine);
-        }
-        for (PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
-            sendAllGameModel(playerFiniteStateMachine.getPlayerName());
-            playerFiniteStateMachine.startExecution();
-        }
-    }
-
-    /**
-     * Sends the entire game model to the player in the game for the first time
-     *
-     * @param player the player to whom the game model is to be sent
-     */
-    private void sendAllGameModel(String player) {
-        MessageBean messageBean = new MessageBean(player);
-        messageBean.setGame(game);
-        sendMessage(messageBean);
-    }
-
-
-    /**
-     * Forward the input message coming from the network to the {@link PlayerFiniteStateMachine} associated with
-     * the sender
-     *
-     * @param message the message to be forwarded. It includes the name of the command to be executed and (if presents)
-     *                its attributes
-     */
-    @Override
-    public void acceptMessage(InputCommand message) {
-        logger.debug("Receiving comand" + message.getCommand());
-        switch (message.getCommand()) {
-            case DIS, RECONN -> {
-                synchronized (this) {
-                    Player player = game.getPlayerByNickname(message.getSender());
-                    getPlayerFiniteStateMachine(player).acceptMessage(message);
-                }
-            }
-            default -> {
-                synchronized (this) {
-                    if (numOfConnectedPlayers <= 1) {
-                        MessageBean messageBean = new MessageBean(message.getSender());
-                        messageBean.setPrompt("The game has been stopped due to insufficient players, wait for a reconnection");
-                        messageBean.setStatusCode(it.polimi.ingsw.beans.StatusCode.BAD_REQUEST);
-                        messageBean.setMessageId(message.getMessageId());
-                        sendMessage(messageBean);
-                        return;
-                    }
-                }
-                Player player = game.getPlayerByNickname(message.getSender());
-                getPlayerFiniteStateMachine(player).acceptMessage(message);
-            }
-        }
-    }
-
-    public int getNumOfConnectedPlayers() {
-        return numOfConnectedPlayers;
-    }
-
     public void increaseNumOfConnectedPlayers() {
         numOfConnectedPlayers++;
     }
@@ -166,7 +103,6 @@ public class GameController implements Controller {
     public void decreaseNumOfConnectedPlayers() {
         numOfConnectedPlayers--;
     }
-
 
     /**
      * Sends an output message to the {@link Server} class in order to be forwarded to all player playing this game
@@ -188,15 +124,6 @@ public class GameController implements Controller {
     }
 
     /**
-     * Retrieves the current game instance managed by the GameController.
-     *
-     * @return the current instance of the Game object.
-     */
-    public Game getGame() {
-        return game;
-    }
-
-    /**
      * Retrieves the {@link PlayerFiniteStateMachine} instance associated with the specified player.
      *
      * @param player the {@link Player} instance for which the finite state machine is to be retrieved
@@ -209,56 +136,10 @@ public class GameController implements Controller {
     }
 
     /**
-     * Retrieves the instance of {@link TurnHandlerContainer} associated with the current {@code GameController}.
-     * The {@code TurnHandlerContainer} is responsible for managing the logic of turn handling
-     * and its synchronization to ensure thread-safe operations.
-     */
-    public TurnHandlerContainer getTurnHandlerContainer() {
-        return turnHandlerContainer;
-    }
-
-    /**
-     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController} that is used during the
-     * building phase of the game
-     *
-     * @return the {@link CustomTimer} instance used to manage the game timer.
-     */
-    public CustomTimer getBuildingTimer() {
-        return buildingTimer;
-    }
-
-    /**
-     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController} that is used to keep track
-     * of the time passed since that only one player has remained active in the game
-     *
-     * @return the timer associated with this task
-     */
-    public CustomTimer getGameEndTimer() {
-        return gameEndTimer;
-    }
-
-    /**
-     * Retrieves the current instance of the {@link CardVisitor} associated with this {@code GameController}.
-     * The {@code CardVisitor} is responsible for implementing the visitor pattern for handling specific card logic.
-     */
-    public CardVisitor getCardVisitor() {
-        return cardVisitor;
-    }
-
-    /**
      * Handles the current player's turn by delegating the execution to the {@link TurnHandlerContainer}.
      */
     public void handleTurn() {
         turnHandlerContainer.handleTurn();
-    }
-
-    /**
-     * Retrieves the {@link CyclicBarrier} instance used by the {@code GameController}.
-     *
-     * @return the {@link CyclicBarrier} instance utilized by the {@code GameController}.
-     */
-    public CyclicBarrier getBarrier() {
-        return barrier;
     }
 
     /**
@@ -308,6 +189,66 @@ public class GameController implements Controller {
         eventRegistry.addEvent(event);
     }
 
+/*================================GETTERS AREA==================================*/
+    public int getNumOfConnectedPlayers() {
+        return numOfConnectedPlayers;
+    }
+
+    /**
+     * Retrieves the current game instance managed by the GameController.
+     *
+     * @return the current instance of the Game object.
+     */
+    public Game getGame() {
+        return game;
+    }
+
+    /**
+     * Retrieves the instance of {@link TurnHandlerContainer} associated with the current {@code GameController}.
+     * The {@code TurnHandlerContainer} is responsible for managing the logic of turn handling
+     * and its synchronization to ensure thread-safe operations.
+     */
+    public TurnHandlerContainer getTurnHandlerContainer() {
+        return turnHandlerContainer;
+    }
+
+    /**
+     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController} that is used during the
+     * building phase of the game
+     *
+     * @return the {@link CustomTimer} instance used to manage the game timer.
+     */
+    public CustomTimer getBuildingTimer() {
+        return buildingTimer;
+    }
+
+    /**
+     * Retrieves the {@link CustomTimer} instance associated with the {@code GameController} that is used to keep track
+     * of the time passed since that only one player has remained active in the game
+     *
+     * @return the timer associated with this task
+     */
+    public CustomTimer getGameEndTimer() {
+        return gameEndTimer;
+    }
+
+    /**
+     * Retrieves the current instance of the {@link CardVisitor} associated with this {@code GameController}.
+     * The {@code CardVisitor} is responsible for implementing the visitor pattern for handling specific card logic.
+     */
+    public CardVisitor getCardVisitor() {
+        return cardVisitor;
+    }
+
+    /**
+     * Retrieves the {@link CyclicBarrier} instance used by the {@code GameController}.
+     *
+     * @return the {@link CyclicBarrier} instance utilized by the {@code GameController}.
+     */
+    public CyclicBarrier getBarrier() {
+        return barrier;
+    }
+
     /**
      * Gets the event registry.
      *
@@ -344,8 +285,7 @@ public class GameController implements Controller {
         return SHORT_DELAY_TIME;
     }
 
-
-
+//*================================SETTERS AREA==================================*/
     /**
      * SetGame for testing Controller
      */
@@ -365,6 +305,67 @@ public class GameController implements Controller {
      */
     public void setTurnHandlerContainer(TurnHandlerContainer turnHandlerContainer) {
         this.turnHandlerContainer = turnHandlerContainer;
+    }
+
+    /**
+     * Initializes and populates the `playersControllerMap` with PlayerFiniteStateMachine instances for all active players
+     * in the current game. This is a part of the initialization chain of the game
+     */
+    private void createPlayersController() {
+        for (Player player : game.getActivePlayerList()) {
+            PlayerFiniteStateMachine playerFiniteStateMachine = new PlayerFiniteStateMachine(player, game, this);
+            playersControllerMap.put(player.getNickname(), playerFiniteStateMachine);
+        }
+        for (PlayerFiniteStateMachine playerFiniteStateMachine : playersControllerMap.values()) {
+            sendAllGameModel(playerFiniteStateMachine.getPlayerName());
+            playerFiniteStateMachine.startExecution();
+        }
+    }
+
+    /**
+     * Sends the entire game model to the player in the game for the first time
+     *
+     * @param player the player to whom the game model is to be sent
+     */
+    private void sendAllGameModel(String player) {
+        MessageBean messageBean = new MessageBean(player);
+        messageBean.setGame(game);
+        sendMessage(messageBean);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * Forward the input message coming from the network to the {@link PlayerFiniteStateMachine} associated with
+     * the sender
+     *
+     * @param message the message to be forwarded. It includes the name of the command to be executed and (if presents)
+     *                its attributes
+     */
+    @Override
+    public void acceptMessage(InputCommand message) {
+        logger.debug("Receiving comand" + message.getCommand());
+        switch (message.getCommand()) {
+            case DIS, RECONN -> {
+                synchronized (this) {
+                    Player player = game.getPlayerByNickname(message.getSender());
+                    getPlayerFiniteStateMachine(player).acceptMessage(message);
+                }
+            }
+            default -> {
+                synchronized (this) {
+                    if (numOfConnectedPlayers <= 1) {
+                        MessageBean messageBean = new MessageBean(message.getSender());
+                        messageBean.setPrompt("The game has been stopped due to insufficient players, wait for a reconnection");
+                        messageBean.setStatusCode(it.polimi.ingsw.beans.StatusCode.BAD_REQUEST);
+                        messageBean.setMessageId(message.getMessageId());
+                        sendMessage(messageBean);
+                        return;
+                    }
+                }
+                Player player = game.getPlayerByNickname(message.getSender());
+                getPlayerFiniteStateMachine(player).acceptMessage(message);
+            }
+        }
     }
 }
 

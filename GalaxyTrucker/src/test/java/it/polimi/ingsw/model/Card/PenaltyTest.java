@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class PenaltyTest {
     Penalty penalty;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         penalty = new Penalty();

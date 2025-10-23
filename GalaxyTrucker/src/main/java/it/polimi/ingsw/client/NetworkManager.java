@@ -14,6 +14,7 @@ import java.rmi.registry.Registry;
 /**
  * Manages the type of connection chosen by the user.
  * The user can choose between two types of connection, RMI or Socket, which then get used to pass information from the client to the server and vice versa.
+ *
  * @Author Alessandro Palliccia
  */
 public class NetworkManager {
@@ -24,6 +25,7 @@ public class NetworkManager {
     private ClientSocket clientSocket;
     private NetworkTechnology networkTechnology;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      *
@@ -37,6 +39,7 @@ public class NetworkManager {
         this.clientController = clientController;
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * updates the networkTehcnology if asked, it updates the localRegistry for RMI and creates {@link ClientRMI}
      * otherwise it would create {@link ClientSocket}

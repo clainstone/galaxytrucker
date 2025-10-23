@@ -30,24 +30,18 @@ public class FlightRouteViewModel {
     private boolean firstTime = true;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     private FlightRouteViewModel() {
     }
 
-    public static FlightRouteViewModel getInstance() {
-        if (instance == null) {
-            instance = new FlightRouteViewModel();
-        }
-        return instance;
-    }
-
-    public void reset(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void reset() {
         playerViewModelRegistry.clear();
         playersOrderList.clear();
         firstTime = true;
         playerViewModelRegistry.clear();
-        instance=null;
+        instance = null;
     }
-
 
     public IntegerProperty firstStartingPosProperty() {
         return firstStartingPos;
@@ -77,7 +71,6 @@ public class FlightRouteViewModel {
         return playersOrderList;
     }
 
-
     public void updateFromModel(FlightRoute model) {
         firstStartingPos.set(model.getFirstStartingPos());
         secondStartingPos.set(model.getSecondStartingPos());
@@ -101,6 +94,14 @@ public class FlightRouteViewModel {
         } else {
             imagePath.set(levelTwoFlightBoard);
         }
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static FlightRouteViewModel getInstance() {
+        if (instance == null) {
+            instance = new FlightRouteViewModel();
+        }
+        return instance;
     }
 
     /**

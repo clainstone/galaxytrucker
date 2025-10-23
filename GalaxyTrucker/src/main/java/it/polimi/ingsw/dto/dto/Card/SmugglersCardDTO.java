@@ -13,15 +13,21 @@ public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable,
     private static final long serialVersionUID = 1L;
     private ArrayList<Goods> goodsList;
 
-    public SmugglersCardDTO() {}
+/*================================CONSTRUCTORS AREA==================================*/
+    public SmugglersCardDTO() {
+    }
 
+/*================================GETTERS AREA==================================*/
+    public ArrayList<Goods> getGoodsList() {
+        return goodsList;
+    }
+
+//*================================SETTERS AREA==================================*/
     public void setGoodsList(ArrayList<Goods> goodsList) {
         this.goodsList = goodsList;
     }
 
-    public ArrayList<Goods> getGoodsList() {
-        return goodsList;
-    }
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates a SmugglersCard instance from this DTO.
      *
@@ -35,7 +41,7 @@ public class SmugglersCardDTO extends AttributeCardsDTO implements Serializable,
         return card;
     }
 
-    public SmugglersCardDTO clone()  {
+    public SmugglersCardDTO clone() {
         SmugglersCardDTO card = (SmugglersCardDTO) super.clone();
         card.goodsList = new ArrayList<>(this.goodsList);
         return card;

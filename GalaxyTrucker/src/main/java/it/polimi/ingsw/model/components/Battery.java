@@ -17,16 +17,18 @@ import java.io.Serializable;
 public class Battery extends ShipComponent implements Serializable, DtoTransformingCloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+    private final static Logger logger = LogManager.getLogger(Battery.class);
     private int maxCharge; //Massimo 2 - 3 cariche
     private int currentCharge;
-    private final static Logger logger = LogManager.getLogger(Battery.class);
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor
-     * @param north North side of the component
-     * @param south South side of the component
-     * @param east East side of the component
-     * @param west  West side of the component
+     *
+     * @param north     North side of the component
+     * @param south     South side of the component
+     * @param east      East side of the component
+     * @param west      West side of the component
      * @param maxCharge max charge of the battery
      */
     public Battery(Side north, Side south, Side east, Side west, int maxCharge) {
@@ -42,32 +44,7 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
     public Battery() {
     }
 
-    @Override
-    public Battery clone() {
-        Battery clone = (Battery) super.clone();
-        clone.maxCharge = this.maxCharge;
-        clone.currentCharge = this.currentCharge;
-        return clone;
-    }
-
-    /**
-     * Gets maximum charge capability of this component
-     *
-     * @return the value of maxCharge attribute
-     */
-    public int getMaxCharge() {
-        return maxCharge;
-    }
-
-    /**
-     * Getter of the CurrentCharge
-     *
-     * @return the currentCharge
-     */
-    public int getCurrentCharge() {
-        return currentCharge;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Decreases the current charge of the battery by one unit.
      * If the current charge becomes negative after decrementing, an error is logged.
@@ -84,6 +61,39 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
      */
     public boolean hasCharge() {
         return currentCharge > 0;
+    }
+
+    /**
+     * Recharges the battery to its maximum capacity.
+     */
+    public void fillToMaxCharge() {
+        currentCharge = maxCharge;
+    }
+
+    /**
+     * Resets the battery's current charge to zero.
+     */
+    public void reset() {
+        currentCharge = 0;
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Gets maximum charge capability of this component
+     *
+     * @return the value of maxCharge attribute
+     */
+    public int getMaxCharge() {
+        return maxCharge;
+    }
+
+    /**
+     * Getter of the CurrentCharge
+     *
+     * @return the currentCharge
+     */
+    public int getCurrentCharge() {
+        return currentCharge;
     }
 
     /**
@@ -106,21 +116,18 @@ public class Battery extends ShipComponent implements Serializable, DtoTransform
         return currentCharge == 0;
     }
 
-    /**
-     * Recharges the battery to its maximum capacity.
-     */
-    public void fillToMaxCharge() {
-        currentCharge = maxCharge;
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public Battery clone() {
+        Battery clone = (Battery) super.clone();
+        clone.maxCharge = this.maxCharge;
+        clone.currentCharge = this.currentCharge;
+        return clone;
     }
 
     /**
-     * Resets the battery's current charge to zero.
-     */
-    public void reset() {
-        currentCharge = 0;
-    }
-    /**
      * accept method for the visitor pattern for the PrintVisitor.
+     *
      * @param printVisitor
      */
     @Override

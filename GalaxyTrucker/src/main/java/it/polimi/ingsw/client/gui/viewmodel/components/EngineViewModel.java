@@ -11,10 +11,12 @@ public class EngineViewModel extends ShipComponentViewModel {
     private final BooleanProperty isDouble = new SimpleBooleanProperty();
     private final BooleanProperty isActive = new SimpleBooleanProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public EngineViewModel(String imagePath, String id) {
-        super(imagePath,id);
+        super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public BooleanProperty isDoubleProperty() {
         return isDouble;
     }
@@ -23,6 +25,7 @@ public class EngineViewModel extends ShipComponentViewModel {
         return isActive;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         super.updateFromModel(model);
@@ -32,7 +35,7 @@ public class EngineViewModel extends ShipComponentViewModel {
     }
 
     @Override
-    public EngineView getView(){
+    public EngineView getView() {
         return new EngineView(this);
     }
 

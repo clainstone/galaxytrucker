@@ -19,244 +19,246 @@ public class CommandGenerator {
     private final int START_ID_MAX_VALUE = (int) 10e6;
     private final AtomicInteger incrId;
 
+/*================================CONSTRUCTORS AREA==================================*/
     private CommandGenerator() {
         incrId = new AtomicInteger(START_ID_MAX_VALUE);
     }
 
-    public static CommandGenerator getInstance() {
-        if(instance == null) {
-            instance = new CommandGenerator();
-        }
-        return instance;
-    }
-
-
-    public void chooseNetworkTechnologyCommand(int network){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void chooseNetworkTechnologyCommand(int network) {
         GUIClientController.getInstance().chooseNetworkTechnology(network);
     }
 
-    public void connectCommand(String nickname, Request request){
+    public void connectCommand(String nickname, Request request) {
         prepareRequest(request);
         GUIClientController.getInstance().setNickname(nickname);
         InputCommand inputCommand = createInputCommand(CommandName.CONN, "");
         GUIClientController.getInstance().connect(inputCommand);
     }
 
-    public void reconnectCommand(String nickname, Request request){
+    public void reconnectCommand(String nickname, Request request) {
         prepareRequest(request);
         GUIClientController.getInstance().setNickname(nickname);
         InputCommand inputCommand = createInputCommand(CommandName.RECONN, "");
         GUIClientController.getInstance().reconnect(inputCommand);
     }
 
-    public void disconnectCommand(Request request){
+    public void disconnectCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.DIS, "");
         GUIClientController.getInstance().disconnect(inputCommand);
     }
 
-    public void gameChoiceCommand(Request request, String isTrial, String playerNumber){
+    public void gameChoiceCommand(Request request, String isTrial, String playerNumber) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(playerNumber,isTrial));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(playerNumber, isTrial));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void checkShipCommand(Request request){
+    public void checkShipCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CHECK, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeTileFromHandCommand(Request request){
+    public void removeTileFromHandCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.RM, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void placeTileCommand(Request request, String x, String y){
+    public void placeTileCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.SET, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.SET, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void leaveTileCommand(Request request){
+    public void leaveTileCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.RM, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void placeRocketCommand(Request request, String pos){
+    public void placeRocketCommand(Request request, String pos) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.PR, spaceStrings(pos));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void bookTileCommand(Request request){
+    public void bookTileCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.BOOK, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void startTimerCommand(Request request){
+    public void startTimerCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.TIMER, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void discardPileInHandCommand(Request request){
+    public void discardPileInHandCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.DP, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void drawCoveredTileCommand(Request request){
+    public void drawCoveredTileCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.DC, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void drawUncoveredTileCommand(Request request, String id){
+    public void drawUncoveredTileCommand(Request request, String id) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.DU, spaceStrings(id));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeTileFromShipCommand(Request request, String x, String y){
+    public void removeTileFromShipCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void rotateTileCommand(Request request, String x, String y){
+    public void rotateTileCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RT, spaceStrings(x,y,"90"));
+        InputCommand inputCommand = createInputCommand(CommandName.RT, spaceStrings(x, y, "90"));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void peekPileCommand(Request request, String index){
+    public void peekPileCommand(Request request, String index) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.PP, spaceStrings(index));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void placeBookedTileCommand(Request request, String index, String x, String y){
+    public void placeBookedTileCommand(Request request, String index, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.PBC, spaceStrings(index,x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.PBC, spaceStrings(index, x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void placeHumanCommand(Request request, String x, String y){
+    public void placeHumanCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.HUMAN, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.HUMAN, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void placeAlienCommand(Request request, String x, String y, String color){
+    public void placeAlienCommand(Request request, String x, String y, String color) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.ALIEN, spaceStrings(x,y,color));
+        InputCommand inputCommand = createInputCommand(CommandName.ALIEN, spaceStrings(x, y, color));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void stopCommand(Request request){
+    public void stopCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.STOP, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void activateCommand(Request request, String xTarget, String yTarget, String xBattery, String yBattery){
+    public void activateCommand(Request request, String xTarget, String yTarget, String xBattery, String yBattery) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.AC, spaceStrings(xTarget,yTarget,xBattery,yBattery));
+        InputCommand inputCommand = createInputCommand(CommandName.AC, spaceStrings(xTarget, yTarget, xBattery, yBattery));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void choosePlanetCommand(Request request, String index){
+    public void choosePlanetCommand(Request request, String index) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(index));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void moveGoodFromACardCommand(Request request, String indexOnTheCard, String x, String y){
+    public void moveGoodFromACardCommand(Request request, String indexOnTheCard, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.SET, spaceStrings(indexOnTheCard,x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.SET, spaceStrings(indexOnTheCard, x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeGoodFromShipCommand(Request request,String index, String x, String y){
+    public void removeGoodFromShipCommand(Request request, String index, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(index,x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(index, x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void moveGoodInTheShipCommand(Request request, String indexOnCargoBay, String xStart, String yStart, String xEnd,String yEnd){
+    public void moveGoodInTheShipCommand(Request request, String indexOnCargoBay, String xStart, String yStart, String xEnd, String yEnd) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.MOVE, spaceStrings(indexOnCargoBay,xStart,yStart,xEnd,yEnd));
+        InputCommand inputCommand = createInputCommand(CommandName.MOVE, spaceStrings(indexOnCargoBay, xStart, yStart, xEnd, yEnd));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void calculateExposedConnectorsCommand(Request request){
+    public void calculateExposedConnectorsCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CALC, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void chooseCommand(Request request, String decision){
+    public void chooseCommand(Request request, String decision) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(decision));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void selectShipFragmentCommand(Request request, String x, String y){
+    public void selectShipFragmentCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeBatteryCommand(Request request, String x, String y){
+    public void removeBatteryCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeCrewCommand(Request request, String x, String y){
+    public void removeCrewCommand(Request request, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void removeGoodCommand(Request request, String index, String x, String y){
+    public void removeGoodCommand(Request request, String index, String x, String y) {
         prepareRequest(request);
-        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(index,x,y));
+        InputCommand inputCommand = createInputCommand(CommandName.RM, spaceStrings(index, x, y));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void rollDiceCommand(Request request){
+    public void rollDiceCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.ROLL, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void drawCardCommand(Request request){
+    public void drawCardCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.DRAW, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void chooseRocketCommand(Request request, String color){
+    public void chooseRocketCommand(Request request, String color) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.CHOOSE, spaceStrings(color));
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void startGameCommand(Request request){
+    public void startGameCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.START, "");
         GUIClientController.getInstance().execute(inputCommand);
     }
 
-    public void loadDebugCommand(Request request){
+    public void loadDebugCommand(Request request) {
         prepareRequest(request);
         InputCommand inputCommand = createInputCommand(CommandName.LOAD, "combat1");
         GUIClientController.getInstance().execute(inputCommand);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static CommandGenerator getInstance() {
+        if (instance == null) {
+            instance = new CommandGenerator();
+        }
+        return instance;
     }
 
     private InputCommand createInputCommand(CommandName commandName, String attributes) {
@@ -269,21 +271,20 @@ public class CommandGenerator {
         return inputCommand;
     }
 
-    private void prepareRequest(Request request){
+    private void prepareRequest(Request request) {
         incrId.incrementAndGet();
         request.setId(incrId.get());
         RequestsRegistry.getInstance().addRequest(request);
     }
 
-    private String spaceStrings(String... strings){
+    private String spaceStrings(String... strings) {
         StringBuilder sb = new StringBuilder();
-        for(String s : strings){
+        for (String s : strings) {
             sb.append(s);
             sb.append(" ");
         }
         return sb.toString().trim();
     }
-
 
 
 }

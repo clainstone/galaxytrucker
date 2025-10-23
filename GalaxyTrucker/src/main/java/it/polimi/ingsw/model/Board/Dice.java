@@ -23,6 +23,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
     private ConcreteDice secondDice;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * No-args class constructor
      */
@@ -31,22 +32,7 @@ public class Dice implements Serializable, DtoTransformingCloneable {
         secondDice = new ConcreteDice();
     }
 
-    /**
-     * getter first dice
-     * @return the first dice
-     */
-    public ConcreteDice getFirstDice() {
-        return firstDice;
-    }
-
-    /**
-     * getter second dice
-     * @return the second dice
-     */
-    public ConcreteDice getSecondDice() {
-        return secondDice;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Rolls both dice, generating new random values for each.
      * This method internally calls the {@code roll} method on each of the two {@link ConcreteDice} instances
@@ -58,6 +44,25 @@ public class Dice implements Serializable, DtoTransformingCloneable {
         secondDice.roll();
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * getter first dice
+     *
+     * @return the first dice
+     */
+    public ConcreteDice getFirstDice() {
+        return firstDice;
+    }
+
+    /**
+     * getter second dice
+     *
+     * @return the second dice
+     */
+    public ConcreteDice getSecondDice() {
+        return secondDice;
+    }
+
     /**
      * Retrieves the current value of the dice.
      *
@@ -67,8 +72,10 @@ public class Dice implements Serializable, DtoTransformingCloneable {
         return firstDice.getValue() + secondDice.getValue();
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * convert the sum of the two dices to string
+     *
      * @return tmp
      */
     @Override

@@ -12,6 +12,7 @@ public class ConcreteDice implements Serializable, Cloneable {
     private static final long serialVersionUID = 1L;
     private int value;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * sets the value attribute to 1
      */
@@ -19,6 +20,7 @@ public class ConcreteDice implements Serializable, Cloneable {
         value = 1;
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * the roll method, gets a random value between 1 and 6.
      */
@@ -26,16 +28,20 @@ public class ConcreteDice implements Serializable, Cloneable {
         value = new Random().nextInt(6) + 1;
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * getter value
+     *
      * @return the value of the dice
      */
     public int getValue() {
         return value;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * clones the concrete dice and sets his value the same
+     *
      * @return a clone of the dice
      */
     @Override

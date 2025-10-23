@@ -24,6 +24,7 @@ public class Side implements Serializable, DtoTransformingCloneable {
     private SideType type;
     private transient boolean exposed;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Empty class constructor
      */
@@ -32,6 +33,7 @@ public class Side implements Serializable, DtoTransformingCloneable {
 
     /**
      * Class constructor
+     *
      * @param type
      */
     public Side(SideType type) {
@@ -39,6 +41,25 @@ public class Side implements Serializable, DtoTransformingCloneable {
         this.exposed = false;
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
+     */
+    public SideType getType() {
+        return type;
+    }
+
+    @JsonIgnore
+    public boolean isConnector() {
+        return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setType(SideType type) {
+        this.type = type;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public Side clone() {
         try {
@@ -51,25 +72,10 @@ public class Side implements Serializable, DtoTransformingCloneable {
         }
     }
 
-    /**
-     * Gets the type of the side (ex. SINGLE_CONNECTOR, SHIELD)
-     */
-    public SideType getType() {
-        return type;
-    }
-    public void setType(SideType type) {
-        this.type = type;
-    }
-
-    @JsonIgnore
-    public boolean isConnector() {
-        return type.equals(SideType.DOUBLE_CONNECTOR) || type.equals(SideType.SINGLE_CONNECTOR) || type.equals(SideType.UNIVERSAL_CONNECTOR);
-    }
-
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(o == null || getClass() != o.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         Side side = (Side) o;
         return type == side.type;
     }

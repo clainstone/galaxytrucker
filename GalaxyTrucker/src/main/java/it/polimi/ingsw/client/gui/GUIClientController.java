@@ -35,17 +35,12 @@ public class GUIClientController implements ClientController {
     private String nickname;
     private ObjectProperty<PlayerStateName> currentState;
 
+/*================================CONSTRUCTORS AREA==================================*/
     private GUIClientController() {
 
     }
 
-    public static GUIClientController getInstance() {
-        if (instance == null) {
-            instance = new GUIClientController();
-        }
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public void start(Stage primary, String ip, int port) {
         primaryStage = primary;
         currentState = new SimpleObjectProperty<>();
@@ -56,23 +51,17 @@ public class GUIClientController implements ClientController {
         StageManager.getInstance().start(primaryStage);
     }
 
-    public void activateStateActionsListener(){
+    public void activateStateActionsListener() {
         StateActionHandler.getInstance();
     }
-
-
 
     public void exit() {
         try {
             primaryStage.getScene().getWindow().hide();
             Platform.exit();
             System.exit(0);
+        } catch (Exception ignored) {
         }
-        catch (Exception ignored){}
-    }
-
-    public ObjectProperty<PlayerStateName> getCurrentState() {
-        return currentState;
     }
 
     public void chooseNetworkTechnology(int network) {
@@ -122,24 +111,49 @@ public class GUIClientController implements ClientController {
         }
     }
 
+    public void notifyInfo(String text) {
+        StageManager.getInstance().showInfo(text);
+    }
+
+    public void reset() {
+        nickname = null;
+        LocalModel.getInstance().reset();
+        GameViewModel.getInstance().reset();
+        EventRegistryViewModel.getInstance().reset();
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static GUIClientController getInstance() {
+        if (instance == null) {
+            instance = new GUIClientController();
+        }
+        return instance;
+    }
+
+    public ObjectProperty<PlayerStateName> getCurrentState() {
+        return currentState;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void notifyError(String text) {
         StageManager.getInstance().showError(text);
     }
 
-    public void notifyInfo(String text) {
-        StageManager.getInstance().showInfo(text);
-    }
-
     /**
      * Updates the display of the client application based on the given parameters.
      *
-     * @param prompt A string message to be displayed as an information or error notification.
-     * @param playerStateName The current state of the player, which updates the client's state display.
+     * @param prompt                A string message to be displayed as an information or error notification.
+     * @param playerStateName       The current state of the player, which updates the client's state display.
      * @param remoteCommandRegistry The registry containing remote commands associated with the update.
-     * @param statusCode The status code of the update, used to determine success or error scenarios.
-     * @param messageID An identifier for the message or request being updated, enabling linking to specific requests.
-     * @param timerTrigger A boolean indicating whether a timer-related event has occurred, triggering corresponding actions.
+     * @param statusCode            The status code of the update, used to determine success or error scenarios.
+     * @param messageID             An identifier for the message or request being updated, enabling linking to specific requests.
+     * @param timerTrigger          A boolean indicating whether a timer-related event has occurred, triggering corresponding actions.
      */
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger) {
@@ -148,17 +162,17 @@ public class GUIClientController implements ClientController {
         //conflicts in JavaFx thread
         Game gameClone;
         EventRegistry eventRegistryClone;
-       if(LocalModel.getInstance().getGame()!=null) {
-          gameClone = LocalModel.getInstance().getGame().clone();
-       } else {
-           gameClone = null;
-       }
-        if(LocalModel.getInstance().getEventRegistry()!=null) {
-           eventRegistryClone = LocalModel.getInstance().getEventRegistry().clone();
-       } else {
+        if (LocalModel.getInstance().getGame() != null) {
+            gameClone = LocalModel.getInstance().getGame().clone();
+        } else {
+            gameClone = null;
+        }
+        if (LocalModel.getInstance().getEventRegistry() != null) {
+            eventRegistryClone = LocalModel.getInstance().getEventRegistry().clone();
+        } else {
             eventRegistryClone = null;
         }
-        Platform.runLater(()->{
+        Platform.runLater(() -> {
             GameViewModel.getInstance().updateFromModel(gameClone);
             EventRegistryViewModel.getInstance().updateFromModel(eventRegistryClone);
             if (statusCode != null && messageID != null) {
@@ -167,37 +181,25 @@ public class GUIClientController implements ClientController {
             }
             if (prompt != null) {
 
-                    if (statusCode != null) {
-                        if (statusCode.equals(StatusCode.OK)) {
-                            notifyInfo(prompt);
-                        } else notifyError(prompt);
-                    } else notifyInfo(prompt);
+                if (statusCode != null) {
+                    if (statusCode.equals(StatusCode.OK)) {
+                        notifyInfo(prompt);
+                    } else notifyError(prompt);
+                } else notifyInfo(prompt);
             }
             if (playerStateName != null) {
                 currentState.set(playerStateName);
             }
-            if(timerTrigger!=null && timerTrigger){
-                System.out.println("Timer triggered in GUI client controller" );
+            if (timerTrigger != null && timerTrigger) {
+                System.out.println("Timer triggered in GUI client controller");
                 StageManager.getInstance().triggerTimer();
             }
         });
 
     }
 
-
     @Override
     public String getNickname() {
         return nickname;
-    }
-
-    public void reset(){
-        nickname=null;
-        LocalModel.getInstance().reset();
-        GameViewModel.getInstance().reset();
-        EventRegistryViewModel.getInstance().reset();
-    }
-
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
     }
 }

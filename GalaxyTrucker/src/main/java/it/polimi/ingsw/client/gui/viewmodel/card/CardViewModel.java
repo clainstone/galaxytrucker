@@ -2,12 +2,7 @@ package it.polimi.ingsw.client.gui.viewmodel.card;
 
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.CardLevel;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
 
 public class CardViewModel {
 
@@ -27,11 +22,13 @@ public class CardViewModel {
 
     private boolean firstTime = false;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CardViewModel(String frontImagePath, String id) {
         this.uniqueID.set(id);
         this.frontImagePath.set(prefix + frontImagePath);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty nameProperty() {
         return name;
     }
@@ -56,6 +53,23 @@ public class CardViewModel {
         return backImagePath;
     }
 
+    public void updateOnceFromModel(Card model) {
+
+        //Update only the first time
+        if (!firstTime) {
+            this.name.set(model.getName());
+            this.level.set(model.getLevel());
+            this.isTrialRunCard.set(model.isTrialRunCard());
+            if (model.getLevel() == CardLevel.ONE) {
+                setBackImagePath(CardLevel.ONE);
+            } else {
+                setBackImagePath(CardLevel.TWO);
+            }
+            firstTime = true;
+        }
+    }
+
+//*================================SETTERS AREA==================================*/
     public void setBackImagePath(CardLevel level) {
         switch (level) {
             case ONE -> {
@@ -67,29 +81,12 @@ public class CardViewModel {
         }
     }
 
-
-    public void updateOnceFromModel(Card model) {
-
-        //Update only the first time
-        if(!firstTime) {
-            this.name.set(model.getName());
-            this.level.set(model.getLevel());
-            this.isTrialRunCard.set(model.isTrialRunCard());
-            if(model.getLevel() == CardLevel.ONE){
-                setBackImagePath(CardLevel.ONE);
-            }
-            else {
-                setBackImagePath(CardLevel.TWO);
-            }
-            firstTime= true;
-        }
-    }
-
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object other){
-        if(other == null) return false;
-        if(other == this) return true;
-        if(other.getClass() != CardViewModel.class) return false;
+    public boolean equals(Object other) {
+        if (other == null) return false;
+        if (other == this) return true;
+        if (other.getClass() != CardViewModel.class) return false;
         CardViewModel otherCard = (CardViewModel) other;
         return this.uniqueID.get().equals(otherCard.uniqueID.get());
     }

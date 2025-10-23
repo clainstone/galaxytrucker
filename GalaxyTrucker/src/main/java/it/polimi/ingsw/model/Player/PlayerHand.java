@@ -18,6 +18,7 @@ public class PlayerHand implements Cloneable {
     private Optional<ShipComponent> currentTile;
     private Optional<SmallDeck> watchedSmallDeck;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor
      */
@@ -26,19 +27,7 @@ public class PlayerHand implements Cloneable {
         watchedSmallDeck = Optional.empty();
     }
 
-    @Override
-    public PlayerHand clone() {
-        try {
-            PlayerHand clone = (PlayerHand) super.clone();
-            clone.currentTile = this.currentTile.map(ShipComponent::clone);
-            clone.watchedSmallDeck = this.watchedSmallDeck.map(SmallDeck::clone);
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            throw new InternalError(e);
-        }
-    }
-
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Method used to remove the current tile from the player's hand
      */
@@ -46,21 +35,12 @@ public class PlayerHand implements Cloneable {
         currentTile = Optional.empty();
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * @return the option of the tile that the player is holding
      */
     public Optional<ShipComponent> getCurrentTile() {
         return currentTile;
-    }
-
-    /**
-     * Sets the current tile in the player's hand to the specified ship component.
-     * If the provided tile is null, the current tile is set to an empty {@link Optional}.
-     *
-     * @param tile the {@link ShipComponent} to set as the current tile; can be null
-     */
-    public void setCurrentTile(ShipComponent tile) {
-        currentTile = Optional.ofNullable(tile);
     }
 
     /**
@@ -70,6 +50,24 @@ public class PlayerHand implements Cloneable {
      */
     public Optional<SmallDeck> getWatchedSmallDeck() {
         return watchedSmallDeck;
+    }
+
+    public PlayerHandDTO getDTO() {
+        PlayerHandDTO dto = new PlayerHandDTO();
+        if (currentTile != null) dto.setCurrentTile(currentTile.orElse(null));
+        if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::getDTO).orElse(null));
+        return dto;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * Sets the current tile in the player's hand to the specified ship component.
+     * If the provided tile is null, the current tile is set to an empty {@link Optional}.
+     *
+     * @param tile the {@link ShipComponent} to set as the current tile; can be null
+     */
+    public void setCurrentTile(ShipComponent tile) {
+        currentTile = Optional.ofNullable(tile);
     }
 
     /**
@@ -82,10 +80,16 @@ public class PlayerHand implements Cloneable {
         watchedSmallDeck = Optional.ofNullable(smalldeck);
     }
 
-    public PlayerHandDTO getDTO() {
-        PlayerHandDTO dto = new PlayerHandDTO();
-        if (currentTile != null) dto.setCurrentTile(currentTile.orElse(null));
-        if (watchedSmallDeck != null) dto.setWatchedSmallDeck(watchedSmallDeck.map(SmallDeck::getDTO).orElse(null));
-        return dto;
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public PlayerHand clone() {
+        try {
+            PlayerHand clone = (PlayerHand) super.clone();
+            clone.currentTile = this.currentTile.map(ShipComponent::clone);
+            clone.watchedSmallDeck = this.watchedSmallDeck.map(SmallDeck::clone);
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            throw new InternalError(e);
+        }
     }
 }

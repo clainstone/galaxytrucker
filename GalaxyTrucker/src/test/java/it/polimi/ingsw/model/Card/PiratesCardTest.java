@@ -3,15 +3,16 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.dto.dto.Card.PiratesCardDTO;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
+import it.polimi.ingsw.dto.dto.Card.PiratesCardDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 /**
  * @author Giosia Pacilli
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.*;
 public class PiratesCardTest {
     PiratesCard piratesCard;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         piratesCard = new PiratesCard();

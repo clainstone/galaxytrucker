@@ -1,18 +1,20 @@
 package it.polimi.ingsw.model.Card;
 
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
+
 import java.util.ArrayList;
 import java.util.Optional;
 
 /**
  * @author Alessandro Palliccia
  */
-public class Penalty  {
+public class Penalty {
     private PenaltyType type;
     private Optional<Integer> lostItems;
     private Optional<Integer> numOfShots;
     private ArrayList<CannonFire> shotsList;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Empty class constructor.
      */
@@ -20,47 +22,26 @@ public class Penalty  {
     }
 
 
+/*================================GETTERS AREA==================================*/
     public PenaltyType getType() {
         return type;
     }
-
-
-    public void setType(PenaltyType type) {
-        this.type = type;
-    }
-
 
     public Optional<Integer> getLostItems() {
         return lostItems;
     }
 
-
-    public void setLostItems(Integer lostItems) {
-        this.lostItems = Optional.ofNullable(lostItems);
-    }
-
-
     public Optional<Integer> getNumOfShots() {
         return numOfShots;
     }
-
-
-    public void setNumOfShots(Integer numOfShots) {
-        this.numOfShots = Optional.ofNullable(numOfShots);
-    }
-
 
     public ArrayList<CannonFire> getShotsList() {
         return shotsList;
     }
 
-
-    public void setShotsList(ArrayList<CannonFire> shotsList) {
-        this.shotsList = shotsList;
-    }
-
     /**
      * getter of DTO. it sets the LostItems, the NumOfShots and the ShotsList.
+     *
      * @return dto
      */
     public PenaltyDTO getDTO() {
@@ -72,6 +53,24 @@ public class Penalty  {
         return dto;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setType(PenaltyType type) {
+        this.type = type;
+    }
+
+    public void setLostItems(Integer lostItems) {
+        this.lostItems = Optional.ofNullable(lostItems);
+    }
+
+    public void setNumOfShots(Integer numOfShots) {
+        this.numOfShots = Optional.ofNullable(numOfShots);
+    }
+
+    public void setShotsList(ArrayList<CannonFire> shotsList) {
+        this.shotsList = shotsList;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

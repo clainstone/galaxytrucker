@@ -46,8 +46,10 @@ public enum Direction implements Serializable {
         }
     };
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Rotates the current direction based on the specified rotation direction.
+     *
      * @param direction the direction to rotate towards, either CLOCKWISE or COUNTERCLOCKWISE
      * @return the resulting Direction after applying the rotation
      */

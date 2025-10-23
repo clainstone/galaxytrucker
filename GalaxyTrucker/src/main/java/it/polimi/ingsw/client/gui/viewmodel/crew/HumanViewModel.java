@@ -8,25 +8,28 @@ public class HumanViewModel {
     private final String prefix;
     private final StringProperty imagePath;
 
-    public HumanViewModel(){
+/*================================CONSTRUCTORS AREA==================================*/
+    public HumanViewModel() {
         prefix = "/graphic/crewmembers";
-        imagePath = new SimpleStringProperty(getClass().getResource(prefix+"/human.png").toString());
+        imagePath = new SimpleStringProperty(getClass().getResource(prefix + "/human.png").toString());
     }
 
-    public StringProperty imagePathProperty(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public StringProperty imagePathProperty() {
         return imagePath;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(o == null || o.getClass() != this.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || o.getClass() != this.getClass()) return false;
         HumanViewModel other = (HumanViewModel) o;
         return this.imagePath.get().equals(other.imagePath.get());
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return imagePath.get() != null ? imagePath.get().hashCode() : 0;
     }
 

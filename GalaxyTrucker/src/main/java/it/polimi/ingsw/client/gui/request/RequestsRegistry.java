@@ -12,16 +12,12 @@ public class RequestsRegistry {
 
     private HashMap<Integer, Request> requests;
 
+/*================================CONSTRUCTORS AREA==================================*/
     private RequestsRegistry() {
         requests = new HashMap<>();
     }
 
-    public static RequestsRegistry getInstance() {
-        if(instance == null)
-            instance = new RequestsRegistry();
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public synchronized void addRequest(Request request) {
         requests.put(request.getMessageID(), request);
     }
@@ -32,5 +28,12 @@ public class RequestsRegistry {
 
     public synchronized void removeRequest(Integer messageID) {
         requests.remove(messageID);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static RequestsRegistry getInstance() {
+        if (instance == null)
+            instance = new RequestsRegistry();
+        return instance;
     }
 }

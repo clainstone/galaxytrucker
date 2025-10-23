@@ -19,10 +19,11 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     private boolean ClientDisconnected = false;
     private boolean tmp = true;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor
      *
-     * @param server       it's the main server, it has all the common commands shared between RMI and Socket.
+     * @param server it's the main server, it has all the common commands shared between RMI and Socket.
      * @throws RemoteException
      */
     public ClientRMI(VirtualServerRMI server) throws RemoteException {
@@ -30,6 +31,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
         executor = Executors.newSingleThreadExecutor();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Connects the client to the server using the provided input command.
      *
@@ -72,25 +74,12 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
     }
 
     /**
-     * Updates the client model with the provided message. This method submits
-     * the update task to an executor service for asynchronous execution.
-     *
-     * @param message the {@link MessageBean} containing the data to update the client model
-     * @throws RemoteException if there is a communication-related exception during the execution
-     */
-    @Override
-    public void updateViewModel(MessageBean message) throws RemoteException {
-        executor.submit(() -> {
-            LocalModelUpdater.getInstance().update(message);});
-    }
-
-    /**
      * this method ping the server if the client is connected and in case of errors closes the client and stop the program.
      *
      * @throws RemoteException it's the exception thrown by the server in case it's unreachable.
      */
-    public void pingserver(){
-        while(!ClientDisconnected){
+    public void pingserver() {
+        while (!ClientDisconnected) {
             try {
                 Thread.sleep(1000);
                 this.server.pinned();
@@ -122,6 +111,24 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
         }
     }
 
+    public void ping1() {
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * Updates the client model with the provided message. This method submits
+     * the update task to an executor service for asynchronous execution.
+     *
+     * @param message the {@link MessageBean} containing the data to update the client model
+     * @throws RemoteException if there is a communication-related exception during the execution
+     */
+    @Override
+    public void updateViewModel(MessageBean message) throws RemoteException {
+        executor.submit(() -> {
+            LocalModelUpdater.getInstance().update(message);
+        });
+    }
+
     /**
      * method used to represent the operation of pinging a player client.
      * it also starts a new thread the pings the server back {@link #pingserver()}
@@ -129,7 +136,7 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
      * @throws RemoteException if the player has not been reached
      */
     public void ping() {
-        if(tmp){
+        if (tmp) {
             tmp = false;
             Thread thread = new Thread(() -> {
                 pingserver();
@@ -137,5 +144,4 @@ public class ClientRMI extends UnicastRemoteObject implements VirtualViewRMI, Se
             thread.start();
         }
     }
-    public void ping1(){}
 }

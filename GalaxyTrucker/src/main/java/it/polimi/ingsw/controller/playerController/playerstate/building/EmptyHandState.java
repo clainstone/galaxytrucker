@@ -33,88 +33,22 @@ import java.util.NoSuchElementException;
  * removing or rotating components.
  */
 public class EmptyHandState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
      * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
-     *
+     * <p>
      * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
-     *
+     *                                 to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
      */
     public EmptyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
-    }
-
-    /**
-     * initializes PlayerState's default commands,
-     * it also adds the DC command (DrawCoveredCard command), DU command (DrawUncoveredCard command),
-     * PR command (PlaceRocket command), RM command (RemoveComponent command) and the RT command (RotateComponent command).
-     *
-     * if the game's level is 2 it then adds the T command (StartNewTimer command),PP command (PeekPileOfCards command)
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.DC, "", "draw a covered tile"), this::DrawCoveredCardCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.DU, "<id>", "draw an uncovered tile"), this::DrawUncoveredCardCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place your rocket"), this::PlaceRocketCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove a tile"), this::RemoveComponentCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.RT, "<x> <y> <angle>(must be multiple of 90, between -360 and 360)", "rotate tile"), this::RotateComponentCommand);
-
-        //Level two actions----------------------------------------------
-
-        if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
-            initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
-            initializeCommand(new CommandDefinition(CommandName.PBC, "<id> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
-        }
-
-        //-------------Debug section, this will be used during the demo----------------
-        if (game.getComponentPool().isCustomModeEnabled()) {
-            initializeCommand(new CommandDefinition(CommandName.LOAD, "<file_name>", "load a ship from the disk"), this::loadShipCommand);
-            initializeCommand(new CommandDefinition(CommandName.GTF,  "", "go to fix ship state"),this::transitionToFixShip);
-        }
-
-    }
-    /**
-     * If the player disconnects in this phase loses all his ship component, so he gets defeated.
-     * it happens after a long delay, and all of his components are sent to the shipdiscart
-     * {@link Ship#removeAndGetAllComponents()},
-     * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
-     *
-     * then the message is sent via {@link #sendMessage(String, boolean)}
-     */
-
-    @Override
-    protected void automaticAction() {
-        longWait();
-
-        //Retrieves every component from the ship grid
-        ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
-
-        //Adds every component that was present in the ship grid to the discard area
-        for (ShipComponent component : allComponents) {
-            getPlayer().getShip().getShipDiscart().addComponent(component);
-        }
-
-        getPlayer().setHasLost(true);
-        messageBean.setPlayer(getPlayer());
-
-        registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
-        sendMessage(null, true);
-
-        handleTurn();
     }
 
     /**
@@ -285,7 +219,6 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
-
     /**
      * Executes the action of placing a booked ship component at a specified position on the player's ship.
      * The method removes the specified component from the player's discard pile (ShipDiscard) and places
@@ -322,7 +255,7 @@ public class EmptyHandState extends PlayerState {
             messageBean.setPlayer(getPlayer());
 
             registerEvent(LogUtils.get(EventType.SET_TILE, xExt, yExt), messageBean);
-            sendMessage(null,false);
+            sendMessage(null, false);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             game.setPlayer(mementoPlayer);
             sendErrorMessage("Invalid attributes", false);
@@ -406,8 +339,8 @@ public class EmptyHandState extends PlayerState {
             //2
             angle = Integer.parseInt(inputCommand.getAttributesList().get(2));
 
-            if(angle < 0) {
-                angle = angle*(-1);
+            if (angle < 0) {
+                angle = angle * (-1);
                 direction = RotateDirection.COUNTERCLOCKWISE;
             } else {
                 direction = RotateDirection.CLOCKWISE;
@@ -432,6 +365,108 @@ public class EmptyHandState extends PlayerState {
         }
     }
 
+    private RotateDirection directionParser(String direction) throws IllegalArgumentException {
+        if (direction.equals("cw")) return RotateDirection.CLOCKWISE;
+        else if (direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
+        else throw new IllegalArgumentException("Invalid direction: " + direction);
+    }
+
+    /**
+     * Load a serialized ship from the disk
+     *
+     * @param inputCommand the input command containing details about the name of the file to be loaded
+     */
+    private void loadShipCommand(InputCommand inputCommand) {
+        try {
+
+            //0
+            String fileName = inputCommand.getAttributesList().getFirst();
+
+
+            Ship loadedShip = ShipDAO.getInstance().loadShip(fileName);
+            getPlayer().setShip(loadedShip);
+            messageBean.setPlayer(getPlayer());
+            sendMessage(null, false);
+        } catch (NoSuchElementException e) {
+            sendErrorMessage("Enter a file name", false);
+        } catch (NotFoundException e) {
+            sendErrorMessage("File not found", false);
+        }
+    }
+
+    private void transitionToFixShip(InputCommand inputCommand) {
+        playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes PlayerState's default commands,
+     * it also adds the DC command (DrawCoveredCard command), DU command (DrawUncoveredCard command),
+     * PR command (PlaceRocket command), RM command (RemoveComponent command) and the RT command (RotateComponent command).
+     * <p>
+     * if the game's level is 2 it then adds the T command (StartNewTimer command),PP command (PeekPileOfCards command)
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.DC, "", "draw a covered tile"), this::DrawCoveredCardCommand);
+
+        initializeCommand(new CommandDefinition(CommandName.DU, "<id>", "draw an uncovered tile"), this::DrawUncoveredCardCommand);
+
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place your rocket"), this::PlaceRocketCommand);
+
+        initializeCommand(new CommandDefinition(CommandName.RM, "<x> <y>", "remove a tile"), this::RemoveComponentCommand);
+
+        initializeCommand(new CommandDefinition(CommandName.RT, "<x> <y> <angle>(must be multiple of 90, between -360 and 360)", "rotate tile"), this::RotateComponentCommand);
+
+        //Level two actions----------------------------------------------
+
+        if (!game.getIsTrial()) {
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.PP, "<index>", "peek a pile of cards"), this::PeekPileOfCardsCommand);
+            initializeCommand(new CommandDefinition(CommandName.PBC, "<id> <x> <y>", "place a booked tile on the ship"), this::PlaceBookedComponentCommand);
+        }
+
+        //-------------Debug section, this will be used during the demo----------------
+        if (game.getComponentPool().isCustomModeEnabled()) {
+            initializeCommand(new CommandDefinition(CommandName.LOAD, "<file_name>", "load a ship from the disk"), this::loadShipCommand);
+            initializeCommand(new CommandDefinition(CommandName.GTF, "", "go to fix ship state"), this::transitionToFixShip);
+        }
+
+    }
+
+    //------DEBUG--------
+
+    /**
+     * If the player disconnects in this phase loses all his ship component, so he gets defeated.
+     * it happens after a long delay, and all of his components are sent to the shipdiscart
+     * {@link Ship#removeAndGetAllComponents()},
+     * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
+     * <p>
+     * then the message is sent via {@link #sendMessage(String, boolean)}
+     */
+
+    @Override
+    protected void automaticAction() {
+        longWait();
+
+        //Retrieves every component from the ship grid
+        ArrayList<ShipComponent> allComponents = getPlayer().getShip().removeAndGetAllComponents();
+
+        //Adds every component that was present in the ship grid to the discard area
+        for (ShipComponent component : allComponents) {
+            getPlayer().getShip().getShipDiscart().addComponent(component);
+        }
+
+        getPlayer().setHasLost(true);
+        messageBean.setPlayer(getPlayer());
+
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_BUILDING), messageBean);
+        sendMessage(null, true);
+
+        handleTurn();
+    }
 
     /**
      * Handles the behavior that occurs when the timer elapses during the game.
@@ -452,40 +487,5 @@ public class EmptyHandState extends PlayerState {
                 sendMessage(null, false);
             }
         }
-    }
-
-    private RotateDirection directionParser(String direction) throws IllegalArgumentException {
-        if (direction.equals("cw")) return RotateDirection.CLOCKWISE;
-        else if (direction.equals("ccw")) return RotateDirection.COUNTERCLOCKWISE;
-        else throw new IllegalArgumentException("Invalid direction: " + direction);
-    }
-
-    //------DEBUG--------
-
-    /**
-     * Load a serialized ship from the disk
-     *
-     * @param inputCommand the input command containing details about the name of the file to be loaded
-     */
-    private void loadShipCommand(InputCommand inputCommand) {
-        try {
-
-            //0
-            String fileName = inputCommand.getAttributesList().getFirst();
-
-
-            Ship loadedShip = ShipDAO.getInstance().loadShip(fileName);
-            getPlayer().setShip(loadedShip);
-            messageBean.setPlayer(getPlayer());
-            sendMessage(null,false);
-        } catch (NoSuchElementException e) {
-            sendErrorMessage("Enter a file name", false);
-        } catch (NotFoundException e) {
-            sendErrorMessage("File not found", false);
-        }
-    }
-
-    private void transitionToFixShip(InputCommand inputCommand){
-        playerFiniteStateMachine.transition(PlayerStateName.BUILDING_SHIP_FIX);
     }
 }

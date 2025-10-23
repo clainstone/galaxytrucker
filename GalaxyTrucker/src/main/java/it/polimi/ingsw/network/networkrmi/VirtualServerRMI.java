@@ -1,6 +1,5 @@
 package it.polimi.ingsw.network.networkrmi;
 
-import it.polimi.ingsw.exceptions.AlreadyPresentException;
 import it.polimi.ingsw.messages.InputCommand;
 
 import java.rmi.Remote;
@@ -15,6 +14,7 @@ import java.rmi.RemoteException;
 public interface VirtualServerRMI extends Remote {
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     void connect(InputCommand inputCommand, VirtualViewRMI client) throws RemoteException;
 
     void disconnect(InputCommand inputCommand) throws RemoteException;

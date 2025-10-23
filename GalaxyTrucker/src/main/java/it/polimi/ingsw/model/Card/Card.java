@@ -2,11 +2,10 @@ package it.polimi.ingsw.model.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
-
 
 import java.util.Objects;
 
@@ -39,59 +38,14 @@ public abstract class Card {
      */
     private String uniqueID;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructor used from Jackson framework to deserialize JSON messages
      */
     public Card() {
     }
 
-    /**
-     * Retrieves the level of the card.
-     * The level can be ONE, TWO, or THREE.
-     *
-     * @return the level of the card as a {@code CardLevel} enum.
-     */
-    public CardLevel getLevel() {
-        return level;
-    }
-
-    public void setLevel(CardLevel level) {
-        this.level = level;
-    }
-
-    /**
-     * Getter of the name of the Card.
-     *
-     * @return
-     */
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getUniqueID() {
-        return uniqueID;
-    }
-
-    public void setUniqueID(String uniqueID) {
-        this.uniqueID = uniqueID;
-    }
-
-    public boolean isTrialRunCard() {
-        return isTrialRunCard;
-    }
-
-    public void setIsTrialRunCard(Boolean isTrialRunCard) {
-        this.isTrialRunCard = isTrialRunCard;
-    }
-
-    public boolean getIsTrialRunCard() {
-        return isTrialRunCard;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public abstract void accept(CardVisitor visitor);
 
     public abstract void accept(AttributeExtractorVisitor attributeExtractorVisitor);
@@ -110,6 +64,38 @@ public abstract class Card {
         cardDTO.setUniqueID(this.getUniqueID());
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the level of the card.
+     * The level can be ONE, TWO, or THREE.
+     *
+     * @return the level of the card as a {@code CardLevel} enum.
+     */
+    public CardLevel getLevel() {
+        return level;
+    }
+
+    /**
+     * Getter of the name of the Card.
+     *
+     * @return
+     */
+    public String getName() {
+        return name;
+    }
+
+    public String getUniqueID() {
+        return uniqueID;
+    }
+
+    public boolean isTrialRunCard() {
+        return isTrialRunCard;
+    }
+
+    public boolean getIsTrialRunCard() {
+        return isTrialRunCard;
+    }
+
     /**
      * Populates a new {@link CardDTO} instance with the values from this {@code Card}.
      *
@@ -117,6 +103,24 @@ public abstract class Card {
      */
     public abstract CardDTO getDTO();
 
+//*================================SETTERS AREA==================================*/
+    public void setLevel(CardLevel level) {
+        this.level = level;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setUniqueID(String uniqueID) {
+        this.uniqueID = uniqueID;
+    }
+
+    public void setIsTrialRunCard(Boolean isTrialRunCard) {
+        this.isTrialRunCard = isTrialRunCard;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

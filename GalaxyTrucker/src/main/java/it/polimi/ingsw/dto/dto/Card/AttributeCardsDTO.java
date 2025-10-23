@@ -21,69 +21,63 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable,
     private Integer lostGoods;
 
 
-    public AttributeCardsDTO() {}
+/*================================CONSTRUCTORS AREA==================================*/
+    public AttributeCardsDTO() {
+    }
 
 
+/*================================GETTERS AREA==================================*/
     public Integer getLostDays() {
         return lostDays;
     }
-
-
-    public void setLostDays(Integer lostDays) {
-        this.lostDays = lostDays;
-    }
-
 
     public Integer getGainedCredits() {
         return gainedCredits;
     }
 
-
-    public void setGainedCredits(Integer gainedCredits) {
-        this.gainedCredits = gainedCredits;
-    }
-
-
     public Integer getLostCrewMembers() {
         return lostCrewMembers;
     }
-
-
-    public void setLostCrewMembers(Integer lostCrewMembers) {
-        this.lostCrewMembers = lostCrewMembers;
-    }
-
 
     public Integer getRequiredCannonStrength() {
         return requiredCannonStrength;
     }
 
-
-    public void setRequiredCannonStrength(Integer requiredCannonStrength) {
-        this.requiredCannonStrength = requiredCannonStrength;
-    }
-
-
     public Integer getRequiredCrewMembers() {
         return requiredCrewMembers;
-    }
-
-    public void setRequiredCrewMembers(Integer requiredCrewMembers) {
-        this.requiredCrewMembers = requiredCrewMembers;
     }
 
     public Integer getLostGoods() {
         return lostGoods;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setLostDays(Integer lostDays) {
+        this.lostDays = lostDays;
+    }
+
+    public void setGainedCredits(Integer gainedCredits) {
+        this.gainedCredits = gainedCredits;
+    }
+
+    public void setLostCrewMembers(Integer lostCrewMembers) {
+        this.lostCrewMembers = lostCrewMembers;
+    }
+
+    public void setRequiredCannonStrength(Integer requiredCannonStrength) {
+        this.requiredCannonStrength = requiredCannonStrength;
+    }
+
+    public void setRequiredCrewMembers(Integer requiredCrewMembers) {
+        this.requiredCrewMembers = requiredCrewMembers;
+    }
+
     public void setLostGoods(Integer lostGoods) {
         this.lostGoods = lostGoods;
     }
 
-    public abstract Card getEntity();
-
-
-    protected void populateEntity(AttributeCards attributeCards){
+/*================================NOT PUBBLIC METHODS AREA==================================*/
+    protected void populateEntity(AttributeCards attributeCards) {
         super.populateEntity(attributeCards);
         attributeCards.setLostDays(this.getLostDays());
         attributeCards.setGainedCredits(this.getGainedCredits());
@@ -93,8 +87,11 @@ public abstract class AttributeCardsDTO extends CardDTO implements Serializable,
         attributeCards.setLostGoods(this.getLostGoods());
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    public abstract Card getEntity();
+
     @Override
-    public AttributeCardsDTO clone()  {
+    public AttributeCardsDTO clone() {
         AttributeCardsDTO clone = (AttributeCardsDTO) super.clone();
         clone.lostDays = this.lostDays;
         clone.gainedCredits = this.gainedCredits;

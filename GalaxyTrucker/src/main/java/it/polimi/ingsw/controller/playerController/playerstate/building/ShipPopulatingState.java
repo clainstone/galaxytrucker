@@ -26,6 +26,7 @@ public class ShipPopulatingState extends PlayerState {
     private boolean isPurpleAlienPresent;
     private boolean isBrownAlienPresent;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
@@ -43,61 +44,6 @@ public class ShipPopulatingState extends PlayerState {
         isPurpleAlienPresent = false;
         isBrownAlienPresent = false;
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
-    }
-
-    /**
-     * initializes already present commands of connection and early land command, it adds human command and stop command.
-     * if the level of the game is 2 the alien command gets added
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.HUMAN,
-                "<x> <y>",
-                "place human"), this::addHumanCommand);
-        initializeCommand(new CommandDefinition(CommandName.STOP,
-                "",
-                "stop populating your ship"), this::stopCommand);
-
-        //Level two actions----------------------------------------------
-
-        if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.ALIEN,
-                    "<x> <y> <color>(p|b)",
-                    "place an alien"), this::addAlienCommand);
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommandAfterRocketPlacing);
-        }
-        //Debug section, this will be used during the demo----------------
-        if (game.getComponentPool().isCustomModeEnabled()) {
-            initializeCommand(new CommandDefinition(CommandName.SAVE, "<filename>", "save this ship"), this::saveShipCommand);
-        }
-
-    }
-
-    /**
-     * it populates the ship with humans.
-     * Once the cabins are full the player's state is updated to the wait state
-     */
-    @Override
-    protected void automaticAction() {
-        longWait();
-
-        //Populates the ship only with humans, then pass the turn
-        getPlayer().getShip().populateShipWithHumans();
-
-        registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
-
-        if (checkMembers()) {
-            fillBatteries();
-            registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
-            messageBean.setPlayer(getPlayer());
-            sendMessage(null, true);
-            handleTurn();
-        } else {
-            throw new RuntimeException("The ship should be fulfilled now");
-        }
-
     }
 
     /**
@@ -242,6 +188,62 @@ public class ShipPopulatingState extends PlayerState {
      */
     private void fillBatteries() {
         getPlayer().getShip().fillBatteries();
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes already present commands of connection and early land command, it adds human command and stop command.
+     * if the level of the game is 2 the alien command gets added
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.HUMAN,
+                "<x> <y>",
+                "place human"), this::addHumanCommand);
+        initializeCommand(new CommandDefinition(CommandName.STOP,
+                "",
+                "stop populating your ship"), this::stopCommand);
+
+        //Level two actions----------------------------------------------
+
+        if (!game.getIsTrial()) {
+            initializeCommand(new CommandDefinition(CommandName.ALIEN,
+                    "<x> <y> <color>(p|b)",
+                    "place an alien"), this::addAlienCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommandAfterRocketPlacing);
+        }
+        //Debug section, this will be used during the demo----------------
+        if (game.getComponentPool().isCustomModeEnabled()) {
+            initializeCommand(new CommandDefinition(CommandName.SAVE, "<filename>", "save this ship"), this::saveShipCommand);
+        }
+
+    }
+
+    /**
+     * it populates the ship with humans.
+     * Once the cabins are full the player's state is updated to the wait state
+     */
+    @Override
+    protected void automaticAction() {
+        longWait();
+
+        //Populates the ship only with humans, then pass the turn
+        getPlayer().getShip().populateShipWithHumans();
+
+        registerEvent("fulfilled his ship with humans because he was disconnected", messageBean);
+
+        if (checkMembers()) {
+            fillBatteries();
+            registerEvent(LogUtils.get(EventType.STOP, "populating his ship"), messageBean);
+            messageBean.setPlayer(getPlayer());
+            sendMessage(null, true);
+            handleTurn();
+        } else {
+            throw new RuntimeException("The ship should be fulfilled now");
+        }
+
     }
 
 

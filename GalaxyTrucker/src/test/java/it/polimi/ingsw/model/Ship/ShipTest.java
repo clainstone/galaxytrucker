@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.exceptions.EmptyCoordinatesException;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
-import it.polimi.ingsw.model.components.*;
+import it.polimi.ingsw.model.components.Coordinates;
+import it.polimi.ingsw.model.components.ShipComponent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ShipTest {
     private Ship ship;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() throws Exception {
         ship = loadShipFromJson("shipGrid/test_ship/test_grid.json");

@@ -18,10 +18,26 @@ public class TimerCounter extends StackPane {
     private Timeline timeline;
     private Label timerLabel;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public TimerCounter() {
         timeSeconds = new SimpleIntegerProperty(START_TIME);
         createLabel();
         createTimeline();
+    }
+
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void start() {
+        timeline.play();
+    }
+
+    ;
+
+    public void stop() {
+        timeline.stop();
+    }
+
+    public void reset() {
+        timeSeconds.set(START_TIME);
     }
 
     private void createLabel() {
@@ -37,8 +53,6 @@ public class TimerCounter extends StackPane {
         this.getChildren().add(timerLabel);
     }
 
-    ;
-
     private void createTimeline() {
         timeline = new Timeline();
         timeline.setCycleCount(Timeline.INDEFINITE);
@@ -51,18 +65,6 @@ public class TimerCounter extends StackPane {
             }
         });
         timeline.getKeyFrames().add(frame);
-    }
-
-    public void start() {
-        timeline.play();
-    }
-
-    public void stop() {
-        timeline.stop();
-    }
-
-    public void reset() {
-        timeSeconds.set(START_TIME);
     }
 
 }

@@ -1,29 +1,818 @@
-
 [
-{"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "TWO", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},{"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},{"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "7", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "true", "firstCriterion" : "CREW", "secondCriterion" : "FIREPOWER", "thirdCriterion": "ENGINEPOWER", "firstPenalty" : {"type": "DAYS", "lostItems" : "3"}, "secondPenalty" : {"type" : "CREW", "lostItems" :  "2"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "BOTTOM", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}},
-  {"uniqueID": "8", "name" : "COMBAT_ZONE_CARD", "level" : "ONE", "isTrialRunCard": "false", "firstCriterion" : "FIREPOWER", "secondCriterion" : "ENGINEPOWER", "thirdCriterion": "CREW", "firstPenalty" : {"type": "DAYS", "lostItems" : "4"}, "secondPenalty" : {"type" : "GOODS", "lostItems" :  "3"}, "thirdPenalty" : {"type" :  "SHOTS", "shotsList" :  [{"direction" :  "TOP", "size" :  "SMALL"}, {"direction" :  "LEFT", "size" :  "SMALL"}, {"direction" :  "RIGHT", "size" :  "SMALL"}, {"direction" :  "BOTTOM", "size" :  "BIG"}]}}
-
-
-
-
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "7",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "true",
+    "firstCriterion": "CREW",
+    "secondCriterion": "FIREPOWER",
+    "thirdCriterion": "ENGINEPOWER",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "3"
+    },
+    "secondPenalty": {
+      "type": "CREW",
+      "lostItems": "2"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "BOTTOM",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  },
+  {
+    "uniqueID": "8",
+    "name": "COMBAT_ZONE_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "firstCriterion": "FIREPOWER",
+    "secondCriterion": "ENGINEPOWER",
+    "thirdCriterion": "CREW",
+    "firstPenalty": {
+      "type": "DAYS",
+      "lostItems": "4"
+    },
+    "secondPenalty": {
+      "type": "GOODS",
+      "lostItems": "3"
+    },
+    "thirdPenalty": {
+      "type": "SHOTS",
+      "shotsList": [
+        {
+          "direction": "TOP",
+          "size": "SMALL"
+        },
+        {
+          "direction": "LEFT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "RIGHT",
+          "size": "SMALL"
+        },
+        {
+          "direction": "BOTTOM",
+          "size": "BIG"
+        }
+      ]
+    }
+  }
 ]

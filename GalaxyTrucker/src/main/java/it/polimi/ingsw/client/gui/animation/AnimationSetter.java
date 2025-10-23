@@ -10,6 +10,7 @@ import javafx.util.Duration;
 
 public class AnimationSetter {
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Configures a hover animation on a node that triggers a scaling effect when the mouse enters its bounds.
      *

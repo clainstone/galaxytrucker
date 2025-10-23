@@ -1,18 +1,19 @@
 package it.polimi.ingsw.controller.visitor;
 
 import it.polimi.ingsw.controller.GameController;
-import it.polimi.ingsw.controller.turnHandler.*;
+import it.polimi.ingsw.controller.turnHandler.TurnHandlerContainer;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.Game.Game;
 import it.polimi.ingsw.model.Player.Player;
 import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.utilsTest.TestUtils;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class CardVisitorTest {
     private Game game;

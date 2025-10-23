@@ -26,6 +26,7 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
     private int numOfComponents;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructs a new {@code ShipDiscard} instance.
      */
@@ -34,39 +35,7 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
         this.components = new ArrayList<>();
     }
 
-    @Override
-    public ShipDiscard clone() {
-        try {
-            ShipDiscard clone = (ShipDiscard) super.clone();
-            if (components != null)
-                clone.components = components.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
-            clone.numOfComponents = numOfComponents;
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported", e);
-            throw new RuntimeException();
-        }
-    }
-
-    /**
-     * Returns the number of components currently in the discard pile.
-     *
-     * @return The number of components currently in the discard pile.
-     */
-    public int getNumOfComponents() {
-        return numOfComponents;
-    }
-
-    /**
-     * Returns the list of ship components currently in the discard pile.
-     *
-     * @return An ArrayList of {@link ShipComponent ShipComponent} objects
-     * representing the components that have been discarded or booked during the building phase of the game.
-     */
-    public ArrayList<ShipComponent> getComponents() {
-        return components;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Adds a single {@code ShipComponent} to the discard pile.
      * This method does not check if the maximum number of components has been reached(2 if in the building phase). The check
@@ -125,6 +94,41 @@ public class ShipDiscard implements Serializable, DtoTransformingCloneable {
     public Boolean isEmpty() {
         return numOfComponents == 0;
 
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Returns the number of components currently in the discard pile.
+     *
+     * @return The number of components currently in the discard pile.
+     */
+    public int getNumOfComponents() {
+        return numOfComponents;
+    }
+
+    /**
+     * Returns the list of ship components currently in the discard pile.
+     *
+     * @return An ArrayList of {@link ShipComponent ShipComponent} objects
+     * representing the components that have been discarded or booked during the building phase of the game.
+     */
+    public ArrayList<ShipComponent> getComponents() {
+        return components;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public ShipDiscard clone() {
+        try {
+            ShipDiscard clone = (ShipDiscard) super.clone();
+            if (components != null)
+                clone.components = components.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            clone.numOfComponents = numOfComponents;
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException();
+        }
     }
 
 }

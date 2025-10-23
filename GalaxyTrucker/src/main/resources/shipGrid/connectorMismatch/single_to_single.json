@@ -7,10 +7,18 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     null
   ],
@@ -22,10 +30,18 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     null
   ],

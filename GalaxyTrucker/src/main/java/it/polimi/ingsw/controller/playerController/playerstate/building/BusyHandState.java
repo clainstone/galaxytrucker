@@ -31,49 +31,23 @@ import java.util.Optional;
  * or leave/discard the component/deck.
  */
 public class BusyHandState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      * In case the player to whom this {@link PlayerState} belongs is offline, it waits for the player to reconnect.
      * In case the player does not reconnect after a certain amount of time has passed, this <code>PlayerState</code> ends.
-     *
+     * <p>
      * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code> its used longWait.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     * to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
-     *
+     *                                 to check how long it waits for the player to reconnect before ending this <code>PlayerState</code>
      */
     public BusyHandState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
 
-    }
-    /**
-     * initilizes command already available in every other states plus the set component {@link CommandName#SET}, the remove tile command {@link CommandName#RM}
-     * and the place rocket command {@link CommandName#PR}
-     * with {@link #initializeCommands()}
-     *
-     * if the game is not trial then more commands will be available such as {@link CommandName#BOOK}, {@link CommandName#STOP} and {@link CommandName#DP}
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.SET, "<x> <y>", "place tile"), this::PlaceComponentAtCommand);
-
-        initializeCommand(new CommandDefinition(CommandName.RM, "", "leave this tile"), this::LeaveComponentCommand);
-
-
-        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place rocket"), this::PlaceRocketCommand);
-
-        //Level two actions----------------------------------------------
-
-        if (!game.getIsTrial()) {
-            initializeCommand(new CommandDefinition(CommandName.BOOK, "", "book this tile"), this::BookComponentCommand);
-            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
-            initializeCommand(new CommandDefinition(CommandName.DP, "", "discard the pile in your hand"), this::DiscardDeckCommand);
-        }
     }
 
     /**
@@ -253,6 +227,34 @@ public class BusyHandState extends PlayerState {
         }
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initilizes command already available in every other states plus the set component {@link CommandName#SET}, the remove tile command {@link CommandName#RM}
+     * and the place rocket command {@link CommandName#PR}
+     * with {@link #initializeCommands()}
+     * <p>
+     * if the game is not trial then more commands will be available such as {@link CommandName#BOOK}, {@link CommandName#STOP} and {@link CommandName#DP}
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.SET, "<x> <y>", "place tile"), this::PlaceComponentAtCommand);
+
+        initializeCommand(new CommandDefinition(CommandName.RM, "", "leave this tile"), this::LeaveComponentCommand);
+
+
+        initializeCommand(new CommandDefinition(CommandName.PR, "<index>", "place rocket"), this::PlaceRocketCommand);
+
+        //Level two actions----------------------------------------------
+
+        if (!game.getIsTrial()) {
+            initializeCommand(new CommandDefinition(CommandName.BOOK, "", "book this tile"), this::BookComponentCommand);
+            initializeCommand(new CommandDefinition(CommandName.TIMER, "", "start the timer"), this::StartNewTimerCommand);
+            initializeCommand(new CommandDefinition(CommandName.DP, "", "discard the pile in your hand"), this::DiscardDeckCommand);
+        }
+    }
+
     /**
      * Handles the timer expiration event in the BusyHand state.
      */
@@ -291,12 +293,13 @@ public class BusyHandState extends PlayerState {
         }
 
     }
+
     /**
      * If the player disconnects in this phase loses all his ship component, so he gets defeated.
      * it happens after a long delay, and all of his components are sent to the shipdiscart
      * {@link Ship#removeAndGetAllComponents()},
      * {@link it.polimi.ingsw.model.Ship.ShipDiscard#addComponent(ShipComponent)}
-     *
+     * <p>
      * then the message is sent via {@link #sendMessage(String, boolean)}
      */
     @Override

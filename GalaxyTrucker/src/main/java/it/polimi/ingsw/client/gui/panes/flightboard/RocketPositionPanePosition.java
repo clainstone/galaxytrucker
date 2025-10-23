@@ -6,19 +6,25 @@ public class RocketPositionPanePosition {
     private double value_x;
     private double value_y;
 
-    public RocketPositionPanePosition(){}
+/*================================CONSTRUCTORS AREA==================================*/
+    public RocketPositionPanePosition() {
+    }
 
+/*================================GETTERS AREA==================================*/
     public int getOrdinal() {
         return ordinal;
     }
-    public void setOrdinal(int ordinal) {
-        this.ordinal = ordinal;
-    }
+
     public double getValue_x() {
         return value_x;
     }
 
     public double getValue_y() {
         return value_y;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setOrdinal(int ordinal) {
+        this.ordinal = ordinal;
     }
 }

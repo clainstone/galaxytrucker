@@ -11,7 +11,6 @@ import it.polimi.ingsw.client.gui.stagemanager.StageNames;
 import it.polimi.ingsw.client.gui.utils.UIFactory;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.model.Card.Direction;
-import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -25,45 +24,34 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
-
-import java.util.function.Consumer;
 
 public class LoginPane extends StackPane {
-
-    private StageNames name;
 
     private static final double LAYER_SCALING_PERCENTAGE = 0.6;
     private static final int VBOX_SPACING = 30;
     private static final int HBOX_SPACING = 20;
     private static final int PADDING = 15;
-
     /**
      * Start/exit/credits
      */
     private final VBox firstLayer;
-
     /**
      * Network type choice
      */
     private final VBox secondLayer;
-
     /**
      * Connection/reconnection
      */
     private final VBox thirdLayer;
-
     /**
      * Number of players selection
      */
     private final VBox fourthLayer;
-
     /**
      * Wait screen
      */
     private final VBox fifthLayer;
-
+    private StageNames name;
     private ChangeListener<StatusCode> gameChoiceStatusCodeListener;
     private ChangeListener<PlayerStateName> gameChoicePlayerStateNameListener;
     private ChangeListener<PlayerStateName> nickChoicePlayerStateNameListener;
@@ -74,6 +62,7 @@ public class LoginPane extends StackPane {
     private TextField nicknameTextField;
     private Button submitButton;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public LoginPane() {
 
         setupWallpaper();
@@ -85,6 +74,11 @@ public class LoginPane extends StackPane {
         createGameCreatedListener();
         this.getChildren().addAll(firstLayer, secondLayer, thirdLayer, fourthLayer, fifthLayer);
         showLayer(firstLayer);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public StageNames getName() {
+        return StageNames.LOGIN_STAGE;
     }
 
     private void setupWallpaper() {
@@ -212,7 +206,6 @@ public class LoginPane extends StackPane {
         layer.getChildren().addAll(waitLabel, backButton);
         return layer;
     }
-
 
     private void handleGameChoiceSubmit(ComboBox<String> gameChoicesList, ComboBox<Integer> playerNumberChoiceList) {
         Request request = new Request();
@@ -345,14 +338,12 @@ public class LoginPane extends StackPane {
         fifthLayer.setVisible(fifthLayer == layerToShow);
     }
 
-
     private void navigateToFlightBoard() {
         StageManager.getInstance().createOtherStages();
         GUIClientController.getInstance().activateStateActionsListener();
         GUIClientController.getInstance().getCurrentState().removeListener(gameCreatedPlayerStateNameListener);
         StageManager.getInstance().showStage(StageNames.FLIGHT_BOARD_STAGE, Direction.LEFT);
     }
-
 
     /**
      * Manually triggers player state listeners.
@@ -373,10 +364,6 @@ public class LoginPane extends StackPane {
 
     private void showError(String message) {
         StageManager.getInstance().showError(message);
-    }
-
-    public StageNames getName() {
-        return StageNames.LOGIN_STAGE;
     }
 
 }

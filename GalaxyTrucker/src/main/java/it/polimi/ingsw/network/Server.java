@@ -3,6 +3,7 @@ package it.polimi.ingsw.network;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.LobbyController;
@@ -12,7 +13,6 @@ import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.networkSocket.SocketServer;
 import it.polimi.ingsw.network.networkrmi.ServerRMI;
 import it.polimi.ingsw.network.networkrmi.VirtualServerRMI;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -46,20 +46,21 @@ public class Server {
     private ConcurrentHashMap<String, NetworkTechnology> networkTechnologies;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public Server(int port, String rmiIp) throws IOException {
         initializeCollections();
         initializeLobbyController();
         setupRMIServer(port, rmiIp);
-        setupSOCKETServer(port+1);
+        setupSOCKETServer(port + 1);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static void main(String[] args) throws IOException {
         int port;
-        if(args.length==0) {
+        if (args.length == 0) {
             System.out.println("No port specified");
             return;
-        }
-        else if(args.length==1) {
+        } else if (args.length == 1) {
             try {
                 port = Integer.parseInt(args[0]);
                 Server server = new Server(port, null);
@@ -68,8 +69,7 @@ public class Server {
                 return;
             }
 
-        }
-        else if(args.length==2) {
+        } else if (args.length == 2) {
             try {
                 port = Integer.parseInt(args[0]);
                 Server server = new Server(port, args[1]);
@@ -78,63 +78,6 @@ public class Server {
             }
         }
     }
-
-    /**
-     * initializes the maps who associate players with controller and
-     * the list of disconnected players.
-     */
-    private void initializeCollections() {
-        controllerToPlayers = new ConcurrentHashMap<>();
-        playerToControllers = new ConcurrentHashMap<>();
-        disconnectedPlayers = new CopyOnWriteArrayList<>();
-    }
-
-    /**
-     * Sets up the SOCKET server by initializing the SocketServer class with the specified port number
-     * and starting its execution.
-     *
-     * @param port the port number on which the socket server will listen for incoming connections
-     * @throws IOException if an I/O error occurs during the initialization or execution of the socket server
-     */
-    private void setupSOCKETServer(int port) throws IOException {
-        socketServer = new SocketServer(this, port);
-        socketServer.run();
-
-    }
-
-    public SocketServer getSocketServer() {
-        return socketServer;
-    }
-
-    /**
-     * Sets up the RMIserver by creating an instance of the RMI server.
-     *
-     * @param port the port number on which the RMI registry is to be created and bound
-     */
-    private void setupRMIServer(int port, String rmiIp) {
-        try {
-            if(rmiIp!=null) {
-                System.setProperty("java.rmi.server.hostname", rmiIp);
-            }
-            ServerRMI server = new ServerRMI(this);
-            VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
-            Registry registry = LocateRegistry.createRegistry(port);
-            registry.rebind(SERVER_NAME, stub);
-            System.out.println("Server bound.");
-            this.serverRMI = server;
-        } catch (RemoteException e) {
-            logger.error("RMI server setup failed", e);
-        }
-    }
-
-    /**
-     * initializes lobby controller, which manages the lobbies present in the game.
-     *
-     */
-    private void initializeLobbyController() {
-        lobbyController = new LobbyController(this);
-    }
-
 
     /**
      * Performs actions on the model or lobbies while waiting for the game to start.
@@ -180,7 +123,7 @@ public class Server {
 
         } else {
             controller = playerToControllers.get(sender);
-            if(controller!=null)controller.acceptMessage(inputCommand);
+            if (controller != null) controller.acceptMessage(inputCommand);
             else logger.debug("Controller not found in executeCommand");
         }
     }
@@ -251,40 +194,6 @@ public class Server {
     }
 
     /**
-     * Sends a message to all players associated with the specified game controller.
-     * For each player, attempts to send the message via either RMI or Socket connection.
-     *
-     * @param gameController the controller whose associated players should receive the message
-     * @param messageBean    the message to be sent to all players, receiver will be set for each player
-     */
-    private void sendToEveryPlayer(GameController gameController, MessageBean messageBean) {
-        ArrayList<String> players;
-        synchronized (DATALOCK) {
-
-            //List of players associated with that gameController
-            players = controllerToPlayers.get(gameController);
-        }
-        if (players != null) {
-
-            //Every player associated with that game controller will receive the message
-            for (String player : players) {
-
-                //Set the receiver of the message to the player associated with the game controller
-                messageBean.setReceiver(player);
-                if (serverRMI.lookForPlayer(player)) {
-                    serverRMI.sendUpdate(messageBean);
-                }
-                if (socketServer.lookforPlayer(player)) {
-                    socketServer.sendUpdate(messageBean);
-                }
-            }
-        } else {
-            logger.debug("This controller has been powered off");
-        }
-    }
-
-
-    /**
      * Sends a message to a single player via either RMI or Socket connection.
      *
      * @param receiver    the nickname of the player to receive the message
@@ -299,7 +208,6 @@ public class Server {
         }
     }
 
-
     /**
      * Starts a new game session with the specified players and game type.
      *
@@ -313,33 +221,6 @@ public class Server {
         inputCommand.setAttributes(String.join(" ", attributesList)
         );
         manageGameSession(players, inputCommand);
-    }
-
-    /**
-     * Manages the lifecycle of a game session including controller setup,player registration.
-     *
-     * @param players list of player names participating in the game
-     */
-    private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) throws JsonProcessingException {
-        GameController gameController = new GameController(this);
-        registerPlayersWithController(gameController, players);
-        gameController.start(inputCommand);
-    }
-
-    /**
-     * Registers the game controller with players and vice versa.
-     *
-     * @param gameController the game controller
-     * @param players        list of player names
-     */
-    private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
-
-        synchronized (DATALOCK) {
-            controllerToPlayers.put(gameController, players);
-            for (String player : players) {
-                playerToControllers.put(player, gameController);
-            }
-        }
     }
 
     /**
@@ -367,40 +248,6 @@ public class Server {
 
 
     }
-
-    /**
-     * Creates a list of game attributes based on the players participating in the game
-     * and whether the game is a trial session or not.
-     *
-     * @param players a list of player names participating in the game
-     * @param isTrial a boolean flag indicating if the game is a trial session
-     * @return an ArrayList of strings containing game attributes to be passed to the game to be initialized
-     */
-    private ArrayList<String> createGameAttributesList(List<String> players, boolean isTrial) {
-        ArrayList<String> attributesList = new ArrayList<>();
-        attributesList.add(isTrial ? "true" : "false");
-
-        if (players.size() == 2) {
-            attributesList.add(players.get(0));
-            attributesList.add(players.get(1));
-        }
-        if (players.size() == 3) {
-            attributesList.add(players.get(0));
-            attributesList.add(players.get(1));
-            attributesList.add(players.get(2));
-        }
-        if (players.size() == 4) {
-            attributesList.add(players.get(0));
-            attributesList.add(players.get(1));
-            attributesList.add(players.get(2));
-            attributesList.add(players.get(3));
-        }
-        if (players.size() >= 5) {
-            logger.error("Invalid number of players: " + players.size());
-        }
-        return attributesList;
-    }
-
 
     /**
      * Adds a player's name to the list of disconnected players.
@@ -470,9 +317,157 @@ public class Server {
         }
     }
 
+/*================================GETTERS AREA==================================*/
+    public SocketServer getSocketServer() {
+        return socketServer;
+    }
 
     public ReentrantLock getDATALOCK() {
         return DATALOCK;
+    }
+
+    /**
+     * initializes the maps who associate players with controller and
+     * the list of disconnected players.
+     */
+    private void initializeCollections() {
+        controllerToPlayers = new ConcurrentHashMap<>();
+        playerToControllers = new ConcurrentHashMap<>();
+        disconnectedPlayers = new CopyOnWriteArrayList<>();
+    }
+
+    /**
+     * Sets up the SOCKET server by initializing the SocketServer class with the specified port number
+     * and starting its execution.
+     *
+     * @param port the port number on which the socket server will listen for incoming connections
+     * @throws IOException if an I/O error occurs during the initialization or execution of the socket server
+     */
+    private void setupSOCKETServer(int port) throws IOException {
+        socketServer = new SocketServer(this, port);
+        socketServer.run();
+
+    }
+
+    /**
+     * Sets up the RMIserver by creating an instance of the RMI server.
+     *
+     * @param port the port number on which the RMI registry is to be created and bound
+     */
+    private void setupRMIServer(int port, String rmiIp) {
+        try {
+            if (rmiIp != null) {
+                System.setProperty("java.rmi.server.hostname", rmiIp);
+            }
+            ServerRMI server = new ServerRMI(this);
+            VirtualServerRMI stub = (VirtualServerRMI) UnicastRemoteObject.exportObject(server, 0);
+            Registry registry = LocateRegistry.createRegistry(port);
+            registry.rebind(SERVER_NAME, stub);
+            System.out.println("Server bound.");
+            this.serverRMI = server;
+        } catch (RemoteException e) {
+            logger.error("RMI server setup failed", e);
+        }
+    }
+
+    /**
+     * initializes lobby controller, which manages the lobbies present in the game.
+     */
+    private void initializeLobbyController() {
+        lobbyController = new LobbyController(this);
+    }
+
+    /**
+     * Sends a message to all players associated with the specified game controller.
+     * For each player, attempts to send the message via either RMI or Socket connection.
+     *
+     * @param gameController the controller whose associated players should receive the message
+     * @param messageBean    the message to be sent to all players, receiver will be set for each player
+     */
+    private void sendToEveryPlayer(GameController gameController, MessageBean messageBean) {
+        ArrayList<String> players;
+        synchronized (DATALOCK) {
+
+            //List of players associated with that gameController
+            players = controllerToPlayers.get(gameController);
+        }
+        if (players != null) {
+
+            //Every player associated with that game controller will receive the message
+            for (String player : players) {
+
+                //Set the receiver of the message to the player associated with the game controller
+                messageBean.setReceiver(player);
+                if (serverRMI.lookForPlayer(player)) {
+                    serverRMI.sendUpdate(messageBean);
+                }
+                if (socketServer.lookforPlayer(player)) {
+                    socketServer.sendUpdate(messageBean);
+                }
+            }
+        } else {
+            logger.debug("This controller has been powered off");
+        }
+    }
+
+    /**
+     * Manages the lifecycle of a game session including controller setup,player registration.
+     *
+     * @param players list of player names participating in the game
+     */
+    private void manageGameSession(ArrayList<String> players, InputCommand inputCommand) throws JsonProcessingException {
+        GameController gameController = new GameController(this);
+        registerPlayersWithController(gameController, players);
+        gameController.start(inputCommand);
+    }
+
+    /**
+     * Registers the game controller with players and vice versa.
+     *
+     * @param gameController the game controller
+     * @param players        list of player names
+     */
+    private void registerPlayersWithController(GameController gameController, ArrayList<String> players) {
+
+        synchronized (DATALOCK) {
+            controllerToPlayers.put(gameController, players);
+            for (String player : players) {
+                playerToControllers.put(player, gameController);
+            }
+        }
+    }
+
+    /**
+     * Creates a list of game attributes based on the players participating in the game
+     * and whether the game is a trial session or not.
+     *
+     * @param players a list of player names participating in the game
+     * @param isTrial a boolean flag indicating if the game is a trial session
+     * @return an ArrayList of strings containing game attributes to be passed to the game to be initialized
+     */
+    private ArrayList<String> createGameAttributesList(List<String> players, boolean isTrial) {
+        ArrayList<String> attributesList = new ArrayList<>();
+        attributesList.add(isTrial ? "true" : "false");
+
+        if (players.size() == 2) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
+        }
+        if (players.size() == 3) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
+            attributesList.add(players.get(2));
+        }
+        if (players.size() == 4) {
+            attributesList.add(players.get(0));
+            attributesList.add(players.get(1));
+            attributesList.add(players.get(2));
+            attributesList.add(players.get(3));
+        }
+        if (players.size() >= 5) {
+            logger.error("Invalid number of players: " + players.size());
+        }
+        return attributesList;
     }
 
 

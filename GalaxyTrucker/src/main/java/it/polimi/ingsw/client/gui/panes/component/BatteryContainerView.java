@@ -1,14 +1,9 @@
 package it.polimi.ingsw.client.gui.panes.component;
 
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
-import it.polimi.ingsw.client.gui.panes.battery.BatteryView;
 import it.polimi.ingsw.client.gui.viewmodel.components.BatteryContainerViewModel;
-import it.polimi.ingsw.model.components.Battery;
-import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.value.ChangeListener;
-import javafx.collections.ListChangeListener;
-import javafx.scene.layout.Pane;
 
 public class BatteryContainerView extends ShipComponentView implements ViewLifeCycle {
 
@@ -17,6 +12,7 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
     private BatteryContainerViewModel model;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public BatteryContainerView(BatteryContainerViewModel batteryContainerViewModel) {
         super(batteryContainerViewModel);
         model = batteryContainerViewModel;
@@ -24,6 +20,7 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
         setupBindings();
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void initialize() {
         batteryCounter = model.currentChargeProperty();
@@ -42,12 +39,12 @@ public class BatteryContainerView extends ShipComponentView implements ViewLifeC
     @Override
     public void setupBindings() {
         changeListener = (obs, oldVal, newVal) -> {
-                for(ItemPane item : itemPaneMap.values()){
-                    item.clear();
-                }
-                for (int i = 0; i < newVal.intValue(); i++) {
-                    itemPaneMap.get(i).replacePane(ItemPaneType.BATTERY);
-                }
+            for (ItemPane item : itemPaneMap.values()) {
+                item.clear();
+            }
+            for (int i = 0; i < newVal.intValue(); i++) {
+                itemPaneMap.get(i).replacePane(ItemPaneType.BATTERY);
+            }
         };
         batteryCounter.addListener(changeListener);
     }

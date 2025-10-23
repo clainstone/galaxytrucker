@@ -16,10 +16,12 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
     private final ObjectProperty<ShipComponentViewModel> currentTile = new SimpleObjectProperty<>();
     private final ObjectProperty<SmallDeckViewModel> watchedSmallDeck = new SimpleObjectProperty<>();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public PlayerHandViewModel() {
         // Properties will be populated via updateFromModel.
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public ObjectProperty<ShipComponentViewModel> currentTileProperty() {
         return currentTile;
     }
@@ -28,6 +30,14 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
         return watchedSmallDeck;
     }
 
+    public void updateTilesRegistry(PlayerHand playerHand) {
+        if (playerHand.getCurrentTile().isPresent()) {
+            ShipComponent currentTile = playerHand.getCurrentTile().get();
+            ComponentPoolViewModel.getInstance().addToCache(currentTile);
+        }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(PlayerHand model) {
         if (model.getCurrentTile().isPresent()) {
@@ -47,13 +57,6 @@ public class PlayerHandViewModel implements ViewModelUpdatableFromPOJO<PlayerHan
         } else {
             // Clear the watched deck if none is present
             watchedSmallDeck.set(null);
-        }
-    }
-
-    public void updateTilesRegistry(PlayerHand playerHand){
-        if(playerHand.getCurrentTile().isPresent()){
-            ShipComponent currentTile = playerHand.getCurrentTile().get();
-            ComponentPoolViewModel.getInstance().addToCache(currentTile);
         }
     }
 

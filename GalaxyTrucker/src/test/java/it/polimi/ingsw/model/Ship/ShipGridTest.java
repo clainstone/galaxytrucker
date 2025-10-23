@@ -5,10 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import it.polimi.ingsw.exceptions.*;
 import it.polimi.ingsw.model.Card.Direction;
+import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
-import it.polimi.ingsw.model.components.RotateDirection;
-import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +23,7 @@ public class ShipGridTest {
 
     ShipGrid shipGrid;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() throws Exception {
         ObjectMapper mapper = new ObjectMapper();

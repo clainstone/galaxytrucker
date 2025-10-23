@@ -1,10 +1,10 @@
 package it.polimi.ingsw.client.gui.viewmodel.deck;
 
-import it.polimi.ingsw.model.Card.Card;
-import it.polimi.ingsw.model.Deck.SmallDeck;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Deck.SmallDeck;
 import javafx.beans.property.ListProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
@@ -15,12 +15,23 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
 
     private final ListProperty<CardViewModel> cardsProperty = new SimpleListProperty<>(FXCollections.observableArrayList());
 
+/*================================CONSTRUCTORS AREA==================================*/
     public SmallDeckViewModel() {
 
     }
 
-    public void reset(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void reset() {
         cardsProperty.clear();
+    }
+
+    public ListProperty<CardViewModel> cardsProperty() {
+        return cardsProperty;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setCardsProperty(ListProperty<CardViewModel> property) {
+        this.cardsProperty.set(property);
     }
 
     private static void updateObservableList(ObservableList<CardViewModel> observableList, Iterable<Card> modelList) {
@@ -42,16 +53,9 @@ public class SmallDeckViewModel implements ViewModelUpdatableFromPOJO<SmallDeck>
         observableList.setAll(newViewModels);
     }
 
-    public ListProperty<CardViewModel> cardsProperty() {
-        return cardsProperty;
-    }
-
-    public void setCardsProperty(ListProperty<CardViewModel> property){
-        this.cardsProperty.set(property);
-    }
-
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(SmallDeck model) {
-       if(model.getCards()!=null) updateObservableList(cardsProperty, model.getCards());
+        if (model.getCards() != null) updateObservableList(cardsProperty, model.getCards());
     }
 }

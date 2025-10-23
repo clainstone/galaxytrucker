@@ -5,6 +5,7 @@ package it.polimi.ingsw.exceptions;
  * not strictly embedded in the targeted field.
  */
 public class InvalidInputException extends Exception {
+/*================================CONSTRUCTORS AREA==================================*/
     public InvalidInputException(String message) {
         super(message);
     }

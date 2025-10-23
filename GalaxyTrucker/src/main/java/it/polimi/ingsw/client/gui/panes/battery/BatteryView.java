@@ -10,6 +10,7 @@ public class BatteryView extends Pane {
 
     private BatteryViewModel model;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public BatteryView() {
         model = new BatteryViewModel();
         Image image = new Image(model.imagePathProperty().get());
@@ -27,16 +28,18 @@ public class BatteryView extends Pane {
     }
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static BatteryView createBatteryView() {
         return new BatteryView();
     }
 
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object obj){
-        if(obj == null) return false;
-        if(obj == this) return true;
-        if(obj.getClass() != BatteryView.class) return false;
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+        if (obj == this) return true;
+        if (obj.getClass() != BatteryView.class) return false;
         BatteryView other = (BatteryView) obj;
         return this.model.equals(other.model);
     }

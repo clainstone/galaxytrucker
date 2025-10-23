@@ -4,10 +4,13 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.util.List;
 
 public class MainGUI extends Application {
     private static final Logger log = LogManager.getLogger(MainGUI.class);
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void start(Stage primaryStage) {
         primaryStage.setTitle("Galaxy Trucker");

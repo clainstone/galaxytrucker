@@ -1,7 +1,7 @@
 package it.polimi.ingsw.client.gui.viewmodel.board;
 
-import it.polimi.ingsw.model.Board.LightPlayer;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
+import it.polimi.ingsw.model.Board.LightPlayer;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -12,8 +12,11 @@ public class LightPlayerViewModel implements ViewModelUpdatableFromPOJO<LightPla
     private final StringProperty playerName = new SimpleStringProperty();
     private final IntegerProperty playerPosition = new SimpleIntegerProperty();
 
-    public LightPlayerViewModel() {}
+/*================================CONSTRUCTORS AREA==================================*/
+    public LightPlayerViewModel() {
+    }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty playerNameProperty() {
         return playerName;
     }
@@ -22,6 +25,7 @@ public class LightPlayerViewModel implements ViewModelUpdatableFromPOJO<LightPla
         return playerPosition;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(LightPlayer model) {
         this.playerName.set(model.getPlayerName());

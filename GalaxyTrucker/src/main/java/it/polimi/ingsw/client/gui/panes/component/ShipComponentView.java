@@ -27,7 +27,7 @@ public abstract class ShipComponentView extends StackPane {
     private boolean isFrontShown;
 
 
-
+/*================================CONSTRUCTORS AREA==================================*/
     public ShipComponentView(ShipComponentViewModel viewModel) {
         isFrontShown = true;
         backImage = new Image(viewModel.getBackImagePath());
@@ -43,44 +43,9 @@ public abstract class ShipComponentView extends StackPane {
         setupComponentBindings();
     }
 
-    private void setupGridConstraints() {
-        ColumnConstraints col1 = new ColumnConstraints();
-        col1.setPercentWidth(50);
-        col1.setHalignment(HPos.CENTER);
-        ColumnConstraints col2 = new ColumnConstraints();
-        col2.setPercentWidth(50);
-        col2.setHalignment(HPos.CENTER);
-        gridPane.getColumnConstraints().addAll(col1, col2);
-        RowConstraints row1 = new RowConstraints();
-        row1.setPercentHeight(50);
-        row1.setValignment(VPos.CENTER);
-        RowConstraints row2 = new RowConstraints();
-        row2.setPercentHeight(50);
-        row2.setValignment(VPos.CENTER);
-        gridPane.getRowConstraints().addAll(row1, row2);
-
-    }
-
-    public void setItemContainersTransparent(boolean transparent) {
-        for (Pane pane : itemPaneMap.values()) {
-            pane.setMouseTransparent(transparent);
-        }
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public ItemPane getComponent(int index) {
         return itemPaneMap.get(index);
-    }
-
-
-    public Image getFrontImage() {
-        return frontImage;
-    }
-
-    private void createItemsPane() {
-        itemPaneMap.put(0, new ItemPane(0, 0, 0));
-        itemPaneMap.put(1, new ItemPane(0, 1, 1));
-        itemPaneMap.put(2, new ItemPane(1, 0, 2));
-        itemPaneMap.put(3, new ItemPane(1, 1, 3));
     }
 
     public void initializeComponent() {
@@ -94,8 +59,7 @@ public abstract class ShipComponentView extends StackPane {
                 viewModel.rotationAngleProperty().get() == 360) {
             frontImageView.fitWidthProperty().bind(this.widthProperty());
             frontImageView.fitHeightProperty().bind(this.heightProperty());
-        }
-        else{
+        } else {
             frontImageView.fitWidthProperty().bind(this.heightProperty());
             frontImageView.fitHeightProperty().bind(this.widthProperty());
         }
@@ -135,8 +99,7 @@ public abstract class ShipComponentView extends StackPane {
                     frontImageView.fitHeightProperty().unbind();
                     frontImageView.fitWidthProperty().bind(this.widthProperty());
                     frontImageView.fitHeightProperty().bind(this.heightProperty());
-                }
-                else{
+                } else {
                     frontImageView.fitWidthProperty().unbind();
                     frontImageView.fitHeightProperty().unbind();
                     frontImageView.fitWidthProperty().bind(this.heightProperty());
@@ -152,20 +115,57 @@ public abstract class ShipComponentView extends StackPane {
     }
 
     public void showBack() {
-        if(this.getChildren().contains(frontImageView)){
+        if (this.getChildren().contains(frontImageView)) {
             this.getChildren().remove(frontImageView);
             this.getChildren().add(backImageView);
         }
     }
 
     public void showFront() {
-        if(this.getChildren().contains(backImageView)){
+        if (this.getChildren().contains(backImageView)) {
             this.getChildren().remove(backImageView);
             this.getChildren().add(frontImageView);
         }
     }
 
-    public ArrayList<ItemPane> getItemPanes(){
-       return new ArrayList<>(itemPaneMap.values());
+/*================================GETTERS AREA==================================*/
+    public Image getFrontImage() {
+        return frontImage;
+    }
+
+    public ArrayList<ItemPane> getItemPanes() {
+        return new ArrayList<>(itemPaneMap.values());
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setItemContainersTransparent(boolean transparent) {
+        for (Pane pane : itemPaneMap.values()) {
+            pane.setMouseTransparent(transparent);
+        }
+    }
+
+    private void setupGridConstraints() {
+        ColumnConstraints col1 = new ColumnConstraints();
+        col1.setPercentWidth(50);
+        col1.setHalignment(HPos.CENTER);
+        ColumnConstraints col2 = new ColumnConstraints();
+        col2.setPercentWidth(50);
+        col2.setHalignment(HPos.CENTER);
+        gridPane.getColumnConstraints().addAll(col1, col2);
+        RowConstraints row1 = new RowConstraints();
+        row1.setPercentHeight(50);
+        row1.setValignment(VPos.CENTER);
+        RowConstraints row2 = new RowConstraints();
+        row2.setPercentHeight(50);
+        row2.setValignment(VPos.CENTER);
+        gridPane.getRowConstraints().addAll(row1, row2);
+
+    }
+
+    private void createItemsPane() {
+        itemPaneMap.put(0, new ItemPane(0, 0, 0));
+        itemPaneMap.put(1, new ItemPane(0, 1, 1));
+        itemPaneMap.put(2, new ItemPane(1, 0, 2));
+        itemPaneMap.put(3, new ItemPane(1, 1, 3));
     }
 }

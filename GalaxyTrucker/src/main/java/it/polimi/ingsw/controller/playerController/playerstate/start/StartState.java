@@ -17,6 +17,7 @@ import it.polimi.ingsw.utils.LogUtils;
  * Only a player can "say start" and only once, so the action is synchronized
  */
 public class StartState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      *
@@ -27,19 +28,6 @@ public class StartState extends PlayerState {
     public StartState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
-    }
-
-    /**
-     * initializes connections command, early land command and then the S command (Start game command).
-     *
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.START,
-                "",
-                "start the game"), this::startGameCommand);
     }
 
     /**
@@ -58,12 +46,25 @@ public class StartState extends PlayerState {
             messageBean.setGameContextBean(gameContextBean);
 
             registerEvent(LogUtils.get(EventType.SAID_START), messageBean);
-            sendMessage(null,true);
+            sendMessage(null, true);
             handleTurn();
         } else {
             sendErrorMessage("Someone already said start", true);
         }
 
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes connections command, early land command and then the S command (Start game command).
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.START,
+                "",
+                "start the game"), this::startGameCommand);
     }
 
     @Override

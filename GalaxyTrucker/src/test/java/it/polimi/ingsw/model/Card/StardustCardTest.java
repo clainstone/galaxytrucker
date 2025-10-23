@@ -19,6 +19,7 @@ import static org.mockito.Mockito.verify;
 public class StardustCardTest {
     StardustCard stardustCard;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         stardustCard = new StardustCard();

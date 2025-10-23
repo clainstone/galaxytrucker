@@ -15,9 +15,11 @@ public class CommandDefinition implements Serializable {
     private String description;
     private String hints;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CommandDefinition() {
         // Costruttore vuoto richiesto da Jackson
     }
+
     public CommandDefinition(CommandName name, String hints, String description) {
         this.name = name;
         this.hints = hints;
@@ -25,8 +27,10 @@ public class CommandDefinition implements Serializable {
         this.description = description;
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Retrieves the name of the command associated with this command definition.
+     *
      * @return the {@code CommandName} of this command definition.
      */
     public CommandName getName() {
@@ -35,6 +39,7 @@ public class CommandDefinition implements Serializable {
 
     /**
      * Retrieves the usage hints associated with this command definition.
+     *
      * @return a String representing the usage hints for the command.
      */
     public String getHints() {
@@ -43,6 +48,7 @@ public class CommandDefinition implements Serializable {
 
     /**
      * Retrieves the description associated with this command definition.
+     *
      * @return a String representing the description of the command.
      */
     public String getDescription() {

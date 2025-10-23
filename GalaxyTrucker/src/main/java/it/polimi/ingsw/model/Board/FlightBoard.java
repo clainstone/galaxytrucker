@@ -52,6 +52,7 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     private transient Game game;
     private ComponentPool componentPool;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * FlightBoard constructor
      *
@@ -96,178 +97,13 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     public FlightBoard() {
     }
 
-    /**
-     * the method clones the flight board and clones all the four decks, the game deck, the dice and the component pool.
-     *
-     * @return clone returns the flight board's clone
-     */
-    @Override
-    public FlightBoard clone() {
-        toDTO();
-
-        try {
-            FlightBoard clone = (FlightBoard) super.clone();
-            if (firstDeckDTO != null) clone.firstDeckDTO = firstDeckDTO.clone();
-            if (secondDeckDTO != null) clone.secondDeckDTO = secondDeckDTO.clone();
-            if (thirdDeckDTO != null) clone.thirdDeckDTO = thirdDeckDTO.clone();
-            if (fourthDeckDTO != null) clone.fourthDeckDTO = fourthDeckDTO.clone();
-            if (gameDeckDTO != null) clone.gameDeckDTO = gameDeckDTO.clone();
-            if (dice != null) clone.dice = dice.clone();
-            if (flightRoute != null) clone.flightRoute = flightRoute.clone();
-            if (componentPool != null) clone.componentPool = componentPool.clone();
-            clone.isTrialRunFlightBoard = isTrialRunFlightBoard;
-
-            if (firstDeck != null) clone.firstDeck = firstDeck.clone();
-            if (secondDeck != null) clone.secondDeck = secondDeck.clone();
-            if (thirdDeck != null) clone.thirdDeck = thirdDeck.clone();
-            if (fourthDeck != null) clone.fourthDeck = fourthDeck.clone();
-            if (gameDeck != null) clone.gameDeck = gameDeck.clone();
-            if (deckMaster != null) clone.deckMaster = deckMaster.clone();
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported", e);
-            throw new RuntimeException("Failed to clone FlightBoard", e);
-        }
-    }
-
-    /**
-     * is the four decks are not null this method class the DTO for each of them
-     */
-    @Override
-    public void toDTO() {
-        if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
-        if (secondDeck != null) secondDeckDTO = secondDeck.getDTO();
-        if (thirdDeck != null) thirdDeckDTO = thirdDeck.getDTO();
-        if (fourthDeck != null) fourthDeckDTO = fourthDeck.getDTO();
-        gameDeckDTO = gameDeck.getDTO();
-    }
-
-    /**
-     * this method sets for each of the four deck its Entity based on if they are null or not
-     */
-    @Override
-    public void toEntity() {
-        if (firstDeckDTO != null) firstDeck = firstDeckDTO.getEntity();
-        if (secondDeckDTO != null) secondDeck = secondDeckDTO.getEntity();
-        if (thirdDeckDTO != null) thirdDeck = thirdDeckDTO.getEntity();
-        if (fourthDeckDTO != null) fourthDeck = fourthDeckDTO.getEntity();
-        gameDeck = gameDeckDTO.getEntity();
-    }
-
-    //There is no need to create a getter of the fourth smallDeck because it remains secret
-
-    /**
-     * Getter of the firstDeck
-     *
-     * @return the first deck
-     */
-    public SmallDeck getFirstDeck() {
-        return firstDeck;
-    }
-
-    /**
-     * Getter of the secondDeck
-     *
-     * @return the second deck
-     */
-    public SmallDeck getSecondDeck() {
-        return secondDeck;
-    }
-
-    /**
-     * Getter of the thirdDeck
-     *
-     * @return the third deck
-     */
-    public SmallDeck getThirdDeck() {
-        return thirdDeck;
-    }
-
-    public SmallDeck getGameDeck() {
-        return gameDeck;
-    }
-
-    /**
-     * Retrieves the current value of the dice associated with the FlightBoard.
-     *
-     * @return the current value of the dice as an integer
-     */
-    @JsonIgnore
-    public int getDiceValue() {
-        return dice.getCurrValue();
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Rolls the dice associated with the FlightBoard.
      * This initiates a roll action on the dice object, updating its current state.
      */
     public void rollDice() {
         dice.rollDice();
-    }
-
-    public Dice getDice() {
-        return dice;
-    }
-
-    /**
-     * Getter of the FlightRoute
-     *
-     * @return the game's FlightRoute
-     */
-    public FlightRoute getFlightRoute() {
-        return flightRoute;
-    }
-
-    /**
-     * Getter of the current game
-     *
-     * @return the current game
-     */
-    public Game getGame() {
-        return game;
-    }
-
-    /**
-     * Sets the game instance for the FlightBoard. This method is used to associate a specific
-     * game instance with the current FlightBoard.
-     *
-     * @param game the Game instance to be set for the FlightBoard
-     */
-    public void setGame(Game game) {
-        this.game = game;
-    }
-
-    /**
-     * Getter of the board's max timer's slots
-     * * @return timer's max slots
-     */
-    public int getTimerMaxSlots() {
-        return timerMaxSlots;
-    }
-
-    /**
-     * Getter of isTrialRunFlightBoard attribute
-     */
-    public boolean getIsTrialRunFlightBoard() {
-        return isTrialRunFlightBoard;
-    }
-
-    /**
-     * Retrieves the component pool associated with the FlightBoard.
-     *
-     * @return the ComponentPool instance that is part of this FlightBoard
-     */
-    public ComponentPool getComponentPool() {
-        return componentPool;
-    }
-
-    /**
-     * Getter for the deckMaster attribute.
-     *
-     * @return the DeckMaster instance associated with the FlightBoard
-     */
-    public DeckMaster getDeckMaster() {
-        return deckMaster;
     }
 
     /**
@@ -300,6 +136,8 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         flightRoute.addPlayerPos(playerNick, pos);
     }
 
+    //There is no need to create a getter of the fourth smallDeck because it remains secret
+
     /**
      * Retrieves the current position of a player within the flight route based on their nickname.
      * Positions are determined by the order in the players' list, adjusted to be 1-based.
@@ -312,21 +150,6 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
     @JsonIgnore
     public int getPlayerPosition(String nick) {
         return flightRoute.getPlayerPosition(nick);
-    }
-
-    public List<String> getPlayersOrderNicknameList() {
-        return flightRoute.getPlayersOrderNicknameList();
-    }
-
-    /**
-     * Gets the starting deck size depending on the type of the game chosen by the first player
-     *
-     * @return the starting deck size for this type of game
-     */
-    @JsonIgnore
-    public int getStartDeckSize() {
-        if (isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
-        else return LEVELTWODECKSIZE;
     }
 
     public boolean checkDoubled(Player player) {
@@ -383,6 +206,129 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
         flightRoute.removePlayer(nick);
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Getter of the firstDeck
+     *
+     * @return the first deck
+     */
+    public SmallDeck getFirstDeck() {
+        return firstDeck;
+    }
+
+    /**
+     * Getter of the secondDeck
+     *
+     * @return the second deck
+     */
+    public SmallDeck getSecondDeck() {
+        return secondDeck;
+    }
+
+    /**
+     * Getter of the thirdDeck
+     *
+     * @return the third deck
+     */
+    public SmallDeck getThirdDeck() {
+        return thirdDeck;
+    }
+
+    public SmallDeck getGameDeck() {
+        return gameDeck;
+    }
+
+    /**
+     * Retrieves the current value of the dice associated with the FlightBoard.
+     *
+     * @return the current value of the dice as an integer
+     */
+    @JsonIgnore
+    public int getDiceValue() {
+        return dice.getCurrValue();
+    }
+
+    public Dice getDice() {
+        return dice;
+    }
+
+    /**
+     * Getter of the FlightRoute
+     *
+     * @return the game's FlightRoute
+     */
+    public FlightRoute getFlightRoute() {
+        return flightRoute;
+    }
+
+    /**
+     * Getter of the current game
+     *
+     * @return the current game
+     */
+    public Game getGame() {
+        return game;
+    }
+
+    /**
+     * Getter of the board's max timer's slots
+     * * @return timer's max slots
+     */
+    public int getTimerMaxSlots() {
+        return timerMaxSlots;
+    }
+
+    /**
+     * Getter of isTrialRunFlightBoard attribute
+     */
+    public boolean getIsTrialRunFlightBoard() {
+        return isTrialRunFlightBoard;
+    }
+
+    /**
+     * Retrieves the component pool associated with the FlightBoard.
+     *
+     * @return the ComponentPool instance that is part of this FlightBoard
+     */
+    public ComponentPool getComponentPool() {
+        return componentPool;
+    }
+
+    /**
+     * Getter for the deckMaster attribute.
+     *
+     * @return the DeckMaster instance associated with the FlightBoard
+     */
+    public DeckMaster getDeckMaster() {
+        return deckMaster;
+    }
+
+    public List<String> getPlayersOrderNicknameList() {
+        return flightRoute.getPlayersOrderNicknameList();
+    }
+
+    /**
+     * Gets the starting deck size depending on the type of the game chosen by the first player
+     *
+     * @return the starting deck size for this type of game
+     */
+    @JsonIgnore
+    public int getStartDeckSize() {
+        if (isTrialRunFlightBoard) return TRIALGAMEDECKSIZE;
+        else return LEVELTWODECKSIZE;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * Sets the game instance for the FlightBoard. This method is used to associate a specific
+     * game instance with the current FlightBoard.
+     *
+     * @param game the Game instance to be set for the FlightBoard
+     */
+    public void setGame(Game game) {
+        this.game = game;
+    }
+
     /**
      * Setter FirstDeck.
      *
@@ -408,6 +354,65 @@ public class FlightBoard implements Serializable, DtoTransformingCloneable, DtoS
      */
     public void setThirdDeck(SmallDeck thirdDeck) {
         this.thirdDeck = thirdDeck;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * the method clones the flight board and clones all the four decks, the game deck, the dice and the component pool.
+     *
+     * @return clone returns the flight board's clone
+     */
+    @Override
+    public FlightBoard clone() {
+        toDTO();
+
+        try {
+            FlightBoard clone = (FlightBoard) super.clone();
+            if (firstDeckDTO != null) clone.firstDeckDTO = firstDeckDTO.clone();
+            if (secondDeckDTO != null) clone.secondDeckDTO = secondDeckDTO.clone();
+            if (thirdDeckDTO != null) clone.thirdDeckDTO = thirdDeckDTO.clone();
+            if (fourthDeckDTO != null) clone.fourthDeckDTO = fourthDeckDTO.clone();
+            if (gameDeckDTO != null) clone.gameDeckDTO = gameDeckDTO.clone();
+            if (dice != null) clone.dice = dice.clone();
+            if (flightRoute != null) clone.flightRoute = flightRoute.clone();
+            if (componentPool != null) clone.componentPool = componentPool.clone();
+            clone.isTrialRunFlightBoard = isTrialRunFlightBoard;
+
+            if (firstDeck != null) clone.firstDeck = firstDeck.clone();
+            if (secondDeck != null) clone.secondDeck = secondDeck.clone();
+            if (thirdDeck != null) clone.thirdDeck = thirdDeck.clone();
+            if (fourthDeck != null) clone.fourthDeck = fourthDeck.clone();
+            if (gameDeck != null) clone.gameDeck = gameDeck.clone();
+            if (deckMaster != null) clone.deckMaster = deckMaster.clone();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Failed to clone FlightBoard", e);
+        }
+    }
+
+    /**
+     * is the four decks are not null this method class the DTO for each of them
+     */
+    @Override
+    public void toDTO() {
+        if (firstDeck != null) firstDeckDTO = firstDeck.getDTO();
+        if (secondDeck != null) secondDeckDTO = secondDeck.getDTO();
+        if (thirdDeck != null) thirdDeckDTO = thirdDeck.getDTO();
+        if (fourthDeck != null) fourthDeckDTO = fourthDeck.getDTO();
+        gameDeckDTO = gameDeck.getDTO();
+    }
+
+    /**
+     * this method sets for each of the four deck its Entity based on if they are null or not
+     */
+    @Override
+    public void toEntity() {
+        if (firstDeckDTO != null) firstDeck = firstDeckDTO.getEntity();
+        if (secondDeckDTO != null) secondDeck = secondDeckDTO.getEntity();
+        if (thirdDeckDTO != null) thirdDeck = thirdDeckDTO.getEntity();
+        if (fourthDeckDTO != null) fourthDeck = fourthDeckDTO.getEntity();
+        gameDeck = gameDeckDTO.getEntity();
     }
 }
 

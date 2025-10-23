@@ -1,7 +1,6 @@
 package it.polimi.ingsw.client.gui.panes.imageregistry;
 
 import it.polimi.ingsw.client.gui.panes.component.ItemPaneType;
-import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.client.gui.viewmodel.battery.BatteryViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.crew.AlienViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.crew.HumanViewModel;
@@ -19,6 +18,7 @@ public class ImageRegistry {
     private static ImageRegistry instance;
     private HashMap<ItemPaneType, Image> imagesMap;
 
+/*================================CONSTRUCTORS AREA==================================*/
     private ImageRegistry() {
         imagesMap = new HashMap<>();
 
@@ -29,11 +29,11 @@ public class ImageRegistry {
             if (itemPaneType != null) imagesMap.put(itemPaneType, image);
         }
 
-        for(RocketColor rocketColor : RocketColor.values()){
+        for (RocketColor rocketColor : RocketColor.values()) {
             RocketViewModel rocketViewModel = new RocketViewModel(rocketColor);
             Image image = new Image(rocketViewModel.imagePathProperty().get());
             ItemPaneType itemPaneType = getItemPaneType(rocketColor);
-            if(itemPaneType!=null) imagesMap.put(itemPaneType, image);
+            if (itemPaneType != null) imagesMap.put(itemPaneType, image);
         }
 
         BatteryViewModel batteryViewModel = new BatteryViewModel();
@@ -53,16 +53,17 @@ public class ImageRegistry {
         imagesMap.put(ItemPaneType.HUMAN, image3);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    public Image getImage(ItemPaneType itemPaneType) {
+        return imagesMap.get(itemPaneType);
+    }
+
+/*================================GETTERS AREA==================================*/
     public static ImageRegistry getInstance() {
         if (instance == null)
             instance = new ImageRegistry();
         return instance;
     }
-
-    public Image getImage(ItemPaneType itemPaneType) {
-        return imagesMap.get(itemPaneType);
-    }
-
 
     private ItemPaneType getItemPaneType(GoodsColor color) {
         switch (color) {
@@ -79,7 +80,7 @@ public class ImageRegistry {
         }
     }
 
-    private ItemPaneType getItemPaneType(RocketColor color){
+    private ItemPaneType getItemPaneType(RocketColor color) {
         switch (color) {
             case RED:
                 return ItemPaneType.RED_ROCKET;

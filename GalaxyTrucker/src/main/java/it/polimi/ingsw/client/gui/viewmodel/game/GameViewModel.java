@@ -13,8 +13,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleListProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,28 +28,24 @@ public class GameViewModel {
     private final Map<String, PlayerViewModel> playerViewModelRegistry = new HashMap<>();
 
 
-    private GameViewModel() {}
+/*================================CONSTRUCTORS AREA==================================*/
+    private GameViewModel() {
+    }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static void start() {
         instance = new GameViewModel();
         FlightBoardViewModel.start();
     }
 
-    public static GameViewModel getInstance(){
-        if(instance==null){
-            start();
-        }
-        return instance;
-    }
-
-    public void reset(){
+    public void reset() {
         playerViewModelRegistry.clear();
         activePlayerList.clear();
         defeatedPlayersList.clear();
         isTrial.set(false);
         FlightBoardViewModel.getInstance().reset();
         GameContextBeanViewModel.getInstance().reset();
-        instance=null;
+        instance = null;
     }
 
     public ListProperty<PlayerViewModel> activePlayerListProperty() {
@@ -65,14 +60,9 @@ public class GameViewModel {
         return isTrial;
     }
 
-    public void setIsTrial(boolean trial) {
-        isTrial.set(trial);
-    }
-
-
     public void updateFromModel(Game model) {
 
-        if(model!=null) {
+        if (model != null) {
 
             updateTilesRegistry(model);
 
@@ -89,14 +79,43 @@ public class GameViewModel {
         }
     }
 
-    private void updateTilesRegistry(Game model){
-        for(PlayerViewModel playerViewModel : activePlayerList.get()){
-            if(playerViewModel!=null){
+    public PlayerViewModel getPlayerViewModel(String nickname) {
+        return playerViewModelRegistry.get(nickname);
+    }
+
+    public ShipViewModel getShipViewModel(String nickname) {
+        PlayerViewModel playerViewModel = playerViewModelRegistry.get(nickname);
+        if (playerViewModel != null) {
+            return playerViewModel.shipProperty().get();
+        }
+        return null;
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static GameViewModel getInstance() {
+        if (instance == null) {
+            start();
+        }
+        return instance;
+    }
+
+    public ArrayList<String> getAllPlayersNick() {
+        return new ArrayList<>(playerViewModelRegistry.keySet());
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setIsTrial(boolean trial) {
+        isTrial.set(trial);
+    }
+
+    private void updateTilesRegistry(Game model) {
+        for (PlayerViewModel playerViewModel : activePlayerList.get()) {
+            if (playerViewModel != null) {
                 playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
             }
         }
-        for(PlayerViewModel playerViewModel : defeatedPlayersList.get()){
-            if(playerViewModel!=null){
+        for (PlayerViewModel playerViewModel : defeatedPlayersList.get()) {
+            if (playerViewModel != null) {
                 playerViewModel.updateTilesRegistry(model.getPlayerByNickname(playerViewModel.nicknameProperty().get()));
             }
         }
@@ -142,21 +161,5 @@ public class GameViewModel {
         // Always update the LocalModel's properties
         vm.updateFromModel(model);
         return vm;
-    }
-
-    public PlayerViewModel getPlayerViewModel(String nickname){
-        return playerViewModelRegistry.get(nickname);
-    }
-
-    public ShipViewModel getShipViewModel(String nickname){
-        PlayerViewModel playerViewModel = playerViewModelRegistry.get(nickname);
-        if(playerViewModel!=null){
-            return playerViewModel.shipProperty().get();
-        }
-        return null;
-    }
-
-    public ArrayList<String> getAllPlayersNick(){
-       return new ArrayList<>(playerViewModelRegistry.keySet());
     }
 }

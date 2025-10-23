@@ -4,10 +4,8 @@ package it.polimi.ingsw.client.gui.panes.finalresult;
 import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.gui.GUIClientController;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Player.ScoreBoard;
 import javafx.geometry.Insets;
-import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -34,11 +32,13 @@ public class FinalResultPane extends StackPane {
     private final String RESET = "\u001B[0m";
     private Pane finalResultPane;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public FinalResultPane() {
         finalResultPane = createFinalResultsNode();
     }
 
-    public void show(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void show() {
         createDialog(finalResultPane);
     }
 
@@ -57,12 +57,12 @@ public class FinalResultPane extends StackPane {
         players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
 
         for (Player player : players) {
-            if(player!=null) {
+            if (player != null) {
                 VBox playerInfoBox = new VBox(5);
                 playerInfoBox.setPadding(new Insets(10, 0, 0, 0));
 
                 ScoreBoard scoreBoard = player.getScoreBoard();
-                String rocketInfo ="🚀";
+                String rocketInfo = "🚀";
 
                 Label playerNameLabel = new Label(player.getNickname() + ": " + rocketInfo);
                 playerNameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 16));
@@ -93,7 +93,7 @@ public class FinalResultPane extends StackPane {
         return mainContainer;
     }
 
-    private void createDialog(Pane pane){
+    private void createDialog(Pane pane) {
         Alert alert = new Alert(Alert.AlertType.NONE);
         alert.getDialogPane().setContent(pane);
         alert.getDialogPane().setMinWidth(600);

@@ -9,8 +9,12 @@ import java.io.Serializable;
 public class OpenSpaceCardDTO extends CardDTO implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+
+/*================================CONSTRUCTORS AREA==================================*/
     public OpenSpaceCardDTO() {
     }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates an OpenSpaceCard instance from this DTO.
      *
@@ -23,7 +27,7 @@ public class OpenSpaceCardDTO extends CardDTO implements Serializable, Cloneable
         return card;
     }
 
-    public OpenSpaceCardDTO clone()  {
+    public OpenSpaceCardDTO clone() {
         return (OpenSpaceCardDTO) super.clone();
     }
 

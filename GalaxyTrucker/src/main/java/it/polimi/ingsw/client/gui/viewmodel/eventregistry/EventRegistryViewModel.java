@@ -16,19 +16,14 @@ public class EventRegistryViewModel {
     private final ListProperty<Event> eventsAsc = new SimpleListProperty<>(FXCollections.observableArrayList());
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     private EventRegistryViewModel() {
     }
 
-    public static EventRegistryViewModel getInstance() {
-        if (instance == null) {
-            instance = new EventRegistryViewModel();
-        }
-        return instance;
-    }
-
-    public void reset(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void reset() {
         eventsAsc.clear();
-        instance=null;
+        instance = null;
     }
 
     public ListProperty<Event> eventsAscProperty() {
@@ -41,6 +36,14 @@ public class EventRegistryViewModel {
 
     public void addEvent(Event event) {
         eventsAsc.get().add(event);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static EventRegistryViewModel getInstance() {
+        if (instance == null) {
+            instance = new EventRegistryViewModel();
+        }
+        return instance;
     }
 
     private <Event> void updateObservableList(ObservableList<Event> observableList, ArrayList<Event> modelList) {

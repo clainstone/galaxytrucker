@@ -18,7 +18,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
-import java.util.Objects;
 import java.util.function.Consumer;
 
 public class StartButton extends StackPane {
@@ -44,6 +43,7 @@ public class StartButton extends StackPane {
 
     private BooleanProperty toBeRemoved = new SimpleBooleanProperty(false);
 
+/*================================CONSTRUCTORS AREA==================================*/
     public StartButton() {
         image = new Image(IMAGE_PATH);
         imageView = new ImageView(image);
@@ -71,6 +71,17 @@ public class StartButton extends StackPane {
         this.getChildren().add(imageView);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    public BooleanProperty toBeRemovedProperty() {
+        return toBeRemoved;
+    }
+
+    ;
+
+/*================================GETTERS AREA==================================*/
+    public ScaleTransition getScaleTransition() {
+        return scaleTransition;
+    }
 
     private void addListener() {
         stateListener = (observable, oldValue, newValue) -> {
@@ -84,18 +95,11 @@ public class StartButton extends StackPane {
         GUIClientController.getInstance().getCurrentState().addListener(stateListener);
     }
 
-    ;
-
     private void addOnClickCallback() {
         this.setOnMouseClicked((e) -> {
             Request request = new Request();
             CommandGenerator.getInstance().startGameCommand(request);
         });
-    }
-
-
-    public BooleanProperty toBeRemovedProperty() {
-        return toBeRemoved;
     }
 
     private void show() {
@@ -120,10 +124,6 @@ public class StartButton extends StackPane {
             }
         };
         GameContextBeanViewModel.getInstance().someoneSaidStartProperty().addListener(someoneSaidStartListener);
-    }
-
-    public ScaleTransition getScaleTransition() {
-        return scaleTransition;
     }
 
 }

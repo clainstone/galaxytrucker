@@ -31,6 +31,7 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
     private transient final boolean CUSTOM_MODE_ENABLED = false;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public DeckMaster() {
         cards = new ArrayList<>();
         createCardsLevelTwo();
@@ -38,6 +39,7 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
 
     /**
      * class constructor that creates the cards based on the type of the game and its level
+     *
      * @param trial
      */
     public DeckMaster(boolean trial) {
@@ -47,12 +49,7 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
         else createCustomCards();
     }
 
-    @Override
-    public DeckMaster clone() {
-        return (DeckMaster) super.clone();
-    }
-
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Generates small decks used in the building phase of the game
      *
@@ -92,6 +89,7 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
         return new SmallDeck(tmp);
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Gets the only one small deck used in trial games
      *
@@ -164,7 +162,7 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
      * Initializes and populates the 'cards' field with custom game cards by reading data
      * from a JSON file. This should be used only for DEBUG PURPOSES.
      */
-    private void createCustomCards(){
+    private void createCustomCards() {
         String CUSTOM_CARDS_PATH = "abandonedShipCards.json";
 
         logger.warn("CUSTOM MODE ENABLED, THIS IS NOT A PRODUCTION CODE!");
@@ -189,6 +187,12 @@ public class DeckMaster extends Deck implements Serializable, Cloneable {
             throw new RuntimeException(e);
         }
         cards = new ArrayList<>(tmp);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public DeckMaster clone() {
+        return (DeckMaster) super.clone();
     }
 
 }

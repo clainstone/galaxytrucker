@@ -58,14 +58,11 @@ public class StageManager {
     private ParallelTransition currentTransition = new ParallelTransition();
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     private StageManager() {
     }
 
-    public static StageManager getInstance() {
-        if (instance == null) instance = new StageManager();
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public void start(Stage primary) {
         Platform.runLater(() -> {
             StackPane rootContainer = new StackPane();
@@ -80,131 +77,6 @@ public class StageManager {
             scene.getStylesheets().add(getClass().getResource("/css/style.css").toExternalForm());
             primaryStage.setScene(scene);
         });
-    }
-
-
-    private void setUpAspectRatio(Stage stage) {
-        stage.widthProperty().addListener((observable, oldValue, newValue) -> {
-            if (!changing) {
-                changing = true;
-                double newHeight = newValue.doubleValue() / ASPECT_RATIO;
-                stage.setHeight(newHeight);
-                changing = false;
-            }
-        });
-        stage.heightProperty().addListener((observable, oldValue, newValue) -> {
-            if (!changing) {
-                changing = true;
-                double newWidth = newValue.doubleValue() * ASPECT_RATIO;
-                stage.setWidth(newWidth);
-                changing = false;
-            }
-        });
-    }
-
-    private void setUpWallpaper(Pane pane) {
-        Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
-        ImageView wallpaper = new ImageView(wallpaperImage);
-        wallpaper.fitWidthProperty().bind(pane.widthProperty());
-        wallpaper.fitHeightProperty().bind(pane.heightProperty());
-        pane.getChildren().add(wallpaper);
-    }
-
-    /**
-     * Configures the stage positions and their directional relationships.
-     */
-    private void setStagePositions() {
-        stagePositions = new HashMap<>();
-
-        HashMap<Direction, StageNames> tmp = new HashMap<>();
-        tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_STAGE);
-        tmp.put(Direction.LEFT, StageNames.FIRST_OPPONENT_SHIP);
-        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 3)
-            tmp.put(Direction.TOP, StageNames.SECOND_OPPONENT_SHIP);
-        else tmp.put(Direction.TOP, null);
-        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 4)
-            tmp.put(Direction.RIGHT, StageNames.THIRD_OPPONENT_SHIP);
-        else tmp.put(Direction.RIGHT, null);
-        stagePositions.put(StageNames.FLIGHT_BOARD_STAGE, tmp);
-
-        //-----My ship-----
-        tmp = new HashMap<>();
-        tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
-        tmp.put(Direction.RIGHT, StageNames.UNCOVERED_TILES_STAGE);
-        tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_DISCARD);
-        tmp.put(Direction.LEFT, StageNames.COVERED_TILES_STAGE);
-        stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
-
-        //-----First opponent ship-----
-        tmp = new HashMap<>();
-        tmp.put(Direction.RIGHT, StageNames.FLIGHT_BOARD_STAGE);
-        tmp.put(Direction.BOTTOM, null);
-        tmp.put(Direction.LEFT, null);
-        tmp.put(Direction.TOP, null);
-        stagePositions.put(StageNames.FIRST_OPPONENT_SHIP, tmp);
-
-        //-----Second opponent ship-----
-        if (stages.containsKey(StageNames.SECOND_OPPONENT_SHIP)) {
-            tmp = new HashMap<>();
-            tmp.put(Direction.RIGHT, null);
-            tmp.put(Direction.BOTTOM, StageNames.FLIGHT_BOARD_STAGE);
-            tmp.put(Direction.LEFT, null);
-            tmp.put(Direction.TOP, null);
-            stagePositions.put(StageNames.SECOND_OPPONENT_SHIP, tmp);
-        }
-
-        //-----Third opponent ship-----
-        if (stages.containsKey(StageNames.THIRD_OPPONENT_SHIP)) {
-            tmp = new HashMap<>();
-            tmp.put(Direction.RIGHT, null);
-            tmp.put(Direction.BOTTOM, null);
-            tmp.put(Direction.LEFT, StageNames.FLIGHT_BOARD_STAGE);
-            tmp.put(Direction.TOP, null);
-            stagePositions.put(StageNames.THIRD_OPPONENT_SHIP, tmp);
-        }
-
-        //-----Covered component pool-----
-        if (stages.containsKey(StageNames.COVERED_TILES_STAGE)) {
-            tmp = new HashMap<>();
-            tmp.put(Direction.RIGHT, StageNames.MY_SHIP_STAGE);
-            tmp.put(Direction.BOTTOM, null);
-            tmp.put(Direction.LEFT, null);
-            tmp.put(Direction.TOP, null);
-            stagePositions.put(StageNames.COVERED_TILES_STAGE, tmp);
-        }
-
-        //-----Uncovered component pool-----
-        if (stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)) {
-            tmp = new HashMap<>();
-            tmp.put(Direction.RIGHT, null);
-            tmp.put(Direction.TOP, null);
-            tmp.put(Direction.BOTTOM, null);
-            tmp.put(Direction.LEFT, StageNames.MY_SHIP_STAGE);
-            stagePositions.put(StageNames.UNCOVERED_TILES_STAGE, tmp);
-        }
-
-        //-----Ship discard-----
-        if (stages.containsKey(StageNames.MY_SHIP_DISCARD)) {
-            tmp = new HashMap<>();
-            tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
-            tmp.put(Direction.RIGHT, null);
-            if (CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
-            else tmp.put(Direction.BOTTOM, null);
-            tmp.put(Direction.LEFT, null);
-            stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
-        }
-
-        if (CUSTOM_MODE_ENABLED) {
-            //-----Debug-----
-            if (stages.containsKey(StageNames.DEBUG)) {
-                tmp = new HashMap<>();
-                tmp.put(Direction.TOP, StageNames.MY_SHIP_DISCARD);
-                tmp.put(Direction.RIGHT, null);
-                tmp.put(Direction.BOTTOM, null);
-                tmp.put(Direction.LEFT, null);
-                stagePositions.put(StageNames.DEBUG, tmp);
-            }
-        }
     }
 
     public void createOtherStages() {
@@ -228,69 +100,6 @@ public class StageManager {
         createMousePositionListeners();
     }
 
-
-    /**
-     * Initializes and sets up mouse position listeners for detecting cursor movement
-     * near the edges of the application window. When the cursor is close to a specific
-     * edge, a directional transition occurs to display the next stage associated with
-     * that edge.
-     */
-    private void createMousePositionListeners() {
-        Scene scene = primaryStage.getScene();
-
-        mouseHandler = event -> {
-            double mouseX = event.getX();
-            double mouseY = event.getY();
-
-            boolean nearLeft;
-            boolean nearRight;
-            boolean nearTop;
-            boolean nearBottom;
-
-            nearLeft = mouseX < scene.getWidth() * EDGE_TRESHOLD_PERCENTAGE
-                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
-
-            nearRight = mouseX > scene.getWidth() * (1 - EDGE_TRESHOLD_PERCENTAGE)
-                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
-
-            nearTop = mouseY < scene.getHeight() * EDGE_TRESHOLD_PERCENTAGE
-                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
-
-            nearBottom = mouseY > scene.getHeight() * (1 - EDGE_TRESHOLD_PERCENTAGE)
-                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
-
-            Direction direction = null;
-            if (nearBottom) {
-                direction = Direction.BOTTOM;
-            } else if (nearTop) {
-                direction = Direction.TOP;
-            } else if (nearLeft) {
-                direction = Direction.LEFT;
-            } else if (nearRight) {
-                direction = Direction.RIGHT;
-            }
-
-            if (direction != null) {
-                HashMap<Direction, StageNames> currentStageDirections = stagePositions.get(currentStageName);
-                StageNames nextStage = currentStageDirections != null ? currentStageDirections.get(direction) : null;
-                if (nextStage != null) {
-                    showStage(nextStage, direction.opposite());
-                }
-            }
-        };
-
-        scene.addEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
-        scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
-    }
-
-
-    private void resetMousePositionListeners() {
-        Scene scene = primaryStage.getScene();
-        scene.removeEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
-        scene.removeEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
-    }
-
-
     /**
      * Displays the specified stage by performing a transition from the current stage
      * to the next stage in the given direction. If no current stage is set, it directly
@@ -301,7 +110,7 @@ public class StageManager {
      * @param direction the direction in which the current pane should move during the transition
      */
     public void showStage(StageNames nextStage, Direction direction) {
-        if (currentStageName != nextStage && currentTransition!=null && !(currentTransition.getStatus() == Animation.Status.RUNNING)) {
+        if (currentStageName != nextStage && currentTransition != null && !(currentTransition.getStatus() == Animation.Status.RUNNING)) {
             Node nextPane = stages.get(nextStage);
             nextPane.setVisible(true);
             if (nextPane != null) {
@@ -336,81 +145,11 @@ public class StageManager {
         }
     }
 
-    private TranslateTransition translateTransition(Node node, Direction direction, boolean wasCurrentPane) {
-        TranslateTransition transition = new TranslateTransition(new Duration(AppConstants.TRANSLATE_TRANSITION_DURATION), node);
-        Stage primaryStage = StageManager.getInstance().getPrimaryStage();
-        int width = (int) primaryStage.getWidth();
-        int height = (int) primaryStage.getHeight();
-        if (wasCurrentPane) {
-            int fromX = (int) node.getTranslateX();
-            int fromY = (int) node.getTranslateY();
-            transition.setFromX(fromX);
-            transition.setFromY(fromY);
-            switch (direction) {
-                case LEFT -> {
-                    transition.setToX(-width);
-                    transition.setToY(fromY);
-                }
-                case TOP -> {
-                    transition.setToX(fromX);
-                    transition.setToY(-height);
-                }
-                case RIGHT -> {
-                    transition.setToX(width);
-                    transition.setToY(fromY);
-                }
-                case BOTTOM -> {
-                    transition.setToX(fromX);
-                    transition.setToY(height);
-                }
-            }
-        } else {
-            transition.setToX(0);
-            transition.setToY(0);
-            switch (direction) {
-                case LEFT -> {
-                    transition.setFromX(width);
-                    transition.setFromY(0);
-                }
-                case TOP -> {
-                    transition.setFromX(0);
-                    transition.setFromY(height);
-                }
-                case RIGHT -> {
-                    transition.setFromX(-width);
-                    transition.setFromY(0);
-                }
-                case BOTTOM -> {
-                    transition.setFromX(0);
-                    transition.setFromY(-height);
-                }
-            }
-        }
-        return transition;
-    }
-
     public void resetLoginStage() {
         stages.clear();
         LoginPane loginPane = new LoginPane();
         stages.put(StageNames.LOGIN_STAGE, loginPane);
         resetMousePositionListeners();
-    }
-
-
-    public synchronized Node getCurrentPane() {
-        return currentPane;
-    }
-
-    public Stage getPrimaryStage() {
-        return primaryStage;
-    }
-
-    public double getSceneWidth() {
-        return primaryStage.getScene().getWidth();
-    }
-
-    public double getSceneHeight() {
-        return primaryStage.getScene().getHeight();
     }
 
     public ReadOnlyDoubleProperty sceneWidthProperty() {
@@ -539,43 +278,303 @@ public class StageManager {
         }
     }
 
-    public void activateActivateActions(){
-        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+    public void activateActivateActions() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.activateActivateActions();
         }
     }
 
-    public void showChoiceButtons(){
-        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+    public void showChoiceButtons() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.showChoiceButtons();
         }
     }
 
-    public void activateRemoveGoodsActions(){
-        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+    public void activateRemoveGoodsActions() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.activateRemoveGoodsActions();
         }
     }
 
-    public void activateChooseClickActions(){
-        if(stages.containsKey(StageNames.MY_SHIP_STAGE)) {
+    public void activateChooseClickActions() {
+        if (stages.containsKey(StageNames.MY_SHIP_STAGE)) {
             ShipPane shipPane = (ShipPane) stages.get(StageNames.MY_SHIP_STAGE);
             shipPane.activateChooseClickActions();
         }
     }
 
-    public void triggerTimer(){
-        if(stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
+    public void triggerTimer() {
+        if (stages.containsKey(StageNames.FLIGHT_BOARD_STAGE)) {
             FlightBoardPane flightBoardPane = (FlightBoardPane) stages.get(StageNames.FLIGHT_BOARD_STAGE);
             flightBoardPane.triggerTimer();
         }
     }
 
-    public void showEndResults(){
+    public void showEndResults() {
         FinalResultPane finalResultPane = new FinalResultPane();
         finalResultPane.show();
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static StageManager getInstance() {
+        if (instance == null) instance = new StageManager();
+        return instance;
+    }
+
+    public synchronized Node getCurrentPane() {
+        return currentPane;
+    }
+
+    public Stage getPrimaryStage() {
+        return primaryStage;
+    }
+
+    public double getSceneWidth() {
+        return primaryStage.getScene().getWidth();
+    }
+
+    public double getSceneHeight() {
+        return primaryStage.getScene().getHeight();
+    }
+
+//*================================SETTERS AREA==================================*/
+    private void setUpAspectRatio(Stage stage) {
+        stage.widthProperty().addListener((observable, oldValue, newValue) -> {
+            if (!changing) {
+                changing = true;
+                double newHeight = newValue.doubleValue() / ASPECT_RATIO;
+                stage.setHeight(newHeight);
+                changing = false;
+            }
+        });
+        stage.heightProperty().addListener((observable, oldValue, newValue) -> {
+            if (!changing) {
+                changing = true;
+                double newWidth = newValue.doubleValue() * ASPECT_RATIO;
+                stage.setWidth(newWidth);
+                changing = false;
+            }
+        });
+    }
+
+    private void setUpWallpaper(Pane pane) {
+        Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
+        ImageView wallpaper = new ImageView(wallpaperImage);
+        wallpaper.fitWidthProperty().bind(pane.widthProperty());
+        wallpaper.fitHeightProperty().bind(pane.heightProperty());
+        pane.getChildren().add(wallpaper);
+    }
+
+    /**
+     * Configures the stage positions and their directional relationships.
+     */
+    private void setStagePositions() {
+        stagePositions = new HashMap<>();
+
+        HashMap<Direction, StageNames> tmp = new HashMap<>();
+        tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_STAGE);
+        tmp.put(Direction.LEFT, StageNames.FIRST_OPPONENT_SHIP);
+        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 3)
+            tmp.put(Direction.TOP, StageNames.SECOND_OPPONENT_SHIP);
+        else tmp.put(Direction.TOP, null);
+        if (GameViewModel.getInstance().getAllPlayersNick().size() >= 4)
+            tmp.put(Direction.RIGHT, StageNames.THIRD_OPPONENT_SHIP);
+        else tmp.put(Direction.RIGHT, null);
+        stagePositions.put(StageNames.FLIGHT_BOARD_STAGE, tmp);
+
+        //-----My ship-----
+        tmp = new HashMap<>();
+        tmp.put(Direction.TOP, StageNames.FLIGHT_BOARD_STAGE);
+        tmp.put(Direction.RIGHT, StageNames.UNCOVERED_TILES_STAGE);
+        tmp.put(Direction.BOTTOM, StageNames.MY_SHIP_DISCARD);
+        tmp.put(Direction.LEFT, StageNames.COVERED_TILES_STAGE);
+        stagePositions.put(StageNames.MY_SHIP_STAGE, tmp);
+
+        //-----First opponent ship-----
+        tmp = new HashMap<>();
+        tmp.put(Direction.RIGHT, StageNames.FLIGHT_BOARD_STAGE);
+        tmp.put(Direction.BOTTOM, null);
+        tmp.put(Direction.LEFT, null);
+        tmp.put(Direction.TOP, null);
+        stagePositions.put(StageNames.FIRST_OPPONENT_SHIP, tmp);
+
+        //-----Second opponent ship-----
+        if (stages.containsKey(StageNames.SECOND_OPPONENT_SHIP)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.BOTTOM, StageNames.FLIGHT_BOARD_STAGE);
+            tmp.put(Direction.LEFT, null);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.SECOND_OPPONENT_SHIP, tmp);
+        }
+
+        //-----Third opponent ship-----
+        if (stages.containsKey(StageNames.THIRD_OPPONENT_SHIP)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, StageNames.FLIGHT_BOARD_STAGE);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.THIRD_OPPONENT_SHIP, tmp);
+        }
+
+        //-----Covered component pool-----
+        if (stages.containsKey(StageNames.COVERED_TILES_STAGE)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, StageNames.MY_SHIP_STAGE);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, null);
+            tmp.put(Direction.TOP, null);
+            stagePositions.put(StageNames.COVERED_TILES_STAGE, tmp);
+        }
+
+        //-----Uncovered component pool-----
+        if (stages.containsKey(StageNames.UNCOVERED_TILES_STAGE)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.RIGHT, null);
+            tmp.put(Direction.TOP, null);
+            tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, StageNames.MY_SHIP_STAGE);
+            stagePositions.put(StageNames.UNCOVERED_TILES_STAGE, tmp);
+        }
+
+        //-----Ship discard-----
+        if (stages.containsKey(StageNames.MY_SHIP_DISCARD)) {
+            tmp = new HashMap<>();
+            tmp.put(Direction.TOP, StageNames.MY_SHIP_STAGE);
+            tmp.put(Direction.RIGHT, null);
+            if (CUSTOM_MODE_ENABLED) tmp.put(Direction.BOTTOM, StageNames.DEBUG);
+            else tmp.put(Direction.BOTTOM, null);
+            tmp.put(Direction.LEFT, null);
+            stagePositions.put(StageNames.MY_SHIP_DISCARD, tmp);
+        }
+
+        if (CUSTOM_MODE_ENABLED) {
+            //-----Debug-----
+            if (stages.containsKey(StageNames.DEBUG)) {
+                tmp = new HashMap<>();
+                tmp.put(Direction.TOP, StageNames.MY_SHIP_DISCARD);
+                tmp.put(Direction.RIGHT, null);
+                tmp.put(Direction.BOTTOM, null);
+                tmp.put(Direction.LEFT, null);
+                stagePositions.put(StageNames.DEBUG, tmp);
+            }
+        }
+    }
+
+    /**
+     * Initializes and sets up mouse position listeners for detecting cursor movement
+     * near the edges of the application window. When the cursor is close to a specific
+     * edge, a directional transition occurs to display the next stage associated with
+     * that edge.
+     */
+    private void createMousePositionListeners() {
+        Scene scene = primaryStage.getScene();
+
+        mouseHandler = event -> {
+            double mouseX = event.getX();
+            double mouseY = event.getY();
+
+            boolean nearLeft;
+            boolean nearRight;
+            boolean nearTop;
+            boolean nearBottom;
+
+            nearLeft = mouseX < scene.getWidth() * EDGE_TRESHOLD_PERCENTAGE
+                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearRight = mouseX > scene.getWidth() * (1 - EDGE_TRESHOLD_PERCENTAGE)
+                    && mouseY > scene.getHeight() * EDGE_RECOGNITION_PERCENTAGE && mouseY < scene.getHeight() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearTop = mouseY < scene.getHeight() * EDGE_TRESHOLD_PERCENTAGE
+                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            nearBottom = mouseY > scene.getHeight() * (1 - EDGE_TRESHOLD_PERCENTAGE)
+                    && mouseX > scene.getWidth() * EDGE_RECOGNITION_PERCENTAGE && mouseX < scene.getWidth() * (1 - EDGE_RECOGNITION_PERCENTAGE);
+
+            Direction direction = null;
+            if (nearBottom) {
+                direction = Direction.BOTTOM;
+            } else if (nearTop) {
+                direction = Direction.TOP;
+            } else if (nearLeft) {
+                direction = Direction.LEFT;
+            } else if (nearRight) {
+                direction = Direction.RIGHT;
+            }
+
+            if (direction != null) {
+                HashMap<Direction, StageNames> currentStageDirections = stagePositions.get(currentStageName);
+                StageNames nextStage = currentStageDirections != null ? currentStageDirections.get(direction) : null;
+                if (nextStage != null) {
+                    showStage(nextStage, direction.opposite());
+                }
+            }
+        };
+
+        scene.addEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
+        scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
+    }
+
+    private void resetMousePositionListeners() {
+        Scene scene = primaryStage.getScene();
+        scene.removeEventFilter(MouseEvent.MOUSE_MOVED, mouseHandler);
+        scene.removeEventFilter(MouseEvent.MOUSE_DRAGGED, mouseHandler);
+    }
+
+    private TranslateTransition translateTransition(Node node, Direction direction, boolean wasCurrentPane) {
+        TranslateTransition transition = new TranslateTransition(new Duration(AppConstants.TRANSLATE_TRANSITION_DURATION), node);
+        Stage primaryStage = StageManager.getInstance().getPrimaryStage();
+        int width = (int) primaryStage.getWidth();
+        int height = (int) primaryStage.getHeight();
+        if (wasCurrentPane) {
+            int fromX = (int) node.getTranslateX();
+            int fromY = (int) node.getTranslateY();
+            transition.setFromX(fromX);
+            transition.setFromY(fromY);
+            switch (direction) {
+                case LEFT -> {
+                    transition.setToX(-width);
+                    transition.setToY(fromY);
+                }
+                case TOP -> {
+                    transition.setToX(fromX);
+                    transition.setToY(-height);
+                }
+                case RIGHT -> {
+                    transition.setToX(width);
+                    transition.setToY(fromY);
+                }
+                case BOTTOM -> {
+                    transition.setToX(fromX);
+                    transition.setToY(height);
+                }
+            }
+        } else {
+            transition.setToX(0);
+            transition.setToY(0);
+            switch (direction) {
+                case LEFT -> {
+                    transition.setFromX(width);
+                    transition.setFromY(0);
+                }
+                case TOP -> {
+                    transition.setFromX(0);
+                    transition.setFromY(height);
+                }
+                case RIGHT -> {
+                    transition.setFromX(-width);
+                    transition.setFromY(0);
+                }
+                case BOTTOM -> {
+                    transition.setFromX(0);
+                    transition.setFromY(-height);
+                }
+            }
+        }
+        return transition;
     }
 }

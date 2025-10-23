@@ -6,6 +6,7 @@ package it.polimi.ingsw.exceptions;
  * player on the FlightRoute.
  */
 public class AlreadyTakenPositionException extends Exception {
+/*================================CONSTRUCTORS AREA==================================*/
     public AlreadyTakenPositionException(String message) {
         super(message);
     }

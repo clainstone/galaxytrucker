@@ -1,7 +1,7 @@
 package it.polimi.ingsw.client.gui.viewmodel.player;
 
-import it.polimi.ingsw.model.Player.ScoreBoard;
 import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
+import it.polimi.ingsw.model.Player.ScoreBoard;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -9,19 +9,20 @@ import javafx.beans.property.SimpleIntegerProperty;
 
 public class ScoreBoardViewModel implements ViewModelUpdatableFromPOJO<ScoreBoard> {
 
-    private ScoreBoard model;
-
     private final IntegerProperty creditsFromCards = new SimpleIntegerProperty();
     private final IntegerProperty creditsFromSelling = new SimpleIntegerProperty();
     private final IntegerProperty arrivalOrderBonus = new SimpleIntegerProperty();
     private final IntegerProperty lostComponents = new SimpleIntegerProperty();
     private final BooleanProperty wonCutestShip = new SimpleBooleanProperty();
     private final BooleanProperty earlyLanded = new SimpleBooleanProperty();
+    private ScoreBoard model;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ScoreBoardViewModel() {
 
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public IntegerProperty creditsFromCardsProperty() {
         return creditsFromCards;
     }
@@ -46,6 +47,7 @@ public class ScoreBoardViewModel implements ViewModelUpdatableFromPOJO<ScoreBoar
         return earlyLanded;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ScoreBoard model) {
         this.model = model;

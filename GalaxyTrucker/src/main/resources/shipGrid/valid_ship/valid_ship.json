@@ -1,15 +1,25 @@
 [
-  [null, null,
+  [
+    null,
+    null,
     {
       "name": "CANNON",
       "id": "0",
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     null,
     {
@@ -18,24 +28,42 @@
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
-    null, null
+    null,
+    null
   ],
-  [null,
+  [
+    null,
     {
       "name": "CANNON",
       "id": "2",
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "STRUCTURAL_MODULE",
@@ -43,10 +71,18 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "CABIN",
@@ -54,10 +90,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "CABIN",
@@ -65,10 +109,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "CANNON",
@@ -76,10 +128,18 @@
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     null
   ],
@@ -90,10 +150,18 @@
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "CABIN",
@@ -101,10 +169,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "ALIEN_MODULE",
@@ -112,10 +188,18 @@
       "loadType": "ALIEN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "color": "PURPLE"
     },
     {
@@ -124,10 +208,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "isStarter": true
     },
     {
@@ -136,10 +228,18 @@
       "loadType": "ALIEN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "color": "BROWN"
     },
     {
@@ -148,10 +248,18 @@
       "loadType": "GOODS",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
@@ -162,10 +270,18 @@
       "loadType": "CANNON",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "CANNON_HEAD" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "CANNON_HEAD"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     }
   ],
   [
@@ -175,10 +291,18 @@
       "loadType": "GOODS",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
@@ -189,10 +313,18 @@
       "loadType": "ALIEN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "color": "PURPLE"
     },
     {
@@ -201,10 +333,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "BATTERY",
@@ -212,10 +352,18 @@
       "loadType": "BATTERY",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "currentCharge": 2,
       "maxCharge": 2
     },
@@ -225,10 +373,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "CARGO_BAY",
@@ -236,10 +392,18 @@
       "loadType": "GOODS",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "capacity": 2,
       "cargoHoldType": "NORMAL",
       "goods": []
@@ -250,10 +414,18 @@
       "loadType": "BATTERY",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "currentCharge": 2,
       "maxCharge": 2
     }
@@ -265,10 +437,18 @@
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "isDouble": false
     },
     {
@@ -277,10 +457,18 @@
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "isDouble": true
     },
     {
@@ -289,10 +477,18 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     null,
     {
@@ -301,10 +497,18 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     {
       "name": "ENGINE",
@@ -312,10 +516,18 @@
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "isDouble": true
     },
     {
@@ -324,10 +536,18 @@
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "ENGINE_BACK" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" },
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
       "isDouble": false
     }
   ]

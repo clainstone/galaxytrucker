@@ -23,58 +23,16 @@ public class SlaversTurnHandler extends TurnHandler {
     private SlaversPhase slaversPhase;
     private int gainedCredits;
     private boolean rewardNeedsToBeDecided;
+
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public SlaversTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
-    }
-
-    /**
-     * this method updates the local references of the player in turn,
-     * then handles the next phase for the Slavers card and in case of the player victory.
-     * {@link #handleWin()}
-     * if the slavers card's phase is attacking it calculates the PlayerInTurn's Cannon Strength,
-     * if it's lose it goes to the next player
-     */
-    @Override
-    protected void handle() {
-        //Updates local references
-        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        if(rewardNeedsToBeDecided){
-            rewardNeedsToBeDecided = false;
-            handleWin();
-        }
-        else{
-            switch (slaversPhase) {
-                case ATTACKING -> calculateCannonStrength();
-                case LOSE -> attackNextPlayer();
-            }
-        }
-
-
-    }
-    /**
-     * this method starts the logic of the Slavers card.
-     * it sets the required attributes for comparing players' firepower
-     */
-    @Override
-    public void start() {
-
-        //The first phase of this card is always attacking.
-        //Every player should compare his cannon strength with the required strength of the enemy
-        slaversPhase = SlaversPhase.ATTACKING;
-        rewardNeedsToBeDecided = false;
-        //Store card's attributes
-        lostDays = game.getAttributeExtractorVisitor().getLostDays();
-        lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
-        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
-        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
-
-        attackNextPlayer();
     }
 
     /**
@@ -163,8 +121,7 @@ public class SlaversTurnHandler extends TurnHandler {
         if (rewardNeedsToBeDecided) {
             decideRewardAcceptance(playerInTurn);
             return;
-        }
-        else{
+        } else {
             if (playerInTurn.getAcceptedReward()) {
                 //The player accepted the reward, so he gains credits and lost days
 
@@ -228,6 +185,51 @@ public class SlaversTurnHandler extends TurnHandler {
 
             coreFunction();
         }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * this method updates the local references of the player in turn,
+     * then handles the next phase for the Slavers card and in case of the player victory.
+     * {@link #handleWin()}
+     * if the slavers card's phase is attacking it calculates the PlayerInTurn's Cannon Strength,
+     * if it's lose it goes to the next player
+     */
+    @Override
+    protected void handle() {
+        //Updates local references
+        if (playerInTurn != null) playerInTurn = updatePlayer(playerInTurn);
+        if (rewardNeedsToBeDecided) {
+            rewardNeedsToBeDecided = false;
+            handleWin();
+        } else {
+            switch (slaversPhase) {
+                case ATTACKING -> calculateCannonStrength();
+                case LOSE -> attackNextPlayer();
+            }
+        }
+
+
+    }
+
+    /**
+     * this method starts the logic of the Slavers card.
+     * it sets the required attributes for comparing players' firepower
+     */
+    @Override
+    public void start() {
+
+        //The first phase of this card is always attacking.
+        //Every player should compare his cannon strength with the required strength of the enemy
+        slaversPhase = SlaversPhase.ATTACKING;
+        rewardNeedsToBeDecided = false;
+        //Store card's attributes
+        lostDays = game.getAttributeExtractorVisitor().getLostDays();
+        lostCrewMembers = game.getAttributeExtractorVisitor().getLostCrewMembers();
+        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
+        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
+
+        attackNextPlayer();
     }
 
     /**

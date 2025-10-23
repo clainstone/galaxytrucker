@@ -1,25 +1,53 @@
 [
-  [null, {
-    "name": "STRUCTURAL_MODULE",
-    "id": "S1",
-    "loadType": "NONE",
-    "isSoldered": false,
-    "canBePutBack": true,
-    "north": { "type": "SMOOTH" },
-    "south": { "type": "SMOOTH" },
-    "east": { "type": "SMOOTH" },
-    "west": { "type": "SMOOTH" }
-  }, null],
-  [null, {
-    "name": "CANNON",
-    "id": "C1",
-    "loadType": "CANNON",
-    "isSoldered": false,
-    "canBePutBack": true,
-    "north": { "type": "CANNON_HEAD" },
-    "south": { "type": "SMOOTH" },
-    "east": { "type": "SMOOTH" },
-    "west": { "type": "SMOOTH" }
-  }, null],
-  [null, null, null]
+  [
+    null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "S1",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SMOOTH"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "SMOOTH"
+      }
+    },
+    null
+  ],
+  [
+    null,
+    {
+      "name": "CANNON",
+      "id": "C1",
+      "loadType": "CANNON",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "CANNON_HEAD"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "SMOOTH"
+      }
+    },
+    null
+  ],
+  [
+    null,
+    null,
+    null
+  ]
 ]

@@ -12,6 +12,7 @@ public class CustomTimerTest {
     Runnable stupiCallback = () -> System.out.println("Timer ended");
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         timer = new CustomTimer(null, 1000, stupiCallback);

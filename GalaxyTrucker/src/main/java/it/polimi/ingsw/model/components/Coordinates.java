@@ -22,6 +22,7 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
     private int x;
     private int y;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructor of Coordinates.
      * Construct a coordinate pair for grid positioning.
@@ -40,15 +41,12 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
     public Coordinates() {
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Gets the row index (X-coordinates)
      */
     public int getX() {
         return x;
-    }
-
-    public void setX(int x) {
-        this.x = x;
     }
 
     /**
@@ -58,9 +56,15 @@ public class Coordinates implements Serializable, DtoTransformingCloneable {
         return y;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setX(int x) {
+        this.x = x;
+    }
+
     public void setY(int y) {
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public String toString() {
         return getX() + " " + getY();

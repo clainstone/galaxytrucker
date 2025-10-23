@@ -1,7 +1,8 @@
 package it.polimi.ingsw.model.Board;
 
 import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class FlightRouteTest {
 
-    private FlightRoute route;
     private final String p1 = "Player 1";
     private final String p2 = "Player 2";
     private final String p3 = "Player 3";
     private final String p4 = "Player 4";
+    private FlightRoute route;
 
     @BeforeEach
     void setUp() {

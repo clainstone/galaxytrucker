@@ -14,6 +14,7 @@ public class StructuralModule extends ShipComponent implements Serializable, Dto
     @Serial
     private static final long serialVersionUID = 1L;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public StructuralModule(Side north, Side south, Side east, Side west) {
         super(north, south, east, west);
         this.setLoadType(LoadType.NONE);
@@ -22,11 +23,14 @@ public class StructuralModule extends ShipComponent implements Serializable, Dto
     public StructuralModule() {
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     public StructuralModule clone() {
         return (StructuralModule) super.clone();
     }
+
     /**
      * accept method for the visitor pattern for the PrintVisitor.
+     *
      * @param printVisitor
      */
     @Override

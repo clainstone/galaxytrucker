@@ -6,9 +6,6 @@ import it.polimi.ingsw.client.gui.dataformat.MyDataFormats;
 import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.component.ItemPane;
 import it.polimi.ingsw.client.gui.panes.component.ItemPaneType;
-import it.polimi.ingsw.client.gui.panes.crew.AlienView;
-import it.polimi.ingsw.client.gui.panes.crew.HumanView;
-import it.polimi.ingsw.client.gui.panes.goods.GoodsView;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
@@ -48,6 +45,7 @@ public class BottomShipPane extends StackPane implements Disposable {
     private double TRANSITION_DURATION = 400;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public BottomShipPane() {
         this.setAlignment(Pos.CENTER);
         this.setVisible(false);
@@ -56,6 +54,7 @@ public class BottomShipPane extends StackPane implements Disposable {
     }
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void showCrewBottomBar() {
         if (!GameViewModel.getInstance().isTrialProperty().get()) {
             brownAlien = new ItemPane();
@@ -150,7 +149,31 @@ public class BottomShipPane extends StackPane implements Disposable {
         show();
     }
 
+    public void hideAndDeleteAll() {
+        this.setMouseTransparent(true);
+        this.setVisible(false);
+        dispose();
+        hBox.getChildren().clear();
+    }
 
+//*================================SETTERS AREA==================================*/
+    private void setDimensions(Pane pane) {
+        double ITEM_WIDTH = 6;
+        double ITEM_HEIGHT = 1;
+        pane.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        pane.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+        pane.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        pane.maxHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+    }
+
+    private void setDimensions(Button button) {
+        double ITEM_WIDTH = 6;
+        double ITEM_HEIGHT = 2;
+        button.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        button.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+        button.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
+        button.maxHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
+    }
 
     private void addGoods() {
         hBox.getChildren().clear();
@@ -182,31 +205,6 @@ public class BottomShipPane extends StackPane implements Disposable {
         this.setVisible(true);
     }
 
-    public void hideAndDeleteAll() {
-        this.setMouseTransparent(true);
-        this.setVisible(false);
-        dispose();
-        hBox.getChildren().clear();
-    }
-
-    private void setDimensions(Pane pane) {
-        double ITEM_WIDTH = 6;
-        double ITEM_HEIGHT = 1;
-        pane.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
-        pane.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
-        pane.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
-        pane.maxHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
-    }
-
-    private void setDimensions(Button button) {
-        double ITEM_WIDTH = 6;
-        double ITEM_HEIGHT = 2;
-        button.minWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
-        button.minHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
-        button.maxWidthProperty().bind(hBox.widthProperty().divide(ITEM_WIDTH));
-        button.maxHeightProperty().bind(hBox.heightProperty().divide(ITEM_HEIGHT));
-    }
-
     private void setUpRectangle() {
 
         hBox = new HBox();
@@ -222,7 +220,7 @@ public class BottomShipPane extends StackPane implements Disposable {
     }
 
 
-
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void dispose() {
         if (planetMapListener != null) {

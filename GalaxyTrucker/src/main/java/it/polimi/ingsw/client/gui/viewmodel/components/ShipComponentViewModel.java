@@ -1,11 +1,11 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
+import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import it.polimi.ingsw.client.gui.panes.component.ShipComponentView;
 import it.polimi.ingsw.model.components.Coordinates;
 import it.polimi.ingsw.model.components.LoadType;
 import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.model.components.Side;
-import it.polimi.ingsw.client.gui.ViewModelUpdatableFromPOJO;
 import javafx.beans.property.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,11 +31,13 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
     private final URL backImagePath = getClass().getResource("/graphic/tiles/GT-new_tiles_16_for web157.jpg");
     private ShipComponent componentModel;
 
-    public ShipComponentViewModel( String imagePath, String id) {
+/*================================CONSTRUCTORS AREA==================================*/
+    public ShipComponentViewModel(String imagePath, String id) {
         this.imagePath.set(imagePath);
         this.id.set(id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty idProperty() {
         return id;
     }
@@ -80,15 +82,18 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
         return imagePath;
     }
 
-    public String getBackImagePath() {
-        return backImagePath.toString();
-    }
-
     public IntegerProperty rotationAngleProperty() {
         return rotationAngle;
     }
 
+/*================================GETTERS AREA==================================*/
+    public String getBackImagePath() {
+        return backImagePath.toString();
+    }
 
+    public abstract ShipComponentView getView();
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent shipComponent) {
         this.componentModel = shipComponent;
@@ -118,7 +123,5 @@ public abstract class ShipComponentViewModel implements ViewModelUpdatableFromPO
     public int hashCode() {
         return this.id.get().hashCode();
     }
-
-    public abstract ShipComponentView getView();
 
 }

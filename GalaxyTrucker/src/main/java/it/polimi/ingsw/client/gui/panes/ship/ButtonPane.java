@@ -13,7 +13,6 @@ import javafx.scene.layout.VBox;
 
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
 
 public class ButtonPane extends VBox {
 
@@ -21,11 +20,13 @@ public class ButtonPane extends VBox {
     private final double SPACING_RATIO = 10;
     private HashMap<ButtonType, Button> buttons = new HashMap<>();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ButtonPane() {
         this.setAlignment(Pos.CENTER);
         this.spacingProperty().bind(this.heightProperty().divide(SPACING_RATIO));
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void addStopButton() {
         addButton(ButtonType.STOP, event -> {
             CommandGenerator.getInstance().stopCommand(new Request());
@@ -38,7 +39,7 @@ public class ButtonPane extends VBox {
         });
     }
 
-    public void addYesAndNoButtons(){
+    public void addYesAndNoButtons() {
         addButton(ButtonType.YES, event -> {
             CommandGenerator.getInstance().chooseCommand(new Request(), "yes");
         });
@@ -61,12 +62,12 @@ public class ButtonPane extends VBox {
          */
     }
 
-    public void addRollDiceButton(){
+    public void addRollDiceButton() {
         addButton(ButtonType.ROLL_DICE, event -> {
             Request request = new Request();
             AtomicReference<ChangeListener<StatusCode>> wrapper = new AtomicReference<>();
             ChangeListener<StatusCode> listener = (obs, oldVal, newVal) -> {
-                if(newVal.equals(StatusCode.OK)){
+                if (newVal.equals(StatusCode.OK)) {
                     DiceHBox diceHBox = new DiceHBox();
                     diceHBox.show();
                     removeButton(ButtonType.ROLL_DICE);
@@ -80,23 +81,12 @@ public class ButtonPane extends VBox {
         });
     }
 
-    public void addShowDicesButton(){
+    public void addShowDicesButton() {
         addButton(ButtonType.SHOW_DICE, event -> {
             DiceHBox diceHBox = new DiceHBox();
             diceHBox.show();
             event.consume();
         });
-    }
-
-    private void addButton(ButtonType buttonType, EventHandler<ActionEvent> eventHandler) {
-        if (!this.getChildren().contains(buttons.get(buttonType))) {
-            Button button = new Button(buttonType.getLabel());
-            button.minWidthProperty().bind(this.widthProperty().divide(2));
-            button.maxWidthProperty().bind(this.widthProperty().divide(2));
-            button.setOnAction(eventHandler);
-            buttons.put(buttonType, button);
-            this.getChildren().add(button);
-        }
     }
 
     public void removeAllButtons() {
@@ -113,7 +103,16 @@ public class ButtonPane extends VBox {
         }
     }
 
-
+    private void addButton(ButtonType buttonType, EventHandler<ActionEvent> eventHandler) {
+        if (!this.getChildren().contains(buttons.get(buttonType))) {
+            Button button = new Button(buttonType.getLabel());
+            button.minWidthProperty().bind(this.widthProperty().divide(2));
+            button.maxWidthProperty().bind(this.widthProperty().divide(2));
+            button.setOnAction(eventHandler);
+            buttons.put(buttonType, button);
+            this.getChildren().add(button);
+        }
+    }
 
 
 }

@@ -7,6 +7,7 @@ package it.polimi.ingsw.model;
  */
 public interface DtoStateConvertible {
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Converts this object's internal state to its DTO-representative form.
      * This usually (in some cases there are not direct dto attributes, for example in {@link it.polimi.ingsw.model.Game.Game})
@@ -14,7 +15,7 @@ public interface DtoStateConvertible {
      * from the primary entity data, preparing the object for external use like sending over a network.
      * This operation modifies the object in-place.
      */
-   public void toDTO();
+    public void toDTO();
 
     /**
      * Converts this object's internal DTO-representative state back to its
@@ -22,5 +23,5 @@ public interface DtoStateConvertible {
      * to reconstruct the full entity state from internal DTO-surrogate fields.
      * This operation modifies the object in-place.
      */
-   public void toEntity();
+    public void toEntity();
 }

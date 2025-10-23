@@ -36,8 +36,10 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     private volatile GameContextBean gameContextBean;
     private AttributeExtractorVisitor attributeExtractorVisitor;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor
+     *
      * @param startMessage it's the start message that's creating the game
      */
     public Game(InputCommand startMessage) {
@@ -62,195 +64,7 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     public Game() {
     }
 
-    @Override
-    public Game clone() {
-        try {
-
-            Game clone = (Game) super.clone();
-
-            if (this.activePlayerList != null) {
-                clone.activePlayerList = this.activePlayerList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.activePlayerList = null;
-            }
-
-            if (this.defeatedPlayersList != null) {
-                clone.defeatedPlayersList = this.defeatedPlayersList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.defeatedPlayersList = null;
-            }
-
-            if (this.playerNickList != null) {
-                clone.playerNickList = new ArrayList<>(this.playerNickList);
-            } else {
-                clone.playerNickList = null;
-            }
-
-            clone.flightBoard = this.flightBoard.clone();
-            clone.isTrial = this.isTrial;
-            clone.gameContextBean = this.gameContextBean.clone();
-            clone.attributeExtractorVisitor = this.attributeExtractorVisitor.clone();
-
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported", e);
-            throw new RuntimeException("Cloning of Game failed", e);
-        }
-    }
-
-    @Override
-    public void toDTO() {
-        //There are no DTO attributes
-    }
-
-    @Override
-    public void toEntity() {
-        attributeExtractorVisitor.toEntity();
-        flightBoard.toEntity();
-        for (Player player : activePlayerList) {
-            player.toEntity();
-        }
-        for (Player player : defeatedPlayersList) {
-            player.toEntity();
-        }
-        gameContextBean.toEntity();
-    }
-
-    public void setPlayer(Player player) {
-        for (Player p : activePlayerList) {
-            if (p.getNickname().equals(player.getNickname())) {
-                activePlayerList.set(activePlayerList.indexOf(p), player);
-                return;
-            }
-        }
-        for (Player p : defeatedPlayersList) {
-            if (p.getNickname().equals(player.getNickname())) {
-                defeatedPlayersList.set(defeatedPlayersList.indexOf(p), player);
-                return;
-            }
-        }
-    }
-
-    /**
-     * Retrieves the current instance of the FlightBoard associated with the game.
-     *
-     * @return the FlightBoard instance currently associated with the game
-     */
-    public FlightBoard getFlightBoard() {
-        return flightBoard;
-    }
-
-    /**
-     * Sets the FlightBoard instance to be associated with the game.
-     * This should be used only by client classes.
-     *
-     * @param flightBoard the FlightBoard instance to be set for the game
-     */
-    public void setFlightBoard(FlightBoard flightBoard) {
-        this.flightBoard = flightBoard;
-    }
-
-    /**
-     * Retrieves the list of active players currently alive in the game.
-     * This list includes all players who are not yet defeated. Any crashed player
-     * that has not been defeated is still present in this list.
-     *
-     * @return a ArrayList containing the Player objects that represent
-     * the active players in the game
-     */
-    public ArrayList<Player> getActivePlayerList() {
-        return new ArrayList<>(activePlayerList);
-    }
-
-    public void setActivePlayerList(ArrayList<Player> activePlayerList) {
-        this.activePlayerList = activePlayerList;
-    }
-
-    /**
-     * Gets the size of the active player list
-     *
-     * @return the size of the list of active players.
-     */
-    public int getActivePlayerListSize() {
-        return activePlayerList.size();
-    }
-
-    /**
-     * Extracts player nicknames from the provided {@code InputCommand} object
-     * and populates the {@code playerNickList} with the extracted names.
-     *
-     * @param inputCommand the {@code InputCommand} object containing the attributes list
-     */
-    @JsonIgnore
-    private void getPlayerNames(InputCommand inputCommand) {
-        playerNickList = new ArrayList<>();
-        ArrayList<String> attributesList;
-        attributesList = inputCommand.getAttributesList();
-        if (attributesList.size() == 3) {
-            playerNickList.add(attributesList.get(1));
-            playerNickList.add(attributesList.get(2));
-        } else if (attributesList.size() == 4) {
-            playerNickList.add(attributesList.get(1));
-            playerNickList.add(attributesList.get(2));
-            playerNickList.add(attributesList.get(3));
-        } else if (attributesList.size() == 5) {
-            playerNickList.add(attributesList.get(1));
-            playerNickList.add(attributesList.get(2));
-            playerNickList.add(attributesList.get(3));
-            playerNickList.add(attributesList.get(4));
-        }
-    }
-
-    /**
-     * Creates player objects used in this game.
-     */
-    private void createPlayers() {
-        activePlayerList = new ArrayList<>();
-        for (String playerNick : playerNickList) {
-            Player createdPlayer = new Player(playerNick, isTrial);
-            activePlayerList.add(createdPlayer);
-        }
-    }
-
-    /**
-     * @return if this is a trial game
-     */
-    public boolean getIsTrial() {
-        return isTrial;
-    }
-
-    /**
-     * Retrieves the current GameContextBean instance associated with this game.
-     * The GameContextBean serves as a temporary cache.
-     *
-     * @return the current GameContextBean instance
-     */
-    public GameContextBean getGameContextBean() {
-        return gameContextBean;
-    }
-
-    /**
-     * Sets the GameContextBean instance for the current game.
-     * The GameContextBean serves as a temporary data cache that is typically re-initialized
-     * with null values upon transitioning to a new Card or game phase.
-     *
-     * @param gameContextBean the GameContextBean instance to be associated with the game
-     */
-    public void setGameContextBean(GameContextBean gameContextBean) {
-        this.gameContextBean = gameContextBean;
-    }
-
-    /**
-     * Gets the reference to the list of defeated players
-     */
-    public ArrayList<Player> getDefeatedPlayersList() {
-        return new ArrayList<>(defeatedPlayersList);
-    }
-
-    public void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
-        this.defeatedPlayersList = defeatedPlayersList;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Retrieves a Player instance by its nickname. Searches both the list of active
      * players and the list of defeated players. If no player with the given nickname
@@ -296,16 +110,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
     }
 
     /**
-     * Retrieves the ComponentPool instance associated with the current game.
-     *
-     * @return the ComponentPool instance linked to the game's FlightBoard
-     */
-    @JsonIgnore
-    public ComponentPool getComponentPool() {
-        return getFlightBoard().getComponentPool();
-    }
-
-    /**
      * Defeats the player removing every reference of his {@code Player} objects from all data structures containing
      * active players.
      *
@@ -318,29 +122,6 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
 
         //Removes the player from the flight route
         flightBoard.removePlayer(player.getNickname());
-    }
-
-    /**
-     * Retrieves the current instance of the AttributeExtractorVisitor associated with the game.
-     *
-     * @return the AttributeExtractorVisitor instance currently associated with the game
-     */
-    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
-        return attributeExtractorVisitor;
-    }
-
-    /**
-     * Sets the current instance of the AttributeExtractorVisitor associated with the game.
-     *
-     * @param attributeExtractorVisitor the AttributeExtractorVisitor instance to be set for the game
-     */
-    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
-        this.attributeExtractorVisitor = attributeExtractorVisitor;
-    }
-
-    @JsonIgnore
-    public FlightRoute getFlightRoute() {
-        return getFlightBoard().getFlightRoute();
     }
 
     /**
@@ -395,6 +176,176 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
         }
 
         computeMostBeautifulShipPrize(playersWithLessExposedConnectors);
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the current instance of the FlightBoard associated with the game.
+     *
+     * @return the FlightBoard instance currently associated with the game
+     */
+    public FlightBoard getFlightBoard() {
+        return flightBoard;
+    }
+
+    /**
+     * Retrieves the list of active players currently alive in the game.
+     * This list includes all players who are not yet defeated. Any crashed player
+     * that has not been defeated is still present in this list.
+     *
+     * @return a ArrayList containing the Player objects that represent
+     * the active players in the game
+     */
+    public ArrayList<Player> getActivePlayerList() {
+        return new ArrayList<>(activePlayerList);
+    }
+
+    /**
+     * Gets the size of the active player list
+     *
+     * @return the size of the list of active players.
+     */
+    public int getActivePlayerListSize() {
+        return activePlayerList.size();
+    }
+
+    /**
+     * @return if this is a trial game
+     */
+    public boolean getIsTrial() {
+        return isTrial;
+    }
+
+    /**
+     * Retrieves the current GameContextBean instance associated with this game.
+     * The GameContextBean serves as a temporary cache.
+     *
+     * @return the current GameContextBean instance
+     */
+    public GameContextBean getGameContextBean() {
+        return gameContextBean;
+    }
+
+    /**
+     * Gets the reference to the list of defeated players
+     */
+    public ArrayList<Player> getDefeatedPlayersList() {
+        return new ArrayList<>(defeatedPlayersList);
+    }
+
+    /**
+     * Retrieves the ComponentPool instance associated with the current game.
+     *
+     * @return the ComponentPool instance linked to the game's FlightBoard
+     */
+    @JsonIgnore
+    public ComponentPool getComponentPool() {
+        return getFlightBoard().getComponentPool();
+    }
+
+    /**
+     * Retrieves the current instance of the AttributeExtractorVisitor associated with the game.
+     *
+     * @return the AttributeExtractorVisitor instance currently associated with the game
+     */
+    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
+        return attributeExtractorVisitor;
+    }
+
+    @JsonIgnore
+    public FlightRoute getFlightRoute() {
+        return getFlightBoard().getFlightRoute();
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setPlayer(Player player) {
+        for (Player p : activePlayerList) {
+            if (p.getNickname().equals(player.getNickname())) {
+                activePlayerList.set(activePlayerList.indexOf(p), player);
+                return;
+            }
+        }
+        for (Player p : defeatedPlayersList) {
+            if (p.getNickname().equals(player.getNickname())) {
+                defeatedPlayersList.set(defeatedPlayersList.indexOf(p), player);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Sets the FlightBoard instance to be associated with the game.
+     * This should be used only by client classes.
+     *
+     * @param flightBoard the FlightBoard instance to be set for the game
+     */
+    public void setFlightBoard(FlightBoard flightBoard) {
+        this.flightBoard = flightBoard;
+    }
+
+    public void setActivePlayerList(ArrayList<Player> activePlayerList) {
+        this.activePlayerList = activePlayerList;
+    }
+
+    /**
+     * Sets the GameContextBean instance for the current game.
+     * The GameContextBean serves as a temporary data cache that is typically re-initialized
+     * with null values upon transitioning to a new Card or game phase.
+     *
+     * @param gameContextBean the GameContextBean instance to be associated with the game
+     */
+    public void setGameContextBean(GameContextBean gameContextBean) {
+        this.gameContextBean = gameContextBean;
+    }
+
+    public void setDefeatedPlayersList(ArrayList<Player> defeatedPlayersList) {
+        this.defeatedPlayersList = defeatedPlayersList;
+    }
+
+    /**
+     * Sets the current instance of the AttributeExtractorVisitor associated with the game.
+     *
+     * @param attributeExtractorVisitor the AttributeExtractorVisitor instance to be set for the game
+     */
+    public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
+        this.attributeExtractorVisitor = attributeExtractorVisitor;
+    }
+
+    /**
+     * Extracts player nicknames from the provided {@code InputCommand} object
+     * and populates the {@code playerNickList} with the extracted names.
+     *
+     * @param inputCommand the {@code InputCommand} object containing the attributes list
+     */
+    @JsonIgnore
+    private void getPlayerNames(InputCommand inputCommand) {
+        playerNickList = new ArrayList<>();
+        ArrayList<String> attributesList;
+        attributesList = inputCommand.getAttributesList();
+        if (attributesList.size() == 3) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+        } else if (attributesList.size() == 4) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
+        } else if (attributesList.size() == 5) {
+            playerNickList.add(attributesList.get(1));
+            playerNickList.add(attributesList.get(2));
+            playerNickList.add(attributesList.get(3));
+            playerNickList.add(attributesList.get(4));
+        }
+    }
+
+    /**
+     * Creates player objects used in this game.
+     */
+    private void createPlayers() {
+        activePlayerList = new ArrayList<>();
+        for (String playerNick : playerNickList) {
+            Player createdPlayer = new Player(playerNick, isTrial);
+            activePlayerList.add(createdPlayer);
+        }
     }
 
     /**
@@ -524,6 +475,61 @@ public class Game implements Serializable, DtoTransformingCloneable, DtoStateCon
             //Updates player scoreboard
             player.getScoreBoard().setWonCutestShip(true);
         }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public Game clone() {
+        try {
+
+            Game clone = (Game) super.clone();
+
+            if (this.activePlayerList != null) {
+                clone.activePlayerList = this.activePlayerList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.activePlayerList = null;
+            }
+
+            if (this.defeatedPlayersList != null) {
+                clone.defeatedPlayersList = this.defeatedPlayersList.stream().map(Player::clone).collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.defeatedPlayersList = null;
+            }
+
+            if (this.playerNickList != null) {
+                clone.playerNickList = new ArrayList<>(this.playerNickList);
+            } else {
+                clone.playerNickList = null;
+            }
+
+            clone.flightBoard = this.flightBoard.clone();
+            clone.isTrial = this.isTrial;
+            clone.gameContextBean = this.gameContextBean.clone();
+            clone.attributeExtractorVisitor = this.attributeExtractorVisitor.clone();
+
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Cloning of Game failed", e);
+        }
+    }
+
+    @Override
+    public void toDTO() {
+        //There are no DTO attributes
+    }
+
+    @Override
+    public void toEntity() {
+        attributeExtractorVisitor.toEntity();
+        flightBoard.toEntity();
+        for (Player player : activePlayerList) {
+            player.toEntity();
+        }
+        for (Player player : defeatedPlayersList) {
+            player.toEntity();
+        }
+        gameContextBean.toEntity();
     }
 
 }

@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 /**
  * Represents the type of cargo hold, determining which goods can be stored.
+ *
  * @author Giosia Pacilli
  */
 public enum CargoHoldType implements Serializable {

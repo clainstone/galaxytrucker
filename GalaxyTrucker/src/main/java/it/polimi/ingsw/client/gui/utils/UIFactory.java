@@ -14,8 +14,11 @@ public class UIFactory {
     private static final double BUTTON_WIDTH_DEF = 150;
     private static final double BUTTON_HEIGHT_DEF = 40;
 
-    private UIFactory(){}
+/*================================CONSTRUCTORS AREA==================================*/
+    private UIFactory() {
+    }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static ToggleButton createToggleButton(String text, CommandName command, ToggleGroup group) {
         ToggleButton button = new ToggleButton(text);
         button.setUserData(command);
@@ -38,7 +41,7 @@ public class UIFactory {
     }
 
 
-    public static VBox createVBox(Pane pane, int spacing, int padding, double scalingFactor ) {
+    public static VBox createVBox(Pane pane, int spacing, int padding, double scalingFactor) {
         VBox vbox = new VBox(spacing);
         vbox.setAlignment(Pos.CENTER);
         vbox.setPadding(new Insets(padding));

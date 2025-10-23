@@ -1,23 +1,26 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.EpidemicCardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
 
 /**
  * @author Alessandro Palliccia
  */
 public class EpidemicCard extends Card {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * empty class constructor
      */
     public EpidemicCard() {
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * accept method for the visitor pattern for the cardVisitor.
+     *
      * @param cardVisitor
      */
     @Override
@@ -27,6 +30,7 @@ public class EpidemicCard extends Card {
 
     /**
      * accept method for the visitor pattern for the attributeExtractorVisitor.
+     *
      * @param attributeExtractorVisitor
      */
     @Override
@@ -36,6 +40,7 @@ public class EpidemicCard extends Card {
 
     /**
      * accept method for the visitor pattern for the PrintVisitor.
+     *
      * @param printVisitor
      */
     @Override
@@ -45,6 +50,7 @@ public class EpidemicCard extends Card {
 
     /**
      * getter of the EpidemicCardDTO.
+     *
      * @return dto
      */
     public CardDTO getDTO() {

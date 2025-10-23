@@ -13,19 +13,25 @@ public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, C
     private static final long serialVersionUID = 1L;
     private ArrayList<CannonFire> shotsList;
 
-    public PiratesCardDTO() {}
-
-    public ArrayList<CannonFire> getShotsList() {
-        return shotsList;
+/*================================CONSTRUCTORS AREA==================================*/
+    public PiratesCardDTO() {
     }
 
-    public void setShotsList(ArrayList<CannonFire> shotsList) {
-        this.shotsList = shotsList;
+/*================================GETTERS AREA==================================*/
+    public ArrayList<CannonFire> getShotsList() {
+        return shotsList;
     }
 
     public int getNumOfShots() {
         return shotsList != null ? shotsList.size() : 0;
     }
+
+//*================================SETTERS AREA==================================*/
+    public void setShotsList(ArrayList<CannonFire> shotsList) {
+        this.shotsList = shotsList;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates a PiratesCard instance from this DTO.
      * Populates and sets the shots list for pirate attacks.
@@ -40,7 +46,7 @@ public class PiratesCardDTO extends AttributeCardsDTO implements Serializable, C
         return card;
     }
 
-    public PiratesCardDTO clone()  {
+    public PiratesCardDTO clone() {
         PiratesCardDTO card = (PiratesCardDTO) super.clone();
         card.shotsList = new ArrayList<>(this.shotsList);
         return card;

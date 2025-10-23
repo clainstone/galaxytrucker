@@ -40,9 +40,6 @@ public class TUIClientController implements ClientController {
     private static TUIClientController instance;
     private final int START_ID_MAX_VALUE = (int) 10e6;
     private final NetworkManager networkManager;
-    private String nickname;
-    private DrawTUI draw;
-
     /**
      * The `localCommandMap` is used for actions or behaviors that deal with updates
      * to the local model or client, which do not require server communication. An
@@ -50,7 +47,13 @@ public class TUIClientController implements ClientController {
      * is frequently synchronized and does not depend on server-side operations.
      */
     private final HashMap<CommandName, ViewCommand> localCommandMap;
-
+    /**
+     * Auto incremental message id.
+     */
+    private final AtomicInteger incrId;
+    private final MyProfiler commandProfiler;
+    private String nickname;
+    private DrawTUI draw;
     /**
      * Holds an instance of the {@link CommandRegistry} for managing and registering
      * nearly all available remote commands within the current state.
@@ -58,18 +61,10 @@ public class TUIClientController implements ClientController {
      * some remote commands, like DIS, CONN and RECONN, are stored locally.
      */
     private CommandRegistry remoteCommandRegistry;
-
     /**
      * Name of the current {@link PlayerState}.
      */
     private PlayerStateName playerStateName;
-
-    /**
-     * Auto incremental message id.
-     */
-    private final AtomicInteger incrId;
-    private final MyProfiler commandProfiler;
-
     /**
      * Cached prompt to be displayed when in WAIT state.
      * Gets emptied after receiving an input from the player,
@@ -84,6 +79,7 @@ public class TUIClientController implements ClientController {
      */
     private StatusCode cachedStatusCode;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that creates most of the client and initializes the local commands.
      *
@@ -103,15 +99,7 @@ public class TUIClientController implements ClientController {
         drawContext();
     }
 
-    /**
-     * Returns the static instance of this class.
-     *
-     * @return the current instance of this class
-     */
-    public static TUIClientController getInstance() {
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Creates a new instance of this class, thus starting the client.
      *
@@ -120,58 +108,6 @@ public class TUIClientController implements ClientController {
      */
     public static void start(String ip, int port) {
         instance = new TUIClientController(ip, port);
-    }
-
-    /**
-     * Initializes all the commands whose information is stored locally within the client application.
-     * Defines, configures, and registers commands that are either executed locally, within
-     * the client application without requiring server communication, or whose input information
-     * is stored only locally, withing the client application.
-     *
-     * @author Alessandro Palliccia
-     * @author Daniele Panza
-     */
-    private void initializeLocalCommands() {
-        initializeLocalCommand(CommandName.NET, this::chooseNetworkTechnology);
-        initializeLocalCommand(CommandName.PLAYERS, this::executeDrawCommand);
-        initializeLocalCommand(CommandName.UN, this::executeDrawCommand);
-        initializeLocalCommand(CommandName.BOARD, this::executeDrawCommand);
-        initializeLocalCommand(CommandName.SHIP, this::executeDrawCommand);
-        initializeLocalCommand(CommandName.CONN, this::connect);
-        initializeLocalCommand(CommandName.DIS, this::executeDrawCommand);
-        initializeLocalCommand(CommandName.RECONN, this::reconnect);
-    }
-
-    private CommandRegistry getCurrentLocalCommands(PlayerStateName currentStateName) {
-        CommandRegistry localCommandRegistry = new CommandRegistry();
-
-        switch (currentStateName) {
-            case CHOOSE_NETWORK_TECHNOLOGY:
-                localCommandRegistry.addCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"));
-                break;
-            case CHOOSE_NICKNAME:
-                localCommandRegistry.addCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"));
-                localCommandRegistry.addCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"));
-                break;
-        }
-
-        if (!currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !currentStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
-        }
-
-        if (LocalModel.getInstance().getGame() != null) {
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.PLAYERS, "", "show players in game"));
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
-            localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
-        }
-
-        return localCommandRegistry;
-
-        //allora, comando NET solo per lo stato CHOOSE_NETWORK_TECHNOLOGY
-        //comando CONN e RECONN solo nello stato CHOOSE_NICKNAME
-        //comando DIS in tutti gli altri, eccetto CHOOSE_NETWORK_TECHNOLOGY e CHOOSE_NICKNAME
-        //comandi P, UN, BOARD, SHIP vanno mostrati in tutti gli stati dopo che è stato creato il gioco
     }
 
     /**
@@ -233,10 +169,113 @@ public class TUIClientController implements ClientController {
         }
     }
 
-
     public void drawContext() {
         // draw.showContext(localCommandRegistry, remoteCommandRegistry, playerStateName);
         draw.showContext(getCurrentLocalCommands(playerStateName), remoteCommandRegistry, playerStateName);
+    }
+
+    /**
+     * Displays the current context
+     * Displays an error message to the user interface through the associated {@link DrawTUI} instance.
+     * Then it displays a help message to the user. {@link #drawContext()}
+     *
+     * @param error the error message to be displayed
+     */
+    public void showError(String error) {
+        drawContext();
+        draw.showError(error);
+    }
+
+    /**
+     * cleares the screen with {@link ProcessBuilder}, based on the OS used
+     */
+    public static void clearScreen() {
+        try {
+            //Windows compatibility
+            if (System.getProperty("os.name").contains("Windows")) {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+            }
+            //Unix-like compatibility
+            else {
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
+                new ProcessBuilder("clear").inheritIO().start().waitFor();
+            }
+        } catch (IOException | InterruptedException e) {
+
+            System.err.println("Errore durante la pulizia della console: " + e.getMessage());
+        }
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Returns the static instance of this class.
+     *
+     * @return the current instance of this class
+     */
+    public static TUIClientController getInstance() {
+        return instance;
+    }
+
+    /**
+     * Returns the command profiler.
+     *
+     * @return the command profiler.
+     */
+    public MyProfiler getCommandProfiler() {
+        return commandProfiler;
+    }
+
+    /**
+     * Initializes all the commands whose information is stored locally within the client application.
+     * Defines, configures, and registers commands that are either executed locally, within
+     * the client application without requiring server communication, or whose input information
+     * is stored only locally, withing the client application.
+     *
+     * @author Alessandro Palliccia
+     * @author Daniele Panza
+     */
+    private void initializeLocalCommands() {
+        initializeLocalCommand(CommandName.NET, this::chooseNetworkTechnology);
+        initializeLocalCommand(CommandName.PLAYERS, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.UN, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.BOARD, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.SHIP, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.CONN, this::connect);
+        initializeLocalCommand(CommandName.DIS, this::executeDrawCommand);
+        initializeLocalCommand(CommandName.RECONN, this::reconnect);
+    }
+
+    private CommandRegistry getCurrentLocalCommands(PlayerStateName currentStateName) {
+        CommandRegistry localCommandRegistry = new CommandRegistry();
+
+        switch (currentStateName) {
+            case CHOOSE_NETWORK_TECHNOLOGY:
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.NET, "<technology>(1:RMI|2:Socket)", "choose the network technology"));
+                break;
+            case CHOOSE_NICKNAME:
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.CONN, "<nickname>", "connect"));
+                localCommandRegistry.addCommand(new CommandDefinition(CommandName.RECONN, "<nickname>", "reconnect"));
+                break;
+        }
+
+        if (!currentStateName.equals(PlayerStateName.CHOOSE_NETWORK_TECHNOLOGY) && !currentStateName.equals(PlayerStateName.CHOOSE_NICKNAME)) {
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.DIS, "", "disconnect"));
+        }
+
+        if (LocalModel.getInstance().getGame() != null) {
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.PLAYERS, "", "show players in game"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.UN, "", "show uncovered tiles"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.BOARD, "", "show flight board"));
+            localCommandRegistry.addCommand(new CommandDefinition(CommandName.SHIP, "<player nickname>(leave empty for yours)", "show player ship"));
+        }
+
+        return localCommandRegistry;
+
+        //allora, comando NET solo per lo stato CHOOSE_NETWORK_TECHNOLOGY
+        //comando CONN e RECONN solo nello stato CHOOSE_NICKNAME
+        //comando DIS in tutti gli altri, eccetto CHOOSE_NETWORK_TECHNOLOGY e CHOOSE_NICKNAME
+        //comandi P, UN, BOARD, SHIP vanno mostrati in tutti gli stati dopo che è stato creato il gioco
     }
 
     /**
@@ -364,18 +403,6 @@ public class TUIClientController implements ClientController {
     }
 
     /**
-     * Displays the current context
-     * Displays an error message to the user interface through the associated {@link DrawTUI} instance.
-     * Then it displays a help message to the user. {@link #drawContext()}
-     *
-     * @param error the error message to be displayed
-     */
-    public void showError(String error) {
-        drawContext();
-        draw.showError(error);
-    }
-
-    /**
      * Renders the current state of the player by delegating the rendering task to the associated Draw instance.
      */
     private void renderCurrentState() {
@@ -434,19 +461,19 @@ public class TUIClientController implements ClientController {
         }
     }
 
-
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry, StatusCode statusCode, Integer messageID, Boolean timerTrigger) {
         if (remoteCommandRegistry != null) {
             this.remoteCommandRegistry = remoteCommandRegistry;
         }
         if (playerStateName != null) {
-            if(playerStateName != this.playerStateName) {
+            if (playerStateName != this.playerStateName) {
                 cachedPrompt = null;
                 cachedStatusCode = null;
             }
 
-            if(prompt != null) {
+            if (prompt != null) {
                 cachedPrompt = prompt;
                 cachedStatusCode = statusCode;
             }
@@ -462,7 +489,7 @@ public class TUIClientController implements ClientController {
         if (messageID != null || playerStateName != null || this.playerStateName.equals(PlayerStateName.WAIT)) {
             clearScreen();
 
-            if(this.playerStateName.equals(PlayerStateName.WAIT)) {
+            if (this.playerStateName.equals(PlayerStateName.WAIT)) {
                 prompt = cachedPrompt;
                 statusCode = cachedStatusCode;
             }
@@ -472,16 +499,6 @@ public class TUIClientController implements ClientController {
         }
     }
 
-    /**
-     * Returns the command profiler.
-     *
-     * @return the command profiler.
-     */
-    public MyProfiler getCommandProfiler() {
-        return commandProfiler;
-    }
-
-
     public String getNickname() {
         return nickname;
     }
@@ -489,27 +506,6 @@ public class TUIClientController implements ClientController {
     @Override
     public void notifyError(String text) {
 
-    }
-
-    /**
-     * cleares the screen with {@link ProcessBuilder}, based on the OS used
-     */
-    public static void clearScreen() {
-        try {
-            //Windows compatibility
-            if (System.getProperty("os.name").contains("Windows")) {
-                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-            }
-            //Unix-like compatibility
-            else {
-                new ProcessBuilder("clear").inheritIO().start().waitFor();
-                new ProcessBuilder("clear").inheritIO().start().waitFor();
-            }
-        } catch (IOException | InterruptedException e) {
-
-            System.err.println("Errore durante la pulizia della console: " + e.getMessage());
-        }
     }
 
 }

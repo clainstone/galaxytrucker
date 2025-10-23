@@ -1,6 +1,7 @@
 package it.polimi.ingsw.utils;
 
 import java.util.HashMap;
+
 /**
  * Utility class for formatting log messages based on predefined event types.
  * Contains static methods and templates for consistent message formatting across the application.
@@ -13,11 +14,32 @@ public class LogUtils {
      */
     private static final HashMap<EventType, String> FORMATTED_TEMPLATES = new HashMap<>();
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Retrieves a formatted message corresponding to the specified event type by replacing
+     * placeholders in the template with the provided arguments.
+     *
+     * @param eventType the type of event for which the message template is retrieved
+     * @param args      the values to replace placeholders in the retrieved template
+     * @return the formatted message string based on the specified event type and arguments
+     */
+    public static String get(EventType eventType, Object... args) {
+        try {
+            String template = FORMATTED_TEMPLATES.get(eventType);
+            if (template != null) {
+                return String.format(template, args);
+            }
+            return "";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     /**
      * Static initializer block that populates the template map with predefined formats
      * for various event types.
      */
-    static{
+    static {
         //-----Player specific templates-----
 
         FORMATTED_TEMPLATES.put(EventType.GENERIC, "%s");
@@ -61,7 +83,6 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.EARLY_LANDING, "will land as soon as the next card is drawn");
 
 
-
         //-----Game generic templates-----
         FORMATTED_TEMPLATES.put(EventType.END_PROCESSING_OF_A_CARD, "%s card finished being processed");
         FORMATTED_TEMPLATES.put(EventType.PHASE_START, "%s has started");
@@ -70,7 +91,6 @@ public class LogUtils {
         FORMATTED_TEMPLATES.put(EventType.TIMER_ELAPSED_LAST_SLOT, "The timer elapsed, and it wasn't on the last slot");
         FORMATTED_TEMPLATES.put(EventType.TIMER_START_SYSTEM, "The timer has started");
         FORMATTED_TEMPLATES.put(EventType.DEFEATED, "lands early; now is a spectator");
-
 
 
         //-----Cards specific templates-----
@@ -102,26 +122,6 @@ public class LogUtils {
         //-----Server specific templates-----
         FORMATTED_TEMPLATES.put(EventType.SERVER_ERROR, "Error when connecting to the server, try again");
         FORMATTED_TEMPLATES.put(EventType.SERVER_OFFLINE, "Server is offline, try again");
-    }
-
-    /**
-     * Retrieves a formatted message corresponding to the specified event type by replacing
-     * placeholders in the template with the provided arguments.
-     *
-     * @param eventType the type of event for which the message template is retrieved
-     * @param args the values to replace placeholders in the retrieved template
-     * @return the formatted message string based on the specified event type and arguments
-     */
-    public static String get(EventType eventType, Object... args ){
-        try {
-            String template = FORMATTED_TEMPLATES.get(eventType);
-            if (template != null) {
-                return String.format(template, args);
-            }
-            return "";
-        } catch (Exception e) {
-            return "";
-        }
     }
 
 

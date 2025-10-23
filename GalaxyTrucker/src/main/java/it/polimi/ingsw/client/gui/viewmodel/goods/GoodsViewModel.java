@@ -8,15 +8,16 @@ public class GoodsViewModel {
 
     private final String prefix = "/graphic/goods";
 
-    private final String redImagePath = getClass().getResource(prefix+"/red.png").toString();
-    private final String blueImagePath = getClass().getResource(prefix+"/blue.png").toString();
-    private final String greenImagePath = getClass().getResource(prefix+"/green.png").toString();
-    private final String yellowImagePath = getClass().getResource(prefix+"/yellow.png").toString();
+    private final String redImagePath = getClass().getResource(prefix + "/red.png").toString();
+    private final String blueImagePath = getClass().getResource(prefix + "/blue.png").toString();
+    private final String greenImagePath = getClass().getResource(prefix + "/green.png").toString();
+    private final String yellowImagePath = getClass().getResource(prefix + "/yellow.png").toString();
 
     private final StringProperty imagePath = new SimpleStringProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public GoodsViewModel(GoodsColor color) {
-        switch (color){
+        switch (color) {
             case BLUE -> {
                 imagePath.set(blueImagePath);
             }
@@ -32,20 +33,22 @@ public class GoodsViewModel {
         }
     }
 
-    public StringProperty imagePathProperty(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public StringProperty imagePathProperty() {
         return imagePath;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object o){
-        if(this == o) return true;
-        if(o == null || o.getClass() != this.getClass()) return false;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || o.getClass() != this.getClass()) return false;
         GoodsViewModel other = (GoodsViewModel) o;
         return this.imagePath.get().equals(other.imagePath.get());
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return imagePath.get() != null ? imagePath.get().hashCode() : 0;
     }
 

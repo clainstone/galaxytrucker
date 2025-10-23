@@ -1,5 +1,9 @@
 [
-  [null, null, null],
+  [
+    null,
+    null,
+    null
+  ],
   [
     null,
     {
@@ -8,12 +12,24 @@
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "DOUBLE_CONNECTOR" },
-      "south": { "type": "DOUBLE_CONNECTOR" },
-      "east": { "type": "DOUBLE_CONNECTOR" },
-      "west": { "type": "DOUBLE_CONNECTOR" }
+      "north": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "south": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "east": {
+        "type": "DOUBLE_CONNECTOR"
+      },
+      "west": {
+        "type": "DOUBLE_CONNECTOR"
+      }
     },
     null
   ],
-  [null, null, null]
+  [
+    null,
+    null,
+    null
+  ]
 ]

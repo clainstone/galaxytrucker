@@ -13,36 +13,38 @@ import it.polimi.ingsw.utils.LogUtils;
 public class StardustTurnHandler extends TurnHandler {
     Player playerInTurn;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public StardustTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
-     *  calculates the number of exposed connectors for player in turn and the next player.
+     * calculates the number of exposed connectors for player in turn and the next player.
      * it's used to calculate the number of lost day flight.
+     *
      * @see PlayerStateName#CALCULATING_EXPOSED_CONNECTORS
      */
     @Override
     protected void handle() {
         //Updates local references
-        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        String nextPlayer =getPreviousPlayer(playerInTurn.getNickname());
-        if(nextPlayer != null) {
+        if (playerInTurn != null) playerInTurn = updatePlayer(playerInTurn);
+        String nextPlayer = getPreviousPlayer(playerInTurn.getNickname());
+        if (nextPlayer != null) {
             playerInTurn = game.getPlayerByNickname(nextPlayer);
 
             MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors" ), messageBean, playerInTurn.getNickname() );
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors"), messageBean, playerInTurn.getNickname());
             send(messageBean);
 
             gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);
-        }
-        else{
+        } else {
             MessageBean messageBean = new MessageBean();
             registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Stardust"), messageBean);
             send(messageBean);
@@ -61,7 +63,7 @@ public class StardustTurnHandler extends TurnHandler {
         playerInTurn = game.getPlayerByNickname(lastPlayer);
 
         MessageBean messageBean = new MessageBean();
-        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors" ), messageBean, playerInTurn.getNickname() );
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "calculate exposed connectors"), messageBean, playerInTurn.getNickname());
         send(messageBean);
 
         gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.CALCULATING_EXPOSED_CONNECTORS);

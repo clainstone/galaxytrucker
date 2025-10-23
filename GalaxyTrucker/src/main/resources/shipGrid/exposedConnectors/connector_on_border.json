@@ -1,19 +1,65 @@
 [
-  [null, null,
+  [
+    null,
+    null,
     {
       "name": "CABIN",
       "id": "C5",
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "SINGLE_CONNECTOR" },
-      "south": { "type": "SMOOTH" },
-      "east":  { "type": "SMOOTH" },
-      "west":  { "type": "SMOOTH" }
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "SMOOTH"
+      }
     },
-    null, null, null, null],
-  [null, null, null, null, null, null, null],
-  [null, null, null, null, null, null, null],
-  [null, null, null, null, null, null, null],
-  [null, null, null, null, null, null, null]
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
 ]

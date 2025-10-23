@@ -12,8 +12,6 @@ import javafx.geometry.Pos;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.DataFormat;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
@@ -40,6 +38,7 @@ public class ShipPane extends StackPane {
     private String nickname;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public ShipPane(String nickname) {
         this.nickname = nickname;
         this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
@@ -55,6 +54,82 @@ public class ShipPane extends StackPane {
         setUpCrewMembersPane();
         setUpPlayerHand();
         setUpInfoPane();
+    }
+
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void removeShipClickActions() {
+        shipGridPane.removeShipClickActions();
+        handPane.removeShipClickActions();
+        this.setOnMouseClicked(null);
+        shipGridOverlay.setOnMouseClicked(null);
+    }
+
+    public void activateDeleteClickActions() {
+        shipGridPane.activateShipDeleteActions();
+    }
+
+    public void hideShipButtons() {
+        buttonPane.removeAllButtons();
+    }
+
+    public void showCrewBottomBar() {
+        bottomPane.showCrewBottomBar();
+    }
+
+    public void showButton(ButtonType buttonType) {
+        switch (buttonType) {
+            case STOP -> buttonPane.addStopButton();
+            case CHECK_SHIP -> buttonPane.addCheckShipButton();
+            case CALCULATE -> buttonPane.addCalculateButton();
+            case SHOW_DICE -> buttonPane.addShowDicesButton();
+            case ROLL_DICE -> buttonPane.addRollDiceButton();
+            case DEBUG -> buttonPane.addDebugButton();
+        }
+    }
+
+    public void showChoiceButtons() {
+        buttonPane.addYesAndNoButtons();
+    }
+
+    public void activateShipPopulateActions() {
+        shipGridPane.activateShipPopulateActions();
+    }
+
+    public void activateMoveGoodsActions() {
+        setUpCleanUpClick();
+        shipGridPane.activateMoveGoodsActions();
+    }
+
+    public void hideBottomBar() {
+        bottomPane.hideAndDeleteAll();
+    }
+
+    public void showPlanetBottomBar() {
+        bottomPane.showPlanetBottomBar();
+    }
+
+    public void showGoodsToLoad() {
+        bottomPane.showGoodsToLoad();
+    }
+
+    public void activateActivateActions() {
+        setUpCleanUpClick();
+        shipGridPane.activateActivateActions();
+    }
+
+    public void activateRemoveGoodsActions() {
+        setUpCleanUpClick();
+        shipGridPane.activateRemoveGoodsActions();
+    }
+
+    public void activateChooseClickActions() {
+        setUpCleanUpClick();
+        shipGridPane.activateChooseClickActions();
+    }
+
+/*================================GETTERS AREA==================================*/
+    public StageNames getStageName() {
+        return StageNames.MY_SHIP_STAGE;
     }
 
     private void setUpClickToBeBlocked() {
@@ -75,7 +150,6 @@ public class ShipPane extends StackPane {
         });
     }
 
-
     private void setUpCleanUpClick() {
         this.setOnMouseClicked(event -> {
             System.out.println("Clean up click");
@@ -83,8 +157,6 @@ public class ShipPane extends StackPane {
             event.consume();
         });
     }
-
-
 
     private void setupWallpaper() {
         Image wallpaperImage = new Image(AppConstants.BACKGROUND_PATH);
@@ -150,7 +222,7 @@ public class ShipPane extends StackPane {
     }
 
     private void setUpButtonPane() {
-        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) {
             buttonPane = new ButtonPane();
             StackPane.setAlignment(buttonPane, Pos.TOP_RIGHT);
             buttonPane.minWidthProperty().bind(this.widthProperty().multiply((1 - LAYER_SCALING_PERCENTAGE) / 2));
@@ -164,8 +236,8 @@ public class ShipPane extends StackPane {
         }
     }
 
-    private void setUpCrewMembersPane(){
-        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+    private void setUpCrewMembersPane() {
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) {
             bottomPane = new BottomShipPane();
             StackPane.setAlignment(bottomPane, Pos.BOTTOM_LEFT);
             bottomPane.minWidthProperty().bind(shipGridOverlay.widthProperty());
@@ -177,8 +249,8 @@ public class ShipPane extends StackPane {
         }
     }
 
-    private void setUpInfoPane(){
-        if(nickname.equals(GUIClientController.getInstance().getNickname())) {
+    private void setUpInfoPane() {
+        if (nickname.equals(GUIClientController.getInstance().getNickname())) {
             gameInfoPane = new GameInfoPane();
             StackPane.setAlignment(gameInfoPane, Pos.TOP_LEFT);
             gameInfoPane.minWidthProperty().bind(shipGridOverlay.widthProperty());
@@ -188,80 +260,6 @@ public class ShipPane extends StackPane {
             gameInfoPane.translateXProperty().bind(shipGridOverlay.layoutXProperty());
             this.getChildren().add(gameInfoPane);
         }
-    }
-
-    public StageNames getStageName() {
-        return StageNames.MY_SHIP_STAGE;
-    }
-
-    public void removeShipClickActions() {
-        shipGridPane.removeShipClickActions();
-        handPane.removeShipClickActions();
-        this.setOnMouseClicked(null);
-        shipGridOverlay.setOnMouseClicked(null);
-    }
-
-    public void activateDeleteClickActions(){
-        shipGridPane.activateShipDeleteActions();
-    }
-
-    public void hideShipButtons(){
-        buttonPane.removeAllButtons();
-    }
-
-    public void showCrewBottomBar(){
-        bottomPane.showCrewBottomBar();
-    }
-
-    public void showButton(ButtonType buttonType){
-        switch (buttonType){
-            case STOP -> buttonPane.addStopButton();
-            case CHECK_SHIP -> buttonPane.addCheckShipButton();
-            case CALCULATE -> buttonPane.addCalculateButton();
-            case SHOW_DICE -> buttonPane.addShowDicesButton();
-            case ROLL_DICE -> buttonPane.addRollDiceButton();
-            case DEBUG -> buttonPane.addDebugButton();
-        }
-    }
-
-    public void showChoiceButtons(){
-        buttonPane.addYesAndNoButtons();
-    }
-
-    public void activateShipPopulateActions(){
-        shipGridPane.activateShipPopulateActions();
-    }
-
-    public void activateMoveGoodsActions(){
-        setUpCleanUpClick();
-        shipGridPane.activateMoveGoodsActions();
-    }
-
-    public void hideBottomBar(){
-        bottomPane.hideAndDeleteAll();
-    }
-
-    public void showPlanetBottomBar(){
-        bottomPane.showPlanetBottomBar();
-    }
-
-    public void showGoodsToLoad(){
-        bottomPane.showGoodsToLoad();
-    }
-
-    public void activateActivateActions(){
-        setUpCleanUpClick();
-        shipGridPane.activateActivateActions();
-    }
-
-    public void activateRemoveGoodsActions(){
-        setUpCleanUpClick();
-        shipGridPane.activateRemoveGoodsActions();
-    }
-
-    public void activateChooseClickActions(){
-        setUpCleanUpClick();
-        shipGridPane.activateChooseClickActions();
     }
 
 

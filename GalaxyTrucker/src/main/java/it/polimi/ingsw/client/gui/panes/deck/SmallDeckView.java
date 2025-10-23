@@ -7,7 +7,6 @@ import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
-import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.scene.layout.StackPane;
@@ -22,16 +21,15 @@ public class SmallDeckView extends StackPane {
     private final SmallDeckViewModel model;
     private final ObservableList<CardViewModel> cards;
     private final HashMap<CardViewModel, CardView> viewModelViewMap = new HashMap<>();
+    private final int SCALE_ANIMATION_DURATION = 100;
+    private final double SCALE_ANIMATION_SCALING = 1.2;
     private CardView top;
     private Runnable onClickDetectedCallback;
     private Consumer<CardView> onUpdatedCallback;
-
     private ScaleTransition scaleIn;
     private ScaleTransition scaleOut;
 
-    private final int SCALE_ANIMATION_DURATION = 100;
-    private final double SCALE_ANIMATION_SCALING = 1.2;
-
+/*================================CONSTRUCTORS AREA==================================*/
     public SmallDeckView(SmallDeckViewModel model) {
         this.model = model;
         this.setPickOnBounds(false);
@@ -45,6 +43,14 @@ public class SmallDeckView extends StackPane {
         setUpAnimation();
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setOnMouseClicked(Runnable callback) {
+        this.onClickDetectedCallback = callback;
+    }
+
+    public void setOnUpdatedCallback(Consumer<CardView> callback) {
+        this.onUpdatedCallback = callback;
+    }
 
     private void setupBindings() {
         this.setOnMouseClicked(e -> {
@@ -56,58 +62,50 @@ public class SmallDeckView extends StackPane {
 
 
         model.cardsProperty().addListener((ListChangeListener<CardViewModel>) c -> {
-                if (top != null) {
-                    if (model.cardsProperty().get().isEmpty()) {
-                        FadeTransition ft = new FadeTransition(Duration.millis(1000), top);
-                        ft.setFromValue(1);
-                        ft.setToValue(0);
-                        ParallelTransition parallelTransition = new ParallelTransition(ft);
+            if (top != null) {
+                if (model.cardsProperty().get().isEmpty()) {
+                    FadeTransition ft = new FadeTransition(Duration.millis(1000), top);
+                    ft.setFromValue(1);
+                    ft.setToValue(0);
+                    ParallelTransition parallelTransition = new ParallelTransition(ft);
+                    parallelTransition.play();
+                    parallelTransition.setOnFinished(event -> {
+                        this.getChildren().remove(top);
+                        top = null;
+                    });
+
+                } else {
+                    CardViewModel newTop = model.cardsProperty().get().getFirst();
+                    CardView newTopView = new CardView(newTop);
+                    if (!newTopView.equals(top)) {
+                        newTopView.setOpacity(0);
+                        this.getChildren().add(newTopView);
+                        FadeTransition ft = new FadeTransition(Duration.millis(1000), newTopView);
+                        ft.setFromValue(0);
+                        ft.setToValue(1);
+
+                        FadeTransition ft2 = new FadeTransition(Duration.millis(1000), top);
+                        ft2.setFromValue(1);
+                        ft2.setToValue(0);
+
+                        ParallelTransition parallelTransition = new ParallelTransition(ft, ft2);
                         parallelTransition.play();
+
                         parallelTransition.setOnFinished(event -> {
                             this.getChildren().remove(top);
-                            top = null;
+                            top = newTopView;
+                            if (onUpdatedCallback != null) onUpdatedCallback.accept(top);
                         });
-
-                    } else {
-                        CardViewModel newTop = model.cardsProperty().get().getFirst();
-                        CardView newTopView = new CardView(newTop);
-                        if (!newTopView.equals(top)) {
-                            newTopView.setOpacity(0);
-                            this.getChildren().add(newTopView);
-                            FadeTransition ft = new FadeTransition(Duration.millis(1000), newTopView);
-                            ft.setFromValue(0);
-                            ft.setToValue(1);
-
-                            FadeTransition ft2 = new FadeTransition(Duration.millis(1000), top);
-                            ft2.setFromValue(1);
-                            ft2.setToValue(0);
-
-                            ParallelTransition parallelTransition = new ParallelTransition(ft, ft2);
-                            parallelTransition.play();
-
-                            parallelTransition.setOnFinished(event -> {
-                                this.getChildren().remove(top);
-                                top = newTopView;
-                                if (onUpdatedCallback != null) onUpdatedCallback.accept(top);
-                            });
-                        }
                     }
                 }
+            }
         });
     }
 
-    private void setUpAnimation(){
+    private void setUpAnimation() {
         scaleIn = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
         scaleOut = new ScaleTransition(Duration.millis(SCALE_ANIMATION_DURATION), this);
         AnimationSetter.onEnterAnimation(this, scaleIn, scaleOut, SCALE_ANIMATION_SCALING);
         AnimationSetter.onExitAnimation(this, scaleOut, scaleIn);
-    }
-
-    public void setOnMouseClicked(Runnable callback) {
-        this.onClickDetectedCallback = callback;
-    }
-
-    public void setOnUpdatedCallback(Consumer<CardView> callback) {
-        this.onUpdatedCallback = callback;
     }
 }

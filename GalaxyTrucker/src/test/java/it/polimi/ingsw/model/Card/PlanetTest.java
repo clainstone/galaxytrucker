@@ -5,9 +5,10 @@ import it.polimi.ingsw.model.Goods.GoodsColor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.ArrayList;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * @author Giosia Pacilli
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 public class PlanetTest {
     private Planet planet;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         planet = new Planet();

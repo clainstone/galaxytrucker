@@ -6,6 +6,7 @@ package it.polimi.ingsw.exceptions;
  * collection being developer-defined, and not strictly embedded in the collection.
  */
 public class CollectionSizeLimitExceeded extends Exception {
+/*================================CONSTRUCTORS AREA==================================*/
     public CollectionSizeLimitExceeded(String message) {
         super(message);
     }

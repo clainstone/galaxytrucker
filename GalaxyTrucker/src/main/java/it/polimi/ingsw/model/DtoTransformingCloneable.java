@@ -9,11 +9,12 @@ package it.polimi.ingsw.model;
  * <div>  {@link it.polimi.ingsw.model.Player.PlayerHand} -> {@link it.polimi.ingsw.dto.dto.Player.PlayerHandDTO}</div>
  * <div>   {@link it.polimi.ingsw.model.Card.AttributeCards} -> {@link it.polimi.ingsw.dto.dto.Card.AttributeCardsDTO}</div>
  * <div>{@link it.polimi.ingsw.model.Card.Penalty} -> {@link it.polimi.ingsw.dto.dto.Card.PenaltyDTO}</div>
- *
+ * <p>
  * These classes are not serializable because uses {@link java.util.Optional} as attribute, so every DTO class
  * defines optional attributes with their inner type value, if the optional is non-empty, otherwise as null.
  */
 public interface DtoTransformingCloneable extends Cloneable {
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates a deep clone of this object, initializing internal "DTO attributes" (if present)
      * (fields substituting non-serializable data for client transmission).

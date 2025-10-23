@@ -17,27 +17,37 @@ public class Request {
     private ObjectProperty<StatusCode> statusCodeProperty;
     private LocalDateTime timeStamp;
     private ObjectProperty<PlayerStateName> stateAssignedProperty;
+
+/*================================CONSTRUCTORS AREA==================================*/
     public Request() {
         timeStamp = LocalDateTime.now();
         statusCodeProperty = new SimpleObjectProperty<>();
         stateAssignedProperty = new SimpleObjectProperty<>();
     }
+
+/*================================GETTERS AREA==================================*/
     public Integer getMessageID() {
         return messageID;
     }
+
     public ObservableObjectValue<StatusCode> getStatusCodeProperty() {
         return statusCodeProperty;
     }
-    public void setStatusCodeProperty(StatusCode statusCode) {
-        this.statusCodeProperty.set(statusCode);
-    }
+
     public ObjectProperty<PlayerStateName> getStateAssignedProperty() {
         return stateAssignedProperty;
     }
+
+//*================================SETTERS AREA==================================*/
+    public void setStatusCodeProperty(StatusCode statusCode) {
+        this.statusCodeProperty.set(statusCode);
+    }
+
     public void setStateAssignedProperty(PlayerStateName stateAssigned) {
         this.stateAssignedProperty.set(stateAssigned);
     }
-    public void setId(int id){
+
+    public void setId(int id) {
         this.messageID = id;
     }
 }

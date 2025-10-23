@@ -1,14 +1,14 @@
 package it.polimi.ingsw.beans;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import it.polimi.ingsw.controller.playerController.PlayerStateName;
-import it.polimi.ingsw.model.Board.FlightBoard;
-import it.polimi.ingsw.model.Game.Game;
-import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.client.CommandRegistry;
 import it.polimi.ingsw.client.LocalModelUpdater;
+import it.polimi.ingsw.controller.playerController.PlayerStateName;
+import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
+import it.polimi.ingsw.model.Board.FlightBoard;
+import it.polimi.ingsw.model.Game.Game;
+import it.polimi.ingsw.model.Player.Player;
+import it.polimi.ingsw.model.components.ShipComponent;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 
 /**
  * This class is a Java Bean used to transmit changes and updates to players
- *  All value must be reference type and not primitive type, to
+ * All value must be reference type and not primitive type, to
  * check their nullity in the client, in  {@link LocalModelUpdater#update(MessageBean)}}.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -99,6 +99,7 @@ public class MessageBean implements Serializable {
      */
     private String defeatedPlayer;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * No-args constructor
      */
@@ -118,53 +119,161 @@ public class MessageBean implements Serializable {
         this.privateInfoReceiver = nickname;
     }
 
-
-    public String getPrompt() {
-        return prompt;
+/*================================PUBBLIC METHODS AREA==================================*/
+    public Boolean isPromptForAll() {
+        return isPromptForAll;
     }
 
-    public void setPrompt(String prompt) {
-        this.prompt = prompt;
+    /**
+     * Adds the given event to the list of events associated with this MessageBean.
+     *
+     * @param event the event to be added to the list of events associated with this MessageBean.
+     */
+    public void addEvent(Event event) {
+        if (eventList == null) {
+            eventList = new ArrayList<>();
+        }
+        eventList.add(event);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public String getPrompt() {
+        return prompt;
     }
 
     public ShipComponent getDrawnUncoveredTile() {
         return drawnUncoveredTile;
     }
 
-    /**
-     * Sets the drawn uncovered tile component. This will be used to update the local model of the client
-     * @param drawnUncoveredTile the drawn-uncovered tile component to be updated in the local model of the client.
-     */
-    public void setDrawnUncoveredTile(ShipComponent drawnUncoveredTile) {
-        this.drawnUncoveredTile = drawnUncoveredTile.clone();
-    }
-
     public ShipComponent getDrawnCoveredTile() {
         return drawnCoveredTile;
-    }
-
-    /**
-     * Sets the drawn covered tile component. This will be used to update the local model of the client
-     * @param drawnCoveredTile the drawn-covered tile component to be updated in the local model of the client.
-     */
-    public void setDrawnCoveredTile(ShipComponent drawnCoveredTile) {
-        this.drawnCoveredTile = drawnCoveredTile.clone();
     }
 
     public Game getGame() {
         return this.game;
     }
 
-    public void setGame(Game game) {
-        this.game = game.clone();
-    }
-
-
     /**
      * Gets the current GameContextBean used to memorize temporary variables like cardsLevelTwo processing status
      */
     public GameContextBean getGameContextBean() {
         return gameContextBean;
+    }
+
+    public Boolean getTriggerTimer() {
+        return triggerTimer;
+    }
+
+    public ShipComponent getLeftComponent() {
+        return leftComponent;
+    }
+
+    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
+        return attributeExtractorVisitor;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public FlightBoard getFlightBoard() {
+        return flightBoard;
+    }
+
+    public String getReceiver() {
+        return receiver;
+    }
+
+    public String getPrivateInfoReceiver() {
+        return privateInfoReceiver;
+    }
+
+    /**
+     * Means that this messageBean will shut down the listener thread on the outbound queue
+     */
+    public Boolean getPoison() {
+        return poisonGame;
+    }
+
+    public PlayerStateName getPlayerStateName() {
+        return playerStateName;
+    }
+
+    public CommandRegistry getCommandRegistry() {
+        return commandRegistry;
+    }
+
+    /**
+     * Retrieves the disconnect action of the message.
+     *
+     * @return a Boolean value indicating whether a disconnect action is requested.
+     * If true, a disconnect action is requested; otherwise, false.
+     */
+    public Boolean getDisconnect() {
+        return disconnect;
+    }
+
+    /**
+     * Retrieves the unique identifier for this message.
+     *
+     * @return the message ID, represented as an Integer.
+     */
+    public Integer getMessageId() {
+        return this.messageId;
+    }
+
+    /**
+     * Retrieves the status code associated with this MessageBean.
+     *
+     * @return the status code of this MessageBean, represented as a {@link StatusCode} enum.
+     */
+    public StatusCode getStatusCode() {
+        return statusCode;
+    }
+
+    /**
+     * Gets the event list associated with this MessageBean.
+     *
+     * @return the event list associated with this MessageBean.
+     */
+    public ArrayList<Event> getEventList() {
+        return eventList;
+    }
+
+    /**
+     * Gets the event registry associated with this MessageBean.
+     *
+     * @return the event registry associated with this MessageBean.
+     */
+    public EventRegistry getEventRegistry() {
+        return eventRegistry;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
+    }
+
+    /**
+     * Sets the drawn uncovered tile component. This will be used to update the local model of the client
+     *
+     * @param drawnUncoveredTile the drawn-uncovered tile component to be updated in the local model of the client.
+     */
+    public void setDrawnUncoveredTile(ShipComponent drawnUncoveredTile) {
+        this.drawnUncoveredTile = drawnUncoveredTile.clone();
+    }
+
+    /**
+     * Sets the drawn covered tile component. This will be used to update the local model of the client
+     *
+     * @param drawnCoveredTile the drawn-covered tile component to be updated in the local model of the client.
+     */
+    public void setDrawnCoveredTile(ShipComponent drawnCoveredTile) {
+        this.drawnCoveredTile = drawnCoveredTile.clone();
+    }
+
+    public void setGame(Game game) {
+        this.game = game.clone();
     }
 
     /**
@@ -174,99 +283,50 @@ public class MessageBean implements Serializable {
         this.gameContextBean = gameContextBean.clone();
     }
 
-
     /**
      * Trigger the local timer of the client in order to be started
+     *
      * @param triggerTimer a boolean value indicating if the timer should be triggered or not.
      */
     public void setTriggerTimer(Boolean triggerTimer) {
         this.triggerTimer = triggerTimer;
     }
 
-    public Boolean getTriggerTimer() {
-        return triggerTimer;
-    }
-
-
-    public ShipComponent getLeftComponent() {
-        return leftComponent;
-    }
-
     public void setLeftComponent(ShipComponent leaveComponent) {
         this.leftComponent = leaveComponent.clone();
-    }
-
-
-    public AttributeExtractorVisitor getAttributeExtractorVisitor() {
-        return attributeExtractorVisitor;
     }
 
     public void setAttributeExtractorVisitor(AttributeExtractorVisitor attributeExtractorVisitor) {
         this.attributeExtractorVisitor = attributeExtractorVisitor.clone();
     }
 
-    public Player getPlayer() {
-        return player;
-    }
-
     public void setPlayer(Player player) {
         this.player = player.clone();
-    }
-
-    public FlightBoard getFlightBoard() {
-        return flightBoard;
     }
 
     public void setFlightBoard(FlightBoard flightBoard) {
         this.flightBoard = flightBoard.clone();
     }
 
-    public String getReceiver() {
-        return receiver;
-    }
-
     /**
      * Sets the receiver of this message.
+     *
      * @param receiver the nickname of the player to which this message should be sent.
      */
     public void setReceiver(String receiver) {
         this.receiver = receiver;
     }
 
-    public String getPrivateInfoReceiver() {
-        return privateInfoReceiver;
-    }
-
     public void setPoison(Boolean poisonGame) {
         this.poisonGame = poisonGame;
-    }
-
-
-    /**
-     * Means that this messageBean will shut down the listener thread on the outbound queue
-     */
-    public Boolean getPoison() {
-        return poisonGame;
     }
 
     public void setPlayerStateName(PlayerStateName playerStateName) {
         this.playerStateName = playerStateName;
     }
 
-    public PlayerStateName getPlayerStateName() {
-        return playerStateName;
-    }
-
     public void setCommandRegistry(CommandRegistry commandRegistry) {
         this.commandRegistry = commandRegistry;
-    }
-
-    public CommandRegistry getCommandRegistry() {
-        return commandRegistry;
-    }
-
-    public Boolean isPromptForAll() {
-        return isPromptForAll;
     }
 
     /**
@@ -289,41 +349,12 @@ public class MessageBean implements Serializable {
     }
 
     /**
-     * Retrieves the disconnect action of the message.
-     *
-     * @return a Boolean value indicating whether a disconnect action is requested.
-     * If true, a disconnect action is requested; otherwise, false.
-     */
-    public Boolean getDisconnect() {
-        return disconnect;
-    }
-
-
-    /**
      * Sets the message ID for this MessageBean.
      *
      * @param messageId the unique identifier for the message, represented as an Integer.
      */
     public void setMessageId(Integer messageId) {
         this.messageId = messageId;
-    }
-
-    /**
-     * Retrieves the unique identifier for this message.
-     *
-     * @return the message ID, represented as an Integer.
-     */
-    public Integer getMessageId() {
-        return this.messageId;
-    }
-
-    /**
-     * Retrieves the status code associated with this MessageBean.
-     *
-     * @return the status code of this MessageBean, represented as a {@link StatusCode} enum.
-     */
-    public StatusCode getStatusCode() {
-        return statusCode;
     }
 
     /**
@@ -336,40 +367,13 @@ public class MessageBean implements Serializable {
     }
 
     /**
-     * Adds the given event to the list of events associated with this MessageBean.
-     * @param event the event to be added to the list of events associated with this MessageBean.
-     */
-    public void addEvent(Event event){
-        if(eventList == null){
-            eventList = new ArrayList<>();
-        }
-        eventList.add(event);
-    }
-
-    /**
-     * Gets the event list associated with this MessageBean.
-     * @return the event list associated with this MessageBean.
-     */
-    public ArrayList<Event> getEventList(){
-        return eventList;
-    }
-
-    /**
-     * Gets the event registry associated with this MessageBean.
-     * @return the event registry associated with this MessageBean.
-     */
-    public EventRegistry getEventRegistry(){
-        return eventRegistry;
-    }
-
-    /**
      * Sets and clone the event registry associated with this MessageBean.
+     *
      * @param eventRegistry the event registry to be associated with this MessageBean.
      */
-    public void setEventRegistryAndClone(EventRegistry eventRegistry){
+    public void setEventRegistryAndClone(EventRegistry eventRegistry) {
         this.eventRegistry = eventRegistry.clone();
     }
-
 
 
 }

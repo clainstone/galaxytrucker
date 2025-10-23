@@ -2,17 +2,13 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.client.LocalModel;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.GUIClientController;
-import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.component.ItemPane;
 import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.LightPlayerViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
-import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Player.RocketColor;
-import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.scene.layout.AnchorPane;
@@ -34,71 +30,44 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
     private ChangeListener<Number> playerPositionListener;
     private HashMap<Integer, String> startingPos = new HashMap<>();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public FlightRoutePane() {
         rocketPositionPaneHashMap = new HashMap<>();
         playersOrderList = new CopyOnWriteArrayList<>();
-        if(GameViewModel.getInstance().isTrialProperty().get()){
-            startingPos.put(1,"1");
-            startingPos.put(17,"2");
-            startingPos.put(16,"3");
-            startingPos.put(15,"4");
-        }
-        else{
-            startingPos.put(1,"1");
-            startingPos.put(22,"2");
-            startingPos.put(20,"3");
-            startingPos.put(19,"4");
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            startingPos.put(1, "1");
+            startingPos.put(17, "2");
+            startingPos.put(16, "3");
+            startingPos.put(15, "4");
+        } else {
+            startingPos.put(1, "1");
+            startingPos.put(22, "2");
+            startingPos.put(20, "3");
+            startingPos.put(19, "4");
         }
         initialize();
         setupBindings();
     }
 
-    @Override
-    public void initialize() {
-        if (GameViewModel.getInstance().isTrialProperty().get()) {
-            for (RocketPositionPanePosition position : PositionsLoader.getInstance().getPositionsTrial().values()) {
-                createPositionPane(position);
-            }
-        } else {
-            for (RocketPositionPanePosition position : PositionsLoader.getInstance().getPositionsLevelTwo().values()) {
-                createPositionPane(position);
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void activateRocketPositionSelection() {
+        for (ItemPane itemPane : rocketPositionPaneHashMap.values()) {
+            int ordinal = itemPane.getIndex() + 1;
+            if (startingPos.containsKey(ordinal)) {
+                String pos = startingPos.get(ordinal);
+                itemPane.setOnMouseClicked(e -> {
+                    Request request = new Request();
+                    CommandGenerator.getInstance().placeRocketCommand(request, pos);
+                    e.consume();
+                });
             }
         }
-
-        HashSet<LightPlayerViewModel> players = new HashSet<>(FlightRouteViewModel.getInstance().playersOrderListProperty().get());
-        addToObservableList(players);
     }
 
-    @Override
-    public void setupBindings() {
-        playersOrderListListener = (c)->{
-            ArrayList<LightPlayerViewModel> added = new ArrayList<>();
-            ArrayList<LightPlayerViewModel> removed = new ArrayList<>();
-            while (c.next()) {
-                if (c.wasAdded()) {
-                    added.addAll(c.getAddedSubList());
-                }
-                if (c.wasRemoved()) {
-                    removed.addAll(c.getRemoved());
-                }
-            }
-                HashSet<LightPlayerViewModel> addedHashSet = new HashSet<>(added);
-                HashSet<LightPlayerViewModel> removedHashSet = new HashSet<>(removed);
-
-                HashSet<LightPlayerViewModel> effectiveAdded = new HashSet<>(addedHashSet);
-                effectiveAdded.removeAll(removedHashSet);
-                HashSet<LightPlayerViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
-                effectiveRemoved.removeAll(addedHashSet);
-
-                addToObservableList(effectiveAdded);
-                removeFromObservableList(effectiveRemoved);
-        };
-        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
-    }
-
-    @Override
-    public void dispose() {
-        FlightRouteViewModel.getInstance().playersOrderListProperty().removeListener(playersOrderListListener);
+    public void resetRocketPositionSelection() {
+        for (ItemPane itemPane : rocketPositionPaneHashMap.values()) {
+            itemPane.setOnMouseClicked(null);
+        }
     }
 
     private void createPositionPane(RocketPositionPanePosition positionPanePosition) {
@@ -177,23 +146,52 @@ public class FlightRoutePane extends AnchorPane implements ViewLifeCycle {
         }
     }
 
-    public void activateRocketPositionSelection(){
-        for(ItemPane itemPane : rocketPositionPaneHashMap.values()){
-            int ordinal = itemPane.getIndex()+1;
-            if(startingPos.containsKey(ordinal)){
-                String pos = startingPos.get(ordinal);
-                itemPane.setOnMouseClicked(e->{
-                    Request request = new Request();
-                    CommandGenerator.getInstance().placeRocketCommand(request, pos);
-                    e.consume();
-                });
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public void initialize() {
+        if (GameViewModel.getInstance().isTrialProperty().get()) {
+            for (RocketPositionPanePosition position : PositionsLoader.getInstance().getPositionsTrial().values()) {
+                createPositionPane(position);
+            }
+        } else {
+            for (RocketPositionPanePosition position : PositionsLoader.getInstance().getPositionsLevelTwo().values()) {
+                createPositionPane(position);
             }
         }
+
+        HashSet<LightPlayerViewModel> players = new HashSet<>(FlightRouteViewModel.getInstance().playersOrderListProperty().get());
+        addToObservableList(players);
     }
 
-    public void resetRocketPositionSelection(){
-        for(ItemPane itemPane : rocketPositionPaneHashMap.values()){
-            itemPane.setOnMouseClicked(null);
-        }
+    @Override
+    public void setupBindings() {
+        playersOrderListListener = (c) -> {
+            ArrayList<LightPlayerViewModel> added = new ArrayList<>();
+            ArrayList<LightPlayerViewModel> removed = new ArrayList<>();
+            while (c.next()) {
+                if (c.wasAdded()) {
+                    added.addAll(c.getAddedSubList());
+                }
+                if (c.wasRemoved()) {
+                    removed.addAll(c.getRemoved());
+                }
+            }
+            HashSet<LightPlayerViewModel> addedHashSet = new HashSet<>(added);
+            HashSet<LightPlayerViewModel> removedHashSet = new HashSet<>(removed);
+
+            HashSet<LightPlayerViewModel> effectiveAdded = new HashSet<>(addedHashSet);
+            effectiveAdded.removeAll(removedHashSet);
+            HashSet<LightPlayerViewModel> effectiveRemoved = new HashSet<>(removedHashSet);
+            effectiveRemoved.removeAll(addedHashSet);
+
+            addToObservableList(effectiveAdded);
+            removeFromObservableList(effectiveRemoved);
+        };
+        FlightRouteViewModel.getInstance().playersOrderListProperty().addListener(playersOrderListListener);
+    }
+
+    @Override
+    public void dispose() {
+        FlightRouteViewModel.getInstance().playersOrderListProperty().removeListener(playersOrderListListener);
     }
 }

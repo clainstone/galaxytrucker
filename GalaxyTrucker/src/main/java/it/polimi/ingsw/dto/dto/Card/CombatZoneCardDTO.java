@@ -20,62 +20,68 @@ public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneabl
     private PenaltyDTO secondPenalty;
     private PenaltyDTO thirdPenalty;
 
-    public CombatZoneCardDTO() {}
-
-    public Criterion getFirstCriterion() {
-        return firstCriterion;
+/*================================CONSTRUCTORS AREA==================================*/
+    public CombatZoneCardDTO() {
     }
 
-    public void setFirstCriterion(Criterion firstCriterion) {
-        this.firstCriterion = firstCriterion;
+/*================================GETTERS AREA==================================*/
+    public Criterion getFirstCriterion() {
+        return firstCriterion;
     }
 
     public Criterion getSecondCriterion() {
         return secondCriterion;
     }
 
-    public void setSecondCriterion(Criterion secondCriterion) {
-        this.secondCriterion = secondCriterion;
-    }
-
     public Criterion getThirdCriterion() {
         return thirdCriterion;
-    }
-
-    public void setThirdCriterion(Criterion thirdCriterion) {
-        this.thirdCriterion = thirdCriterion;
     }
 
     public PenaltyDTO getFirstPenalty() {
         return firstPenalty;
     }
 
-    public void setFirstPenalty(PenaltyDTO firstPenalty) {
-        this.firstPenalty = firstPenalty;
-    }
-
     public PenaltyDTO getSecondPenalty() {
         return secondPenalty;
-    }
-
-    public void setSecondPenalty(PenaltyDTO secondPenalty) {
-        this.secondPenalty = secondPenalty;
     }
 
     public PenaltyDTO getThirdPenalty() {
         return thirdPenalty;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setFirstCriterion(Criterion firstCriterion) {
+        this.firstCriterion = firstCriterion;
+    }
+
+    public void setSecondCriterion(Criterion secondCriterion) {
+        this.secondCriterion = secondCriterion;
+    }
+
+    public void setThirdCriterion(Criterion thirdCriterion) {
+        this.thirdCriterion = thirdCriterion;
+    }
+
+    public void setFirstPenalty(PenaltyDTO firstPenalty) {
+        this.firstPenalty = firstPenalty;
+    }
+
+    public void setSecondPenalty(PenaltyDTO secondPenalty) {
+        this.secondPenalty = secondPenalty;
+    }
+
     public void setThirdPenalty(PenaltyDTO thirdPenalty) {
         this.thirdPenalty = thirdPenalty;
     }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * Creates a CombatZoneCard instance from this DTO.
      * Populates base card properties and sets combat criteria with their associated penalties.
      *
      * @return a new CombatZoneCard with criteria and penalty configurations
      */
-    public Card getEntity(){
+    public Card getEntity() {
         CombatZoneCard card = new CombatZoneCard();
         super.populateEntity(card);
         card.setFirstCriterion(this.getFirstCriterion());
@@ -87,7 +93,7 @@ public class CombatZoneCardDTO extends CardDTO implements Serializable, Cloneabl
         return card;
     }
 
-    public CombatZoneCardDTO clone()  {
+    public CombatZoneCardDTO clone() {
         CombatZoneCardDTO card = (CombatZoneCardDTO) super.clone();
         card.firstCriterion = this.firstCriterion;
         card.secondCriterion = this.secondCriterion;

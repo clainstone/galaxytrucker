@@ -38,10 +38,12 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
     private final ListProperty<Goods> mostValuableGoods = new SimpleListProperty<>(FXCollections.observableArrayList());
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public PlayerViewModel() {
 
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty nicknameProperty() {
         return nickname;
     }
@@ -114,7 +116,24 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         return mostValuableGoods;
     }
 
+    public void updateTilesRegistry(Player player) {
+        ComponentPoolViewModel.getInstance().addToCache(player.getLastPlacedComponent());
+        playerHand.get().updateTilesRegistry(player.getPlayerHand());
+        ship.get().updateTilesRegistry(player.getShip());
+    }
 
+    /**
+     * Helper method to update an observable list from a model list.
+     */
+    private <T> void updateObservableList(ObservableList<T> observableList, ArrayList<T> modelList) {
+        if (modelList != null) {
+            observableList.setAll(modelList);
+        } else {
+            observableList.clear();
+        }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(Player model) {
         // Update direct properties
@@ -151,23 +170,6 @@ public class PlayerViewModel implements ViewModelUpdatableFromPOJO<Player> {
         if (model.getGoodsToLoad() != null) updateObservableList(this.goodsToLoad, model.getGoodsToLoad());
         if (model.getMostValuableGoods() != null)
             updateObservableList(this.mostValuableGoods, model.getMostValuableGoods());
-    }
-
-    public void updateTilesRegistry(Player player){
-        ComponentPoolViewModel.getInstance().addToCache(player.getLastPlacedComponent());
-        playerHand.get().updateTilesRegistry(player.getPlayerHand());
-        ship.get().updateTilesRegistry(player.getShip());
-    }
-
-    /**
-     * Helper method to update an observable list from a model list.
-     */
-    private <T> void updateObservableList(ObservableList<T> observableList, ArrayList<T> modelList) {
-        if (modelList != null) {
-            observableList.setAll(modelList);
-        } else {
-            observableList.clear();
-        }
     }
 
 }

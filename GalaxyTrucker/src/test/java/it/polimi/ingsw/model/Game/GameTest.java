@@ -1,23 +1,18 @@
 package it.polimi.ingsw.model.Game;
 
 import it.polimi.ingsw.beans.GameContextBean;
-import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
-import it.polimi.ingsw.exceptions.AlreadyTakenPositionException;
-import it.polimi.ingsw.exceptions.BusyException;
-import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.model.Board.FlightBoard;
 import it.polimi.ingsw.model.Board.FlightRoute;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Goods.GoodsColor;
 import it.polimi.ingsw.model.Player.Player;
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.*;
 import it.polimi.ingsw.utilsTest.TestUtils;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

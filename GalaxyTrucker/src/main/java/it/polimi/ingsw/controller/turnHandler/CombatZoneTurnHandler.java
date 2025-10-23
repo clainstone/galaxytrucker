@@ -33,45 +33,17 @@ public class CombatZoneTurnHandler extends TurnHandler {
     private int shotIndex;
     private boolean diceRolled;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public CombatZoneTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
         criterionIndex = 0;
 
-    }
-
-    /**
-     * It first updates local player references, then delegates
-     * to the appropriate handler method based on the player's current state.
-     */
-    @Override
-    protected void handle() {
-        //Updates local references
-        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        switch (playerState) {
-            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS, ROLL_DICE -> applyShotsPenalty();
-            case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
-            case ACTIVATING_CANNONS -> firePowerCriterionLogic();
-            case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
-        }
-    }
-
-    /**
-     * decreases criterioIndex by one and then executes the Card's logic {@link #nextCriterionLogic()}.
-     */
-    @Override
-    public void start() {
-
-        //Will be incremented when the current criterion is processed
-        criterionIndex = -1;
-
-        //Starts processing card logic
-        nextCriterionLogic();
     }
 
     /**
@@ -258,7 +230,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
             //If the player doesn't have enough crew members, he loses by default: all his crew members are removed.
             if (playerInTurn.getShip().getNumOfCrewMembers() < lostMembers) {
-                 playerInTurn.setHasLost(true);
+                playerInTurn.setHasLost(true);
                 playerInTurn.getShip().removeAllCrewMembers();
                 //Sends an update to the client
                 MessageBean messageBean = new MessageBean(playerInTurn.getNickname());
@@ -357,7 +329,7 @@ public class CombatZoneTurnHandler extends TurnHandler {
                 CannonFire currentCannonFire = shotsList.get(shotIndex);
 
                 MessageBean newMessageBean = new MessageBean();
-                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex+1), newMessageBean);
+                registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex + 1), newMessageBean);
                 send(newMessageBean);
 
                 //Gets the direction of the shot
@@ -435,7 +407,6 @@ public class CombatZoneTurnHandler extends TurnHandler {
         nextCriterionLogic();
     }
 
-
     /**
      * Determines the player with the lowest value for a specified metric as defined
      * by the provided criterion.
@@ -502,5 +473,35 @@ public class CombatZoneTurnHandler extends TurnHandler {
 
     private double calculateEnginePower(Player player) {
         return player.getShip().calculateEnginePower();
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * It first updates local player references, then delegates
+     * to the appropriate handler method based on the player's current state.
+     */
+    @Override
+    protected void handle() {
+        //Updates local references
+        if (playerInTurn != null) playerInTurn = updatePlayer(playerInTurn);
+        switch (playerState) {
+            case FLYING_SHIP_FIX, ACTIVATING_SHIELDS, ROLL_DICE -> applyShotsPenalty();
+            case ACTIVATING_ENGINES -> enginePowerCriterionLogic();
+            case ACTIVATING_CANNONS -> firePowerCriterionLogic();
+            case REMOVING_GOODS, REMOVING_BATTERIES, REMOVING_CREW -> nextCriterionLogic();
+        }
+    }
+
+    /**
+     * decreases criterioIndex by one and then executes the Card's logic {@link #nextCriterionLogic()}.
+     */
+    @Override
+    public void start() {
+
+        //Will be incremented when the current criterion is processed
+        criterionIndex = -1;
+
+        //Starts processing card logic
+        nextCriterionLogic();
     }
 }

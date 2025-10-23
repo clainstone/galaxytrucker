@@ -6,6 +6,7 @@ package it.polimi.ingsw.exceptions;
  * the pool of covered tiles is empty.
  */
 public class EmptyComponentPoolException extends Exception {
+/*================================CONSTRUCTORS AREA==================================*/
     public EmptyComponentPoolException() {
         super("The component pool is empty");
     }

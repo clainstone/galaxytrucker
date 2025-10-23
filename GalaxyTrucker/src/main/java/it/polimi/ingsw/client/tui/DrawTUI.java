@@ -1,6 +1,7 @@
 package it.polimi.ingsw.client.tui;
 
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.*;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.exceptions.InvalidIndexException;
 import it.polimi.ingsw.model.Board.ConcreteDice;
@@ -21,7 +22,6 @@ import it.polimi.ingsw.utils.BoxPrinter;
 import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventRegistry;
 import it.polimi.ingsw.utils.MyParser;
-import it.polimi.ingsw.client.*;
 
 import java.util.*;
 
@@ -83,6 +83,7 @@ public class DrawTUI {
      */
     private boolean rocketsPlaced;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      * It maps the draw commands to their respective command name.
@@ -97,6 +98,7 @@ public class DrawTUI {
         new DrawTUICommandMapper(drawCommands, stateDefaultDrawCommands, this).start();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Displays the provided error message.
      * It does so by coloring the error message red, and sending the output to the player screen.
@@ -149,9 +151,9 @@ public class DrawTUI {
      * The context is composed of the help message, with the available commands' info, the action log and,
      * in case there is one mapped to the provided player state, the associated default draw command.
      *
-     * @param localCommandRegistry the command registry containing the information about the locally saved commands available in the provided state
+     * @param localCommandRegistry  the command registry containing the information about the locally saved commands available in the provided state
      * @param remoteCommandRegistry the command registry with the information about all the remotely saved commands available in the provided state
-     * @param playerStateName the name of the player state that needs to be represented
+     * @param playerStateName       the name of the player state that needs to be represented
      */
     public void showContext(CommandRegistry localCommandRegistry, CommandRegistry remoteCommandRegistry, PlayerStateName playerStateName) {
 
@@ -166,16 +168,6 @@ public class DrawTUI {
         updatePlayerView(mergedBoxes.toString());
 
         renderCurrentState(playerStateName);
-    }
-
-    private void printPrompt(String prompt, StatusCode statusCode) {
-        if (prompt != null) {
-            if (statusCode != null) {
-                if (statusCode.equals(StatusCode.OK)) prompt = GREEN + prompt + RESET;
-                else prompt = RED + prompt + RESET;
-            }
-            updatePlayerView(prompt);
-        }
     }
 
     public void displayUpdate(String prompt, PlayerStateName playerStateName, CommandRegistry remoteCommandRegistry,
@@ -194,53 +186,11 @@ public class DrawTUI {
 
     }
 
-    private StringBuilder printEvents(int numbers) {
-        EventRegistry eventRegistry = LocalModel.getInstance().getEventRegistry();
-        if (eventRegistry != null) {
-            ArrayList<Event> events = eventRegistry.getLastEvents(numbers);
-
-            StringBuilder result = new StringBuilder();
-            for (Event event : events) {
-                String eventString = drawEvent(event, event.getPlayer());
-                result.append(eventString);
-                result.append(NEWLINE);
-            }
-            return result;
-        } else {
-            return new StringBuilder();
-        }
-    }
-
-
-    private String drawEvent(Event event, String playerNickname) {
-        StringBuilder builder = new StringBuilder();
-        builder.append(WHITE).append("[").append(event.getTimeStamp().toString()).append("]").append(RESET);
-        builder.append(SPACE);
-        if (playerNickname == null) {
-            builder.append(CYAN).append(event.getText()).append(RESET).append(SPACE);
-        } else {
-            builder.append(getColor(playerNickname) != null ? getColor(playerNickname) : PURPLE).append(playerNickname).append(RESET).append(SPACE);
-            builder.append(event.getText());
-        }
-
-        return builder.toString();
-    }
-
     /**
      * Draws the start logo on the player screen.
      */
     public void drawStart() {
         updatePlayerView(printStartLogo());
-    }
-
-
-    /**
-     * Sends a string output to the player screen.
-     *
-     * @param output the string to be passed on the player screen
-     */
-    private void updatePlayerView(String output) {
-        System.out.println(output);
     }
 
     /**
@@ -276,10 +226,6 @@ public class DrawTUI {
         return builder;
     }
 
-    private String drawErrorMessage(String string) {
-        return RED + string + RESET;
-    }
-
     String printRemainingRockets(String attributes) {
         if (LocalModel.getInstance().getGame() == null) {
             return drawErrorMessage("Rockets cannot be drawn because this game does not exist yet.");
@@ -300,106 +246,6 @@ public class DrawTUI {
             builder.append(drawErrorMessage("No rockets left"));
         }
         return builder.toString();
-    }
-
-    private String printRocket(RocketColor rocketColor) {
-        StringBuilder builder = new StringBuilder();
-        switch (rocketColor) {
-            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
-            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
-            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
-            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
-            case null -> builder.append(CROSS_MARK).append(TAB);
-        }
-        return builder.toString();
-    }
-
-    private String printRocketNoTab(RocketColor rocketColor) {
-
-        StringBuilder builder = new StringBuilder();
-        switch (rocketColor) {
-            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET);
-            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET);
-            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET);
-            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET);
-            case null -> builder.append(CROSS_MARK);
-        }
-        return builder.toString();
-
-    }
-
-    /**
-     * Retrieves the rocket color associated with a specific player in the game.
-     *
-     * @param player the nickname of the player whose rocket color is being retrieved
-     * @return the color of the player's rocket
-     * or purple if the player hasn't a rocket assigned
-     */
-    private String getColor(String player) {
-        if (LocalModel.getInstance().getGame() != null) {
-            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
-            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
-            for (Player p : players) {
-                if (p.getNickname().equals(player)) {
-                    if (p.getRocketColor() != null) {
-                        switch (p.getRocketColor()) {
-                            case RED -> {
-                                return RED;
-                            }
-                            case BLUE -> {
-                                return BLUE;
-                            }
-                            case GREEN -> {
-                                return GREEN;
-                            }
-                            case YELLOW -> {
-                                return YELLOW;
-                            }
-                        }
-                    } else return PURPLE;
-                }
-            }
-        }
-        return PURPLE;
-    }
-
-    /**
-     * Retrieves the rocket color associated with a specific player in the game.
-     *
-     * @param player the nickname of the player whose rocket color is being retrieved
-     * @return the name of color of the player's rocket
-     * or null if the player doesn't have a rocket assigned
-     * @author Daniele Panza
-     */
-    private String getColorName(String player) {
-        try {
-            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
-            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
-            for (Player p : players) {
-                if (p.getNickname().equals(player)) {
-                    if (p.getRocketColor() != null) {
-                        switch (p.getRocketColor()) {
-                            case RED -> {
-                                return "RED";
-                            }
-                            case BLUE -> {
-                                return "BLUE";
-                            }
-                            case GREEN -> {
-                                return "GREEN";
-                            }
-                            case YELLOW -> {
-                                return "YELLOW";
-                            }
-                        }
-                    } else return null;
-                }
-            }
-            throw new RuntimeException("Player not found when looking for rocket color name");
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in retrieving rocket color name");
-        }
     }
 
     /**
@@ -441,40 +287,6 @@ public class DrawTUI {
         } else return drawErrorMessage("Can't execute this, game didn't start yet");
     }
 
-    private String printStartLogo() {
-        return "\n" + YELLOW +
-                "\n" +
-                " ██████╗  █████╗ ██╗      █████╗ ██╗  ██╗██╗   ██╗            \n" +
-                "██╔════╝ ██╔══██╗██║     ██╔══██╗╚██╗██╔╝╚██╗ ██╔╝            \n" +
-                "██║  ███╗███████║██║     ███████║ ╚███╔╝  ╚████╔╝             \n" +
-                "██║   ██║██╔══██║██║     ██╔══██║ ██╔██╗   ╚██╔╝              \n" +
-                "╚██████╔╝██║  ██║███████╗██║  ██║██╔╝ ██╗   ██║               \n" +
-                " ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝               \n" +
-                "                                                              \n" +
-                "    ████████╗██████╗ ██╗   ██╗ ██████╗██╗  ██╗███████╗██████╗ \n" +
-                "    ╚══██╔══╝██╔══██╗██║   ██║██╔════╝██║ ██╔╝██╔════╝██╔══██╗\n" +
-                "       ██║   ██████╔╝██║   ██║██║     █████╔╝ █████╗  ██████╔╝\n" +
-                "       ██║   ██╔══██╗██║   ██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗\n" +
-                "       ██║   ██║  ██║╚██████╔╝╚██████╗██║  ██╗███████╗██║  ██║\n" +
-                "       ╚═╝   ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝\n" +
-                "                                                              \n" +
-                "\n" + RESET;
-    }
-
-    private String printEndLogo() {
-        return "\n" +
-                "\n" + YELLOW +
-                "████████╗██╗  ██╗███████╗    ███████╗███╗   ██╗██████╗ \n" +
-                "╚══██╔══╝██║  ██║██╔════╝    ██╔════╝████╗  ██║██╔══██╗\n" +
-                "   ██║   ███████║█████╗      █████╗  ██╔██╗ ██║██║  ██║\n" +
-                "   ██║   ██╔══██║██╔══╝      ██╔══╝  ██║╚██╗██║██║  ██║\n" +
-                "   ██║   ██║  ██║███████╗    ███████╗██║ ╚████║██████╔╝\n" +
-                "   ╚═╝   ╚═╝  ╚═╝╚══════╝    ╚══════╝╚═╝  ╚═══╝╚═════╝ \n" +
-                "                                                       \n" +
-                "\n" + RESET;
-    }
-
-
     String printDefeated(String attributes) {
         return "\n" + RED +
                 "\n" +
@@ -486,31 +298,6 @@ public class DrawTUI {
                 "   ╚═╝    ╚═════╝  ╚═════╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚═════╝ \n" +
                 "                                                                                 \n" +
                 "\n" + RESET;
-    }
-
-    private String printFinalResults() {
-        StringBuilder builder = new StringBuilder();
-        builder.append(YELLOW);
-        builder.append("GAME RESULTS:").append(NEWLINE).append(RESET);
-        ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
-        players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
-        for (Player player : players) {
-            ScoreBoard scoreBoard = player.getScoreBoard();
-            builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor())).append(NEWLINE);
-            builder.append(TAB).append("Credits from adventure cards: ").
-                    append(scoreBoard.getCreditsFromCards()).append(NEWLINE);
-            builder.append(TAB).append("Credits from selling goods: ").
-                    append(scoreBoard.getCreditsFromSelling()).append(NEWLINE);
-            builder.append(TAB).append("Arrival order bonus: ").
-                    append(scoreBoard.getArrivalOrderBonus()).append(NEWLINE);
-            builder.append(TAB).append("Lost components: ").
-                    append(scoreBoard.getLostComponents()).append(NEWLINE);
-            if (scoreBoard.isWonCutestShip()) {
-                builder.append(TAB).append("Won the cutest ship prize: ").append(TROPHY).append(NEWLINE);
-            }
-        }
-        builder.append(RESET);
-        return builder.toString();
     }
 
     String drawGood(GoodsColor goodsColor) {
@@ -983,6 +770,455 @@ public class DrawTUI {
     }
 
     /**
+     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}s, if there are any present.
+     * The tiles are draw in rows of maximum 5 at a time.
+     *
+     * @param attributes not used
+     * @return a singular String, representing the desired <code>ShipComponent</code>s
+     * @author Daniele Panza
+     */
+    String printUncoveredTiles(String attributes) {
+        if (LocalModel.getInstance().getGame() != null) {
+            StringBuilder[] output = new StringBuilder[5];
+            StringBuilder finalOutput = new StringBuilder();
+
+            try {
+                ArrayList<ShipComponent> uncoveredTiles = LocalModel.getInstance().getGame().getComponentPool().getUncoveredTiles();
+                if (uncoveredTiles.isEmpty()) {
+                    return "There are no uncovered tiles";
+                } else {
+                    int numOfTiles = uncoveredTiles.size();
+                    int currentTile = 0;
+                    int tileSize = 23; //larghezza di una singola tile, come pensata e disegnata dal metodo printComponent()
+
+                    while (currentTile < numOfTiles) {
+                        if ((numOfTiles - currentTile) > 5) {
+                            //stampo le prime 5 tile in una sola box
+                            for (int i = 0; i < 5; i++) {
+                                StringBuilder tmpOutput = new StringBuilder();
+                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
+
+                                for (int j = 0; j < tileSize; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                int numberLength = getIntLength(id);
+                                int totalSpace = tileSize - numberLength;
+
+                                for (int j = 0; j < totalSpace / 2; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(id);
+                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                output[i] = tmpOutput;
+                                currentTile++;
+                            }
+
+                        } else {
+                            //stampo tutte le tile riimanenti. Prima però devo svuotare l'array
+                            for (int i = 0; i < 5; i++) {
+                                output[i] = null;
+                            }
+
+                            int numOfRemainingTiles = numOfTiles - currentTile;
+                            for (int i = 0; i < numOfRemainingTiles; i++) {
+                                StringBuilder tmpOutput = new StringBuilder();
+                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
+                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
+
+                                for (int j = 0; j < tileSize; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                int numberLength = getIntLength(id);
+                                int totalSpace = tileSize - numberLength;
+
+                                for (int j = 0; j < totalSpace / 2; j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(id);
+                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
+                                    tmpOutput.append(SPACE);
+                                }
+                                tmpOutput.append(NEWLINE);
+
+                                output[i] = tmpOutput;
+                                currentTile++;
+                            }
+
+                        }
+                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
+                        finalOutput.append(NEWLINE + NEWLINE);
+                    }
+
+                    return finalOutput.toString();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing uncovered tiles");
+            }
+        } else return drawErrorMessage("Can't execute this, game didn't start yet");
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game},
+     * and a line of info about the number of <code>Card</code>s present in the <code>Deck</code>.
+     *
+     * @param attributes not used
+     * @return a singular String, representing the desired <code>Card</code>'s back
+     * @author Daniele Panza
+     */
+    String printDeckTop(String attributes) {
+        try {
+            Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
+            Card topCard;
+            StringBuilder output = new StringBuilder();
+
+            if (deckToBeShown.getCards() != null && !deckToBeShown.getCards().isEmpty()) {
+                topCard = deckToBeShown.getCards().getFirst();
+            } else {
+                throw new RuntimeException("The deck is empty");
+            }
+
+            switch (topCard.getLevel()) {
+                case ONE:
+                    output.append(
+                            " _______________ " + NEWLINE +
+                                    "/               \\" + NEWLINE +
+                                    "|     _____     |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|      | |      |" + NEWLINE +
+                                    "|     _|_|_     |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
+                    break;
+                case TWO:
+                    output.append(
+                            " _______________ " + NEWLINE +
+                                    "/               \\" + NEWLINE +
+                                    "|  _____ _____  |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|   | |   | |   |" + NEWLINE +
+                                    "|  _|_|_ _|_|_  |" + NEWLINE +
+                                    "|               |" + NEWLINE +
+                                    "\\_______________/" + NEWLINE);
+                    break;
+                default:
+                    throw new RuntimeException("Unexpected card level");
+            }
+
+            output.append("Cards in the deck: ");
+            output.append(printDeckInfo());
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing deckTop");
+        }
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the faces of the {@link it.polimi.ingsw.model.Game.Game}'s {@link Dice}s.
+     *
+     * @param attributes not used
+     * @return a singular String, representing the face of the two <code>Dice</code>s
+     * @author Daniele Panza
+     */
+    String printDices(String attributes) {
+        try {
+            Dice dice = LocalModel.getInstance().getGame().getFlightBoard().getDice();
+            ConcreteDice firstDice = dice.getFirstDice();
+            ConcreteDice secondDice = dice.getSecondDice();
+            StringBuilder output = new StringBuilder();
+            ArrayList<ArrayList<String>> dices = new ArrayList<>();
+
+            dices.add(transformStringToArray(printSingleDice(firstDice.getValue())));
+            dices.add(transformStringToArray(printSingleDice(secondDice.getValue())));
+
+            for (int i = 0; i < dices.getFirst().size(); i++) {
+                for (int j = 0; j < dices.size(); j++) {
+                    output.append(dices.get(j).get(i)).append(SPACE + SPACE);
+                }
+                output.append(NEWLINE);
+            }
+
+            return output.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing dices");
+        }
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
+     * If the <code>attributes</code> argument is empty or null, it displays the ship of the <code>Player</code> who called this method.
+     *
+     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
+     * @return a singular <code>String</code>, representing the entire ship desired
+     * @author Daniele Panza
+     */
+    String printShip(String attributes) {
+        try {
+            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
+            String playerName;
+
+            if (attributes == null || attributes.isEmpty()) {
+                playerName = TUIClientController.getInstance().getNickname();
+            } else {
+                playerName = attributes;
+            }
+
+            for (Player player : playerList) {
+                if (player.getNickname().equals(playerName)) {
+                    return printShipGrid(player.getShip().getShipGrid());
+                }
+            }
+            return drawErrorMessage("Player not found when looking for player ship");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in printing ship");
+        }
+    }
+
+    /**
+     * Creates a visual representation (in text form) of the {@link Card} currently being played.
+     *
+     * @param attributes part of the interface
+     * @return a singular String, representing the <code>Card</code> currently being played
+     * @author Daniele Panza
+     */
+    String printCurrentCard(String attributes) {
+        if (LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
+            try {
+                Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
+                return printSpecificCard(cardToBePrinted);
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error in printing current card");
+            }
+        } else return drawErrorMessage("There are no cards currently being played");
+    }
+
+    private void printPrompt(String prompt, StatusCode statusCode) {
+        if (prompt != null) {
+            if (statusCode != null) {
+                if (statusCode.equals(StatusCode.OK)) prompt = GREEN + prompt + RESET;
+                else prompt = RED + prompt + RESET;
+            }
+            updatePlayerView(prompt);
+        }
+    }
+
+    private StringBuilder printEvents(int numbers) {
+        EventRegistry eventRegistry = LocalModel.getInstance().getEventRegistry();
+        if (eventRegistry != null) {
+            ArrayList<Event> events = eventRegistry.getLastEvents(numbers);
+
+            StringBuilder result = new StringBuilder();
+            for (Event event : events) {
+                String eventString = drawEvent(event, event.getPlayer());
+                result.append(eventString);
+                result.append(NEWLINE);
+            }
+            return result;
+        } else {
+            return new StringBuilder();
+        }
+    }
+
+    private String drawEvent(Event event, String playerNickname) {
+        StringBuilder builder = new StringBuilder();
+        builder.append(WHITE).append("[").append(event.getTimeStamp().toString()).append("]").append(RESET);
+        builder.append(SPACE);
+        if (playerNickname == null) {
+            builder.append(CYAN).append(event.getText()).append(RESET).append(SPACE);
+        } else {
+            builder.append(getColor(playerNickname) != null ? getColor(playerNickname) : PURPLE).append(playerNickname).append(RESET).append(SPACE);
+            builder.append(event.getText());
+        }
+
+        return builder.toString();
+    }
+
+    /**
+     * Sends a string output to the player screen.
+     *
+     * @param output the string to be passed on the player screen
+     */
+    private void updatePlayerView(String output) {
+        System.out.println(output);
+    }
+
+    private String drawErrorMessage(String string) {
+        return RED + string + RESET;
+    }
+
+    private String printRocket(RocketColor rocketColor) {
+        StringBuilder builder = new StringBuilder();
+        switch (rocketColor) {
+            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET).append(TAB);
+            case null -> builder.append(CROSS_MARK).append(TAB);
+        }
+        return builder.toString();
+    }
+
+    private String printRocketNoTab(RocketColor rocketColor) {
+
+        StringBuilder builder = new StringBuilder();
+        switch (rocketColor) {
+            case RED -> builder.append(RED_BACKGROUND).append(ROCKET).append(RESET);
+            case BLUE -> builder.append(BLUE_BACKGROUND).append(ROCKET).append(RESET);
+            case GREEN -> builder.append(GREEN_BACKGROUND).append(ROCKET).append(RESET);
+            case YELLOW -> builder.append(YELLOW_BACKGROUND).append(ROCKET).append(RESET);
+            case null -> builder.append(CROSS_MARK);
+        }
+        return builder.toString();
+
+    }
+
+    /**
+     * Retrieves the rocket color associated with a specific player in the game.
+     *
+     * @param player the nickname of the player whose rocket color is being retrieved
+     * @return the color of the player's rocket
+     * or purple if the player hasn't a rocket assigned
+     */
+    private String getColor(String player) {
+        if (LocalModel.getInstance().getGame() != null) {
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+            for (Player p : players) {
+                if (p.getNickname().equals(player)) {
+                    if (p.getRocketColor() != null) {
+                        switch (p.getRocketColor()) {
+                            case RED -> {
+                                return RED;
+                            }
+                            case BLUE -> {
+                                return BLUE;
+                            }
+                            case GREEN -> {
+                                return GREEN;
+                            }
+                            case YELLOW -> {
+                                return YELLOW;
+                            }
+                        }
+                    } else return PURPLE;
+                }
+            }
+        }
+        return PURPLE;
+    }
+
+    /**
+     * Retrieves the rocket color associated with a specific player in the game.
+     *
+     * @param player the nickname of the player whose rocket color is being retrieved
+     * @return the name of color of the player's rocket
+     * or null if the player doesn't have a rocket assigned
+     * @author Daniele Panza
+     */
+    private String getColorName(String player) {
+        try {
+            ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+            players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+            for (Player p : players) {
+                if (p.getNickname().equals(player)) {
+                    if (p.getRocketColor() != null) {
+                        switch (p.getRocketColor()) {
+                            case RED -> {
+                                return "RED";
+                            }
+                            case BLUE -> {
+                                return "BLUE";
+                            }
+                            case GREEN -> {
+                                return "GREEN";
+                            }
+                            case YELLOW -> {
+                                return "YELLOW";
+                            }
+                        }
+                    } else return null;
+                }
+            }
+            throw new RuntimeException("Player not found when looking for rocket color name");
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error in retrieving rocket color name");
+        }
+    }
+
+    private String printStartLogo() {
+        return "\n" + YELLOW +
+                "\n" +
+                " ██████╗  █████╗ ██╗      █████╗ ██╗  ██╗██╗   ██╗            \n" +
+                "██╔════╝ ██╔══██╗██║     ██╔══██╗╚██╗██╔╝╚██╗ ██╔╝            \n" +
+                "██║  ███╗███████║██║     ███████║ ╚███╔╝  ╚████╔╝             \n" +
+                "██║   ██║██╔══██║██║     ██╔══██║ ██╔██╗   ╚██╔╝              \n" +
+                "╚██████╔╝██║  ██║███████╗██║  ██║██╔╝ ██╗   ██║               \n" +
+                " ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝               \n" +
+                "                                                              \n" +
+                "    ████████╗██████╗ ██╗   ██╗ ██████╗██╗  ██╗███████╗██████╗ \n" +
+                "    ╚══██╔══╝██╔══██╗██║   ██║██╔════╝██║ ██╔╝██╔════╝██╔══██╗\n" +
+                "       ██║   ██████╔╝██║   ██║██║     █████╔╝ █████╗  ██████╔╝\n" +
+                "       ██║   ██╔══██╗██║   ██║██║     ██╔═██╗ ██╔══╝  ██╔══██╗\n" +
+                "       ██║   ██║  ██║╚██████╔╝╚██████╗██║  ██╗███████╗██║  ██║\n" +
+                "       ╚═╝   ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝\n" +
+                "                                                              \n" +
+                "\n" + RESET;
+    }
+
+    private String printEndLogo() {
+        return "\n" +
+                "\n" + YELLOW +
+                "████████╗██╗  ██╗███████╗    ███████╗███╗   ██╗██████╗ \n" +
+                "╚══██╔══╝██║  ██║██╔════╝    ██╔════╝████╗  ██║██╔══██╗\n" +
+                "   ██║   ███████║█████╗      █████╗  ██╔██╗ ██║██║  ██║\n" +
+                "   ██║   ██╔══██║██╔══╝      ██╔══╝  ██║╚██╗██║██║  ██║\n" +
+                "   ██║   ██║  ██║███████╗    ███████╗██║ ╚████║██████╔╝\n" +
+                "   ╚═╝   ╚═╝  ╚═╝╚══════╝    ╚══════╝╚═╝  ╚═══╝╚═════╝ \n" +
+                "                                                       \n" +
+                "\n" + RESET;
+    }
+
+    private String printFinalResults() {
+        StringBuilder builder = new StringBuilder();
+        builder.append(YELLOW);
+        builder.append("GAME RESULTS:").append(NEWLINE).append(RESET);
+        ArrayList<Player> players = LocalModel.getInstance().getGame().getActivePlayerList();
+        players.addAll(LocalModel.getInstance().getGame().getDefeatedPlayersList());
+        for (Player player : players) {
+            ScoreBoard scoreBoard = player.getScoreBoard();
+            builder.append(player.getNickname()).append(": ").append(printRocket(player.getRocketColor())).append(NEWLINE);
+            builder.append(TAB).append("Credits from adventure cards: ").
+                    append(scoreBoard.getCreditsFromCards()).append(NEWLINE);
+            builder.append(TAB).append("Credits from selling goods: ").
+                    append(scoreBoard.getCreditsFromSelling()).append(NEWLINE);
+            builder.append(TAB).append("Arrival order bonus: ").
+                    append(scoreBoard.getArrivalOrderBonus()).append(NEWLINE);
+            builder.append(TAB).append("Lost components: ").
+                    append(scoreBoard.getLostComponents()).append(NEWLINE);
+            if (scoreBoard.isWonCutestShip()) {
+                builder.append(TAB).append("Won the cutest ship prize: ").append(TROPHY).append(NEWLINE);
+            }
+        }
+        builder.append(RESET);
+        return builder.toString();
+    }
+
+    /**
      * Creates a visual representation (in text form) of the starting {@link it.polimi.ingsw.model.Board.FlightBoard},
      * without representing the player rockets.
      * In case the <code>isTrialGame</code> argument is true, the starting {@link it.polimi.ingsw.model.Board.FlightBoard}
@@ -1246,104 +1482,6 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the uncovered {@link ShipComponent}s, if there are any present.
-     * The tiles are draw in rows of maximum 5 at a time.
-     *
-     * @param attributes not used
-     * @return a singular String, representing the desired <code>ShipComponent</code>s
-     * @author Daniele Panza
-     */
-    String printUncoveredTiles(String attributes) {
-        if (LocalModel.getInstance().getGame() != null) {
-            StringBuilder[] output = new StringBuilder[5];
-            StringBuilder finalOutput = new StringBuilder();
-
-            try {
-                ArrayList<ShipComponent> uncoveredTiles = LocalModel.getInstance().getGame().getComponentPool().getUncoveredTiles();
-                if (uncoveredTiles.isEmpty()) {
-                    return "There are no uncovered tiles";
-                } else {
-                    int numOfTiles = uncoveredTiles.size();
-                    int currentTile = 0;
-                    int tileSize = 23; //larghezza di una singola tile, come pensata e disegnata dal metodo printComponent()
-
-                    while (currentTile < numOfTiles) {
-                        if ((numOfTiles - currentTile) > 5) {
-                            //stampo le prime 5 tile in una sola box
-                            for (int i = 0; i < 5; i++) {
-                                StringBuilder tmpOutput = new StringBuilder();
-                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
-                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
-
-                                for (int j = 0; j < tileSize; j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(NEWLINE);
-
-                                int numberLength = getIntLength(id);
-                                int totalSpace = tileSize - numberLength;
-
-                                for (int j = 0; j < totalSpace / 2; j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(id);
-                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(NEWLINE);
-
-                                output[i] = tmpOutput;
-                                currentTile++;
-                            }
-
-                        } else {
-                            //stampo tutte le tile riimanenti. Prima però devo svuotare l'array
-                            for (int i = 0; i < 5; i++) {
-                                output[i] = null;
-                            }
-
-                            int numOfRemainingTiles = numOfTiles - currentTile;
-                            for (int i = 0; i < numOfRemainingTiles; i++) {
-                                StringBuilder tmpOutput = new StringBuilder();
-                                tmpOutput.append(printComponent(uncoveredTiles.get(currentTile)));
-                                int id = Integer.parseInt(uncoveredTiles.get(currentTile).getId());
-
-                                for (int j = 0; j < tileSize; j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(NEWLINE);
-
-                                int numberLength = getIntLength(id);
-                                int totalSpace = tileSize - numberLength;
-
-                                for (int j = 0; j < totalSpace / 2; j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(id);
-                                for (int j = 0; j < totalSpace - (totalSpace / 2); j++) {
-                                    tmpOutput.append(SPACE);
-                                }
-                                tmpOutput.append(NEWLINE);
-
-                                output[i] = tmpOutput;
-                                currentTile++;
-                            }
-
-                        }
-                        finalOutput.append(BoxPrinter.printSingleBigBox(output));
-                        finalOutput.append(NEWLINE + NEWLINE);
-                    }
-
-                    return finalOutput.toString();
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new RuntimeException("Error in printing uncovered tiles");
-            }
-        } else return drawErrorMessage("Can't execute this, game didn't start yet");
-    }
-
-    /**
      * Creates a visual representation (in text form) of the {@link ShipComponent}s booked by the specified {@link Player}, if there are any,
      * or the <code>Player</code>'s <code>ShipComponent</code>s that have been destroyed.
      * The tiles are draw in rows of maximum 5 at a time.
@@ -1455,63 +1593,6 @@ public class DrawTUI {
     }
 
     /**
-     * Creates a visual representation (in text form) of the back of the first {@link Card} of the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game},
-     * and a line of info about the number of <code>Card</code>s present in the <code>Deck</code>.
-     *
-     * @param attributes not used
-     * @return a singular String, representing the desired <code>Card</code>'s back
-     * @author Daniele Panza
-     */
-    String printDeckTop(String attributes) {
-        try {
-            Deck deckToBeShown = LocalModel.getInstance().getGame().getFlightBoard().getGameDeck();
-            Card topCard;
-            StringBuilder output = new StringBuilder();
-
-            if (deckToBeShown.getCards() != null && !deckToBeShown.getCards().isEmpty()) {
-                topCard = deckToBeShown.getCards().getFirst();
-            } else {
-                throw new RuntimeException("The deck is empty");
-            }
-
-            switch (topCard.getLevel()) {
-                case ONE:
-                    output.append(
-                            " _______________ " + NEWLINE +
-                                    "/               \\" + NEWLINE +
-                                    "|     _____     |" + NEWLINE +
-                                    "|      | |      |" + NEWLINE +
-                                    "|      | |      |" + NEWLINE +
-                                    "|     _|_|_     |" + NEWLINE +
-                                    "|               |" + NEWLINE +
-                                    "\\_______________/" + NEWLINE);
-                    break;
-                case TWO:
-                    output.append(
-                            " _______________ " + NEWLINE +
-                                    "/               \\" + NEWLINE +
-                                    "|  _____ _____  |" + NEWLINE +
-                                    "|   | |   | |   |" + NEWLINE +
-                                    "|   | |   | |   |" + NEWLINE +
-                                    "|  _|_|_ _|_|_  |" + NEWLINE +
-                                    "|               |" + NEWLINE +
-                                    "\\_______________/" + NEWLINE);
-                    break;
-                default:
-                    throw new RuntimeException("Unexpected card level");
-            }
-
-            output.append("Cards in the deck: ");
-            output.append(printDeckInfo());
-
-            return output.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing deckTop");
-        }
-    }
-
-    /**
      * Calculates the number of remaining {@link Card}s in the {@link Deck} of the current {@link it.polimi.ingsw.model.Game.Game} and returns this info,
      * alongside the number of total cards available in the <code>Deck</code>.
      *
@@ -1537,38 +1618,6 @@ public class DrawTUI {
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing deckInfo");
-        }
-    }
-
-    /**
-     * Creates a visual representation (in text form) of the faces of the {@link it.polimi.ingsw.model.Game.Game}'s {@link Dice}s.
-     *
-     * @param attributes not used
-     * @return a singular String, representing the face of the two <code>Dice</code>s
-     * @author Daniele Panza
-     */
-    String printDices(String attributes) {
-        try {
-            Dice dice = LocalModel.getInstance().getGame().getFlightBoard().getDice();
-            ConcreteDice firstDice = dice.getFirstDice();
-            ConcreteDice secondDice = dice.getSecondDice();
-            StringBuilder output = new StringBuilder();
-            ArrayList<ArrayList<String>> dices = new ArrayList<>();
-
-            dices.add(transformStringToArray(printSingleDice(firstDice.getValue())));
-            dices.add(transformStringToArray(printSingleDice(secondDice.getValue())));
-
-            for (int i = 0; i < dices.getFirst().size(); i++) {
-                for (int j = 0; j < dices.size(); j++) {
-                    output.append(dices.get(j).get(i)).append(SPACE + SPACE);
-                }
-                output.append(NEWLINE);
-            }
-
-            return output.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing dices");
         }
     }
 
@@ -1637,7 +1686,7 @@ public class DrawTUI {
         try {
             StringBuilder output = new StringBuilder();
 
-            if(LocalModel.getInstance().getGame().getIsTrial()) {
+            if (LocalModel.getInstance().getGame().getIsTrial()) {
                 return "";
             }
 
@@ -1654,37 +1703,6 @@ public class DrawTUI {
         } catch (Exception e) {
             e.printStackTrace();
             throw new RuntimeException("Error in printing timer info");
-        }
-    }
-
-    /**
-     * Creates a visual representation (in text form) of the ship of a specific {@link Player}.
-     * If the <code>attributes</code> argument is empty or null, it displays the ship of the <code>Player</code> who called this method.
-     *
-     * @param attributes the nickname of the <code>Player</code> whose ship needs to be represented.
-     * @return a singular <code>String</code>, representing the entire ship desired
-     * @author Daniele Panza
-     */
-    String printShip(String attributes) {
-        try {
-            ArrayList<Player> playerList = LocalModel.getInstance().getGame().getActivePlayerList();
-            String playerName;
-
-            if (attributes == null || attributes.isEmpty()) {
-                playerName = TUIClientController.getInstance().getNickname();
-            } else {
-                playerName = attributes;
-            }
-
-            for (Player player : playerList) {
-                if (player.getNickname().equals(playerName)) {
-                    return printShipGrid(player.getShip().getShipGrid());
-                }
-            }
-            return drawErrorMessage("Player not found when looking for player ship");
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Error in printing ship");
         }
     }
 
@@ -1905,25 +1923,6 @@ public class DrawTUI {
         finalOutput.append(SLASH).append(NEWLINE);
 
         return finalOutput.toString();
-    }
-
-    /**
-     * Creates a visual representation (in text form) of the {@link Card} currently being played.
-     *
-     * @param attributes part of the interface
-     * @return a singular String, representing the <code>Card</code> currently being played
-     * @author Daniele Panza
-     */
-    String printCurrentCard(String attributes) {
-        if (LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard() != null) {
-            try {
-                Card cardToBePrinted = LocalModel.getInstance().getGame().getGameContextBean().getCurrentCard();
-                return printSpecificCard(cardToBePrinted);
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new RuntimeException("Error in printing current card");
-            }
-        } else return drawErrorMessage("There are no cards currently being played");
     }
 
     /**

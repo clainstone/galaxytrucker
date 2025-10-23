@@ -1,8 +1,8 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
 import it.polimi.ingsw.client.gui.panes.component.CabinView;
-import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.Crew.CrewMember;
+import it.polimi.ingsw.model.Player.RocketColor;
 import it.polimi.ingsw.model.components.Cabin;
 import it.polimi.ingsw.model.components.ShipComponent;
 import javafx.beans.property.*;
@@ -15,10 +15,12 @@ public class CabinViewModel extends ShipComponentViewModel {
     private final ListProperty<CrewMember> crewMembers = new SimpleListProperty<>(FXCollections.observableArrayList());
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CabinViewModel(String imagePath, String id) {
-        super(imagePath,id);
+        super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public BooleanProperty isStarterProperty() {
         return isStarter;
     }
@@ -31,6 +33,7 @@ public class CabinViewModel extends ShipComponentViewModel {
         return crewMembers;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         super.updateFromModel(model);
@@ -46,7 +49,7 @@ public class CabinViewModel extends ShipComponentViewModel {
     }
 
     @Override
-    public CabinView getView(){
+    public CabinView getView() {
         return new CabinView(this);
     }
 }

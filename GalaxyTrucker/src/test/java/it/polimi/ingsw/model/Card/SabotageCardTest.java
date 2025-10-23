@@ -3,13 +3,14 @@ package it.polimi.ingsw.model.Card;
 import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
-import it.polimi.ingsw.dto.dto.Card.SabotageCardDTO;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
+import it.polimi.ingsw.dto.dto.Card.SabotageCardDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 /**
  * @author Giosia Pacilli
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.*;
 public class SabotageCardTest {
     SabotageCard sabotageCard;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         sabotageCard = new SabotageCard();

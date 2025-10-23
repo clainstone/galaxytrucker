@@ -1,7 +1,6 @@
 package it.polimi.ingsw.controller.visitor;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import it.polimi.ingsw.controller.turnHandler.AbandonedShipTurnHandler;
 import it.polimi.ingsw.dto.dto.Card.PenaltyDTO;
 import it.polimi.ingsw.model.Card.*;
 import it.polimi.ingsw.model.DtoStateConvertible;
@@ -42,55 +41,12 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
     private ArrayList<Meteor> meteorList;
     private ArrayList<Goods> goodsList;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public AttributeExtractorVisitor() {
 
     }
 
-    @Override
-    public AttributeExtractorVisitor clone() {
-        try {
-            toDTO();
-
-            AttributeExtractorVisitor clone = (AttributeExtractorVisitor) super.clone();
-            clone.name = this.name;
-            clone.level = this.level;
-            clone.trialRunCard = this.trialRunCard;
-            clone.uniqueID = this.uniqueID;
-            clone.lostDays = this.lostDays;
-            clone.gainedCredits = this.gainedCredits;
-            clone.lostCrewMembers = this.lostCrewMembers;
-            clone.requiredCannonStrength = this.requiredCannonStrength;
-            clone.requiredCrewMembers = this.requiredCrewMembers;
-            clone.lostGoods = this.lostGoods;
-            if (planetList != null) clone.planetList = new ArrayList<>(this.planetList);
-            if (criterionList != null) clone.criterionList = new ArrayList<>(this.criterionList);
-            if (this.penaltyListDTO != null)
-                clone.penaltyListDTO = this.penaltyListDTO.stream().map(PenaltyDTO::clone).collect(Collectors.toCollection(ArrayList::new));
-            if (shotsList != null) clone.shotsList = new ArrayList<>(this.shotsList);
-            if (meteorList != null) clone.meteorList = new ArrayList<>(this.meteorList);
-            if (goodsList != null) clone.goodsList = new ArrayList<>(this.goodsList);
-            return clone;
-
-        } catch (CloneNotSupportedException e) {
-            throw new RuntimeException(e);
-        }
-
-    }
-
-    @Override
-    public void toDTO() {
-        if (penaltyList != null) {
-            penaltyListDTO = penaltyList.stream().map(Penalty::getDTO).collect(Collectors.toCollection(ArrayList::new));
-        }
-    }
-
-    @Override
-    public void toEntity() {
-        if (penaltyListDTO != null) {
-            penaltyList = penaltyListDTO.stream().map(PenaltyDTO::getEntity).collect(Collectors.toCollection(ArrayList::new));
-        }
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * this visit method extract the attributes printed on the card.
      *
@@ -256,13 +212,10 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     }
 
-    //altri visit
-
-    //-------------
-
-
+/*================================GETTERS AREA==================================*/
     /**
      * Gets the name of the card visited.
+     *
      * @return the name of the card.
      */
     public String getName() {
@@ -271,6 +224,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the level of the card visited.
+     *
      * @return the card level.
      */
     public CardLevel getLevel() {
@@ -279,14 +233,20 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Checks if the visited card is a trial run card.
+     *
      * @return {@code true} if the card is a trial run card, {@code false} otherwise.
      */
     public boolean isTrialRunCard() {
         return trialRunCard;
     }
 
+    //altri visit
+
+    //-------------
+
     /**
      * Gets the unique identifier of the card visited.
+     *
      * @return the unique ID of the card.
      */
     public String getUniqueID() {
@@ -295,6 +255,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the number of days lost as an effect of the card.
+     *
      * @return the number of lost days.
      */
     public int getLostDays() {
@@ -303,6 +264,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the list of planets associated with the card (PlanetCard).
+     *
      * @return an ArrayList of Planet objects, or null if not applicable.
      */
     public ArrayList<Planet> getPlanetList() {
@@ -311,6 +273,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the list of criteria associated with the card (CombatZoneCard).
+     *
      * @return an ArrayList of Criterion objects, or null if not applicable.
      */
     public ArrayList<Criterion> getCriterionList() {
@@ -320,6 +283,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
     /**
      * Gets the list of penalties associated with the card (CombatZoneCard).
      * This is the entity representation.
+     *
      * @return an ArrayList of Penalty objects, or null if not applicable.
      */
     public ArrayList<Penalty> getPenaltyList() {
@@ -328,6 +292,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the list of meteors associated with the card (MeteorCard).
+     *
      * @return an ArrayList of Meteor objects, or null if not applicable.
      */
     public ArrayList<Meteor> getMeteorList() {
@@ -336,6 +301,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the number of crew members lost as an effect of the card.
+     *
      * @return the number of lost crew members.
      */
     public int getLostCrewMembers() {
@@ -344,6 +310,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the number of credits gained as an effect of the card.
+     *
      * @return the number of gained credits.
      */
     public int getGainedCredits() {
@@ -352,6 +319,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the list of goods associated with the card.
+     *
      * @return an ArrayList of Goods objects, or null if not applicable.
      */
     public ArrayList<Goods> getGoodsList() {
@@ -360,6 +328,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the number of required crew members for an action on the card.
+     *
      * @return the number of required crew members.
      */
     public int getRequiredCrewMembers() {
@@ -368,6 +337,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the required cannon strength for an action on the card.
+     *
      * @return the required cannon strength.
      */
     public int getRequiredCannonStrength() {
@@ -376,6 +346,7 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the number of goods lost as an effect of the card.
+     *
      * @return the number of lost goods.
      */
     public int getLostGoods() {
@@ -384,10 +355,57 @@ public class AttributeExtractorVisitor implements Serializable, DtoTransformingC
 
     /**
      * Gets the list of cannon fire shots associated with the card .
+     *
      * @return an ArrayList of CannonFire objects, or null if not applicable.
      */
     public ArrayList<CannonFire> getShotsList() {
         return shotsList;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public AttributeExtractorVisitor clone() {
+        try {
+            toDTO();
+
+            AttributeExtractorVisitor clone = (AttributeExtractorVisitor) super.clone();
+            clone.name = this.name;
+            clone.level = this.level;
+            clone.trialRunCard = this.trialRunCard;
+            clone.uniqueID = this.uniqueID;
+            clone.lostDays = this.lostDays;
+            clone.gainedCredits = this.gainedCredits;
+            clone.lostCrewMembers = this.lostCrewMembers;
+            clone.requiredCannonStrength = this.requiredCannonStrength;
+            clone.requiredCrewMembers = this.requiredCrewMembers;
+            clone.lostGoods = this.lostGoods;
+            if (planetList != null) clone.planetList = new ArrayList<>(this.planetList);
+            if (criterionList != null) clone.criterionList = new ArrayList<>(this.criterionList);
+            if (this.penaltyListDTO != null)
+                clone.penaltyListDTO = this.penaltyListDTO.stream().map(PenaltyDTO::clone).collect(Collectors.toCollection(ArrayList::new));
+            if (shotsList != null) clone.shotsList = new ArrayList<>(this.shotsList);
+            if (meteorList != null) clone.meteorList = new ArrayList<>(this.meteorList);
+            if (goodsList != null) clone.goodsList = new ArrayList<>(this.goodsList);
+            return clone;
+
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public void toDTO() {
+        if (penaltyList != null) {
+            penaltyListDTO = penaltyList.stream().map(Penalty::getDTO).collect(Collectors.toCollection(ArrayList::new));
+        }
+    }
+
+    @Override
+    public void toEntity() {
+        if (penaltyListDTO != null) {
+            penaltyList = penaltyListDTO.stream().map(PenaltyDTO::getEntity).collect(Collectors.toCollection(ArrayList::new));
+        }
     }
 
 }

@@ -22,6 +22,7 @@ public class CardView extends Pane {
 
     private Consumer<Event> onClickCallback;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CardView(CardViewModel model) {
         this.model = model;
 
@@ -53,7 +54,7 @@ public class CardView extends Pane {
         backView.setClip(backClip);
 
         this.setOnMouseClicked(e -> {
-            if(onClickCallback!=null){
+            if (onClickCallback != null) {
                 onClickCallback.accept(e);
             }
         });
@@ -66,25 +67,27 @@ public class CardView extends Pane {
         });
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void showOtherSide() {
         isFrontShown.set(!isFrontShown.get());
     }
 
-    public void showFront(){
+    public void showFront() {
         isFrontShown.set(true);
     }
 
-    public static CardView createCardView(String id){
+    public static CardView createCardView(String id) {
         CardView cardView = new CardView(FlightBoardViewModel.getInstance().getViewModel(id));
         cardView.showFront();
         return cardView;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object obj){
-        if(obj == null) return false;
-        if(obj == this) return true;
-        if(obj.getClass() != CardView.class) return false;
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+        if (obj == this) return true;
+        if (obj.getClass() != CardView.class) return false;
         CardView other = (CardView) obj;
         return this.model.equals(other.model);
     }

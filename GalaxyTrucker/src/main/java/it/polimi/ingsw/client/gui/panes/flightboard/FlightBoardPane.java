@@ -17,7 +17,6 @@ import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightRouteViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.game.GameViewModel;
-import it.polimi.ingsw.model.Card.Direction;
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.ScaleTransition;
@@ -73,6 +72,7 @@ public class FlightBoardPane extends StackPane implements Disposable {
     private ChangeListener<Boolean> toBeRemovedStartButtonCallback;
     private ChangeListener<Boolean> diceUpdated;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public FlightBoardPane() {
         this.minWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
         this.maxWidthProperty().bind(StageManager.getInstance().sceneWidthProperty());
@@ -90,6 +90,62 @@ public class FlightBoardPane extends StackPane implements Disposable {
         createTimerPositionPanes();
         createGameLogPane();
         this.getChildren().add(masterPane);
+    }
+
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void activateRocketPositionSelection() {
+        flightRoutePane.activateRocketPositionSelection();
+    }
+
+    public void resetRocketPositionSelection() {
+        flightRoutePane.resetRocketPositionSelection();
+    }
+
+    public void hideSmallDecks() {
+        if (!GameViewModel.getInstance().isTrialProperty().get()) {
+            firstDeckView.setVisible(false);
+            secondDeckView.setVisible(false);
+            thirdDeckView.setVisible(false);
+            fourthDeckView.setVisible(false);
+
+            firstDeckView.setMouseTransparent(true);
+            secondDeckView.setMouseTransparent(true);
+            thirdDeckView.setMouseTransparent(true);
+            fourthDeckView.setMouseTransparent(true);
+        }
+    }
+
+    public void triggerTimer() {
+        if (timerCounter != null) {
+            startTimer();
+        } else createAndStartTimer();
+    }
+
+    public void createAndStartTimer() {
+        timerCounter = new TimerCounter();
+        timerCounter.minWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
+        timerCounter.maxWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
+        timerCounter.minHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
+        timerCounter.maxHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
+        flightRouteOverlay.getChildren().add(timerCounter);
+        timerCounter.start();
+        System.out.println("Timer started");
+    }
+
+/*================================GETTERS AREA==================================*/
+    private TranslateTransition getTranslateTransition() {
+        TranslateTransition translateTransition = new TranslateTransition(new Duration(500), startButton);
+        translateTransition.setFromX(startButton.getTranslateX());
+        translateTransition.setToX(StageManager.getInstance().getSceneWidth());
+        translateTransition.setOnFinished(event -> {
+            flightRouteOverlay.getChildren().remove(startButton);
+            startButton.toBeRemovedProperty().removeListener(toBeRemovedStartButtonCallback);
+        });
+        return translateTransition;
+    }
+
+    public StageNames getStageName() {
+        return StageNames.FLIGHT_BOARD_STAGE;
     }
 
     private void setupWallpaper() {
@@ -189,7 +245,6 @@ public class FlightBoardPane extends StackPane implements Disposable {
         gameDeckPane.setVisible(true);
         flightRouteOverlay.getChildren().add(gameDeckPane);
     }
-
 
     private void createSmallDecks() {
         if (!GameViewModel.getInstance().isTrialProperty().get()) {
@@ -329,7 +384,6 @@ public class FlightBoardPane extends StackPane implements Disposable {
         masterPane.getChildren().add(playerInfoBox);
     }
 
-
     private void createExitButton() {
         redSquaredExitButton = new RedSquaredExitButton();
 
@@ -377,17 +431,6 @@ public class FlightBoardPane extends StackPane implements Disposable {
         flightRouteOverlay.getChildren().add(startButton);
     }
 
-    private TranslateTransition getTranslateTransition() {
-        TranslateTransition translateTransition = new TranslateTransition(new Duration(500), startButton);
-        translateTransition.setFromX(startButton.getTranslateX());
-        translateTransition.setToX(StageManager.getInstance().getSceneWidth());
-        translateTransition.setOnFinished(event -> {
-            flightRouteOverlay.getChildren().remove(startButton);
-            startButton.toBeRemovedProperty().removeListener(toBeRemovedStartButtonCallback);
-        });
-        return translateTransition;
-    }
-
     private void createTimerPositionPanes() {
         if (!GameViewModel.getInstance().isTrialProperty().get()) {
             timerPositionPanes = new TimerPositionPanes();
@@ -415,6 +458,13 @@ public class FlightBoardPane extends StackPane implements Disposable {
         masterPane.getChildren().add(gameLogPane);
     }
 
+    private void startTimer() {
+        timerCounter.stop();
+        timerCounter.reset();
+        timerCounter.start();
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void dispose() {
         flightRoutePane.dispose();
@@ -425,55 +475,5 @@ public class FlightBoardPane extends StackPane implements Disposable {
         gameLogPane.dispose();
         DiceViewModel.getInstance().updatedProperty().removeListener(diceUpdated);
 
-    }
-
-    public StageNames getStageName() {
-        return StageNames.FLIGHT_BOARD_STAGE;
-    }
-
-    public void activateRocketPositionSelection() {
-        flightRoutePane.activateRocketPositionSelection();
-    }
-
-    public void resetRocketPositionSelection() {
-        flightRoutePane.resetRocketPositionSelection();
-    }
-
-    public void hideSmallDecks(){
-        if(!GameViewModel.getInstance().isTrialProperty().get()) {
-            firstDeckView.setVisible(false);
-            secondDeckView.setVisible(false);
-            thirdDeckView.setVisible(false);
-            fourthDeckView.setVisible(false);
-
-            firstDeckView.setMouseTransparent(true);
-            secondDeckView.setMouseTransparent(true);
-            thirdDeckView.setMouseTransparent(true);
-            fourthDeckView.setMouseTransparent(true);
-        }
-    }
-
-    public void triggerTimer(){
-        if(timerCounter!=null) {
-            startTimer();
-        }
-        else createAndStartTimer();
-    }
-
-    public void createAndStartTimer(){
-        timerCounter = new TimerCounter();
-        timerCounter.minWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
-        timerCounter.maxWidthProperty().bind(flightRouteOverlay.widthProperty().divide(10));
-        timerCounter.minHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
-        timerCounter.maxHeightProperty().bind(flightRouteOverlay.heightProperty().divide(10));
-        flightRouteOverlay.getChildren().add(timerCounter);
-        timerCounter.start();
-        System.out.println("Timer started");
-    }
-
-    private void startTimer(){
-        timerCounter.stop();
-        timerCounter.reset();
-        timerCounter.start();
     }
 }

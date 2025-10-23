@@ -12,10 +12,12 @@ public class CannonViewModel extends ShipComponentViewModel {
     private final BooleanProperty isActive = new SimpleBooleanProperty();
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CannonViewModel(String imagePath, String id) {
-        super(imagePath,id);
+        super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public BooleanProperty isDoubleProperty() {
         return isDouble;
     }
@@ -24,6 +26,7 @@ public class CannonViewModel extends ShipComponentViewModel {
         return isActive;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         super.updateFromModel(model);
@@ -33,7 +36,7 @@ public class CannonViewModel extends ShipComponentViewModel {
     }
 
     @Override
-    public CannonView getView(){
+    public CannonView getView() {
         return new CannonView(this);
     }
 

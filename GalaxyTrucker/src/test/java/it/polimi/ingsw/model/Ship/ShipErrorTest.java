@@ -1,14 +1,14 @@
 package it.polimi.ingsw.model.Ship;
 
 import it.polimi.ingsw.model.components.Coordinates;
-
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class ShipErrorTest {
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @Test
     public void testGetCoordinates() {
         Coordinates coordinates = new Coordinates(2, 3);

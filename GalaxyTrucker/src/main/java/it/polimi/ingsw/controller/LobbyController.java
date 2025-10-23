@@ -3,10 +3,10 @@ package it.polimi.ingsw.controller;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.lobby.Lobby;
 import it.polimi.ingsw.messages.InputCommand;
 import it.polimi.ingsw.network.Server;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -29,38 +29,49 @@ public class LobbyController implements Controller {
     private final Server server;
     private final CopyOnWriteArrayList<Lobby> lobbies;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public LobbyController(Server server) {
         this.server = server;
         lobbies = new CopyOnWriteArrayList<>();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
-     * Handles the incoming messages and processes them based on the command type.
+     * Sends a lobby update to the server with the provided message.
      *
-     * @param message the incoming {@code InputCommand} containing the command to process
+     * @param messageBean the message containing the details of the lobby update to be sent
      */
-    @Override
-    public void acceptMessage(InputCommand message) throws IOException {
-        CommandName command = message.getCommand();
-        if (command.equals(CommandName.CONN)) {
-            addPlayerToLobbyOrCreateANewOne(message);
-            logger.debug("Player " + message.getSender() + " is joining a lobby");
-        } else if (command.equals(CommandName.CHOOSE)) {
-            chooseNumOfPlayers(message);
-            logger.debug("Player " + message.getSender() + " is choosing number of players");
-        } else if (command.equals(CommandName.DIS)) {
-            disconnect(message);
-            logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
-        } else {
+    public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
+        String receiver = messageBean.getReceiver();
+        server.sendToSinglePlayer(receiver, messageBean);
+    }
 
-            //This command can't be executed in the lobby controller
-            MessageBean messageBean = new MessageBean(message.getSender());
-            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
-            messageBean.setMessageId(message.getMessageId());
-            messageBean.setPrompt("Invalid command");
-            messageBean.setReceiver(message.getSender());
-            sendLobbyUpdate(messageBean);
-        }
+    /**
+     * Removes the specified lobby from the list of active lobbies.
+     *
+     * @param lobby the lobby to be removed
+     */
+    public void removeLobby(Lobby lobby) {
+        lobbies.remove(lobby);
+    }
+
+    /**
+     * Starts the game by performing the necessary operations to transition lobby's players
+     * into the game state.
+     * The method : interacts with the Server controller to initiate the game using the current player list and game type.
+     */
+    public void startGame(ArrayList<String> players, Boolean gameType) throws JsonProcessingException {
+        server.startGame(players, gameType);
+    }
+
+    /**
+     * Removes all occurrences of the specified player from the Server.
+     * Delegates the removal operation to the server.
+     *
+     * @param player the name of the player whose occurrences are to be removed
+     */
+    public void removePlayerOccurences(String player) {
+        server.removePlayerOccurences(player);
     }
 
     /**
@@ -98,7 +109,7 @@ public class LobbyController implements Controller {
                             //Wait 500ms.
                             try {
                                 Thread.sleep(500);
-                            }catch (InterruptedException e){
+                            } catch (InterruptedException e) {
                                 throw new RuntimeException();
                             }
                             server.executeCommand(command);
@@ -154,45 +165,6 @@ public class LobbyController implements Controller {
     }
 
     /**
-     * Sends a lobby update to the server with the provided message.
-     *
-     * @param messageBean the message containing the details of the lobby update to be sent
-     */
-    public void sendLobbyUpdate(MessageBean messageBean) throws IOException {
-        String receiver = messageBean.getReceiver();
-        server.sendToSinglePlayer(receiver,messageBean);
-    }
-
-    /**
-     * Removes the specified lobby from the list of active lobbies.
-     *
-     * @param lobby the lobby to be removed
-     */
-    public void removeLobby(Lobby lobby) {
-        lobbies.remove(lobby);
-    }
-
-    /**
-     * Starts the game by performing the necessary operations to transition lobby's players
-     * into the game state.
-     * The method : interacts with the Server controller to initiate the game using the current player list and game type.
-     */
-    public void startGame(ArrayList<String> players, Boolean gameType) throws JsonProcessingException {
-        server.startGame(players, gameType);
-    }
-
-    /**
-     * Removes all occurrences of the specified player from the Server.
-     * Delegates the removal operation to the server.
-     *
-     * @param player the name of the player whose occurrences are to be removed
-     */
-    public void removePlayerOccurences(String player) {
-        server.removePlayerOccurences(player);
-    }
-
-
-    /**
      * Creates a new lobby and adds it to the list of active lobbies.
      *
      * @param command the command to be passed to the lobby in order to be created
@@ -201,6 +173,36 @@ public class LobbyController implements Controller {
     private void createNewLobby(InputCommand command) throws IOException {
         Lobby newLobby = new Lobby(this, command);
         lobbies.add(newLobby);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * Handles the incoming messages and processes them based on the command type.
+     *
+     * @param message the incoming {@code InputCommand} containing the command to process
+     */
+    @Override
+    public void acceptMessage(InputCommand message) throws IOException {
+        CommandName command = message.getCommand();
+        if (command.equals(CommandName.CONN)) {
+            addPlayerToLobbyOrCreateANewOne(message);
+            logger.debug("Player " + message.getSender() + " is joining a lobby");
+        } else if (command.equals(CommandName.CHOOSE)) {
+            chooseNumOfPlayers(message);
+            logger.debug("Player " + message.getSender() + " is choosing number of players");
+        } else if (command.equals(CommandName.DIS)) {
+            disconnect(message);
+            logger.debug("Player " + message.getSender() + " is disconnecting from a lobby");
+        } else {
+
+            //This command can't be executed in the lobby controller
+            MessageBean messageBean = new MessageBean(message.getSender());
+            messageBean.setStatusCode(StatusCode.BAD_REQUEST);
+            messageBean.setMessageId(message.getMessageId());
+            messageBean.setPrompt("Invalid command");
+            messageBean.setReceiver(message.getSender());
+            sendLobbyUpdate(messageBean);
+        }
     }
 
 }

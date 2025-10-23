@@ -2,7 +2,6 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.client.LocalModel;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -17,57 +16,57 @@ public class PositionsLoader {
     private final HashMap<Integer, RocketPositionPanePosition> positionsTrial;
 
 
-    private PositionsLoader(){
+/*================================CONSTRUCTORS AREA==================================*/
+    private PositionsLoader() {
         positionsLevelTwo = new HashMap<>();
         positionsTrial = new HashMap<>();
         loadPositions();
     }
 
-    public static PositionsLoader getInstance(){
-        if(instance == null)
+/*================================GETTERS AREA==================================*/
+    public static PositionsLoader getInstance() {
+        if (instance == null)
             instance = new PositionsLoader();
         return instance;
     }
 
-    private void loadPositions(){
+    public HashMap<Integer, RocketPositionPanePosition> getPositionsLevelTwo() {
+        return positionsLevelTwo;
+    }
+
+    public HashMap<Integer, RocketPositionPanePosition> getPositionsTrial() {
+        return positionsTrial;
+    }
+
+    private void loadPositions() {
         ArrayList<RocketPositionPanePosition> tmp = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
-        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanesleveltwo.json"));
-            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
-        ){
+        try (InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanesleveltwo.json"));
+             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
+        ) {
             tmp.addAll(mapper.readValue(reader, new TypeReference<ArrayList<RocketPositionPanePosition>>() {
             }));
-            for(RocketPositionPanePosition position : tmp){
+            for (RocketPositionPanePosition position : tmp) {
                 positionsLevelTwo.put(position.getOrdinal(), position);
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
         mapper = new ObjectMapper();
         tmp = new ArrayList<>();
-        try(InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanestrial.json"));
-            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
-        ){
+        try (InputStream inputStream = Objects.requireNonNull(getClass().getResourceAsStream("/layout/rocketpositionpanestrial.json"));
+             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))
+        ) {
             tmp.addAll(mapper.readValue(reader, new TypeReference<ArrayList<RocketPositionPanePosition>>() {
             }));
-            for(RocketPositionPanePosition position : tmp){
+            for (RocketPositionPanePosition position : tmp) {
                 positionsTrial.put(position.getOrdinal(), position);
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
 
-    }
-
-
-    public HashMap<Integer, RocketPositionPanePosition> getPositionsLevelTwo(){
-        return positionsLevelTwo;
-    }
-    public HashMap<Integer, RocketPositionPanePosition> getPositionsTrial(){
-        return positionsTrial;
     }
 
 

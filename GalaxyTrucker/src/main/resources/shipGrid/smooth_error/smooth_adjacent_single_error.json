@@ -1,55 +1,145 @@
 [
-  [null, null, null, null, null],
-  [null, null,
-    {
-      "name": "STRUCTURAL_MODULE", "id": "S3", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
-    },
-    null, null
+  [
+    null,
+    null,
+    null,
+    null,
+    null
   ],
-  [null,
+  [
+    null,
+    null,
     {
-      "name": "STRUCTURAL_MODULE", "id": "S4", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "name": "STRUCTURAL_MODULE",
+      "id": "S3",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
+    },
+    null,
+    null
+  ],
+  [
+    null,
+    {
+      "name": "STRUCTURAL_MODULE",
+      "id": "S4",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     {
-      "name": "STRUCTURAL_MODULE", "id": "S1", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SMOOTH"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "name": "STRUCTURAL_MODULE",
+      "id": "S1",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     {
-      "name": "STRUCTURAL_MODULE", "id": "S5", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "name": "STRUCTURAL_MODULE",
+      "id": "S5",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     null
   ],
-  [null, null,
+  [
+    null,
+    null,
     {
-      "name": "STRUCTURAL_MODULE", "id": "S2", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "name": "STRUCTURAL_MODULE",
+      "id": "S2",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     {
-      "name": "STRUCTURAL_MODULE", "id": "S6", "loadType": "NONE", "isSoldered": false, "canBePutBack": true,
-      "north": {"type": "SINGLE_CONNECTOR"},
-      "south": {"type": "SINGLE_CONNECTOR"},
-      "east": {"type": "SINGLE_CONNECTOR"},
-      "west": {"type": "SINGLE_CONNECTOR"}
+      "name": "STRUCTURAL_MODULE",
+      "id": "S6",
+      "loadType": "NONE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "south": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "east": {
+        "type": "SINGLE_CONNECTOR"
+      },
+      "west": {
+        "type": "SINGLE_CONNECTOR"
+      }
     },
     null
   ],
-  [null, null, null, null, null]
+  [
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
 ]

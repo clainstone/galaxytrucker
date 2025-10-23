@@ -8,6 +8,7 @@ package it.polimi.ingsw.client;
  */
 @java.lang.FunctionalInterface
 public interface DrawCommand {
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Executes the specified command using the provided attributes for drawing or rendering
      * purposes within the application's client layer. The behavior of the method depends on
@@ -17,8 +18,8 @@ public interface DrawCommand {
      *                   the command. This NOT INCLUDE the command name that is removed from the
      *                   string before this call.
      * @return A String representing the result or status of the command execution. The exact
-     *         content and purpose of the return value depend on the specific implementation
-     *         and context of the drawing action.
+     * content and purpose of the return value depend on the specific implementation
+     * and context of the drawing action.
      */
     public String execute(String attributes);
 }

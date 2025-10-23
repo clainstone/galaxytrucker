@@ -30,6 +30,7 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
     private ArrayList<Goods> goods;
     private int capacity;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Default constructor
      */
@@ -38,10 +39,11 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
 
     /**
      * class constructor
-     * @param north North side of the component
-     * @param south South side of the component
-     * @param east East side of the component
-     * @param west  West side of the component
+     *
+     * @param north    North side of the component
+     * @param south    South side of the component
+     * @param east     East side of the component
+     * @param west     West side of the component
      * @param capacity capacity of the cargo to hold goods
      */
     public CargoBay(Side north, Side south, Side east, Side west, CargoHoldType type, int capacity) {
@@ -52,79 +54,15 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         this.setLoadType(LoadType.GOODS);
     }
 
-
-    @Override
-    public CargoBay clone() {
-        CargoBay clone = (CargoBay) super.clone();
-        clone.type = this.type;
-        if (this.goods != null) clone.goods = new ArrayList<>(this.goods);
-        clone.capacity = this.capacity;
-        return clone;
-    }
-
-    /**
-     * Retrieves the maximum capacity of this cargo bay.
-     *
-     * @return the capacity of the cargo bay as an integer
-     */
-    public int getCapacity() {
-        return this.capacity;
-    }
-
-    /**
-     * setter of the cargo's capacity
-     * @param capacity
-     */
-    public void setCapacity(Integer capacity) {
-        this.capacity = capacity;
-    }
-
-    @JsonIgnore
-    public boolean isEmpty() {
-        if (this.goods == null) return true;
-        return this.goods.isEmpty();
-
-    }
-
-    /**
-     * getter of Cargo Hold type
-     * @return type
-     */
-    public CargoHoldType getCargoHoldType() {
-        return type;
-    }
-
-    /**
-     * setter of the Cargo Hold Type
-     * @param type
-     */
-    public void setCargoHoldType(CargoHoldType type) {
-        this.type = type;
-    }
-
-    /**
-     * setter of Goods
-     * @return goods
-     */
-    public ArrayList<Goods> getGoods() {
-        return this.goods;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * this method checks if the cargo contains goods or not
+     *
      * @param good
      * @return goods.contains(good) true if it does, false if it doesn't
      */
     public boolean containsGoods(Goods good) {
         return goods.contains(good);
-    }
-
-    /**
-     * setter of Goods
-     * @param goods
-     */
-    public void setGoods(ArrayList<Goods> goods) {
-        this.goods = new ArrayList<>(goods);
     }
 
     /**
@@ -148,6 +86,7 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
 
     /**
      * getter of gooods
+     *
      * @param index
      * @return good
      * @throws IndexOutOfBoundsException
@@ -167,8 +106,83 @@ public class CargoBay extends ShipComponent implements Serializable, DtoTransfor
         if (!goods.contains(good)) throw new RuntimeException("Goods not found");
         goods.remove(good);
     }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the maximum capacity of this cargo bay.
+     *
+     * @return the capacity of the cargo bay as an integer
+     */
+    public int getCapacity() {
+        return this.capacity;
+    }
+
+    @JsonIgnore
+    public boolean isEmpty() {
+        if (this.goods == null) return true;
+        return this.goods.isEmpty();
+
+    }
+
+    /**
+     * getter of Cargo Hold type
+     *
+     * @return type
+     */
+    public CargoHoldType getCargoHoldType() {
+        return type;
+    }
+
+    /**
+     * setter of Goods
+     *
+     * @return goods
+     */
+    public ArrayList<Goods> getGoods() {
+        return this.goods;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * setter of the cargo's capacity
+     *
+     * @param capacity
+     */
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    /**
+     * setter of the Cargo Hold Type
+     *
+     * @param type
+     */
+    public void setCargoHoldType(CargoHoldType type) {
+        this.type = type;
+    }
+
+    /**
+     * setter of Goods
+     *
+     * @param goods
+     */
+    public void setGoods(ArrayList<Goods> goods) {
+        this.goods = new ArrayList<>(goods);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public CargoBay clone() {
+        CargoBay clone = (CargoBay) super.clone();
+        clone.type = this.type;
+        if (this.goods != null) clone.goods = new ArrayList<>(this.goods);
+        clone.capacity = this.capacity;
+        return clone;
+    }
+
     /**
      * accept method for the visitor pattern for the PrintVisitor.
+     *
      * @param printVisitor
      */
     @Override

@@ -7,7 +7,6 @@ import it.polimi.ingsw.client.gui.request.Request;
 import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.deck.SmallDeckViewModel;
-import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
@@ -31,6 +30,7 @@ public class SmallDeckDialogPane extends HBox {
     private ChangeListener<StatusCode> leaveDeckStatusCodeListener;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     SmallDeckDialogPane(SmallDeckViewModel smallDeckViewModel, int deckNumber) {
         if (deckNumber < 0 || deckNumber > 3) throw new IllegalArgumentException("Deck number must be between 0 and 3");
         this.model = smallDeckViewModel;
@@ -44,6 +44,34 @@ public class SmallDeckDialogPane extends HBox {
 
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void showDialog() {
+        Stage primaryStage = StageManager.getInstance().getPrimaryStage();
+        dialog = new Dialog<>();
+        dialog.setTitle("Small deck cards");
+        dialog.setHeaderText("Carte small deck");
+        dialog.setGraphic(null);
+        dialog.initOwner(primaryStage);
+        dialog.initModality(Modality.APPLICATION_MODAL);
+        dialog.getDialogPane().setContent(this);
+
+        ButtonType closeButtonType = new ButtonType("OK");
+        dialog.getDialogPane().getButtonTypes().add(closeButtonType);
+
+        dialog.getDialogPane().maxWidthProperty().bind(primaryStage.widthProperty().multiply(0.8));
+        dialog.getDialogPane().maxHeightProperty().bind(primaryStage.heightProperty().multiply(0.8));
+        dialog.getDialogPane().minWidthProperty().bind(primaryStage.widthProperty().multiply(0.8));
+        dialog.getDialogPane().minHeightProperty().bind(primaryStage.heightProperty().multiply(0.8));
+
+        Button okButton = (Button) dialog.getDialogPane().lookupButton(closeButtonType);
+        dialog.setOnCloseRequest(this::closeCallback);
+        dialog.showAndWait();
+    }
+
+/*================================GETTERS AREA==================================*/
+    public BooleanProperty getDialogCloseProperty() {
+        return dialogCloseProperty;
+    }
 
     private void setupBindings() {
         for (CardViewModel cardViewModel : model.cardsProperty().get()) {
@@ -55,54 +83,26 @@ public class SmallDeckDialogPane extends HBox {
         }
     }
 
-    public void showDialog() {
-        Stage primaryStage = StageManager.getInstance().getPrimaryStage();
-            dialog = new Dialog<>();
-            dialog.setTitle("Small deck cards");
-            dialog.setHeaderText("Carte small deck");
-            dialog.setGraphic(null);
-            dialog.initOwner(primaryStage);
-            dialog.initModality(Modality.APPLICATION_MODAL);
-            dialog.getDialogPane().setContent(this);
-
-            ButtonType closeButtonType = new ButtonType("OK");
-            dialog.getDialogPane().getButtonTypes().add(closeButtonType);
-
-            dialog.getDialogPane().maxWidthProperty().bind(primaryStage.widthProperty().multiply(0.8));
-            dialog.getDialogPane().maxHeightProperty().bind(primaryStage.heightProperty().multiply(0.8));
-            dialog.getDialogPane().minWidthProperty().bind(primaryStage.widthProperty().multiply(0.8));
-            dialog.getDialogPane().minHeightProperty().bind(primaryStage.heightProperty().multiply(0.8));
-
-            Button okButton = (Button) dialog.getDialogPane().lookupButton(closeButtonType);
-            dialog.setOnCloseRequest(this::closeCallback);
-            dialog.showAndWait();
-    }
-
-
     private void closeCallback(Event event) {
         event.consume();
         sendDiscardDeckCommand();
     }
 
-
     private void sendDiscardDeckCommand() {
         Request request = new Request();
         leaveDeckStatusCodeListener = ((obs, oldVal, newVal) -> {
-                request.getStatusCodeProperty().removeListener(leaveDeckStatusCodeListener);
-                deckCorrectlyDiscardedCallback();
+            request.getStatusCodeProperty().removeListener(leaveDeckStatusCodeListener);
+            deckCorrectlyDiscardedCallback();
         });
         request.getStatusCodeProperty().addListener(leaveDeckStatusCodeListener);
         CommandGenerator.getInstance().discardPileInHandCommand(request);
     }
 
     private void deckCorrectlyDiscardedCallback() {
-            dialog.setOnCloseRequest(((dialogEvent) -> {}));
-            dialog.close();
-            dialogCloseProperty.setValue(true);
+        dialog.setOnCloseRequest(((dialogEvent) -> {
+        }));
+        dialog.close();
+        dialogCloseProperty.setValue(true);
 
-    }
-
-    public BooleanProperty getDialogCloseProperty() {
-        return dialogCloseProperty;
     }
 }

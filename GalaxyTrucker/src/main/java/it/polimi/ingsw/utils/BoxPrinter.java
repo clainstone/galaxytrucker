@@ -29,6 +29,7 @@ public class BoxPrinter {
     private static final String SPACE = " ";
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Combines multiple StringBuilder objects, each representing a text box, into a unified representation.
      * Each box is printed line by line, with appropriate alignment and formatting.

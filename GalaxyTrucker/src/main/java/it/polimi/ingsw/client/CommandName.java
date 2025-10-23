@@ -4,91 +4,149 @@ import java.io.Serializable;
 
 public enum CommandName implements Serializable {
 
-    /** Help command */
+    /**
+     * Help command
+     */
     H,
 
-    /** Connect command */
+    /**
+     * Connect command
+     */
     CONN,
 
-    /** Select network */
+    /**
+     * Select network
+     */
     NET,
 
-    /** Choose command */
+    /**
+     * Choose command
+     */
     CHOOSE,
 
-    /** Disconnect command */
+    /**
+     * Disconnect command
+     */
     DIS,
 
-    /** To start the game */
+    /**
+     * To start the game
+     */
     START,
 
-    /** Draw a covered tile */
+    /**
+     * Draw a covered tile
+     */
     DC,
 
-    /** Draw an uncovered tile */
+    /**
+     * Draw an uncovered tile
+     */
     DU,
 
-    /** Place rocket */
+    /**
+     * Place rocket
+     */
     PR,
 
-    /** Peek pile */
+    /**
+     * Peek pile
+     */
     PP,
 
-    /** Place a booked component */
+    /**
+     * Place a booked component
+     */
     PBC,
 
-    /** Remove */
+    /**
+     * Remove
+     */
     RM,
 
-    /** Rotate */
+    /**
+     * Rotate
+     */
     RT,
 
-    /** Start the timer */
+    /**
+     * Start the timer
+     */
     TIMER,
 
-    /** Check ship */
+    /**
+     * Check ship
+     */
     CHECK,
 
-    /** Place human */
+    /**
+     * Place human
+     */
     HUMAN,
 
-    /** Place alien */
+    /**
+     * Place alien
+     */
     ALIEN,
 
-    /** Stop */
+    /**
+     * Stop
+     */
     STOP,
 
-    /** Set command */
+    /**
+     * Set command
+     */
     SET,
 
-    /** Book component */
+    /**
+     * Book component
+     */
     BOOK,
 
-    /** Discard pile */
+    /**
+     * Discard pile
+     */
     DP,
 
-    /** Draw a card */
+    /**
+     * Draw a card
+     */
     DRAW,
 
-    /** Shuffle the deck */
+    /**
+     * Shuffle the deck
+     */
     MIX,
 
-    /** Move */
+    /**
+     * Move
+     */
     MOVE,
 
-    /** Activate cannon*/
+    /**
+     * Activate cannon
+     */
     AC,
 
-    /** Activate shield*/
+    /**
+     * Activate shield
+     */
     AS,
 
-    /**Activate engine*/
+    /**
+     * Activate engine
+     */
     AE,
 
-    /**Roll dice*/
+    /**
+     * Roll dice
+     */
     ROLL,
 
-    /**Calculate*/
+    /**
+     * Calculate
+     */
     CALC,
 
     //Command used by the system

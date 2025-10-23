@@ -1,11 +1,11 @@
 package it.polimi.ingsw.model.Deck;
 
+import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
+import it.polimi.ingsw.model.Card.Card;
+
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.stream.Collectors;
-
-import it.polimi.ingsw.dto.dto.Deck.SmallDeckDTO;
-import it.polimi.ingsw.model.Card.*;
 
 /**
  * Represents the deck used in the building phase of the game; later it's used as a game deck during the flying phase.
@@ -14,9 +14,11 @@ import it.polimi.ingsw.model.Card.*;
  *
  * @author Alessandro Palliccia
  */
-public class SmallDeck extends Deck implements  Cloneable {
+public class SmallDeck extends Deck implements Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * SmallDeck constructor
      *
@@ -32,16 +34,13 @@ public class SmallDeck extends Deck implements  Cloneable {
     public SmallDeck() {
     }
 
-    @Override
-    public SmallDeck clone() {
-        return (SmallDeck) super.clone();
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Factory method to create an empty deck
+     *
      * @return an empty instance of {@code SmallDeck} with no cards insidie it.
      */
-    public static SmallDeck createEmpty(){
+    public static SmallDeck createEmpty() {
         return new SmallDeck(new ArrayList<>());
     }
 
@@ -65,10 +64,17 @@ public class SmallDeck extends Deck implements  Cloneable {
         return cards.size();
     }
 
+/*================================GETTERS AREA==================================*/
     public SmallDeckDTO getDTO() {
         SmallDeckDTO dto = new SmallDeckDTO();
         if (cards != null)
             dto.setCards(cards.stream().map(Card::getDTO).collect(Collectors.toCollection(ArrayList::new)));
         return dto;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public SmallDeck clone() {
+        return (SmallDeck) super.clone();
     }
 }

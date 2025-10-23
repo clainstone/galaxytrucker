@@ -3,28 +3,21 @@ package it.polimi.ingsw.client.gui.viewmodel.board;
 
 import it.polimi.ingsw.model.Board.Dice;
 import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
 
 public class DiceViewModel {
+    private static DiceViewModel instance;
     private final ConcreteDiceViewModel firstDice;
     private final ConcreteDiceViewModel secondDice;
-    private static DiceViewModel instance;
     private BooleanProperty updated = new SimpleBooleanProperty(false);
 
+/*================================CONSTRUCTORS AREA==================================*/
     private DiceViewModel() {
         firstDice = new ConcreteDiceViewModel();
         secondDice = new ConcreteDiceViewModel();
     }
 
-    public static DiceViewModel getInstance() {
-        if (instance == null) {
-            instance = new DiceViewModel();
-        }
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public ConcreteDiceViewModel firstDice() {
         return firstDice;
     }
@@ -42,6 +35,14 @@ public class DiceViewModel {
 
     public BooleanProperty updatedProperty() {
         return updated;
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static DiceViewModel getInstance() {
+        if (instance == null) {
+            instance = new DiceViewModel();
+        }
+        return instance;
     }
 
 }

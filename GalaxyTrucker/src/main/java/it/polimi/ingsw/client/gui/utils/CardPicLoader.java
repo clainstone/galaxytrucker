@@ -13,6 +13,7 @@ public class CardPicLoader {
     private final HashMap<String, String> cardIdToPath = new HashMap<>();
 
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public void deserialize() {
         ObjectMapper mapper = new ObjectMapper();
         ArrayList<CardIdToPath> cardIdToPathList = null;
@@ -36,6 +37,7 @@ public class CardPicLoader {
         return cardIdToPath.get(id);
     }
 
+/*================================GETTERS AREA==================================*/
     public HashMap<String, String> getCardIdToPath() {
         return cardIdToPath;
     }

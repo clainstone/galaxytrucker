@@ -18,11 +18,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 
-
 /**
  * this class creates the socket client and manages the client's data, each time it stays on listen when connected and each time it updates the User model when needed.
  * the update is done through a serialization of the message received from the server.
- *
  */
 public class ClientSocket implements VirtualViewSocket {
     public static final String RESET = "\u001B[0m"; // Reset color
@@ -41,11 +39,12 @@ public class ClientSocket implements VirtualViewSocket {
     private boolean serverClosed;
     private boolean isDisconnected;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * ClientSocket constructor,it creates the socket and sets the server's IP and the port which will be used,
      * it also creates the writer and the receiver stream, both useful to send and receive data from the server
      *
-     * @param SOCKET_IP this host's ip
+     * @param SOCKET_IP   this host's ip
      * @param SOCKET_PORT broadcast port used
      * @throws IOException
      */
@@ -60,10 +59,10 @@ public class ClientSocket implements VirtualViewSocket {
         Thread T = new Thread(() -> {
             try {
                 listen();
-            } catch (ClassNotFoundException e){
+            } catch (ClassNotFoundException e) {
                 System.err.println("Class not found");
-            }catch (IOException e){
-                if(!isDisconnected) {
+            } catch (IOException e) {
+                if (!isDisconnected) {
                     try {
                         //Windows compatibility
                         if (System.getProperty("os.name").contains("Windows")) {
@@ -96,6 +95,7 @@ public class ClientSocket implements VirtualViewSocket {
         T.start();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * the connect method is called in the server class, it creates a new thread that puts the client listen, and it will stay on listen
      * util the server response is poisoned, while another process executes the command CONN
@@ -133,31 +133,6 @@ public class ClientSocket implements VirtualViewSocket {
     }
 
     /**
-     * nickname getter, is useful to take tracks of the player inside the game
-     *
-     * @return nickname
-     */
-    public String getNickname() {
-        return nickname;
-    }
-
-    /**
-     * the execute methods return to server the command just typed by the player
-     *
-     * @param command
-     * @throws IOException
-     */
-    @Override
-    public void execute(InputCommand command) throws IOException {
-        command.setSender(nickname);
-        try {
-            writer.writeObject(command);
-        }catch (SocketException e){
-            System.err.println(RED + "the Server has been closed, the program will be closed" + RESET);
-        }
-    }
-
-    /**
      * the listen method stays on listen for every message from the server, it breaks only if the server response is poisoned,
      * so if the server receives a DIS command
      *
@@ -179,6 +154,7 @@ public class ClientSocket implements VirtualViewSocket {
 
     /**
      * closure of socket and its streams of input and output.
+     *
      * @throws IOException
      */
     public void close() {
@@ -186,11 +162,39 @@ public class ClientSocket implements VirtualViewSocket {
             socket.close();
             receiver.close();
             writer.close();
-        }catch (IOException e){
+        } catch (IOException e) {
             System.out.println("Encountered an error while closing the socket");
         }
     }
 
+    /**
+     * the UpdateViewModel is used to update the Client Model with the MessageBean sent by the server
+     * it gets serialized with the standard serialization method provided by java
+     *
+     * @param message message containing all the information needed to update the Player's data
+     * @throws RemoteException
+     */
+    public void updateViewModel(MessageBean message) throws RemoteException {
+        if (!serverClosed) {
+            executor.submit(() -> {
+                LocalModelUpdater.getInstance().update(message);
+            });
+        } else {
+            System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);
+        }
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * nickname getter, is useful to take tracks of the player inside the game
+     *
+     * @return nickname
+     */
+    public String getNickname() {
+        return nickname;
+    }
+
+/*================================NOT PUBBLIC METHODS AREA==================================*/
     /**
      * sets an Error message if not being able to update the model
      *
@@ -206,20 +210,20 @@ public class ClientSocket implements VirtualViewSocket {
         }
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
-     * the UpdateViewModel is used to update the Client Model with the MessageBean sent by the server
-     * it gets serialized with the standard serialization method provided by java
+     * the execute methods return to server the command just typed by the player
      *
-     * @param message message containing all the information needed to update the Player's data
-     * @throws RemoteException
+     * @param command
+     * @throws IOException
      */
-    public void updateViewModel(MessageBean message) throws RemoteException {
-        if(!serverClosed){
-            executor.submit(() -> {
-                LocalModelUpdater.getInstance().update(message);
-            });}
-        else {
-            System.err.println(RED + "Socket closed, exiting in 10 seconds" + RESET);
+    @Override
+    public void execute(InputCommand command) throws IOException {
+        command.setSender(nickname);
+        try {
+            writer.writeObject(command);
+        } catch (SocketException e) {
+            System.err.println(RED + "the Server has been closed, the program will be closed" + RESET);
         }
     }
 }

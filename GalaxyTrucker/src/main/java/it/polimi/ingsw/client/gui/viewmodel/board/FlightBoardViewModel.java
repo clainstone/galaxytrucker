@@ -27,20 +27,17 @@ public class FlightBoardViewModel {
     private final ObjectProperty<SmallDeckViewModel> fourthObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
     private final ObjectProperty<SmallDeckViewModel> gameObservableDeck = new SimpleObjectProperty<>(new SmallDeckViewModel());
 
+/*================================CONSTRUCTORS AREA==================================*/
     private FlightBoardViewModel() {
         initializeMappings();
     }
 
-    public static FlightBoardViewModel getInstance() {
-        if (instance == null) instance = new FlightBoardViewModel();
-        return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public static void start() {
         instance = new FlightBoardViewModel();
     }
 
-    public void reset(){
+    public void reset() {
         imagePath.set(null);
         isTrialRunFlightBoard.set(false);
         firstObservableDeck.get().reset();
@@ -51,9 +48,8 @@ public class FlightBoardViewModel {
         ComponentPoolViewModel.getInstance().reset();
         cardsViewModelRegistry.clear();
         FlightRouteViewModel.getInstance().reset();
-        instance=null;
+        instance = null;
     }
-
 
     // Getter for firstObservableDeck Property
     public ObservableObjectValue<SmallDeckViewModel> firstObservableDeckProperty() {
@@ -83,7 +79,6 @@ public class FlightBoardViewModel {
     public BooleanProperty isTrialRunFlightBoardProperty() {
         return isTrialRunFlightBoard;
     }
-
 
     public void updateFromModel(FlightBoard model) {
         // Update nested ViewModels
@@ -116,6 +111,12 @@ public class FlightBoardViewModel {
 
     public CardViewModel getViewModel(String id) {
         return cardsViewModelRegistry.get(id);
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static FlightBoardViewModel getInstance() {
+        if (instance == null) instance = new FlightBoardViewModel();
+        return instance;
     }
 
     private void initializeMappings() {

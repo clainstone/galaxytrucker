@@ -1,10 +1,10 @@
 package it.polimi.ingsw.model.Card;
 
+import it.polimi.ingsw.client.tui.PrintVisitor;
 import it.polimi.ingsw.controller.visitor.AttributeExtractorVisitor;
 import it.polimi.ingsw.controller.visitor.CardVisitor;
 import it.polimi.ingsw.dto.dto.Card.CardDTO;
 import it.polimi.ingsw.dto.dto.Card.CombatZoneCardDTO;
-import it.polimi.ingsw.client.tui.PrintVisitor;
 
 /**
  * @author Alessandro Palliccia
@@ -17,73 +17,68 @@ public class CombatZoneCard extends Card {
     private Penalty secondPenalty;
     private Penalty thirdPenalty;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * empty class constructor
      */
-    public CombatZoneCard() {}
+    public CombatZoneCard() {
+    }
 
 
+/*================================GETTERS AREA==================================*/
     public Criterion getFirstCriterion() {
         return firstCriterion;
     }
-
-
-    public void setFirstCriterion(Criterion firstCriterion) {
-        this.firstCriterion = firstCriterion;
-    }
-
 
     public Criterion getSecondCriterion() {
         return secondCriterion;
     }
 
-
-    public void setSecondCriterion(Criterion secondCriterion) {
-        this.secondCriterion = secondCriterion;
-    }
-
-
     public Criterion getThirdCriterion() {
         return thirdCriterion;
     }
-
-
-    public void setThirdCriterion(Criterion thirdCriterion) {
-        this.thirdCriterion = thirdCriterion;
-    }
-
 
     public Penalty getFirstPenalty() {
         return firstPenalty;
     }
 
-
-    public void setFirstPenalty(Penalty firstPenalty) {
-        this.firstPenalty = firstPenalty;
-    }
-
-
     public Penalty getSecondPenalty() {
         return secondPenalty;
     }
-
-
-    public void setSecondPenalty(Penalty secondPenalty) {
-        this.secondPenalty = secondPenalty;
-    }
-
 
     public Penalty getThirdPenalty() {
         return thirdPenalty;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setFirstCriterion(Criterion firstCriterion) {
+        this.firstCriterion = firstCriterion;
+    }
+
+    public void setSecondCriterion(Criterion secondCriterion) {
+        this.secondCriterion = secondCriterion;
+    }
+
+    public void setThirdCriterion(Criterion thirdCriterion) {
+        this.thirdCriterion = thirdCriterion;
+    }
+
+    public void setFirstPenalty(Penalty firstPenalty) {
+        this.firstPenalty = firstPenalty;
+    }
+
+    public void setSecondPenalty(Penalty secondPenalty) {
+        this.secondPenalty = secondPenalty;
+    }
 
     public void setThirdPenalty(Penalty thirdPenalty) {
         this.thirdPenalty = thirdPenalty;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * accept method for the visitor pattern for the CardVisitor
+     *
      * @param cardVisitor
      */
     @Override
@@ -93,27 +88,30 @@ public class CombatZoneCard extends Card {
 
     /**
      * accept method for the visitor pattern for the attributeExtractorVisitor
+     *
      * @param attributeExtractorVisitor
      */
     @Override
-    public void accept(AttributeExtractorVisitor attributeExtractorVisitor){
+    public void accept(AttributeExtractorVisitor attributeExtractorVisitor) {
         attributeExtractorVisitor.visit(this);
     }
 
     /**
      * accept method for the visitor pattern for the PrintVisitor
+     *
      * @param printVisitor
      */
     @Override
-    public void accept(PrintVisitor printVisitor){
+    public void accept(PrintVisitor printVisitor) {
         printVisitor.visit(this);
     }
 
     /**
      * getter of the combatzonecardDTO after setting the penalties and the decks.
+     *
      * @return dto
      */
-    public CardDTO getDTO(){
+    public CardDTO getDTO() {
         CombatZoneCardDTO dto = new CombatZoneCardDTO();
         dto.setFirstCriterion(firstCriterion);
         dto.setSecondCriterion(secondCriterion);

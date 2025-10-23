@@ -14,10 +14,12 @@ public class CargoBayViewModel extends ShipComponentViewModel {
     private final ListProperty<Goods> goods = new SimpleListProperty<>(FXCollections.observableArrayList());
     private final IntegerProperty capacity = new SimpleIntegerProperty();
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CargoBayViewModel(String imagePath, String id) {
         super(imagePath, id); // Pass null for componentModel as per instruction
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public ObjectProperty<CargoHoldType> typeProperty() {
         return type;
     }
@@ -30,6 +32,7 @@ public class CargoBayViewModel extends ShipComponentViewModel {
         return capacity;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         super.updateFromModel(model);

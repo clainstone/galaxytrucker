@@ -16,23 +16,13 @@ public class EventRegistry implements Serializable, Cloneable {
     private LinkedList<Event> eventListAsc;
     private LinkedList<Event> eventListDesc;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public EventRegistry() {
         eventListAsc = new LinkedList<>();
         eventListDesc = new LinkedList<>();
     }
 
-    public synchronized EventRegistry clone() {
-        try {
-            EventRegistry clone = (EventRegistry) super.clone();
-            clone.eventListDesc = new LinkedList<>(eventListDesc);
-            clone.eventListAsc = new LinkedList<>(eventListAsc);
-            return clone;
-
-        } catch (CloneNotSupportedException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Adds a new event to the registry.
      *
@@ -41,15 +31,6 @@ public class EventRegistry implements Serializable, Cloneable {
     public synchronized void addEvent(Event event) {
         eventListAsc.add(event);
         eventListDesc.push(event);
-    }
-
-    /**
-     * Retrieves all events in chronological order.
-     *
-     * @return An ArrayList containing all events in chronological order
-     */
-    public synchronized ArrayList<Event> getEvents() {
-        return new ArrayList<>(eventListAsc);
     }
 
     /**
@@ -92,7 +73,28 @@ public class EventRegistry implements Serializable, Cloneable {
             return eventListAsc.stream().limit(limit).filter(event -> event.getPlayer().equals(nickname)).sorted().collect(Collectors.toCollection(ArrayList::new));
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves all events in chronological order.
+     *
+     * @return An ArrayList containing all events in chronological order
+     */
+    public synchronized ArrayList<Event> getEvents() {
+        return new ArrayList<>(eventListAsc);
+    }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    public synchronized EventRegistry clone() {
+        try {
+            EventRegistry clone = (EventRegistry) super.clone();
+            clone.eventListDesc = new LinkedList<>(eventListDesc);
+            clone.eventListAsc = new LinkedList<>(eventListAsc);
+            return clone;
+
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
 
 }

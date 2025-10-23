@@ -14,6 +14,7 @@ public class Alien extends CrewMember implements Serializable {
     private static final long serialVersionUID = 1L;
     private AlienColor color;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      *
@@ -30,6 +31,7 @@ public class Alien extends CrewMember implements Serializable {
     public Alien() {
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Gives info on what is the color of the Alien.
      *
@@ -39,6 +41,7 @@ public class Alien extends CrewMember implements Serializable {
         return color;
     }
 
+//*================================SETTERS AREA==================================*/
     public void setColor(AlienColor color) {
         this.color = color;
     }

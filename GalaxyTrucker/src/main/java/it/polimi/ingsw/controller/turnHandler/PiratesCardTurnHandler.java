@@ -41,80 +41,15 @@ public class PiratesCardTurnHandler extends TurnHandler {
     private boolean diceNeedToBeRolled;
     private boolean diceJustRolled;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public PiratesCardTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
-    }
-
-    /**
-     * updates the local references of the players and then choose the action based on the PiratesCardPhase.
-     * if {@link PiratesCardPhase#ATTACKING} compute the firepower of the player to verify if he has won or lost
-     * If {@link PiratesCardPhase#FIRING}, all players waits until every player activated shields or fixed his ship.
-     */
-    @Override
-    protected void handle() {
-
-        //Updates local references
-        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        if(losers!=null) losers = losers.stream().filter(Objects::nonNull).map(l->game.getPlayerByNickname(l.getNickname())).collect(Collectors.toCollection(ArrayList::new));
-
-
-        switch (piratesCardPhase) {
-            //If the phase of the card is attacking, compute the firepower of the player to verify if he has won or lost
-            case ATTACKING -> {
-                if (someoneAcceptingReward) {
-                    someoneAcceptingReward = false;
-                    rewardAcceptance();
-                } else computeFirePower();
-            }
-
-            //If the phase of the card is firing, all players waits until every player activated shields or fixed his ship.
-            case FIRING -> {
-                if(diceJustRolled){
-                    firstLoserAction();
-                }
-                else{
-                    registeredPlayers++;
-                    //If every player activated shield or fixed the ship, continue with the next shot
-                    if (registeredPlayers == activatingPlayers) {
-                        handleFiringPhase();
-                    }
-                }
-
-
-            }
-        }
-    }
-
-    /**
-     * gets Attribute and initializes attributes for this card, then call {@link #handleCannonActivationPhase()}.
-     */
-    @Override
-    public void start() {
-
-        //Means that every player will be compared with the pirate firepower
-        piratesCardPhase = PiratesCardPhase.ATTACKING;
-        shotIndex = -1;
-        losers = new ArrayList<>();
-        activatingPlayers = 0;
-        registeredPlayers = 0;
-        someoneAcceptingReward = false;
-        diceNeedToBeRolled = false;
-        diceJustRolled = false;
-
-        shotList = game.getAttributeExtractorVisitor().getShotsList();
-        lostDays = game.getAttributeExtractorVisitor().getLostDays();
-        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
-        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
-
-
-        handleCannonActivationPhase();
-
     }
 
     /**
@@ -257,20 +192,19 @@ public class PiratesCardTurnHandler extends TurnHandler {
         }
     }
 
-    private void firstLoserAction(){
+    private void firstLoserAction() {
 
         if (diceNeedToBeRolled) {
             CannonFire currentCannonFire = shotList.get(shotIndex);
             MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex+1), messageBean);
+            registerEvent(LogUtils.get(EventType.CURRENT_SHOT, currentCannonFire.toString(), shotIndex + 1), messageBean);
             send(messageBean);
 
             //The dice is rolled by the first loser (the first player that loses against the enemy)
             diceJustRolled = true;
             diceNeedToBeRolled = false;
             rollDice(losers.getFirst());
-        }
-        else {
+        } else {
             diceJustRolled = false;
             //Applies the shot penalty to every loser
             for (Player player : losers) {
@@ -280,7 +214,6 @@ public class PiratesCardTurnHandler extends TurnHandler {
         }
 
     }
-
 
     /**
      * Applies the penalty for a shot received by the specified player. This involves determining if the shot hits the player's ship
@@ -363,6 +296,73 @@ public class PiratesCardTurnHandler extends TurnHandler {
             registerEvent(LogUtils.get(EventType.BEEN_MISSED, "shot"), messageBean, player.getNickname());
             send(messageBean);
         }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * updates the local references of the players and then choose the action based on the PiratesCardPhase.
+     * if {@link PiratesCardPhase#ATTACKING} compute the firepower of the player to verify if he has won or lost
+     * If {@link PiratesCardPhase#FIRING}, all players waits until every player activated shields or fixed his ship.
+     */
+    @Override
+    protected void handle() {
+
+        //Updates local references
+        if (playerInTurn != null) playerInTurn = updatePlayer(playerInTurn);
+        if (losers != null)
+            losers = losers.stream().filter(Objects::nonNull).map(l -> game.getPlayerByNickname(l.getNickname())).collect(Collectors.toCollection(ArrayList::new));
+
+
+        switch (piratesCardPhase) {
+            //If the phase of the card is attacking, compute the firepower of the player to verify if he has won or lost
+            case ATTACKING -> {
+                if (someoneAcceptingReward) {
+                    someoneAcceptingReward = false;
+                    rewardAcceptance();
+                } else computeFirePower();
+            }
+
+            //If the phase of the card is firing, all players waits until every player activated shields or fixed his ship.
+            case FIRING -> {
+                if (diceJustRolled) {
+                    firstLoserAction();
+                } else {
+                    registeredPlayers++;
+                    //If every player activated shield or fixed the ship, continue with the next shot
+                    if (registeredPlayers == activatingPlayers) {
+                        handleFiringPhase();
+                    }
+                }
+
+
+            }
+        }
+    }
+
+    /**
+     * gets Attribute and initializes attributes for this card, then call {@link #handleCannonActivationPhase()}.
+     */
+    @Override
+    public void start() {
+
+        //Means that every player will be compared with the pirate firepower
+        piratesCardPhase = PiratesCardPhase.ATTACKING;
+        shotIndex = -1;
+        losers = new ArrayList<>();
+        activatingPlayers = 0;
+        registeredPlayers = 0;
+        someoneAcceptingReward = false;
+        diceNeedToBeRolled = false;
+        diceJustRolled = false;
+
+        shotList = game.getAttributeExtractorVisitor().getShotsList();
+        lostDays = game.getAttributeExtractorVisitor().getLostDays();
+        gainedCredits = game.getAttributeExtractorVisitor().getGainedCredits();
+        requiredCannonStrength = game.getAttributeExtractorVisitor().getRequiredCannonStrength();
+
+
+        handleCannonActivationPhase();
+
     }
 
 

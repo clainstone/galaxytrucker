@@ -37,6 +37,7 @@ public class ShipPopulatingStateTest {
     private ShipPopulatingState state;
     private ShipPopulatingState state2;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() throws Exception {
         player = TestUtils.createPlayer("Player1");

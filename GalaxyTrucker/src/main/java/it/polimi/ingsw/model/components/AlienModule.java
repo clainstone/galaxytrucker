@@ -22,6 +22,7 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
     private AlienColor color;
     private transient LinkedList<Cabin> connectedCabins;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      */
@@ -30,9 +31,10 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
 
     /**
      * class constructor
+     *
      * @param north North side of the component
      * @param south South side of the component
-     * @param east East side of the component
+     * @param east  East side of the component
      * @param west  West side of the component
      * @param color color of the alien
      */
@@ -43,13 +45,7 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
         super.setLoadType(LoadType.ALIEN);
     }
 
-    @Override
-    public AlienModule clone() {
-        AlienModule clone = (AlienModule) super.clone();
-        clone.color = this.color;
-        return clone;
-    }
-
+/*================================GETTERS AREA==================================*/
     /**
      * Gives info on what is the color of the AlienModule.
      *
@@ -59,15 +55,27 @@ public class AlienModule extends ShipComponent implements Serializable, DtoTrans
         return color;
     }
 
+//*================================SETTERS AREA==================================*/
     /**
      * setter of the alien's color
+     *
      * @param color
      */
     public void setColor(AlienColor color) {
         this.color = color;
     }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public AlienModule clone() {
+        AlienModule clone = (AlienModule) super.clone();
+        clone.color = this.color;
+        return clone;
+    }
+
     /**
      * accept method for the visitor pattern for the print visitor.
+     *
      * @param printVisitor
      */
     @Override

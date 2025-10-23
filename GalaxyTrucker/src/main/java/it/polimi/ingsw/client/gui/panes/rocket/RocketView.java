@@ -10,21 +10,19 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.util.Duration;
 
-import javax.security.sasl.SaslClient;
 import java.util.Locale;
 import java.util.function.Consumer;
 
 public class RocketView extends AnchorPane {
 
+    private final double ANIMATION_SCALING = 1.2;
+    private final double ANIMATION_DURATION = 100;
     private RocketViewModel model;
     private Consumer<MouseEvent> onClickDetectedCallback;
-
     private ScaleTransition scaleIn;
     private ScaleTransition scaleOut;
 
-    private final double ANIMATION_SCALING = 1.2;
-    private final double ANIMATION_DURATION = 100;
-
+/*================================CONSTRUCTORS AREA==================================*/
     public RocketView(RocketViewModel model) {
         this.model = model;
         this.setPickOnBounds(false);
@@ -55,15 +53,17 @@ public class RocketView extends AnchorPane {
         AnimationSetter.onExitAnimation(this, scaleOut, scaleIn);
     }
 
-
-    public void setOnClickDetectedCallback(Consumer<MouseEvent> callback) {
-        this.onClickDetectedCallback = callback;
-    }
-
+/*================================GETTERS AREA==================================*/
     public String getRocketColorString() {
         return model.getRocketColor().toString().toLowerCase(Locale.US);
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setOnClickDetectedCallback(Consumer<MouseEvent> callback) {
+        this.onClickDetectedCallback = callback;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public boolean equals(Object obj) {
         if (obj == null) return false;

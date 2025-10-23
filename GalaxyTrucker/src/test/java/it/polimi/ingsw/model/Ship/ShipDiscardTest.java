@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class ShipDiscardTest {
     private ShipDiscard shipDiscard;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         shipDiscard = new ShipDiscard();

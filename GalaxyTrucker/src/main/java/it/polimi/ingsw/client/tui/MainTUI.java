@@ -15,6 +15,7 @@ import java.util.Scanner;
  */
 public class MainTUI {
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      * It starts {@link TUIClientController},{@link LocalModelUpdater} and runs
@@ -30,6 +31,7 @@ public class MainTUI {
         runCli();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static void main(String[] args) throws IOException {
         new MainTUI(args);
     }

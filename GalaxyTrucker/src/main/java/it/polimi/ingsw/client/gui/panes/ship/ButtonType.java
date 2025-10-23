@@ -13,11 +13,14 @@ public enum ButtonType {
 
 
     private String label;
-    ButtonType(String label){
+
+/*================================CONSTRUCTORS AREA==================================*/
+    ButtonType(String label) {
         this.label = label;
     }
 
-    public String getLabel(){
+/*================================GETTERS AREA==================================*/
+    public String getLabel() {
         return label;
     }
 }

@@ -3,7 +3,7 @@ package it.polimi.ingsw.model.Goods;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * @author Giosia Pacilli
@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GoodsTest {
     Goods goods;
 
+/*================================PUBBLIC METHODS AREA==================================*/
     @BeforeEach
     public void setUp() {
         goods = new Goods();

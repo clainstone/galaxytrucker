@@ -37,19 +37,15 @@ public class LocalModelUpdater {
     private ArrayList<Event> eventsToBeShown;
     private Boolean timerTrigger;
 
+/*================================CONSTRUCTORS AREA==================================*/
     private LocalModelUpdater(ClientController clientController) {
         this.clientController = clientController;
     }
 
-    public static LocalModelUpdater getInstance() {
-        if(instance==null) throw new RuntimeException("LocalModelUpdater not initialized");
-        else return instance;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public static void start(ClientController clientController) {
-      instance = new LocalModelUpdater(clientController);
+        instance = new LocalModelUpdater(clientController);
     }
-
 
     /**
      * Updates various components and synchronized data within the LocalModel.
@@ -58,6 +54,7 @@ public class LocalModelUpdater {
      * player details, component pool, context information, ships, attribute extractors,
      * and {@link FlightBoard}. The method is synchronized on the {@link LocalModel} to maintain thread safety
      * during the update process.
+     *
      * @param messageBean
      */
     public void update(MessageBean messageBean) {
@@ -81,6 +78,12 @@ public class LocalModelUpdater {
         }
     }
 
+/*================================GETTERS AREA==================================*/
+    public static LocalModelUpdater getInstance() {
+        if (instance == null) throw new RuntimeException("LocalModelUpdater not initialized");
+        else return instance;
+    }
+
     /**
      * Informs the player client to display the help message associated with the player's current state.
      */
@@ -102,14 +105,14 @@ public class LocalModelUpdater {
         this.arrivedCommandRegistry = null;
         this.statusCode = null;
         this.messageID = null;
-        this.timerTrigger=null;
+        this.timerTrigger = null;
     }
 
     /**
      * Sets the value of the timerTrigger field based on the triggerTimer flag in the messageBean.
      */
-    private void setTimerTrigger(){
-        if(messageBean.getTriggerTimer()!=null && messageBean.getTriggerTimer()) {
+    private void setTimerTrigger() {
+        if (messageBean.getTriggerTimer() != null && messageBean.getTriggerTimer()) {
             timerTrigger = true;
         }
     }
@@ -185,7 +188,7 @@ public class LocalModelUpdater {
     /**
      * Updates the component pool by invoking a series of actions related to the modification of
      * uncovered tiles, covered tiles, and left components.
-     * {@link #updateDrawnCoveredTileAction()} 
+     * {@link #updateDrawnCoveredTileAction()}
      * {@link #updateDrawnUncoveredTileAction()}
      * {@link #updateLeftTileAction()}
      */
@@ -241,6 +244,7 @@ public class LocalModelUpdater {
             flightBoard.addUncoveredTile(messageBean.getLeftComponent());
         }
     }
+
     /**
      * This method retrieves the updated player object from the {@code MessageBean} and synchronizes it
      * with the lists of active and defeated players in the game's current state.

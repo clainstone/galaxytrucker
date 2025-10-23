@@ -39,6 +39,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
     private String nickname;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public HandPane(String nickname) {
         this.nickname = nickname;
         model = GameViewModel.getInstance().getPlayerViewModel(nickname).playerHandProperty().get();
@@ -67,40 +68,20 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         this.getChildren().add(componentPane);
     }
 
-    @Override
-    public void initialize() {
-        if (currentTileProperty.get() != null) {
-            componentPane.replacePane(currentTileProperty.get().idProperty().get());
-        }
-
+/*================================PUBBLIC METHODS AREA==================================*/
+    public void removeShipClickActions() {
+        setMouseTransparent(true);
     }
 
-    @Override
-    public void dispose() {
-        currentTileProperty.removeListener(changeListener);
-    }
-
-    @Override
-    public void setupBindings() {
-        changeListener = (obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                componentPane.replacePane(newVal.idProperty().get());
-            } else {
-                componentPane.removePane();
-            }
-        };
-        currentTileProperty.addListener(changeListener);
-    }
-
+//*================================SETTERS AREA==================================*/
     private void setCopyAndPut(ComponentPane pane) {
         pane.setOnMouseClicked(event -> {
             if (!pane.isEmpty()) {
-                if(event.getClickCount()==2){
+                if (event.getClickCount() == 2) {
                     Request request = new Request();
                     CommandGenerator.getInstance().bookTileCommand(request);
                     event.consume();
-                }
-                else{
+                } else {
                     Clipboard clipboard = Clipboard.getSystemClipboard();
                     ClipboardContent clipboardContent = new ClipboardContent();
                     clipboardContent.put(MyDataFormats.COMPONENT_SET, "");
@@ -110,7 +91,7 @@ public class HandPane extends StackPane implements ViewLifeCycle {
                 }
             } else {
                 Clipboard clipboard = Clipboard.getSystemClipboard();
-                if(clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND) || clipboard.hasContent(MyDataFormats.COMPONENT_SET) ) {
+                if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE_FROM_HAND) || clipboard.hasContent(MyDataFormats.COMPONENT_SET)) {
                     event.consume();
                 } else if (clipboard.hasContent(MyDataFormats.COMPONENT_REMOVE)) {
                     Coordinates coordinates = (Coordinates) clipboard.getContent(MyDataFormats.COMPONENT_REMOVE);
@@ -134,8 +115,30 @@ public class HandPane extends StackPane implements ViewLifeCycle {
         return y + Y_OFFSET;
     }
 
-    public void removeShipClickActions(){
-        setMouseTransparent(true);
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public void initialize() {
+        if (currentTileProperty.get() != null) {
+            componentPane.replacePane(currentTileProperty.get().idProperty().get());
+        }
+
+    }
+
+    @Override
+    public void dispose() {
+        currentTileProperty.removeListener(changeListener);
+    }
+
+    @Override
+    public void setupBindings() {
+        changeListener = (obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                componentPane.replacePane(newVal.idProperty().get());
+            } else {
+                componentPane.removePane();
+            }
+        };
+        currentTileProperty.addListener(changeListener);
     }
 
 

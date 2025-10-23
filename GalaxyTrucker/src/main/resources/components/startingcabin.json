@@ -1,6 +1,90 @@
 [
-  {"name" : "CABIN", "id": "33","loadType": "HUMAN","isSoldered": "true", "canBePutBack": "false", "starterColor" : "BLUE","crewMembers" :  [], "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "UNIVERSAL_CONNECTOR"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "isStarter":  "true"},
-  {"name" : "CABIN", "id": 34,"loadType": "HUMAN","isSoldered": "true", "canBePutBack": "false", "starterColor" : "GREEN","crewMembers" :  [], "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "UNIVERSAL_CONNECTOR"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "isStarter":  "true"},
-  {"name" : "CABIN", "id": "52","loadType": "HUMAN","isSoldered": "true", "canBePutBack": "false", "starterColor" : "RED","crewMembers" :  [], "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "UNIVERSAL_CONNECTOR"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "isStarter":  "true"},
-  {"name" : "CABIN", "id": "61","loadType": "HUMAN","isSoldered": "true", "canBePutBack": "false", "starterColor" : "YELLOW","crewMembers" :  [], "north": {"type" :  "UNIVERSAL_CONNECTOR"},"east": {"type" :  "UNIVERSAL_CONNECTOR"},"south": {"type" :  "UNIVERSAL_CONNECTOR"},"west": {"type" :  "UNIVERSAL_CONNECTOR"}, "isStarter":  "true"}
+  {
+    "name": "CABIN",
+    "id": "33",
+    "loadType": "HUMAN",
+    "isSoldered": "true",
+    "canBePutBack": "false",
+    "starterColor": "BLUE",
+    "crewMembers": [],
+    "north": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "east": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "isStarter": "true"
+  },
+  {
+    "name": "CABIN",
+    "id": 34,
+    "loadType": "HUMAN",
+    "isSoldered": "true",
+    "canBePutBack": "false",
+    "starterColor": "GREEN",
+    "crewMembers": [],
+    "north": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "east": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "isStarter": "true"
+  },
+  {
+    "name": "CABIN",
+    "id": "52",
+    "loadType": "HUMAN",
+    "isSoldered": "true",
+    "canBePutBack": "false",
+    "starterColor": "RED",
+    "crewMembers": [],
+    "north": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "east": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "isStarter": "true"
+  },
+  {
+    "name": "CABIN",
+    "id": "61",
+    "loadType": "HUMAN",
+    "isSoldered": "true",
+    "canBePutBack": "false",
+    "starterColor": "YELLOW",
+    "crewMembers": [],
+    "north": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "east": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "south": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "west": {
+      "type": "UNIVERSAL_CONNECTOR"
+    },
+    "isStarter": "true"
+  }
 ]

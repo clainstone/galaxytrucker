@@ -2,7 +2,6 @@ package it.polimi.ingsw.client.gui.panes.flightboard;
 
 import it.polimi.ingsw.beans.StatusCode;
 import it.polimi.ingsw.client.gui.CommandGenerator;
-import it.polimi.ingsw.client.gui.panes.Disposable;
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
 import it.polimi.ingsw.client.gui.panes.card.CardView;
 import it.polimi.ingsw.client.gui.panes.deck.SmallDeckView;
@@ -11,7 +10,6 @@ import it.polimi.ingsw.client.gui.stagemanager.StageManager;
 import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.gamecontextbean.GameContextBeanViewModel;
-import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
@@ -26,6 +24,7 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
     private ChangeListener<CardViewModel> currentCardViewModelListener;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public GameDeckPane() {
 
         initialize();
@@ -35,6 +34,7 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
 
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void initialize() {
         coveredCards = new SmallDeckView(FlightBoardViewModel.getInstance().gameObservableDeckProperty().get());
@@ -50,7 +50,7 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
             currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
             currentCard.maxHeightProperty().bind(this.heightProperty());
             currentCard.showFront();
-             this.getChildren().addFirst(currentCard);
+            this.getChildren().addFirst(currentCard);
         }
     }
 
@@ -58,16 +58,16 @@ public class GameDeckPane extends HBox implements ViewLifeCycle {
     @Override
     public void setupBindings() {
         currentCardViewModelListener = (obs, oldVal, newVal) -> {
-                if (newVal != null && !newVal.equals(oldVal)) {
-                    if (currentCard != null) this.getChildren().remove(currentCard);
-                    currentCard = new CardView(newVal);
-                    currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
-                    currentCard.minHeightProperty().bind(this.heightProperty());
-                    currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
-                    currentCard.maxHeightProperty().bind(this.heightProperty());
-                    currentCard.showFront();
-                    this.getChildren().addFirst(currentCard);
-                }
+            if (newVal != null && !newVal.equals(oldVal)) {
+                if (currentCard != null) this.getChildren().remove(currentCard);
+                currentCard = new CardView(newVal);
+                currentCard.minWidthProperty().bind(this.widthProperty().multiply(0.45));
+                currentCard.minHeightProperty().bind(this.heightProperty());
+                currentCard.maxWidthProperty().bind(this.widthProperty().multiply(0.45));
+                currentCard.maxHeightProperty().bind(this.heightProperty());
+                currentCard.showFront();
+                this.getChildren().addFirst(currentCard);
+            }
         };
         GameContextBeanViewModel.getInstance().currentCardProperty().addListener(currentCardViewModelListener);
 

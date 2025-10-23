@@ -7,6 +7,7 @@ import it.polimi.ingsw.messages.InputCommand;
  */
 @java.lang.FunctionalInterface
 public interface Command {
+/*================================PUBBLIC METHODS AREA==================================*/
     void execute(InputCommand message);
 }
 

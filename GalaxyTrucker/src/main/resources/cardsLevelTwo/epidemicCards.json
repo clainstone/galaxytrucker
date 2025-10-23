@@ -1,3 +1,8 @@
 [
-  {"uniqueID": "13", "name" : "EPIDEMIC_CARD", "level" : "TWO", "isTrialRunCard": "false"}
+  {
+    "uniqueID": "13",
+    "name": "EPIDEMIC_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false"
+  }
 ]

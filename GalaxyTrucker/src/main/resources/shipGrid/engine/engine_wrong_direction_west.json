@@ -1,15 +1,35 @@
 [
-  [null, null, null],
-  [null, {
-    "name": "ENGINE",
-    "id": "E1",
-    "loadType": "ENGINE",
-    "isSoldered": false,
-    "canBePutBack": true,
-    "north": { "type": "SMOOTH" },
-    "south": { "type": "SMOOTH" },
-    "east":  { "type": "SMOOTH" },
-    "west":  { "type": "ENGINE_BACK" }
-  }, null],
-  [null, null, null]
+  [
+    null,
+    null,
+    null
+  ],
+  [
+    null,
+    {
+      "name": "ENGINE",
+      "id": "E1",
+      "loadType": "ENGINE",
+      "isSoldered": false,
+      "canBePutBack": true,
+      "north": {
+        "type": "SMOOTH"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "ENGINE_BACK"
+      }
+    },
+    null
+  ],
+  [
+    null,
+    null,
+    null
+  ]
 ]

@@ -6,10 +6,18 @@
       "loadType": "HUMAN",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "SMOOTH" },
-      "south": { "type": "SMOOTH" },
-      "east":  { "type": "SMOOTH" },
-      "west":  { "type": "SMOOTH" }
+      "north": {
+        "type": "SMOOTH"
+      },
+      "south": {
+        "type": "SMOOTH"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "SMOOTH"
+      }
     }
   ],
   [
@@ -19,10 +27,18 @@
       "loadType": "ENGINE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "SMOOTH" },
-      "south": { "type": "ENGINE_BACK" },
-      "east":  { "type": "SMOOTH" },
-      "west":  { "type": "SMOOTH" }
+      "north": {
+        "type": "SMOOTH"
+      },
+      "south": {
+        "type": "ENGINE_BACK"
+      },
+      "east": {
+        "type": "SMOOTH"
+      },
+      "west": {
+        "type": "SMOOTH"
+      }
     }
   ]
 ]

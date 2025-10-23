@@ -20,11 +20,13 @@ import java.util.ArrayList;
 public class BuildingTurnHandler extends TurnHandler {
 
     private static final Logger logger = LogManager.getLogger(BuildingTurnHandler.class);
+
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public BuildingTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
@@ -33,6 +35,7 @@ public class BuildingTurnHandler extends TurnHandler {
         registeredPlayers = 0;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     /**
      * adds a new RegisteredPlayers then if the registeredPlayers are the same number of startingPlayers the building phase is ended.
      * it means that everyone has built his own ship,
@@ -62,13 +65,13 @@ public class BuildingTurnHandler extends TurnHandler {
         GameContextBean gameContextBean = gameController.getGame().getGameContextBean();
         MessageBean messageBean = new MessageBean();
         if (!game.getIsTrial()) {
-                //Timer position starts from zero and increase every time it is started.
-                gameContextBean.setCurrentTimerPosition(1);
-                //Sets the default deck holder for every small deck in the game
-                gameContextBean.setFirstDeckHolder(null);
-                gameContextBean.setSecondDeckHolder(null);
-                gameContextBean.setThirdDeckHolder(null);
-                messageBean.setGameContextBean(gameContextBean);
+            //Timer position starts from zero and increase every time it is started.
+            gameContextBean.setCurrentTimerPosition(1);
+            //Sets the default deck holder for every small deck in the game
+            gameContextBean.setFirstDeckHolder(null);
+            gameContextBean.setSecondDeckHolder(null);
+            gameContextBean.setThirdDeckHolder(null);
+            messageBean.setGameContextBean(gameContextBean);
         }
         try {
 

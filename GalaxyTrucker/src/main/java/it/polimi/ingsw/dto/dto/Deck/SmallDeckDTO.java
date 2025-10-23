@@ -16,15 +16,13 @@ public class SmallDeckDTO implements Cloneable, Serializable {
     private static final long serialVersionUID = 1L;
     ArrayList<CardDTO> cards;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public SmallDeckDTO() {
     }
 
+/*================================GETTERS AREA==================================*/
     public ArrayList<CardDTO> getCards() {
         return cards;
-    }
-
-    public void setCards(ArrayList<CardDTO> cards) {
-        this.cards = cards;
     }
 
     /**
@@ -35,10 +33,17 @@ public class SmallDeckDTO implements Cloneable, Serializable {
      */
     public SmallDeck getEntity() {
         SmallDeck smallDeck = new SmallDeck();
-        if (cards != null) smallDeck.setCards(this.cards.stream().map(CardDTO::getEntity).collect(Collectors.toCollection(ArrayList::new)));
+        if (cards != null)
+            smallDeck.setCards(this.cards.stream().map(CardDTO::getEntity).collect(Collectors.toCollection(ArrayList::new)));
         return smallDeck;
     }
 
+//*================================SETTERS AREA==================================*/
+    public void setCards(ArrayList<CardDTO> cards) {
+        this.cards = cards;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     public SmallDeckDTO clone() {
         try {
             SmallDeckDTO smallDeckDTO = (SmallDeckDTO) super.clone();

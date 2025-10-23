@@ -1,4 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.building;
+
 import it.polimi.ingsw.client.CommandName;
 import it.polimi.ingsw.controller.GameController;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
@@ -13,7 +14,8 @@ import it.polimi.ingsw.utilsTest.TestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 public class ShipCheckStateTest {
     private Game game;
@@ -26,7 +28,7 @@ public class ShipCheckStateTest {
 
     @BeforeEach
     void setup() throws Exception {
-        player  = TestUtils.createPlayer("Player1");
+        player = TestUtils.createPlayer("Player1");
         player.setPlayerIsOnline(true);
 
         game = TestUtils.createGameWithOnePlayer(player, RocketColor.RED);

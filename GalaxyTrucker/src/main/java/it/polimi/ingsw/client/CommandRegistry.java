@@ -1,11 +1,10 @@
 package it.polimi.ingsw.client;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.HashMap;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serializable;
+import java.util.ArrayList;
 
 /**
  * Central registry for game commands input information. Maintains command definitions with their parameters (list of the name of keys),
@@ -20,6 +19,7 @@ public class CommandRegistry implements Serializable {
      */
     private ArrayList<CommandDefinition> commandList;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      */
@@ -42,6 +42,7 @@ public class CommandRegistry implements Serializable {
         }
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Adds the provided command definition to this registry.
      *
@@ -51,6 +52,7 @@ public class CommandRegistry implements Serializable {
         commandList.add(command);
     }
 
+/*================================GETTERS AREA==================================*/
     /**
      * Gives access to the {@link CommandDefinition}s saved in this registry.
      *

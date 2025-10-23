@@ -14,15 +14,25 @@ public class TurnHandlerContainer {
     private TurnHandler turnHandler;
     private GameController gameController;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor
      *
-     * @param gameController    the {@link GameController} associated with the player
+     * @param gameController the {@link GameController} associated with the player
      */
     public TurnHandlerContainer(GameController gameController) {
         this.gameController = gameController;
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Handles the execution of the current turn's logic in a thread-safe manner.
+     */
+    public synchronized void handleTurn() {
+        turnHandler.handleTurn();
+    }
+
+//*================================SETTERS AREA==================================*/
     /**
      * Updates the current {@code TurnHandler} with a new instance.
      * This method shuts down the executor of the current {@code TurnHandler},
@@ -34,13 +44,6 @@ public class TurnHandlerContainer {
         if (this.turnHandler != null) this.turnHandler.shutDownExecutor();
         this.turnHandler = turnHandler;
         this.turnHandler.startExecution();
-    }
-
-    /**
-     * Handles the execution of the current turn's logic in a thread-safe manner.
-     */
-    public synchronized void handleTurn() {
-        turnHandler.handleTurn();
     }
 
 

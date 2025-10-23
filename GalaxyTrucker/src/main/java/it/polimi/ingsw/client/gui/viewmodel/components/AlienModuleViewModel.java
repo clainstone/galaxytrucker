@@ -1,7 +1,6 @@
 package it.polimi.ingsw.client.gui.viewmodel.components;
 
 import it.polimi.ingsw.client.gui.panes.component.AlienModuleView;
-import it.polimi.ingsw.client.gui.panes.crew.AlienView;
 import it.polimi.ingsw.model.Crew.AlienColor;
 import it.polimi.ingsw.model.components.AlienModule;
 import it.polimi.ingsw.model.components.ShipComponent;
@@ -12,14 +11,17 @@ public class AlienModuleViewModel extends ShipComponentViewModel {
 
     private final ObjectProperty<AlienColor> color = new SimpleObjectProperty<>();
 
-    public AlienModuleViewModel( String imagePath, String id) {
+/*================================CONSTRUCTORS AREA==================================*/
+    public AlienModuleViewModel(String imagePath, String id) {
         super(imagePath, id);
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public ObjectProperty<AlienColor> colorProperty() {
         return color;
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void updateFromModel(ShipComponent model) {
         // First, call the superclass's updateFromModel to handle common ShipComponent properties
@@ -31,7 +33,7 @@ public class AlienModuleViewModel extends ShipComponentViewModel {
 
 
     @Override
-    public AlienModuleView getView(){
+    public AlienModuleView getView() {
         return new AlienModuleView(this);
     }
 }

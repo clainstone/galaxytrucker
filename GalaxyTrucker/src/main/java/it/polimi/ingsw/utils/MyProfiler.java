@@ -14,9 +14,11 @@ public class MyProfiler {
 
     private CommandName commandName;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public MyProfiler() {
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Sets the commandId and the commandName for the command to be profiled.
      *
@@ -37,7 +39,7 @@ public class MyProfiler {
     public void profile(Integer commandId) {
         if (commandId != null && commandId == this.commandId) {
             long endTime = System.currentTimeMillis();
-            logger.info("Command {} executed in {} ms", commandName, (endTime - startTime)*1000000);
+            logger.info("Command {} executed in {} ms", commandName, (endTime - startTime) * 1000000);
         }
     }
 

@@ -35,6 +35,7 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
     private transient Card currentCard;
     private CardDTO currentCardDTO;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that creates the rockets for the current game.
      */
@@ -47,7 +48,99 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
         setRemainingRocketColor(rocketColors);
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the nickname of the player who is holding the first deck right now
+     */
+    public String getFirstDeckHolder() {
+        return firstDeckHolder;
+    }
 
+    /**
+     * Retrieves the nickname of the player who is holding the second deck right now
+     */
+    public String getSecondDeckHolder() {
+        return secondDeckHolder;
+    }
+
+    /**
+     * Retrieves the nickname of the player who is holding the third deck right now
+     */
+    public String getThirdDeckHolder() {
+        return thirdDeckHolder;
+    }
+
+    /**
+     * Gets the list of free planets during planet Card activation. A planet is free if nobody has chosen it
+     *
+     * @return the reference to the list of these planets
+     */
+    public HashMap<Integer, Planet> getRemainingPlanet() {
+        return remainingPlanet;
+    }
+
+    public ArrayList<RocketColor> getRemainingRocketColor() {
+        return remainingRocketColor;
+    }
+
+    public Boolean getSomeoneSaidStart() {
+        return someoneSaidStart;
+    }
+
+    public Integer getCurrentTimerPosition() {
+        return currentTimerPosition;
+    }
+
+    public Card getCurrentCard() {
+        return currentCard;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * Sets the nickname of the player who is holding the first deck right now
+     */
+    public void setFirstDeckHolder(String firstDeckHolder) {
+        this.firstDeckHolder = firstDeckHolder;
+    }
+
+    /**
+     * Sets the nickname of the player who is holding the second deck right now
+     */
+    public void setSecondDeckHolder(String secondDeckHolder) {
+        this.secondDeckHolder = secondDeckHolder;
+    }
+
+    /**
+     * Sets the nickname of the player who is holding the third deck right now
+     */
+    public void setThirdDeckHolder(String thirdDeckHolder) {
+        this.thirdDeckHolder = thirdDeckHolder;
+    }
+
+    /**
+     * Sets the list of free planets
+     */
+    public void setRemainingPlanet(HashMap<Integer, Planet> remainingPlanet) {
+        this.remainingPlanet = remainingPlanet;
+    }
+
+    public void setRemainingRocketColor(ArrayList<RocketColor> remainingRocketColor) {
+        this.remainingRocketColor = remainingRocketColor;
+    }
+
+    public void setSomeoneSaidStart(Boolean someoneSaidStart) {
+        this.someoneSaidStart = someoneSaidStart;
+    }
+
+    public void setCurrentTimerPosition(Integer currentTimerPosition) {
+        this.currentTimerPosition = currentTimerPosition;
+    }
+
+    public void setCurrentCard(Card currentCard) {
+        this.currentCard = currentCard;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public GameContextBean clone() {
         try {
@@ -99,99 +192,6 @@ public class GameContextBean implements Serializable, DtoTransformingCloneable, 
         if (currentCardDTO != null) {
             currentCard = currentCardDTO.getEntity();
         }
-    }
-
-
-    /**
-     * Retrieves the nickname of the player who is holding the first deck right now
-     */
-    public String getFirstDeckHolder() {
-        return firstDeckHolder;
-    }
-
-    /**
-     * Sets the nickname of the player who is holding the first deck right now
-     */
-    public void setFirstDeckHolder(String firstDeckHolder) {
-        this.firstDeckHolder = firstDeckHolder;
-    }
-
-    /**
-     * Retrieves the nickname of the player who is holding the second deck right now
-     */
-    public String getSecondDeckHolder() {
-        return secondDeckHolder;
-    }
-
-    /**
-     * Sets the nickname of the player who is holding the second deck right now
-     */
-    public void setSecondDeckHolder(String secondDeckHolder) {
-        this.secondDeckHolder = secondDeckHolder;
-    }
-
-    /**
-     * Retrieves the nickname of the player who is holding the third deck right now
-     */
-    public String getThirdDeckHolder() {
-        return thirdDeckHolder;
-    }
-
-    /**
-     * Sets the nickname of the player who is holding the third deck right now
-     */
-    public void setThirdDeckHolder(String thirdDeckHolder) {
-        this.thirdDeckHolder = thirdDeckHolder;
-    }
-
-
-    /**
-     * Gets the list of free planets during planet Card activation. A planet is free if nobody has chosen it
-     *
-     * @return the reference to the list of these planets
-     */
-    public HashMap<Integer, Planet> getRemainingPlanet() {
-        return remainingPlanet;
-    }
-
-    /**
-     * Sets the list of free planets
-     */
-    public void setRemainingPlanet(HashMap<Integer, Planet> remainingPlanet) {
-        this.remainingPlanet = remainingPlanet;
-    }
-
-
-    public ArrayList<RocketColor> getRemainingRocketColor() {
-        return remainingRocketColor;
-    }
-
-    public void setRemainingRocketColor(ArrayList<RocketColor> remainingRocketColor) {
-        this.remainingRocketColor = remainingRocketColor;
-    }
-
-    public Boolean getSomeoneSaidStart() {
-        return someoneSaidStart;
-    }
-
-    public void setSomeoneSaidStart(Boolean someoneSaidStart) {
-        this.someoneSaidStart = someoneSaidStart;
-    }
-
-    public Integer getCurrentTimerPosition() {
-        return currentTimerPosition;
-    }
-
-    public void setCurrentTimerPosition(Integer currentTimerPosition) {
-        this.currentTimerPosition = currentTimerPosition;
-    }
-
-    public Card getCurrentCard() {
-        return currentCard;
-    }
-
-    public void setCurrentCard(Card currentCard) {
-        this.currentCard = currentCard;
     }
 
 }

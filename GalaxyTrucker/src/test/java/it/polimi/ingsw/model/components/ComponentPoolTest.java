@@ -16,6 +16,49 @@ public class ComponentPoolTest {
 
     ComponentPool pool;
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Test removeUncoveredComponent by component.
+     */
+    @Test
+    public void testRemoveUncoveredComponentByComponent() throws Exception {
+        ShipComponent comp = pool.uncoverCoveredComponent();
+        pool.addUncoveredTile(comp);
+
+        assertTrue(pool.getUncoveredTiles().contains(comp));
+        pool.removeUncoveredComponent(comp);
+        assertFalse(pool.getUncoveredTiles().contains(comp));
+        NoSuchElementException ex = assertThrows(NoSuchElementException.class, () -> pool.removeUncoveredComponent(comp));
+        assertNotNull(ex);
+    }
+
+    /**
+     * Test removeAndGetStarterCabin returns correct cabin or throws if not found.
+     */
+    @Test
+    public void testRemoveAndGetStarterCabin() throws Exception {
+        Cabin redCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
+        Field starterColorField = Cabin.class.getDeclaredField("starterColor");
+        starterColorField.setAccessible(true);
+        starterColorField.set(redCabin, RocketColor.RED);
+
+        Cabin blueCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
+        starterColorField.set(blueCabin, RocketColor.BLUE);
+
+        ArrayList<ShipComponent> list = new ArrayList<>();
+        list.add(redCabin);
+        list.add(blueCabin);
+
+        Field starterField = ComponentPool.class.getDeclaredField("starterCabins");
+        starterField.setAccessible(true);
+        starterField.set(pool, list);
+
+        ShipComponent removed = pool.removeAndGetStarterCabin(RocketColor.RED);
+        assertSame(redCabin, removed);
+
+        assertThrows(RuntimeException.class, () -> pool.removeAndGetStarterCabin(RocketColor.GREEN));
+    }
+
     @BeforeEach
     void SetUp() {
         pool = new ComponentPool(new ArrayList<>(), new ArrayList<>());
@@ -36,21 +79,6 @@ public class ComponentPoolTest {
             assertNotNull(component.getId());
             assertNotNull(component.getName());
         }
-    }
-
-    /**
-     * Test removeUncoveredComponent by component.
-     */
-    @Test
-    public void testRemoveUncoveredComponentByComponent() throws Exception {
-        ShipComponent comp = pool.uncoverCoveredComponent();
-        pool.addUncoveredTile(comp);
-
-        assertTrue(pool.getUncoveredTiles().contains(comp));
-        pool.removeUncoveredComponent(comp);
-        assertFalse(pool.getUncoveredTiles().contains(comp));
-        NoSuchElementException ex = assertThrows(NoSuchElementException.class, () -> pool.removeUncoveredComponent(comp));
-        assertNotNull(ex);
     }
 
     /**
@@ -86,33 +114,6 @@ public class ComponentPoolTest {
         ComponentPool copy = pool.clone();
         assertNotSame(pool, copy);
         assertEquals(pool.getCoveredTiles().size(), copy.getCoveredTiles().size());
-    }
-
-    /**
-     * Test removeAndGetStarterCabin returns correct cabin or throws if not found.
-     */
-    @Test
-    public void testRemoveAndGetStarterCabin() throws Exception {
-        Cabin redCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
-        Field starterColorField = Cabin.class.getDeclaredField("starterColor");
-        starterColorField.setAccessible(true);
-        starterColorField.set(redCabin, RocketColor.RED);
-
-        Cabin blueCabin = new Cabin(new Side(), new Side(), new Side(), new Side(), true);
-        starterColorField.set(blueCabin, RocketColor.BLUE);
-
-        ArrayList<ShipComponent> list = new ArrayList<>();
-        list.add(redCabin);
-        list.add(blueCabin);
-
-        Field starterField = ComponentPool.class.getDeclaredField("starterCabins");
-        starterField.setAccessible(true);
-        starterField.set(pool, list);
-
-        ShipComponent removed = pool.removeAndGetStarterCabin(RocketColor.RED);
-        assertSame(redCabin, removed);
-
-        assertThrows(RuntimeException.class, () -> pool.removeAndGetStarterCabin(RocketColor.GREEN));
     }
 }
 

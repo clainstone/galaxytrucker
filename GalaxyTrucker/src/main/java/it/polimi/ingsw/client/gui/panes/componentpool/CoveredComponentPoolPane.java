@@ -38,6 +38,7 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
     private ChangeListener<StatusCode> statusCodeListener;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CoveredComponentPoolPane() {
         coveredComponents = ComponentPoolViewModel.getInstance().coveredTilesProperty();
         heapOverlay.minWidthProperty().bind(this.widthProperty().multiply(SCALING));
@@ -51,11 +52,14 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
     }
 
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public void dispose() {}
+    public void dispose() {
+    }
 
     @Override
-    public void setupBindings() {}
+    public void setupBindings() {
+    }
 
     @Override
     public void initialize() {
@@ -71,12 +75,11 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
                     componentPane.removePane();
                     componentPane.setMouseTransparent(true);
                     statusCodeListener = (observable, oldValue, newValue) -> {
-                        if(newValue==StatusCode.BAD_REQUEST){
+                        if (newValue == StatusCode.BAD_REQUEST) {
                             componentPane.replacePane(shipComponent.idProperty().get());
                             componentPane.showBack();
                             componentPane.setMouseTransparent(false);
-                        }
-                        else{
+                        } else {
                             heapOverlay.getChildren().remove(componentPane);
                             components.remove(shipComponent.idProperty().get());
                             StageManager.getInstance().showStage(StageNames.MY_SHIP_STAGE, Direction.LEFT);
@@ -89,15 +92,15 @@ public class CoveredComponentPoolPane extends StackPane implements ViewLifeCycle
 
                 ScaleTransition scaleIn = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
                 ScaleTransition scaleOut = new ScaleTransition(Duration.millis(ANIMATION_DURATION), componentPane);
-                AnimationSetter.onEnterAnimation(componentPane,scaleIn,scaleOut, ANIMATION_SCALE_FACTOR);
+                AnimationSetter.onEnterAnimation(componentPane, scaleIn, scaleOut, ANIMATION_SCALE_FACTOR);
                 AnimationSetter.onExitAnimation(componentPane, scaleOut, scaleIn);
 
                 componentPane.replacePane(shipComponent.idProperty().get());
                 components.put(shipComponent.idProperty().get(), componentPane);
                 componentPane.minWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-                componentPane.minHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT /AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
-                componentPane.maxWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH /AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
-                componentPane.maxHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT /AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
+                componentPane.minHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
+                componentPane.maxWidthProperty().bind(heapOverlay.widthProperty().multiply(COMPONENT_WIDTH / AppConstants.LEVEL_TWO_SHIPGRID_WIDTH));
+                componentPane.maxHeightProperty().bind(heapOverlay.heightProperty().multiply(COMPONENT_HEIGHT / AppConstants.LEVEL_TWO_SHIPGRID_HEIGHT));
                 componentPane.translateXProperty().bind(heapOverlay.widthProperty().multiply(randomX));
                 componentPane.translateYProperty().bind(heapOverlay.heightProperty().multiply(randomY));
                 componentPane.setRotate(randomAngle);

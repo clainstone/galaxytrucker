@@ -33,6 +33,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     private HashMap<String, ShipComponent> uncoveredTilesMap = new HashMap<>();
     private transient ArrayList<ShipComponent> starterCabins;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor.
      */
@@ -51,97 +52,7 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
     public ComponentPool() {
     }
 
-
-    @Override
-    public ComponentPool clone() {
-        try {
-            ComponentPool clone = (ComponentPool) super.clone();
-
-            if (this.coveredTiles != null) {
-                clone.coveredTiles = this.coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.coveredTiles = null;
-            }
-
-            if (this.uncoveredTilesMap != null) {
-                clone.uncoveredTilesMap = this.uncoveredTilesMap.values().stream().map(ShipComponent::clone).collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
-            } else {
-                clone.uncoveredTilesMap = null;
-            }
-
-            if (this.starterCabins != null) {
-                clone.starterCabins = this.starterCabins.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                clone.starterCabins = null;
-            }
-
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported", e);
-            throw new RuntimeException("Cloning of ComponentPool failed", e);
-        }
-    }
-
-
-    /**
-     * Instantiates all the starting ShipComponents and places them in the pool of covered tiles.
-     *
-     * @author Alessandro Palliccia
-     */
-    private void createComponents() {
-
-        //Add the path to the index
-        ArrayList<ShipComponent> tmp = new ArrayList<>();
-        ObjectMapper mapper = new ObjectMapper();
-
-        //Registers java8 module
-        mapper.registerModule(new Jdk8Module());
-
-        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("components/index.txt"); BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))) {
-            String fileName = indexBufferedReader.readLine();
-            while (fileName != null) {
-
-                try (InputStream fileReader = getClass().getClassLoader().getResourceAsStream("components/" + fileName); BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader))) {
-                    tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
-                    }));
-                }
-
-                fileName = indexBufferedReader.readLine();
-            }
-
-        } catch (Exception e) {
-            logger.error(e);
-            throw new RuntimeException(e);
-        }
-        if (!CUSTOM_MODE) {
-            coveredTiles = tmp;
-        } else {
-            coveredTiles = new ArrayList<>();
-            tmp.forEach(c -> uncoveredTilesMap.put(c.getId(), c));
-        }
-
-        //Creates starting cabins loading them form resources
-        try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json"); BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(reader))) {
-            starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
-            });
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
-     *
-     * @return an ArrayList of ShipComponents representing the currently covered tiles
-     */
-    public ArrayList<ShipComponent> getCoveredTiles() {
-        return coveredTiles;
-    }
-
-    public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
-        this.coveredTiles = coveredTiles;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Uncovers a randomly selected component from the pool of covered tiles.
      *
@@ -169,16 +80,6 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         } else {
             throw new NoSuchElementException();
         }
-    }
-
-    /**
-     * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
-     *
-     * @return an ArrayList of ShipComponents representing the currently uncovered tiles
-     * @author Alessandro Palliccia
-     */
-    public ArrayList<ShipComponent> getUncoveredTiles() {
-        return new ArrayList<>(uncoveredTilesMap.values());
     }
 
     /**
@@ -234,6 +135,26 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
         throw new RuntimeException("Cabin not found");
     }
 
+/*================================GETTERS AREA==================================*/
+    /**
+     * Gives access to a copy of the ArrayList of ShipComponents currently covered in the ComponentPool.
+     *
+     * @return an ArrayList of ShipComponents representing the currently covered tiles
+     */
+    public ArrayList<ShipComponent> getCoveredTiles() {
+        return coveredTiles;
+    }
+
+    /**
+     * Gives access to a copy of the ArrayList of ShipComponents currently uncovered in the ComponentPool.
+     *
+     * @return an ArrayList of ShipComponents representing the currently uncovered tiles
+     * @author Alessandro Palliccia
+     */
+    public ArrayList<ShipComponent> getUncoveredTiles() {
+        return new ArrayList<>(uncoveredTilesMap.values());
+    }
+
     /**
      * Checks whether the custom mode is enabled for the ComponentPool.
      *
@@ -241,6 +162,88 @@ public class ComponentPool implements Serializable, DtoTransformingCloneable {
      */
     public boolean isCustomModeEnabled() {
         return CUSTOM_MODE;
+    }
+
+//*================================SETTERS AREA==================================*/
+    public void setCoveredTiles(ArrayList<ShipComponent> coveredTiles) {
+        this.coveredTiles = coveredTiles;
+    }
+
+    /**
+     * Instantiates all the starting ShipComponents and places them in the pool of covered tiles.
+     *
+     * @author Alessandro Palliccia
+     */
+    private void createComponents() {
+
+        //Add the path to the index
+        ArrayList<ShipComponent> tmp = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+
+        //Registers java8 module
+        mapper.registerModule(new Jdk8Module());
+
+        try (InputStream indexReader = getClass().getClassLoader().getResourceAsStream("components/index.txt"); BufferedReader indexBufferedReader = new BufferedReader(new InputStreamReader(indexReader))) {
+            String fileName = indexBufferedReader.readLine();
+            while (fileName != null) {
+
+                try (InputStream fileReader = getClass().getClassLoader().getResourceAsStream("components/" + fileName); BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(fileReader))) {
+                    tmp.addAll(mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
+                    }));
+                }
+
+                fileName = indexBufferedReader.readLine();
+            }
+
+        } catch (Exception e) {
+            logger.error(e);
+            throw new RuntimeException(e);
+        }
+        if (!CUSTOM_MODE) {
+            coveredTiles = tmp;
+        } else {
+            coveredTiles = new ArrayList<>();
+            tmp.forEach(c -> uncoveredTilesMap.put(c.getId(), c));
+        }
+
+        //Creates starting cabins loading them form resources
+        try (InputStream reader = getClass().getClassLoader().getResourceAsStream("components/startingcabin.json"); BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(reader))) {
+            starterCabins = mapper.readValue(bufferedReader, new TypeReference<ArrayList<ShipComponent>>() {
+            });
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public ComponentPool clone() {
+        try {
+            ComponentPool clone = (ComponentPool) super.clone();
+
+            if (this.coveredTiles != null) {
+                clone.coveredTiles = this.coveredTiles.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.coveredTiles = null;
+            }
+
+            if (this.uncoveredTilesMap != null) {
+                clone.uncoveredTilesMap = this.uncoveredTilesMap.values().stream().map(ShipComponent::clone).collect(Collectors.toMap(ShipComponent::getId, c -> c, (oldValue, newValue) -> oldValue, HashMap::new));
+            } else {
+                clone.uncoveredTilesMap = null;
+            }
+
+            if (this.starterCabins != null) {
+                clone.starterCabins = this.starterCabins.stream().map(ShipComponent::clone).collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                clone.starterCabins = null;
+            }
+
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported", e);
+            throw new RuntimeException("Cloning of ComponentPool failed", e);
+        }
     }
 
 }

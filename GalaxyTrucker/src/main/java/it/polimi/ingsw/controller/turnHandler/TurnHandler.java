@@ -19,7 +19,6 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -45,6 +44,7 @@ public abstract class TurnHandler {
      * within the {@link TurnHandler}.
      */
     Runnable runnable1 = new Runnable() {
+/*================================OVERRIDDEN METHODS AREA==================================*/
         @Override
         public void run() {
             synchronized (gameController.getGame()) {
@@ -58,6 +58,7 @@ public abstract class TurnHandler {
      * the {@code start()} method
      */
     Runnable runnable2 = new Runnable() {
+/*================================OVERRIDDEN METHODS AREA==================================*/
         @Override
         public void run() {
             synchronized (gameController.getGame()) {
@@ -67,11 +68,12 @@ public abstract class TurnHandler {
 
     };
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor
      *
-     * @param gameController    the {@link GameController} associated with the player
-     * @param turnHandlerContainer  the {@link TurnHandlerContainer} that handles the player's turn
+     * @param gameController       the {@link GameController} associated with the player
+     * @param turnHandlerContainer the {@link TurnHandlerContainer} that handles the player's turn
      */
     public TurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         this.gameController = gameController;
@@ -83,6 +85,7 @@ public abstract class TurnHandler {
         playerOrderList = game.getFlightBoard().getPlayersOrderNicknameList();
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Handles the execution of the current turn's operations in a separate thread.
      * This method uses an {@link ExecutorService} to manage concurrency, ensuring that
@@ -105,17 +108,45 @@ public abstract class TurnHandler {
     }
 
     /**
+     * Starts the execution of the turn sequence.
+     */
+    public abstract void start();
+
+    /**
+     * Shuts down the executor associated with this {@code TurnHandler}.
+     * This method signals the {@link ExecutorService} to transition into a shutdown state
+     */
+    public void shutDownExecutor() {
+        executor.shutdown();
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Retrieves the nickname of the first player in the player's turn order list.
+     *
+     * @return the nickname of the first player in the turn order
+     */
+    protected String getFirstPlayer() {
+        return playerOrderList.getFirst();
+    }
+
+    /**
+     * Retrieves the nickname of the last player in the player's turn order list.
+     *
+     * @return the nickname of the last player in the turn order
+     */
+    protected String getLastPlayer() {
+        return playerOrderList.getLast();
+    }
+
+/*================================NOT PUBBLIC METHODS AREA==================================*/
+    /**
      * Defines the abstract method to handle the core logic of a game turn.
      * This method is intended to be implemented by subclasses of {@code TurnHandler},
      * providing specific behavior for managing the operations and flow of a game turn when a player passed it
      * This method is invoked by the {@code handleTurn()} method, which invokes the runnable task that invokes this method.
      */
     protected abstract void handle();
-
-    /**
-     * Starts the execution of the turn sequence.
-     */
-    public abstract void start();
 
     /**
      * This method performs the following operations:
@@ -143,7 +174,6 @@ public abstract class TurnHandler {
             gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.TURN_CARD);
         }
     }
-
 
     /**
      * Retrieves the next player in the flight order, relative to the provided player.
@@ -188,14 +218,6 @@ public abstract class TurnHandler {
     }
 
     /**
-     * Shuts down the executor associated with this {@code TurnHandler}.
-     * This method signals the {@link ExecutorService} to transition into a shutdown state
-     */
-    public void shutDownExecutor() {
-        executor.shutdown();
-    }
-
-    /**
      * Checks whether the specified player has lost the game.
      * This method determines the loss condition for a player by
      * evaluating if the player is explicitly marked as lost
@@ -230,7 +252,6 @@ public abstract class TurnHandler {
     protected void computeFinalScore() {
         game.computeFinalScore();
     }
-
 
     protected void endGame() {
         gameController.endGame();
@@ -273,7 +294,6 @@ public abstract class TurnHandler {
         return y - Y_OFFSET;
     }
 
-
     /**
      * Converts the given y-coordinate from the server's internal representation
      * back to the player's input representation.
@@ -310,7 +330,6 @@ public abstract class TurnHandler {
         send(messageBean);
         gameController.getPlayerFiniteStateMachine(player).transition(PlayerStateName.ACCEPTING_REWARD);
     }
-
 
     /**
      * Removes destroyed components from the player's ship
@@ -382,10 +401,10 @@ public abstract class TurnHandler {
      * @param nick the nickname of the current player
      * @return the nickname of the next player in the sequence, or null if the current player is the last
      */
-    protected String getNextPlayer(String nick){
+    protected String getNextPlayer(String nick) {
         int index = playerOrderList.indexOf(nick);
-        if(index == playerOrderList.size()-1) return null;
-        else return playerOrderList.get(index+1);
+        if (index == playerOrderList.size() - 1) return null;
+        else return playerOrderList.get(index + 1);
     }
 
     /**
@@ -395,31 +414,13 @@ public abstract class TurnHandler {
      * @param nick the nickname of the current player
      * @return the nickname of the previous player in the sequence, or null if the current player is the first
      */
-    protected String getPreviousPlayer(String nick){
+    protected String getPreviousPlayer(String nick) {
         int index = playerOrderList.indexOf(nick);
-        if(index == 0) return null;
-        else return playerOrderList.get(index-1);
+        if (index == 0) return null;
+        else return playerOrderList.get(index - 1);
     }
 
-    /**
-     * Retrieves the nickname of the first player in the player's turn order list.
-     *
-     * @return the nickname of the first player in the turn order
-     */
-    protected String getFirstPlayer(){
-        return playerOrderList.getFirst();
-    }
-
-    /**
-     * Retrieves the nickname of the last player in the player's turn order list.
-     *
-     * @return the nickname of the last player in the turn order
-     */
-    protected String getLastPlayer(){
-        return playerOrderList.getLast();
-    }
-
-    protected Player updatePlayer(Player player){
+    protected Player updatePlayer(Player player) {
         return game.getPlayerByNickname(player.getNickname());
     }
 }

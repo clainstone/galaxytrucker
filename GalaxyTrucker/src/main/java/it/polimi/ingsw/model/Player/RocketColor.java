@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 /**
  * Describes the color of the rocket assigned to a player
+ *
  * @author alessandro
  */
 public enum RocketColor implements Serializable {
@@ -12,7 +13,8 @@ public enum RocketColor implements Serializable {
     BLUE,
     RED;
 
-    public String getName(){
+/*================================GETTERS AREA==================================*/
+    public String getName() {
         return this.toString().toLowerCase();
     }
 }

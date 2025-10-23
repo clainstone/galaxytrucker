@@ -7,7 +7,6 @@ import it.polimi.ingsw.utils.MyLock;
 
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Represents the game timer used in level two games during the building phase.
@@ -28,6 +27,7 @@ public class CustomTimer {
     private volatile Boolean isRunning;
     private Runnable callBack;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CustomTimer(GameController gameController, int maxTime, Runnable callBack) {
         this.gameController = gameController;
         this.maxTime = maxTime;
@@ -35,6 +35,7 @@ public class CustomTimer {
         this.callBack = callBack;
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Starts a new timer of {@code maxTime} milliseconds. Submit the task to an internal {@link Timer} object.
      *
@@ -53,6 +54,7 @@ public class CustomTimer {
 
     /**
      * Stops the timer and cancels the internal {@link Timer} object.
+     *
      * @throws ExpiredTimerException if the timer is already expired.
      */
     public void stop() throws ExpiredTimerException {
@@ -68,6 +70,7 @@ public class CustomTimer {
      * This inner class represents a task that periodically checks if a specified time limit has expired.
      */
     private class Task extends TimerTask {
+/*================================OVERRIDDEN METHODS AREA==================================*/
         @Override
         public void run() {
             boolean toBeKilled = false;

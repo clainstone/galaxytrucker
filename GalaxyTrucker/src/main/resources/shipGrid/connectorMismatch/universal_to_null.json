@@ -1,18 +1,35 @@
 [
-  [null, null, null],
-  [null,
+  [
+    null,
+    null,
+    null
+  ],
+  [
+    null,
     {
       "name": "STRUCTURAL_MODULE",
       "id": "S1",
       "loadType": "NONE",
       "isSoldered": false,
       "canBePutBack": true,
-      "north": { "type": "UNIVERSAL_CONNECTOR" },
-      "south": { "type": "UNIVERSAL_CONNECTOR" },
-      "east": { "type": "UNIVERSAL_CONNECTOR" },
-      "west": { "type": "UNIVERSAL_CONNECTOR" }
+      "north": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "south": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "east": {
+        "type": "UNIVERSAL_CONNECTOR"
+      },
+      "west": {
+        "type": "UNIVERSAL_CONNECTOR"
+      }
     },
     null
   ],
-  [null, null, null]
+  [
+    null,
+    null,
+    null
+  ]
 ]

@@ -5,6 +5,7 @@ import java.io.Serializable;
 /**
  * JAVADOC CHECKED(temp note)
  * List of possible alien colors
+ *
  * @author Daniele Panza
  */
 public enum AlienColor implements Serializable {
@@ -19,14 +20,15 @@ public enum AlienColor implements Serializable {
     BROWN("b");
 
 
-
     private String commandString;
 
-    AlienColor(String commandString){
+/*================================CONSTRUCTORS AREA==================================*/
+    AlienColor(String commandString) {
         this.commandString = commandString;
     }
 
-    public String getCommandString(){
+/*================================GETTERS AREA==================================*/
+    public String getCommandString() {
         return commandString;
     }
 

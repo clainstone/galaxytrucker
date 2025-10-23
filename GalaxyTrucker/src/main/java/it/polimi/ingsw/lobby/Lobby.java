@@ -3,6 +3,9 @@ package it.polimi.ingsw.lobby;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.beans.StatusCode;
+import it.polimi.ingsw.client.CommandDefinition;
+import it.polimi.ingsw.client.CommandName;
+import it.polimi.ingsw.client.CommandRegistry;
 import it.polimi.ingsw.controller.LobbyController;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.messages.InputCommand;
@@ -10,9 +13,6 @@ import it.polimi.ingsw.utils.Event;
 import it.polimi.ingsw.utils.EventType;
 import it.polimi.ingsw.utils.LogUtils;
 import it.polimi.ingsw.utils.MyParser;
-import it.polimi.ingsw.client.CommandDefinition;
-import it.polimi.ingsw.client.CommandRegistry;
-import it.polimi.ingsw.client.CommandName;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -39,6 +39,7 @@ public class Lobby {
     private boolean isOpen = false;
     private boolean gameCreation = false;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Creates a new lobby for the player who initiated it, setting him in the state
      * where he needs to choose the number of players, and if he desires to start(eventually) a trial game.
@@ -59,57 +60,7 @@ public class Lobby {
         sendToAll(messageBean);
     }
 
-    /**
-     * Creates the command registry to be sent to the player and adds it to the message bean
-     *
-     * @param messageBean the message to modify with the newly created command registry
-     */
-    private void createCommandRegistry(MessageBean messageBean) {
-        CommandRegistry commandRegistry = new CommandRegistry();
-
-        //Creates the corresponding command
-        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CHOOSE, "<num_of_players> <trial_game>(true|false)>", "choose game");
-
-        //Adds the command to his registry
-        commandRegistry.addCommand(commandDefinition);
-
-        //Adds the registry to the message bean
-        messageBean.setCommandRegistry(commandRegistry);
-    }
-
-
-    /**
-     * Sets the player's nickname and updates their initial state to {@code CHOOSE_NUM_OF_PLAYERS}.
-     */
-    private void setPlayerNickName(InputCommand inputCommand) {
-        String playerNick = inputCommand.getSender();
-
-        // Set the initial state for the player
-        stateMap.put(playerNick, PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
-
-        //Sets the player inside the player list
-        players.add(playerNick);
-    }
-
-    /**
-     * Checks if the lobby has reached its maximum capacity of players.
-     *
-     * @return {@code true} if the number of players in the lobby is equivalent to the maximum allowed players,
-     * otherwise {@code false}.
-     */
-    public boolean isFull() {
-        return players.size() == maxPlayers;
-    }
-
-    /**
-     * Checks if the lobby is open to registrations.
-     *
-     * @return {@code true} if the lobby is open, otherwise {@code false}
-     */
-    public boolean isOpen() {
-        return isOpen;
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Registers a player to the lobby by processing the provided input command.
      * The player is placed in a "WAIT" state until all players have joined.
@@ -177,8 +128,7 @@ public class Lobby {
                 if (num > 4 || num < 2) {
                     messageBean.setMessageId(inputCommand.getMessageId());
                     sendErrorMessage("The number of players must be between 2 and 4", messageBean);
-                }
-                else {
+                } else {
                     maxPlayers = num;
                     isOpen = true;
                     stateMap.put(inputCommand.getSender(), PlayerStateName.WAIT);
@@ -197,6 +147,117 @@ public class Lobby {
         }
     }
 
+    /**
+     * Handles the disconnection of a player from the lobby. The disconnection from a lobby is permanent, so this means
+     * that the player is not considered as a part of the lobby after that the command is executed.
+     *
+     * @param inputCommand The command that triggered the disconnection containing the name of the player to disconnect
+     */
+    public void disconnect(InputCommand inputCommand) throws IOException {
+
+        String nick = inputCommand.getSender();
+
+        //Removes player from server data structures
+        removePlayer(nick);
+
+        //Sends the poison pill message to shut down the connection with that player
+        MessageBean messageBean = new MessageBean(nick);
+        messageBean.setReceiver(nick);
+        messageBean.setPoison(true);
+        messageBean.setStatusCode(StatusCode.OK);
+        messageBean.setMessageId(inputCommand.getMessageId());
+
+        //Sends this message only to the player to disconnect
+        sendToSingle(messageBean);
+
+        //Sends a message to all remaining players to notify them that a player disconnected
+        MessageBean messageBean1 = new MessageBean();
+        registerEvent(LogUtils.get(EventType.DISCONNECTED_LOBBY), messageBean1, nick);
+        sendToAll(messageBean1);
+
+        //If the disconnected player was the last in the lobby, removes any occurrence of the lobby from LobbyController mappings
+        if (players.isEmpty()) {
+            lobbyController.removeLobby(this);
+        }
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Checks if the lobby has reached its maximum capacity of players.
+     *
+     * @return {@code true} if the number of players in the lobby is equivalent to the maximum allowed players,
+     * otherwise {@code false}.
+     */
+    public boolean isFull() {
+        return players.size() == maxPlayers;
+    }
+
+    /**
+     * Checks if the lobby is open to registrations.
+     *
+     * @return {@code true} if the lobby is open, otherwise {@code false}
+     */
+    public boolean isOpen() {
+        return isOpen;
+    }
+
+    public ArrayList<String> getPlayers() {
+        return new ArrayList<>(stateMap.keySet());
+    }
+
+    /**
+     * Determines if the lobby is in the setup phase.
+     * The lobby is considered to be set up if there is exactly one player
+     * and that player is in the state of choosing the number of players.
+     *
+     * @return {@code true} if the lobby has one player and the player's state is
+     * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
+     */
+    public boolean isLobbySettingUp() {
+        return players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
+    }
+
+    /**
+     * Checks if the game is currently being created, this means that the last player registered in the lobby
+     * was the one that reached the maximum number of players and the game has started.
+     *
+     * @return {@code true} if the game creation process is ongoing, otherwise {@code false}.
+     */
+    public boolean isGameBeingCreated() {
+        return gameCreation;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * Sets the player's nickname and updates their initial state to {@code CHOOSE_NUM_OF_PLAYERS}.
+     */
+    private void setPlayerNickName(InputCommand inputCommand) {
+        String playerNick = inputCommand.getSender();
+
+        // Set the initial state for the player
+        stateMap.put(playerNick, PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
+
+        //Sets the player inside the player list
+        players.add(playerNick);
+    }
+
+    /**
+     * Creates the command registry to be sent to the player and adds it to the message bean
+     *
+     * @param messageBean the message to modify with the newly created command registry
+     */
+    private void createCommandRegistry(MessageBean messageBean) {
+        CommandRegistry commandRegistry = new CommandRegistry();
+
+        //Creates the corresponding command
+        CommandDefinition commandDefinition = new CommandDefinition(CommandName.CHOOSE, "<num_of_players> <trial_game>(true|false)>", "choose game");
+
+        //Adds the command to his registry
+        commandRegistry.addCommand(commandDefinition);
+
+        //Adds the registry to the message bean
+        messageBean.setCommandRegistry(commandRegistry);
+    }
 
     /**
      * Sends the provided {@link MessageBean} to all players currently in the lobby.
@@ -251,41 +312,6 @@ public class Lobby {
     }
 
     /**
-     * Handles the disconnection of a player from the lobby. The disconnection from a lobby is permanent, so this means
-     * that the player is not considered as a part of the lobby after that the command is executed.
-     *
-     * @param inputCommand The command that triggered the disconnection containing the name of the player to disconnect
-     */
-    public void disconnect(InputCommand inputCommand) throws IOException {
-
-        String nick = inputCommand.getSender();
-
-        //Removes player from server data structures
-        removePlayer(nick);
-
-        //Sends the poison pill message to shut down the connection with that player
-        MessageBean messageBean = new MessageBean(nick);
-        messageBean.setReceiver(nick);
-        messageBean.setPoison(true);
-        messageBean.setStatusCode(StatusCode.OK);
-        messageBean.setMessageId(inputCommand.getMessageId());
-
-        //Sends this message only to the player to disconnect
-        sendToSingle(messageBean);
-
-        //Sends a message to all remaining players to notify them that a player disconnected
-        MessageBean messageBean1 = new MessageBean();
-        registerEvent(LogUtils.get(EventType.DISCONNECTED_LOBBY), messageBean1, nick);
-        sendToAll(messageBean1);
-
-        //If the disconnected player was the last in the lobby, removes any occurrence of the lobby from LobbyController mappings
-        if (players.isEmpty()) {
-            lobbyController.removeLobby(this);
-        }
-    }
-
-
-    /**
      * Removes a player from the lobby's internal data structures and notifies the lobby controller to remove
      * all player nickname occurrences from the server.
      *
@@ -296,34 +322,6 @@ public class Lobby {
         players.remove(player);
         lobbyController.removePlayerOccurences(player);
     }
-
-
-    public ArrayList<String> getPlayers() {
-        return new ArrayList<>(stateMap.keySet());
-    }
-
-    /**
-     * Determines if the lobby is in the setup phase.
-     * The lobby is considered to be set up if there is exactly one player
-     * and that player is in the state of choosing the number of players.
-     *
-     * @return {@code true} if the lobby has one player and the player's state is
-     * {@code CHOOSE_NUM_OF_PLAYERS}, otherwise {@code false}.
-     */
-    public boolean isLobbySettingUp() {
-        return players.size() == 1 && stateMap.get(players.getFirst()).equals(PlayerStateName.CHOOSE_NUM_OF_PLAYERS);
-    }
-
-    /**
-     * Checks if the game is currently being created, this means that the last player registered in the lobby
-     * was the one that reached the maximum number of players and the game has started.
-     *
-     * @return {@code true} if the game creation process is ongoing, otherwise {@code false}.
-     */
-    public boolean isGameBeingCreated() {
-        return gameCreation;
-    }
-
 
     /**
      * Sends an error message to a single player using the provided message details.

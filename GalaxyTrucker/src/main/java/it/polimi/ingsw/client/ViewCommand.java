@@ -13,5 +13,6 @@ import java.io.IOException;
  */
 @java.lang.FunctionalInterface
 public interface ViewCommand {
+/*================================PUBBLIC METHODS AREA==================================*/
     void execute(String message) throws IOException;
 }

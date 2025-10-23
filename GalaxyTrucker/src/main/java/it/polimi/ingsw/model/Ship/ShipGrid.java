@@ -16,9 +16,7 @@ import it.polimi.ingsw.utils.CoordinatesShifter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.Serial;
 import java.io.Serializable;
-import java.lang.reflect.Array;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,8 +49,10 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     private double enginePower;
     private ArrayList<Direction> protectedDirections;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor
+     *
      * @param isTrialGame type of the game, whether it's level 1 game or level 2.
      */
     public ShipGrid(boolean isTrialGame) {
@@ -74,35 +74,7 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     public ShipGrid() {
     }
 
-    @Override
-    public ShipGrid clone() {
-        try {
-            //Converts the class into a serializable version
-            toDTO();
-            ShipGrid clone = (ShipGrid) super.clone();
-            clone.isPurpleAlienPresent = this.isPurpleAlienPresent;
-            clone.isBrownAlienPresent = this.isBrownAlienPresent;
-            clone.firePower = this.firePower;
-            clone.enginePower = this.enginePower;
-            clone.protectedDirections = new ArrayList<>(this.protectedDirections);
-
-            if (this.forbiddenCoordinates != null) cloneForbiddenCoordinates(clone);
-            if (this.configurationNoOptional != null) cloneConfigurationNoOptional(clone);
-            if(this.configuration!=null) cloneConfiguration(clone);
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            logger.error("Clone not supported");
-            throw new RuntimeException();
-        }
-    }
-
-    private void cloneForbiddenCoordinates(ShipGrid clone) {
-        clone.forbiddenCoordinates = new ArrayList<>();
-        for (ArrayList<Boolean> row : forbiddenCoordinates) {
-            clone.forbiddenCoordinates.add(new ArrayList<>(row));
-        }
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     public void cloneConfiguration(ShipGrid clone) {
         ArrayList<ArrayList<Optional<ShipComponent>>> clonedConfiguration = new ArrayList<>();
         for (ArrayList<Optional<ShipComponent>> row : this.configuration) {
@@ -119,142 +91,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         clone.configuration = clonedConfiguration;
     }
 
-    private void cloneConfigurationNoOptional(ShipGrid clone) {
-        clone.configurationNoOptional = new ArrayList<>();
-        for (ArrayList<ShipComponent> row : configurationNoOptional) {
-            clone.configurationNoOptional.add(new ArrayList<>(row).stream().map((a) -> {
-                if (a != null) return a.clone();
-                else return null;
-            }).collect(Collectors.toCollection(ArrayList::new)));
-        }
-    }
-
-    @Override
-    public void toDTO() {
-        ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
-
-        for (ArrayList<Optional<ShipComponent>> row : configuration) {
-            ArrayList<ShipComponent> tmp = new ArrayList<>();
-            for (Optional<ShipComponent> cell : row) {
-                if (cell.isPresent()) {
-                    tmp.add(cell.get());
-                } else {
-                    tmp.add(null);
-                }
-            }
-            res.add(tmp);
-        }
-        configurationNoOptional = res;
-    }
-
-    @Override
-    public void toEntity() {
-        ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
-        for (ArrayList<ShipComponent> row : configurationNoOptional) {
-            ArrayList<Optional<ShipComponent>> tmp = new ArrayList<>();
-            for (ShipComponent cell : row) {
-                if (cell != null) {
-                    tmp.add(Optional.of(cell));
-                } else {
-                    tmp.add(Optional.empty());
-                }
-            }
-            res.add(tmp);
-        }
-        configuration = res;
-    }
-
-    /**
-     * getter of the cabins in the ship.
-     * @return cabins that are non empty
-     */
-    public ArrayList<Cabin> getCabins() {
-        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.HUMAN).map(c -> (Cabin) c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
-     * getter of the batteries.
-     * @return non Empty batteries
-     */
-    public ArrayList<Battery> getBatteries(){
-        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
-     * getter of the cannons.
-     * @return the cannons activated in the ship
-     */
-    public ArrayList<Cannon> getCannons(){
-        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
-     * getter of the engines in the ship.
-     * @return Engines list
-     */
-    public ArrayList<Engine> getEngines(){
-        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
-     * getter of the shields.
-     * @return shields list
-     */
-    public ArrayList<Shield> getShields(){
-        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
-     * getter of Cargo bays.
-     * @return all the cargo bays in the ship
-     */
-    public ArrayList<CargoBay> getCargoBayes(){
-        return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.GOODS).map(c->(CargoBay)c).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public ArrayList<ArrayList<ShipComponent>> getConfigurationNoOptional() {
-        return configurationNoOptional;
-    }
-
-    boolean isPurpleAlienPresent() {
-        return isPurpleAlienPresent;
-    }
-
-    boolean isBrownAlienPresent() {
-        return isBrownAlienPresent;
-    }
-
-    int getHEIGHT() {
-        return HEIGHT;
-    }
-
-    int getWIDTH() {
-        return WIDTH;
-    }
-
-    ArrayList<Direction> getProtectedDirections() {
-        return protectedDirections;
-    }
-
-    /**
-     * Gets the number of non-empty optionals on the ship grid.
-     *
-     * @return the amount of non empty-optionals
-     */
-    int getNumOfComponents() {
-        return nonEmptyShipComponentStream(configuration).toList().size();
-    }
-
-    /**
-     * Retrieves the ship configuration
-     *
-     * @return an arraylist of an arraylist containing optionals. Every optional represents a ship component.
-     * If the optional is empty, the ship component at that coordinates is considered as non-present.
-     */
-    public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
-        return configuration;
-    }
-
     /**
      * Retrieves whether a given coordinate position is legal for component placement on the ship grid.
      *
@@ -269,263 +105,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     }
 
     /**
-     * Retrieves the ship component located at the specified coordinates.
-     *
-     * @param coordinates the coordinates specifying the position of the component to retrieve
-     * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
-     * @throws InvalidIndexException if the provided coordinates are out of bounds
-     */
-    Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-            throw new InvalidIndexException("Invalid coordinates");
-        }
-        return configuration.get(y).get(x);
-    }
-
-    /**
-     * Retrieves the total number of human crew members on board.
-     *
-     * @return the total count of human crew members if present, 0 otherwise.
-     */
-    int getNumOfHumans() {
-       return nonEmptyShipComponentStream(configuration).filter(c->c.getLoadType()==LoadType.HUMAN).map(c-> (Cabin)c).
-            mapToInt(Cabin::getNumOfHumans).sum();
-    }
-
-    /**
-     * Calculates and returns the total number of crew members on board, including humans and aliens.
-     *
-     * @return the total count of crew members, including humans and aliens if present
-     */
-    int getNumOfCrewMembers() {
-        int tmp = getNumOfHumans();
-        if (isPurpleAlienPresent) tmp++;
-        if (isBrownAlienPresent) tmp++;
-        return tmp;
-    }
-
-    /**
-     * Calculates the total firepower based on the active cannons and their configurations.
-     * If the cannon is double and active, it gets deactivated after calculation.
-     *
-     * @return the total computed firepower as a double value
-     */
-    double calculateFirePower() {
-        double tmp = 0;
-        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Cannon cannon : cannons) {
-            if (!cannon.isDouble()) {
-                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
-                else tmp += 0.5;
-            } else {
-                if (cannon.getIsActive()) {
-                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
-                    else tmp += 1;
-
-                    //Means that every time that firepower has calculated, all double cannons were shut down
-                    cannon.deactivate();
-                }
-            }
-        }
-        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
-        this.firePower = tmp;
-        return tmp;
-    }
-
-    /**
-     * Calculates the total firepower based on the active cannons and their configurations.
-     *
-     * @return the total computed firepower as a double value
-     * @author Daniele Panza
-     */
-    double calculateCurrentFirePower() {
-        double tmp = 0;
-        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Cannon cannon : cannons) {
-            if (!cannon.isDouble()) {
-                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
-                else tmp += 0.5;
-            } else {
-                if (cannon.getIsActive()) {
-                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
-                    else tmp += 1;
-                }
-            }
-        }
-        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
-        this.firePower = tmp;
-        return tmp;
-    }
-
-    /**
-     * Calculates the total engine power based on the active engines
-     * If the engine is double and active, it gets deactivated after calculation.
-     *
-     * @return the total computed engine power as a double value
-     */
-    int calculateEnginePower() {
-        int tmp = 0;
-        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Engine engine : engines) {
-            if (!engine.isDouble()) {
-                tmp += 1;
-            } else {
-                if (engine.getIsActive()) {
-                    tmp += 2;
-
-                    //Means that every time that engine power has calculated, all double engines were shut down
-                    engine.deactivate();
-                }
-            }
-        }
-        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
-        this.enginePower = tmp;
-        return tmp;
-    }
-
-    /**
-     * Calculates the total engine power based on the active engines
-     *
-     * @return the total computed engine power as a double value
-     */
-    int calculateCurrentEnginePower() {
-        int tmp = 0;
-        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Engine engine : engines) {
-            if (!engine.isDouble()) {
-                tmp += 1;
-            } else {
-                if (engine.getIsActive()) {
-                    tmp += 2;
-                }
-            }
-        }
-        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
-        this.enginePower = tmp;
-        return tmp;
-    }
-
-    /**
-     * Calculates and retrieves the firepower value of the entity.
-     *
-     * @return the firepower as a double value
-     */
-    public double getFirePower() {
-        calculateCurrentFirePower();
-
-        return firePower;
-    }
-
-    /**
-     * Retrieves the power of the engine.
-     *
-     * @return the engine power as a double value
-     */
-    public double getEnginePower() {
-        calculateCurrentEnginePower();
-
-        return enginePower;
-    }
-
-    /**
-     * Calculates and returns a list of directions that are protected by active shields.
-     * Once a shield's directions are added, it is deactivated.
-     *
-     * @return an ArrayList of unique directions that are protected by active shields
-     */
-    ArrayList<Direction> calcShieldProtectedDirections() {
-        ArrayList<Direction> directions = new ArrayList<>();
-        ArrayList<Shield> shields = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Shield shield : shields) {
-            if (shield.isActive()) {
-                ArrayList<Direction> shieldProtectedDirections = shield.getProtectedDirections();
-                for (Direction direction : shieldProtectedDirections) {
-                    if (!directions.contains(direction)) directions.add(direction);
-                }
-                shield.deactivate();
-            }
-        }
-        this.protectedDirections = directions;
-        return directions;
-    }
-
-    /**
-     * Calculates the coordinates that cannons protect based on the specified direction.
-     * This method processes the cannons to determine which coordinates are within their range of protection
-     * and returns them as a list of integers.
-     *
-     * @param direction the direction to check for protected coordinates (e.g., TOP, LEFT, BOTTOM, RIGHT)
-     * @return a list of integers representing the coordinates that are protected by the cannons. See meteor card rules.
-     */
-    ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
-        ArrayList<Integer> tmp = new ArrayList<>();
-        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
-        if (direction.equals(Direction.TOP)) {
-            for (Cannon cannon : cannons) {
-                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
-                    //This cannon is protecting only his coordinate
-                    if (!cannon.isDouble() || cannon.getIsActive()) {
-                        tmp.add(cannon.getCoordinates().getX());
-                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
-                    }
-                }
-            }
-        } else if (direction.equals(Direction.LEFT)) {
-            for (Cannon cannon : cannons) {
-                if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
-                    //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.getIsActive()) {
-                        int y = cannon.getCoordinates().getY();
-                        if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
-                        tmp.add(y);
-                        if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
-                    }
-                }
-            }
-        } else if (direction.equals(Direction.BOTTOM)) {
-            for (Cannon cannon : cannons) {
-                if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
-                    //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.getIsActive()) {
-                        int x = cannon.getCoordinates().getX();
-                        if (x - 1 >= 0) tmp.add(x - 1);
-                        tmp.add(x);
-                        if (x + 1 < WIDTH) tmp.add(x + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
-                    }
-                }
-            }
-        } else if (direction.equals(Direction.RIGHT)) {
-            for (Cannon cannon : cannons) {
-                if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
-                    //This cannon is protecting three coordinates
-                    if (!cannon.isDouble() || cannon.getIsActive()) {
-                        int y = cannon.getCoordinates().getY();
-                        if (y - 1 >= 0) tmp.add(y - 1);
-                        tmp.add(y);
-                        if (y + 1 < HEIGHT) tmp.add(y + 1);
-                        if (cannon.isDouble()) cannon.deactivate();
-                    }
-                }
-            }
-        }
-        return tmp;
-    }
-
-    /**
-     * Fills all the batteries of the ship to their maximum charge.
-     */
-    void fillBatteries() {
-        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
-        for (Battery battery : batteries) {
-            battery.fillToMaxCharge();
-        }
-    }
-
-    /**
      * Deactivates all active cannons in the current collection of cannons.
      *
      * @deprecated because unused
@@ -535,32 +114,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         for (Cannon cannon : cannons) {
             if (cannon.isDouble() && cannon.getIsActive()) cannon.deactivate();
         }
-    }
-
-    /**
-     * Removes a ship component located at the specified coordinates from the ship's configuration.
-     *
-     * @param coordinates the coordinates of the component to be removed
-     * @return the removed ship component at the specified coordinates
-     * @throws EmptyCoordinatesException  if the coordinates do not contain a ship component
-     * @throws SolderedComponentException if the component at the specified coordinates is soldered and cannot be removed
-     * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
-     */
-    ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
-        int x = coordinates.getX();
-        int y = coordinates.getY();
-        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-            throw new InvalidIndexException("Invalid coordinates");
-        }
-        Optional<ShipComponent> optionalShipComponent = configuration.get(y).get(x);
-        if (optionalShipComponent.isEmpty()) {
-            throw new EmptyCoordinatesException("Empty coordinates, not available");
-        }
-        if (optionalShipComponent.get().getIsSoldered()) {
-            throw new SolderedComponentException("Soldered components cannot be removed");
-        }
-        configuration.get(y).set(x, Optional.empty());
-        return optionalShipComponent.get();
     }
 
     /**
@@ -587,61 +140,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         configuration.get(y).set(x, Optional.of(component));
         component.setCoordinates(coordinates);
-    }
-
-    /**
-     * Rotates the component at the specified coordinates by the given angle in the specified direction.
-     * Rotation is only possible if a component exists at the coordinates and is not soldered.
-     * The angle is processed in 90-degree increments.
-     *
-     * @param coordinates The coordinates of the component to rotate.
-     * @param direction   The direction of rotation.
-     * @param angle       The angle of rotation in degrees, must be a multiple of 90.
-     * @throws SolderedComponentException If the component at the coordinates is soldered.
-     * @throws EmptyCoordinatesException  If there is no component at the specified coordinates.
-     * @throws InvalidIndexException      If the coordinates are invalid .
-     */
-    void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
-        Optional<ShipComponent> component = getComponentAt(coordinates);
-        if (component.isEmpty()) {
-            throw new EmptyCoordinatesException("Empty coordinates, not available");
-        }
-        if (component.get().getIsSoldered()) {
-            throw new SolderedComponentException("Soldered components cannot be rotated");
-        }
-        int counter = angle / 90;
-        for (int i = 0; i < counter; i++) {
-            component.get().rotate(direction);
-        }
-    }
-
-    ArrayList<ArrayList<Boolean>> getForbiddenCoordinates() {
-        return forbiddenCoordinates;
-    }
-
-    /**
-     * This method is used to create the grid associated with player's ship
-     *
-     * @param isTrialGame specify if this is a trial game
-     */
-    private void initializeForbiddenCoordinates(boolean isTrialGame) {
-        ArrayList<ArrayList<Boolean>> res;
-        if (isTrialGame) {
-            Boolean[][] startValues = {{true, true, true, false, true, true, true}, {true, true, false, false, false, true, true}, {true, false, false, false, false, false, true}, {true, false, false, false, false, false, true}, {true, false, false, true, false, false, true}};
-            res = new ArrayList<>();
-            for (Boolean[] level1 : startValues) {
-                ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
-                res.add(list);
-            }
-        } else {
-            Boolean[][] startValues = {{true, true, false, true, false, true, true}, {true, false, false, false, false, false, true}, {false, false, false, false, false, false, false}, {false, false, false, false, false, false, false}, {false, false, false, true, false, false, false}};
-            res = new ArrayList<>();
-            for (Boolean[] level1 : startValues) {
-                ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
-                res.add(list);
-            }
-        }
-        forbiddenCoordinates = res;
     }
 
     /**
@@ -746,6 +244,553 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
      */
     public boolean notAdjacentToEastBorder(ShipComponent component) {
         return component.getCoordinates().getX() < WIDTH - 1;
+    }
+
+    /**
+     * Activates the engine located at the specified coordinates using the energy from the battery
+     *
+     * @param engineCoordinates  the coordinates of the engine to be activated
+     * @param batteryCoordinates the coordinates of the battery to be used for activation
+     * @throws InvalidIndexException     if the engine is not of type Engine, if the battery is not of
+     *                                   type Battery, if the engine is not double, if the engine is already active, or if
+     *                                   the battery container is empty
+     * @throws EmptyCoordinatesException if the provided engine or battery coordinates do not correspond
+     *                                   to any components
+     */
+    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        Optional<ShipComponent> engineOpt = getComponentAt(engineCoordinates);
+        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
+        if (engineOpt.isPresent() && batteryOpt.isPresent()) {
+            if (engineOpt.get().getLoadType().equals(LoadType.ENGINE) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
+                Engine engine = (Engine) engineOpt.get();
+                Battery battery = (Battery) batteryOpt.get();
+                if (engine.isDouble() && !engine.getIsActive() && battery.hasCharge()) {
+
+                    //Battery charge is transformed into engine power
+                    engine.activate();
+                    battery.consumeOneCharge();
+                } else {
+                    throw new InvalidIndexException("Engine is not double, or engine is already active,or battery container is empty");
+                }
+            } else {
+                throw new InvalidIndexException("Invalid coordinates for this command");
+            }
+        } else throw new EmptyCoordinatesException("Empty coordinates");
+    }
+
+    /**
+     * Activates the shield of the ship using coordinates of the engine and battery components.
+     *
+     * @param shieldCoordinates  the coordinates of the shield
+     * @param batteryCoordinates the coordinates of the battery component providing charge for the shield
+     * @throws InvalidIndexException     if the shield is already active, the battery is empty, or the
+     *                                   provided coordinates do not correspond to a valid shield and battery
+     * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
+     */
+    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
+        Optional<ShipComponent> shieldOpt = getComponentAt(shieldCoordinates);
+        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
+        if (shieldOpt.isPresent() && batteryOpt.isPresent()) {
+            if (shieldOpt.get().getLoadType().equals(LoadType.SHIELD) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
+                Shield shield = (Shield) shieldOpt.get();
+                Battery battery = (Battery) batteryOpt.get();
+                if (!shield.isActive() && battery.hasCharge()) {
+
+                    //Battery charge is transformed into shield protection
+                    shield.activate();
+                    battery.consumeOneCharge();
+
+                } else throw new InvalidIndexException("Shield is already active, or battery container is empty");
+            } else throw new InvalidIndexException("Invalid coordinates for this command");
+        } else throw new EmptyCoordinatesException("Empty coordinates");
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * getter of the cabins in the ship.
+     *
+     * @return cabins that are non empty
+     */
+    public ArrayList<Cabin> getCabins() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.HUMAN).map(c -> (Cabin) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /**
+     * getter of the batteries.
+     *
+     * @return non Empty batteries
+     */
+    public ArrayList<Battery> getBatteries() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /**
+     * getter of the cannons.
+     *
+     * @return the cannons activated in the ship
+     */
+    public ArrayList<Cannon> getCannons() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /**
+     * getter of the engines in the ship.
+     *
+     * @return Engines list
+     */
+    public ArrayList<Engine> getEngines() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /**
+     * getter of the shields.
+     *
+     * @return shields list
+     */
+    public ArrayList<Shield> getShields() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /**
+     * getter of Cargo bays.
+     *
+     * @return all the cargo bays in the ship
+     */
+    public ArrayList<CargoBay> getCargoBayes() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.GOODS).map(c -> (CargoBay) c).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    public ArrayList<ArrayList<ShipComponent>> getConfigurationNoOptional() {
+        return configurationNoOptional;
+    }
+
+    boolean isPurpleAlienPresent() {
+        return isPurpleAlienPresent;
+    }
+
+    boolean isBrownAlienPresent() {
+        return isBrownAlienPresent;
+    }
+
+    int getHEIGHT() {
+        return HEIGHT;
+    }
+
+    int getWIDTH() {
+        return WIDTH;
+    }
+
+    ArrayList<Direction> getProtectedDirections() {
+        return protectedDirections;
+    }
+
+    /**
+     * Gets the number of non-empty optionals on the ship grid.
+     *
+     * @return the amount of non empty-optionals
+     */
+    int getNumOfComponents() {
+        return nonEmptyShipComponentStream(configuration).toList().size();
+    }
+
+    /**
+     * Retrieves the ship configuration
+     *
+     * @return an arraylist of an arraylist containing optionals. Every optional represents a ship component.
+     * If the optional is empty, the ship component at that coordinates is considered as non-present.
+     */
+    public ArrayList<ArrayList<Optional<ShipComponent>>> getConfiguration() {
+        return configuration;
+    }
+
+    /**
+     * Retrieves the total number of human crew members on board.
+     *
+     * @return the total count of human crew members if present, 0 otherwise.
+     */
+    int getNumOfHumans() {
+        return nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.HUMAN).map(c -> (Cabin) c).
+                mapToInt(Cabin::getNumOfHumans).sum();
+    }
+
+    /**
+     * Calculates and returns the total number of crew members on board, including humans and aliens.
+     *
+     * @return the total count of crew members, including humans and aliens if present
+     */
+    int getNumOfCrewMembers() {
+        int tmp = getNumOfHumans();
+        if (isPurpleAlienPresent) tmp++;
+        if (isBrownAlienPresent) tmp++;
+        return tmp;
+    }
+
+    /**
+     * Calculates and retrieves the firepower value of the entity.
+     *
+     * @return the firepower as a double value
+     */
+    public double getFirePower() {
+        calculateCurrentFirePower();
+
+        return firePower;
+    }
+
+    /**
+     * Retrieves the power of the engine.
+     *
+     * @return the engine power as a double value
+     */
+    public double getEnginePower() {
+        calculateCurrentEnginePower();
+
+        return enginePower;
+    }
+
+    ArrayList<ArrayList<Boolean>> getForbiddenCoordinates() {
+        return forbiddenCoordinates;
+    }
+
+    /**
+     * Retrieves the total number of batteries' current charge.
+     *
+     * @return the sum of current charges of all batteries
+     */
+    int getNumOfBatteries() {
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.BATTERY)).map(component -> (Battery) component).collect(Collectors.toCollection(ArrayList::new));
+        int tmp = 0;
+        for (Battery battery : batteries) {
+            tmp += battery.getCurrentCharge();
+        }
+        return tmp;
+    }
+
+    /**
+     * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
+     * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
+     * Goods at the top of the arrayList are more valuable
+     *
+     * @return a list of Goods objects, sorted by their prioritization based on color categories.
+     */
+    @JsonIgnore
+    ArrayList<Goods> getGoodsSorted() {
+        ArrayList<Goods> redList = new ArrayList<>();
+        ArrayList<Goods> yellowList = new ArrayList<>();
+        ArrayList<Goods> greenList = new ArrayList<>();
+        ArrayList<Goods> blueList = new ArrayList<>();
+
+        ArrayList<Goods> result = new ArrayList<>();
+        ArrayList<CargoBay> cargoBayes = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.GOODS)).map(component -> (CargoBay) component).collect(Collectors.toCollection(ArrayList::new));
+        for (CargoBay cargoBay : cargoBayes) {
+            ArrayList<Goods> goods = cargoBay.getGoods();
+            for (Goods good : goods) {
+                switch (good.getColor()) {
+                    case RED:
+                        redList.add(good);
+                        break;
+                    case YELLOW:
+                        yellowList.add(good);
+                        break;
+                    case GREEN:
+                        greenList.add(good);
+                        break;
+                    case BLUE:
+                        blueList.add(good);
+                        break;
+                }
+            }
+        }
+
+        result.addAll(redList);
+        result.addAll(yellowList);
+        result.addAll(greenList);
+        result.addAll(blueList);
+
+        return result;
+    }
+
+    /**
+     * Retrieves a list of cabins that are connected to another cabin.
+     *
+     * @return an ArrayList of Cabin objects that are connected to another cabin
+     */
+    @JsonIgnore
+    ArrayList<Cabin> getCommunicatingCabins() {
+        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Cabin> communicatingCabins = new ArrayList<>();
+        for (Cabin cabin : cabins) {
+            try {
+                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
+            } catch (OutOfBoundException e) {
+                logger.error("Invalid behaviour");
+            }
+        }
+        return communicatingCabins;
+    }
+
+    /**
+     * Retrieves the ship component located at the specified coordinates.
+     *
+     * @param coordinates the coordinates specifying the position of the component to retrieve
+     * @return an Optional containing the ShipComponent if present at the specified coordinates, or an empty Optional if no component is present
+     * @throws InvalidIndexException if the provided coordinates are out of bounds
+     */
+    Optional<ShipComponent> getComponentAt(Coordinates coordinates) throws InvalidIndexException {
+        int x = coordinates.getX();
+        int y = coordinates.getY();
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+            throw new InvalidIndexException("Invalid coordinates");
+        }
+        return configuration.get(y).get(x);
+    }
+
+    /**
+     * Calculates the total firepower based on the active cannons and their configurations.
+     * If the cannon is double and active, it gets deactivated after calculation.
+     *
+     * @return the total computed firepower as a double value
+     */
+    double calculateFirePower() {
+        double tmp = 0;
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Cannon cannon : cannons) {
+            if (!cannon.isDouble()) {
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
+                else tmp += 0.5;
+            } else {
+                if (cannon.getIsActive()) {
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
+                    else tmp += 1;
+
+                    //Means that every time that firepower has calculated, all double cannons were shut down
+                    cannon.deactivate();
+                }
+            }
+        }
+        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
+        this.firePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Calculates the total firepower based on the active cannons and their configurations.
+     *
+     * @return the total computed firepower as a double value
+     * @author Daniele Panza
+     */
+    double calculateCurrentFirePower() {
+        double tmp = 0;
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Cannon cannon : cannons) {
+            if (!cannon.isDouble()) {
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 1;
+                else tmp += 0.5;
+            } else {
+                if (cannon.getIsActive()) {
+                    if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) tmp += 2;
+                    else tmp += 1;
+                }
+            }
+        }
+        if (tmp > 0 && isPurpleAlienPresent) tmp += PURPLE_ALIEN_BONUS;
+        this.firePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Calculates the total engine power based on the active engines
+     * If the engine is double and active, it gets deactivated after calculation.
+     *
+     * @return the total computed engine power as a double value
+     */
+    int calculateEnginePower() {
+        int tmp = 0;
+        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Engine engine : engines) {
+            if (!engine.isDouble()) {
+                tmp += 1;
+            } else {
+                if (engine.getIsActive()) {
+                    tmp += 2;
+
+                    //Means that every time that engine power has calculated, all double engines were shut down
+                    engine.deactivate();
+                }
+            }
+        }
+        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
+        this.enginePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Calculates the total engine power based on the active engines
+     *
+     * @return the total computed engine power as a double value
+     */
+    int calculateCurrentEnginePower() {
+        int tmp = 0;
+        ArrayList<Engine> engines = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.ENGINE).map(c -> (Engine) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Engine engine : engines) {
+            if (!engine.isDouble()) {
+                tmp += 1;
+            } else {
+                if (engine.getIsActive()) {
+                    tmp += 2;
+                }
+            }
+        }
+        if (tmp > 0 && isBrownAlienPresent) tmp += BROWN_ALIEN_BONUS;
+        this.enginePower = tmp;
+        return tmp;
+    }
+
+    /**
+     * Calculates and returns a list of directions that are protected by active shields.
+     * Once a shield's directions are added, it is deactivated.
+     *
+     * @return an ArrayList of unique directions that are protected by active shields
+     */
+    ArrayList<Direction> calcShieldProtectedDirections() {
+        ArrayList<Direction> directions = new ArrayList<>();
+        ArrayList<Shield> shields = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.SHIELD).map(c -> (Shield) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Shield shield : shields) {
+            if (shield.isActive()) {
+                ArrayList<Direction> shieldProtectedDirections = shield.getProtectedDirections();
+                for (Direction direction : shieldProtectedDirections) {
+                    if (!directions.contains(direction)) directions.add(direction);
+                }
+                shield.deactivate();
+            }
+        }
+        this.protectedDirections = directions;
+        return directions;
+    }
+
+    /**
+     * Calculates the coordinates that cannons protect based on the specified direction.
+     * This method processes the cannons to determine which coordinates are within their range of protection
+     * and returns them as a list of integers.
+     *
+     * @param direction the direction to check for protected coordinates (e.g., TOP, LEFT, BOTTOM, RIGHT)
+     * @return a list of integers representing the coordinates that are protected by the cannons. See meteor card rules.
+     */
+    ArrayList<Integer> calcCannonProtectedCoordinates(Direction direction) {
+        ArrayList<Integer> tmp = new ArrayList<>();
+        ArrayList<Cannon> cannons = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.CANNON).map(c -> (Cannon) c).collect(Collectors.toCollection(ArrayList::new));
+        if (direction.equals(Direction.TOP)) {
+            for (Cannon cannon : cannons) {
+                if (cannon.getNorth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting only his coordinate
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
+                        tmp.add(cannon.getCoordinates().getX());
+                        if (cannon.isDouble()) cannon.deactivate(); //disattivo subito il cannone doppio
+                    }
+                }
+            }
+        } else if (direction.equals(Direction.LEFT)) {
+            for (Cannon cannon : cannons) {
+                if (cannon.getWest().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1); //evito il controllo di coordinate potenzialmente non valide
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
+                    }
+                }
+            }
+        } else if (direction.equals(Direction.BOTTOM)) {
+            for (Cannon cannon : cannons) {
+                if (cannon.getSouth().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
+                        int x = cannon.getCoordinates().getX();
+                        if (x - 1 >= 0) tmp.add(x - 1);
+                        tmp.add(x);
+                        if (x + 1 < WIDTH) tmp.add(x + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
+                    }
+                }
+            }
+        } else if (direction.equals(Direction.RIGHT)) {
+            for (Cannon cannon : cannons) {
+                if (cannon.getEast().getType().equals(SideType.CANNON_HEAD)) {
+                    //This cannon is protecting three coordinates
+                    if (!cannon.isDouble() || cannon.getIsActive()) {
+                        int y = cannon.getCoordinates().getY();
+                        if (y - 1 >= 0) tmp.add(y - 1);
+                        tmp.add(y);
+                        if (y + 1 < HEIGHT) tmp.add(y + 1);
+                        if (cannon.isDouble()) cannon.deactivate();
+                    }
+                }
+            }
+        }
+        return tmp;
+    }
+
+    /**
+     * Fills all the batteries of the ship to their maximum charge.
+     */
+    void fillBatteries() {
+        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(c -> c.getLoadType() == LoadType.BATTERY).map(c -> (Battery) c).collect(Collectors.toCollection(ArrayList::new));
+        for (Battery battery : batteries) {
+            battery.fillToMaxCharge();
+        }
+    }
+
+    /**
+     * Removes a ship component located at the specified coordinates from the ship's configuration.
+     *
+     * @param coordinates the coordinates of the component to be removed
+     * @return the removed ship component at the specified coordinates
+     * @throws EmptyCoordinatesException  if the coordinates do not contain a ship component
+     * @throws SolderedComponentException if the component at the specified coordinates is soldered and cannot be removed
+     * @throws InvalidIndexException      if the specified coordinates are out of the valid bounds
+     */
+    ShipComponent removeComponentAt(Coordinates coordinates) throws EmptyCoordinatesException, SolderedComponentException, InvalidIndexException {
+        int x = coordinates.getX();
+        int y = coordinates.getY();
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+            throw new InvalidIndexException("Invalid coordinates");
+        }
+        Optional<ShipComponent> optionalShipComponent = configuration.get(y).get(x);
+        if (optionalShipComponent.isEmpty()) {
+            throw new EmptyCoordinatesException("Empty coordinates, not available");
+        }
+        if (optionalShipComponent.get().getIsSoldered()) {
+            throw new SolderedComponentException("Soldered components cannot be removed");
+        }
+        configuration.get(y).set(x, Optional.empty());
+        return optionalShipComponent.get();
+    }
+
+    /**
+     * Rotates the component at the specified coordinates by the given angle in the specified direction.
+     * Rotation is only possible if a component exists at the coordinates and is not soldered.
+     * The angle is processed in 90-degree increments.
+     *
+     * @param coordinates The coordinates of the component to rotate.
+     * @param direction   The direction of rotation.
+     * @param angle       The angle of rotation in degrees, must be a multiple of 90.
+     * @throws SolderedComponentException If the component at the coordinates is soldered.
+     * @throws EmptyCoordinatesException  If there is no component at the specified coordinates.
+     * @throws InvalidIndexException      If the coordinates are invalid .
+     */
+    void rotateComponentAt(Coordinates coordinates, RotateDirection direction, int angle) throws SolderedComponentException, EmptyCoordinatesException, InvalidIndexException {
+        Optional<ShipComponent> component = getComponentAt(coordinates);
+        if (component.isEmpty()) {
+            throw new EmptyCoordinatesException("Empty coordinates, not available");
+        }
+        if (component.get().getIsSoldered()) {
+            throw new SolderedComponentException("Soldered components cannot be rotated");
+        }
+        int counter = angle / 90;
+        for (int i = 0; i < counter; i++) {
+            component.get().rotate(direction);
+        }
     }
 
     /**
@@ -942,65 +987,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     }
 
     /**
-     * Activates the engine located at the specified coordinates using the energy from the battery
-     *
-     * @param engineCoordinates  the coordinates of the engine to be activated
-     * @param batteryCoordinates the coordinates of the battery to be used for activation
-     * @throws InvalidIndexException     if the engine is not of type Engine, if the battery is not of
-     *                                   type Battery, if the engine is not double, if the engine is already active, or if
-     *                                   the battery container is empty
-     * @throws EmptyCoordinatesException if the provided engine or battery coordinates do not correspond
-     *                                   to any components
-     */
-    public void activateEngine(Coordinates engineCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        Optional<ShipComponent> engineOpt = getComponentAt(engineCoordinates);
-        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
-        if (engineOpt.isPresent() && batteryOpt.isPresent()) {
-            if (engineOpt.get().getLoadType().equals(LoadType.ENGINE) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
-                Engine engine = (Engine) engineOpt.get();
-                Battery battery = (Battery) batteryOpt.get();
-                if (engine.isDouble() && !engine.getIsActive() && battery.hasCharge()) {
-
-                    //Battery charge is transformed into engine power
-                    engine.activate();
-                    battery.consumeOneCharge();
-                } else {
-                    throw new InvalidIndexException("Engine is not double, or engine is already active,or battery container is empty");
-                }
-            } else {
-                throw new InvalidIndexException("Invalid coordinates for this command");
-            }
-        } else throw new EmptyCoordinatesException("Empty coordinates");
-    }
-
-    /**
-     * Activates the shield of the ship using coordinates of the engine and battery components.
-     *
-     * @param shieldCoordinates  the coordinates of the shield
-     * @param batteryCoordinates the coordinates of the battery component providing charge for the shield
-     * @throws InvalidIndexException     if the shield is already active, the battery is empty, or the
-     *                                   provided coordinates do not correspond to a valid shield and battery
-     * @throws EmptyCoordinatesException if either the engine or battery coordinates point to an empty location
-     */
-    public void activateShield(Coordinates shieldCoordinates, Coordinates batteryCoordinates) throws InvalidIndexException, EmptyCoordinatesException {
-        Optional<ShipComponent> shieldOpt = getComponentAt(shieldCoordinates);
-        Optional<ShipComponent> batteryOpt = getComponentAt(batteryCoordinates);
-        if (shieldOpt.isPresent() && batteryOpt.isPresent()) {
-            if (shieldOpt.get().getLoadType().equals(LoadType.SHIELD) && batteryOpt.get().getLoadType().equals(LoadType.BATTERY)) {
-                Shield shield = (Shield) shieldOpt.get();
-                Battery battery = (Battery) batteryOpt.get();
-                if (!shield.isActive() && battery.hasCharge()) {
-
-                    //Battery charge is transformed into shield protection
-                    shield.activate();
-                    battery.consumeOneCharge();
-
-                } else throw new InvalidIndexException("Shield is already active, or battery container is empty");
-            } else throw new InvalidIndexException("Invalid coordinates for this command");
-        } else throw new EmptyCoordinatesException("Empty coordinates");
-    }
-
-    /**
      * Determines if the shot hits a target and returns hit coordinates or null.
      *
      * @param direction  the firing direction
@@ -1054,23 +1040,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         } catch (InvalidIndexException e) {
             return null;
         }
-    }
-
-    /**
-     * Determines if a given coordinate in a specific direction is always outside the range of a cannon shot or a meteor.
-     *
-     * @param direction  the direction to check
-     * @param coordinate the coordinate value to evaluate
-     * @return true if the coordinate is always out of bounds for the direction, false otherwise
-     */
-    private boolean alwaysMissed(Direction direction, int coordinate) {
-        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && (coordinate < 0 || coordinate >= WIDTH)) {
-            return true;
-        }
-        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && (coordinate < 0 || coordinate >= HEIGHT)) {
-            return true;
-        }
-        return false;
     }
 
     /**
@@ -1143,64 +1112,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
     }
 
     /**
-     * Retrieves the total number of batteries' current charge.
-     *
-     * @return the sum of current charges of all batteries
-     */
-    int getNumOfBatteries() {
-        ArrayList<Battery> batteries = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.BATTERY)).map(component -> (Battery) component).collect(Collectors.toCollection(ArrayList::new));
-        int tmp = 0;
-        for (Battery battery : batteries) {
-            tmp += battery.getCurrentCharge();
-        }
-        return tmp;
-    }
-
-    /**
-     * Retrieves the most valuable goods from all cargo bays, sorted by their colors.
-     * The goods are processed and prioritized in the order of colors: red, yellow, green, and blue.
-     * Goods at the top of the arrayList are more valuable
-     *
-     * @return a list of Goods objects, sorted by their prioritization based on color categories.
-     */
-    @JsonIgnore
-    ArrayList<Goods> getGoodsSorted() {
-        ArrayList<Goods> redList = new ArrayList<>();
-        ArrayList<Goods> yellowList = new ArrayList<>();
-        ArrayList<Goods> greenList = new ArrayList<>();
-        ArrayList<Goods> blueList = new ArrayList<>();
-
-        ArrayList<Goods> result = new ArrayList<>();
-        ArrayList<CargoBay> cargoBayes = nonEmptyShipComponentStream(configuration).filter(component -> component.getLoadType().equals(LoadType.GOODS)).map(component -> (CargoBay) component).collect(Collectors.toCollection(ArrayList::new));
-        for (CargoBay cargoBay : cargoBayes) {
-            ArrayList<Goods> goods = cargoBay.getGoods();
-            for (Goods good : goods) {
-                switch (good.getColor()) {
-                    case RED:
-                        redList.add(good);
-                        break;
-                    case YELLOW:
-                        yellowList.add(good);
-                        break;
-                    case GREEN:
-                        greenList.add(good);
-                        break;
-                    case BLUE:
-                        blueList.add(good);
-                        break;
-                }
-            }
-        }
-
-        result.addAll(redList);
-        result.addAll(yellowList);
-        result.addAll(greenList);
-        result.addAll(blueList);
-
-        return result;
-    }
-
-    /**
      * Removes all goods from the cargo bays by resetting each cargo bay.
      */
     void removeAllGoods() {
@@ -1242,25 +1153,6 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         }
         isPurpleAlienPresent = false;
         isBrownAlienPresent = false;
-    }
-
-    /**
-     * Retrieves a list of cabins that are connected to another cabin.
-     *
-     * @return an ArrayList of Cabin objects that are connected to another cabin
-     */
-    @JsonIgnore
-    ArrayList<Cabin> getCommunicatingCabins() {
-        ArrayList<Cabin> cabins = nonEmptyShipComponentStream(configuration).filter(shipComponent -> shipComponent.getLoadType().equals(LoadType.HUMAN)).map(shipComponent -> (Cabin) shipComponent).collect(Collectors.toCollection(ArrayList::new));
-        ArrayList<Cabin> communicatingCabins = new ArrayList<>();
-        for (Cabin cabin : cabins) {
-            try {
-                if (isConnectedToCabin(cabin)) communicatingCabins.add(cabin);
-            } catch (OutOfBoundException e) {
-                logger.error("Invalid behaviour");
-            }
-        }
-        return communicatingCabins;
     }
 
     /**
@@ -1440,7 +1332,124 @@ public class ShipGrid implements Serializable, DtoTransformingCloneable, DtoStat
         throw new RuntimeException("Unable to find goods");
     }
 
-    private Stream<ShipComponent> nonEmptyShipComponentStream(ArrayList<ArrayList<Optional<ShipComponent>>> configuration){
+    private void cloneForbiddenCoordinates(ShipGrid clone) {
+        clone.forbiddenCoordinates = new ArrayList<>();
+        for (ArrayList<Boolean> row : forbiddenCoordinates) {
+            clone.forbiddenCoordinates.add(new ArrayList<>(row));
+        }
+    }
+
+    private void cloneConfigurationNoOptional(ShipGrid clone) {
+        clone.configurationNoOptional = new ArrayList<>();
+        for (ArrayList<ShipComponent> row : configurationNoOptional) {
+            clone.configurationNoOptional.add(new ArrayList<>(row).stream().map((a) -> {
+                if (a != null) return a.clone();
+                else return null;
+            }).collect(Collectors.toCollection(ArrayList::new)));
+        }
+    }
+
+    /**
+     * This method is used to create the grid associated with player's ship
+     *
+     * @param isTrialGame specify if this is a trial game
+     */
+    private void initializeForbiddenCoordinates(boolean isTrialGame) {
+        ArrayList<ArrayList<Boolean>> res;
+        if (isTrialGame) {
+            Boolean[][] startValues = {{true, true, true, false, true, true, true}, {true, true, false, false, false, true, true}, {true, false, false, false, false, false, true}, {true, false, false, false, false, false, true}, {true, false, false, true, false, false, true}};
+            res = new ArrayList<>();
+            for (Boolean[] level1 : startValues) {
+                ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
+                res.add(list);
+            }
+        } else {
+            Boolean[][] startValues = {{true, true, false, true, false, true, true}, {true, false, false, false, false, false, true}, {false, false, false, false, false, false, false}, {false, false, false, false, false, false, false}, {false, false, false, true, false, false, false}};
+            res = new ArrayList<>();
+            for (Boolean[] level1 : startValues) {
+                ArrayList<Boolean> list = new ArrayList<>(Arrays.asList(level1));
+                res.add(list);
+            }
+        }
+        forbiddenCoordinates = res;
+    }
+
+    /**
+     * Determines if a given coordinate in a specific direction is always outside the range of a cannon shot or a meteor.
+     *
+     * @param direction  the direction to check
+     * @param coordinate the coordinate value to evaluate
+     * @return true if the coordinate is always out of bounds for the direction, false otherwise
+     */
+    private boolean alwaysMissed(Direction direction, int coordinate) {
+        if ((direction.equals(Direction.BOTTOM) || direction.equals(Direction.TOP)) && (coordinate < 0 || coordinate >= WIDTH)) {
+            return true;
+        }
+        if ((direction.equals(Direction.LEFT) || direction.equals(Direction.RIGHT)) && (coordinate < 0 || coordinate >= HEIGHT)) {
+            return true;
+        }
+        return false;
+    }
+
+    private Stream<ShipComponent> nonEmptyShipComponentStream(ArrayList<ArrayList<Optional<ShipComponent>>> configuration) {
         return configuration.stream().flatMap(Collection::stream).filter(Optional::isPresent).map(Optional::get);
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    @Override
+    public ShipGrid clone() {
+        try {
+            //Converts the class into a serializable version
+            toDTO();
+            ShipGrid clone = (ShipGrid) super.clone();
+            clone.isPurpleAlienPresent = this.isPurpleAlienPresent;
+            clone.isBrownAlienPresent = this.isBrownAlienPresent;
+            clone.firePower = this.firePower;
+            clone.enginePower = this.enginePower;
+            clone.protectedDirections = new ArrayList<>(this.protectedDirections);
+
+            if (this.forbiddenCoordinates != null) cloneForbiddenCoordinates(clone);
+            if (this.configurationNoOptional != null) cloneConfigurationNoOptional(clone);
+            if (this.configuration != null) cloneConfiguration(clone);
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            logger.error("Clone not supported");
+            throw new RuntimeException();
+        }
+    }
+
+    @Override
+    public void toDTO() {
+        ArrayList<ArrayList<ShipComponent>> res = new ArrayList<>();
+
+        for (ArrayList<Optional<ShipComponent>> row : configuration) {
+            ArrayList<ShipComponent> tmp = new ArrayList<>();
+            for (Optional<ShipComponent> cell : row) {
+                if (cell.isPresent()) {
+                    tmp.add(cell.get());
+                } else {
+                    tmp.add(null);
+                }
+            }
+            res.add(tmp);
+        }
+        configurationNoOptional = res;
+    }
+
+    @Override
+    public void toEntity() {
+        ArrayList<ArrayList<Optional<ShipComponent>>> res = new ArrayList<>();
+        for (ArrayList<ShipComponent> row : configurationNoOptional) {
+            ArrayList<Optional<ShipComponent>> tmp = new ArrayList<>();
+            for (ShipComponent cell : row) {
+                if (cell != null) {
+                    tmp.add(Optional.of(cell));
+                } else {
+                    tmp.add(Optional.empty());
+                }
+            }
+            res.add(tmp);
+        }
+        configuration = res;
     }
 }

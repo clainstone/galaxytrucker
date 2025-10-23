@@ -1,8 +1,7 @@
 package it.polimi.ingsw.client.gui.panes.crew;
 
-import it.polimi.ingsw.model.Crew.AlienColor;
-import it.polimi.ingsw.client.gui.AppConstants;
 import it.polimi.ingsw.client.gui.viewmodel.crew.AlienViewModel;
+import it.polimi.ingsw.model.Crew.AlienColor;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.ClipboardContent;
@@ -16,6 +15,7 @@ AlienView extends Pane {
 
     private AlienViewModel model;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public AlienView(AlienColor color) {
         model = new AlienViewModel(color);
         Image image = new Image(model.imagePathProperty().get());
@@ -43,15 +43,17 @@ AlienView extends Pane {
 
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public static AlienView createAlienView(AlienColor color) {
         return new AlienView(color);
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
-    public boolean equals(Object obj){
-        if(obj == null) return false;
-        if(obj == this) return true;
-        if(obj.getClass() != AlienView.class) return false;
+    public boolean equals(Object obj) {
+        if (obj == null) return false;
+        if (obj == this) return true;
+        if (obj.getClass() != AlienView.class) return false;
         AlienView other = (AlienView) obj;
         return this.model.equals(other.model);
     }

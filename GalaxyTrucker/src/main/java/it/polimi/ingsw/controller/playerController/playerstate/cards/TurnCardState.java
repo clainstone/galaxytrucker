@@ -19,13 +19,13 @@ import it.polimi.ingsw.utils.LogUtils;
  * Represents the state in which the leading player is allowed to turn a card during the game.
  */
 public class TurnCardState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      *
      * @param game                     the current {@link Game} being played
      * @param playerFiniteStateMachine the {@link PlayerFiniteStateMachine} associated with the player to whom this <code>PlayerState</code> belongs
      * @param playerStateName          the name of the current <code>PlayerState</code>, as a {@link PlayerStateName} enum.
-     *
      */
     public TurnCardState(Game game, PlayerFiniteStateMachine playerFiniteStateMachine, PlayerStateName playerStateName) {
         super(game, playerFiniteStateMachine, playerStateName);
@@ -33,22 +33,6 @@ public class TurnCardState extends PlayerState {
 
     }
 
-    /**
-     *initializes the PlayerState's default command, it also adds the D command (DrawCard command).
-     */
-    @Override
-    protected void initializeCommands() {
-
-        super.initializeCommands();
-        initializeCommand(new CommandDefinition(CommandName.DRAW,
-                "",
-                "draw a card"), this::drawCardCommand);
-    }
-
-    @Override
-    protected void automaticAction() {
-        //ignored
-    }
     /**
      * Executes the command to draw a card from the game's deck. If the deck is not empty,
      * the method retrieves the first card. In case of an invalid draw, the deck is shuffled, and an error message is sent.
@@ -80,7 +64,7 @@ public class TurnCardState extends PlayerState {
                 messageBean.setFlightBoard(game.getFlightBoard());
                 messageBean.setAttributeExtractorVisitor(game.getAttributeExtractorVisitor());
                 messageBean.setGameContextBean(gameContextBean);
-                sendMessage(null,true);
+                sendMessage(null, true);
 
                 playerFiniteStateMachine.transition(PlayerStateName.WAIT);
 
@@ -110,5 +94,23 @@ public class TurnCardState extends PlayerState {
      */
     private boolean isFirstCardExtracted(SmallDeck gameDeck) {
         return gameDeck.size() == game.getFlightBoard().getStartDeckSize();
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * initializes the PlayerState's default command, it also adds the D command (DrawCard command).
+     */
+    @Override
+    protected void initializeCommands() {
+
+        super.initializeCommands();
+        initializeCommand(new CommandDefinition(CommandName.DRAW,
+                "",
+                "draw a card"), this::drawCardCommand);
+    }
+
+    @Override
+    protected void automaticAction() {
+        //ignored
     }
 }

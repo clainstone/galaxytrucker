@@ -22,7 +22,8 @@ public class MyDataFormats {
     public static final DataFormat GOODS_MOVE = new DataFormat("application/goods-remove");
     public static final DataFormat ACTIVATE = new DataFormat("application/activate");
 
-    public static void clearClipboard(){
+/*================================PUBBLIC METHODS AREA==================================*/
+    public static void clearClipboard() {
         Clipboard clipboard = Clipboard.getSystemClipboard();
         ClipboardContent content = new ClipboardContent();
         content.put(FAKE_EMPTY, "");

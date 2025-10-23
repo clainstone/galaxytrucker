@@ -1,29 +1,272 @@
 [
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},{"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "TWO", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"},
-  {"uniqueID": "1", "name" : "SLAVERS_CARD", "level" : "ONE", "isTrialRunCard": "false", "lostDays": "1", "gainedCredits": "5", "lostCrewMembers": "3", "requiredCannonStrength": "6"}
-
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "TWO",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  },
+  {
+    "uniqueID": "1",
+    "name": "SLAVERS_CARD",
+    "level": "ONE",
+    "isTrialRunCard": "false",
+    "lostDays": "1",
+    "gainedCredits": "5",
+    "lostCrewMembers": "3",
+    "requiredCannonStrength": "6"
+  }
 ]

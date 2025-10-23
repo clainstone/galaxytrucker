@@ -1,11 +1,8 @@
 package it.polimi.ingsw.client.gui.panes.component;
 
 import it.polimi.ingsw.client.gui.panes.ViewLifeCycle;
-import it.polimi.ingsw.client.gui.panes.goods.GoodsView;
 import it.polimi.ingsw.client.gui.viewmodel.components.CargoBayViewModel;
 import it.polimi.ingsw.model.Goods.Goods;
-import it.polimi.ingsw.model.Goods.GoodsColor;
-import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ListProperty;
 import javafx.collections.ListChangeListener;
@@ -19,6 +16,7 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     private InvalidationListener invalidationListener;
     private ListChangeListener<Goods> goodsListChangeListener;
 
+/*================================CONSTRUCTORS AREA==================================*/
     public CargoBayView(CargoBayViewModel viewModel) {
         super(viewModel);
         model = viewModel;
@@ -26,6 +24,7 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
         setupBindings();
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public void dispose() {
         super.dispose();
@@ -36,22 +35,21 @@ public class CargoBayView extends ShipComponentView implements ViewLifeCycle {
     public void setupBindings() {
         goodsListChangeListener = (c) -> {
             //while (c.next()) {}
-                ArrayList<Goods> added = new ArrayList<>(goodsList);
-                this.setMouseTransparent(true);
-                for (int i = 0; i < itemPaneMap.size(); i++) {
-                    ItemPane itemPane = getComponent(i);
-                    if (i < added.size()) {
-                        Goods goods = added.get(i);
-                        itemPane.replacePane(goods);
-                    } else {
-                        itemPane.clear();
-                    }
+            ArrayList<Goods> added = new ArrayList<>(goodsList);
+            this.setMouseTransparent(true);
+            for (int i = 0; i < itemPaneMap.size(); i++) {
+                ItemPane itemPane = getComponent(i);
+                if (i < added.size()) {
+                    Goods goods = added.get(i);
+                    itemPane.replacePane(goods);
+                } else {
+                    itemPane.clear();
                 }
-                this.setMouseTransparent(false);
+            }
+            this.setMouseTransparent(false);
         };
         goodsList.addListener(goodsListChangeListener);
     }
-
 
 
     @Override

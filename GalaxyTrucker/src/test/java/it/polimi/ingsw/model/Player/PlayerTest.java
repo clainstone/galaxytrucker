@@ -18,6 +18,15 @@ public class PlayerTest {
     private Player player1;
     private Player player2;
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Test that two Player objects with different nicknames are not equal.
+     */
+    @Test
+    public void differentNicknameTest() {
+        assertNotEquals(player1, player2);
+    }
+
     @BeforeEach
     void setUp() {
         player1 = new Player("Player1", false);
@@ -32,14 +41,6 @@ public class PlayerTest {
         Player copy = new Player("Player1", true);
         assertEquals(player1, copy);
         assertTrue(player1.equals(copy));
-    }
-
-    /**
-     * Test that two Player objects with different nicknames are not equal.
-     */
-    @Test
-    public void differentNicknameTest() {
-        assertNotEquals(player1, player2);
     }
 
     /**

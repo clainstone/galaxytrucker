@@ -1,6 +1,5 @@
 package it.polimi.ingsw.controller.playerController.playerstate.general;
 
-import it.polimi.ingsw.beans.MessageBean;
 import it.polimi.ingsw.controller.playerController.PlayerFiniteStateMachine;
 import it.polimi.ingsw.controller.playerController.PlayerStateName;
 import it.polimi.ingsw.controller.playerController.playerstate.PlayerState;
@@ -10,6 +9,7 @@ import it.polimi.ingsw.model.Game.Game;
  * this class represents the player's Wait State.
  */
 public class WaitState extends PlayerState {
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Class constructor that also checks if the player is online.
      *
@@ -22,6 +22,7 @@ public class WaitState extends PlayerState {
         if (!playerFiniteStateMachine.getPlayer().getPlayerIsOnline()) automaticAction();
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     protected void initializeCommands() {
         super.initializeCommands();

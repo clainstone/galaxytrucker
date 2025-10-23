@@ -5,6 +5,7 @@ import java.io.Serializable;
 /**
  * JAVADOC CHECKED(temp note)
  * List of possible goods colors
+ *
  * @author Daniele Panza
  */
 public enum GoodsColor implements Serializable {

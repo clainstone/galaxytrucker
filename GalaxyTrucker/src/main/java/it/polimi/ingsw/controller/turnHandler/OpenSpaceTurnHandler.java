@@ -13,59 +13,15 @@ import it.polimi.ingsw.utils.LogUtils;
 public class OpenSpaceTurnHandler extends TurnHandler {
     Player playerInTurn;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * class constructor.
      *
-     * @param gameController the current {@link GameController} associated with the player in turn.
-     * @param turnHandlerContainer  {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
+     * @param gameController       the current {@link GameController} associated with the player in turn.
+     * @param turnHandlerContainer {@link TurnHandlerContainer} used for the correct synchronization with switching between turns.
      */
     public OpenSpaceTurnHandler(GameController gameController, TurnHandlerContainer turnHandlerContainer) {
         super(gameController, turnHandlerContainer);
-    }
-
-    /**
-     * updates local references then if exists a new player, the turn is passed to him, if no more player it ends the Card process.
-     *
-     */
-    @Override
-    protected void handle() {
-        //Updates local references
-        if(playerInTurn!=null) playerInTurn = updatePlayer(playerInTurn);
-        stepForward();
-
-        String nextPlayer = getNextPlayer(playerInTurn.getNickname());
-
-        if(nextPlayer != null) {
-            playerInTurn = game.getPlayerByNickname(nextPlayer);
-            MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines" ), messageBean, playerInTurn.getNickname() );
-            send(messageBean);
-
-            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
-        }
-
-        else{
-            MessageBean messageBean = new MessageBean();
-            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Open Space"), messageBean);
-            send(messageBean);
-            coreFunction();
-        }
-    }
-
-    /**
-     * sends the message update to the PlayerInTurn then switch his State to ACTIVATING_ENGINES.
-     */
-    @Override
-    public void start() {
-
-        String firstPlayer = getFirstPlayer();
-        playerInTurn = game.getPlayerByNickname(firstPlayer);
-
-        MessageBean messageBean = new MessageBean();
-        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines" ), messageBean, playerInTurn.getNickname() );
-        send(messageBean);
-
-        gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
     }
 
     /**
@@ -79,7 +35,7 @@ public class OpenSpaceTurnHandler extends TurnHandler {
         int enginePower = playerInTurn.getShip().calculateEnginePower();
 
         //If the player declares zero engine power, he loses the game(in level two games)
-        if(enginePower == 0 && !game.getIsTrial()) {
+        if (enginePower == 0 && !game.getIsTrial()) {
 
             MessageBean messageBean1 = new MessageBean();
             registerEvent(LogUtils.get(EventType.ZERO_ENGINE_POWER_LOSE), messageBean1, playerInTurn.getNickname());
@@ -99,7 +55,48 @@ public class OpenSpaceTurnHandler extends TurnHandler {
         send(messageBean);
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
+    /**
+     * updates local references then if exists a new player, the turn is passed to him, if no more player it ends the Card process.
+     */
+    @Override
+    protected void handle() {
+        //Updates local references
+        if (playerInTurn != null) playerInTurn = updatePlayer(playerInTurn);
+        stepForward();
 
+        String nextPlayer = getNextPlayer(playerInTurn.getNickname());
+
+        if (nextPlayer != null) {
+            playerInTurn = game.getPlayerByNickname(nextPlayer);
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines"), messageBean, playerInTurn.getNickname());
+            send(messageBean);
+
+            gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
+        } else {
+            MessageBean messageBean = new MessageBean();
+            registerEvent(LogUtils.get(EventType.END_PROCESSING_OF_A_CARD, "Open Space"), messageBean);
+            send(messageBean);
+            coreFunction();
+        }
+    }
+
+    /**
+     * sends the message update to the PlayerInTurn then switch his State to ACTIVATING_ENGINES.
+     */
+    @Override
+    public void start() {
+
+        String firstPlayer = getFirstPlayer();
+        playerInTurn = game.getPlayerByNickname(firstPlayer);
+
+        MessageBean messageBean = new MessageBean();
+        registerEvent(LogUtils.get(EventType.RECEIVING_TURN_TO, "activate engines"), messageBean, playerInTurn.getNickname());
+        send(messageBean);
+
+        gameController.getPlayerFiniteStateMachine(playerInTurn).transition(PlayerStateName.ACTIVATING_ENGINES);
+    }
 
 
 }

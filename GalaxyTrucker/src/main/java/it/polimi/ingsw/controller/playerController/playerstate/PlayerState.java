@@ -60,6 +60,7 @@ public abstract class PlayerState {
     protected GameController gameController;
     protected MessageBean messageBean;
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructs a new PlayerState instance with the specified game, player finite state machine,
      * and state name. Initializes the internal command registry, prepares the state-specific context,
@@ -81,40 +82,7 @@ public abstract class PlayerState {
         messageBean = new MessageBean(getPlayer().getNickname());
     }
 
-    /**
-     * This method creates a new MessageBean instance associated with the player's
-     * nickname, initializes state-specific commands, sets the name of the current
-     * player state, and assigns the command registry before sending the message.
-     * It serves as a utility for handling state transitions and communicating info about
-     * current state after a player reconnection
-     */
-    private void prepareContext() {
-
-        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
-            messageBean = playerFiniteStateMachine.getCachedMessageBean();
-        } else {
-            messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
-        }
-        initializeCommands();
-        setStateName(messageBean);
-        setCommandRegistry(messageBean);
-        updatePlayerField(messageBean);
-        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
-            playerFiniteStateMachine.setCachedMessageBean(null);
-        }
-        send(messageBean);
-    }
-
-
-    /**
-     * Sends a message to the game controller for further processing.
-     *
-     * @param messageBean the MessageBean object containing the message(deltas) to be sent.
-     */
-    private void send(MessageBean messageBean) {
-        playerFiniteStateMachine.getGameController().sendMessage(messageBean);
-    }
-
+/*================================PUBBLIC METHODS AREA==================================*/
     /**
      * Processes an input command sent by a player. If the command exists in the command map,
      * it is executed. Otherwise, an invalid command message is sent to the player.
@@ -147,6 +115,17 @@ public abstract class PlayerState {
     }
 
     /**
+     * Represents the standard callback that is executed every time that the timer ends. Every state can override this
+     * method to define its particular behaviour
+     */
+    public void timerCallBack() {
+        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
+        messageBean.setPrompt("Timer has elapsed");
+        send(messageBean);
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
      * Retrieves the player associated with the player
      * finite state machine.
      *
@@ -156,7 +135,34 @@ public abstract class PlayerState {
         return playerFiniteStateMachine.getPlayer();
     }
 
+    /**
+     * Needed for testing
+     */
+    public PlayerStateName getStateName() {
+        return playerStateName;
+    }
 
+//*================================SETTERS AREA==================================*/
+    /**
+     * Sets the player state name for the specified message bean.
+     *
+     * @param messageBean the MessageBean object for which the state name will be set(this will cause a state transition
+     *                    in the client)
+     */
+    private void setStateName(MessageBean messageBean) {
+        messageBean.setPlayerStateName(playerStateName);
+    }
+
+    /**
+     * Assigns the command registry to the specified MessageBean instance.
+     *
+     * @param messageBean the MessageBean instance to which the command registry will be set
+     */
+    private void setCommandRegistry(MessageBean messageBean) {
+        messageBean.setCommandRegistry(commandRegistry);
+    }
+
+/*================================NOT PUBBLIC METHODS AREA==================================*/
     /**
      * Initializes the command map and registers commands specific to the current state.
      * This method is called during the setup of the player's state and is expected to define
@@ -192,43 +198,11 @@ public abstract class PlayerState {
     }
 
     /**
-     * Sets the player state name for the specified message bean.
-     *
-     * @param messageBean the MessageBean object for which the state name will be set(this will cause a state transition
-     *                    in the client)
-     */
-    private void setStateName(MessageBean messageBean) {
-        messageBean.setPlayerStateName(playerStateName);
-    }
-
-    /**
-     * Assigns the command registry to the specified MessageBean instance.
-     *
-     * @param messageBean the MessageBean instance to which the command registry will be set
-     */
-    private void setCommandRegistry(MessageBean messageBean) {
-        messageBean.setCommandRegistry(commandRegistry);
-    }
-
-
-    /**
-     * Represents the standard callback that is executed every time that the timer ends. Every state can override this
-     * method to define its particular behaviour
-     */
-    public void timerCallBack() {
-        MessageBean messageBean = new MessageBean(playerFiniteStateMachine.getPlayerName());
-        messageBean.setPrompt("Timer has elapsed");
-        send(messageBean);
-    }
-
-
-    /**
      * Executes the automatic action associated with the current player state.
      * This abstract method is intended to define the behavior of the action to perform
      * when a player crashes
      */
     protected abstract void automaticAction();
-
 
     /**
      * Removes destroyed components from the ship and processes the impact of a shot.
@@ -263,7 +237,6 @@ public abstract class PlayerState {
         }
         messageBean.setPlayer(getPlayer());
     }
-
 
     /**
      * Starts a new timer within the current game context. The method manages the state
@@ -309,18 +282,14 @@ public abstract class PlayerState {
 
     }
 
-
     protected void StartNewTimerCommand(InputCommand inputCommand) {
         GameContextBean gameContextBean = game.getGameContextBean();
-        if(gameContextBean.getCurrentTimerPosition()==game.getFlightBoard().getTimerMaxSlots()-1){
+        if (gameContextBean.getCurrentTimerPosition() == game.getFlightBoard().getTimerMaxSlots() - 1) {
             sendErrorMessage("You can't start the last timer if you haven't placed your rocket", false);
-        }
-        else{
+        } else {
             StartNewTimerCommandAfterRocketPlacing(inputCommand);
         }
     }
-
-
 
     /**
      * Executes the early landing command for the player. This method marks the player as having lost
@@ -334,7 +303,6 @@ public abstract class PlayerState {
         registerEvent(LogUtils.get(EventType.EARLY_LANDING), messageBean);
         sendMessage(null, false);
     }
-
 
     /**
      * Handles the disconnection of a player from the game.
@@ -421,7 +389,6 @@ public abstract class PlayerState {
             logger.debug("Player " + getPlayer().getNickname() + " can't reconnect two times in a row");
         }
     }
-
 
     /**
      * Delete a ship component from the specified coordinates on the player's ship and places it in the ship discard.
@@ -600,26 +567,6 @@ public abstract class PlayerState {
         }
     }
 
-
-    /**
-     * Creates a new messageBean attaching to it a copy of all the game model, and sends it to the player.
-     */
-    private void sendAllGameModel() {
-        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
-        newMessageBean.setGame(game);
-        send(newMessageBean);
-    }
-
-    /**
-     * Sends the event registry of the current game session.
-     */
-    private void sendEventRegistry() {
-        EventRegistry eventRegistry = gameController.getEventRegistry();
-        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
-        newMessageBean.setEventRegistryAndClone(eventRegistry);
-        send(newMessageBean);
-    }
-
     /**
      * Sends an error message with the specified prompt and assigns it a BAD_REQUEST status code.
      * The message is prepared using the provided prompt, and then dispatched to the game controller.
@@ -741,7 +688,6 @@ public abstract class PlayerState {
         return y + Y_OFFSET;
     }
 
-
     /**
      * Registers a player event with the given text and updates the message bean.
      * The event is created and associated with the player of this state and added to the event registry.
@@ -782,10 +728,55 @@ public abstract class PlayerState {
     }
 
     /**
-     * Needed for testing
+     * This method creates a new MessageBean instance associated with the player's
+     * nickname, initializes state-specific commands, sets the name of the current
+     * player state, and assigns the command registry before sending the message.
+     * It serves as a utility for handling state transitions and communicating info about
+     * current state after a player reconnection
      */
-    public PlayerStateName getStateName() {
-        return playerStateName;
+    private void prepareContext() {
+
+        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
+            messageBean = playerFiniteStateMachine.getCachedMessageBean();
+        } else {
+            messageBean = new MessageBean(playerFiniteStateMachine.getPlayer().getNickname());
+        }
+        initializeCommands();
+        setStateName(messageBean);
+        setCommandRegistry(messageBean);
+        updatePlayerField(messageBean);
+        if (playerFiniteStateMachine.getCachedMessageBean() != null) {
+            playerFiniteStateMachine.setCachedMessageBean(null);
+        }
+        send(messageBean);
+    }
+
+    /**
+     * Sends a message to the game controller for further processing.
+     *
+     * @param messageBean the MessageBean object containing the message(deltas) to be sent.
+     */
+    private void send(MessageBean messageBean) {
+        playerFiniteStateMachine.getGameController().sendMessage(messageBean);
+    }
+
+    /**
+     * Creates a new messageBean attaching to it a copy of all the game model, and sends it to the player.
+     */
+    private void sendAllGameModel() {
+        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
+        newMessageBean.setGame(game);
+        send(newMessageBean);
+    }
+
+    /**
+     * Sends the event registry of the current game session.
+     */
+    private void sendEventRegistry() {
+        EventRegistry eventRegistry = gameController.getEventRegistry();
+        MessageBean newMessageBean = new MessageBean(getPlayer().getNickname());
+        newMessageBean.setEventRegistryAndClone(eventRegistry);
+        send(newMessageBean);
     }
 
 }

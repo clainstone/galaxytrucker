@@ -1,12 +1,11 @@
 package it.polimi.ingsw.client.gui.viewmodel.gamecontextbean;
 
 import it.polimi.ingsw.beans.GameContextBean;
+import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
+import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import it.polimi.ingsw.client.gui.viewmodel.rocket.RocketViewModel;
 import it.polimi.ingsw.model.Card.Card;
 import it.polimi.ingsw.model.Card.Planet;
-import it.polimi.ingsw.model.Player.RocketColor;
-import it.polimi.ingsw.client.gui.viewmodel.board.FlightBoardViewModel;
-import it.polimi.ingsw.client.gui.viewmodel.card.CardViewModel;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 
@@ -23,15 +22,11 @@ public class GameContextBeanViewModel {
     private final IntegerProperty currentTimerPosition = new SimpleIntegerProperty();
     private final ObjectProperty<CardViewModel> currentCard = new SimpleObjectProperty<>();
 
-    private GameContextBeanViewModel() {}
-
-    public static GameContextBeanViewModel getInstance() {
-        if(instance == null) {
-            instance = new GameContextBeanViewModel();
-        }
-        return instance;
+/*================================CONSTRUCTORS AREA==================================*/
+    private GameContextBeanViewModel() {
     }
 
+/*================================PUBBLIC METHODS AREA==================================*/
     public StringProperty firstDeckHolderProperty() {
         return firstDeckHolder;
     }
@@ -44,28 +39,27 @@ public class GameContextBeanViewModel {
         return thirdDeckHolder;
     }
 
-    public  MapProperty<Integer, Planet> remainingPlanetProperty() {
+    public MapProperty<Integer, Planet> remainingPlanetProperty() {
         return remainingPlanet;
     }
 
-    public  ListProperty<RocketViewModel> remainingRocketColorProperty() {
+    public ListProperty<RocketViewModel> remainingRocketColorProperty() {
         return remainingRocketColor;
     }
 
-    public  BooleanProperty someoneSaidStartProperty() {
+    public BooleanProperty someoneSaidStartProperty() {
         return someoneSaidStart;
     }
 
-    public  IntegerProperty currentTimerPositionProperty() {
+    public IntegerProperty currentTimerPositionProperty() {
         return currentTimerPosition;
     }
 
-    public  ObjectProperty<CardViewModel> currentCardProperty() {
+    public ObjectProperty<CardViewModel> currentCardProperty() {
         return currentCard;
     }
 
-
-    public void reset(){
+    public void reset() {
         firstDeckHolder.set(null);
         secondDeckHolder.set(null);
         thirdDeckHolder.set(null);
@@ -74,11 +68,10 @@ public class GameContextBeanViewModel {
         someoneSaidStart.set(false);
         currentTimerPosition.set(0);
         currentCard.set(null);
-        instance=null;
+        instance = null;
     }
 
-
-    public  void updateFromModel(GameContextBean model) {
+    public void updateFromModel(GameContextBean model) {
         firstDeckHolder.set(model.getFirstDeckHolder());
         secondDeckHolder.set(model.getSecondDeckHolder());
         thirdDeckHolder.set(model.getThirdDeckHolder());
@@ -108,6 +101,14 @@ public class GameContextBeanViewModel {
         } else {
             currentCard.set(null);
         }
+    }
+
+/*================================GETTERS AREA==================================*/
+    public static GameContextBeanViewModel getInstance() {
+        if (instance == null) {
+            instance = new GameContextBeanViewModel();
+        }
+        return instance;
     }
 
 

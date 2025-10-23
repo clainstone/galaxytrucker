@@ -2,13 +2,13 @@ package it.polimi.ingsw.dto.dto.Card;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import it.polimi.ingsw.model.Card.*;
+import it.polimi.ingsw.model.Card.Card;
+import it.polimi.ingsw.model.Card.CardLevel;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.Serial;
 import java.io.Serializable;
-
 
 
 /**
@@ -33,53 +33,58 @@ import java.io.Serializable;
 public abstract class CardDTO implements Serializable, Cloneable {
     @Serial
     private static final long serialVersionUID = 1L;
+    private static final Logger logger = LogManager.getLogger(CardDTO.class);
     private String name;
     private CardLevel level;
     private boolean isTrialRunCard;
     private String uniqueID;
 
-    private static final Logger logger = LogManager.getLogger(CardDTO.class);
-
-    public CardDTO() {}
-
-    public CardLevel getLevel() {
-        return level;
+/*================================CONSTRUCTORS AREA==================================*/
+    public CardDTO() {
     }
 
-    public void setLevel(CardLevel level) {
-        this.level = level;
+/*================================GETTERS AREA==================================*/
+    public CardLevel getLevel() {
+        return level;
     }
 
     public String getName() {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public String getUniqueID() {
         return uniqueID;
-    }
-
-    public void setUniqueID(String uniqueID) {
-        this.uniqueID = uniqueID;
     }
 
     public boolean isTrialRunCard() {
         return isTrialRunCard;
     }
 
-    public void setIsTrialRunCard(Boolean isTrialRunCard) {
-        this.isTrialRunCard = isTrialRunCard;
-    }
-
     /**
      * Creates and populates a new {@link Card} instance with the values from this {@code CardDTO}.
+     *
      * @return a new {@code Card} instance populated with the values from this {@code CardDTO}
      */
     public abstract Card getEntity();
 
+//*================================SETTERS AREA==================================*/
+    public void setLevel(CardLevel level) {
+        this.level = level;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setUniqueID(String uniqueID) {
+        this.uniqueID = uniqueID;
+    }
+
+    public void setIsTrialRunCard(Boolean isTrialRunCard) {
+        this.isTrialRunCard = isTrialRunCard;
+    }
+
+/*================================NOT PUBBLIC METHODS AREA==================================*/
     /**
      * Populates the given {@link Card} instance with the values from this {@code CardDTO}.
      *
@@ -92,6 +97,7 @@ public abstract class CardDTO implements Serializable, Cloneable {
         card.setUniqueID(this.uniqueID);
     }
 
+/*================================OVERRIDDEN METHODS AREA==================================*/
     public CardDTO clone() {
         try {
             CardDTO clone = (CardDTO) super.clone();
@@ -100,8 +106,7 @@ public abstract class CardDTO implements Serializable, Cloneable {
             clone.isTrialRunCard = this.isTrialRunCard;
             clone.uniqueID = this.uniqueID;
             return clone;
-        }
-        catch (CloneNotSupportedException e) {
+        } catch (CloneNotSupportedException e) {
             logger.error("Error cloning CardDTO: " + e.getMessage());
             throw new RuntimeException();
         }

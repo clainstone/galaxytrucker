@@ -9,7 +9,6 @@ import it.polimi.ingsw.model.DtoTransformingCloneable;
 import it.polimi.ingsw.model.Goods.Goods;
 import it.polimi.ingsw.model.Ship.Ship;
 import it.polimi.ingsw.model.components.ShipComponent;
-import it.polimi.ingsw.utils.MyLock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -63,6 +62,7 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     private ScoreBoard scoreBoard;
 
 
+/*================================CONSTRUCTORS AREA==================================*/
     /**
      * Constructs a new Player instance with the specified nickname and game type.
      *
@@ -82,8 +82,335 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
     /**
      * Default constructor
      */
-    public Player() {}
+    public Player() {
+    }
 
+/*================================PUBBLIC METHODS AREA==================================*/
+    /**
+     * Add credits passed in input to the current amount of credits
+     *
+     * @param credits the amount of credits to sum to the current amount
+     */
+    public void addCredits(int credits) {
+        this.credits += credits;
+    }
+
+    /**
+     * Marks the last placed ship component by the player as soldered, if it exists.
+     * This method checks if the lastPlacedComponent is not null and, if so,
+     * sets its "isSoldered" attribute to true to indicate that the component
+     * has been soldered.
+     */
+    public void solderLastPlacedComponent() {
+        if (lastPlacedComponent != null) {
+            lastPlacedComponent.setIsSoldered(true);
+        }
+    }
+
+    /**
+     * Determines whether the player has lost the game, so it will be defeated asap by the turn handler.
+     *
+     * @return true if the player has lost, false otherwise
+     */
+    public boolean hasLost() {
+        return hasLost;
+    }
+
+    public void decreaseCrewMemberToRemove() {
+        crewMembersToBeRemoved--;
+    }
+
+    /**
+     * Removes the given good from the list of the most valuable goods to be removed.
+     * See usage of {@link Player#setMostValuableGoods(ArrayList)}
+     *
+     * @param good the good to be removed.
+     */
+    public void removeGoodToBeRemoved(Goods good) {
+        mostValuableGoods.remove(good);
+    }
+
+    /**
+     * Decreases the number of battery to be removed
+     */
+    public void decreaseBatteryToBeRemoved() {
+        batteryToBeRemoved--;
+    }
+
+/*================================GETTERS AREA==================================*/
+    /**
+     * Getter of the player's name
+     *
+     * @return a copy of the player's nickname
+     */
+    public String getNickname() {
+        return nickname;
+    }
+
+    /**
+     * @return the number of credits of the player
+     */
+    public int getCredits() {
+        return credits;
+    }
+
+    /**
+     * @return the reference to the ship of the player
+     */
+    public Ship getShip() {
+        return ship;
+    }
+
+    /**
+     * @return the hand of the player
+     */
+    public PlayerHand getPlayerHand() {
+        return playerHand;
+    }
+
+    /**
+     * Gets if the player is online
+     *
+     * @return the boolean value of the status of the player
+     */
+    public boolean getPlayerIsOnline() {
+        return playerIsOnline;
+    }
+
+    /**
+     * Gets the color of the rocket assigned to the player.
+     *
+     * @return the rocket color associated with the player
+     */
+    public RocketColor getRocketColor() {
+        return rocketColor;
+    }
+
+    public ShipComponent getLastPlacedComponent() {
+        return lastPlacedComponent;
+    }
+
+    /**
+     * Retrieves the planet currently chosen by the player.
+     *
+     * @return the planet selected by the player, represented as an instance of the Planet class
+     */
+    public Planet getChosenPlanet() {
+        return chosenPlanet;
+    }
+
+    /**
+     * Retrieves the list of temporary goods associated with the player.
+     * Temporary goods are items that the player has not yet placed
+     * in their available storage or allocated within their ship.
+     *
+     * @return the list of temporary goods associated with the player
+     */
+    public ArrayList<Goods> getGoodsToLoad() {
+        return goodsToLoad;
+    }
+
+    /**
+     * Retrieves the shot coordinate, from enemies shots.
+     *
+     * @return the coordinate (x or y) not the couple.
+     */
+    public int getShotsCoordinate() {
+        return shotsCoordinate;
+    }
+
+    /**
+     * Retrieves the direction of the shot.
+     *
+     * @return the direction of the shots, represented by a value of the Direction enum
+     */
+    public Direction getShotsDirection() {
+        return shotsDirection;
+    }
+
+    /**
+     * Retrieves the number of remaining crew members to be removed as a penalty for the player.
+     *
+     * @return the number of crew members to be removed
+     */
+    public int getCrewMembersToBeRemoved() {
+        return crewMembersToBeRemoved;
+    }
+
+    /**
+     * Determines whether the player has decided to land.
+     *
+     * @return true if the player has decided to land, false otherwise
+     */
+    public boolean getDecidedToLand() {
+        return decidedToLand;
+    }
+
+    /**
+     * Retrieves the list of the most valuable goods associated with the player.
+     *
+     * @return an ArrayList of Goods that represents the most valuable goods of the player
+     */
+    public ArrayList<Goods> getMostValuableGoods() {
+        if (mostValuableGoods != null) return new ArrayList<>(mostValuableGoods);
+        else return null;
+    }
+
+    /**
+     * Retrieves the number of batteries that need to be removed for the player.
+     *
+     * @return the number of batteries to be removed
+     */
+    public int getBatteryToBeRemoved() {
+        return batteryToBeRemoved;
+    }
+
+    /**
+     * Determines whether the player has accepted a reward, this is used in Enemies cardsLevelTwo
+     *
+     * @return true if the player has accepted the reward, false otherwise.
+     */
+    public boolean getAcceptedReward() {
+        return acceptedReward;
+
+    }
+
+    /**
+     * Returns the score board associated with the player. It is populated in the end phase of the game
+     *
+     * @return the personal scoreboard of this player.
+     */
+    public ScoreBoard getScoreBoard() {
+        return scoreBoard;
+    }
+
+//*================================SETTERS AREA==================================*/
+    /**
+     * Updates the player's ship to the specified ship instance.
+     *
+     * @param ship the instance of the Ship class to associate with the player
+     */
+    public void setShip(Ship ship) {
+        this.ship = ship;
+    }
+
+    /**
+     * Updates the player's online status.
+     *
+     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
+     */
+    public void setPlayerIsOnline(boolean playerIsOnline) {
+        this.playerIsOnline = playerIsOnline;
+    }
+
+    public void setRocketColor(RocketColor rocketColor) {
+        this.rocketColor = rocketColor;
+    }
+
+    /**
+     * Updates the last placed ship component for the player. If the player already has
+     * a previously placed component, it marks that component as soldered before updating it.
+     *
+     * @param lastPlacedComponent the new ship component to be set as the last placed component
+     */
+    public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
+        if (this.lastPlacedComponent != null && !this.lastPlacedComponent.equals(lastPlacedComponent)) {
+            this.lastPlacedComponent.setIsSoldered(true);
+        }
+        this.lastPlacedComponent = lastPlacedComponent;
+    }
+
+    /**
+     * Updates the planet that the player has currently chosen.
+     *
+     * @param chosenPlanet the Planet instance representing the player's chosen planet
+     */
+    public void setChosenPlanet(Planet chosenPlanet) {
+        this.chosenPlanet = chosenPlanet;
+    }
+
+    /**
+     * Updates the player's status indicating whether they have lost the game.
+     * If set to true, the player has to be defeated.
+     *
+     * @param hasLost a boolean value indicating the loss status of the player;
+     */
+    public void setHasLost(boolean hasLost) {
+        this.hasLost = hasLost;
+    }
+
+    /**
+     * Updates goods that the player can load associated
+     * These goods remain in this temporary storage until the player decides how to arrange them
+     * in the available cargo bays or until they are lost due to insufficient storage capacity.
+     *
+     * @param goodsToLoad the list of goods to be temporarily assigned to the player
+     */
+    public void setGoodsToLoad(ArrayList<Goods> goodsToLoad) {
+        this.goodsToLoad = goodsToLoad;
+    }
+
+    /**
+     * Sets the coordinate (x or y) representing shot position(enemies shots).
+     *
+     * @param shotsCoordinate the shot coordinate to be assigned
+     */
+    public void setShotsCoordinate(int shotsCoordinate) {
+        this.shotsCoordinate = shotsCoordinate;
+    }
+
+    /**
+     * Updates the direction of the shots associated with the player.
+     *
+     * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
+     */
+    public void setShotsDirection(Direction shotsDirection) {
+        this.shotsDirection = shotsDirection;
+    }
+
+    /**
+     * Sets the number of crew members to be removed for the player due to a penalty.
+     *
+     * @param crewMembersToBeRemoved the number of crew members to be removed
+     */
+    public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
+        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
+    }
+
+    /**
+     * Updates the status indicating whether the player has decided to land.
+     *
+     * @param decidedToLand the new status; true if the player has decided to land, false otherwise
+     */
+    public void setDecidedToLand(boolean decidedToLand) {
+        this.decidedToLand = decidedToLand;
+    }
+
+    public void setMostValuableGoods(ArrayList<Goods> mostValuableGoods) {
+        this.mostValuableGoods = mostValuableGoods;
+    }
+
+    /**
+     * Sets the number of batteries to be removed for the player. This value
+     * is updated to reflect a penalty or reduction in the player's battery count.
+     *
+     * @param batteryToBeRemoved the number of batteries to be removed
+     */
+    public void setBatteryToBeRemoved(int batteryToBeRemoved) {
+        this.batteryToBeRemoved = batteryToBeRemoved;
+
+    }
+
+    /**
+     * Updates the player's status regarding whether they have accepted a reward.
+     *
+     * @param acceptedReward the new status indicating if the player has accepted the reward;
+     */
+    public void setAcceptedReward(boolean acceptedReward) {
+        this.acceptedReward = acceptedReward;
+    }
+
+/*================================OVERRIDDEN METHODS AREA==================================*/
     @Override
     public Player clone() {
         try {
@@ -143,331 +470,5 @@ public class Player implements Serializable, DtoTransformingCloneable, DtoStateC
         if (o == null || getClass() != o.getClass()) return false;
         Player player = (Player) o;
         return nickname.equals(player.nickname);
-    }
-
-    /**
-     * Getter of the player's name
-     *
-     * @return a copy of the player's nickname
-     */
-    public String getNickname() {
-        return nickname;
-    }
-
-    /**
-     * @return the number of credits of the player
-     */
-    public int getCredits() {
-        return credits;
-    }
-
-    /**
-     * Add credits passed in input to the current amount of credits
-     *
-     * @param credits the amount of credits to sum to the current amount
-     */
-    public void addCredits(int credits) {
-        this.credits += credits;
-    }
-
-    /**
-     * @return the reference to the ship of the player
-     */
-    public Ship getShip() {
-        return ship;
-    }
-
-    /**
-     * Updates the player's ship to the specified ship instance.
-     *
-     * @param ship the instance of the Ship class to associate with the player
-     */
-    public void setShip(Ship ship) {
-        this.ship = ship;
-    }
-
-    /**
-     * @return the hand of the player
-     */
-    public PlayerHand getPlayerHand() {
-        return playerHand;
-    }
-
-    /**
-     * Gets if the player is online
-     *
-     * @return the boolean value of the status of the player
-     */
-    public boolean getPlayerIsOnline() {
-        return playerIsOnline;
-    }
-
-    /**
-     * Updates the player's online status.
-     *
-     * @param playerIsOnline the new online status of the player; true if the player is online, false otherwise
-     */
-    public void setPlayerIsOnline(boolean playerIsOnline) {
-        this.playerIsOnline = playerIsOnline;
-    }
-
-    /**
-     * Gets the color of the rocket assigned to the player.
-     *
-     * @return the rocket color associated with the player
-     */
-    public RocketColor getRocketColor() {
-        return rocketColor;
-    }
-
-
-    public void setRocketColor(RocketColor rocketColor) {
-        this.rocketColor = rocketColor;
-    }
-
-
-    public ShipComponent getLastPlacedComponent() {
-        return lastPlacedComponent;
-    }
-
-
-    /**
-     * Updates the last placed ship component for the player. If the player already has
-     * a previously placed component, it marks that component as soldered before updating it.
-     *
-     * @param lastPlacedComponent the new ship component to be set as the last placed component
-     */
-    public void setLastPlacedComponent(ShipComponent lastPlacedComponent) {
-        if (this.lastPlacedComponent != null  && !this.lastPlacedComponent.equals(lastPlacedComponent)) {
-            this.lastPlacedComponent.setIsSoldered(true);
-        }
-        this.lastPlacedComponent = lastPlacedComponent;
-    }
-
-    /**
-     * Marks the last placed ship component by the player as soldered, if it exists.
-     * This method checks if the lastPlacedComponent is not null and, if so,
-     * sets its "isSoldered" attribute to true to indicate that the component
-     * has been soldered.
-     */
-    public void solderLastPlacedComponent() {
-        if (lastPlacedComponent != null) {
-            lastPlacedComponent.setIsSoldered(true);
-        }
-    }
-
-    /**
-     * Retrieves the planet currently chosen by the player.
-     *
-     * @return the planet selected by the player, represented as an instance of the Planet class
-     */
-    public Planet getChosenPlanet() {
-        return chosenPlanet;
-    }
-
-    /**
-     * Updates the planet that the player has currently chosen.
-     *
-     * @param chosenPlanet the Planet instance representing the player's chosen planet
-     */
-    public void setChosenPlanet(Planet chosenPlanet) {
-        this.chosenPlanet = chosenPlanet;
-    }
-
-
-    /**
-     * Determines whether the player has lost the game, so it will be defeated asap by the turn handler.
-     *
-     * @return true if the player has lost, false otherwise
-     */
-    public boolean hasLost() {
-        return hasLost;
-    }
-
-    /**
-     * Updates the player's status indicating whether they have lost the game.
-     * If set to true, the player has to be defeated.
-     *
-     * @param hasLost a boolean value indicating the loss status of the player;
-     */
-    public void setHasLost(boolean hasLost) {
-        this.hasLost = hasLost;
-    }
-
-    /**
-     * Retrieves the list of temporary goods associated with the player.
-     * Temporary goods are items that the player has not yet placed
-     * in their available storage or allocated within their ship.
-     *
-     * @return the list of temporary goods associated with the player
-     */
-    public ArrayList<Goods> getGoodsToLoad() {
-        return goodsToLoad;
-    }
-
-    /**
-     * Updates goods that the player can load associated
-     * These goods remain in this temporary storage until the player decides how to arrange them
-     * in the available cargo bays or until they are lost due to insufficient storage capacity.
-     *
-     * @param goodsToLoad the list of goods to be temporarily assigned to the player
-     */
-    public void setGoodsToLoad(ArrayList<Goods> goodsToLoad) {
-        this.goodsToLoad = goodsToLoad;
-    }
-
-    /**
-     * Retrieves the shot coordinate, from enemies shots.
-     *
-     * @return the coordinate (x or y) not the couple.
-     */
-    public int getShotsCoordinate() {
-        return shotsCoordinate;
-    }
-
-    /**
-     * Sets the coordinate (x or y) representing shot position(enemies shots).
-     *
-     * @param shotsCoordinate the shot coordinate to be assigned
-     */
-    public void setShotsCoordinate(int shotsCoordinate) {
-        this.shotsCoordinate = shotsCoordinate;
-    }
-
-    /**
-     * Retrieves the direction of the shot.
-     *
-     * @return the direction of the shots, represented by a value of the Direction enum
-     */
-    public Direction getShotsDirection() {
-        return shotsDirection;
-    }
-
-    /**
-     * Updates the direction of the shots associated with the player.
-     *
-     * @param shotsDirection the direction of the shots, represented by a value of the Direction enum
-     */
-    public void setShotsDirection(Direction shotsDirection) {
-        this.shotsDirection = shotsDirection;
-    }
-
-    /**
-     * Retrieves the number of remaining crew members to be removed as a penalty for the player.
-     *
-     * @return the number of crew members to be removed
-     */
-    public int getCrewMembersToBeRemoved() {
-        return crewMembersToBeRemoved;
-    }
-
-    /**
-     * Sets the number of crew members to be removed for the player due to a penalty.
-     *
-     * @param crewMembersToBeRemoved the number of crew members to be removed
-     */
-    public void setCrewMembersToBeRemoved(int crewMembersToBeRemoved) {
-        this.crewMembersToBeRemoved = crewMembersToBeRemoved;
-    }
-
-    /**
-     * Determines whether the player has decided to land.
-     *
-     * @return true if the player has decided to land, false otherwise
-     */
-    public boolean getDecidedToLand() {
-        return decidedToLand;
-    }
-
-    /**
-     * Updates the status indicating whether the player has decided to land.
-     *
-     * @param decidedToLand the new status; true if the player has decided to land, false otherwise
-     */
-    public void setDecidedToLand(boolean decidedToLand) {
-        this.decidedToLand = decidedToLand;
-    }
-
-    /**
-     * Retrieves the list of the most valuable goods associated with the player.
-     *
-     * @return an ArrayList of Goods that represents the most valuable goods of the player
-     */
-    public ArrayList<Goods> getMostValuableGoods() {
-        if (mostValuableGoods != null) return new ArrayList<>(mostValuableGoods);
-        else return null;
-    }
-
-    public void setMostValuableGoods(ArrayList<Goods> mostValuableGoods) {
-        this.mostValuableGoods = mostValuableGoods;
-    }
-
-    /**
-     * Retrieves the number of batteries that need to be removed for the player.
-     *
-     * @return the number of batteries to be removed
-     */
-    public int getBatteryToBeRemoved() {
-        return batteryToBeRemoved;
-    }
-
-    /**
-     * Sets the number of batteries to be removed for the player. This value
-     * is updated to reflect a penalty or reduction in the player's battery count.
-     *
-     * @param batteryToBeRemoved the number of batteries to be removed
-     */
-    public void setBatteryToBeRemoved(int batteryToBeRemoved) {
-        this.batteryToBeRemoved = batteryToBeRemoved;
-
-    }
-
-    /**
-     * Determines whether the player has accepted a reward, this is used in Enemies cardsLevelTwo
-     *
-     * @return true if the player has accepted the reward, false otherwise.
-     */
-    public boolean getAcceptedReward() {
-        return acceptedReward;
-
-    }
-
-    /**
-     * Updates the player's status regarding whether they have accepted a reward.
-     *
-     * @param acceptedReward the new status indicating if the player has accepted the reward;
-     */
-    public void setAcceptedReward(boolean acceptedReward) {
-        this.acceptedReward = acceptedReward;
-    }
-
-    /**
-     * Returns the score board associated with the player. It is populated in the end phase of the game
-     *
-     * @return the personal scoreboard of this player.
-     */
-    public ScoreBoard getScoreBoard() {
-        return scoreBoard;
-    }
-
-    public void decreaseCrewMemberToRemove() {
-        crewMembersToBeRemoved--;
-    }
-
-    /**
-     * Removes the given good from the list of the most valuable goods to be removed.
-     * See usage of {@link Player#setMostValuableGoods(ArrayList)}
-     *
-     * @param good the good to be removed.
-     */
-    public void removeGoodToBeRemoved(Goods good) {
-        mostValuableGoods.remove(good);
-    }
-
-    /**
-     * Decreases the number of battery to be removed
-     */
-    public void decreaseBatteryToBeRemoved() {
-        batteryToBeRemoved--;
     }
 }
