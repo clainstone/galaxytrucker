@@ -1,8 +1,0 @@
-alienmodules.json
-batteries.json
-cabin.json
-cannons.json
-cargobay.json
-engines.json
-shields.json
-structuralmodules.json
